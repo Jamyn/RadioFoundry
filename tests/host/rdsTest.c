@@ -76,7 +76,8 @@ static void test_ps(void)
 	CHECK(!ps(&r, PI, 0, "NEWS    ", 0));
 	CHECK(ps(&r, PI, 0, "NEWS    ", 0) && strcmp(r.info.ps, "NEDIO 2") == 0);
 	// The traffic announcement flag
-	CHECK(ps(&r, PI, 2, "NEWS    ", 1) && r.info.ta);
+	ps(&r, PI, 2, "NEWS    ", 1);
+	CHECK(r.info.ta);
 	CHECK(r.info.groups == 17);
 }
 
@@ -89,7 +90,7 @@ static void test_errors(void)
 	uint16_t g[4] = { PI, blk_b(0, 0, 0), 0, ('X' << 8) | 'Y' };
 	CHECK(!rds_group(&r, g, RDS_ERR_NONE, RDS_ERR_LARGE));
 	CHECK(!rds_group(&r, g, RDS_ERR_NONE, RDS_ERR_BAD));
-	CHECK(r.info.groups == 4 && r.ps_heard[0] == 'A');
+	CHECK(r.info.groups == 4 && r.ps_heard[0] == (('A' << 8) | 'B'));
 	// Block A bad: the rest is still read (the PI is all it carries)
 	uint16_t g2[4] = { 0x1234u, blk_b(0, 0, 3), 0, ('G' << 8) | 'H' };
 	CHECK(rds_group(&r, g2, RDS_ERR_BAD, RDS_ERR_SMALL) == false && r.info.pi == PI);
@@ -108,17 +109,22 @@ static void test_pi(void)
 	rds_t r;
 	rds_reset(&r);
 	ps(&r, PI, 0, "ONE     ", 0);
-	CHECK(r.info.pi == 0);				// once: not yet
-	CHECK(ps(&r, PI, 1, "ONE     ", 0) && r.info.pi == PI);
+	ps(&r, PI, 1, "ONE     ", 0);
+	CHECK(r.info.pi == 0);				// twice: not yet
+	CHECK(ps(&r, PI, 2, "ONE     ", 0) && r.info.pi == PI);
 	ps_all(&r, "ONE     ");
 	ps_all(&r, "ONE     ");
 	CHECK(strcmp(r.info.ps, "ONE") == 0);
-	// Another station once (an error in block A that slipped through): its group is dropped
-	CHECK(!ps(&r, 0x5555u, 0, "TWO     ", 0));
+	// Damaged groups the receiver passed as good ones, up to 11 in a row with one PI: dropped, the name stays
+	for (int k = 0; k < 3; k++) {
+		for (int i = 0; i < 11; i++)
+			CHECK(!ps(&r, 0x5555u, 0, "TWO     ", 0));
+		CHECK(!ps(&r, PI, 0, "ONE     ", 0));
+	}
 	CHECK(r.info.pi == PI && strcmp(r.info.ps, "ONE") == 0);
-	CHECK(!ps(&r, PI, 0, "ONE     ", 0));
-	// Twice in a row: a new station, nothing of the old one stays
-	CHECK(!ps(&r, 0x5555u, 0, "TWO     ", 0));
+	// 12 in a row: a new station, nothing of the old one stays
+	for (int i = 0; i < 11; i++)
+		CHECK(!ps(&r, 0x5555u, 0, "TWO     ", 0));
 	CHECK(ps(&r, 0x5555u, 1, "TWO     ", 0));
 	CHECK(r.info.pi == 0x5555u && r.info.ps[0] == 0 && r.info.rt[0] == 0);
 }
@@ -134,9 +140,10 @@ static void test_rt(void)
 	CHECK(r.info.rt[0] == 0);			// the segment with the end still once
 	CHECK(rt2a(&r, 0, 4, text));
 	CHECK(strcmp(r.info.rt, "Now playing: a song") == 0);
-	// The A/B flag toggles: a new text, the old one goes at once
-	CHECK(rt2a(&r, 1, 0, "Next"));
-	CHECK(r.info.rt[0] == 0);
+	// The A/B flag toggles: the old text stays until the new one is whole
+	uint8_t serial = r.info.rt_serial;
+	CHECK(!rt2a(&r, 1, 0, "Next"));
+	CHECK(strcmp(r.info.rt, "Now playing: a song") == 0 && r.info.rt_serial == serial);
 	// A full 64 characters, no end mark, spaces at the end dropped
 	char full[65];
 	memset(full, ' ', 64);
@@ -144,9 +151,19 @@ static void test_rt(void)
 	full[64] = 0;
 	rt2a_all(&r, 1, full, 16);
 	rt2a_all(&r, 1, full, 15);
-	CHECK(r.info.rt[0] == 0);
+	CHECK(strcmp(r.info.rt, "Now playing: a song") == 0);
 	CHECK(rt2a(&r, 1, 15, full));
-	CHECK(strcmp(r.info.rt, "Traffic on the ring road") == 0);
+	CHECK(strcmp(r.info.rt, "Traffic on the ring road") == 0 && r.info.rt_serial != serial);
+	// A blank text clears the line, and a reset keeps the serial going
+	char blank[65];
+	memset(blank, ' ', 64);
+	blank[64] = 0;
+	rt2a_all(&r, 0, blank, 16);
+	rt2a_all(&r, 0, blank, 16);
+	CHECK(r.info.rt[0] == 0);
+	serial = r.info.rt_serial;
+	rds_reset(&r);
+	CHECK(r.info.rt_serial == serial && r.info.groups == 0);
 	// 2B: 32 characters, 2 a group
 	char t2b[33];
 	memset(t2b, ' ', 32);

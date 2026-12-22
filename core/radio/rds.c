@@ -7,154 +7,77 @@
 #include <string.h>
 #include "radio/rds.h"
 
-// Block B: group type b15:12, version b11 (1 = B), TP b10, PTY b9:5; then per group type
-#define B_TYPE(b)	((unsigned)((b) >> 12))
-#define B_VER_B(b)	(((b) >> 11) & 1u)
-#define B_TP(b)		(((b) >> 10) & 1u)
-#define B_PTY(b)	((uint8_t)(((b) >> 5) & 0x1Fu))
-#define B_TA(b)		(((b) >> 4) & 1u)	// group 0
-#define B_PS_SEG(b)	((unsigned)((b) & 3u))	// group 0: which 2 characters of the PS
-#define B_RT_AB(b)	((int8_t)(((b) >> 4) & 1u))	// group 2: text A/B flag, toggles with a new text
-#define B_RT_SEG(b)	((unsigned)((b) & 0xFu))	// group 2: which 4 (2A) or 2 (2B) characters
+#define RT_END		0x0Du	// RadioText ends here when shorter than its 64 (32) characters
 
-#define RT_END		0x0D	// RadioText ends here when shorter than its 64 (32) characters
-#define RT_SEGS		16u
-#define PS_SEGS		4u
+// A new PI counts after this many groups in a row: soon when none is known, but only after about a second when one is,
+// because receivers pass damaged groups as good ones and a change clears the name and the text
+#define PI_FIRST	3u
+#define PI_CHANGE	12u
 
 void rds_reset(rds_t *r)
 {
+	uint8_t serial = r->info.rt_serial;	// goes on, so the next station's text counts as a new one
 	memset(r, 0, sizeof(*r));
-	r->rt_ab = -1;
+	r->info.rt_serial = serial;
 }
 
-// The standard's character table matches ASCII for the printable range bar a few symbols; the rest (accented
-// letters, controls) has no glyph in the radio's fonts
-static char shown(char c)
+// One segment (1 or 2 blocks of 2 characters) of a text of size characters. A block C or D isn't graded, so a segment
+// is taken into text only when it arrives the same twice in a row. Once text is whole, up to its end mark, it goes to
+// out without its trailing spaces. True when out changed
+static bool take_segment(char *out, char *text, uint16_t *heard, unsigned size, unsigned seg, const uint16_t *blk,
+	unsigned blocks)
 {
-	unsigned u = (unsigned char)c;
-	return u >= 0x20u && u < 0x7Fu ? c : u < 0x20u ? ' ' : '?';
-}
-
-// Trailing spaces off; true when out changed
-static bool put_text(char *out, size_t cap, const char *in, size_t n)
-{
-	while (n > 0 && in[n - 1] == ' ') {
-		n--;
+	// What was heard last is kept as 16 bits: the block itself, or a check of the two
+	uint16_t h = blk[0];
+	if (blocks == 2) {
+		h ^= (uint16_t)((blk[1] << 5) | (blk[1] >> 11));
 	}
-	if (n >= cap) {
-		n = cap - 1;
-	}
-	if (strncmp(out, in, n) == 0 && out[n] == 0) {
+	if (heard[seg] != h) {
+		heard[seg] = h;
 		return false;
 	}
-	memcpy(out, in, n);
+	// The standard's characters are ASCII from 0x20 to 0x7E, bar a few symbols. The fonts have no glyph for the rest
+	char *c = text + seg * blocks * 2u;
+	for (unsigned i = 0; i < blocks * 2u; i++) {
+		unsigned u = (i & 1u) != 0 ? blk[i / 2u] & 0xFFu : blk[i / 2u] >> 8;
+		*c++ = (char)(u >= 0x7Fu ? '?' : u < 0x20u && u != RT_END ? ' ' : u);
+	}
+	unsigned n = 0;
+	while (n < size && text[n] != 0 && text[n] != RT_END) {
+		n++;
+	}
+	if (n < size && text[n] == 0) {
+		return false;	// 0: a segment not taken yet
+	}
+	while (n > 0 && text[n - 1] == ' ') {
+		n--;
+	}
+	if (memcmp(out, text, n) == 0 && out[n] == 0) {
+		return false;
+	}
+	memcpy(out, text, n);
 	out[n] = 0;
 	return true;
 }
 
-// The confirmed text of a segment of n characters, once it arrived the same twice in a row (again). True when it
-// changed
-static bool confirm(char *conf, uint16_t *conf_mask, unsigned seg, const char *c, unsigned n, bool again)
+// The program identification in block A. False: the group is another station's than the one shown
+static bool take_pi(rds_t *r, uint16_t pi)
 {
-	uint16_t bit = (uint16_t)(1u << seg);
-	if (!again || ((*conf_mask & bit) != 0 && memcmp(conf + seg * n, c, n) == 0)) {
-		return false;
-	}
-	memcpy(conf + seg * n, c, n);
-	*conf_mask |= bit;
-	return true;
-}
-
-// PS: the last text heard is kept whole (8 bytes)
-static bool take_ps(rds_t *r, unsigned seg, const char *c)
-{
-	uint16_t bit = (uint16_t)(1u << seg);
-	char *h = r->ps_heard + seg * 2;
-	bool again = (r->ps_heard_mask & bit) != 0 && memcmp(h, c, 2) == 0;
-	memcpy(h, c, 2);
-	r->ps_heard_mask |= bit;
-	return confirm(r->ps_conf, &r->ps_conf_mask, seg, c, 2, again);
-}
-
-// A segment's check byte: each character rotated by its place, so a swap or a changed character shows. A wrong segment
-// that matches the last one's byte by chance (1 in 256) is taken; the next good pair puts it right
-static uint8_t check_byte(const char *c, unsigned n)
-{
-	uint8_t h = 0x5Au;
-	for (unsigned i = 0; i < n; i++) {
-		h = (uint8_t)(((h << 3) | (h >> 5)) ^ (uint8_t)c[i]);
-	}
-	return h;
-}
-
-// RadioText: the last text heard is kept as a check byte per segment
-static bool take_rt(rds_t *r, unsigned seg, const char *c, unsigned n)
-{
-	uint16_t bit = (uint16_t)(1u << seg);
-	uint8_t h = check_byte(c, n);
-	bool again = (r->rt_heard_mask & bit) != 0 && r->rt_heard[seg] == h;
-	r->rt_heard[seg] = h;
-	r->rt_heard_mask |= bit;
-	return confirm(r->rt_conf, &r->rt_conf_mask, seg, c, n, again);
-}
-
-static bool ps_update(rds_t *r)
-{
-	if (r->ps_conf_mask != (1u << PS_SEGS) - 1u) {
-		return false;	// not all of it yet
-	}
-	char s[RDS_PS_LEN];
-	for (unsigned i = 0; i < RDS_PS_LEN; i++) {
-		s[i] = shown(r->ps_conf[i]);
-	}
-	return put_text(r->info.ps, sizeof r->info.ps, s, RDS_PS_LEN);
-}
-
-// The text is shown once every segment up to its end is confirmed
-static bool rt_update(rds_t *r)
-{
-	unsigned n = r->rt_2b ? 2u : 4u;
-	char s[RDS_RT_LEN];
-	size_t len = 0;
-	for (unsigned seg = 0; seg < RT_SEGS; seg++) {
-		if ((r->rt_conf_mask & (1u << seg)) == 0) {
-			return false;
-		}
-		for (unsigned i = 0; i < n; i++) {
-			char c = r->rt_conf[seg * n + i];
-			if (c == RT_END) {
-				return put_text(r->info.rt, sizeof r->info.rt, s, len);
-			}
-			s[len++] = shown(c);
-		}
-	}
-	return put_text(r->info.rt, sizeof r->info.rt, s, len);
-}
-
-static void rt_clear(rds_t *r)
-{
-	r->rt_heard_mask = r->rt_conf_mask = 0;
-	r->info.rt[0] = 0;
-}
-
-// The program identification in block A. False: the group is from another station than the one shown (a new
-// station is taken when its PI arrives twice in a row)
-static bool take_pi(rds_t *r, uint16_t pi, bool *changed)
-{
-	bool twice = pi == r->pi_cand;
-	r->pi_cand = pi;
 	if (pi == r->info.pi) {
+		r->pi_run = 0;
 		return true;
 	}
-	if (!twice) {
-		return r->info.pi == 0;	// nothing shown yet: the text still builds while the PI confirms
+	if (pi != r->pi_cand) {
+		r->pi_cand = pi;
+		r->pi_run = 0;
+	}
+	if (++r->pi_run < (r->info.pi != 0 ? PI_CHANGE : PI_FIRST)) {
+		return r->info.pi == 0;	// the text builds while the first PI is confirmed
 	}
 	if (r->info.pi != 0) {
-		rds_reset(r);	// another station on the frequency: none of the old text is its
-		r->pi_cand = pi;
+		rds_reset(r);	// none of the old station's text is the new one's
 	}
 	r->info.pi = pi;
-	*changed = true;
 	return true;
 }
 
@@ -163,61 +86,31 @@ bool rds_group(rds_t *r, const uint16_t blk[4], uint8_t err_a, uint8_t err_b)
 	if (err_b > RDS_ERR_SMALL) {
 		return false;	// the group type itself is in doubt
 	}
-	bool changed = false;
-	if (err_a <= RDS_ERR_SMALL && !take_pi(r, blk[0], &changed)) {
-		return changed;
+	uint16_t old_pi = r->info.pi;
+	if (err_a <= RDS_ERR_SMALL && !take_pi(r, blk[0])) {
+		return false;
 	}
+	bool changed = r->info.pi != old_pi;
+	// Block B: group type b15:12, version b11 (1 = B), TP b10, PTY b9:5; then per group type
+	unsigned b = blk[1], type = b >> 12;
 	r->info.groups++;
-	uint16_t b = blk[1];
-	bool tp = B_TP(b) != 0;
-	if (tp != r->info.tp || B_PTY(b) != r->info.pty) {
-		r->info.tp = tp;
-		r->info.pty = B_PTY(b);
-		changed = true;
-	}
-	switch (B_TYPE(b)) {
-	case 0: {
-		bool ta = B_TA(b) != 0;
-		if (ta != r->info.ta) {
-			r->info.ta = ta;
+	r->info.tp = (b >> 10) & 1u;
+	r->info.pty = (b >> 5) & 0x1Fu;
+	if (type == 0) {	// the name: TA b4, segment b1:0, its characters in block D
+		r->info.ta = (b >> 4) & 1u;
+		changed |= take_segment(r->info.ps, r->ps_text, r->ps_heard, RDS_PS_LEN, b & 3u, blk + 3, 1);
+	} else if (type == 2) {	// RadioText: text A/B flag b4, segment b3:0, its characters in C and D (2B: in D)
+		uint8_t kind = (b >> 4) & 0x81u;	// the version and the A/B flag: another one starts a new text
+		if (kind != r->rt_kind) {
+			r->rt_kind = kind;
+			memset(r->rt_heard, 0, sizeof r->rt_heard);
+			memset(r->rt_text, 0, sizeof r->rt_text);
+		}
+		unsigned blocks = (kind & 0x80u) != 0 ? 1 : 2;
+		if (take_segment(r->info.rt, r->rt_text, r->rt_heard, blocks * 32u, b & 0xFu, blk + 4 - blocks, blocks)) {
+			r->info.rt_serial++;
 			changed = true;
 		}
-		const char c[2] = { (char)(blk[3] >> 8), (char)blk[3] };
-		if (take_ps(r, B_PS_SEG(b), c)) {
-			changed = ps_update(r) || changed;
-		}
-		break;
-	}
-	case 2: {
-		bool v_b = B_VER_B(b) != 0;
-		int8_t ab = B_RT_AB(b);
-		if (ab != r->rt_ab || v_b != r->rt_2b) {
-			// A new text: the old one no longer applies
-			changed = changed || r->info.rt[0] != 0;
-			rt_clear(r);
-			r->rt_ab = ab;
-			r->rt_2b = v_b;
-		}
-		char c[4];
-		unsigned n;
-		if (v_b) {
-			c[0] = (char)(blk[3] >> 8);
-			c[1] = (char)blk[3];
-			n = 2;
-		} else {
-			c[0] = (char)(blk[2] >> 8);
-			c[1] = (char)blk[2];
-			c[2] = (char)(blk[3] >> 8);
-			c[3] = (char)blk[3];
-			n = 4;
-		}
-		if (take_rt(r, B_RT_SEG(b), c, n)) {
-			changed = rt_update(r) || changed;
-		}
-		break;
-	}
-	default:
-		break;
 	}
 	return changed;
 }

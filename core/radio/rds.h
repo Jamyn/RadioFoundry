@@ -28,29 +28,24 @@ typedef struct {
 	bool ta;			// traffic announcement now
 	char ps[RDS_PS_LEN + 1];
 	char rt[RDS_RT_LEN + 1];
+	uint8_t rt_serial;		// goes up with each change of rt
 	uint16_t groups;		// groups taken from this station (wraps), for the debug link
 } rds_info_t;
 
 typedef struct {
 	rds_info_t info;
-	// Program identification: a new one must arrive twice in a row before it replaces the current one
-	uint16_t pi_cand;
-	// PS: per segment (2 characters), the last text heard and the text confirmed
-	char ps_heard[RDS_PS_LEN];
-	char ps_conf[RDS_PS_LEN];
-	uint16_t ps_heard_mask, ps_conf_mask;
-	// RadioText: per segment (4 characters in 2A, 2 in 2B), a check byte of the last text heard (RAM: the whole text
-	// would cost 64 bytes) and the text confirmed
-	uint8_t rt_heard[RDS_RT_LEN / 4];
-	char rt_conf[RDS_RT_LEN];
-	uint16_t rt_heard_mask, rt_conf_mask;
-	int8_t rt_ab;			// the text A/B flag of the text being built, -1 = none yet
-	bool rt_2b;			// the text comes in 2B groups
+	uint16_t pi_cand;		// another PI than info.pi, heard in the last pi_run groups
+	uint8_t pi_run;
+	uint8_t rt_kind;		// the RadioText being received: b7 in 2B groups, b0 its A/B flag
+	// Per segment, what arrived last (take_segment); then the characters taken, 0 = not yet
+	uint16_t ps_heard[RDS_PS_LEN / 2], rt_heard[RDS_RT_LEN / 4];
+	char ps_text[RDS_PS_LEN], rt_text[RDS_RT_LEN];
 } rds_t;
 
 // Forget everything (a new frequency, the receiver off)
 void rds_reset(rds_t *r);
-// One group from the receiver: blocks A, B, C, D and the error levels of A and B (RDS_ERR_*). True when info changed
+// One group from the receiver: blocks A, B, C, D and the error levels of A and B (RDS_ERR_*). True when something shown
+// changed (the PI, the name or the RadioText, not the flags or the group count)
 bool rds_group(rds_t *r, const uint16_t blk[4], uint8_t err_a, uint8_t err_b);
 
 #endif
