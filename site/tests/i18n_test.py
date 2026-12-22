@@ -100,6 +100,40 @@ class Check(unittest.TestCase):
 		p = self.problems(languages=[{"code": "en", "name": "English"}, {"code": "Spanish", "name": "Español"}])
 		self.assertTrue(any("needs a code" in x for x in p), p)
 
+	def malformed(self, languages, **files):
+		"""check()'s messages for catalogs given as JSON values; missing() must take them without an exception."""
+		with tempfile.TemporaryDirectory() as tmp:
+			for name, data in dict(files, languages=languages).items():
+				with open(os.path.join(tmp, name + ".json"), "w", encoding="utf-8") as f:
+					json.dump(data, f)
+			i18n.missing(tmp)
+			return i18n.check(tmp)
+
+	def test_malformed_catalogs(self):
+		en, es = {"code": "en", "name": "English"}, {"code": "es", "name": "Español"}
+		one, two = {"default": "en", "languages": [en]}, {"default": "en", "languages": [en, es]}
+		self.assertEqual(self.malformed(one, en={"_about": ["x"], "label": "Hello"}), [])
+		for bad in ([], None, 7, "x"):
+			self.assertEqual(self.malformed(one, en=bad), ["site/i18n/en.json: not an object"])
+			self.assertEqual(self.malformed(two, en={}, es=bad), ["site/i18n/es.json: not an object"])
+			self.assertEqual(self.malformed(bad, en={}), ["site/i18n/languages.json: not an object"])
+		for bad in (7, None, ["x"], {"x": "y"}):
+			self.assertEqual(self.malformed(two, en={"label": bad}, es={"label": "Hola"}), ["site/i18n/en.json label: not a string"])
+
+	def test_malformed_languages(self):
+		en = {"code": "en", "name": "English"}
+		for bad in ({}, {"default": "en"}, {"default": "en", "languages": None}, {"default": "en", "languages": {"en": en}}):
+			self.assertEqual(self.malformed(bad, en={}), ["site/i18n/languages.json: languages is not an array"])
+		for bad in (None, "es", ["es"], {"code": 7, "name": "x"}, {"code": ["es"], "name": "x"}, {"name": "x"}, {"code": "es", "name": 7}):
+			p = self.malformed({"default": "en", "languages": [en, bad]}, en={}, es={})
+			self.assertEqual(len(p), 1, p)
+			self.assertIn("needs a code", p[0])
+		for bad in (None, 7, ["en"], "fr"):
+			p = self.malformed({"default": bad, "languages": [en]}, en={})
+			self.assertEqual(p, ["site/i18n/languages.json: the default %r isn't among the languages" % (bad,)])
+		p = self.malformed({"default": "en", "languages": [en, en]}, en={})
+		self.assertEqual(p, ["site/i18n/languages.json: the code en is listed twice"])
+
 
 class Plurals(unittest.TestCase):
 	def setUp(self):
