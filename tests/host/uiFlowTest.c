@@ -143,6 +143,8 @@ static const flow_t flows[] = {
 	  "screen=home shows=Traffic hides=nine", 0, false },
 	{ "Broadcast home: long RadioText, a later part", "rdsrx:WXYZ_FM,Traffic_news:_the_ring_road_is_closed_between_junctions_four_and_nine wait:5000", "",
 	  "screen=home hides=Traffic shows=closed", 0, false },
+	{ "Broadcast home: a new RadioText starts at its first part", "rdsrx:WXYZ_FM,Traffic_news:_the_ring_road_is_closed_between_junctions_four_and_nine wait:5000 rdsrx:WXYZ_FM,Weather_today:_sunny_in_the_morning_with_showers_later_from_the_west", "",
+	  "screen=home shows=Weather hides=west", 0, false },
 #endif
 	// A P25 channel (the debug link's mode): named P25 in the strip; FM's tiles say why they are off
 	{ "P25 channel shows its mode", "dlmode:p25", "", "mode=p25 screen=home shows=P25 hides=No_tone hides=12.5k hides=25k hides=SQ5", 0, false },

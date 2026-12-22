@@ -14,14 +14,6 @@
 #include "ui/i18n.h"
 #include "ui/cjk_font.h"
 
-#if CONFIG_BCAST_RDS
-// Home asks the radio core for the broadcast station's RDS: none here
-void radio_get_rds(rds_info_t *r)
-{
-	memset(r, 0, sizeof *r);
-}
-#endif
-
 static int fails;
 #define CHECK(c) do { if (!(c)) { printf("FAIL %s:%d: %s\n", __FILE__, __LINE__, #c); fails++; } } while (0)
 

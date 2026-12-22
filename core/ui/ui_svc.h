@@ -215,6 +215,10 @@ void ui_svc_t3_poll(uint32_t id);	// poll an MS for its short data (radio_req_t3
 // it gave for its call being followed now, "" when it gave none
 void ui_svc_t3_dial(const char *digits);
 bool ui_svc_t3_cli(uint32_t gw, char *out, size_t len);
+#if CONFIG_BCAST_RDS
+// The RDS of the broadcast station playing, for Home (airband-and-broadcast.md 4.7); empty until received
+void ui_svc_rds(rds_info_t *r);
+#endif
 #endif
 
 // --- Beeps (radio-features): the radio sounds key beeps only when its key_beep setting is on ---

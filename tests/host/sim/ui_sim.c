@@ -1423,7 +1423,7 @@ const radio_view_t *sim_view(void) { return &view; }
 void radio_get_view(radio_view_t *v) { *v = view; }
 #if CONFIG_BCAST_RDS
 static rds_info_t sim_rds;	// rdsrx; cleared with the rest at a reset
-void radio_get_rds(rds_info_t *r) { *r = sim_rds; }
+void ui_svc_rds(rds_info_t *r) { *r = sim_rds; }
 #endif
 uint32_t radio_view_serial(void) { return serial; }
 static int32_t sim_step;	// UI_SET_VFO_STEP: 0 auto (the width's), else 10 Hz units

@@ -1273,7 +1273,7 @@ static bool draw_radiotext(const font_t *f, int y, uint32_t now_ms)
 	static uint8_t serial, at, next;	// the text shown, where its part on the line starts, and the one after
 	static uint32_t since;
 	rds_info_t r;
-	radio_get_rds(&r);
+	ui_svc_rds(&r);
 	if (r.rt[0] == 0)
 		return false;
 	if (r.rt_serial != serial || now_ms - since >= RDS_PART_MS) {
@@ -1324,7 +1324,7 @@ static void draw_chips(const radio_view_t *v, const ui_state_t *s)
 		// The station's name from RDS (airband-and-broadcast.md 4.7)
 		if (v->bcast) {
 			rds_info_t r;
-			radio_get_rds(&r);
+			ui_svc_rds(&r);
 			if (x + gfx_text_width(f, r.ps) <= w)
 				gfx_text(f, x, y, r.ps, ui_col.rx);
 		}

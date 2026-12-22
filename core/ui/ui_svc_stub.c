@@ -77,6 +77,9 @@ WEAK void ui_svc_t3_reject(void) {}
 WEAK void ui_svc_t3_poll(uint32_t id) { (void)id; }
 WEAK void ui_svc_t3_dial(const char *digits) { (void)digits; }
 WEAK bool ui_svc_t3_cli(uint32_t gw, char *out, size_t len) { (void)gw; (void)out; (void)len; return false; }
+#if CONFIG_BCAST_RDS
+WEAK void ui_svc_rds(rds_info_t *r) { memset(r, 0, sizeof(*r)); }
+#endif
 #endif
 WEAK bool ui_svc_scan_skip(void) { return false; }
 #if CONFIG_FOTA

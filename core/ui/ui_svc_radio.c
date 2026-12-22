@@ -61,6 +61,13 @@ uint32_t ui_svc_feat_voice(void)
 	return f;
 }
 
+#if CONFIG_BCAST_RDS
+void ui_svc_rds(rds_info_t *r)
+{
+	radio_get_rds(r);
+}
+#endif
+
 // The radio core's settings, read again for every change so one made elsewhere (the debug link, a host, the radio
 // core) is kept. radio_get_settings answers with the last ones set until the radio task has taken them in, so a run
 // of changes (ui_svc_apply, ui_svc_vox) never reads back a value from before its own last one. Static: off the UI
