@@ -48,7 +48,7 @@ CONFIG_NET_USRP ?= n
 BOARD_UNSUPPORTED += FONT_XL	# the 160x128 panel is too small for the large font (it is for 240 px and wider)
 BOARD_UNSUPPORTED += VIBRATE	# no vibration motor (a mobile)
 BOARD_UNSUPPORTED += SPEAKER_SELECT	# no speaker besides the one in the radio
-BOARD_NOT_WRITTEN += BCAST_RDS	# the broadcast receiver's driver (drivers/bcast/ktamfm) reads no RDS: no register for it is known
+BOARD_NOT_WRITTEN += BCAST_RDS	# the board's hal_bcast_t passes on no groups: no RDS register is known for the KTMicro, and a unit with an RDA5807 needs rds_group
 # Left out of tools/ci.sh's maximal configuration: what doesn't fit the RAM with DMR on (above). The USB network adapter
 # and everything that runs on it (about 30 KB together), zone sharing (about 6 KB there), Tier III trunking, P25
 # trunking and Phase 2 on it, satellite tracking, signaling tones and voice capture (off by default, a bench tool; about
