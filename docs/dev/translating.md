@@ -98,7 +98,7 @@ flags and collects the `TR_<KEY>` names left in the output (a `.tr` file beside 
 | | Comes from |
 |---|---|
 | Key numbers (`tr_keys.h`) | Every key in the source: a key has the same number in every build |
-| Text in the tables | The keys this build compiles. Any other key costs 1 byte per table (its empty string) |
+| Text in the tables | The keys this build compiles. Any other key costs 1 byte per table (its empty string). A text over 3 bytes that another one in the table repeats or ends with is stored once, and each repeat costs 4 bytes |
 
 The host tests and the simulator build the full tables (`--gen` without `--used`). The catalogs and `--sync`/`--check`
 read the whole source as before: a translator translates every string, built in or not.
