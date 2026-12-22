@@ -85,12 +85,14 @@ bool i2c_gpio_write(const i2c_gpio_t *bus, uint8_t addr7, const uint8_t *data, s
 bool i2c_gpio_write_read(const i2c_gpio_t *bus, uint8_t addr7, const uint8_t *w, size_t wn, uint8_t *r, size_t rn)
 {
 	start(bus);
-	bool ok = put(bus, (uint8_t)(addr7 << 1));
+	bool ok = wn == 0 || put(bus, (uint8_t)(addr7 << 1));
 	for (size_t i = 0; ok && i < wn; i++) {
 		ok = put(bus, w[i]);
 	}
 	if (ok) {
-		start(bus);	// repeated START
+		if (wn != 0) {
+			start(bus);	// repeated START
+		}
 		ok = put(bus, (uint8_t)((addr7 << 1) | 1u));
 	}
 	for (size_t i = 0; ok && i < rn; i++) {

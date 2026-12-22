@@ -21,7 +21,8 @@ typedef struct {
 
 // Write n bytes to the 7-bit address. True when the address and every byte were acknowledged
 bool i2c_gpio_write(const i2c_gpio_t *bus, uint8_t addr7, const uint8_t *data, size_t n);
-// Write wn bytes, repeated START, read rn bytes (ACK on all but the last). True when the writes were acknowledged
+// Write wn bytes, repeated START, read rn bytes (ACK on all but the last); wn 0: only the read. True when the address
+// and the writes were acknowledged
 bool i2c_gpio_write_read(const i2c_gpio_t *bus, uint8_t addr7, const uint8_t *w, size_t wn, uint8_t *r, size_t rn);
 // Nine clocks with SDA released and a STOP: frees a slave left holding SDA by an interrupted transfer (power-up)
 void i2c_gpio_recover(const i2c_gpio_t *bus);
