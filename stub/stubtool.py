@@ -2678,6 +2678,8 @@ def new_file(path):
     path = os.path.realpath(path)               # a symlink stays one: the file it names is replaced
     if os.path.isdir(path):
         raise IsADirectoryError("%s is a directory" % path)
+    if os.path.exists(path) and not os.access(path, os.W_OK):
+        raise PermissionError("%s is write-protected" % path)       # os.replace would not ask
     if os.path.exists(path) and not os.path.isfile(path):
         with open(path, "wb") as f:             # a device such as /dev/null
             yield f
@@ -4754,6 +4756,10 @@ def self_test():
               "a backup that can't be stored leaves the earlier one")
     finally:
         os.fsync = fsync
+    os.chmod(path, 0o444)
+    if not os.access(path, os.W_OK):            # root may write it all the same
+        check(isinstance(capture(path, b"x"), PermissionError) and held(path) == b"second", "a read-only backup is kept")
+    os.chmod(path, 0o644)
     check(isinstance(capture(tmp, b"x"), IsADirectoryError), "a directory is refused as the backup's file")
     os.remove(path)
     globals().update(LINK_WINDOW=0.2, PROOF_ROUNDS=1, BAUD_CACHE=os.path.join(tmp, "baud.json"))
