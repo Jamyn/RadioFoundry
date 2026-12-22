@@ -125,7 +125,7 @@ From the public datasheet (RDA Microelectronics, rev 1.1; register summary check
 
 | Item | Value |
 |---|---|
-| Bus | I2C, random access at 0x11: write reg, hi, lo; read reg, repeated START, hi, lo. Chip ID 0x58 in 0x00 bits 15:8 |
+| Bus | I2C, random access at 0x11: write reg, hi, lo; read reg, repeated START, hi, lo. Sequential access at 0x10: a read starts at 0x0A. Chip ID 0x58 in 0x00 bits 15:8 |
 | 0x02 | DHIZ b15, DMUTE b14 (1 = audio), MONO, BASS, RCLK non-calibrate b11, RCLK direct b10, SEEKUP b9, SEEK b8, SKMODE b7 (0 = wrap), CLK_MODE b6:4, RDS_EN b3, NEW_METHOD b2, SOFT_RESET b1, ENABLE b0 |
 | 0x03 | CHAN b15:6, TUNE b4, BAND b3:2 (2 = 76-108, 3 = 65-76 with 0x07 b9), SPACE b1:0 (2 = 50 kHz) |
 | 0x04 / 0x05 / 0x07 | de-emphasis 50 us b11, GPIO3 b5:4, GPIO2 b3:2, GPIO1 b1:0 (00 high impedance, 10 low, 11 high) / INT_MODE, SEEKTH b11:8, LNA port b7:6, VOLUME b3:0 / soft blend threshold, 65M mode b9, soft blend b1 |
@@ -200,19 +200,19 @@ the core's squelch levels (4.3) may not match it.
 
 ### 4.7 RDS
 
-`CONFIG_BCAST_RDS`. A broadcast receiver with an RDS decoder hands the core its groups (`hal_bcast_t.rds_enable`,
-`rds_group`; both NULL on a receiver without one). The core decodes them (`core/radio/rds.c`, from IEC 62106 / EN 50067;
+`CONFIG_BCAST_RDS`. A broadcast receiver with an RDS decoder hands the core its groups (`hal_bcast_t.rds_group`,
+NULL on a receiver without one). The core decodes them (`core/radio/rds.c`, from IEC 62106 / EN 50067;
 RBDS uses the same groups) and shows what the station sends.
 
 | Item | Behavior |
 |---|---|
-| Receiver | `rds_enable(true)` after each power-up. The status poll (`RADIO_POLL_MS`, 25 ms) reads `status()`, then `rds_group()`: one group at most per poll, about 11 groups a second on air. The RDA5807M driver reads 0x0C-0x0F only when the status read showed RDSR and RDSS, and drops a group equal to the last one (RDSR can still be up at the next poll) |
+| Receiver | Decodes whenever it is on. The status poll (`RADIO_POLL_MS`, 25 ms) reads `status()`, then `rds_group()`: one group at most per poll, about 11 groups a second on air. The RDA5807M driver reads 0x0A-0x0F in one sequential transfer, so the blocks and their error levels belong together. It passes a group on when RDSR and RDSS are set and the group differs from the last one (RDSR can still be up at the next poll), and never one read during a tune, which is the last station's |
 | Errors | The receiver corrects the blocks and grades A and B (0 none, 1 1-2 bits, 2 3-5 bits, 3 uncorrectable). A group whose block B is graded over 1 is dropped. Block A over 1: the group is used without its PI. C and D are not graded, so a text segment is taken only when the same characters arrive twice in a row |
-| PI | A new PI must arrive twice in a row. Then everything of the old one is dropped: another station on the frequency. A group with another PI before that is ignored |
+| PI | The first PI counts after 3 groups in a row, another one after 12 in a row (about 1 s): receivers pass damaged groups as good ones. Then everything of the old station is dropped. Until then a group with another PI is ignored |
 | PS | Group 0A / 0B, 2 characters per segment, 4 segments. Shown once all 4 are confirmed; later confirmed segments update it in place (a scrolling PS changes with them) |
-| RadioText | Group 2A (4 characters, 64 in all) or 2B (2, 32 in all). Shown once every segment up to 0x0D (or the last) is confirmed. A new A/B flag, or 2A turning to 2B, clears it at once |
+| RadioText | Group 2A (4 characters, 64 in all) or 2B (2, 32 in all). Shown once every segment up to 0x0D (or the last) is confirmed. A new A/B flag, or 2A turning to 2B, starts a new text; the old one stays on the screen until the new one is whole, since many stations send several in turn |
 | Characters | 0x20-0x7E as ASCII; controls (a line feed) as a space; 0x7F and up (the standard's accented letters) as `?`: the fonts have no glyphs for them |
-| RAM | The decoder (about 170 B) lives in the radio core; what it shows is published once beside the view (`radio_with_rds`, under the view's lock), not in `radio_view_t`, which every reading task copies. RadioText heard once is kept as a check byte per segment, not as text |
+| RAM | The decoder (about 200 B) lives in the radio core. What it shows is published once beside the view (`radio_get_rds`), not in `radio_view_t`, which every reading task copies. What each segment held last is kept as 16 bits, not as text |
 | Cleared | on a new frequency (a tune, or a seek reporting another one), when the receiver goes off, and on a new PI |
 | Screen | Home: the PS after the "Broadcast FM" chip where it fits, in the receive color. RadioText on the activity line under the meter ("Receiving" otherwise); on a panel with one activity line, instead of the meter. Text longer than the line is shown in parts broken at spaces, from its first part when it changes, a new part every 3 s |
 | Debug link | view section `rds` (53): `rds.pi` (hex, 0000 none) `rds.pty rds.tp rds.ta rds.groups rds.ps rds.rt` ([debuglink.md](debuglink.md)) |
@@ -240,8 +240,8 @@ The board must also set the capability bits; without them the code does nothing 
 | `tests/host/ktamfmTest.c` | the KTMicro receiver's set-up, AM mode, AM tune word, FM mode, FM tune word and set-apart channels, level, readings, the FM station test and standby |
 | `boards/*/tests` | each board's air band plan: the LO, the calibrated front-end setting (`trim_am`) and the squelch value |
 | `tests/host/uiFlowTest.c` | the FM broadcast step row on a radio with the receiver; AM in dual watch (a VFO and a channel pane, the signal line) |
-| `tests/host/rdsTest.c` | the RDS decoder: PI, PS, RadioText 2A / 2B, the A/B flag, error levels, a wrong block C or D heard once |
-| `tests/host/rda5807mTest.c` | RDS_EN through power-up, a group read only after RDSR and RDSS, the same group not passed twice |
-| `tests/host/radioListenBandsTest.c` | RDS switched on with the receiver, the name in the view, cleared on another channel |
+| `tests/host/rdsTest.c` | the RDS decoder: PI, PS, RadioText 2A / 2B, the A/B flag, error levels, a wrong block C or D heard once, damaged PIs |
+| `tests/host/rda5807mTest.c` | RDS_EN with each power-up, a group only with RDSR and RDSS, the same group not passed twice, none from before a tune, status and group in one transfer |
+| `tests/host/radioListenBandsTest.c` | the RDS name in the radio core, cleared on another channel |
 | `tests/host/uiFlowTest.c` | Home with the RDS name and RadioText |
 | `tests/hil/test_listen_bands.py` | the VFO at 118.0 MHz gives `am=1` (skipped with `am_fault=1`: this unit has no AM receiver); at 100.1 MHz `bcast=1` and `bcast_fault=0`. Nothing keys. With `--rds-mhz`, a station there gives `rds.pi` and `rds.ps` within 20 s, cleared after |
