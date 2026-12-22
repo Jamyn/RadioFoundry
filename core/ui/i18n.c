@@ -5,7 +5,9 @@
 // ones they never do (TRX). Each table keeps its strings in key order, NUL-terminated, "" for none, and where every
 // LANG_STRIDE-th one starts: a lookup steps over at most LANG_STRIDE - 1 strings. The English table has every key the
 // build compiles (the others are "": a switch that is off leaves its text out); a language's only the translated ones,
-// and one without a translation shows the English
+// and one without a translation shows the English. A string another one of its table is, or ends with, is stored as a
+// reference of 3 bytes: 1..LANG_REF_LAST with the high bits of the other's place in text, then two bytes of 7 bits with
+// the top bit set
 #include <stddef.h>
 #include <string.h>
 #include "i18n.h"
@@ -34,6 +36,8 @@ static const char *lookup(const lang_table_t *t, tr_id_t id)
 	const char *s = t->text + t->off[id / LANG_STRIDE];
 	for (uint16_t i = (uint16_t)(id % LANG_STRIDE); i > 0; i--)
 		s += strlen(s) + 1u;
+	if (s[0] > 0 && s[0] <= LANG_REF_LAST)
+		s = t->text + ((s[0] - 1u) << 14 | (s[1] & 0x7Fu) << 7 | (s[2] & 0x7Fu));
 	return s;
 }
 
