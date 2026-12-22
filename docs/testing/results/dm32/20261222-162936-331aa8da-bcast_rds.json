@@ -1,0 +1,61 @@
+{
+ "board": "dm32",
+ "commit": "331aa8daa2839d6602739470c7d7caeac477663e",
+ "date": "2026-12-22T16:29:36Z",
+ "dirty": false,
+ "features": [
+  "bcast_rds"
+ ],
+ "firmware": {
+  "board": "DM-32UV",
+  "codec": "dm32-049",
+  "display": "240x320x4",
+  "features": "P25,P25_TRUNK,NXDN,YSF,NXDN_SCRAMBLER,FM,SUBTONE,DMR,DMR_PRIVACY,DMR_TALKER_ALIAS,DMR_GPS,GPS,SATELLITE_TLE,APRS,APRS_AFSK,APRS_RX,APRS_IGATE,DMR_DATA_CORE,DMR_SMS,DMR_ARS,DMR_LRRP,DMR_SIGNALING,DMR_ROAMING,DMR_AES,DMR_TRUNK,DMR_TRUNK_TX,SFR,HOTSPOT,HOTSPOT_SPLIT,DMR_IP_GATEWAY,DMR_UDP_COMPRESS,NET_TCP,NET_PPP,NET_KISS,NET_HTTP,NET_WEBCTL,NET_RIGCTL,NET_APRSIS,MDNS,TFTP,TFTP_IDDB,IDDB_COMPACT,SNMP,VFO,AM_RX,BCAST_FM,BCAST_RDS,DIAG,UI_SETTINGS,CHANNEL_LIST,KEY_ASSIGN,CRASH_LOG,SUPPORT_INFO,SCAN,BEEP,FM_TX_TONES,DTMF,BATTERY_SAVE,CPS_FAST,DEBUGLINK,HOSTLINK",
+  "git": "331aa8da",
+  "proto": "1",
+  "view": "10"
+ },
+ "format": 1,
+ "granted": [
+  "bench",
+  "radio"
+ ],
+ "kind": "run",
+ "options": {},
+ "sources": {
+  "bcast_rds": {
+   "core/debuglink/debuglink_view.c": "0f61c7ef52fde70056952ffed6cc887c285d5e8b",
+   "core/hostlink/build_info.c": "04487f7121023d94e295b1c72ae16f5fc8f384d3",
+   "core/radio/radio.h": "8e942934509f74c10e3f0e40a4b5d6431b27cd43",
+   "core/radio/radio_sm.c": "bca5171be8bc276ce1ddad46bb654bc33b0994b4",
+   "core/radio/radio_sm.h": "980abe501488fd46c28e00eb452dcdfac7162567",
+   "core/radio/radio_task.c": "97de2bce6e4fcdcf5b780acf22bbe3d1d20707f0",
+   "core/radio/rds.c": "262300fdeaf092e1df8067e229d0e5a364941ee2",
+   "core/radio/rds.h": "2e16ab2a84c91051307045d0eb3fec205b143d4b",
+   "core/ui/ui_screens.c": "85b5e45f81d21ba0dc8e6641f38d49988d3388cb",
+   "core/ui/ui_svc.h": "f8c1bc1dced785b9e0b9184d66d471daf1ea5347",
+   "core/ui/ui_svc_radio.c": "3367d62eccdcd029adc34f2e44e0191581eb6375",
+   "core/ui/ui_svc_stub.c": "892ef69fe6b1f4748f9776e8302ff68ee89b91f0",
+   "docs/spec/airband-and-broadcast.md": "f459f0c6c27e8302ec81d20f2edc3f8db460cfc4",
+   "drivers/bcast/rda5807m/rda5807m.c": "05701810d2e9b997078d625c883a25e4b03a35f9",
+   "drivers/bcast/rda5807m/rda5807m.h": "d822cc41ad296a1244ec4e29f1a5393984d5e5c1",
+   "drivers/bcast/rda5807m/rda5807m_hal.c": "43e9ab7a7dfeea5645c3fa4f26de2e45b0afc4f3",
+   "hal/hal_bcast.h": "a13738d7a021bb10474b3760135fe6c7f3898b58"
+  }
+ },
+ "tests": [
+  {
+   "features": [
+    "bcast_rds"
+   ],
+   "id": "tests/hil/test_listen_bands.py::test_broadcast_rds",
+   "optional": [],
+   "outcome": "passed",
+   "required": true
+  }
+ ],
+ "tools": {
+  "pytest": "9.0.2",
+  "python": "3.14.4"
+ }
+}
