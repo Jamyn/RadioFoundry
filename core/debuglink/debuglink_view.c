@@ -89,21 +89,15 @@ static void tone(dl_text_t *t, const char *key, const subtone_t *s)
 }
 
 // RDS from the broadcast station playing: its own section, the core one being near the reply's size
-#if CONFIG_BCAST_RDS
-static void rds_keys(const rds_info_t *r, void *ctx)
-{
-	dl_text_t *t = ctx;
-	dl_text(t, "rds.built=1\nrds.pi=%04X\nrds.pty=%u\nrds.tp=%u\nrds.ta=%u\nrds.groups=%u\n", (unsigned)r->pi,
-		(unsigned)r->pty, (unsigned)r->tp, (unsigned)r->ta, (unsigned)r->groups);
-	dl_text_kv_str(t, "rds.ps", r->ps);
-	dl_text_kv_str(t, "rds.rt", r->rt);
-}
-#endif
-
 static void rds_section(dl_text_t *t)
 {
 #if CONFIG_BCAST_RDS
-	radio_with_rds(rds_keys, t);
+	rds_info_t r;
+	radio_get_rds(&r);
+	dl_text(t, "rds.built=1\nrds.pi=%04X\nrds.pty=%u\nrds.tp=%u\nrds.ta=%u\nrds.groups=%u\n", (unsigned)r.pi,
+		(unsigned)r.pty, (unsigned)r.tp, (unsigned)r.ta, (unsigned)r.groups);
+	dl_text_kv_str(t, "rds.ps", r.ps);
+	dl_text_kv_str(t, "rds.rt", r.rt);
 #else
 	dl_text(t, "rds.built=0\n");
 #endif

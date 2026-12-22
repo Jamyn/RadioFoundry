@@ -16,10 +16,9 @@
 
 #if CONFIG_BCAST_RDS
 // Home asks the radio core for the broadcast station's RDS: none here
-void radio_with_rds(void (*fn)(const rds_info_t *r, void *ctx), void *ctx)
+void radio_get_rds(rds_info_t *r)
 {
-	static const rds_info_t none;
-	fn(&none, ctx);
+	memset(r, 0, sizeof *r);
 }
 #endif
 

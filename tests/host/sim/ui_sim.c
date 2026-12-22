@@ -1423,7 +1423,7 @@ const radio_view_t *sim_view(void) { return &view; }
 void radio_get_view(radio_view_t *v) { *v = view; }
 #if CONFIG_BCAST_RDS
 static rds_info_t sim_rds;	// rdsrx; cleared with the rest at a reset
-void radio_with_rds(void (*fn)(const rds_info_t *r, void *ctx), void *ctx) { fn(&sim_rds, ctx); }
+void radio_get_rds(rds_info_t *r) { *r = sim_rds; }
 #endif
 uint32_t radio_view_serial(void) { return serial; }
 static int32_t sim_step;	// UI_SET_VFO_STEP: 0 auto (the width's), else 10 Hz units
@@ -3960,7 +3960,9 @@ static bool run_token(char *t, char *err, size_t len)
 			snprintf(err, len, "bad %s", t);
 			return false;
 		}
+		uint8_t rt_serial = sim_rds.rt_serial;
 		memset(&sim_rds, 0, sizeof(sim_rds));
+		sim_rds.rt_serial = (uint8_t)(rt_serial + 1u);
 		size_t n = (size_t)(comma - arg);
 		snprintf(sim_rds.ps, sizeof sim_rds.ps, "%.*s", (int)n, arg);
 		snprintf(sim_rds.rt, sizeof sim_rds.rt, "%s", comma + 1);

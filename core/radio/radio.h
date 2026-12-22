@@ -665,10 +665,9 @@ void radio_with_t3_view(void (*fn)(const radio_t3_view_t *x, void *ctx), void *c
 void radio_with_roam_detail(void (*fn)(const radio_roam_detail_t *d, void *ctx), void *ctx);
 #endif
 #if CONFIG_BCAST_RDS
-// Runs fn on the RDS of the broadcast station playing (airband-and-broadcast.md 4.7), as published with the view, under
-// its lock: all zero until received, cleared on a new frequency. Kept out of the view, which has a copy in every task
-// that reads it. fn must be short and take no other lock
-void radio_with_rds(void (*fn)(const rds_info_t *r, void *ctx), void *ctx);
+// The RDS of the broadcast station playing (airband-and-broadcast.md 4.7), as published with the view: empty until
+// received and after a new frequency. Kept out of the view, which has a copy in every task that reads it
+void radio_get_rds(rds_info_t *r);
 #endif
 // Bumped on every visible change, so the UI can redraw only when needed
 uint32_t radio_view_serial(void);

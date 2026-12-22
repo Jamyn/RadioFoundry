@@ -78,7 +78,7 @@ static satellite_service_t *const satellite_service = &satellite_service_state;
 static SemaphoreHandle_t satellite_lock;
 #endif
 #if CONFIG_BCAST_RDS
-static rds_info_t shared_rds;		// sm.rds.info published with it (radio_with_rds)
+static rds_info_t shared_rds;		// sm.rds.info published with it (radio_get_rds)
 #endif
 #if CONFIG_P25
 static radio_p25_settings_t pending_p25;	// radio_req_p25_settings -> the radio task, under view_lock
@@ -691,14 +691,14 @@ void radio_with_t3_view(void (*fn)(const radio_t3_view_t *x, void *ctx), void *c
 #endif
 
 #if CONFIG_BCAST_RDS
-void radio_with_rds(void (*fn)(const rds_info_t *r, void *ctx), void *ctx)
+void radio_get_rds(rds_info_t *r)
 {
 	if (view_lock == NULL) {
-		fn(&shared_rds, ctx);	// all zero: the radio task hasn't started
+		memset(r, 0, sizeof(*r));	// the radio task hasn't started
 		return;
 	}
 	xSemaphoreTake(view_lock, portMAX_DELAY);
-	fn(&shared_rds, ctx);
+	*r = shared_rds;
 	xSemaphoreGive(view_lock);
 }
 #endif
