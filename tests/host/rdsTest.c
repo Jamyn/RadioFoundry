@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
-// The RDS / RBDS group decoder (core/radio/rds.c; airband-and-broadcast.md 4.6): groups built as the standard lays
+// The RDS / RBDS group decoder (core/radio/rds.c; airband-and-broadcast.md 4.7): groups built as the standard lays
 // them out (IEC 62106: PS in 0A / 0B, RadioText in 2A / 2B), with the receiver's block error levels
 #include <stdio.h>
 #include <string.h>

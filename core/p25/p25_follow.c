@@ -20,7 +20,7 @@ _Static_assert(sizeof(p25_follow_t) <= 480, "the trunking follower grew past its
 
 enum { PH_DWELL, PH_IDENT, PH_BACKOFF };
 // Why a voice channel is left
-enum { LEAVE_TERM, LEAVE_ENC, LEAVE_OTHER };
+enum { LEAVE_TERM, LEAVE_ENC, LEAVE_WRONG, LEAVE_OTHER };
 
 static bool elapsed(uint32_t now, uint32_t since, uint32_t ms)
 {
@@ -195,8 +195,17 @@ static void hunt_try(p25_follow_t *f, uint32_t now)
 
 static void acc_lost(p25_follow_t *f);
 
+static void regroup_clear(p25_follow_t *f)
+{
+	if (f->hold_tg == f->supergroup)
+		f->hold_tg = 0;
+	f->supergroup = 0;
+	f->regroup_opts = 0;
+}
+
 static void hunt_start(p25_follow_t *f, uint32_t now)
 {
+	regroup_clear(f);
 	acc_lost(f);
 	f->view.state = P25_FOLLOW_HUNT;
 	count(&f->view.hunts);
@@ -231,8 +240,10 @@ static bool group_wanted(const p25_follow_t *f, uint16_t tg, uint32_t now)
 	if (!tg)
 		return false;
 	if (f->hold_tg && c->hold_ms && !elapsed(now, f->t_hold, c->hold_ms))
-		return tg == f->hold_tg;
-	if ((c->flags & P25_FOLLOW_ALL_GROUPS) || tg == c->talk_group)
+		return tg == f->hold_tg || (f->supergroup &&
+			((tg == f->supergroup && f->hold_tg == c->talk_group) ||
+			 (tg == c->talk_group && f->hold_tg == f->supergroup)));
+	if ((c->flags & P25_FOLLOW_ALL_GROUPS) || tg == c->talk_group || tg == f->supergroup)
 		return true;
 	for (uint8_t i = 0; i < c->ngroups; i++)
 		if (c->groups[i] == tg)
@@ -268,7 +279,7 @@ static bool consider(p25_follow_t *f, uint8_t op, bool unit, uint16_t ch, uint16
 	// The call just left on its terminator: its updates go on a little while, and so do the grants of our own call
 	// (we talked, the site repeats them). An encrypted call skipped: its grants repeated and its updates (which carry
 	// no service options) are skipped for as long as they come
-	if ((update || f->left_enc || (src && src == c->unit_id)) && ch == f->left_ch && tg == f->left_tg && !elapsed(now, f->t_left, P25_FOLLOW_REJOIN_MS)) {
+	if ((update || f->left_wrong || f->left_enc || (src && src == c->unit_id)) && ch == f->left_ch && tg == f->left_tg && !elapsed(now, f->t_left, P25_FOLLOW_REJOIN_MS)) {
 		if (f->left_enc)
 			f->t_left = now;
 		return false;
@@ -278,6 +289,7 @@ static bool consider(p25_follow_t *f, uint8_t op, bool unit, uint16_t ch, uint16
 		refuse(f, P25_REFUSE_ENC, tg);
 		f->left_ch = ch;
 		f->left_tg = tg;
+		f->left_wrong = false;
 		f->left_enc = true;
 		f->t_left = now;
 		return false;
@@ -287,11 +299,15 @@ static bool consider(p25_follow_t *f, uint8_t op, bool unit, uint16_t ch, uint16
 		refuse(f, P25_REFUSE_NO_IDEN, tg);
 		return false;
 	}
-	if (i->flags & IDEN_TDMA) {
-		count(&f->view.tdma);
+	// Phase 2 receive takes two-slot carriers only; other TDMA channel types stay refused
+	if ((i->flags & IDEN_TDMA) && (!c->phase2 || i->slots != 2)) {
+		f->view.tdma++;	// wraps, never sticks: the radio task's Phase 2 notice watches it move
 		refuse(f, P25_REFUSE_TDMA, tg);
 		return false;
 	}
+	// A two-slot carrier's channel numbers count its slots: the carrier is the number over the slots (chan_hz), the
+	// slot what is left
+	f->view.slot = (i->flags & IDEN_TDMA) ? (uint8_t)((ch & 0xFFFu) % i->slots) : 0xFF;
 	f->view.state = P25_FOLLOW_VOICE;
 	f->view.voice_hz = hz;
 	f->view.unit_call = unit;
@@ -310,16 +326,18 @@ static bool consider(p25_follow_t *f, uint8_t op, bool unit, uint16_t ch, uint16
 // not joined again on its updates
 static void leave(p25_follow_t *f, uint8_t why, uint32_t now)
 {
-	bool keep = why == LEAVE_TERM || why == LEAVE_ENC;
+	bool keep = why != LEAVE_OTHER;
 
-	if (!f->view.unit_call && f->cfg->hold_ms && why != LEAVE_ENC) {
+	if (!f->view.unit_call && f->cfg->hold_ms && why != LEAVE_ENC && why != LEAVE_WRONG) {
 		f->hold_tg = f->view.tg;
 		f->t_hold = now;
 	}
 	f->left_tg = keep ? f->view.tg : 0;
 	f->left_ch = keep ? f->left_ch : 0;
+	f->left_wrong = why == LEAVE_WRONG;
 	f->left_enc = why == LEAVE_ENC;
 	f->t_left = now;
+	f->view.slot = 0xFF;
 	f->view.cc = f->good;
 	f->view.cc_hz = cc_hz(f, f->good);
 	if (!f->view.cc_hz) {
@@ -336,7 +354,7 @@ static void leave(p25_follow_t *f, uint8_t why, uint32_t now)
 // ── The transmit side: registration, affiliation, voice requests (docs/spec/p25-trunking.md 5) ──
 static bool tx_on(const p25_follow_t *f)
 {
-	return (f->cfg->flags & P25_FOLLOW_TX) && f->cfg->unit_id;
+	return (f->cfg->flags & P25_FOLLOW_TX) && f->cfg->unit_id && !f->view.unverified;
 }
 
 static uint32_t acc_rand(p25_follow_t *f, uint32_t span)
@@ -364,6 +382,18 @@ static void acc_drop(p25_follow_t *f)
 	f->acc.sent = false;
 }
 
+// A blocked system (p25_wacn_no_tx, p25_sysid_no_tx): the transmit side goes silent until p25_follow_begin, whatever
+// is heard or answered later
+static void sys_block(p25_follow_t *f)
+{
+	f->acc.blocked = true;
+	f->view.sys_ok = false;
+	f->view.reg = P25_REG_BLOCKED;
+	if (f->view.req == P25_REQ_WAIT || f->view.req == P25_REQ_QUEUED)
+		f->view.req = P25_REQ_IDLE;
+	acc_drop(f);
+}
+
 static void denied(p25_follow_t *f, uint8_t svc, uint8_t reason)
 {
 	f->view.deny_svc = svc;
@@ -387,6 +417,7 @@ static void reg_start(p25_follow_t *f, uint32_t now)
 
 static void aff_start(p25_follow_t *f, uint32_t now)
 {
+	regroup_clear(f);
 	if (!f->cfg->talk_group) {
 		f->view.reg = P25_REG_READY;	// nothing to affiliate to
 		acc_drop(f);
@@ -404,6 +435,7 @@ static void acc_lost(p25_follow_t *f)
 
 	a->site_heard = false;
 	a->cc_chan = 0;
+	f->view.sys_ok = false;	// (the next control channel is verified again)
 	f->view.rfss = f->view.site = 0xFF;
 	if (f->view.req == P25_REQ_WAIT || f->view.req == P25_REQ_QUEUED)
 		f->view.req = P25_REQ_TIMEOUT;
@@ -419,7 +451,7 @@ static void acc_site(p25_follow_t *f)
 	uint8_t r = f->view.reg;
 
 	a->site_heard = true;
-	if (r == P25_REG_OFF || r == P25_REG_IDLE || r == P25_REG_NO_TX)
+	if (f->acc.blocked || r == P25_REG_OFF || r == P25_REG_IDLE || r == P25_REG_NO_TX)
 		return;
 	if (a->reg_site == 0xFF) {
 		// Registration began before the site was heard: it is this one
@@ -443,6 +475,13 @@ static void acc_send(p25_follow_t *f, uint32_t now)
 	uint8_t blk[P25_TSBK_BYTES];
 	p25_isp_t m;
 
+	// (acc_tick sends nothing in either case; this is the last door before the air)
+	if (f->acc.blocked) {
+		acc_drop(f);
+		return;
+	}
+	if (!f->view.sys_ok)
+		return;
 	if (!hz) {
 		if (a->pend == P25_ISP_GRP_V_REQ)
 			f->view.req = P25_REQ_NO_CHAN;
@@ -489,10 +528,10 @@ static void acc_tick(p25_follow_t *f, uint32_t now)
 {
 	p25_follow_acc_t *a = &f->acc;
 
-	if (!tx_on(f))
+	if (!tx_on(f) || f->acc.blocked)
 		return;
 	if (!(f->cfg->flags & P25_FOLLOW_NO_REG)) {
-		if (f->view.reg == P25_REG_IDLE && (a->site_heard || elapsed(now, a->t_cc, P25_ACC_SITE_MS))) {
+		if (f->view.reg == P25_REG_IDLE && f->view.sys_ok && (a->site_heard || elapsed(now, a->t_cc, P25_ACC_SITE_MS))) {
 			reg_start(f, now);
 		} else if (f->view.reg == P25_REG_RETRY && elapsed(now, a->t_sent, a->backoff)) {
 			a->backoff = a->backoff * 2 > P25_ACC_RETRY_MAX ? P25_ACC_RETRY_MAX : a->backoff * 2;
@@ -515,7 +554,8 @@ static void acc_tick(p25_follow_t *f, uint32_t now)
 		return;
 	}
 	// Sent only after a block of this channel was heard since the tune, so its status symbols are known
-	if ((int32_t)(now - a->t_next) < 0 || !a->heard)
+	// ... and, on this control channel, after its network status broadcast verified the system (TIA-102.AABD-B 5)
+	if ((int32_t)(now - a->t_next) < 0 || !a->heard || !f->view.sys_ok)
 		return;
 	if (a->busy) {
 		count8(&f->view.inb_busy);
@@ -538,6 +578,8 @@ static void acc_block(p25_follow_t *f, const p25_tsbk_t *m, uint32_t now)
 	const p25_follow_cfg_t *c = f->cfg;
 	p25_follow_acc_t *a = &f->acc;
 
+	if (f->acc.blocked)
+		return;
 	switch (m->kind) {
 	case P25_TSBK_REG_RSP:
 		if (m->u.reg.id != c->unit_id || f->view.reg != P25_REG_WAIT || !acc_asked(f, P25_ISP_U_REG_REQ))
@@ -631,6 +673,88 @@ static bool acc_grant(p25_follow_t *f, uint8_t op, const p25_grant_t *g, uint32_
 	return true;
 }
 
+// AABH sections 2-5. Track only the selected WGID. Never feed a regroup grant
+// to the access state machine, even if its source happens to be our unit ID.
+static uint16_t group_word(const uint8_t *p)
+{
+	return (uint16_t)(p[0] << 8 | p[1]);
+}
+
+static void regroup(p25_follow_t *f, const uint8_t *b, const p25_tsbk_t *m, uint32_t now)
+{
+	uint16_t member = f->cfg->talk_group;
+	uint16_t sg;
+	uint8_t opts = 0;
+
+	if (!member || m->prot || f->view.unverified)
+		return;
+	if (m->mfid == 0xA4 && m->opcode == 0x30) {
+		opts = b[2];
+		sg = group_word(b + 3);
+		if (!sg || !(opts & 31))
+			return;
+		bool same = sg == f->supergroup && f->regroup_opts;
+		bool seq = (opts & 31) == (f->regroup_opts & 31);
+
+		if (!(opts & 0x20)) {
+			if (same && seq)
+				regroup_clear(f);
+			return;
+		}
+		if (!(opts & 0x40) || group_word(b + 8) != member) {
+			if (same && !seq)
+				regroup_clear(f);
+			return;
+		}
+	} else if (m->mfid == 0x90 && m->opcode <= 1) {
+		sg = group_word(b + 2);
+		if (!sg)
+			return;
+		bool match = false;
+
+		for (unsigned i = 4; i <= 8; i += 2) {
+			uint16_t id = group_word(b + i);
+
+			if (id == member || (m->opcode == 1 && id == sg))
+				match = true;
+		}
+		if (!match)
+			return;
+		if (m->opcode == 1) {
+			if (sg == f->supergroup && !f->regroup_opts)
+				regroup_clear(f);
+			return;
+		}
+	} else {
+		if (m->mfid != 0x90 || !f->supergroup || f->regroup_opts ||
+		    (m->opcode != 2 && m->opcode != 3))
+			return;
+		// The two implicit grants share the standard group grant layouts.
+		uint8_t grant[P25_TSBK_BYTES] = { 0 };
+		p25_tsbk_t msg;
+
+		grant[0] = m->opcode == 2 ? P25_OP_GRP_V_GRANT : P25_OP_GRP_V_UPDT;
+		memcpy(grant + 2, b + 2, 8);
+		if (!p25_tsbk_parse(grant, &msg))
+			return;
+		const p25_grant_t *g = &msg.u.grant;
+
+		count(&f->view.grants);
+		if (f->view.req == P25_REQ_WAIT || f->view.req == P25_REQ_QUEUED)
+			return;
+		if (g->tg == f->supergroup)
+			consider(f, msg.opcode, false, g->ch, g->tg, 0, g->src, g->has_svc, g->svc, now);
+		else if (g->ch2 && g->tg2 == f->supergroup)
+			consider(f, msg.opcode, false, g->ch2, g->tg2, 0, 0, false, 0, now);
+		return;
+	}
+	if (sg != f->supergroup)
+		regroup_clear(f);
+	f->supergroup = sg;
+	f->regroup_opts = opts;
+	f->t_regroup = now;
+}
+
 // ── Blocks ──
 static void on_block(p25_follow_t *f, const uint8_t blk[P25_TSBK_BYTES], uint16_t nac, uint32_t now)
 {
@@ -680,6 +804,10 @@ static void on_block(p25_follow_t *f, const uint8_t blk[P25_TSBK_BYTES], uint16_
 	}
 	f->t_good = now;
 	f->acc.heard = true;
+	if (f->supergroup && elapsed(now, f->t_regroup, P25_FOLLOW_REGROUP_MS))
+		regroup_clear(f);
+	if (m.kind == P25_TSBK_MFR)
+		regroup(f, blk, &m, now);
 	if (!known)
 		return;
 	switch (m.kind) {
@@ -694,11 +822,21 @@ static void on_block(p25_follow_t *f, const uint8_t blk[P25_TSBK_BYTES], uint16_
 			hunt_start(f, now);
 			return;
 		}
+		if (p25_wacn_no_tx(m.u.net.wacn) || p25_sysid_no_tx(m.u.net.sysid))
+			sys_block(f);
+		else if (!f->acc.blocked)
+			f->view.sys_ok = true;
+		if (f->view.sysid != m.u.net.sysid || f->view.wacn != m.u.net.wacn)
+			regroup_clear(f);
 		f->view.wacn = m.u.net.wacn;
 		f->view.sysid = m.u.net.sysid;
 		f->acc.cc_chan = m.u.net.ch;
 		break;
 	case P25_TSBK_RFSS:
+		if (p25_sysid_no_tx(m.u.site.sysid))
+			sys_block(f);
+		if (f->view.sysid != m.u.site.sysid)
+			regroup_clear(f);
 		f->view.sysid = m.u.site.sysid;
 		f->view.rfss = m.u.site.rfss;
 		f->view.site = m.u.site.site;
@@ -717,6 +855,10 @@ static void on_block(p25_follow_t *f, const uint8_t blk[P25_TSBK_BYTES], uint16_
 		const p25_grant_t *g = &m.u.grant;
 
 		count(&f->view.grants);
+		// An ordinary member grant ends a two-way patch, but not simulselect.
+		if (f->supergroup && !(f->regroup_opts & 0x80) && !g->unit && !f->view.unverified &&
+		    (g->tg == c->talk_group || (g->ch2 && g->tg2 == c->talk_group)))
+			regroup_clear(f);
 		// While we ask for a channel, nothing else is followed
 		if (acc_grant(f, m.opcode, g, now) || f->view.req == P25_REQ_WAIT || f->view.req == P25_REQ_QUEUED)
 			break;
@@ -751,7 +893,7 @@ void p25_follow_begin(p25_follow_t *f, const p25_follow_cfg_t *cfg, const p25_fo
 	f->good = 0xFF;
 	f->view.wacn = UINT32_MAX;
 	f->view.sysid = UINT16_MAX;
-	f->view.rfss = f->view.site = 0xFF;
+	f->view.rfss = f->view.site = f->view.slot = 0xFF;
 	for (uint8_t n = 0; cfg->iden && n < P25_FOLLOW_IDENS; n++) {
 		const p25_follow_iden_t *p = &cfg->iden[n];
 		p25_follow_iden_e *i = &f->iden[n];
@@ -781,6 +923,10 @@ void p25_follow_begin(p25_follow_t *f, const p25_follow_cfg_t *cfg, const p25_fo
 	if (!f->acc.rng)
 		f->acc.rng = 1;
 	f->view.reg = !tx_on(f) || (cfg->flags & P25_FOLLOW_NO_REG) ? P25_REG_OFF : P25_REG_IDLE;
+	if (p25_wacn_no_tx(cfg->wacn) || p25_sysid_no_tx(cfg->sysid)) {
+		f->acc.blocked = true;
+		f->view.reg = P25_REG_BLOCKED;
+	}
 	f->view.deny_svc = 0xFF;
 	f->seq = 1;
 	hunt_start(f, now);
@@ -803,7 +949,7 @@ void p25_follow_retuned(p25_follow_t *f, uint32_t now)
 	if (f->view.state == P25_FOLLOW_VOICE)
 		f->t_call = f->t_good = now;
 	else if (f->view.state == P25_FOLLOW_CONTROL)
-		f->t_good = now;
+		f->t_regroup = f->t_good = now;
 	view_end(f);
 }
 
@@ -813,6 +959,7 @@ void p25_follow_tsbk(p25_follow_t *f, const uint8_t blk[P25_TSBK_BYTES], uint16_
 		return;
 	view_begin(f);
 	f->view.blocks++;
+	f->view.unverified = false;	// a block that passed its CRC
 	on_block(f, blk, nac, now);
 	view_end(f);
 }
@@ -824,6 +971,10 @@ void p25_follow_unit(p25_follow_t *f, const p25_rx_unit_t *u, uint32_t now)
 	if (f->tuning || f->view.state == P25_FOLLOW_OFF)
 		return;
 	view_begin(f);
+	// A voice channel's link control may carry the network or RFSS status broadcast: a blocked system there blocks
+	// as it does here
+	if (p25_unit_sys_no_tx(u))
+		sys_block(f);
 	switch (u->duid) {
 	case P25_DUID_TSDU: {
 		uint8_t n = u->nsyms <= p25_blocks_syms(1) ? 1 : u->nsyms <= p25_blocks_syms(2) ? 2 : 3;
@@ -834,10 +985,13 @@ void p25_follow_unit(p25_follow_t *f, const p25_rx_unit_t *u, uint32_t now)
 			f->acc.busy = p25_status_get(u->air, (uint16_t)(nss - 1)) == P25_SS_BUSY;
 
 		for (uint8_t k = 0; k < n && !f->tuning; k++) {
-			if (p25_block_get(u->air, k, blk) < 0) {
+			bool good = p25_block_get(u->air, k, blk) >= 0;
+			if (!good && !((f->cfg->flags & P25_FOLLOW_BAD_CRC) && rx_seen(&f->seen, blk, P25_TSBK_BYTES))) {
 				f->view.crc_fail++;
 				continue;
 			}
+			f->view.crc_taken += !good;
+			f->view.unverified = !good;
 			f->view.blocks++;
 			on_block(f, blk, u->nac, now);
 		}
@@ -851,9 +1005,14 @@ void p25_follow_unit(p25_follow_t *f, const p25_rx_unit_t *u, uint32_t now)
 		if (p25_block_get(u->air, 0, blk) < 0) {
 			f->view.crc_fail++;
 		} else if (p25_mbt_parse(blk, &h)) {
-			// Recognized and counted; its data blocks are not decoded
+			// Explicit status is validated before entering the common identity path.
 			count(&f->view.mbt);
 			f->view.mbt_op = h.opcode;
+			if (p25_mbt_status(u, blk)) {
+				f->view.unverified = false;
+				f->view.blocks++;
+				on_block(f, blk, u->nac, now);
+			}
 		} else {
 			count(&f->view.pdu_other);
 		}
@@ -877,16 +1036,23 @@ void p25_follow_unit(p25_follow_t *f, const p25_rx_unit_t *u, uint32_t now)
 	view_end(f);
 }
 
+uint16_t p25_follow_alias(const p25_follow_t *f)
+{
+	return (f->regroup_opts & 0x80) && f->view.tg == f->cfg->talk_group ?
+		f->supergroup : 0;
+}
+
 void p25_follow_call(p25_follow_t *f, const p25_call_t *c, uint32_t now)
 {
 	if (f->tuning || f->view.state != P25_FOLLOW_VOICE || f->view.req == P25_REQ_TALK)
 		return;
 	view_begin(f);
-	if (c->have_lc && c->lc.lcf == P25_LCF_GROUP && !f->view.unit_call && c->lc.tgid != f->view.tg) {
+	if (c->have_lc && c->lc.lcf == P25_LCF_GROUP && !f->view.unit_call && c->lc.tgid != f->view.tg &&
+	    (!c->lc.tgid || c->lc.tgid != p25_follow_alias(f))) {
 		// Not the call granted (the channel was given to another one meanwhile)
 		count(&f->view.wrong_call);
-		leave(f, LEAVE_OTHER, now);
-	} else if (c->have_alg && c->algid != P25_ALGID_CLEAR) {
+		leave(f, LEAVE_WRONG, now);
+	} else if ((c->have_alg && c->algid != P25_ALGID_CLEAR) || (c->have_lc && c->lc.regroup_enc)) {
 		f->view.enc = true;
 		if (f->cfg->flags & P25_FOLLOW_SKIP_ENC) {
 			count(&f->view.enc_skip);
@@ -898,6 +1064,40 @@ void p25_follow_call(p25_follow_t *f, const p25_call_t *c, uint32_t now)
 	}
 	view_end(f);
 }
+
+#if CONFIG_P25_PHASE2
+void p25_follow_slot(p25_follow_t *f, uint8_t ev, uint32_t src, uint32_t now)
+{
+	if (f->tuning || f->view.state != P25_FOLLOW_VOICE || f->view.slot == 0xFF)
+		return;
+	view_begin(f);
+	switch (ev) {
+	case P25_FOLLOW_SLOT_VOICE:
+		f->t_good = now;
+		if (src && !f->view.src)
+			f->view.src = src;
+		break;
+	case P25_FOLLOW_SLOT_WRONG:
+		count(&f->view.wrong_call);
+		leave(f, LEAVE_WRONG, now);
+		break;
+	case P25_FOLLOW_SLOT_END:
+		leave(f, LEAVE_TERM, now);
+		break;
+	case P25_FOLLOW_SLOT_ENC:
+		f->view.enc = true;
+		if (f->cfg->flags & P25_FOLLOW_SKIP_ENC) {
+			count(&f->view.enc_skip);
+			refuse(f, P25_REFUSE_ENC, f->view.tg);
+			leave(f, LEAVE_ENC, now);
+		}
+		break;
+	default:
+		break;
+	}
+	view_end(f);
+}
+#endif
 
 void p25_follow_tick(p25_follow_t *f, uint32_t now)
 {
@@ -963,9 +1163,11 @@ void p25_follow_view(const p25_follow_t *f, p25_follow_view_t *out)
 
 uint8_t p25_follow_can_talk(const p25_follow_view_t *v, uint8_t flags)
 {
-	if (!(flags & P25_FOLLOW_TX) || v->reg == P25_REG_NO_TX)
+	if (!(flags & P25_FOLLOW_TX) || v->reg == P25_REG_NO_TX || v->unverified)
 		return P25_TALK_OFF;
-	if (v->state != P25_FOLLOW_CONTROL && v->state != P25_FOLLOW_VOICE)
+	if (v->reg == P25_REG_BLOCKED)
+		return P25_TALK_BLOCKED;
+	if ((v->state != P25_FOLLOW_CONTROL && v->state != P25_FOLLOW_VOICE) || !v->sys_ok)
 		return P25_TALK_NO_CC;
 	if (!(flags & P25_FOLLOW_NO_REG) && v->reg != P25_REG_READY)
 		return P25_TALK_NOT_REG;

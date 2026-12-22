@@ -69,6 +69,9 @@ test("adapter: the chip from the USB vendor id, the radio's own USB, WebUSB's pr
 	assert.equal(s(0x1A86, 0x7523).chip, "CH340");
 	assert.equal(s(0x10C4, 0xEA60).chip, "CP210x");
 	assert.equal(s(0x067B, 0x2303).chip, "PL2303");
+	assert.equal(s(0x2100, 0x9E5D).chip, "FTDI", "RT Systems' USB-K4Y: an FTDI chip under its own vendor id");
+	assert.equal(s(0x1209, 0x7388).chip, "AIOC", "AIOC: exact pid.codes product id");
+	assert.equal(s(0x1209, 0x0001).chip, "other", "other pid.codes devices are not AIOC");
 	assert.equal(s(0x1FC9, 0x0094).chip, "radio USB");
 	assert.equal(s(0x1FC9, 0x0095).chip, "other");
 	assert.equal(s(0x2E8A, 0x000A).chip, "other");
@@ -325,14 +328,16 @@ test("an error with a catalog key is grouped by the key, so a translated message
 	assert.deepEqual(plain.tags, { stage: "x", code: "5" });
 });
 
-test("the report line under a failure links the community group and the GitHub issues, when the site names them", async () => {
+test("the report line under a failure links Discord, the community group and the GitHub issues, when the site names them", async () => {
 	const withLinks = await import("../static/js/report.js?community");
-	globalThis.fetch = async () => ({ ok: true, status: 200, json: async () => ({ community: "https://www.facebook.com/groups/radiofoundry/", repo: "https://github.com/radiofoundry/radiofoundry" }) });
+	globalThis.fetch = async () => ({ ok: true, status: 200, json: async () => ({ discord: "https://discord.gg/V5qZWtJwXk", community: "https://www.facebook.com/groups/radiofoundry/", repo: "https://github.com/radiofoundry/radiofoundry" }) });
 	await withLinks.initReporting({ tool: "flasher", context: () => ({}) });
 	const links = find(withLinks.reportLine(), (e) => e.tagName === "A");
 	assert.deepEqual(links.map((a) => [a.attrs.href, a.textContent]), [
+		["https://discord.gg/V5qZWtJwXk", en["report.discord"]],
 		["https://www.facebook.com/groups/radiofoundry/", en["report.community"]],
 		["https://github.com/radiofoundry/radiofoundry/issues/new/choose", en["report.issue"]]]);
+	assert.equal(find(links[0], (e) => e.tagName === "SPAN")[0]?.className, "icon icon-discord");
 	// a site without them: the report button alone, no empty "Get help:"
 	const bare = await import("../static/js/report.js?bare");
 	globalThis.fetch = async () => ({ ok: true, status: 200, json: async () => ({}) });

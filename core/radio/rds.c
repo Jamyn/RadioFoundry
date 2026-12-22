@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
-// RDS / RBDS group decoder (rds.h; docs/spec/airband-and-broadcast.md 4.6)
+// RDS / RBDS group decoder (rds.h; docs/spec/airband-and-broadcast.md 4.7)
 #include "config.h"
 
 #if CONFIG_BCAST_RDS	// the whole file

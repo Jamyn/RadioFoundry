@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
-// RDS / RBDS group decoder (CONFIG_BCAST_RDS; docs/spec/airband-and-broadcast.md 4.6). From the public standard
+// RDS / RBDS group decoder (CONFIG_BCAST_RDS; docs/spec/airband-and-broadcast.md 4.7). From the public standard
 // (IEC 62106 / EN 50067; RBDS is NRSC-4 in the Americas, the same groups). The broadcast receiver chip does the
 // demodulation, block sync and error correction; this takes its groups of four 16-bit blocks and keeps what a
 // listener reads: the program identification, the program service name (groups 0A / 0B) and RadioText (2A / 2B).
