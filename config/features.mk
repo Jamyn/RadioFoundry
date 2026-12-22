@@ -271,8 +271,8 @@ CONFIG_AM_RX ?= $(CONFIG_FM)
 # chip, receive only (board.bcast, CAP_BCAST_FM; docs/spec/airband-and-broadcast.md). Off where there is none
 CONFIG_BCAST_FM ?= y
 # RDS / RBDS on broadcast FM: the receiver chip's decoded groups give the station's name and RadioText on Home
-# (core/radio/rds.c, hal_bcast_t rds_*; docs/spec/airband-and-broadcast.md 4.7). Needs BCAST_FM; a receiver without
-# an RDS decoder leaves the hooks empty and shows nothing
+# (core/radio/rds.c, hal_bcast_t.rds_group; docs/spec/airband-and-broadcast.md 4.7). Needs BCAST_FM; a receiver without
+# an RDS decoder leaves the hook empty and shows nothing
 CONFIG_BCAST_RDS ?= $(CONFIG_BCAST_FM)
 # receive past the band table: a range in board.bands (rx_ext_count) that receives only while Settings > Advanced says
 # so, off by default, never transmit (docs/spec/radio-features.md). Off where the chip documents give no range

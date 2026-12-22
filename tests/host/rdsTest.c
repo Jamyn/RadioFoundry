@@ -190,12 +190,65 @@ static void test_rt(void)
 	CHECK(strcmp(r.info.rt, "AB C") == 0);
 }
 
+// A text changed without the A/B flag: never a mix of the two, one change on the screen
+static void test_rt_same_flag(void)
+{
+	rds_t r;
+	rds_reset(&r);
+	static const char one[] = "Song one by artist A\r   ", two[] = "Tune two by singer B\r   ";
+	rt2a_all(&r, 0, one, 6);
+	rt2a_all(&r, 0, one, 6);
+	CHECK(strcmp(r.info.rt, "Song one by artist A") == 0);
+	uint8_t serial = r.info.rt_serial;
+	for (int k = 0; k < 4; k++) {
+		for (unsigned seg = 0; seg < 6; seg++) {
+			rt2a(&r, 0, seg, two);
+			CHECK(strcmp(r.info.rt, one) != 0 && (strcmp(r.info.rt, "Song one by artist A") == 0 ||
+				strcmp(r.info.rt, "Tune two by singer B") == 0));
+		}
+	}
+	CHECK(strcmp(r.info.rt, "Tune two by singer B") == 0 && r.info.rt_serial == (uint8_t)(serial + 1u));
+}
+
+// The end mark is RadioText's: in a name a control character is a space, and the name waits for all its segments
+static void test_ps_control(void)
+{
+	rds_t r;
+	rds_reset(&r);
+	ps(&r, PI, 0, "A\rBCDEFG", 0);
+	ps(&r, PI, 0, "A\rBCDEFG", 0);
+	CHECK(r.info.ps[0] == 0);
+	ps_all(&r, "A\rBCDEFG");
+	ps_all(&r, "A\rBCDEFG");
+	CHECK(strcmp(r.info.ps, "A BCDEFG") == 0);
+}
+
+// While another PI is being counted, a group whose block A is unreadable may be the other station's
+static void test_pi_unreadable(void)
+{
+	rds_t r;
+	rds_reset(&r);
+	for (int k = 0; k < 3; k++)
+		ps_all(&r, "ONE     ");
+	const uint16_t g[4] = { 0, blk_b(0, 0, 0), 0, ('T' << 8) | 'W' };
+	ps(&r, 0x5555u, 0, "TWO     ", 0);
+	for (int k = 0; k < 4; k++)
+		CHECK(!rds_group(&r, g, RDS_ERR_BAD, RDS_ERR_NONE));
+	CHECK(strcmp(r.info.ps, "ONE") == 0);
+	ps(&r, PI, 0, "ONE     ", 0);		// back on the station: such groups count again
+	rds_group(&r, g, RDS_ERR_BAD, RDS_ERR_NONE);
+	CHECK(rds_group(&r, g, RDS_ERR_BAD, RDS_ERR_NONE) && strcmp(r.info.ps, "TWE") == 0);
+}
+
 int main(void)
 {
 	test_ps();
 	test_errors();
 	test_pi();
 	test_rt();
+	test_rt_same_flag();
+	test_ps_control();
+	test_pi_unreadable();
 	printf("rdsTest: %d checks, %s\n", checks, failures ? "FAILED" : "all passed");
 	return failures != 0;
 }

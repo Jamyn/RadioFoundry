@@ -631,6 +631,29 @@ static void test_bcast_rds(void)
 	req(RREQ_ZONE_POS, 6);
 	run(50);
 	CHECK(bc.on && sm.rds.info.ps[0] == 0);
+	// From one station straight to another: the receiver stays on, the name goes
+	bc.rds_n = bc.rds_next = 0;
+	for (int k = 0; k < 2; k++) {
+		for (unsigned seg = 0; seg < 4; seg++)
+			rds_ps(0x1234u, seg, "WXYZ FM ");
+	}
+	run(400);
+	CHECK(strcmp(sm.rds.info.ps, "WXYZ FM") == 0);
+	int powers = bc.power_calls;
+	req(RREQ_ZONE_POS, 7);	// 99.900
+	run(50);
+	CHECK(bc.on && bc.power_calls == powers && bc.khz == 99900 && sm.rds.info.pi == 0 && sm.rds.info.ps[0] == 0);
+	// The receiver moves by itself (a seek): the same
+	bc.rds_n = bc.rds_next = 0;
+	for (int k = 0; k < 2; k++) {
+		for (unsigned seg = 0; seg < 4; seg++)
+			rds_ps(0x4321u, seg, "SEEK FM ");
+	}
+	run(400);
+	CHECK(strcmp(sm.rds.info.ps, "SEEK FM") == 0);
+	bc.khz = 104700;
+	run(50);
+	CHECK(sm.view.bcast_khz == 104700 && sm.rds.info.pi == 0 && sm.rds.info.ps[0] == 0);
 }
 
 // The broadcast step: 200 kHz between odd tenths of a MHz, from on or off that grid, or 100 kHz

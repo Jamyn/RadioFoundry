@@ -22,10 +22,11 @@ void rds_reset(rds_t *r)
 }
 
 // One segment (1 or 2 blocks of 2 characters) of a text of size characters. A block C or D isn't graded, so a segment
-// is taken into text only when it arrives the same twice in a row. Once text is whole, up to its end mark, it goes to
-// out without its trailing spaces. True when out changed
+// is taken into text only when it arrives the same twice in a row. Once text is whole it goes to out without its
+// trailing spaces. RadioText (rt) can end early, at its end mark, and a change of one segment starts a new text, so out
+// never mixes two. A name changes in place. True when out changed
 static bool take_segment(char *out, char *text, uint16_t *heard, unsigned size, unsigned seg, const uint16_t *blk,
-	unsigned blocks)
+	unsigned blocks, bool rt)
 {
 	// What was heard last is kept as 16 bits: the block itself, or a check of the two
 	uint16_t h = blk[0];
@@ -37,11 +38,15 @@ static bool take_segment(char *out, char *text, uint16_t *heard, unsigned size, 
 		return false;
 	}
 	// The standard's characters are ASCII from 0x20 to 0x7E, bar a few symbols. The fonts have no glyph for the rest
-	char *c = text + seg * blocks * 2u;
+	char c[4], *at = text + seg * blocks * 2u;
 	for (unsigned i = 0; i < blocks * 2u; i++) {
 		unsigned u = (i & 1u) != 0 ? blk[i / 2u] & 0xFFu : blk[i / 2u] >> 8;
-		*c++ = (char)(u >= 0x7Fu ? '?' : u < 0x20u && u != RT_END ? ' ' : u);
+		c[i] = (char)(u >= 0x7Fu ? '?' : u < 0x20u && !(rt && u == RT_END) ? ' ' : u);
 	}
+	if (rt && *at != 0 && memcmp(at, c, blocks * 2u) != 0) {
+		memset(text, 0, size);
+	}
+	memcpy(at, c, blocks * 2u);
 	unsigned n = 0;
 	while (n < size && text[n] != 0 && text[n] != RT_END) {
 		n++;
@@ -87,8 +92,8 @@ bool rds_group(rds_t *r, const uint16_t blk[4], uint8_t err_a, uint8_t err_b)
 		return false;	// the group type itself is in doubt
 	}
 	uint16_t old_pi = r->info.pi;
-	if (err_a <= RDS_ERR_SMALL && !take_pi(r, blk[0])) {
-		return false;
+	if (err_a > RDS_ERR_SMALL ? r->info.pi != 0 && r->pi_run != 0 : !take_pi(r, blk[0])) {
+		return false;	// another station's, or perhaps so: no PI while another one is being counted
 	}
 	bool changed = r->info.pi != old_pi;
 	// Block B: group type b15:12, version b11 (1 = B), TP b10, PTY b9:5; then per group type
@@ -98,7 +103,7 @@ bool rds_group(rds_t *r, const uint16_t blk[4], uint8_t err_a, uint8_t err_b)
 	r->info.pty = (b >> 5) & 0x1Fu;
 	if (type == 0) {	// the name: TA b4, segment b1:0, its characters in block D
 		r->info.ta = (b >> 4) & 1u;
-		changed |= take_segment(r->info.ps, r->ps_text, r->ps_heard, RDS_PS_LEN, b & 3u, blk + 3, 1);
+		changed |= take_segment(r->info.ps, r->ps_text, r->ps_heard, RDS_PS_LEN, b & 3u, blk + 3, 1, false);
 	} else if (type == 2) {	// RadioText: text A/B flag b4, segment b3:0, its characters in C and D (2B: in D)
 		uint8_t kind = (b >> 4) & 0x81u;	// the version and the A/B flag: another one starts a new text
 		if (kind != r->rt_kind) {
@@ -107,7 +112,8 @@ bool rds_group(rds_t *r, const uint16_t blk[4], uint8_t err_a, uint8_t err_b)
 			memset(r->rt_text, 0, sizeof r->rt_text);
 		}
 		unsigned blocks = (kind & 0x80u) != 0 ? 1 : 2;
-		if (take_segment(r->info.rt, r->rt_text, r->rt_heard, blocks * 32u, b & 0xFu, blk + 4 - blocks, blocks)) {
+		if (take_segment(r->info.rt, r->rt_text, r->rt_heard, blocks * 32u, b & 0xFu, blk + 4 - blocks, blocks,
+		    true)) {
 			r->info.rt_serial++;
 			changed = true;
 		}

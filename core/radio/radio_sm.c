@@ -997,10 +997,8 @@ static uint8_t air_heard(const radio_sm_t *sm);
 // RDS from the last station forgotten: a new frequency, or the receiver off (airband-and-broadcast.md 4.7)
 static void rds_clear(radio_sm_t *sm)
 {
-	if (sm->rds.info.groups != 0) {
-		rds_reset(&sm->rds);
-		changed(sm);
-	}
+	rds_reset(&sm->rds);
+	changed(sm);
 }
 #endif
 

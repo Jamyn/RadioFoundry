@@ -208,9 +208,9 @@ RBDS uses the same groups) and shows what the station sends.
 |---|---|
 | Receiver | Decodes whenever it is on. The status poll (`RADIO_POLL_MS`, 25 ms) reads `status()`, then `rds_group()`: one group at most per poll, about 11 groups a second on air. The RDA5807M driver reads 0x0A-0x0F in one sequential transfer, so the blocks and their error levels belong together. It passes a group on when RDSR and RDSS are set and the group differs from the last one (RDSR can still be up at the next poll), and never one read during a tune, which is the last station's |
 | Errors | The receiver corrects the blocks and grades A and B (0 none, 1 1-2 bits, 2 3-5 bits, 3 uncorrectable). A group whose block B is graded over 1 is dropped. Block A over 1: the group is used without its PI. C and D are not graded, so a text segment is taken only when the same characters arrive twice in a row |
-| PI | The first PI counts after 3 groups in a row, another one after 12 in a row (about 1 s): receivers pass damaged groups as good ones. Then everything of the old station is dropped. Until then a group with another PI is ignored |
+| PI | The first PI counts after 3 groups in a row, another one after 12 in a row (about 1 s): receivers pass damaged groups as good ones. Then everything of the old station is dropped. Until then a group with another PI is ignored, and so is one whose PI is unreadable |
 | PS | Group 0A / 0B, 2 characters per segment, 4 segments. Shown once all 4 are confirmed; later confirmed segments update it in place (a scrolling PS changes with them) |
-| RadioText | Group 2A (4 characters, 64 in all) or 2B (2, 32 in all). Shown once every segment up to 0x0D (or the last) is confirmed. A new A/B flag, or 2A turning to 2B, starts a new text; the old one stays on the screen until the new one is whole, since many stations send several in turn |
+| RadioText | Group 2A (4 characters, 64 in all) or 2B (2, 32 in all). Shown once every segment up to 0x0D (or the last) is confirmed. A new A/B flag, or 2A turning to 2B, or a changed segment starts a new text; the old one stays on the screen until the new one is whole, since many stations send several in turn. A text sent only once before the flag changes is not shown |
 | Characters | 0x20-0x7E as ASCII; controls (a line feed) as a space; 0x7F and up (the standard's accented letters) as `?`: the fonts have no glyphs for them |
 | RAM | The decoder (about 200 B) lives in the radio core. What it shows is published once beside the view (`radio_get_rds`), not in `radio_view_t`, which every reading task copies. What each segment held last is kept as 16 bits, not as text |
 | Cleared | on a new frequency (a tune, or a seek reporting another one), when the receiver goes off, and on a new PI |
@@ -241,7 +241,7 @@ The board must also set the capability bits; without them the code does nothing 
 | `boards/*/tests` | each board's air band plan: the LO, the calibrated front-end setting (`trim_am`) and the squelch value |
 | `tests/host/uiFlowTest.c` | the FM broadcast step row on a radio with the receiver; AM in dual watch (a VFO and a channel pane, the signal line) |
 | `tests/host/rdsTest.c` | the RDS decoder: PI, PS, RadioText 2A / 2B, the A/B flag, error levels, a wrong block C or D heard once, damaged PIs |
-| `tests/host/rda5807mTest.c` | RDS_EN with each power-up, a group only with RDSR and RDSS, the same group not passed twice, none from before a tune, status and group in one transfer |
+| `tests/host/rda5807mTest.c` | RDS_EN with each power-up, a group only with RDSR and RDSS, the same group not passed twice, none read during a tune, status and group in one transfer |
 | `tests/host/radioListenBandsTest.c` | the RDS name in the radio core, cleared on another channel |
 | `tests/host/uiFlowTest.c` | Home with the RDS name and RadioText |
 | `tests/hil/test_listen_bands.py` | the VFO at 118.0 MHz gives `am=1` (skipped with `am_fault=1`: this unit has no AM receiver); at 100.1 MHz `bcast=1` and `bcast_fault=0`. Nothing keys. With `--rds-mhz`, a station there gives `rds.pi` and `rds.ps` within 20 s, cleared after |
