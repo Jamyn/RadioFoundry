@@ -4917,6 +4917,10 @@ void radio_req_dual(const radio_dual_ref_t ref[2], uint8_t sel)
 	}
 	radio_sm_request(&sm, &r, now);
 }
+#if CONFIG_BCAST_RDS
+void radio_get_rds(rds_info_t *r) { *r = sm.rds.info; }
+#endif
+
 bool radio_get_vfo(uint8_t index, channel_t *out)
 {
 	if (index == sm.vfo_idx) {
