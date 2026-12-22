@@ -5,7 +5,9 @@
 // docs/spec/airband-and-broadcast.md 4.2.
 //
 // The board supplies a bus with one 16-bit register write and read: the chip's random-access I2C mode at address
-// 0x11 (write: register, high byte, low byte; read: register, repeated START, high byte, low byte). The driver keeps
+// 0x11 (write: register, high byte, low byte; read: register, repeated START, high byte, low byte), and one read of the
+// registers from 0x0A on in a single transfer (the sequential mode, address 0x10), so the RDS blocks and their error
+// levels belong to one group. The driver keeps
 // shadows of the writable registers (0x02-0x07) so each change is one write. Tune and seek only start the operation;
 // rda5807m_status says when it is done (STC). Not reentrant: one task.
 #ifndef RDA5807M_H
@@ -13,8 +15,10 @@
 
 #include <stdint.h>
 #include <stdbool.h>
+#include "config.h"
 
 #define RDA5807M_I2C_ADDR	0x11u	// random access
+#define RDA5807M_I2C_ADDR_SEQ	0x10u	// sequential access: a read starts at 0x0A
 #define RDA5807M_CHIP_ID	0x58u	// register 0x00 bits 15:8
 
 // Registers
@@ -84,9 +88,12 @@ enum { RDA5807M_BAND_WORLD = 2, RDA5807M_BAND_EAST = 3 };	// 76-108 MHz, 65-76 M
 #define RDA5807M_HI_KHZ		108000u
 #define RDA5807M_GRID_KHZ	50u
 
+#define RDA5807M_STATUS_MAX	6u	// registers read_status is asked for at most
+
 typedef struct {
 	bool (*write)(void *ctx, uint8_t reg, uint16_t val);
 	bool (*read)(void *ctx, uint8_t reg, uint16_t *val);
+	bool (*read_status)(void *ctx, uint16_t *val, unsigned n);	// n registers from 0x0A on, in one transfer
 	void (*delay_ms)(uint32_t ms);
 	void *ctx;
 } rda5807m_bus_t;
@@ -107,7 +114,6 @@ typedef struct {
 	uint16_t r02, r03, r04, r05, r07;	// shadows (TUNE / SEEK never kept set)
 	uint8_t band;		// band of the last tune
 	bool on;
-	bool rds;		// RDS_EN wanted (kept through power-up)
 	uint32_t writes;	// register writes (diagnostics)
 } rda5807m_t;
 
@@ -118,9 +124,11 @@ typedef struct {
 	bool stereo;
 	bool station;		// FM_TRUE
 	uint8_t rssi;		// 0..127
-	bool rds_ready;		// RDSR: a new RDS group waits in 0x0C-0x0F
-	bool rds_sync;		// RDSS
+#if CONFIG_BCAST_RDS
+	bool rds;		// RDSR and RDSS: rds_blk holds a group. RDSR can stay up for a group already read
 	uint8_t rds_err_a, rds_err_b;	// BLERA, BLERB of that group
+	uint16_t rds_blk[4];	// blocks A to D
+#endif
 } rda5807m_status_t;
 
 // --- Pure helpers ---
@@ -141,9 +149,5 @@ bool rda5807m_seek(rda5807m_t *dev, bool up);
 bool rda5807m_volume(rda5807m_t *dev, uint8_t level);	// 0..15
 bool rda5807m_mute(rda5807m_t *dev, bool mute);
 bool rda5807m_status(rda5807m_t *dev, rda5807m_status_t *st);
-// RDS decoding on or off (0x02 RDS_EN); kept through power-up
-bool rda5807m_rds_enable(rda5807m_t *dev, bool on);
-// Read the RDS group in 0x0C-0x0F (blocks A to D); call when rda5807m_status said rds_ready
-bool rda5807m_rds_read(rda5807m_t *dev, uint16_t blk[4]);
 
 #endif

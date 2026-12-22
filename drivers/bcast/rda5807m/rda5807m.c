@@ -2,12 +2,19 @@
 // Copyright (c) 2026 The RadioFoundry Authors
 // RDA5807M broadcast FM receiver (rda5807m.h)
 #include <stddef.h>
+#include <string.h>
+#include "config.h"
 #include "rda5807m.h"
 
 #define RESET_MS		5	// soft reset pulse
 #define SETTLE_MS		60	// from the configuration to the first tune: the oscillator and the tuner start up
 #define BLEND_TH_DEFAULT	0x10u	// 0x07 soft blend threshold, the datasheet default
 #define VOLUME_DEFAULT		8u
+#if CONFIG_BCAST_RDS
+#define STATUS_REGS		6u	// 0x0A, 0x0B and the RDS blocks in 0x0C-0x0F
+#else
+#define STATUS_REGS		2u
+#endif
 
 bool rda5807m_chan(uint32_t khz, uint8_t *band, uint16_t *chan)
 {
@@ -40,7 +47,6 @@ void rda5807m_attach(rda5807m_t *dev, const rda5807m_bus_t *bus, const rda5807m_
 	dev->r05 = VOLUME_DEFAULT;
 	dev->band = RDA5807M_BAND_WORLD;
 	dev->on = false;
-	dev->rds = false;
 	dev->writes = 0;
 }
 
@@ -68,9 +74,9 @@ bool rda5807m_power(rda5807m_t *dev, bool on, uint32_t khz)
 	if (dev->cfg.rclk_direct) {
 		r02 |= RDA5807M_RCLK_DIRECT;
 	}
-	if (dev->rds) {
-		r02 |= RDA5807M_RDS_EN;
-	}
+#if CONFIG_BCAST_RDS
+	r02 |= RDA5807M_RDS_EN;
+#endif
 	bool ok = wr(dev, RDA5807M_REG_CTRL, (uint16_t)(r02 | RDA5807M_SOFT_RESET));
 	if (dev->bus->delay_ms != NULL) {
 		dev->bus->delay_ms(RESET_MS);
@@ -144,50 +150,28 @@ bool rda5807m_mute(rda5807m_t *dev, bool mute)
 
 bool rda5807m_status(rda5807m_t *dev, rda5807m_status_t *st)
 {
-	uint16_t a = 0, b = 0;
-	if (!dev->on || !dev->bus->read(dev->bus->ctx, RDA5807M_REG_STATUS, &a) ||
-	    !dev->bus->read(dev->bus->ctx, RDA5807M_REG_RSSI, &b)) {
+	uint16_t r[STATUS_REGS];
+	if (!dev->on || !dev->bus->read_status(dev->bus->ctx, r, STATUS_REGS)) {
 		return false;
 	}
+	uint16_t a = r[0], b = r[1];
 	st->khz = rda5807m_khz(dev->band, (uint16_t)(a & RDA5807M_READCHAN_MASK));
 	st->done = (a & RDA5807M_STC) != 0;
 	st->seek_failed = (a & RDA5807M_SF) != 0;
 	st->stereo = (a & RDA5807M_ST) != 0;
 	st->station = (b & RDA5807M_FM_TRUE) != 0;
 	st->rssi = (uint8_t)(b >> RDA5807M_RSSI_SHIFT);
-	st->rds_ready = (a & RDA5807M_RDSR) != 0;
-	st->rds_sync = (a & RDA5807M_RDSS) != 0;
+#if CONFIG_BCAST_RDS
+	st->rds = (a & (RDA5807M_RDSR | RDA5807M_RDSS)) == (RDA5807M_RDSR | RDA5807M_RDSS);
 	st->rds_err_a = (uint8_t)((b >> RDA5807M_BLERA_SHIFT) & 3u);
 	st->rds_err_b = (uint8_t)(b & RDA5807M_BLERB_MASK);
+	memcpy(st->rds_blk, r + 2, sizeof st->rds_blk);
+#endif
 	if (st->done && (dev->r02 & RDA5807M_SEEK)) {
 		// The chip cleared SEEK; the shadow follows, and keeps the channel it stopped on
 		dev->r02 &= (uint16_t)~RDA5807M_SEEK;
 		dev->r03 = (uint16_t)((dev->r03 & ~(RDA5807M_READCHAN_MASK << RDA5807M_CHAN_SHIFT)) |
 			((a & RDA5807M_READCHAN_MASK) << RDA5807M_CHAN_SHIFT));
-	}
-	return true;
-}
-
-bool rda5807m_rds_enable(rda5807m_t *dev, bool on)
-{
-	dev->rds = on;
-	if (on) {
-		dev->r02 |= RDA5807M_RDS_EN;
-	} else {
-		dev->r02 &= (uint16_t)~RDA5807M_RDS_EN;
-	}
-	return !dev->on || wr(dev, RDA5807M_REG_CTRL, dev->r02);	// SEEK stays set while a seek runs
-}
-
-bool rda5807m_rds_read(rda5807m_t *dev, uint16_t blk[4])
-{
-	if (!dev->on) {
-		return false;
-	}
-	for (uint8_t i = 0; i < 4; i++) {
-		if (!dev->bus->read(dev->bus->ctx, (uint8_t)(RDA5807M_REG_RDSA + i), &blk[i])) {
-			return false;
-		}
 	}
 	return true;
 }

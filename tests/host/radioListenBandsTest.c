@@ -39,7 +39,6 @@ static struct {
 	uint32_t khz, sig_khz;
 	uint8_t rssi, volume;
 	int power_calls, tune_calls;
-	bool rds_on;		// rds_enable
 	bcast_rds_t rds_q[16];	// groups the receiver will hand over, one a status poll
 	int rds_n, rds_next;
 } bc;
@@ -75,10 +74,9 @@ static bool b_status(bcast_status_t *st)
 	return true;
 }
 static void b_audio(bool on) { bc.audio = on; }
-static void b_rds_enable(bool on) { bc.rds_on = on; }
 static bool b_rds_group(bcast_rds_t *g)
 {
-	if (!bc.on || !bc.rds_on || bc.rds_next >= bc.rds_n) {
+	if (!bc.on || bc.rds_next >= bc.rds_n) {
 		return false;
 	}
 	*g = bc.rds_q[bc.rds_next++];
@@ -96,7 +94,7 @@ static void rds_ps(uint16_t pi, unsigned seg, const char *ps)
 }
 static const hal_bcast_t fake_bcast = {
 	.lo_khz = 65000, .hi_khz = 108000, .grid_khz = 50, .power = b_power, .tune = b_tune, .seek = b_seek,
-	.volume = b_volume, .status = b_status, .audio = b_audio, .rds_enable = b_rds_enable, .rds_group = b_rds_group,
+	.volume = b_volume, .status = b_status, .audio = b_audio, .rds_group = b_rds_group,
 };
 
 static void r_init(void) {}
@@ -608,14 +606,14 @@ static void test_bcast_dead(void)
 	ptt(false);
 }
 
-// RDS (airband-and-broadcast.md 4.7): decoding switched on with the receiver, the station's name in the view once
+// RDS (airband-and-broadcast.md 4.7): the station's name in the view once
 // received twice, forgotten on another frequency
 static void test_bcast_rds(void)
 {
 	start();
 	req(RREQ_ZONE_POS, 6);	// WXYZ 101.100
 	run(50);
-	CHECK(sm.view.bcast && bc.on && bc.rds_on);
+	CHECK(sm.view.bcast && bc.on);
 	CHECK(sm.rds.info.pi == 0 && sm.rds.info.ps[0] == 0);
 	for (int k = 0; k < 2; k++) {
 		for (unsigned seg = 0; seg < 4; seg++)
@@ -632,7 +630,7 @@ static void test_bcast_rds(void)
 	CHECK(!bc.on && sm.rds.info.pi == 0 && sm.rds.info.ps[0] == 0 && sm.rds.info.groups == 0);
 	req(RREQ_ZONE_POS, 6);
 	run(50);
-	CHECK(bc.on && bc.rds_on && sm.rds.info.ps[0] == 0);
+	CHECK(bc.on && sm.rds.info.ps[0] == 0);
 }
 
 // The broadcast step: 200 kHz between odd tenths of a MHz, from on or off that grid, or 100 kHz

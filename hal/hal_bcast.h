@@ -45,10 +45,8 @@ typedef struct {
 	// Broadcast audio to the speaker (true) or muted (false). The core keeps hal_radio's audio() off while this is on;
 	// a board whose two paths share a switch may still let the channel win
 	void (*audio)(bool on);
-	// Optional (NULL: the receiver has no RDS decoder). RDS decoding on or off; kept through power() until changed
-	void (*rds_enable)(bool on);
-	// Optional: the RDS group decoded since the last call, read after status() (which tells the chip has one).
-	// False: none new
+	// Optional (NULL: the receiver has no RDS decoder, or RDS isn't built): the group the last status() read, once.
+	// Decoding runs whenever the receiver is on. False: none new
 	bool (*rds_group)(bcast_rds_t *g);
 } hal_bcast_t;
 

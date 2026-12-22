@@ -13,9 +13,8 @@ static rda5807m_t dev;
 static uint32_t last_khz;
 static bool tune_pending;	// the tune that came with the power-up may still be running
 #if CONFIG_BCAST_RDS
-static rda5807m_status_t rds_st;	// RDSR and the error levels from the last status read
-static uint16_t rds_last[4];		// the last group passed on
-static bool rds_have_last;
+static bcast_rds_t rds_last;	// the last group received
+static bool rds_new;		// ... not passed on yet
 #endif
 
 // The chip's random-access mode: a write is register, high byte, low byte; a read sends the register and then reads two
@@ -37,6 +36,19 @@ static bool reg_read(void *ctx, uint8_t reg, uint16_t *val)
 	return true;
 }
 
+static bool status_read(void *ctx, uint16_t *val, unsigned n)
+{
+	(void)ctx;
+	uint8_t r[2 * RDA5807M_STATUS_MAX];
+	if (!i2c_gpio_write_read(wiring->bus, RDA5807M_I2C_ADDR_SEQ, NULL, 0, r, 2u * n)) {
+		return false;
+	}
+	for (unsigned i = 0; i < n; i++) {
+		val[i] = (uint16_t)(((uint16_t)r[2 * i] << 8) | r[2 * i + 1]);
+	}
+	return true;
+}
+
 static void reg_delay(uint32_t ms)
 {
 	if (wiring->delay_ms != NULL) {
@@ -44,7 +56,7 @@ static void reg_delay(uint32_t ms)
 	}
 }
 
-const rda5807m_bus_t rda5807m_i2c_bus = { reg_write, reg_read, reg_delay, NULL };
+const rda5807m_bus_t rda5807m_i2c_bus = { reg_write, reg_read, status_read, reg_delay, NULL };
 
 void rda5807m_hal_init(const rda5807m_hal_cfg_t *cfg)
 {
@@ -129,34 +141,27 @@ static bool hal_status(bcast_status_t *st)
 		last_khz = s.khz;	// a seek ends on a new frequency; power-up comes back to it
 	}
 #if CONFIG_BCAST_RDS
-	rds_st = s;
+	// The status polls faster than groups arrive (about 11 a second), so the same group is read more than once
+	if (s.rds && memcmp(rds_last.blk, s.rds_blk, sizeof s.rds_blk) != 0) {
+		memcpy(rds_last.blk, s.rds_blk, sizeof s.rds_blk);
+		rds_last.err_a = s.rds_err_a;
+		rds_last.err_b = s.rds_err_b;
+		rds_new = true;
+	}
+	if (!s.done) {
+		rds_new = false;	// until the tune is done the chip still holds the last station's group
+	}
 #endif
 	return true;
 }
 
 #if CONFIG_BCAST_RDS
-static void hal_rds_enable(bool on)
-{
-	(void)rda5807m_rds_enable(&dev, on);
-	rds_have_last = false;
-}
-
 static bool hal_rds_group(bcast_rds_t *g)
 {
-	bool ready = rds_st.rds_ready && rds_st.rds_sync;
-	rds_st.rds_ready = false;	// one read per status
-	if (!ready || !rda5807m_rds_read(&dev, g->blk)) {
-		return false;
-	}
-	// The status polls faster than groups arrive (about 11 a second): RDSR can still be up for a group already read
-	if (rds_have_last && memcmp(rds_last, g->blk, sizeof rds_last) == 0) {
-		return false;
-	}
-	memcpy(rds_last, g->blk, sizeof rds_last);
-	rds_have_last = true;
-	g->err_a = rds_st.rds_err_a;
-	g->err_b = rds_st.rds_err_b;
-	return true;
+	bool got = rds_new;
+	rds_new = false;
+	*g = rds_last;
+	return got;
 }
 #endif
 
@@ -182,7 +187,6 @@ const hal_bcast_t rda5807m_hal = {
 	.status = hal_status,
 	.audio = hal_audio,
 #if CONFIG_BCAST_RDS
-	.rds_enable = hal_rds_enable,
 	.rds_group = hal_rds_group,
 #endif
 };

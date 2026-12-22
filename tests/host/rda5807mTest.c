@@ -147,7 +147,14 @@ static bool b_read(void *ctx, uint8_t reg, uint16_t *val)
 }
 static int delays;
 static void b_delay(uint32_t ms) { delays += (int)ms; }
-static const rda5807m_bus_t reg_bus = { b_write, b_read, b_delay, NULL };
+static bool b_read_status(void *ctx, uint16_t *val, unsigned n)
+{
+	bool ok = true;
+	for (unsigned i = 0; i < n; i++)
+		ok = b_read(ctx, (uint8_t)(RDA5807M_REG_STATUS + i), &val[i]) && ok;
+	return ok;
+}
+static const rda5807m_bus_t reg_bus = { b_write, b_read, b_read_status, b_delay, NULL };
 
 static const rda5807m_cfg_t cfg = { .clk_mode = 0, .rclk_direct = false, .de_50us = false, .seek_th = 8 };
 
@@ -307,7 +314,7 @@ static void test_seek(void)
 	CHECK(rda5807m_tune(&d, 90000) && !(d.r02 & RDA5807M_SEEK));
 }
 
-// ---- pin-level I2C slave in front of the chip model (random access, address 0x11) ----
+// ---- pin-level I2C slave in front of the chip model (random access at address 0x11, sequential at 0x10) ----
 enum { S_IDLE, S_ADDR, S_REG, S_WDATA, S_RDATA, S_IGNORE };
 static struct {
 	bool scl, sda_m, sda_s;		// master drives, slave drives (open drain: the line is low if either pulls)
@@ -337,7 +344,13 @@ static void byte_in(bool *ack)
 	*ack = true;
 	switch (pin.state) {
 	case S_ADDR:
-		if ((pin.sh >> 1) != pin.addr) {
+		if ((pin.sh >> 1) == RDA5807M_I2C_ADDR_SEQ) {
+			// Sequential: a write goes to 0x02 on, a read comes from 0x0A on
+			bool rd = (pin.sh & 1u) != 0;
+			pin.reg = rd ? 0x0A : 0x02;
+			pin.state = rd ? S_RDATA : S_WDATA;
+			pin.ridx = pin.widx = 0;
+		} else if ((pin.sh >> 1) != pin.addr) {
 			*ack = false;
 			pin.state = S_IGNORE;
 		} else {
@@ -470,7 +483,18 @@ static bool g_read(void *ctx, uint8_t reg, uint16_t *val)
 	*val = (uint16_t)((r[0] << 8) | r[1]);
 	return true;
 }
-static const rda5807m_bus_t gpio_bus = { g_write, g_read, NULL, NULL };
+static bool g_read_status(void *ctx, uint16_t *val, unsigned n)
+{
+	(void)ctx;
+	uint8_t r[2 * RDA5807M_STATUS_MAX];
+	if (!i2c_gpio_write_read(&gpio, RDA5807M_I2C_ADDR_SEQ, NULL, 0, r, 2u * n)) {
+		return false;
+	}
+	for (unsigned i = 0; i < n; i++)
+		val[i] = (uint16_t)((r[2 * i] << 8) | r[2 * i + 1]);
+	return true;
+}
+static const rda5807m_bus_t gpio_bus = { g_write, g_read, g_read_status, NULL, NULL };
 
 static void test_i2c_gpio(void)
 {
@@ -488,7 +512,7 @@ static void test_i2c_gpio(void)
 	CHECK(g_read(NULL, 0x00, &v) && v == 0x5804 && pin.starts == 3 && pin.stops == 2);
 	CHECK(g_read(NULL, 0x05, &v) && v == 0x888F);
 	// Nobody at another address: NACK, false, the bus left idle
-	CHECK(!i2c_gpio_write(&gpio, 0x10, w, 3));
+	CHECK(!i2c_gpio_write(&gpio, 0x12, w, 3));
 	CHECK(pin.nacks == 1 && pin.state == S_IDLE && pin.scl && line());
 	uint8_t r[2];
 	CHECK(!i2c_gpio_write_read(&gpio, 0x60, &w[0], 1, r, 2));
@@ -580,8 +604,8 @@ static void test_hal(void)
 	CHECK(!brd.enabled);
 }
 
-// RDS through the HAL: RDS_EN kept through power-up, a group read only when the status said RDSR and RDSS, the
-// same group not passed on twice, the error levels with it
+// RDS through the HAL: RDS_EN with each power-up, a group only with RDSR and RDSS, the same group not passed on twice,
+// its error levels from the same transfer
 static void test_hal_rds(void)
 {
 	chip_reset();
@@ -590,37 +614,50 @@ static void test_hal_rds(void)
 	pin.scl = pin.sda_m = pin.sda_s = true;
 	pin.addr = RDA5807M_I2C_ADDR;
 	chip.st_khz[0] = 100000;
+	chip.st_khz[1] = 104700;
 	rda5807m_hal_init(&hal_cfg);
 	const hal_bcast_t *h = &rda5807m_hal;
-	CHECK(h->rds_enable != NULL && h->rds_group != NULL);
+	CHECK(h->rds_group != NULL);
 	bcast_status_t st;
 	bcast_rds_t g;
-	CHECK(h->power(true));
-	CHECK(!(chip.reg[2] & RDA5807M_RDS_EN));
-	h->rds_enable(true);
-	CHECK(chip.reg[2] & RDA5807M_RDS_EN);
-	CHECK(h->power(false) && h->power(true) && (chip.reg[2] & RDA5807M_RDS_EN));	// kept through power-up
+	CHECK(h->power(true) && (chip.reg[2] & RDA5807M_RDS_EN));
+	CHECK(h->power(false) && h->power(true) && (chip.reg[2] & RDA5807M_RDS_EN));
+	for (int i = 0; i < 4; i++) {
+		CHECK(h->status(&st));
+	}
+	CHECK(!st.tuning && !h->rds_group(&g));
 
 	chip.reg[0x0C] = 0xC201;
 	chip.reg[0x0D] = 0x0408;
 	chip.reg[0x0E] = 0xE0CD;
 	chip.reg[0x0F] = 0x4142;
 	chip.bler_a = 1;
+	chip.bler_b = 2;
 	chip.rds_ready = true;
 	CHECK(!h->rds_group(&g));		// nothing until a status read saw RDSR
 	chip.rds_sync = false;
 	CHECK(h->status(&st) && !h->rds_group(&g));	// not in sync: no group
 	chip.rds_sync = true;
+	int stops = pin.stops;
 	CHECK(h->status(&st) && h->rds_group(&g));
+	CHECK(pin.stops == stops + 1);		// status, levels and blocks in one transfer
 	CHECK(g.blk[0] == 0xC201 && g.blk[1] == 0x0408 && g.blk[2] == 0xE0CD && g.blk[3] == 0x4142);
-	CHECK(g.err_a == 1 && g.err_b == 0);
-	CHECK(!h->rds_group(&g));		// one group per status
+	CHECK(g.err_a == 1 && g.err_b == 2);
+	CHECK(!h->rds_group(&g));		// once
 	CHECK(h->status(&st) && !h->rds_group(&g));	// RDSR still up for the same group: not again
 	chip.reg[0x0F] = 0x4344;
 	CHECK(h->status(&st) && h->rds_group(&g) && g.blk[3] == 0x4344);
-	h->rds_enable(false);
-	CHECK(!(chip.reg[2] & RDA5807M_RDS_EN));
-	CHECK(h->status(&st) && !h->rds_group(&g));
+
+	// A group of the old station that arrives as the tune starts: never passed on, also not after the tune
+	CHECK(h->tune(104700));
+	chip.reg[0x0F] = 0x4546;
+	CHECK(h->status(&st) && st.tuning);
+	for (int i = 0; i < 8 && st.tuning; i++) {
+		CHECK(h->status(&st));
+	}
+	CHECK(!st.tuning && !h->rds_group(&g));
+	chip.reg[0x0F] = 0x4748;
+	CHECK(h->status(&st) && h->rds_group(&g) && g.blk[3] == 0x4748);
 	CHECK(h->power(false));
 }
 

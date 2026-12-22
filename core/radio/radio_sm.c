@@ -997,19 +997,8 @@ static uint8_t air_heard(const radio_sm_t *sm);
 // RDS from the last station forgotten: a new frequency, or the receiver off (airband-and-broadcast.md 4.7)
 static void rds_clear(radio_sm_t *sm)
 {
-	bool shown = sm->rds.info.pi != 0 || sm->rds.info.ps[0] != 0 || sm->rds.info.rt[0] != 0;
-	rds_reset(&sm->rds);
-	if (shown) {
-		changed(sm);
-	}
-}
-
-// The group the receiver decoded since the last status, if any, into the decoder; published with the view
-// (radio_with_rds). A redraw only when what is shown changed, not for the group count alone
-static void rds_poll(radio_sm_t *sm)
-{
-	bcast_rds_t g;
-	if (board.bcast->rds_group != NULL && board.bcast->rds_group(&g) && rds_group(&sm->rds, g.blk, g.err_a, g.err_b)) {
+	if (sm->rds.info.groups != 0) {
+		rds_reset(&sm->rds);
 		changed(sm);
 	}
 }
@@ -1028,11 +1017,6 @@ static void bcast_power(radio_sm_t *sm, bool on)
 		sm->bcast_on = board.bcast->power(true);
 		sm->bcast_audio_out = -1;
 		sm->bcast_volume_out = -1;
-#if CONFIG_BCAST_RDS
-		if (sm->bcast_on && board.bcast->rds_enable != NULL) {
-			board.bcast->rds_enable(true);
-		}
-#endif
 		return;
 	}
 	board.bcast->audio(false);
@@ -1067,8 +1051,10 @@ static void bcast_status(radio_sm_t *sm, radio_status_t *st)
 	if (got && bs.khz != sm->view.bcast_khz && sm->view.bcast_khz != 0) {
 		rds_clear(sm);	// a seek moved on: another station
 	}
-	if (got && !bs.tuning) {
-		rds_poll(sm);
+	bcast_rds_t g;
+	if (got && !bs.tuning && board.bcast->rds_group != NULL && board.bcast->rds_group(&g) &&
+	    rds_group(&sm->rds, g.blk, g.err_a, g.err_b)) {
+		changed(sm);
 	}
 #endif
 	sm->view.bcast_khz = got ? bs.khz : 0;
