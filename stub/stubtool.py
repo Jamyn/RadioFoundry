@@ -23,6 +23,7 @@ needs only Python 3 and pyserial.
 """
 import argparse
 import base64
+import contextlib
 import hashlib
 import io
 import os
@@ -2670,6 +2671,32 @@ def forget_baud(key, rate):
             pass
 
 
+@contextlib.contextmanager
+def new_file(path):
+    """A binary file to write that takes path's place only when the block ends without an error: a read that stops part
+    way leaves an earlier backup as it was, and no partial file under its name."""
+    path = os.path.realpath(path)               # a symlink stays one: the file it names is replaced
+    if os.path.isdir(path):
+        raise IsADirectoryError("%s is a directory" % path)
+    if os.path.exists(path) and not os.path.isfile(path):
+        with open(path, "wb") as f:             # a device such as /dev/null
+            yield f
+        return
+    # Beside path, where os.replace works, and with its extension last, so that git ignores a .bin left by a killed run
+    root, ext = os.path.splitext(path)
+    part = root + ".part" + ext
+    try:
+        with open(part, "wb") as f:
+            yield f
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(part, path)
+    except BaseException:                       # Ctrl-C too
+        with contextlib.suppress(OSError):
+            os.remove(part)
+        raise
+
+
 def fingerprint(path):
     h = hashlib.sha256()
     with open(path, "rb") as f:
@@ -4698,6 +4725,37 @@ def self_test():
     import tempfile
     saved = {k: globals()[k] for k in ("LINK_WINDOW", "PROOF_ROUNDS", "BAUD_CACHE")}
     tmp = tempfile.mkdtemp()
+    # a backup takes its file's place only once it is complete
+    path = os.path.join(tmp, "backup.bin")
+
+    def capture(target, data, stop=None):
+        try:
+            with new_file(target) as f:
+                f.write(data)
+                if stop is not None:
+                    raise stop
+        except (DumpError, KeyboardInterrupt, OSError) as e:
+            return e
+        return None
+
+    def held(p):
+        with open(p, "rb") as f:
+            return f.read()
+    e = DumpError("cable out")
+    check(capture(path, b"part", e) is e and os.listdir(tmp) == [], "a stopped first backup leaves no file")
+    check(capture(path, b"first") is None and held(path) == b"first", "a finished backup is written")
+    for e in (DumpError("cable out"), KeyboardInterrupt()):
+        check(capture(path, b"part", e) is e and held(path) == b"first" and os.listdir(tmp) == ["backup.bin"],
+              "a backup stopped by %s leaves the earlier one" % type(e).__name__)
+    check(capture(path, b"second") is None and held(path) == b"second", "a finished backup replaces the earlier one")
+    fsync, os.fsync = os.fsync, lambda fd: (_ for _ in ()).throw(OSError("disk full"))
+    try:
+        check(isinstance(capture(path, b"third"), OSError) and held(path) == b"second",
+              "a backup that can't be stored leaves the earlier one")
+    finally:
+        os.fsync = fsync
+    check(isinstance(capture(tmp, b"x"), IsADirectoryError), "a directory is refused as the backup's file")
+    os.remove(path)
     globals().update(LINK_WINDOW=0.2, PROOF_ROUNDS=1, BAUD_CACHE=os.path.join(tmp, "baud.json"))
 
     def v7(max_baud, max_in=None):
@@ -5408,7 +5466,7 @@ def main(argv=None, raise_errors=False):
         if radio.v6 is not None and (jobs or a.write_app or a.verify_progmem or a.verify_nand):
             print("stub RAM:", radio.footprint())
         for mem, path, start, end in jobs:
-            with open(path, "wb") as f:
+            with new_file(path) as f:
                 t0 = time.monotonic()
                 radio.dump(f, mem, start, end,
                            progress=lambda x, e: print("\r%s 0x%X / 0x%X" % (mem, x, e), end="", flush=True))

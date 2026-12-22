@@ -1603,7 +1603,7 @@ class F4Radio(stubtool.Radio):
         if inside_git_tree(path):
             raise F4Error("%s is inside a git work tree: a flash dump holds the stock bootloader and the codec, which "
                           "are never committed" % path)
-        with open(path, "wb") as f:
+        with stubtool.new_file(path) as f:
             a = start
             while a < end:
                 n = min(64 * BLOCK, end - a)
@@ -1894,7 +1894,7 @@ def run(a, port, reopen, log=print):
         if inside_git_tree(a.secreg):
             raise F4Error("%s is inside a git work tree: factory calibration is never written there" % a.secreg)
         _, data = radio.sreg_read_all()
-        with open(a.secreg, "wb") as f:
+        with stubtool.new_file(a.secreg) as f:
             f.write(data)
         log("%s: security registers 1-3 (768 bytes, each checked by CRC); sha256 %s" % (
             a.secreg, stubtool.fingerprint(a.secreg)))
@@ -3072,6 +3072,14 @@ def self_test():
     path = os.path.join(tmp, "spi.bin")
     r.dump(path, 0, mem=MEM_SPI)
     check(open(path, "rb").read() == bytes(spi), "SPI flash dump")
+
+    def cable_out(a, end):
+        raise stubtool.DumpError("cable out")
+    try:
+        r.dump(path, 0, progress=cable_out, mem=MEM_SPI)
+        check(False, "a stopped dump raises")
+    except stubtool.DumpError:
+        check(open(path, "rb").read() == bytes(spi), "a stopped dump leaves the earlier backup")
     new = bytearray(spi)
     new[0x3000:0x3010] = b"\x00" * 16
     new[0x80000:0x81000] = b"\xff" * BLOCK
