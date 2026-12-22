@@ -23,8 +23,8 @@ void rds_reset(rds_t *r)
 
 // One segment (1 or 2 blocks of 2 characters) of a text of size characters. A block C or D isn't graded, so a segment
 // is taken into text only when it arrives the same twice in a row. Once text is whole it goes to out without its
-// trailing spaces. RadioText (rt) can end early, at its end mark, and a change of one segment starts a new text, so out
-// never mixes two. A name changes in place. True when out changed
+// trailing spaces, and a change of one segment starts a new text, so out never mixes two: stations send words in turn
+// as their name. Only RadioText (rt) has an end mark. True when out changed
 static bool take_segment(char *out, char *text, uint16_t *heard, unsigned size, unsigned seg, const uint16_t *blk,
 	unsigned blocks, bool rt)
 {
@@ -43,7 +43,7 @@ static bool take_segment(char *out, char *text, uint16_t *heard, unsigned size, 
 		unsigned u = (i & 1u) != 0 ? blk[i / 2u] & 0xFFu : blk[i / 2u] >> 8;
 		c[i] = (char)(u >= 0x7Fu ? '?' : u < 0x20u && !(rt && u == RT_END) ? ' ' : u);
 	}
-	if (rt && *at != 0 && memcmp(at, c, blocks * 2u) != 0) {
+	if (*at != 0 && memcmp(at, c, blocks * 2u) != 0) {
 		memset(text, 0, size);
 	}
 	memcpy(at, c, blocks * 2u);

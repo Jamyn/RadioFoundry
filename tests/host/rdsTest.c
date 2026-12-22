@@ -74,11 +74,13 @@ static void test_ps(void)
 	CHECK(!ps(&r, PI, 1, "RADIO 2 ", 0));
 	// A new name segment by segment, each twice (a dynamic PS)
 	CHECK(!ps(&r, PI, 0, "NEWS    ", 0));
-	CHECK(ps(&r, PI, 0, "NEWS    ", 0) && strcmp(r.info.ps, "NEDIO 2") == 0);
+	CHECK(!ps(&r, PI, 0, "NEWS    ", 0) && strcmp(r.info.ps, "RADIO 2") == 0);	// never "NEDIO 2"
+	CHECK(!ps_all(&r, "NEWS    "));
+	CHECK(ps_all(&r, "NEWS    ") && strcmp(r.info.ps, "NEWS") == 0);
 	// The traffic announcement flag
 	ps(&r, PI, 2, "NEWS    ", 1);
 	CHECK(r.info.ta);
-	CHECK(r.info.groups == 17);
+	CHECK(r.info.groups == 25);
 }
 
 static void test_errors(void)
@@ -237,7 +239,9 @@ static void test_pi_unreadable(void)
 	CHECK(strcmp(r.info.ps, "ONE") == 0);
 	ps(&r, PI, 0, "ONE     ", 0);		// back on the station: such groups count again
 	rds_group(&r, g, RDS_ERR_BAD, RDS_ERR_NONE);
-	CHECK(rds_group(&r, g, RDS_ERR_BAD, RDS_ERR_NONE) && strcmp(r.info.ps, "TWE") == 0);
+	rds_group(&r, g, RDS_ERR_BAD, RDS_ERR_NONE);
+	ps_all(&r, "TWO     ");
+	CHECK(ps_all(&r, "TWO     ") && strcmp(r.info.ps, "TWO") == 0);
 }
 
 int main(void)
