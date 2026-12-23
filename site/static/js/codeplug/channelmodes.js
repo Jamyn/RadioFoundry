@@ -591,7 +591,5 @@ export function countSecrets(b) {
 export function withoutSecrets(b) {
 	const a = decodeArea(b);
 	if (a.state !== "valid") return;
-	const entries = dedupe(a.entries);
-	const kept = entries.filter((e) => !isSecret(e.key));
-	if (kept.length !== entries.length) putArea(b, kept);
+	putArea(b, dedupe(a.entries).filter((e) => !isSecret(e.key)));	// always: it blanks what is behind the entries too
 }

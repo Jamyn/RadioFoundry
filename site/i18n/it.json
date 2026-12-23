@@ -2038,6 +2038,7 @@
  "editor.secrets.title": "Chiavi nel file",
  "editor.secrets.text.one": "Questo codeplug contiene {n} chiave. Un file salvato la esclude a meno che tu non attivi le chiavi qui; chiunque abbia il file può leggerla.",
  "editor.secrets.text.other": "Questo codeplug contiene {n} chiavi. Un file salvato le esclude a meno che tu non le attivi qui; chiunque abbia il file può leggerle.",
+ "editor.secrets.unreadable": "L'area delle impostazioni di questo codeplug non può essere letta qui, perché è danneggiata o è stata salvata da un firmware più recente, e può contenere chiavi. Un file salvato esclude l'intera area a meno che tu non includa le chiavi qui. In tal caso chiunque abbia il file può leggerle.",
  "editor.secrets.include": "Includi le chiavi in questo file",
  "editor.err.hex_bytes": "{n} byte in esadecimale (2 cifre ciascuno)",
  "editor.err.list": "Fino a {n} numeri interi da {min} a {max}",
