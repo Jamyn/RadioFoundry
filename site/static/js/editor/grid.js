@@ -100,6 +100,7 @@ export class Grid {
 		this.view = this.shown();
 		const at = this.view.indexOf(this.at);
 		if (at >= 0) this.focus.row = at;
+		if (this.refill()) return;
 		const all = h("input", {
 			type: "checkbox", "aria-label": this.t("editor.grid.select_all"),
 			onchange: (e) => {
@@ -114,7 +115,7 @@ export class Grid {
 			return h("th", { scope: "col", "aria-sort": dir, style: c.width ? `width:${c.width}` : null },
 				h("button", { type: "button", class: "grid-sort", onclick: () => this.sortBy(c.key) }, c.label));
 		}));
-		const body = h("tbody");
+		const body = h("tbody"), rows = [];
 		this.view.forEach((r, i) => {
 			const check = h("input", {
 				type: "checkbox", "aria-label": this.t("editor.grid.select_row"),
@@ -128,17 +129,45 @@ export class Grid {
 			const tr = h("tr", { "data-i": i, class: this.selected.has(r) ? "selected" : "" }, h("td", { class: "grid-check" }, check));
 			if (this.onOpen) tr.append(h("td", { class: "grid-open" }, h("button", { type: "button", class: "btn-quiet", "aria-label": this.t("editor.grid.open"), title: this.t("editor.grid.open"), onclick: () => this.onOpen(r) }, pencil())));
 			this.columns.forEach((c, j) => {
-				// locked for this row only (another mode's field, a system's frequencies): grayed as not applying
-				const na = typeof c.readOnly === "function" && c.readOnly(r);
-				const cls = [c.type === "bool" ? "c-bool" : "", c.type === "number" || c.numeric ? "c-num" : "", this.locked(c, r) ? "c-ro" : "", na ? "c-na" : ""].join(" ");
-				tr.append(h("td", { "data-col": j, tabindex: -1, class: cls.trim(), title: c.title ? c.title(r) : null }, this.text(c, r)));
+				tr.append(h("td", { "data-col": j, tabindex: -1, class: this.cellClass(c, r), title: c.title ? c.title(r) : null }, this.text(c, r)));
 			});
 			body.append(tr);
+			rows.push({ tr, check });
 		});
 		const cols = this.columns.length + 1 + (this.onOpen ? 1 : 0);
 		if (!this.view.length) body.append(h("tr", {}, h("td", { colspan: cols, class: "muted grid-empty" }, this.rows.length ? this.t("editor.grid.no_match") : this.empty)));
 		this.table.replaceChildren(h("thead", {}, head), body);
+		this.drawn = { view: [...this.view], all, heads: head.querySelectorAll("th[aria-sort]"), rows };
 		(this.cell(this.focus.row, this.focus.col) ?? this.cell(0, 0))?.setAttribute("tabindex", "0");
+	}
+
+	cellClass(c, r) {
+		// locked for this row only (another mode's field, a system's frequencies): grayed as not applying
+		const na = typeof c.readOnly === "function" && c.readOnly(r);
+		return [c.type === "bool" ? "c-bool" : "", c.type === "number" || c.numeric ? "c-num" : "", this.locked(c, r) ? "c-ro" : "", na ? "c-na" : ""].join(" ").trim();
+	}
+
+	// The rows already drawn, still in their order, brought up to date in place; false when rows came, went or moved. An
+	// edit is committed as its cell is left: a table drawn anew then would lose the cell or button being gone to
+	refill() {
+		const d = this.drawn, v = this.view;
+		if (!v.length || d?.view.length !== v.length || !v.every((r, i) => r === d.view[i])) return false;
+		d.all.checked = v.every((r) => this.selected.has(r));
+		this.columns.forEach((c, j) => d.heads[j].setAttribute("aria-sort", this.sort?.key !== c.key ? "none" : this.sort.dir > 0 ? "ascending" : "descending"));
+		v.forEach((r, i) => {
+			const { tr, check } = d.rows[i];
+			check.checked = this.selected.has(r);
+			tr.classList.toggle("selected", check.checked);
+			for (const td of tr.querySelectorAll("td[data-col]")) {
+				const c = this.columns[Number(td.dataset.col)], cls = this.cellClass(c, r), text = this.text(c, r);
+				// (a cell being edited has a class more)
+				if (td.className === cls && td.textContent === text) continue;
+				td.className = cls;
+				td.replaceChildren(text);
+				if (c.title) td.setAttribute("title", c.title(r));
+			}
+		});
+		return true;
 	}
 
 	sortBy(key) {
@@ -205,6 +234,14 @@ export class Grid {
 		if (now >= 0 || move) this.moveTo((now < 0 ? i : now) + (move?.[0] ?? 0), j + (move?.[1] ?? 0));
 	}
 
+	// After an edit whose cell was left for something else, with drawn the rows before it. Drawn anew, the row being
+	// clicked is gone and the click with it: no row is the one gone to, least of all the edited one
+	leftFor(drawn) {
+		if (this.drawn === drawn) return;
+		this.at = null;
+		this.onSelect?.(this.selection());
+	}
+
 	key(e) {
 		if (e.target.closest("input, select")) return;
 		const td = e.target.closest("td[data-col]");
@@ -227,6 +264,11 @@ export class Grid {
 			// a list opened has the focus now, and looks the letter up itself
 			if (this.columns[j].type !== "select" || !td.classList.contains("editing")) e.preventDefault();
 		}
+	}
+
+	// Whether the cell being edited has the focus: not once the user is on the way to something else, which keeps it
+	editing() {
+		return !!globalThis.document?.activeElement?.closest("td.editing");
 	}
 
 	edit(td, typed = null) {
@@ -269,6 +311,7 @@ export class Grid {
 		const finish = (save, move = null) => {
 			if (done) return;
 			done = true;
+			const left = !move && !this.editing(), drawn = this.drawn;
 			if (save) {
 				let v = input.value;
 				if (c.type === "select") v = input._opts[input.selectedIndex]?.[0];
@@ -285,7 +328,7 @@ export class Grid {
 				}
 			}
 			this.render();
-			this.moveFrom(r, i, j, move);
+			left ? this.leftFor(drawn) : this.moveFrom(r, i, j, move);
 		};
 		let keyed = typed !== null;	// the list's choice was last moved by a key
 		input.addEventListener("keydown", (e) => {
@@ -322,6 +365,7 @@ export class Grid {
 		const finish = (save, move, v) => {
 			if (done) return;
 			if (save && v == null) return;	// typed text that isn't a valid value: keep editing (the list says so)
+			const left = !move && !this.editing(), drawn = this.drawn;
 			// done before the commit: it redraws the table, which takes the list's input away, and that blur comes back
 			// here at once with the old value
 			done = true;
@@ -338,7 +382,7 @@ export class Grid {
 			// destroyed after its own handlers return: they still use it
 			setTimeout(() => ts.destroy());
 			this.render();
-			this.moveFrom(r, i, j, move);
+			left ? this.leftFor(drawn) : this.moveFrom(r, i, j, move);
 		};
 		ts.wrapper.addEventListener("keydown", (e) => {
 			if (e.key === "Escape") {
