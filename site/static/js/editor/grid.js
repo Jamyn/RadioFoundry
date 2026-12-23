@@ -33,10 +33,19 @@ export class Grid {
 		this.sort = null;	// {key, dir}
 		this.selected = new Set();
 		this.focus = { row: 0, col: 0 };
+		this.at = null;	// the row last gone to, as its record: sorting, filtering and edits move it
 		this.el = h("div", { class: "grid-wrap" });
 		this.table = h("table", { class: "grid", role: "grid" });
 		this.el.append(this.table);
 		this.table.addEventListener("keydown", (e) => this.key(e));
+		this.table.addEventListener("click", (e) => {
+			const td = e.target.closest("td.grid-open");
+			if (td) this.goTo(this.view[Number(td.parentNode.dataset.i)]);
+		});
+		this.table.addEventListener("focusin", (e) => {
+			const td = e.target.closest("td[data-col]");
+			if (td && !this.refusing) this.goTo(this.view[Number(td.parentNode.dataset.i)]);
+		});
 		this.table.addEventListener("dblclick", (e) => {
 			const td = e.target.closest("td[data-col]");
 			if (td) this.edit(td);
@@ -89,6 +98,8 @@ export class Grid {
 
 	render() {
 		this.view = this.shown();
+		const at = this.view.indexOf(this.at);
+		if (at >= 0) this.focus.row = at;
 		const all = h("input", {
 			type: "checkbox", "aria-label": this.t("editor.grid.select_all"),
 			onchange: (e) => {
@@ -127,9 +138,7 @@ export class Grid {
 		const cols = this.columns.length + 1 + (this.onOpen ? 1 : 0);
 		if (!this.view.length) body.append(h("tr", {}, h("td", { colspan: cols, class: "muted grid-empty" }, this.rows.length ? this.t("editor.grid.no_match") : this.empty)));
 		this.table.replaceChildren(h("thead", {}, head), body);
-		const cell = this.cell(this.focus.row, this.focus.col);
-		if (cell) cell.tabIndex = 0;
-		else this.cell(0, 0)?.setAttribute("tabindex", "0");
+		(this.cell(this.focus.row, this.focus.col) ?? this.cell(0, 0))?.setAttribute("tabindex", "0");
 	}
 
 	sortBy(key) {
@@ -142,16 +151,29 @@ export class Grid {
 		this.render();
 	}
 
+	// The checked rows that show: one the filter hides stays checked, and no action applies to it
 	selection() {
-		return this.rows.filter((r) => this.selected.has(r));
+		const shown = new Set(this.view);
+		return this.rows.filter((r) => this.selected.has(r) && shown.has(r));
 	}
 
-	// The rows an action applies to: the selection, or the focused row
+	// The rows an action applies to: the selection, or the row last gone to while it shows
 	targets() {
 		const s = this.selection();
 		if (s.length) return s;
-		const r = this.view[this.focus.row];
-		return r ? [r] : [];
+		return this.view.includes(this.at) ? [this.at] : [];
+	}
+
+	// Tab goes to that row too, or the way back to the buttons would lead through another one
+	goTo(r) {
+		const none = !this.targets().length, i = this.view.indexOf(r);
+		this.at = r ?? null;
+		if (i >= 0) {
+			this.focus.row = i;
+			this.table.querySelector('td[tabindex="0"]')?.setAttribute("tabindex", "-1");
+			this.cell(i, this.focus.col)?.setAttribute("tabindex", "0");
+		}
+		if (none && r) this.onSelect?.(this.selection());
 	}
 
 	// readOnly: a column's, or per row (a function)
@@ -166,18 +188,21 @@ export class Grid {
 	moveTo(i, j) {
 		i = Math.max(0, Math.min(this.view.length - 1, i));
 		j = Math.max(0, Math.min(this.columns.length - 1, j));
-		this.cell(this.focus.row, this.focus.col)?.setAttribute("tabindex", "-1");
 		this.focus = { row: i, col: j };
-		const td = this.cell(i, j);
-		if (td) {
-			td.tabIndex = 0;
-			td.focus();
-		}
+		this.goTo(this.view[i]);
+		this.cell(i, j)?.focus();
 	}
 
 	focusRow(row) {
 		const i = this.view.indexOf(row);
 		if (i >= 0) this.moveTo(i, 0);
+	}
+
+	// After an edit of row r, until then the i-th: move cells on from it, wherever the edit put it. When the filter hides
+	// it now, that is from its old place, or nowhere without a move: no other row was gone to
+	moveFrom(r, i, j, move) {
+		const now = this.view?.indexOf(r) ?? -1;
+		if (now >= 0 || move) this.moveTo((now < 0 ? i : now) + (move?.[0] ?? 0), j + (move?.[1] ?? 0));
 	}
 
 	key(e) {
@@ -194,8 +219,9 @@ export class Grid {
 			this.edit(td);
 		} else if (e.key === " " && this.columns[j].type === "bool" && !this.locked(this.columns[j], this.view[i])) {
 			e.preventDefault();
-			this.commit(this.view[i], this.columns[j], !this.columns[j].get(this.view[i]));
-			this.moveTo(i, j);
+			const r = this.view[i];
+			this.commit(r, this.columns[j], !this.columns[j].get(r));
+			this.moveFrom(r, i, j);
 		} else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && this.columns[j].type !== "bool") {
 			this.edit(td, e.key);
 			e.preventDefault();
@@ -206,9 +232,10 @@ export class Grid {
 		const j = Number(td.dataset.col), i = Number(td.parentNode.dataset.i);
 		const c = this.columns[j], r = this.view[i];
 		if (!c || !r || this.locked(c, r)) return;
+		this.goTo(r);
 		if (c.type === "bool") {
 			this.commit(r, c, !c.get(r));
-			this.moveTo(i, j);
+			this.moveFrom(r, i, j);
 			return;
 		}
 		let input;
@@ -248,14 +275,16 @@ export class Grid {
 				if (err) {
 					done = false;
 					input.setCustomValidity?.(err);
+					// takes the focus back to this cell (Chromium), not the user to this row
+					this.refusing = true;
 					input.reportValidity?.();
+					this.refusing = false;
 					input.title = err;
 					return;
 				}
 			}
 			this.render();
-			if (move) this.moveTo(i + move[0], j + move[1]);
-			else this.moveTo(i, j);
+			this.moveFrom(r, i, j, move);
 		};
 		input.addEventListener("keydown", (e) => {
 			if (e.key === "Enter") {
@@ -269,6 +298,7 @@ export class Grid {
 				finish(true, [0, e.shiftKey ? -1 : 1]);
 			}
 		});
+		for (const used of ["mousedown", "keydown", "input"]) input.addEventListener(used, () => done || this.goTo(r));
 		input.addEventListener("input", () => input.setCustomValidity?.(""));
 		input.addEventListener("blur", () => finish(true));
 		if (c.type === "select") input.addEventListener("change", () => finish(true));
@@ -301,8 +331,7 @@ export class Grid {
 			// destroyed after its own handlers return: they still use it
 			setTimeout(() => ts.destroy());
 			this.render();
-			if (move) this.moveTo(i + move[0], j + move[1]);
-			else this.moveTo(i, j);
+			this.moveFrom(r, i, j, move);
 		};
 		ts.wrapper.addEventListener("keydown", (e) => {
 			if (e.key === "Escape") {

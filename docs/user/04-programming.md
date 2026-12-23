@@ -126,7 +126,8 @@ and DCS codes. Typing narrows the list, and the arrow keys and Enter pick a tone
 69.4, is taken as typed, and a short DCS code such as D23 becomes D023N. Click a column heading to sort, and type in the
 filter to narrow the rows. Check rows and choose **Bulk Edit** to set one field on all of them (not on Zones or RX Lists, whose members are
 edited in their own dialog). **Move Up** and **Move Down** shift the checked rows by one place. **Move To** takes them to
-a number you enter, as a block in their current order, and the rows between shift to make room. Zones, lists and channels
+a number you enter, as a block in their current order, and the rows between shift to make room. With no rows checked,
+the buttons act on the row you last clicked, moved to or opened. Checked rows that the filter hides are left out. Zones, lists and channels
 that use a moved record keep it. **Undo** and **Redo**
 cover every change, including an import. **New**, **Open File** and **Read from Radio** put another codeplug in place of
 the open one, which **Undo** can't bring back, so they ask first when there are unsaved changes.

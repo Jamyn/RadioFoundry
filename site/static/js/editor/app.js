@@ -312,6 +312,7 @@ function renderView(p) {
 		oninput: (e) => {
 			S.filter[tab] = e.target.value;
 			g.setFilter(e.target.value);
+			S.grid?.update();	// what its buttons act on
 		} });
 	const actions = h("div", { class: "ed-actions" });
 	const update = () => actions.replaceChildren(...tableActions(tab, g));
