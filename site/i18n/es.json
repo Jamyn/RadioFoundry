@@ -2024,6 +2024,7 @@
  "editor.secrets.title": "Claves en el archivo",
  "editor.secrets.text.one": "Este codeplug contiene {n} clave. Un archivo guardado no la incluye salvo que active las claves aquí; cualquiera con el archivo puede leerla.",
  "editor.secrets.text.other": "Este codeplug contiene {n} claves. Un archivo guardado no las incluye salvo que las active aquí; cualquiera con el archivo puede leerlas.",
+ "editor.secrets.unreadable": "El área de ajustes de este codeplug no se puede leer aquí, porque está dañada o la guardó un firmware más nuevo, y puede contener claves. Un archivo guardado omite toda el área salvo que incluya las claves aquí. Entonces, cualquiera con el archivo podrá leerlas.",
  "editor.secrets.include": "Incluir las claves en este archivo",
  "editor.err.hex_bytes": "{n} bytes en hexadecimal (2 dígitos cada uno)",
  "editor.err.list": "Hasta {n} números enteros de {min} a {max}",

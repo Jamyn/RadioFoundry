@@ -25,7 +25,7 @@ import { systemsTab, systemsShown, modeSettingsPart } from "./modesview.js";
 import { syncModes, unitIds, keepUnitIds, countSecrets, withoutSecrets, MODE_KEY } from "../codeplug/channelmodes.js";
 import { KINDS } from "../codeplug/modes.js";
 import { sameValue } from "../codeplug/modebytes.js";
-import { openFile, saveBytes, tftpBytes, datedName, FileError, imageFrom, saveDraft, loadDraft, clearDraft, saveRadioImage, loadRadioImage } from "./files.js";
+import { openFile, saveBytes, tftpBytes, datedName, FileError, imageFrom, areaUnreadable, dropUnreadable, saveDraft, loadDraft, clearDraft, saveRadioImage, loadRadioImage } from "./files.js";
 import { extensions } from "./extensions.js";
 import "./parts.js";
 import * as diag from "../diag.js";
@@ -656,14 +656,20 @@ function saveFile(kind) {
 	if (errors.length) return say(t("editor.err.fix_first", { n: errors.length }), "bad");
 	const img = encode(S.model);
 	// keys (channel-modes.md 8) go into a file only when the user turns them on for this export
-	const n = countSecrets(img.bytes);
-	if (!n) return saveImage(kind, img);
+	const n = countSecrets(img.bytes), unread = areaUnreadable(img.bytes);
+	if (!n && !unread) {
+		withoutSecrets(img.bytes);	// one left behind the area's entries isn't counted
+		return saveImage(kind, img);
+	}
 	const box = h("input", { type: "checkbox", id: "keep-secrets" });
-	dialog(t("editor.secrets.title"), [h("p", {}, t("editor.secrets.text", { n })),
+	dialog(t("editor.secrets.title"), [h("p", {}, unread ? t("editor.secrets.unreadable") : t("editor.secrets.text", { n })),
 		h("div", { class: "form-row form-check" }, h("label", { for: "keep-secrets" }, t("editor.secrets.include")), box)],
 	t("editor.save"), (close) => {
 		close();
-		if (!box.checked) withoutSecrets(img.bytes);
+		if (!box.checked) {
+			withoutSecrets(img.bytes);
+			dropUnreadable(img.bytes);
+		}
 		saveImage(kind, img);
 	});
 }
@@ -1536,6 +1542,7 @@ function reportContext() {
 function reportCodeplug(image) {
 	const copy = image.clone();
 	withoutSecrets(copy.bytes);
+	dropUnreadable(copy.bytes);
 	return saveBytes(copy);
 }
 

@@ -2024,6 +2024,7 @@
  "editor.secrets.title": "文件中的密钥",
  "editor.secrets.text.one": "此码表包含 {n} 个密钥。除非在此打开，保存的文件不包含它们；任何拿到文件的人都能读取。",
  "editor.secrets.text.other": "此码表包含 {n} 个密钥。除非在此打开，保存的文件不包含它们；任何拿到文件的人都能读取。",
+ "editor.secrets.unreadable": "此处无法读取此码表的设置区，因为它已损坏或由更新的固件保存，其中可能包含密钥。除非在此选择包含密钥，否则保存的文件不包含整个设置区。包含后，任何拿到文件的人都能读取密钥。",
  "editor.secrets.include": "在此文件中包含密钥",
  "editor.err.hex_bytes": "{n} 个字节的十六进制（每个 2 位）",
  "editor.err.list": "最多 {n} 个 {min} 到 {max} 的整数",
