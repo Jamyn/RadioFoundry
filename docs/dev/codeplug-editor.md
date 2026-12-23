@@ -78,10 +78,19 @@ radio's own settings (0x6000). It verifies, then ends with `C 5` so the radio re
 
 The radio's bytes a write compares with (`S.conn.image`) belong to one radio. A programming cable stays open while the
 radio on it is swapped, so before every read and write the page asks `who(radios)`: the board again and the chip UID
-(INFO_CHIP). A different UID, or none, drops the image and the write reads the radio first. `keepIdentity(want, have)`
-copies the radio's name, DMR ID and boot text (`IDENTITY`) into the image it writes, for one codeplug written to
-several radios. `keepUnitIds` does the same for the radio-wide P25 and NXDN unit IDs, which are records of the settings
-area: a radio without one gets none, so no radio takes over another's ID.
+(INFO_CHIP). A different UID, or none, drops the image and the write reads the radio first.
+
+The page keeps three things apart: the codeplug being edited (`S.model`, with the image it encodes onto), its undo
+history, and a record for each radio (`S.baselines`) of when it was last read or written: `base`, the codeplug's own
+encoding, and `held`, the radio's settings area. A write changes only that record. The difference between the codeplug
+and `base` decides which keys of the settings area are sent and whether the ID database goes. The difference between the
+radio's area and `held` shows what was changed on the radio elsewhere
+([codeplug-settings.md](../spec/codeplug-settings.md) 7). `S.tried` keeps what an unfinished write was sending. A database
+whose read was skipped (`S.iddbUnread`) never counts as a difference.
+
+`keepIdentity(want, have)` copies the radio's name, DMR ID and boot text (`IDENTITY`) into the image it writes, for one
+codeplug written to several radios. `keepUnitIds` does the same for the radio-wide P25 and NXDN unit IDs, which are
+records of the settings area: a radio without one gets none, so no radio takes over another's ID.
 
 A browser can't reach the radio's UDP port or its http server (see USB network mode above), so for a radio in USB
 network mode the editor saves `codeplug.bin` for `tftp put` instead.
@@ -115,3 +124,18 @@ through the proxy), templates and outputs. `chirp.test.mjs` covers the CHIRP CSV
 can't read, and the CHIRP image reader: a made-up image in the documented layout, other radios, cut short images and
 receive-only channels. `qdmr.test.mjs` covers the YAML parser, the mapping, round trips and the converters; when
 `dmrconf` (qdmr's command line tool) is installed it also encodes an exported file. Nothing reaches the network.
+
+The tests that walk through several actions run the whole page (`editor/app.js`) in Node, with a small stand-in for the
+DOM (`editorpage.mjs`). Its radios are cpsSim processes, wrapped to give a board name, a chip UID, a base address and a
+memory size, and its cable can swap or unplug them at any request. Each test has a time limit, and its simulators are
+closed when it fails too. Compare memory images with `sameBytes`, not `deepEqual`, whose diff of two large images takes
+gigabytes of memory.
+
+| File | What it checks |
+|---|---|
+| `area-write.test.mjs` | Every row of the settings area's rule table |
+| `editor-rewrite.test.mjs` | Several writes, to one radio and to several: each radio's own settings stay |
+| `editor-undo-write.test.mjs` | Undo and redo after a write, the ID database included |
+| `editor-reconnect.test.mjs` | A radio changed by its menus or another program between two writes, and what the write dialog and the result say |
+| `editor-state.test.mjs` | What the page remembers of a radio and a codeplug after a write or an edit during one |
+| `editor-grid.test.mjs` | The table shown when another codeplug is opened |

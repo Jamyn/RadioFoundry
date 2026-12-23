@@ -5,6 +5,9 @@
 
 import { putName } from "./fields.js";
 
+// The highest DMR ID a key may hold (CODEPLUG_DMR_ID_MAX); above it the key reads as absent
+export const ID_MAX = 16776415;
+
 export const u8 = (b, o) => (b && o < b.length ? b[o] : 0);
 export const u16 = (b, o) => (b && o + 2 <= b.length ? b[o] | (b[o + 1] << 8) : 0);
 export const u24 = (b, o) => (b && o + 3 <= b.length ? b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) : 0);

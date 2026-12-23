@@ -20,6 +20,7 @@ import { decode, encode, empty, newChannel, newContact } from "../static/js/code
 import { newSystem, setKind } from "../static/js/codeplug/channelmodes.js";
 import { writeIddb } from "../static/js/codeplug/sources/output.js";
 import { decodeArea, encodeArea, setValue, KV_ADDR, KV_SIZE } from "../static/js/codeplug/kv.js";
+import { writeRanges } from "../static/js/codeplug/transport.js";
 
 const DIR = process.env.RFOUNDRY_SITE_FIXTURES || "build/site-tests";
 const FX = JSON.parse(readFileSync(join(DIR, "codeplug.json"), "utf8"));
@@ -293,6 +294,18 @@ export class SimRadio {
 			if (!await l.cpsWriteParts(at & ~4095, [[at, d]])) throw new Error("the radio refused the test's own write");
 			await l.cpsClose();
 		});
+	}
+	// Its whole codeplug, as another program writes one
+	async replace(img) {
+		const now = (await this.image()).bytes, want = (img.bytes ?? img);
+		for (let at = 0; at < now.length; at += 4096) {
+			const parts = writeRanges().map(([x, y]) => [Math.max(x, at), Math.min(y, at + 4096)])
+				.filter(([x, y]) => x < y && now.subarray(x, y).some((v, i) => v !== want[x + i])).map(([x, y]) => [x, want.slice(x, y)]);
+			if (parts.length) await this.aside(async (l) => {
+				if (!await l.cpsWriteParts(at, parts)) throw new Error("the radio refused the test's own write");
+				await l.cpsClose();
+			});
+		}
 	}
 	// Its settings area with these keys set (a value) or removed (null)
 	async menu(keys) {

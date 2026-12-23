@@ -340,14 +340,44 @@ to a radio it sends (`areaForWrite`):
 
 | Case | What goes to the radio |
 |---|---|
-| The radio's area is of a newer version | The radio's own, untouched |
-| A file or draft was opened, or the destination radio changed | The file's valid area, including its channel tags and systems |
-| The codeplug was read from or successfully written to this connection, and the edit changed no key | The radio's own. An unchanged key doesn't put an old menu value back |
-| The edit changed keys and the radio has a valid area | The radio's area with only those keys set or removed. Every other key keeps the radio's value |
-| The edit changed keys and the radio has no valid area | The file's area |
+| The radio's area is of a newer version, or the codeplug's is invalid or of a newer version | The radio's own, untouched |
+| The radio has no valid area | The codeplug's area, without the keys that the editor doesn't show and that this radio didn't hold with the same value |
+| No baseline, and the codeplug has no area | The radio's own |
+| No baseline, and both areas are valid | The keys the editor shows (below) as the codeplug has them, set or absent. Every other key is the radio's |
+| Baseline, and no key differs between it and the codeplug | The radio's own, except for the systems group (below). An unchanged key doesn't put an old menu value back |
+| Baseline, and keys differ | The radio's area with only those keys set or removed. A codeplug without an area has no keys, so the ones in the baseline are removed |
+| Baseline, a key of the systems group differs, and the radio's systems aren't the baseline's | As the row above, with the whole systems group as the codeplug has it |
 
-The merge baseline applies only to the radio connection that supplied it. Opening a file or draft clears that
-association. A successful write establishes a new baseline; a different or unknown chip UID clears it.
+- **The keys the editor shows** are the rows of `KEYS` and `RECORD_KEYS`, the settings records of the modes it knows
+  (0x0A00 + kind) and the systems group. The others (Bluetooth pairings, keys of a later version) belong to one radio:
+  the editor never removes them, and never copies them to another radio, whatever the baseline says.
+- **The systems group** is 0x0100-0x09FF and 0x1000-0x1DFF. Its records name a system by its number, so a part of it
+  merged into another codeplug's systems would attach to the wrong one. The radio's systems are the baseline's when
+  the system, entry and traffic keys are the same and each system has the same type and identity
+  ([channel-modes.md](channel-modes.md) 7.1), or the same name when it has no identity. When systems that the codeplug
+  doesn't show are replaced, the write dialog says so.
+- **The baseline** is the codeplug as the editor encoded it when it last read this radio or finished a write to it. It
+  is kept for each radio by its chip UID, apart from the codeplug and its undo history. Undo after a write is
+  therefore an edit like any other, and the next write sends it. Opening a file, a draft or a new codeplug drops every
+  baseline.
+- **A write that kept the radio's IDs** leaves the radio's unit IDs in the baseline, so a later write without that
+  option sends the codeplug's.
+- **The radio's area as held** is kept with the baseline: the area that the radio had after that read or write. A key
+  that differs from it now was changed elsewhere, by the radio's menus or another program:
+  - In the systems group, when the radio still has the same systems, a key that the baseline or the codeplug has goes as
+    the codeplug has it, and a new key is removed. A changed key that the codeplug never showed stays.
+  - When the radio has other systems, the whole group goes as the codeplug has it.
+  - When neither the baseline nor the codeplug has a key of the group, the radio's group stays.
+  - Any other key stays as the radio has it. The editor says so in the write dialog and after the write, and also when
+    there is nothing to write.
+- **A write that didn't finish** leaves the baseline and the area as held as they were, except for the keys that the
+  radio now holds as that write sent them (`settledBase`). On a radio with a chip UID, undoing such an edit is
+  therefore sent too. If that write left the radio without a valid area, the area as held counts as the radio's.
+- **A radio that doesn't give its chip UID** has a baseline only on the same connection, and only while its codeplug
+  still reads as it was last read or written.
+
+When settings or systems on the radio still differ from the codeplug, the editor says so after the write, and also when
+there is nothing to write. It doesn't add them to the codeplug.
 
 ## 8. The native codeplug
 

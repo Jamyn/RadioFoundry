@@ -45,13 +45,25 @@ nearest new level.
 
 ### Programming several radios
 
-Opening a saved file or draft sends its valid settings area, including its channel modes and trunking systems.
-After reading from a radio, edits on that connection merge only the settings you changed, preserving settings
-changed in the radio's menus. A file without a valid settings area leaves the radio's existing area intact.
-
 To put one codeplug into several radios, write it to each in turn. Before each write the editor checks which radio is
-connected. A radio swapped on the programming cable is read again before anything is written, so the write is
-compared with that radio's codeplug, not the last one's.
+connected. A radio swapped on the programming cable is read before anything is written, so the write is compared with
+that radio's codeplug, not the last one's.
+
+A radio can hold settings that the editor doesn't show, such as Bluetooth pairings. They stay on their radio, and
+another radio never gets them. The settings that the editor does show, on the **Radio** and **Systems** tabs, are
+handled like this:
+
+- After you read a radio or write to it, the next write sends only the settings you changed since then. A change you
+  undid counts too.
+- The first write of a file, a draft or a new codeplug to a radio replaces the radio's settings and systems with the
+  ones in the codeplug. If the codeplug has no such settings at all, the radio keeps its own.
+- If you unplug the radio, change a setting in its own menus and connect it again, the next write keeps the change, and
+  the editor says so. Systems and channel modes that were changed on the radio go back to the ones in the codeplug. A
+  radio whose firmware doesn't give a chip ID doesn't keep such a change: the next write is then like the first one.
+- If settings or systems on the radio still differ from the codeplug, the editor says so after the write. Choose **Read
+  from Radio** to see them.
+- If you add or change systems while the radio holds others that the codeplug doesn't show, the radio's are replaced.
+  The write dialog tells you first.
 
 The write dialog offers **Keep this radio's name, IDs and boot text** when the radio's differ from the file's. With it
 on, each radio keeps its own and gets everything else from the file. The IDs are the DMR ID and the radio's P25 and NXDN

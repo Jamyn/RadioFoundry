@@ -6,15 +6,16 @@
 
 import { EE } from "./image.js";
 import { crc32 } from "../flasher/bytes.js";
+import { KINDS } from "./modes.js";
+import { ID_MAX } from "./modebytes.js";
+
+export { ID_MAX };
 
 export const KV_ADDR = EE + 0x0E000;
 export const KV_SIZE = 0x1000;
 export const KV_VERSION = 1;
 export const KV_HDR = 16;	// the header length this version writes
 const MAGIC = [0x52, 0x46, 0x4B, 0x56];	// "RFKV"
-
-// The highest DMR ID a key may hold (CODEPLUG_DMR_ID_MAX); above it the key reads as absent
-export const ID_MAX = 16776415;
 
 // The scalar keys the editor knows (3), one row each: the codeplug model's field, the key, its type (3.1: uint, int,
 // bool, enum or id), the bytes a writer stores and the setting's range. A key's meaning never changes. A new key is
@@ -246,29 +247,96 @@ export function putKeys(bytes, vals) {
 
 const sameBytes = (a, b) => a === b || (a != null && b != null && a.length === b.length && a.every((x, i) => x === b[i]));
 
-// The area a write to a radio sends (6, 7), put into file's bytes. base is the image the editor opened.
-// - The radio's area is of a newer version: the radio's, as it is.
-// - The edit didn't change the area from base, or the file's isn't valid: the radio's. A file without an area
-//   (another tool's, 0xFF there) never erases the keys.
-// - The edit changed it and the radio has a valid area: the radio's area with only the keys the edit changed, set or
-//   removed. A key the radio's menu or debug link changed since the file was read keeps the radio's value.
-// - The radio has no valid area, or no base is given (a file sent as it is): the file's.
-// Throws RangeError when the radio's keys and the edit's don't fit together
-export function areaForWrite(file, radio, base = null) {
-	const sector = (b) => b.subarray(KV_ADDR, KV_ADDR + KV_SIZE);
-	const f = decodeArea(file), r = decodeArea(radio);
-	const edited = !base || !sector(file).every((x, i) => x === sector(base)[i]);
-	if (r.state === "newer" || !edited || f.state !== "valid") {
-		sector(file).set(sector(radio));
-		return;
+// The keys that name systems by number, or are kept by that number (channel-modes.md 4): systems, entries, secrets, tags
+// and the types' own records, then targets, target lists, traffic keys and zone tags. One group: a part of it on
+// another codeplug's systems would attach to the wrong one
+export const inGroup = (key) => (key >= 0x0100 && key < 0x0A00) || (key >= 0x1000 && key < 0x1E00);
+const SYSTEM = 0x0100, SETTING = 0x0A00, SYS_BLOCK = 28;
+
+// Which systems, entries and traffic keys an area has, as text. A system counts by its type and its identity
+// (channel-modes.md 7.1: the first L octets of its block), or by its name when it has none: another one at the same
+// number is another system
+function systemsIn(entries) {
+	const out = [];
+	for (const { key, value: v } of entries) {
+		if (key >= SYSTEM && key < SYSTEM + 0x100) out.push(`${key}:${v[0]}:${(v[3] ? v.subarray(SYS_BLOCK, SYS_BLOCK + v[3]) : v.subarray(12, SYS_BLOCK)).join()}`);
+		else if ((key >= 0x0200 && key < 0x0300) || (key >= 0x1900 && key < 0x1D00)) out.push(String(key));
 	}
-	if (!base || r.state !== "valid") return;
-	const was = decodeArea(base).entries;
-	let entries = dedupe(r.entries);
-	for (const key of new Set([...was, ...f.entries].map((e) => e.key))) {
-		const now = getValue(f.entries, key);
-		if (sameBytes(getValue(was, key), now)) continue;
-		entries = now == null ? deleteValue(entries, key) : setValue(entries, key, now);
+	return out.sort();
+}
+
+// Whether the editor shows a key's setting, so that a codeplug without it means "not set"
+const shown = (key) => inGroup(key) || KEYS.some((k) => k.key === key) || RECORD_KEYS.some((k) => k.key === key) ||
+	KINDS.some((k) => k.module.settings && key === SETTING + k.id);
+
+const sector = (b) => b.subarray(KV_ADDR, KV_ADDR + KV_SIZE);
+const keysThatDiffer = (a, b) => [...new Set([...a, ...b].map((e) => e.key))].filter((k) => !sameBytes(getValue(a, k), getValue(b, k)));
+
+// An image's settings area alone, in place: small enough to keep for each radio
+export const areaOf = (bytes) => bytes.slice(0, KV_ADDR + KV_SIZE);
+
+// The bytes that hold a radio's own area: radio, as read now, or held, as it was before, when a write cut short (cut)
+// left no valid area there
+export function ownArea(radio, held, cut) {
+	const lost = cut && held && ["empty", "bad"].includes(decodeArea(radio).state) && decodeArea(held).state === "valid";
+	return lost ? held : radio;
+}
+
+// The area a write to a radio sends, by the rules of docs/spec/codeplug-settings.md 7, put into file's bytes. base: the
+// codeplug as encoded when this radio was last read or written, null when unknown; held: the radio's area then; cut: a
+// write to it since didn't finish. Throws RangeError when the keys don't fit together. Returns what to tell the user:
+// replaced (systems of the radio that neither base nor file has are gone), changed (settings changed on the radio since
+// held stay)
+export function areaForWrite(file, radio, base = null, held = null, cut = false) {
+	const own = ownArea(radio, held, cut);
+	const f = decodeArea(file), r = decodeArea(own), b = base && decodeArea(base), h = base && held && decodeArea(held);
+	const now = dedupe(f.entries), was = b ? dedupe(b.entries) : [], had = dedupe(r.entries);
+	const told = { replaced: false, changed: false };
+	const radios = () => { sector(file).set(sector(own)); return told; };
+	if (r.state === "newer" || f.state === "bad" || f.state === "newer") return radios();
+	const edited = new Set(b ? keysThatDiffer(was, now).filter(shown) : []);
+	const since = new Set(h ? keysThatDiffer(dedupe(h.entries), had) : []);
+	if (r.state !== "valid") {
+		if (f.state !== "valid" || (b && !edited.size && !since.size)) return radios();
+		// a key the editor doesn't know goes only back to the radio that held it
+		const mine = (e) => shown(e.key) || (h ? sameBytes(getValue(h.entries, e.key), e.value) : !!b);
+		if (now.every(mine)) return told;
+		sector(file).set(encodeArea(now.filter(mine), sector(file)));
+		return told;
 	}
-	sector(file).set(encodeArea(entries, sector(radio)));
+	if (!b && f.state === "empty") return radios();
+	const there = systemsIn(had).join();
+	// a codeplug that never had anything of the group says nothing about the radio's
+	const moved = [...since].some(inGroup) && [...was, ...now].some((e) => inGroup(e.key));
+	const group = !b || ([...edited].some(inGroup) && there !== systemsIn(was).join()) || (moved && there !== systemsIn(dedupe(h.entries)).join());
+	// a key of the group changed on the radio goes back to the codeplug's, unless it was one the codeplug doesn't show
+	const undone = (key) => moved && since.has(key) && inGroup(key) && (getValue(was, key) || getValue(now, key) || !getValue(h.entries, key));
+	const fromFile = (key) => edited.has(key) || (group && inGroup(key)) || (!b && shown(key)) || undone(key);
+	let entries = had.filter((e) => !fromFile(e.key) || getValue(now, e.key));
+	for (const e of now) if (fromFile(e.key)) entries = setValue(entries, e.key, e.value);
+	const known = new Set([...systemsIn(was), ...systemsIn(now)]);
+	told.replaced = group && systemsIn(had).some((x) => x.includes(":") && !known.has(x));
+	told.changed = [...since].some((k) => shown(k) && !fromFile(k) && !inGroup(k) && !sameBytes(getValue(had, k), getValue(now, k)));
+	const same = entries.length === had.length && entries.every((e, i) => e.key === had[i].key && sameBytes(e.value, had[i].value));
+	if (same) return radios();
+	sector(file).set(encodeArea(entries, sector(own)));
+	return told;
+}
+
+// An area known of a radio (its baseline, or its own as last held) after a write to it that didn't finish: tried is what
+// that write sent, radio the bytes the radio holds now. A key that reads as tried has it was written. With no valid
+// area left on the radio, nothing was
+export function settledBase(base, tried, radio) {
+	if (decodeArea(radio).state !== "valid") return base.slice();
+	const area = (b) => dedupe(decodeArea(b).entries);
+	const [was, sent, now] = [area(base), area(tried), area(radio)];
+	let entries = was;
+	for (const key of keysThatDiffer(was, sent)) {
+		const v = getValue(sent, key);
+		if (!sameBytes(v, getValue(now, key))) continue;
+		entries = v ? setValue(entries, key, v) : deleteValue(entries, key);
+	}
+	const out = base.slice();
+	if (entries !== was) putArea(out, entries);
+	return out;
 }

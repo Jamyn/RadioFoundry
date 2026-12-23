@@ -16,7 +16,7 @@ import { GENERAL, BOOT_TEXT } from "./records.js";
 import { KV_ADDR, KV_SIZE } from "./kv.js";
 import { keepUnitIds } from "./channelmodes.js";
 import { Link, probe, whyNoAnswer } from "../flasher/link.js";
-import { crc32, sleep } from "../flasher/bytes.js";
+import { crc32, equal, sleep } from "../flasher/bytes.js";
 import { FastLink, FastError, BLOCK, REASON } from "./fastlink.js";
 import { note } from "../diag.js";
 
@@ -55,20 +55,29 @@ export function keepIdentity(want, have) {
 export const identityDiffers = (file, kept) => [...IDENTITY, [KV_ADDR, KV_ADDR + KV_SIZE]].some(([a, b]) =>
 	kept.bytes.subarray(a, b).some((x, i) => x !== file.bytes[a + i]));
 
-// Regions of the codeplug a write may change
-export function writeRanges() {
+// ranges without the holes
+function without(ranges, holes) {
 	const out = [];
-	for (const [a, b] of EDITOR_REGIONS) {
+	for (const [a, b] of ranges) {
 		let s = a;
-		for (const [ka, kb] of KEEP_OUT) {
-			if (ka >= s && ka < b) {
-				if (ka > s) out.push([s, ka]);
-				s = Math.max(s, kb);
+		for (const [ha, hb] of holes) {
+			if (ha >= s && ha < b) {
+				if (ha > s) out.push([s, ha]);
+				s = Math.max(s, hb);
 			}
 		}
 		if (s < b) out.push([s, b]);
 	}
 	return out;
+}
+
+// Regions of the codeplug a write may change
+export const writeRanges = () => without(EDITOR_REGIONS, KEEP_OUT);
+
+// Whether two images hold the same codeplug: the bytes a write may change, without the live VFOs
+export function sameCodeplug(a, b) {
+	const at = (x, s, e) => x.bytes.subarray(s, Math.min(e, x.bytes.length));
+	return without(writeRanges(), [VFOS]).every(([s, e]) => equal(at(a, s, e), at(b, s, e)));
 }
 
 // The ID database's bytes in an image: the header and records in area 1, the rest in area 2
