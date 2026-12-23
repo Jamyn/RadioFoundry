@@ -335,6 +335,10 @@ The editor's keys are one table, `KEYS` in `kv.js`: the model's field, the key, 
 the range. Decoding, encoding and validation follow the row. The Radio tab shows each key as a field. A field left
 empty is an absent key. Typing a value writes the key; for an ID, 0 turns the setting off.
 
+All edits, the systems and channel tags included, go into the codeplug's area in one rewrite (4), so only the final
+list has to fit. The Problems tab measures that list. If it doesn't fit, the tab shows an error with its size, and
+the codeplug can't be saved or written until it does.
+
 The editor reads and writes the sector with the other EEPROM regions and keeps entries it doesn't know. On a write
 to a radio it sends (`areaForWrite`):
 
@@ -415,4 +419,4 @@ conversion copies the entries as they are. There is one key space for both forma
 - The header is outside the CRC. A damaged version byte reads as an invalid area (version 0) or as a newer one.
 - Per-channel settings: a key whose value starts with a channel number, or a table key. Not needed yet.
 - The signaling tone records (3.3) are the first record keys: the firmware sets them from the front
-  (`CODEPLUG_KV_HEAD`, `codeplug_keys_store_record`) and so does the Codeplug Editor (`putKeys`).
+  (`CODEPLUG_KV_HEAD`, `codeplug_keys_store_record`) and so does the Codeplug Editor (`keyEntries`).

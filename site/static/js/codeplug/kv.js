@@ -224,25 +224,31 @@ export function putArea(bytes, entries) {
 	return true;
 }
 
-// The keys an edit changes, written onto the area: vals is {name: value, or null for absent}, the names KEYS'. The
-// area is left alone when every key already reads as asked, and refused when it is newer (false)
+// Entries with the keys an edit changes: vals is {name: value, or null for absent}, the names KEYS' and RECORD_KEYS'.
+// The same array when every key already reads as asked
+export function keyEntries(entries, vals) {
+	let out = entries;
+	for (const row of KEYS) {
+		if (!(row.name in vals)) continue;
+		const v = vals[row.name] ?? null;
+		if (getKey(entries, row) === v) continue;
+		out = v === null ? deleteValue(out, row.key) : setValue(out, row.key, keyValue(row, v));
+	}
+	for (const row of RECORD_KEYS) {
+		if (!(row.name in vals)) continue;
+		const v = vals[row.name] ?? null;
+		if (sameRecord(getRecord(entries, row), v)) continue;
+		out = v === null ? deleteValue(out, row.key) : setValue(out, row.key, recordValue(v, getValue(out, row.key)));
+	}
+	return out;
+}
+
+// keyEntries written onto the area, which is left alone when they change nothing, and refused when it is newer (false)
 export function putKeys(bytes, vals) {
 	const area = decodeArea(bytes);
-	const todo = KEYS.filter((row) => row.name in vals && getKey(area.entries, row) !== vals[row.name]);
-	const recs = RECORD_KEYS.filter((row) => row.name in vals && !sameRecord(getRecord(area.entries, row), vals[row.name]));
-	if (!todo.length && !recs.length) return true;
-	if (area.state === "newer") return false;
 	// an invalid area starts a new one: nothing in it could be read (4)
-	let entries = dedupe(area.entries);
-	for (const row of todo) {
-		const v = vals[row.name];
-		entries = v == null ? deleteValue(entries, row.key) : setValue(entries, row.key, keyValue(row, v));
-	}
-	for (const row of recs) {
-		const v = vals[row.name];
-		entries = v == null ? deleteValue(entries, row.key) : setValue(entries, row.key, recordValue(v, getValue(entries, row.key)));
-	}
-	return putArea(bytes, entries);
+	const entries = dedupe(area.entries), out = keyEntries(entries, vals);
+	return out === entries || putArea(bytes, out);
 }
 
 const sameBytes = (a, b) => a === b || (a != null && b != null && a.length === b.length && a.every((x, i) => x === b[i]));

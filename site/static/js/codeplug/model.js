@@ -244,7 +244,9 @@ export function encode(m) {
 		else if (!a && have) r[0] = 0xFF;
 	}
 
-	encodeGeneral(m.general, b);
+	// the settings area's keys stay as stored here: encodeModes writes the whole area
+	const stored = decodeGeneral(b);
+	encodeGeneral({ ...m.general, ...Object.fromEntries([...KEYS, ...RECORD_KEYS].map((row) => [row.name, stored[row.name]])) }, b);
 	// the modes' records after the records they name (channel-modes.md 2.4: the record first, then its tag)
 	encodeModes(m, b, () => channelNames(m.base.bytes));
 	fixLucz(b, m);
