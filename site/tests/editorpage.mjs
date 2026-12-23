@@ -228,6 +228,9 @@ export class SimRadio {
 		return parseFrames(d).some((f) => (f.cmd === FAST && FAST_WRITES.has(f.payload[0])) || (f.cmd === 0x0F && f.payload[0] === 2));
 	}
 
+	// The same, from the first request that can change a codeplug: opening a fast write session changes nothing
+	static sends(d) { return SimRadio.writes(d) && !(d[0] === 0xA5 && parseFrames(d).some((f) => f.cmd === FAST && f.payload[0] === 3)); }
+
 	get written() { return this.requests.filter(SimRadio.writes); }
 
 	send(d) {

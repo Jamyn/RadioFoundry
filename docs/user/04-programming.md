@@ -59,9 +59,14 @@ handled like this:
   undid counts too.
 - The first write of a file, a draft or a new codeplug to a radio replaces the radio's settings and systems with the
   ones in the codeplug. If the codeplug has no such settings at all, the radio keeps its own.
-- If you unplug the radio, change a setting in its own menus and connect it again, the next write keeps the change, and
-  the editor says so. Systems and channel modes that were changed on the radio go back to the ones in the codeplug. A
-  radio whose firmware doesn't give a chip ID doesn't keep such a change: the next write is then like the first one.
+- If you change a setting in the radio's own menus between two writes, the radio keeps the change, and the editor says
+  so. Systems and channel modes that were changed on the radio go back to the ones in the codeplug. A radio
+  whose firmware doesn't give a chip ID doesn't keep such a change: the next write is then like the first one.
+- If channels, contacts or other parts of the codeplug were changed on the radio since, the write replaces them. The
+  write dialog tells you first, unless the radio's firmware doesn't give a chip ID.
+- If the radio's codeplug changes while the write dialog is open, nothing is written. The editor asks again.
+- The editor can't always tell when another program put a different DMR ID database with the same number of names on the
+  radio. To be sure that yours is sent, save the codeplug, open the file and write it.
 - If settings or systems on the radio still differ from the codeplug, the editor says so after the write. Choose **Read
   from Radio** to see them.
 - If you add or change systems while the radio holds others that the codeplug doesn't show, the radio's are replaced.

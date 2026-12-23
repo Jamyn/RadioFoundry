@@ -10,7 +10,7 @@
 // 0x700000 on the DM-32UV) on the wire. Writes send only changed bytes inside the codeplug's regions, never whole
 // sectors: a sector the codeplug shares with the radio's own settings (0x6000) keeps them.
 
-import { CodeplugImage, EDITOR_REGIONS, IDDB_HEADER, CODEPLUG_SPAN } from "./image.js";
+import { CodeplugImage, EDITOR_REGIONS, IDDB_HEADER, SETTINGS_AREA, CODEPLUG_SPAN } from "./image.js";
 import { readHeader, extent, AREA1, AREA1_SIZE, AREA2 } from "./iddb.js";
 import { GENERAL, BOOT_TEXT } from "./records.js";
 import { KV_ADDR, KV_SIZE } from "./kv.js";
@@ -78,6 +78,23 @@ export const writeRanges = () => without(EDITOR_REGIONS, KEEP_OUT);
 export function sameCodeplug(a, b) {
 	const at = (x, s, e) => x.bytes.subarray(s, Math.min(e, x.bytes.length));
 	return without(writeRanges(), [VFOS]).every(([s, e]) => equal(at(a, s, e), at(b, s, e)));
+}
+
+// The codeplug's ranges without the settings area and the live VFOs
+const content = () => without(writeRanges(), [VFOS, SETTINGS_AREA]);
+
+// Whether all of the codeplug's bytes (content) in the 4 KB sector at s read erased
+export const sectorErased = (img, s) => content().every(([a, b]) => img.bytes.subarray(Math.max(a, s), Math.max(a, s, Math.min(b, s + BLOCK))).every((x) => x === 0xFF));
+
+// The codeplug's bytes in an image, one after another, without the settings area and the live VFOs
+export function codeplugBytes(img) {
+	const parts = content(), out = new Uint8Array(parts.reduce((n, [s, e]) => n + e - s, 0)).fill(0xFF);
+	let at = 0;
+	for (const [s, e] of parts) {
+		out.set(img.bytes.subarray(s, e), at);
+		at += e - s;
+	}
+	return out;
 }
 
 // The ID database's bytes in an image: the header and records in area 1, the rest in area 2
@@ -401,7 +418,8 @@ export class CpsSerial {
 		const job = target && this.job(target, held);
 		try {
 			return await this.fastOr(() => this.fastWrite(want, have, { iddb, progress, signal, cache, job }), async () => {
-				if (this.fast) await job?.confirm();
+				// the page reads the codeplug for seconds before this, long enough to swap radios; a chip UID is quick to ask
+				if (this.fast || target?.uid) await job?.confirm();
 				return this.cpsWrite(want, have, { iddb, progress, signal, job });
 			});
 		} catch (e) {
@@ -435,6 +453,7 @@ export class CpsSerial {
 		let order = plan;
 		const head = iddb ? plan.find(([s]) => s === AREA1) : null;
 		if (head) {
+			if (signal?.aborted) throw new TransportError("stopped");
 			await this.writeSector(AREA1, [[AREA1, new Uint8Array(IDDB_HEADER[1] - AREA1).fill(0xFF)]], job);
 			order = [...plan.filter((p) => p !== head), head];
 		}

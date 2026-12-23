@@ -10,7 +10,7 @@ import { SerialStream, serialSupported, choosePort, RFOUNDRY_USB, CABLES, browse
 import { CodeplugImage, IDDB_HEADER } from "../codeplug/image.js";
 import { decode, encode, empty, remove, moveTo, validate, newChannel, newContact, numberAll, assignNumbers, followListen } from "../codeplug/model.js";
 import { LIMITS, decodeGeneral } from "../codeplug/records.js";
-import { CpsSerial, TransportError, estimate, keepIdentity, identityDiffers, iddbRanges, idDbEnd, sameCodeplug, writeRanges } from "../codeplug/transport.js";
+import { CpsSerial, TransportError, estimate, keepIdentity, identityDiffers, iddbRanges, idDbEnd, sameCodeplug, writeRanges, codeplugBytes, sectorErased, changes, VFOS } from "../codeplug/transport.js";
 import { FastError } from "../codeplug/fastlink.js";
 import { areaForWrite, areaOf, ownArea, settledBase, decodeArea, inGroup, getValue, getKey, getRecord, sameRecord, KEYS, RECORD_KEYS, SIG_HZ_MAX, SIG_HZ_UNIT, SIG_MS_MAX, SIG_STEPS } from "../codeplug/kv.js";
 import { toSerial, CLICK_WAIT_MS } from "../flasher/netmode.js";
@@ -772,12 +772,17 @@ function radioError(e) {
 	return t("editor.radio_err.other", { error: e?.message || String(e) });
 }
 
-// A failure with a radio: into the log and the console with what was being done, then shown with the way to report it
-async function fail(stage, e) {
+const preparedText = (c) => (c?.prepared ? `${t("editor.storage.done", { radio: c.radio.name })} ` : "");
+
+// A failure with a radio: into the log and the console with what was being done, then shown with the way to report it.
+// prepared: preparedText() before a write, said ahead of "nothing has been written"
+async function fail(stage, e, prepared = "") {
 	const rec = diag.error(stage, e);
 	await dropConnection();
-	if (e?.code === "radio_changed" && e.sent === false) return say(t("editor.write_changed"), "bad");
-	const msg = e?.code === "write_refused" && e.sent === false ? t("editor.write_not_taken") : radioError(e);
+	if (e?.code === "radio_changed" && e.sent === false) return say(prepared + t("editor.write_changed"), "bad");
+	// only a write puts sent on its errors: a stopped read sent nothing either
+	if (e?.message === "stopped" && !e.sent) return say(prepared + t("editor.write_stopped"), "warn");
+	const msg = e?.code === "write_refused" && e.sent === false ? prepared + t("editor.write_not_taken") : radioError(e);
 	if (msg) say(msg, "bad", { report: rec });
 }
 
@@ -938,7 +943,7 @@ function duration(s) {
 // radio's settings area then: a later difference was made elsewhere. A radio that gives no chip UID has one only as
 // long as its codeplug still reads the same (stillAnon)
 function setBaseline(c, base, held = areaOf(c.image.bytes), baselines = S.baselines) {
-	if (c.uid) baselines.set(c.uid, { base, held });
+	if (c.uid) baselines.set(c.uid, { base, held, seen: codeplugBytes(c.image) });
 	else c.anon = { image: c.image, base };
 	S.areaSource = base;
 	S.areaHeld = held;
@@ -951,9 +956,37 @@ function stillAnon(c) {
 	S.areaHeld = areaOf(c.anon.image.bytes);
 }
 
+// Whether a write of want replaces parts outside the settings area that were changed on the radio since it was last read
+// or written here
+function partsReplaced(c, want) {
+	const seen = c.uid && S.baselines.get(c.uid)?.seen;
+	if (!seen) return false;
+	const [now, next] = [c.image, want].map(codeplugBytes);
+	return now.some((x, i) => x !== seen[i] && x !== next[i]);
+}
+
+const vfosOf = ({ bytes }) => bytes.subarray(VFOS[0], VFOS[1]);
+const sameIddbHeader = (a, b) => equal(...[a, b].map(({ bytes }) => bytes.subarray(IDDB_HEADER[0], IDDB_HEADER[1])));
+
 // The codeplug of the radio on the line, without its ID database
-const readCodeplug = (c, title, cache = null) => withProgress(t(title, { radio: c.radio.name }), (bar, signal) =>
-	c.transport.read({ iddb: false, signal, cache, progress: (n, total) => bar.set(n, total) }));
+const readCodeplug = (c, title, cache = null) => withProgress(t(title, { radio: c.radio.name }), async (bar, signal) => {
+	const img = await c.transport.read({ iddb: false, signal, cache, progress: (n, total) => bar.set(n, total) });
+	if (signal.aborted) throw new TransportError("stopped");	// at the last request, which looks no more
+	return img;
+});
+
+// c.image as the radio is now: its menus, a pairing or another program can change it while the port stays open. The ID
+// database isn't read: it stays known while its header reads the same
+async function readAgain(c) {
+	const was = c.image, now = await readCodeplug(c, "editor.comparing", was);
+	c.dbKnown = c.dbKnown && !!was && sameIddbHeader(now, was);
+	for (const [a, b] of c.dbKnown ? iddbRanges(was) : []) {
+		now.ensure(b);
+		now.bytes.set(was.bytes.subarray(a, b), a);
+	}
+	c.image = now;
+	stillAnon(c);
+}
 
 // The ID database a read skipped, read now into the codeplug (the DMR ID Database tab's button)
 function readSkippedIddb() {
@@ -1116,8 +1149,21 @@ function settleBaseline(c, file) {
 	if (!tried) return;
 	const held = settledBase(S.areaHeld ?? tried.held, tried.want.bytes, c.image.bytes);
 	const base = S.areaSource ?? (decodeArea(file.bytes).state === "empty" ? CodeplugImage.blank() : null);
-	if (base) setBaseline(c, new CodeplugImage(settledBase(base.bytes, tried.own.bytes, c.image.bytes)), held);
-	else S.areaHeld = held;
+	if (!base) return void (S.areaHeld = held);
+	const seen = S.baselines.get(c.uid)?.seen, [now, sent] = [c.image, sentOrErased(tried, c.image)].map(codeplugBytes);
+	setBaseline(c, new CodeplugImage(settledBase(base.bytes, tried.own.bytes, c.image.bytes)), held);
+	// what that write sent, or erased, wasn't changed on the radio; the rest is still to be said
+	S.baselines.get(c.uid).seen = seen?.map((x, i) => (now[i] === sent[i] ? now[i] : x));
+}
+
+// What a write that didn't finish sent, with the sectors it was changing that now read erased as erased: its doing. A
+// single 0xFF isn't: the radio deletes a contact by erasing its record
+function sentOrErased({ want, over }, now) {
+	const out = want.clone();
+	for (const [s] of over === undefined ? [] : changes(want.bytes, over?.bytes ?? null, writeRanges())) {
+		if (sectorErased(now, s)) out.bytes.fill(0xFF, s, s + 4096);
+	}
+	return out;
 }
 
 // Whether the radio, holding want after a write, keeps settings, systems or channel modes the codeplug (own) doesn't show.
@@ -1164,12 +1210,12 @@ async function planWrite(changed = false) {
 		stage = "encode codeplug";
 		// own: the codeplug as planned, the baseline once it is written; file becomes what this radio gets
 		const { model, baselines, tried } = S, own = encode(model), file = own.clone();
-		if (!c.image) {
-			stage = "read before write";
-			c.image = await readCodeplug(c, "editor.comparing");
-			stillAnon(c);
-		}
+		stage = "read before write";
+		await readAgain(c);
 		settleBaseline(c, file);
+		// the live VFOs the codeplug didn't change are the radio's: it was tuned since
+		const tuned = !!S.areaSource && equal(vfosOf(own), vfosOf(S.areaSource));
+		if (tuned) vfosOf(file).set(vfosOf(c.image));
 		// the ID database goes when it was edited (an undone edit too), or when this radio's may differ: a file or draft
 		// opened since, or another radio on the cable. The fast protocol then sends only its blocks that differ
 		const undone = S.iddbUnread !== model.base && [S.areaSource, S.tried.get(c.uid)?.own].some((x) => x && !sameIddb(own, x));
@@ -1203,7 +1249,7 @@ async function planWrite(changed = false) {
 		let keep = keepPref() && differs;
 		const choice = () => (keep ? { want: kept, ...plans.kept } : { want: file, ...plans.file });
 		diag.note("write plan", { bytes: choice().bytes, sectors: choice().plan.length, iddb, keep });
-		const prepared = c.prepared ? `${t("editor.storage.done", { radio: c.radio.name })} ` : "";
+		const prepared = preparedText(c);
 		c.prepared = false;
 		// by the plan, not its bytes: a block written blank counts no bytes
 		if (!choice().plan.length) {
@@ -1220,6 +1266,7 @@ async function planWrite(changed = false) {
 			if (iddb) text.push(dbHeader(file.bytes) ? t(c.transport.fast ? "editor.write_iddb_fast" : "editor.write_iddb", { n: dbHeader(file.bytes).count }) : t("editor.write_iddb_erase"));
 			if (area.replaced) text.push(t("editor.write_systems_replaced"));
 			if (area.changed) text.push(t("editor.write_radio_changed"));
+			if (partsReplaced(c, choice().want)) text.push(t("editor.write_parts_replaced"));
 			if (older) text.push(t("editor.write_iddb_older"));
 			if (older?.dropped) text.push(t("editor.write_iddb_cut", { dropped: fmtNum(older.dropped) }));
 			summary.textContent = text.join(" ");
@@ -1242,11 +1289,11 @@ async function planWrite(changed = false) {
 		}
 		dialog(t("editor.write"), body, t("editor.write"), (close) => {
 			close();
-			writeChosen({ c, target, held: c.image, had, area, model, own, want: choice().want, keep, iddb, prepared, baselines, tried });
+			writeChosen({ c, target, held: c.image, had, area, model, own, want: choice().want, tuned, keep, iddb, prepared, baselines, tried });
 		});
 	} catch (e) {
 		if (stage === "merge settings" && e instanceof RangeError) return say(t("editor.write_area_full", { radio: S.conn.radio.name }), "bad");
-		await fail(stage, e);
+		await fail(stage, e, preparedText(S.conn));
 	}
 }
 
@@ -1310,24 +1357,27 @@ function unedited(own) {
 }
 
 // The write the user agreed to, only to the radio it was planned for: any doubt and nothing is sent
-function writeChosen({ c, target, held, had, area, model, own, want, keep, iddb, prepared, baselines, tried }) {
+function writeChosen({ c, target, held, had, area, model, own, want, tuned, keep, iddb, prepared, baselines, tried }) {
 	return exclusive(async () => {
-		let step = "check radio";
+		let step = "check radio", before;
 		try {
 			const [base, baseHeld] = [S.areaSource, S.areaHeld];
 			await onLine(c);
-			if (!sameValue(c.transport.target(c.uid), target) ||
-				(!c.uid && !sameCodeplug(await readCodeplug(c, "editor.comparing", held), held))) {
-				diag.note("another radio than the write was planned for: asking again");
+			const now = sameValue(c.transport.target(c.uid), target) && await readCodeplug(c, "editor.comparing", held);
+			if (!now || !sameCodeplug(now, held) || !sameIddbHeader(now, held)) {
+				diag.note("another radio, or another codeplug on it, than the write was planned for: asking again");
 				return await planWrite(true);
 			}
+			for (const x of tuned ? [held, want] : [held]) vfosOf(x).set(vfosOf(now));	// tuned since the plan
 			c.image = held;
-			if (c.uid) tried.set(c.uid, { own, want, held: had });
+			// the CPS rewrites the whole codeplug with a database; the fast protocol checks every block's CRC itself
+			const over = iddb && !c.transport.fast ? null : held;
+			before = tried.get(c.uid);
+			if (c.uid) tried.set(c.uid, { own, want, held: had, over });
 			else [S.areaSource, S.areaHeld] = [base, baseHeld];
 			step = "write codeplug";
 			const res = await withProgress(t("editor.writing", { radio: c.radio.name }), async (bar, signal) => {
-				// the CPS rewrites the whole codeplug with a database; the fast protocol checks every block's CRC itself
-				const r = await c.transport.write(want, iddb && !c.transport.fast ? null : held, { iddb, signal, cache: c.cache, target, held, progress: (n, total) => bar.set(n, total, t("editor.progress.write")) });
+				const r = await c.transport.write(want, over, { iddb, signal, cache: c.cache, target, held, progress: (n, total) => bar.set(n, total, t("editor.progress.write")) });
 				step = "verify codeplug";
 				await c.transport.verify(want, r.plan, { progress: (n, total) => bar.set(n, total, t("editor.progress.verify")) });
 				step = "finish write";
@@ -1355,7 +1405,9 @@ function writeChosen({ c, target, held, had, area, model, own, want, keep, iddb,
 			refresh();
 			say(prepared + t("editor.write_done", { radio: c.radio.name, bytes: fmtNum(res.bytes) }) + keptNote(area, want, holds, keep), "ok");
 		} catch (e) {
-			await fail(step, e);
+			// nothing was sent: what an earlier write left is all there is
+			if (e?.sent === false && c.uid) before ? tried.set(c.uid, before) : tried.delete(c.uid);
+			await fail(step, e, prepared);
 		}
 	});
 }

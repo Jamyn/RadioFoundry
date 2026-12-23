@@ -79,20 +79,21 @@ radio's own settings (0x6000). It verifies, then ends with `C 5` so the radio re
 The radio's bytes a write compares with (`S.conn.image`) belong to one radio. A programming cable stays open while the
 radio on it is swapped, so before every read and write the page asks `who(radios)`: the board again and the chip UID
 (INFO_CHIP). A different UID, or none, drops everything learned from the last radio (the image, its features, the state
-of its settings region), and the write reads the radio first.
+of its settings region). Every plan reads the codeplug again (`readAgain`), since the radio can change it while the port
+stays open: the fast protocol compares checksums, the CPS reads it all without its ID database.
 
 A write goes only to the radio it was planned for:
 
 - The plan records the radio (`transport.target(uid)`): board, chip UID, base, end, protocol and database format.
-- After the dialog, and before anything is erased or written, the page identifies the radio again. If anything differs,
-  it writes nothing, plans again for the radio that is there and shows a new dialog that says so. A radio without a chip
-  UID is compared by its codeplug, which is read again.
+- After the dialog, and before anything is erased or written, the page identifies the radio and reads its codeplug
+  again. If anything differs, it writes nothing, plans again for the radio that is there and shows a new dialog that
+  says so.
 - During the write, `transport.write` confirms the radio (`confirm`) before each fast session, before a CPS sector is
-  tried again, and before the CPS takes over from the fast protocol. The radio is confirmed inside the session too,
-  before the first block: one that joins later has no session of its own and refuses the blocks. A session that ran out
-  before its first block is opened once more, only for a radio with a chip UID. A radio without a chip UID is compared
-  by its codeplug. Another radio ends the write with `radio_changed`. `sent` on every error of a write says whether the
-  radio may be incomplete.
+  tried again, and before a write over the CPS that takes over from the fast protocol or is for a radio with a chip
+  UID. The radio is confirmed inside the session too, before the first block: one that joins later has no session of
+  its own and refuses the blocks. A session that ran out before its first block is opened once more, only for a radio
+  with a chip UID. A radio without a chip UID is compared by its codeplug. Another radio ends the write with
+  `radio_changed`. `sent` on every error of a write says whether the radio may be incomplete.
 - Preparing a radio (STORAGE CLAIM) uses the token of the INFO_CHIP answer that was checked, so another radio refuses it.
 
 A lost reply says nothing about which radio it is, so `who` and `confirm` ask up to three times and then report that no
@@ -100,11 +101,12 @@ answer came. A radio counts as one without a chip UID only when it refuses INFO_
 
 The page keeps three things apart: the codeplug being edited (`S.model`, with the image it encodes onto), its undo
 history, and a record for each radio (`S.baselines`) of when it was last read or written: `base`, the codeplug's own
-encoding, and `held`, the radio's settings area. A write changes only that record. The difference between the codeplug
-and `base` decides which keys of the settings area are sent and whether the ID database goes. The difference between the
-radio's area and `held` shows what was changed on the radio elsewhere
-([codeplug-settings.md](../spec/codeplug-settings.md) 7). `S.tried` keeps what an unfinished write was sending. A database
-whose read was skipped (`S.iddbUnread`) never counts as a difference.
+encoding, `held`, the radio's settings area, and `seen`, its other codeplug bytes. A write changes only that record. The
+difference between the codeplug and `base` decides which keys of the settings area are sent and whether the ID database
+goes. The difference between the radio's area and `held` shows what was changed on the radio elsewhere
+([codeplug-settings.md](../spec/codeplug-settings.md) 7), and `seen` does so for channels, contacts and the rest.
+`S.tried` keeps what an unfinished write was sending. A database whose read was skipped (`S.iddbUnread`) never counts as
+a difference.
 
 `keepIdentity(want, have)` copies the radio's name, DMR ID and boot text (`IDENTITY`) into the image it writes, for one
 codeplug written to several radios. `keepUnitIds` does the same for the radio-wide P25 and NXDN unit IDs, which are
@@ -156,5 +158,6 @@ gigabytes of memory.
 | `editor-undo-write.test.mjs` | Undo and redo after a write, the ID database included |
 | `editor-swap.test.mjs`, `editor-swap-write.test.mjs` | Another radio on the cable before and during a write, and lost replies |
 | `editor-reconnect.test.mjs` | A radio changed by its menus or another program between two writes, and what the write dialog and the result say |
+| `editor-open-port.test.mjs` | A radio changed, tuned or stopped while the port stays open: before the plan, at the write dialog and after it |
 | `editor-state.test.mjs` | What the page remembers of a radio and a codeplug after a write or an edit during one |
 | `editor-grid.test.mjs` | The table shown when another codeplug is opened |

@@ -167,7 +167,7 @@ both("a write cut short that left no settings area: the radio's own settings go 
 	await p.write();
 	p.edit((m) => { m.general.ipGateway = 77; m.general.radioName = "Newer"; });
 	await p.plan();
-	p.cable.before = (d) => { if (SimRadio.writes(d)) p.cable.unplug(); };
+	p.cable.before = (d) => { if (SimRadio.sends(d)) p.cable.unplug(); };
 	assert.doesNotMatch(await p.confirm(), /now holds/);
 	p.cable.before = null;
 	// the same radio (its chip UID), its power cut while that sector was erased

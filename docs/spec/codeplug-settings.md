@@ -373,6 +373,16 @@ to a radio it sends (`areaForWrite`):
 - **A write that didn't finish** leaves the baseline and the area as held as they were, except for the keys that the
   radio now holds as that write sent them (`settledBase`). On a radio with a chip UID, undoing such an edit is
   therefore sent too. If that write left the radio without a valid area, the area as held counts as the radio's.
+- **The radio is read again** before every plan, and once more after the write dialog is confirmed, also while the
+  connection stays open: a menu, a Bluetooth pairing or another program can change it at any time. When it changed since
+  the plan, nothing is sent and the write is planned again. The ID database isn't part of this: it counts as unchanged
+  while its header reads the same.
+- **The live VFOs** stay as the radio has them, unless they differ between the codeplug and the baseline. Tuning the
+  radio while the write dialog is open doesn't plan the write again.
+- **The rest of the codeplug** (channels, contacts and everything else outside the settings area) goes as the codeplug
+  has it. When a byte of it that the write replaces was changed on the radio since the baseline, the write dialog says
+  so, but only for a radio with a chip UID. What a write that didn't finish sent is no such change, nor is a 4 KB
+  sector that it was changing and that now reads erased as a whole.
 - **A radio that doesn't give its chip UID** has a baseline only on the same connection, and only while its codeplug
   still reads as it was last read or written.
 
