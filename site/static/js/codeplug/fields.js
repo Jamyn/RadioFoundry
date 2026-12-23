@@ -155,6 +155,17 @@ export function nameBytes(text) {
 	return n;
 }
 
+// The start of a text that fits a field of max bytes, a character never cut in half
+export function fitName(text, max) {
+	let out = "", n = 0;
+	for (const ch of String(text ?? "")) {
+		n += nameBytes(ch);
+		if (n > max) break;
+		out += ch;
+	}
+	return out;
+}
+
 // The text, then 0xFF padding, a character never cut in half: a character the radio can't draw (control, two-byte,
 // above the BMP) becomes '?'
 export function putName(b, off, len, text) {
@@ -176,6 +187,18 @@ export function putName(b, off, len, text) {
 		if (i + bytes.length > len) break;
 		for (const by of bytes) b[off + i++] = by;
 	}
+}
+
+// The characters of a text that putName writes as '?', each once. Control characters are left out: nothing readable is
+// lost with them, and one read from a radio stays while its record isn't edited
+export function lostChars(text) {
+	const b = new Uint8Array(3);
+	return [...new Set(String(text ?? ""))].filter((ch) => {
+		const cp = ch.codePointAt(0);
+		if (ch === "?" || cp < 0x20 || (cp >= 0x7F && cp < 0xA0)) return false;
+		putName(b, 0, 3, ch);
+		return b[0] === 0x3F;
+	});
 }
 
 // 24-bit coordinate (7.3.3): bit 23 sign (south / west), bits 22-15 whole degrees, bits 14-0 1/10000 degree

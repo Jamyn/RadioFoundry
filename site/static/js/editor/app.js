@@ -16,6 +16,7 @@ import { areaForWrite, KEYS, RECORD_KEYS, SIG_HZ_MAX, SIG_HZ_UNIT, SIG_MS_MAX, S
 import { toSerial, CLICK_WAIT_MS } from "../flasher/netmode.js";
 import { convert as convertDb, readHeader as dbHeader } from "../codeplug/iddb.js";
 import { convertIddb, fitIddb, eraseIddb, iddbEnd } from "../codeplug/sources/output.js";
+import { fitName } from "../codeplug/fields.js";
 import { FakeCpsRadio } from "../codeplug/fakecps.js";
 import { Grid } from "./grid.js";
 import { History } from "./undo.js";
@@ -276,7 +277,7 @@ function duplicate(tab, g) {
 	const room = TABLE_MAX[tab] - S.model[tab].length;
 	change(t("editor.undo.duplicate"), () => {
 		for (const r of src.slice(0, room)) {
-			const c = { ...r, number: null, name: (r.name + " +").slice(0, tab === "aprs" ? LIMITS.aprsName : LIMITS.name) };
+			const c = { ...r, number: null, name: fitName(r.name + " +", tab === "aprs" ? LIMITS.aprsName : LIMITS.name) };
 			for (const k of Object.keys(c)) if (Array.isArray(c[k])) c[k] = c[k].slice();
 			S.model[tab].push(c);
 		}

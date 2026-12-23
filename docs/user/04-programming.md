@@ -69,6 +69,10 @@ touched.
 A radio whose memory chip is too small for RadioFoundry's settings area can't store a codeplug at all. The editor
 says so instead of reading it ([radios](23-radios.md) lists the models where this can happen).
 
+The radio stores the letters of English and Western European languages, and Chinese characters, each of which takes the
+room of three letters. The **Problems** tab lists a name that is too long as an error. It also warns about characters
+that the radio can't store, such as Cyrillic or Greek letters, because each of them is saved as a question mark.
+
 Write to Radio is blocked while the **Problems** tab lists errors, such as a name that is too long or a frequency that
 isn't valid. Warnings, such as a frequency outside the radio's bands or a DMR channel with neither a TX contact nor a
 talkgroup in its RX group list ([PTT calls talkgroup 9](09-dmr.md)), don't block it.

@@ -4,7 +4,7 @@
 // with the logical block it holds. Builds the logical image from a data flash read, recognizes a codeplug in it,
 // reads its records, and fills the editing model (model.js) from it as stock_tyt.js does, with the same note codes.
 
-import { getFreq } from "./fields.js";
+import { getFreq, fitName } from "./fields.js";
 import { LIMITS, POWER_NAMES } from "./records.js";
 
 export const DM32_STOCK = "baofeng-dm32";
@@ -202,9 +202,9 @@ export function importStock(m, bytes) {
 	const notes = new Map();
 	const note = (code, n = 1) => notes.set(code, (notes.get(code) || 0) + n);
 	const shorten = (t, max) => {
-		if (t.length <= max) return t;
-		note("shortened");
-		return t.slice(0, max);
+		const cut = fitName(t, max);
+		if (cut !== t) note("shortened");
+		return cut;
 	};
 
 	if (s.channelCount > CH_PER_BLOCK) note("too_many_channels", s.channelCount - CH_PER_BLOCK);
