@@ -2460,6 +2460,7 @@
  "editor.keep_identity_units": "ID unità P25 su questa radio: {p25}. ID unità NXDN: {nxdn}.",
  "editor.keep_identity_none": "nessuno",
  "editor.write_done": "{radio} ora contiene questo codeplug ({bytes} byte inviati e verificati).",
+ "editor.write_since": "Ciò che hai modificato o aperto qui durante la scrittura non è sulla radio.",
  "editor.write_changed": "È collegata un'altra radio, oppure il codeplug della radio è cambiato dalla domanda precedente. Non è stato scritto nulla. Controlla che questa sia la radio su cui vuoi scrivere.",
  "editor.write_stopped": "Interrotto. Sulla radio non è stato scritto nulla.",
  "editor.write_not_taken": "La radio non ha accettato la scrittura. Non è stato scritto nulla. Scrivi di nuovo il codeplug; se la radio rifiuta ancora, segnala il problema.",

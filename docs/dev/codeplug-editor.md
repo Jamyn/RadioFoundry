@@ -162,4 +162,5 @@ gigabytes of memory.
 | `editor-reconnect.test.mjs` | A radio changed by its menus or another program between two writes, and what the write dialog and the result say |
 | `editor-open-port.test.mjs` | A radio changed, tuned or stopped while the port stays open: before the plan, at the write dialog and after it |
 | `editor-state.test.mjs` | Another file opened or an edit made while a write is planned or runs |
+| `editor-state-stop.test.mjs` | An edit made or a file opened after Stop, while a write is still being checked |
 | `editor-grid.test.mjs` | The table shown when another codeplug is opened |

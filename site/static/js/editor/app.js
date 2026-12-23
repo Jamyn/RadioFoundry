@@ -1439,6 +1439,7 @@ function writeChosen({ c, target, held, had, area, model, own, want, tuned, keep
 				c.image.bytes.set(want.bytes.subarray(a, b), a);
 			}
 			const holds = keep ? withUnitIds(own, want) : own;
+			const same = unedited(own);
 			// another codeplug may have been opened after Stop: this write says nothing about that one
 			if (S.model === model) {
 				if (iddb) {
@@ -1447,13 +1448,14 @@ function writeChosen({ c, target, held, had, area, model, own, want, tuned, keep
 				}
 				setBaseline(c, holds, areaOf(c.image.bytes), baselines);
 				tried.delete(c.uid);
-				const same = unedited(own);
 				if (same.iddb) S.iddbChanged = false;
 				if (same.all) S.dirty = false;
 			}
 			keepRadioImage(c);
 			refresh();
-			say(prepared + t("editor.write_done", { radio: c.radio.name, bytes: fmtNum(res.bytes) }) + keptNote(area, want, holds, keep), "ok");
+			const since = !same.all;	// not S.dirty: an edit saved as a file isn't on the radio either
+			say(prepared + t("editor.write_done", { radio: c.radio.name, bytes: fmtNum(res.bytes) }) + keptNote(area, want, holds, keep) +
+				(since ? ` ${t("editor.write_since")}` : ""), since ? "warn" : "ok");
 		} catch (e) {
 			// nothing was sent: what an earlier write left is all there is
 			if (e?.sent === false && known && S.model === model) [S.iddbOffer, S.iddbClean] = known;

@@ -67,6 +67,8 @@ out. The settings that the editor does show, on the **Radio** and **Systems** ta
 - If channels, contacts or other parts of the codeplug were changed on the radio since, the write replaces them. The
   write dialog tells you first, unless the radio's firmware doesn't give a chip ID.
 - If the radio's codeplug changes while the write dialog is open, nothing is written. The editor asks again.
+- If you choose **Stop** once everything is sent, the editor still checks the radio and says when the write is done. What
+  you change or open in the meantime isn't on the radio, and the editor says so. Changes stay unsaved.
 - The editor can't always tell when another program put a different DMR ID database with the same number of names on the
   radio. To be sure that yours is sent, save the codeplug, open the file and write it.
 - If the codeplug has no DMR ID database and the radio does, the radio keeps its database. The editor says so.

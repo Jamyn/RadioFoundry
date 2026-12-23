@@ -2460,6 +2460,7 @@
  "editor.keep_identity_units": "此电台的 P25 单元 ID：{p25}。NXDN 单元 ID：{nxdn}。",
  "editor.keep_identity_none": "无",
  "editor.write_done": "{radio} 现在已有此电台频率（已发送并校验 {bytes} 字节）。",
+ "editor.write_since": "写入期间您在此处更改或打开的内容不在电台中。",
  "editor.write_changed": "现在连接的是另一台电台，或者电台中的码表在上次询问后已更改。尚未写入任何内容。请确认这是您要写入的电台。",
  "editor.write_stopped": "已停止。尚未向电台写入任何内容。",
  "editor.write_not_taken": "电台未接受写入。尚未写入任何内容。请重新写入码表；如果电台再次拒绝，请报告该问题。",
