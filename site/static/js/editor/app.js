@@ -215,7 +215,7 @@ function renderView(p) {
 		return;
 	}
 	const g = new Grid({
-		columns: columns(tab, S.model, t, { features: features() }), rows: S.model[tab], t, empty: t(`editor.empty.${tab}`),
+		columns: columns(tab, S.model, t, { features: features() }), rows: S.model[tab], t, empty: t(`editor.empty.${tab}`), label: t(`editor.tab.${tab}`),
 		onChange: (row, col, value) => {
 			let err = null;
 			change(t("editor.undo.edit"), () => {
@@ -355,7 +355,7 @@ function moveToDialog(tab, g) {
 	const places = zones ? list.map((_, i) => i + 1) : list.map((r) => r.number);
 	const max = Math.max(...places);
 	const input = h("input", { type: "number", min: "1", max: String(max), value: String(Math.min(...items.map((r) => places[list.indexOf(r)]))) });
-	const errs = h("p", { class: "notice bad", hidden: true });
+	const errs = h("p", { class: "notice bad", role: "alert", hidden: true });
 	const go = (close) => {
 		const at = Number(input.value);
 		if (!Number.isInteger(at) || at < 1 || at > max) {
@@ -400,7 +400,7 @@ function bulkSet(tab, g) {
 	if (!cols.length) return;
 	const pickCol = h("select", {}, ...cols.map((c, i) => h("option", { value: String(i) }, c.label)));
 	const slot = h("div");
-	const errs = h("p", { class: "notice bad", hidden: true });
+	const errs = h("p", { class: "notice bad", role: "alert", hidden: true });
 	let input;
 	const fill = () => {
 		const c = cols[pickCol.selectedIndex];
@@ -456,9 +456,10 @@ function radioTab() {
 	const g = S.model.general;
 	const field = (key, label, max, help, parse) => {
 		const input = h("input", { type: "text", value: g[key] ?? "", maxlength: max, id: "g-" + key, spellcheck: "false" });
-		const err = h("span", { class: "small ed-err" });
+		const err = h("span", { class: "small ed-err", role: "alert" });
 		input.addEventListener("change", () => {
 			const res = parse(input.value);
+			input.setAttribute("aria-invalid", String(!!res.error));
 			if (res.error) {
 				err.textContent = res.error;
 				return;
@@ -1327,7 +1328,7 @@ document.addEventListener("keydown", (e) => {
 // --- Dialogs ---
 
 function dialog(title, body, okLabel, onOk, onClose = () => {}, { cancel = t("editor.cancel"), primary = true } = {}) {
-	const d = h("dialog", { class: "confirm editor-dialog" });
+	const d = h("dialog", { class: "confirm editor-dialog", "aria-label": title });
 	const close = () => d.close();
 	const acts = h("div", { class: "confirm-actions" }, button(cancel, close));
 	if (okLabel) acts.append(button(okLabel, () => onOk(close), { primary }));

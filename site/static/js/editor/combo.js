@@ -53,6 +53,8 @@ export function combo(input, spec, opts = {}) {
 			no_results: () => `<div class="no-results">${esc(spec.noMatch)}</div>`,
 		},
 	});
+	const name = input.getAttribute("aria-label");	// (Tom Select takes only a <label>'s)
+	if (name) ts.control_input.setAttribute("aria-label", name);
 	// text typed replaces the value shown, as in a plain text box, instead of sitting beside it
 	const typing = () => ts.wrapper.classList.toggle("typing", ts.inputValue() !== "");
 	ts.on("type", typing);
