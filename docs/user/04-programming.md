@@ -125,7 +125,8 @@ filter to narrow the rows. Check rows and choose **Bulk Edit** to set one field 
 edited in their own dialog). **Move Up** and **Move Down** shift the checked rows by one place. **Move To** takes them to
 a number you enter, as a block in their current order, and the rows between shift to make room. Zones, lists and channels
 that use a moved record keep it. **Undo** and **Redo**
-cover every change, including an import.
+cover every change, including an import. **New**, **Open File** and **Read from Radio** put another codeplug in place of
+the open one, which **Undo** can't bring back, so they ask first when there are unsaved changes.
 
 **ARS server** is the DMR ID of the presence server the radio registers with
 ([ARS](10-messages-and-signaling.md#registration-ars-and-location-lrrp)). **IP gateway** is the DMR ID of the radio

@@ -483,6 +483,7 @@ export async function openEditor(radio = null) {
 			const data = typeof bytes === "string" ? new TextEncoder().encode(bytes) : bytes.bytes ?? bytes;
 			input.files = [{ name, arrayBuffer: async () => data.slice().buffer }];
 			await input.fire("change");
+			if (page.title() === "Open File") page.answer("Open File");	// over unsaved changes the page asks
 			while (page.dialogs().length && find(page.dialogs().at(-1), "Close")) page.answer("Close");	// not a read's progress
 		},
 		async create() {
