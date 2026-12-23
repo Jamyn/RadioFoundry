@@ -14,7 +14,7 @@ import {
 	LIST_SIZE, decodeList, encodeList, DTMF_CONTACTS, decodeDtmf, encodeDtmf, validDtmf, APRS_BASE, APRS_SIZE,
 	decodeAprs, encodeAprs, decodeGeneral, encodeGeneral, VFO, LUCZ,
 } from "./records.js";
-import { parseTone, nameBytes } from "./fields.js";
+import { parseTone, nameBytes, lostChars } from "./fields.js";
 import { readHeader } from "./iddb.js";
 import { decodeArea, keyValid, recordValid, KEYS, RECORD_KEYS } from "./kv.js";
 import { decodeModes, encodeModes, syncModes, removeModes, validateModes, MODE_LIMITS } from "./channelmodes.js";
@@ -334,10 +334,17 @@ export function validate(m, { bands = null, features = null } = {}) {
 	const out = [];
 	const err = (table, item, field, code, params = {}) => out.push({ level: "error", table, item, field, code, params });
 	const warn = (table, item, field, code, params = {}) => out.push({ level: "warning", table, item, field, code, params });
+	// a text its record can't hold as it is: cut when it takes more than max bytes, '?' for what the radio can't store
+	const text = (table, item, field, v, max) => {
+		if (nameBytes(v) > max) err(table, item, field, "too_long", { max });
+		const lost = lostChars(v);
+		if (lost.length) warn(table, item, field, "name_chars", { chars: lost.join(" ") });
+	};
 	const g = m.general;
 	if (!g.dmrId) warn("general", null, "dmrId", "no_dmr_id");
 	else if (g.dmrId > 0xFFFFFF) err("general", null, "dmrId", "id_range");
-	if (g.radioName.length > LIMITS.radioName) err("general", null, "radioName", "too_long", { max: LIMITS.radioName });
+	text("general", null, "radioName", g.radioName, LIMITS.radioName);
+	for (const f of ["bootLine1", "bootLine2"]) text("general", null, f, g[f], LIMITS.bootText);
 	// the settings area's keys (codeplug-settings.md 3): null is an absent key
 	const areaKeys = KEYS.filter((row) => g[row.name] != null);
 	for (const row of areaKeys) {
@@ -356,7 +363,7 @@ export function validate(m, { bands = null, features = null } = {}) {
 
 	for (const c of m.channels) {
 		if (!c.name) err("channels", c, "name", "no_name");
-		if (nameBytes(c.name) > LIMITS.name) err("channels", c, "name", "too_long", { max: LIMITS.name });
+		text("channels", c, "name", c.name, LIMITS.name);
 		for (const f of ["rxHz", "txHz"]) {
 			if (!(c[f] > 0 && c[f] < 1e9)) err("channels", c, f, "bad_freq");
 			else if (bands && !bands.some(([lo, hi]) => c[f] >= lo && c[f] <= hi)) warn("channels", c, f, "out_of_band");
@@ -375,27 +382,29 @@ export function validate(m, { bands = null, features = null } = {}) {
 
 	for (const z of m.zones) {
 		if (!z.name) err("zones", z, "name", "no_name");
-		if (nameBytes(z.name) > LIMITS.name) err("zones", z, "name", "too_long", { max: LIMITS.name });
+		text("zones", z, "name", z.name, LIMITS.name);
 		if (z.channels.length > LIMITS.zoneChannels) err("zones", z, "channels", "too_many", { max: LIMITS.zoneChannels, count: z.channels.length });
 		if (!z.channels.length) warn("zones", z, "channels", "empty");
 	}
 	for (const c of m.contacts) {
 		if (!c.name) err("contacts", c, "name", "no_name");
-		if (nameBytes(c.name) > LIMITS.name) err("contacts", c, "name", "too_long", { max: LIMITS.name });
+		text("contacts", c, "name", c.name, LIMITS.name);
 		if (c.type !== "all" && !(c.id >= 1 && c.id <= 0xFFFFFF)) err("contacts", c, "id", "id_range");
 	}
 	for (const l of m.rxLists) {
 		if (!l.name) err("rxLists", l, "name", "no_name");
+		text("rxLists", l, "name", l.name, LIMITS.name);
 		if (l.contacts.length > LIMITS.rxListContacts) err("rxLists", l, "contacts", "too_many", { max: LIMITS.rxListContacts, count: l.contacts.length });
 	}
 	for (const d of m.dtmfContacts) {
 		if (!d.name) err("dtmfContacts", d, "name", "no_name");
+		text("dtmfContacts", d, "name", d.name, LIMITS.name);
 		if (!validDtmf(d.code)) err("dtmfContacts", d, "code", "bad_dtmf");
 	}
 	for (const a of m.aprs) {
 		if (!a.name) err("aprs", a, "name", "no_name");
-		if (nameBytes(a.name) > LIMITS.aprsName) err("aprs", a, "name", "too_long", { max: LIMITS.aprsName });
-		if (nameBytes(a.comment) > LIMITS.aprsComment) err("aprs", a, "comment", "too_long", { max: LIMITS.aprsComment });
+		text("aprs", a, "name", a.name, LIMITS.aprsName);
+		text("aprs", a, "comment", a.comment, LIMITS.aprsComment);
 	}
 	validateModes(m, err, warn, { features, baseNames: () => (m.base ? channelNames(m.base.bytes) : new Map()) });
 	return out;

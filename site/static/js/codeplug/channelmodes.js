@@ -18,7 +18,7 @@
 import {
 	decodeArea, getValue, setValue, deleteValue, dedupe, keyEntries, keyValid, recordValid, putArea, KV_ADDR, KV_SIZE, KV_HDR, KEYS, RECORD_KEYS,
 } from "./kv.js";
-import { getName, putName } from "./fields.js";
+import { getName, putName, nameBytes, lostChars } from "./fields.js";
 import { KINDS, kindRow, typeRow, radioRuns } from "./modes.js";
 import { u16, u32, put16, put32, sameBytes, sameValue, nameCheck } from "./modebytes.js";
 
@@ -509,7 +509,9 @@ export function validateModes(m, err, warn, { features = null, baseNames } = {})
 		}
 		const mod = row.module;
 		if (!s.name) err(S, s, "name", "no_name");
-		if (s.name.length > MODE_LIMITS.name) err(S, s, "name", "too_long", { max: MODE_LIMITS.name });
+		if (nameBytes(s.name) > MODE_LIMITS.name) err(S, s, "name", "too_long", { max: MODE_LIMITS.name });
+		const lost = lostChars(s.name);
+		if (lost.length) warn(S, s, "name", "name_chars", { chars: lost.join(" ") });
 		const ownIdMax = mod.ownIdMax ?? 0xFFFFFFFF;
 		if (!(Number.isInteger(s.ownId) && s.ownId >= 0 && s.ownId <= ownIdMax))
 			err(S, s, "ownId", "range", { min: mod.ownIdMax == null ? 0 : 1, max: ownIdMax });

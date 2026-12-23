@@ -10,6 +10,7 @@ import { SerialStream, serialSupported, choosePort, RFOUNDRY_USB, CABLES, browse
 import { CodeplugImage, IDDB_HEADER } from "../codeplug/image.js";
 import { decode, encode, empty, remove, moveTo, validate, newChannel, newContact, numberAll, assignNumbers, followListen } from "../codeplug/model.js";
 import { LIMITS, decodeGeneral } from "../codeplug/records.js";
+import { fitName } from "../codeplug/fields.js";
 import { CpsSerial, TransportError, estimate, keepIdentity, identityDiffers, iddbRanges, idDbEnd, sameCodeplug, writeRanges, codeplugBytes, sectorErased, changes, VFOS } from "../codeplug/transport.js";
 import { FastError } from "../codeplug/fastlink.js";
 import { areaForWrite, areaOf, ownArea, settingsLost, settledBase, decodeArea, inGroup, getValue, getKey, getRecord, sameRecord, KEYS, RECORD_KEYS, SIG_HZ_MAX, SIG_HZ_UNIT, SIG_MS_MAX, SIG_STEPS } from "../codeplug/kv.js";
@@ -288,7 +289,7 @@ function duplicate(tab, g) {
 	const room = TABLE_MAX[tab] - S.model[tab].length;
 	change(t("editor.undo.duplicate"), () => {
 		for (const r of src.slice(0, room)) {
-			const c = { ...r, number: null, name: (r.name + " +").slice(0, tab === "aprs" ? LIMITS.aprsName : LIMITS.name) };
+			const c = { ...r, number: null, name: fitName(r.name + " +", tab === "aprs" ? LIMITS.aprsName : LIMITS.name) };
 			for (const k of Object.keys(c)) if (Array.isArray(c[k])) c[k] = c[k].slice();
 			S.model[tab].push(c);
 		}

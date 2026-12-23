@@ -40,7 +40,10 @@ Rules:
 - **Names.** A name field is the text and then 0xFF padding, one byte a character: ASCII, Latin-1 0xA0-0xFE and the
   fonts' glyph bytes 0x80-0x85 as they are, Chinese as 3-byte UTF-8 ([codeplug-stock-tyt.md](codeplug-stock-tyt.md) 2).
   A name reads back byte for byte, so one a CPS wrote is not rewritten. U+00FF is the byte 0xFF, which ends the field: a
-  save writes `?` for it, as the CPS does, and the rest of the name stays.
+  save writes `?` for it, as the CPS does, and the rest of the name stays. The Codeplug Editor's Problems tab counts a
+  name in these bytes, in every table. A name that doesn't fit its field is an error, and a character that would become
+  `?` (Cyrillic, Greek, letters such as Ł) is a warning. A YAML or CHIRP import cuts a
+  name at the same count and says so.
 - **`codeplug_serial()`** goes up on every change. That covers edits and `codeplug_reload()` after the CPS shim
   wrote the image underneath. The radio core polls it and re-reads its zone and channel (`RREQ_RELOAD`). It falls
   back to the saved zone position when the saved channel number is gone. It also forgets the contact names it looked

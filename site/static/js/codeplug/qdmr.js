@@ -7,7 +7,7 @@
 
 import { parse, stringify, flow, Tag } from "./yaml.js";
 import { LIMITS } from "./records.js";
-import { parseTone } from "./fields.js";
+import { parseTone, fitName } from "./fields.js";
 import { exportModes, importModes } from "./qdmrmodes.js";
 import { syncModes } from "./channelmodes.js";
 import { KINDS } from "./modes.js";
@@ -209,9 +209,9 @@ export function importQdmr(m, yamlText) {
 	const settings = doc.settings && typeof doc.settings === "object" ? doc.settings : {};
 	const shorten = (s, max) => {
 		s = text(s);
-		if (s.length <= max) return s;
-		note("shortened");
-		return s.slice(0, max);
+		const cut = fitName(s, max);
+		if (cut !== s) note("shortened");
+		return cut;
 	};
 
 	// Radio IDs: the default one is the radio's; another one a channel names becomes that channel's DMR ID

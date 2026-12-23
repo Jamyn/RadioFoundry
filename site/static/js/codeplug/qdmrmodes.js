@@ -9,6 +9,7 @@ import { flow, Raw } from "./yaml.js";
 import { KINDS, SYSTEM_TYPES, kindRow, typeRow } from "./modes.js";
 import { newSystem, identityKey, systemTx, SHARE } from "./channelmodes.js";
 import { sameValue } from "./modebytes.js";
+import { fitName } from "./fields.js";
 
 const SHARING = Object.fromEntries(Object.entries(SHARE).map(([k, v]) => [v, k]));
 const list = (f) => (typeof f === "function" ? f() : f ?? []);
@@ -131,7 +132,7 @@ export function exportModes(m, chRef, note, frequencyText) {
 
 // The block's systems and channel modes into model m, after its channels are in place. top: the file's top-level block;
 // chans: [channel, its block] for every channel; chById: channel by file id. A system with the identity (or, for a
-// type without one, the type and name) of one the model had keeps that system's keys, which the file never holds.
+// type without one, the type and name, as cut) of one the model had keeps that system's keys, which the file never holds.
 // Returns false when the file has no block at all: the model's systems and radio-wide records stay as they were
 export function importModes(m, top, chans, chById, note, values) {
 	const { untag } = values;
@@ -147,7 +148,7 @@ export function importModes(m, top, chans, chById, note, values) {
 	const had = m.systems ?? [];
 	const same = (s) => {
 		const id = identityKey(s);
-		return had.find((x) => x.type === s.type && (id != null ? identityKey(x) === id : x.name === s.name)) ?? null;
+		return had.find((x) => x.type === s.type && (id != null ? identityKey(x) === id : fitName(x.name, 16) === s.name)) ?? null;
 	};
 	const systems = [], sysById = new Map();
 	for (const x of Array.isArray(top?.systems) ? top.systems : []) {
@@ -157,7 +158,8 @@ export function importModes(m, top, chans, chById, note, values) {
 			continue;
 		}
 		const mod = row.module;
-		const s = newSystem(m, row.id, String(untag(x.name) ?? "").slice(0, 16));
+		const full = String(untag(x.name) ?? ""), s = newSystem(m, row.id, fitName(full, 16));
+		if (s.name !== full) note("shortened");
 		if (x.transmit != null) s.tx = x.transmit === true;
 		s.ownId = Number(untag(x.ownId)) || 0;
 		s.needsKey = x.authenticates === true;

@@ -8,7 +8,7 @@
 import { parse } from "./csv.js";
 import { listenBand } from "./model.js";
 import { LIMITS } from "./records.js";
-import { parseTone } from "./fields.js";
+import { parseTone, fitName } from "./fields.js";
 
 export class ChirpError extends Error {
 	constructor(code, params = {}) {
@@ -126,11 +126,8 @@ export function importRows(m, rows, zoneName = "CHIRP", notes = new Map()) {
 			} else txHz = tx;
 		}
 		const t = air ? { tx: "", rx: "" } : r._tx !== undefined ? { tx: r._tx, rx: r._rx } : tones(r, note);
-		let name = r.name || `${(rxHz / 1e6).toFixed(4)}`;
-		if (name.length > LIMITS.name) {
-			name = name.slice(0, LIMITS.name);
-			note("shortened");
-		}
+		const full = r.name || `${(rxHz / 1e6).toFixed(4)}`, name = fitName(full, LIMITS.name);
+		if (name !== full) note("shortened");
 		made.push({
 			number: null, name, rxHz, txHz, mode: "fm", power: power(r.power), tot: 0,
 			rxTone: t.rx, txTone: t.tx, bw: mode === "NFM" ? 12.5 : 25, rxOnly, allSkip: r.skip === "S",
@@ -156,7 +153,7 @@ export function importRows(m, rows, zoneName = "CHIRP", notes = new Map()) {
 		}
 		const n = i / LIMITS.zoneChannels + 1;
 		const suffix = n > 1 ? ` ${n}` : "";
-		zones.push({ name: zoneName.slice(0, LIMITS.name - suffix.length) + suffix, channels: made.slice(i, i + LIMITS.zoneChannels), slot: null });
+		zones.push({ name: fitName(zoneName, LIMITS.name - suffix.length) + suffix, channels: made.slice(i, i + LIMITS.zoneChannels), slot: null });
 	}
 	m.channels = made;
 	m.zones = zones;
