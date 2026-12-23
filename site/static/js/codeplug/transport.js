@@ -619,7 +619,7 @@ export class CpsSerial {
 					await this.fl.write(a, b, base);
 				} catch (e) {
 					// refused as it was offered: nothing of it was written
-					if (job && e instanceof FastError && e.what === "block" && [REASON.RANGE, REASON.STATE].includes(e.reason)) job.sent = before;
+					if (job && !e.stored && e instanceof FastError && e.what === "block" && [REASON.RANGE, REASON.STATE].includes(e.reason)) job.sent = before;
 					// the ID database has no way round: its blocks are all written or the write fails
 					if (!refused || !(e instanceof FastError && e.reason === REASON.RANGE)) throw e;
 					note("fast write refused a block: the CPS writes it", { addr: a });

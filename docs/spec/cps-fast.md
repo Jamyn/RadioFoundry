@@ -160,8 +160,8 @@ COMMIT                              staged: the copy starts, poll STATUS; direct
   that wrote blocks re-reads the codeplug. ABORT during a commit answers busy: a commit always runs to its end.
 - A session ends by itself 10 s after its last request (not while committing), as an ABORT.
 
-Every operation is safe to repeat after a lost answer: BLOCK starts the block again, DATA takes a repeat as a
-repeat, END after a lost answer is refused (reason 6) and the host sends the block again. A direct rewrite of the same
+After a lost answer (3.9) a block is sent again from its start: BLOCK starts it again, DATA takes a repeat as a
+repeat, and END is refused (reason 6) when the first one came. A direct rewrite of the same
 bytes is skipped by the journal; a staged one reuses the block's slot.
 
 ### 3.5 STATUS
@@ -186,7 +186,7 @@ until there is room), so nothing is lost on either. BLOCK and END are still sent
 
 A window that goes wrong (an answer missing, a refusal: a frame lost to an overrun leaves a gap, and the requests
 after it are refused with reason 8) is not repaired piece by piece: the host sends the block again from BLOCK, one
-DATA at a time. Every operation is safe to repeat (3.4), so this needs no state on the host beyond the block.
+DATA at a time. A block is safe to send again (3.4), so this needs no state on the host beyond the block.
 
 ### 3.7 Patch blocks
 
@@ -231,6 +231,27 @@ a new connection, before it reads:
 
 A host that ends its own session after an error checks first that the radio is still the same one (its board and chip
 UID): on a cable another may be there by then, with another host's session.
+
+### 3.9 A lost answer
+
+An answer that is lost or damaged, or a request the radio got damaged (its answer is command 0xFF, nothing was done),
+ends no transfer. The host sends the request again under a new sequence number, so a late answer to the first is not
+taken for another request's, and gives up after a few tries:
+
+| Request | After a lost answer |
+|---|---|
+| INFO, SUMS, READ, STATUS | sent again: they change nothing |
+| BLOCK, DATA, END | the whole block again from BLOCK, one DATA at a time. Never END alone |
+| BEGIN | STATUS first. A session open in the mode asked for, with no blocks: it came (the host asked STATUS before BEGIN too, so the session is its own). No session: sent again |
+| COMMIT | STATUS first. State 1: sent again. 3, 4 or 5: it came. 0: the session is gone: it timed out, or the radio restarted, which finishes a staged commit it had begun. The write counts as failed, and reading the radio tells. A second COMMIT is refused, or answers busy, after one that came |
+| ABORT | not sent again (3.8) |
+
+Before anything is sent again the host asks which radio is there (VERSION's board, INFO_CHIP's UID): on a cable a
+missing answer can also mean another radio, whose blocks would mix with the first one's in a read, and whose open
+session or last result could be taken for this one's in a write. These requests don't keep a session open, so the wait
+for one lost answer and the question together must stay under the session's 10 s; when more are lost it can end, and the
+write fails. A radio that gives no UID can't be told from
+another: its requests aren't sent again, apart from a window that goes wrong (3.6), once.
 
 ## 4. The hash: CRC-32
 
