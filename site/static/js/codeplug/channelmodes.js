@@ -15,7 +15,9 @@
 // fields, raw}], secret (the module's fields, {raw} for a type without, null for none), flagsRaw, raw}.
 // m.modeSettings: {kind id: the module's fields}.
 
-import { decodeArea, getValue, setValue, deleteValue, dedupe, putArea, KV_ADDR, KV_SIZE, KV_HDR, KEYS } from "./kv.js";
+import {
+	decodeArea, getValue, setValue, deleteValue, dedupe, keyEntries, keyValid, recordValid, putArea, KV_ADDR, KV_SIZE, KV_HDR, KEYS, RECORD_KEYS,
+} from "./kv.js";
 import { getName, putName } from "./fields.js";
 import { KINDS, kindRow, typeRow, radioRuns } from "./modes.js";
 import { u16, u32, put16, put32, sameBytes, sameValue, nameCheck } from "./modebytes.js";
@@ -443,23 +445,33 @@ export function modeEntries(m, entries, baseNames = () => new Map(), sizing = fa
 	return overflow.length ? [...out, ...overflow] : out;
 }
 
-// The model's modes written into the image's settings area, only when they change it. An area of a newer version is
-// never written (validate() warns)
+// The settings area's entries as a write leaves them: the general settings' keys, then the modes. A value its setting
+// can't take (validate()'s error) leaves the key as stored. sizing: more traffic keys than fit are counted, not refused
+function areaEntries(m, entries, baseNames, sizing = false) {
+	const vals = {};
+	for (const [rows, valid] of [[KEYS, keyValid], [RECORD_KEYS, recordValid]]) {
+		for (const row of rows) {
+			const v = m.general?.[row.name] ?? null;
+			if (v === null || valid(row, v)) vals[row.name] = v;
+		}
+	}
+	return modeEntries(m, keyEntries(entries, vals), baseNames, sizing);
+}
+
+// The model's general settings and modes written into the image's settings area at once, only when they change it: in
+// two steps, the first could need the room the second frees. An area of a newer version is never written (validate()
+// warns)
 export function encodeModes(m, b, baseNames) {
 	const area = decodeArea(b);
 	if (area.state === "newer") return;
-	const entries = area.state === "valid" ? dedupe(area.entries) : [];
-	const out = modeEntries(m, entries, baseNames);
+	const entries = dedupe(area.entries), out = areaEntries(m, entries, baseNames);
 	if (out !== entries) putArea(b, out);
 }
 
-// The octets the area's entries would take with the model written (the general settings' keys too), and the most it
-// holds
+// The octets the area's entries take with the model written, and the most it holds
 export function modeAreaUse(m, b, baseNames) {
 	const area = decodeArea(b);
-	const entries = area.state === "valid" ? dedupe(area.entries) : [];
-	let out = modeEntries(m, entries, baseNames, true);
-	for (const row of KEYS) if (m.general?.[row.name] != null && !getValue(out, row.key)) out = [...out, { key: row.key, value: new Uint8Array(row.size) }];
+	const out = areaEntries(m, dedupe(area.entries), baseNames, true);
 	const hdr = area.state === "valid" ? b[KV_ADDR + 5] : KV_HDR;
 	return { used: out.reduce((n, e) => n + 4 + e.value.length, 0), max: KV_SIZE - hdr };
 }
@@ -557,9 +569,8 @@ export function validateModes(m, err, warn, { features = null, baseNames } = {})
 		if (any) warn(S, null, null, "mode_area_newer");
 		return;
 	}
-	if (!any) return;
 	const { used, max } = modeAreaUse(m, m.base.bytes, baseNames);
-	if (used > max) err(S, null, null, "settings_area_full", { used, max });
+	if (used > max) err(any ? S : "general", null, null, "settings_area_full", { used, max });
 }
 
 // --- Secrets (8) ---
