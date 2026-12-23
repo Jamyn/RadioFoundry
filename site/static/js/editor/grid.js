@@ -224,7 +224,8 @@ export class Grid {
 			this.moveFrom(r, i, j);
 		} else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && this.columns[j].type !== "bool") {
 			this.edit(td, e.key);
-			e.preventDefault();
+			// a list opened has the focus now, and looks the letter up itself
+			if (this.columns[j].type !== "select" || !td.classList.contains("editing")) e.preventDefault();
 		}
 	}
 
@@ -286,7 +287,9 @@ export class Grid {
 			this.render();
 			this.moveFrom(r, i, j, move);
 		};
+		let keyed = typed !== null;	// the list's choice was last moved by a key
 		input.addEventListener("keydown", (e) => {
+			keyed = true;
 			if (e.key === "Enter") {
 				e.preventDefault();
 				finish(true, [e.shiftKey ? -1 : 1, 0]);
@@ -301,7 +304,11 @@ export class Grid {
 		for (const used of ["mousedown", "keydown", "input"]) input.addEventListener(used, () => done || this.goTo(r));
 		input.addEventListener("input", () => input.setCustomValidity?.(""));
 		input.addEventListener("blur", () => finish(true));
-		if (c.type === "select") input.addEventListener("change", () => finish(true));
+		// a closed list gives a change for every arrow key and letter: those wait for Enter, Tab or leaving the cell
+		if (c.type === "select") {
+			input.addEventListener("mousedown", () => { keyed = false; });
+			input.addEventListener("change", () => { if (!keyed) finish(true); });
+		}
 	}
 
 	// A cell edited through a searchable list (combo.js): Enter and Tab take the highlighted row (or the valid text typed)
