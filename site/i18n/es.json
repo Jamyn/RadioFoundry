@@ -2468,6 +2468,7 @@
  "editor.write_changed": "Hay otra radio conectada, o el codeplug de la radio ha cambiado desde la pregunta anterior. No se ha escrito nada. Comprueba que esta es la radio que quieres escribir.",
  "editor.write_stopped": "Detenido. No se ha escrito nada en la radio.",
  "editor.write_not_taken": "La radio no aceptó la escritura. No se ha escrito nada. Escribe el codeplug de nuevo; si la radio lo vuelve a rechazar, informa del problema.",
+ "editor.write_other_radio": "Esta no es la radio de la que se leyó o en la que se escribió este codeplug por última vez. Comprueba que es la que quieres escribir.",
  "editor.write_systems_replaced": "La radio contiene sistemas que este codeplug no muestra. Se sustituyen por los sistemas de este codeplug.",
  "editor.write_area_full": "Los ajustes de la {radio} y los de este codeplug no caben juntos en el área de ajustes de la radio. No se ha escrito nada. Quita sistemas o modos de canal del codeplug y vuelve a escribirlo.",
  "editor.write_kept": "Algunos ajustes o sistemas de la radio son distintos de los de este codeplug. Se han dejado como estaban. Para verlos, elige Leer de la radio.",

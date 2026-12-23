@@ -52,6 +52,7 @@ const S = {
 	tried: new Map(),
 	areaSource: null,	// the baseline of the radio on the line, null when it has none
 	areaHeld: null,	// and that radio's settings area then
+	lastUid: null,	// chip UID of the radio the codeplug was last read from or written to
 	iddbChanged: false,
 	iddbUnread: null,	// the model's base while the radio's ID database in it is one a read skipped
 	iddbUnreadOn: null,	// and that radio's chip UID
@@ -74,6 +75,7 @@ function load(model, name, { fromRadio = false } = {}) {
 	S.model = model;
 	S.areaSource = fromRadio ? model.base : null;	// readRadio puts the model's own encoding in place
 	S.areaHeld = null;
+	S.lastUid = null;
 	S.baselines = new Map();
 	S.tried = new Map();
 	S.fileName = name;
@@ -1175,6 +1177,7 @@ async function readRadio() {
 			const cut = c.uid && S.tried.get(c.uid), mine = ownArea(c.image.bytes, cut?.held);
 			load(decode(img), `${c.radio.id}-codeplug`, { fromRadio: true });
 			setBaseline(c, encode(S.model), areaOf(mine));
+			S.lastUid = c.uid;
 			if (mine !== c.image.bytes) S.tried.set(c.uid, { own: S.areaSource, want: c.image, held: S.areaHeld });
 			if (db && !readDb) [S.iddbUnread, S.iddbUnreadOn] = [S.model.base, c.uid];
 			S.iddbSkipped = db && !readDb ? { count: db.count, bytes: dbBytes, seconds } : null;
@@ -1370,6 +1373,7 @@ async function planWrite(changed = false) {
 		if (!choice().plan.length) {
 			const holds = keep ? withUnitIds(own, kept) : own;
 			setBaseline(c, holds);
+			S.lastUid = c.uid;
 			tried.delete(c.uid);
 			if (iddb) {	// the radio's was compared, and is the one sent: as after a write
 				const { want } = choice();
@@ -1405,6 +1409,7 @@ async function planWrite(changed = false) {
 		};
 		summarize();
 		const body = [...changedLine(changed), summary];
+		if (!changed && c.uid && S.lastUid && c.uid !== S.lastUid) body.unshift(h("p", {}, t("editor.write_other_radio")));
 		// offered only when the radio's identity differs from the file's: otherwise there's nothing to keep
 		if (differs) {
 			const g = decodeGeneral(c.image.bytes), none = t("editor.keep_identity_none");
@@ -1540,6 +1545,7 @@ function writeChosen({ c, target, held, had, area, model, own, want, tuned, keep
 					S.iddbClean = sent;
 				}
 				setBaseline(c, holds, areaOf(c.image.bytes), baselines);
+				S.lastUid = c.uid;
 				tried.delete(c.uid);
 				if (same.iddb) S.iddbChanged = false;
 				if (same.all) S.dirty = false;

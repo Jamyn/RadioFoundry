@@ -2468,6 +2468,7 @@
  "editor.write_changed": "Another radio is connected, or the radio's codeplug has changed since you were asked. Nothing has been written. Check that this is the radio you want to write.",
  "editor.write_stopped": "Stopped. Nothing has been written to the radio.",
  "editor.write_not_taken": "The radio did not accept the write. Nothing has been written. Write the codeplug again; if the radio refuses again, report the problem.",
+ "editor.write_other_radio": "This isn't the radio that this codeplug was last read from or written to. Check that it is the one you want to write.",
  "editor.write_systems_replaced": "The radio holds systems that this codeplug does not show. They are replaced by the systems in this codeplug.",
  "editor.write_area_full": "The settings on the {radio} and the ones in this codeplug do not fit together in the radio's settings area. Nothing was written. Remove systems or channel modes from the codeplug, then write it again.",
  "editor.write_kept": "Some settings or systems on the radio differ from this codeplug. They were left as they are. To see them, choose Read from Radio.",
