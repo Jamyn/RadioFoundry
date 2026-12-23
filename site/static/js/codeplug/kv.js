@@ -275,21 +275,22 @@ const keysThatDiffer = (a, b) => [...new Set([...a, ...b].map((e) => e.key))].fi
 // An image's settings area alone, in place: small enough to keep for each radio
 export const areaOf = (bytes) => bytes.slice(0, KV_ADDR + KV_SIZE);
 
-// The bytes that hold a radio's own area: radio, as read now, or held, as it was before, when a write cut short (cut)
-// left no valid area there
-export function ownArea(radio, held, cut) {
-	const lost = cut && held && ["empty", "bad"].includes(decodeArea(radio).state) && decodeArea(held).state === "valid";
-	return lost ? held : radio;
+// The bytes that hold a radio's own area: radio, as read now, or cut, as it was right before a write that didn't
+// finish, when that write left no valid area there
+export function ownArea(radio, cut) {
+	const lost = cut && ["empty", "bad"].includes(decodeArea(radio).state) && decodeArea(cut).state === "valid";
+	return lost ? cut : radio;
 }
 
 // The area a write to a radio sends, by the rules of docs/spec/codeplug-settings.md 7, put into file's bytes. base: the
-// codeplug as encoded when this radio was last read or written, null when unknown; held: the radio's area then; cut: a
-// write to it since didn't finish. Throws RangeError when the keys don't fit together. Returns what to tell the user:
+// codeplug as encoded when this radio was last read or written, null when unknown; held: the radio's area then; cut:
+// its area right before a write that didn't finish since. Throws RangeError when the keys don't fit together. Returns
+// what to tell the user:
 // replaced (systems of the radio that neither base nor file has are gone), undone (else: records of the systems group
 // changed on the radio are gone), changed (settings changed on the radio since
 // held stay), left (keys the editor doesn't know were left out), blocked (the radio's newer area takes no settings)
-export function areaForWrite(file, radio, base = null, held = null, cut = false) {
-	const own = ownArea(radio, held, cut);
+export function areaForWrite(file, radio, base = null, held = null, cut = null) {
+	const own = ownArea(radio, cut);
 	const f = decodeArea(file), r = decodeArea(own), b = base && decodeArea(base), h = base && held && decodeArea(held);
 	const now = dedupe(f.entries), was = b ? dedupe(b.entries) : [], had = dedupe(r.entries);
 	const told = { replaced: false, undone: false, changed: false, left: false, blocked: r.state === "newer" && now.length > 0 };

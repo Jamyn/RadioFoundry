@@ -1067,8 +1067,11 @@ async function readRadio() {
 				// the model without the database (its header erased): a write leaves the radio's as it is
 				img.bytes.fill(0xFF, IDDB_HEADER[0], IDDB_HEADER[1]);
 			}
+			// a write cut short left no settings area: the radio's own, known only here, stay for the next write
+			const cut = c.uid && S.tried.get(c.uid), mine = ownArea(c.image.bytes, cut?.held);
 			load(decode(img), `${c.radio.id}-codeplug`, { fromRadio: true });
-			setBaseline(c, encode(S.model));
+			setBaseline(c, encode(S.model), areaOf(mine));
+			if (mine !== c.image.bytes) S.tried.set(c.uid, { own: S.areaSource, want: c.image, held: S.areaHeld });
 			if (db && !readDb) [S.iddbUnread, S.iddbUnreadOn] = [S.model.base, c.uid];
 			S.iddbSkipped = db && !readDb ? { count: db.count, bytes: dbBytes, seconds } : null;
 			if (S.iddbSkipped) refresh();
@@ -1234,9 +1237,9 @@ async function planWrite(changed = false) {
 		stage = "merge settings";
 		// the radio's own settings and the edits since its baseline (kv.js areaForWrite). An opened file or restored draft
 		// has no baseline: it is a replacement, and one taken for it would drop unchanged channel tags and systems
-		const area = areaForWrite(file.bytes, c.image.bytes, S.areaSource?.bytes ?? null, S.areaHeld, S.tried.has(c.uid));
+		const area = areaForWrite(file.bytes, c.image.bytes, S.areaSource?.bytes ?? null, S.areaHeld, S.tried.get(c.uid)?.held);
 		// what the radio had, for the next write if this one is cut short too
-		const had = ownArea(areaOf(c.image.bytes), S.areaHeld, S.tried.has(c.uid)), first = !S.areaSource;
+		const had = ownArea(areaOf(c.image.bytes), S.tried.get(c.uid)?.held), first = !S.areaSource;
 		// the same codeplug with this radio's own name, ID and boot text kept, and what each would send
 		// (compared byte for byte: two plans can send the same number of bytes. The second is planned only when there
 		// is something to keep: each plan is a pass over every block's CRC)

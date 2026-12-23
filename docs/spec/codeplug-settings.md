@@ -374,7 +374,9 @@ to a radio it sends (`areaForWrite`):
     there is nothing to write.
 - **A write that didn't finish** leaves the baseline and the area as held as they were, except for the keys that the
   radio now holds as that write sent them (`settledBase`). On a radio with a chip UID, undoing such an edit is
-  therefore sent too. If that write left the radio without a valid area, the area as held counts as the radio's.
+  therefore sent too. If that write left the radio without a valid area, the area as it was read right before that
+  write counts as the radio's, also after the radio is read again. If the radio stores a setting itself before the next
+  write, its area is valid again: the settings that the cut write lost aren't put back, and the editor can't tell.
 - **The radio is read again** before every plan, and once more after the write dialog is confirmed, also while the
   connection stays open: a menu, a Bluetooth pairing or another program can change it at any time. When it changed since
   the plan, or the codeplug was edited, nothing is sent and the write is planned again. The ID database isn't part of

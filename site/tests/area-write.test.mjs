@@ -194,10 +194,10 @@ test("what a write replaces or removes of the radio's settings", () => {
 test("a write cut short left no valid area: the radio's own as it was held before", () => {
 	const held = area({ 1: [5, 0, 0, 0], ...SYS_A, ...BT }), base = area({}), file = area({ 2: [7, 0, 0, 0] });
 	for (const gone of [area(null), bad({ 1: [5, 0, 0, 0] })]) {
-		const out = file.slice(), s = areaForWrite(out, gone, base, held, true);
+		const out = file.slice(), s = areaForWrite(out, gone, base, held, held);
 		assert.deepEqual([keysOf(out), s.changed, s.replaced], [keys({ 1: [5, 0, 0, 0], ...SYS_A, ...BT, 2: [7, 0, 0, 0] }), false, false]);
 		const first = file.slice();
-		areaForWrite(first, gone, null, held, true);
+		areaForWrite(first, gone, null, held, held);
 		assert.deepEqual(keysOf(first), keys({ ...BT, 2: [7, 0, 0, 0] }), "no baseline");
 	}
 	const kept = area({ 1: [5, 0, 0, 0] });

@@ -281,6 +281,22 @@ both("an ID database the codeplug doesn't have stays on the radio, and it is sai
 	assert.equal(iddb.read((await b.image(0x130000)).bytes).length, 20);
 });
 
+both("a write cut short that left no settings area, then a read: the next write still puts the radio's own back", async (fast) => {
+	const r = new SimRadio({ image: trunked({ 0x1E00: [5, 5] }), fast, staging: false }), p = await openEditor(r), was = await key(r, 0x0100);
+	await p.read();
+	p.edit((m) => { m.general.ipGateway = 77; });
+	await p.plan();
+	p.cable.before = (d) => { if (SimRadio.sends(d)) p.cable.unplug(); };
+	assert.doesNotMatch(await p.confirm(), /now holds/);
+	p.cable.before = null;
+	const img = await r.image(), after = (img.bytes.fill(0xFF, KV_ADDR, KV_ADDR + KV_SIZE), new SimRadio({ image: img, fast }));
+	await p.cable.replug(after);
+	await p.read();
+	assert.match(await p.write(), /now holds/);
+	assert.deepEqual([await key(after, 0x0100), await key(after, 0x1E00), await key(after, 0x7001)], [was, [5, 5], [1]]);
+	assert.match(await p.write(), /already holds/);
+});
+
 both("a skipped ID database: another radio's own one stays, and it is said there only", async (fast) => {
 	const withDb = (n) => { const img = codeplug("Db"); iddb.write(img, Array.from({ length: n }, (_, i) => ({ id: 9900000 + i, text: `N${i}` })), { format: "N", textLen: 16 }); return img; };
 	const a = new SimRadio({ image: withDb(14000), fast: false, compact: false }), b = new SimRadio({ image: withDb(40), fast, compact: false, uid: 0x22 }), p = await openEditor(a);
@@ -294,4 +310,48 @@ both("a skipped ID database: another radio's own one stays, and it is said there
 	assert.match(await p.write(), /already holds.*ID database stays/);
 	p.cable.plug(a);
 	assert.doesNotMatch(await p.write(), /ID database stays/);
+});
+
+for (const [what, read] of [["written again", false], ["read, then written", true]]) {
+	both(`a setting and a pairing made since the read, then a write cut short that left no settings area, ${what}: both are put back`, async (fast) => {
+		const r = new SimRadio({ image: codeplug("Cut", { keys: { 1: 100 } }), fast, staging: false }), p = await openEditor(r);
+		await p.read();
+		await r.menu({ 1: 200, 0x1E00: [7, 7, 7] });
+		p.edit((m) => { m.general.ipGateway = 42; });
+		await p.plan();
+		p.cable.before = (d) => { if (SimRadio.sends(d)) p.cable.unplug(); };
+		assert.doesNotMatch(await p.confirm(), /now holds/);
+		p.cable.before = null;
+		const img = await r.image(), after = (img.bytes.fill(0xFF, KV_ADDR, KV_ADDR + KV_SIZE), new SimRadio({ image: img, fast }));
+		await p.cable.replug(after);
+		if (read) await p.read();
+		assert.match(await p.write(), /now holds/);
+		assert.deepEqual([await key(after, 1), await key(after, 0x1E00)], [[200, 0, 0, 0], [7, 7, 7]]);
+		if (!read) assert.deepEqual(await key(after, 2), [42, 0, 0, 0]);
+	});
+}
+
+for (const second of ["cut short too", "stopped before it sent anything"]) both(`a write cut short that left no settings area, the next one ${second}: the radio's own are still put back`, async (fast) => {
+	if (!fast && second.startsWith("stopped")) return;	// the CPS asks nothing there
+	const r = new SimRadio({ image: codeplug("Cut", { keys: { 1: 100 } }), fast, staging: false }), p = await openEditor(r);
+	await p.read();
+	await r.menu({ 1: 200, 0x1E00: [7, 7, 7] });
+	p.edit((m) => { m.general.ipGateway = 42; });
+	const cutAt = async (stop = false) => {
+		await p.plan();
+		let done = false;
+		p.cable.before = (d) => {
+			if (!stop && SimRadio.sends(d)) p.cable.unplug();
+			if (stop && !done && /^Writing/.test(p.title())) p.answer("Stop", done = true);
+		};
+		assert.match(await p.confirm(), stop ? /Nothing has been written/ : /lost|incomplete|answer/);
+		p.cable.before = null;
+	};
+	await cutAt();
+	const img = await r.image(), after = (img.bytes.fill(0xFF, KV_ADDR, KV_ADDR + KV_SIZE), new SimRadio({ image: img, fast, staging: false }));
+	await p.cable.replug(after);
+	await cutAt(second.startsWith("stopped"));
+	await p.cable.replug(after);
+	assert.match(await p.write(), /now holds/);
+	assert.deepEqual([await key(after, 1), await key(after, 0x1E00), await key(after, 2)], [[200, 0, 0, 0], [7, 7, 7], [42, 0, 0, 0]]);
 });
