@@ -263,6 +263,8 @@ export class SimRadio {
 		if (f.cmd === 0x0B) return this.uid === null ? answer(1) : answer(0, ...new Uint8Array(28).fill(this.uid));
 		if (f.cmd === 0x0F && f.payload[0] === 0) return answer(0, this.foreign ? 2 : 1, 0, ...new Uint8Array(24));
 		if (f.cmd === 0x0F) {
+			// the token is this radio's chip UID's low word, or nothing is claimed (debuglink.md 3.13)
+			if (this.uid === null || f.payload.slice(1, 5).some((x) => x !== this.uid)) return answer(7);
 			this.foreign = false;
 			this.claims++;
 			return answer(0);

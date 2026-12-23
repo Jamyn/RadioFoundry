@@ -78,7 +78,25 @@ radio's own settings (0x6000). It verifies, then ends with `C 5` so the radio re
 
 The radio's bytes a write compares with (`S.conn.image`) belong to one radio. A programming cable stays open while the
 radio on it is swapped, so before every read and write the page asks `who(radios)`: the board again and the chip UID
-(INFO_CHIP). A different UID, or none, drops the image and the write reads the radio first.
+(INFO_CHIP). A different UID, or none, drops everything learned from the last radio (the image, its features, the state
+of its settings region), and the write reads the radio first.
+
+A write goes only to the radio it was planned for:
+
+- The plan records the radio (`transport.target(uid)`): board, chip UID, base, end, protocol and database format.
+- After the dialog, and before anything is erased or written, the page identifies the radio again. If anything differs,
+  it writes nothing, plans again for the radio that is there and shows a new dialog that says so. A radio without a chip
+  UID is compared by its codeplug, which is read again.
+- During the write, `transport.write` confirms the radio (`confirm`) before each fast session, before a CPS sector is
+  tried again, and before the CPS takes over from the fast protocol. The radio is confirmed inside the session too,
+  before the first block: one that joins later has no session of its own and refuses the blocks. A session that ran out
+  before its first block is opened once more, only for a radio with a chip UID. A radio without a chip UID is compared
+  by its codeplug. Another radio ends the write with `radio_changed`. `sent` on every error of a write says whether the
+  radio may be incomplete.
+- Preparing a radio (STORAGE CLAIM) uses the token of the INFO_CHIP answer that was checked, so another radio refuses it.
+
+A lost reply says nothing about which radio it is, so `who` and `confirm` ask up to three times and then report that no
+answer came. A radio counts as one without a chip UID only when it refuses INFO_CHIP.
 
 The page keeps three things apart: the codeplug being edited (`S.model`, with the image it encodes onto), its undo
 history, and a record for each radio (`S.baselines`) of when it was last read or written: `base`, the codeplug's own
@@ -136,6 +154,7 @@ gigabytes of memory.
 | `area-write.test.mjs` | Every row of the settings area's rule table |
 | `editor-rewrite.test.mjs` | Several writes, to one radio and to several: each radio's own settings stay |
 | `editor-undo-write.test.mjs` | Undo and redo after a write, the ID database included |
+| `editor-swap.test.mjs`, `editor-swap-write.test.mjs` | Another radio on the cable before and during a write, and lost replies |
 | `editor-reconnect.test.mjs` | A radio changed by its menus or another program between two writes, and what the write dialog and the result say |
 | `editor-state.test.mjs` | What the page remembers of a radio and a codeplug after a write or an edit during one |
 | `editor-grid.test.mjs` | The table shown when another codeplug is opened |

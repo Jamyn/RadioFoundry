@@ -15,7 +15,7 @@ import { readHeader, extent, AREA1, AREA1_SIZE, AREA2 } from "./iddb.js";
 import { GENERAL, BOOT_TEXT } from "./records.js";
 import { KV_ADDR, KV_SIZE } from "./kv.js";
 import { keepUnitIds } from "./channelmodes.js";
-import { Link, probe, whyNoAnswer } from "../flasher/link.js";
+import { Link, LinkError, probe, whyNoAnswer } from "../flasher/link.js";
 import { crc32, equal, sleep } from "../flasher/bytes.js";
 import { FastLink, FastError, BLOCK, REASON } from "./fastlink.js";
 import { note } from "../diag.js";
@@ -106,6 +106,9 @@ export function blocksOf(ranges) {
 
 const covers = (addr, parts) => parts.reduce((n, [a, b]) => n + b - a, 0) === BLOCK;
 
+// No answer to the fast protocol once part of a write was sent: the write was cut
+const cutOff = (e) => (e instanceof FastError && e.status === "no answer" ? new TransportError("write_no_answer", { addr: 0, step: e.what }) : e);
+
 // Changed bytes of want against have within ranges, as runs grouped by 4 KB sector: [[sector, [[addr, bytes]]]].
 // Runs closer than gap bytes are merged (one request costs more than a few unchanged bytes)
 export function changes(want, have, ranges, gap = 16) {
@@ -174,27 +177,82 @@ export class CpsSerial {
 		this.fast = null;
 		if (features.includes("CPS_FAST") && !this.noFast) {
 			const fl = new FastLink(this.link);
-			const info = await fl.info().catch(() => null);
+			const info = await this.fastInfo(fl);
 			if (info?.writable !== undefined && info.block === BLOCK) {
 				this.fl = fl;
 				this.fast = info;
 			}
 		}
-		this.flash = await this.link.flashSize();
+		// a radio that gave its size before gives it again: none now is a lost reply
+		this.flash = (await this.link.flashSize()) ?? (this.flash && await this.link.flashSize());
 		note("transport", { fast: !!this.fast, compact: this.compact, staging: this.fast?.stageMax || 0, flash: this.flash });
 		if ((await this.storage())?.region === "nomap") throw new TransportError("no_storage", { flash: this.flash });
 		return { radio, probe: p };
 	}
 
+	// The fast protocol's limits from a radio that lists it. Asked again when none came: without them the radio would
+	// pass for another one
+	async fastInfo(fl) {
+		let info = null;
+		for (let n = 0; n < 3 && !info; n++) info = await fl.info().catch(() => null);
+		return info;
+	}
+
+	// What ask() says of the radio on the line, asked up to three times: a lost reply says nothing about which radio it
+	// is. The whole of it again, so that one answer never mixes two radios
+	async asked(ask) {
+		for (let n = 1; ; n++) {
+			try {
+				return await ask();
+			} catch (e) {
+				const lost = e instanceof LinkError ? e.status === undefined : /^no_answer/.test(e?.code);
+				if (!lost) throw e;
+				note("no answer to which radio this is", { try: n });
+				if (n === 3) throw e instanceof LinkError ? new TransportError(this.cable ? "no_answer_cable" : "no_answer") : e;
+			}
+		}
+	}
+
+	// The chip UID, null only when the radio refuses to give one. Throws a LinkError when no answer came
+	async uid() { return (await this.chip())?.uid ?? null; }
+
+	// The INFO_CHIP answer, null from a radio that has none
+	async chip() {
+		try {
+			return await this.link.chip();
+		} catch (e) {
+			if (e?.status !== undefined) return null;
+			throw e;
+		}
+	}
+
 	// Which radio is on the line now: the board again (identify) and the chip UID, null when the radio doesn't say.
 	// A programming cable stays open while the radio on it is swapped, so a write can't trust what an earlier read saw
 	async who(radios) {
-		await this.identify(radios);
-		try {
-			return (await this.link.chip())?.uid ?? null;
-		} catch {
-			return null;
+		return this.asked(async () => {
+			await this.identify(radios);
+			return this.uid();
+		});
+	}
+
+	// The radio a write is for, kept by whoever plans it: identify() changes this transport's own fields in place
+	target(uid) {
+		return { radio: this.radio.id, board: this.probe.board, uid, base: this.base, end: this.end, fast: !!this.fast, compact: this.compact };
+	}
+
+	// Throws unless the radio on the line is still target (its board and chip UID, asked again). One that doesn't give
+	// a UID is told by its codeplug: held, the bytes it has now, with the sector a request may have half written left out
+	async confirm(target, held = null, skip = null) {
+		const p = await this.asked(async () => ({ board: (await this.link.version()).board, uid: await this.uid() }));
+		let same = p.board === target.board && p.uid === target.uid;
+		if (same && !target.uid) {
+			const now = held && await this.read({ iddb: false, cache: held });
+			if (now && skip !== null) now.bytes.set(held.bytes.subarray(skip, skip + BLOCK), skip);
+			same = !!now && sameCodeplug(now, held);
 		}
+		if (same) return;
+		note("another radio on the line: not written", { board: p.board, planned: target.board });
+		throw new TransportError("radio_changed");
 	}
 
 	// The end of the codeplug's room as an image address: the board's (radios.json), or less where the radio says so,
@@ -301,9 +359,15 @@ export class CpsSerial {
 	}
 
 	// Erase a foreign region, or a foreign ID database range, and take it; true once the radio reports it ours. A range
-	// claimed moves the image's end: the fast protocol's INFO is read again
-	async claimStorage() {
-		const done = await this.link.storageClaim();
+	// claimed moves the image's end: the fast protocol's INFO is read again. uid: the radio it is for, checked on the
+	// answer whose token is used, so that no other radio takes the claim
+	async claimStorage(uid = undefined) {
+		const other = () => Object.assign(new TransportError("radio_changed"), { sent: false });
+		const chip = uid === undefined ? undefined : await this.asked(() => this.chip());
+		if (chip !== undefined && (chip?.uid ?? null) !== uid) throw other();
+		const done = await this.link.storageClaim({ chip }).catch(async (e) => {
+			throw chip && e?.status !== undefined && (await this.asked(() => this.uid())) !== uid ? other() : e;
+		});
 		if (done && this.fl) this.fast = await this.fl.info().catch(() => this.fast);
 		return done;
 	}
@@ -311,14 +375,18 @@ export class CpsSerial {
 	// One sector, tried twice: a sector left pending by an interrupted session is refused once and then dropped, and a
 	// reply lost on the way is worth one more try (the sector is rewritten whole from the radio's copy, so a repeat is
 	// harmless)
-	async writeSector(sector, runs) {
+	async writeSector(sector, runs, job = null) {
 		const parts = runs.map(([a, d]) => [this.base + a, d]);
-		if (await this.link.cpsWriteParts(this.base + sector, parts)) return;
+		if (job) job.sent = true;
+		const done = () => { if (job) for (const [a, d] of runs) job.wrote(a, d); };
+		if (await this.link.cpsWriteParts(this.base + sector, parts)) return done();
 		const first = this.link.writeFailure;
 		note("sector write failed, trying again", { sector, ...first });
 		await sleep(first?.result === "no answer" ? 1500 : 200);
 		this.stream.clear?.();
-		if (await this.link.cpsWriteParts(this.base + sector, parts)) return;
+		// the radio may have been swapped while no answer came
+		await job?.confirm(sector);
+		if (await this.link.cpsWriteParts(this.base + sector, parts)) return done();
 		const fail = this.link.writeFailure || first || {};
 		if (fail.result === "no answer") throw new TransportError("write_no_answer", { addr: sector, step: fail.what });
 		const st = await this.storage();
@@ -326,26 +394,54 @@ export class CpsSerial {
 		throw new TransportError("write_refused", { addr: sector, step: fail.what });
 	}
 
-	// Write the plan; throws when the radio refuses a sector
-	async write(want, have, { iddb = false, progress = () => {}, signal, cache = null } = {}) {
+	// Write the plan; throws when the radio refuses a sector. target (target()) and held, the radio's bytes as read: the
+	// radio is confirmed again before each part of the write that a swapped one would take
+	async write(want, have, { iddb = false, progress = () => {}, signal, cache = null, target = null, held = have } = {}) {
 		if (iddb && idDbEnd(want.bytes) > this.end) throw new TransportError("iddb_too_big");
-		return this.fastOr(() => this.fastWrite(want, have, { iddb, progress, signal, cache }), () => this.cpsWrite(want, have, { iddb, progress, signal }));
+		const job = target && this.job(target, held);
+		try {
+			return await this.fastOr(() => this.fastWrite(want, have, { iddb, progress, signal, cache, job }), async () => {
+				if (this.fast) await job?.confirm();
+				return this.cpsWrite(want, have, { iddb, progress, signal, job });
+			});
+		} catch (e) {
+			throw job ? Object.assign(e, { sent: job.sent }) : e;
+		}
 	}
 
-	async cpsWrite(want, have, { iddb, progress, signal }) {
+	// A write under way: the radio it is for, and for one without a chip UID its bytes as they become
+	job(target, held) {
+		const tr = this, now = target.uid ? null : held?.clone();
+		return {
+			wrote: (a, d) => { if (now) { now.ensure(a + d.length); now.bytes.set(d, a); } },
+			uid: target.uid,
+			sent: false,	// whether anything that changes a codeplug may have gone to the radio: on every error of write()
+			async confirm(skip = null) {
+				try {
+					await tr.confirm(target, now, skip);
+				} catch (e) {
+					if (!this.sent || e.code === "radio_changed") throw e;
+					note("no answer to which radio this is, part way through the write", { error: e.message });
+					throw new TransportError("write_no_answer", { addr: skip ?? 0, step: "confirm" });
+				}
+			},
+		};
+	}
+
+	async cpsWrite(want, have, { iddb, progress, signal, job }) {
 		const { plan, bytes: total } = this.cpsPlan(want, have, { iddb });
 		// the ID database's header erased before the rest of it and its sector written last (iddb-compact.md 4.3), so a
 		// write cut short leaves no database rather than a new header over old records
 		let order = plan;
 		const head = iddb ? plan.find(([s]) => s === AREA1) : null;
 		if (head) {
-			await this.writeSector(AREA1, [[AREA1, new Uint8Array(IDDB_HEADER[1] - AREA1).fill(0xFF)]]);
+			await this.writeSector(AREA1, [[AREA1, new Uint8Array(IDDB_HEADER[1] - AREA1).fill(0xFF)]], job);
 			order = [...plan.filter((p) => p !== head), head];
 		}
 		let done = 0;
 		for (const [sector, runs] of order) {
 			if (signal?.aborted) throw new TransportError("stopped");
-			await this.writeSector(sector, runs);
+			await this.writeSector(sector, runs, job);
 			done += runs.reduce((m, [, d]) => m + d.length, 0);
 			progress(done, total);
 		}
@@ -456,7 +552,7 @@ export class CpsSerial {
 		return { plan, bytes, blocks: plan.length };
 	}
 
-	async fastWrite(want, have, { iddb, progress, signal, cache }) {
+	async fastWrite(want, have, { iddb, progress, signal, cache, job }) {
 		const { plan, bytes } = await this.fastPlan(want, have, { iddb, cache });
 		const codeplug = plan.slice(0, plan.codeplug), ids = plan.slice(plan.codeplug);
 		let done = 0;
@@ -465,7 +561,8 @@ export class CpsSerial {
 		const refused = [];
 		if (codeplug.length) {
 			const staged = this.fast.staging && codeplug.length <= this.fast.stageMax;
-			await this.fastSession(staged, codeplug, { signal, step, refused });
+			await this.fastSession(staged, codeplug, { signal, step, refused, job });
+			for (const [a, b] of codeplug) if (!refused.includes(a)) job?.wrote(a, b);
 		}
 		if (ids.length) {
 			// header block first with the header erased, the rest, then the header block as it should be
@@ -473,30 +570,41 @@ export class CpsSerial {
 			const head = ids.find(([a]) => a === AREA1), first = head[1].slice();
 			first.fill(0xFF, 0, 32);
 			const order = [[AREA1, first, head[2]], ...ids.filter(([a]) => a !== AREA1), [AREA1, head[1], first]];
-			await this.fastSession(false, order, { signal, step, refused: null });
+			await this.fastSession(false, order, { signal, step, refused: null, job });
 		}
 		// a block the fast protocol refuses (outside what it serves on this radio) goes through the CPS
+		if (refused.length) await job?.confirm();
 		for (const a of refused) {
 			const runs = changes(want.bytes, null, writeRanges().filter(([x, y]) => x < a + BLOCK && y > a)
 				.map(([x, y]) => [Math.max(x, a), Math.min(y, a + BLOCK)]));
-			for (const [sector, r] of runs) await this.writeSector(sector, r);
+			for (const [sector, r] of runs) await this.writeSector(sector, r, job);
 		}
 		return { bytes, sectors: plan.length, plan };
 	}
 
-	async fastSession(staged, blocks, { signal, step, refused }) {
-		await this.fl.begin(staged);
+	// The radio is confirmed inside its session too, before the first block: one swapped in later has no session and
+	// refuses every block
+	async fastSession(staged, blocks, { signal, step, refused, job, again = !!job?.uid }) {
+		let taken = 0;	// blocks answered for
+		await job?.confirm();
+		await this.fl.begin(staged).catch((e) => { throw job?.sent ? cutOff(e) : e; });
 		try {
+			await job?.confirm();
 			for (const [a, b, base] of blocks) {
 				if (signal?.aborted) throw new TransportError("stopped");
+				const before = job?.sent;
+				if (job) job.sent = true;
 				try {
 					await this.fl.write(a, b, base);
 				} catch (e) {
+					// refused as it was offered: nothing of it was written
+					if (job && e instanceof FastError && e.what === "block" && [REASON.RANGE, REASON.STATE].includes(e.reason)) job.sent = before;
 					// the ID database has no way round: its blocks are all written or the write fails
 					if (!refused || !(e instanceof FastError && e.reason === REASON.RANGE)) throw e;
 					note("fast write refused a block: the CPS writes it", { addr: a });
 					refused.push(a);
 				}
+				taken++;
 				step();
 			}
 			await this.fl.commit();
@@ -504,6 +612,9 @@ export class CpsSerial {
 			await this.fl.abort();
 			if (e instanceof FastError) {
 				if (e.status === "no answer") throw new TransportError("write_no_answer", { addr: 0, step: e.what });
+				// the session ran out while the radio was confirmed (cps-fast.md 3.4), or another radio has none: once more,
+				// but only where the chip UID tells the two apart
+				if (again && !taken && e.reason === REASON.STATE) return this.fastSession(staged, blocks, { signal, step, refused, job, again: false });
 				if (e.reason === REASON.STORAGE) throw new TransportError("storage_foreign", { addr: 0 });
 				throw new TransportError("write_refused", { addr: 0, step: `${e.what} (${e.message})` });
 			}
@@ -513,7 +624,7 @@ export class CpsSerial {
 		// the radio copies one staged block per pass of its host link task
 		const until = Date.now() + 5000 + blocks.length * 2000;
 		for (;;) {
-			const st = await this.fl.status();
+			const st = await this.fl.status().catch((e) => { throw cutOff(e); });
 			if (st.state === 4) return;
 			if (st.state === 5) throw new TransportError("write_refused", { addr: 0, step: `commit (reason ${st.reason})` });
 			if (Date.now() > until) throw new TransportError("write_no_answer", { addr: 0, step: "commit" });

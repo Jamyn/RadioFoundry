@@ -145,6 +145,22 @@ both("undoing a database built over a skipped one leaves the radio's after a wri
 	assert.equal((await db(r)).length, 10);
 });
 
+both("a database skipped on one radio, then a swap at the open dialog: both radios keep theirs", async (fast) => {
+	const a = new SimRadio({ image: withDb("ONE", 40), fast, compact: false, uid: 0x11 });
+	const b = new SimRadio({ image: withDb("TWO", 25), fast, compact: false, uid: 0x22 });
+	const p = await openEditor(a);
+	await skipRead(p);
+	p.rename(0, "Edited");
+	await p.plan();
+	p.cable.plug(b);
+	await p.confirm();
+	assert.equal(b.written.length, 0);
+	assert.doesNotMatch(p.dialogs().at(-1).textContent, /ID database/);
+	await p.confirm();
+	assert.equal((await b.model()).channels[0].name, "Edited");
+	assert.deepEqual([(await db(a)).length, (await db(b)).length], [40, 25]);
+});
+
 both("a database never read is offered at every read, after a write and after it was skipped", async (fast) => {
 	const r = new SimRadio({ image: withDb("OLD", 40), fast, compact: false });
 	const p = await openEditor(r);

@@ -539,9 +539,10 @@ export class Link {
 
 	// STORAGE CLAIM: the radio erases a foreign region and takes it (some 10 sector erases), or, with the region ours,
 	// the foreign blocks of its ID database range; then the poll sees it ours. The token is the chip UID's low word, so
-	// only a client that read INFO_CHIP can ask. True once it is ours; false when the claim ended without that
-	async storageClaim({ timeout = 20000 } = {}) {
-		const chip = await this.chip();
+	// only a client that read INFO_CHIP can ask. True once it is ours; false when the claim ended without that. chip: the
+	// INFO_CHIP answer to take the token from, when the caller has checked whose it is: another radio refuses it
+	async storageClaim({ timeout = 20000, chip = undefined } = {}) {
+		if (chip === undefined) chip = await this.chip();
 		if (!chip) throw new LinkError("no chip info");
 		const before = await this.storageInfo();
 		const range = before?.region === "ours";

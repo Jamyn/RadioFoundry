@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
 // What the editor remembers of a radio and a codeplug, and when it lets go of it: an edit made while a write is under
-// way. The whole page against the firmware's own code (editorpage.mjs).
+// way, another radio. The whole page against the firmware's own code (editorpage.mjs).
 
 import assert from "node:assert/strict";
 import { openEditor, SimRadio, codeplug, both, sameBytes } from "./editorpage.mjs";
@@ -43,4 +43,15 @@ both("after a write the page knows what the radio holds, and nothing is left of 
 	const now = (await r.image()).bytes, known = p.S.conn.image.bytes;
 	for (const [a, b] of [...EDITOR_REGIONS, IDDB_HEADER]) sameBytes(known.slice(a, b), now.slice(a, b), `0x${a.toString(16)}`);
 	assert.equal(p.S.tried.size, 0);
+});
+
+both("another radio on the cable: nothing measured or tried on the last one counts for it", async (fast) => {
+	const a = new SimRadio({ image: codeplug("One"), fast }), b = new SimRadio({ image: codeplug("Two"), fast, uid: 0x22 });
+	const p = await openEditor(a);
+	await p.read();
+	Object.assign(p.S.conn, { rate: 12, rangeTried: true });
+	p.cable.plug(b);
+	await p.plan();
+	assert.notEqual(p.S.conn.rate, 12);
+	assert.equal(p.S.conn.rangeTried, false);
 });

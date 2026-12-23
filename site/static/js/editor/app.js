@@ -776,24 +776,31 @@ function radioError(e) {
 async function fail(stage, e) {
 	const rec = diag.error(stage, e);
 	await dropConnection();
-	const msg = radioError(e);
+	if (e?.code === "radio_changed" && e.sent === false) return say(t("editor.write_changed"), "bad");
+	const msg = e?.code === "write_refused" && e.sent === false ? t("editor.write_not_taken") : radioError(e);
 	if (msg) say(msg, "bad", { report: rec });
 }
 
 // A radio fresh from its original firmware may still hold that firmware's data where RadioFoundry keeps its settings: it then
 // refuses every write (settings-store.md 5). Offer to prepare it, then claim a foreign ID database range; true when the
-// radio can take the write
-async function ensureStorage(c) {
+// radio can take the write, "changed" when another radio is there once the user agreed (nothing is erased then)
+async function ensureStorage(c, changed) {
 	if (c.storage?.region === "ours" && (!c.storage.rangeForeign || c.rangeTried)) return true;
 	c.storage = await c.transport.storage();
 	diag.note("storage region", c.storage);
-	if (c.storage?.region === "foreign" && !await claimRegion(c)) return false;
+	if (c.storage?.region === "foreign") {
+		const claimed = await claimRegion(c, changed);
+		if (claimed !== true) return claimed;
+	}
 	if (c.storage?.region === "ours" && c.storage.rangeForeign && !c.rangeTried) {
 		// the ID database's range holds foreign data: claimed without asking, as the flasher does after an update; until
 		// then the radio offers the database less room. One try a connection, so a range that won't mount isn't erased
 		// again before every write
 		c.rangeTried = true;
-		const done = await c.transport.claimStorage().catch(() => false);
+		const done = await c.transport.claimStorage(c.uid).catch((e) => {
+			if (e.code === "radio_changed") throw e;
+			return false;
+		});
 		diag.note("storage range claim", { done });
 		c.storage = { ...c.storage, rangeForeign: !done };
 	}
@@ -801,17 +808,20 @@ async function ensureStorage(c) {
 }
 
 // The settings region, after the user agrees; c.storage read again after it, since the range reads as ours only once
-// the region is. False when the user declines
-async function claimRegion(c) {
+// the region is. False when the user declines, "changed" when another radio is on the line by then
+async function claimRegion(c, changed) {
+	const asked = c.transport.target(c.uid);
 	const go = await new Promise((resolve) => {
 		let ok = false;
-		dialog(t("editor.storage.title"), [h("p", {}, t("editor.storage.text", { radio: c.radio.name })), h("p", {}, t("editor.storage.text2"))],
+		dialog(t("editor.storage.title"), [...changedLine(changed), h("p", {}, t("editor.storage.text", { radio: c.radio.name })), h("p", {}, t("editor.storage.text2"))],
 			t("editor.storage.prepare"), (close) => { ok = true; close(); }, () => resolve(ok));
 	});
 	if (!go) return false;
+	await onLine(c);
+	if (!sameValue(c.transport.target(c.uid), asked)) return "changed";
 	const done = await withProgress(t("editor.storage.preparing", { radio: c.radio.name }), async (bar) => {
 		bar.set(0, 1);
-		return c.transport.claimStorage();
+		return c.transport.claimStorage(c.uid);
 	});
 	diag.note("storage claim", { done });
 	if (!done) throw new TransportError("storage_claim_failed");
@@ -847,15 +857,16 @@ async function exclusive(fn) {
 }
 
 // The radio on the line now. A write sends only the bytes that differ from c.image, so c.image must be this radio's:
-// a programming cable stays open while one radio is swapped for the next, and the bytes the last one had are not the
-// new one's. A different chip UID, or none (firmware that doesn't say), drops c.image and the write reads first
+// a programming cable stays open while one radio is swapped for the next, and nothing learned from the last one holds
+// for the new one. A different chip UID, or none (firmware that doesn't say), drops it all and the write reads first
 async function onLine(c) {
 	const uid = await c.transport.who(S.radios);
 	c.radio = sizedRadio(c.transport);
-	if (c.image && (!uid || uid !== c.uid)) {
-		diag.note("radio changed: read before write", { was: c.uid, now: uid });
-		c.image = null;
-		c.dbKnown = false;
+	c.probe = c.transport.probe;
+	if (!uid || uid !== c.uid) {
+		if (c.image) diag.note("radio changed: read before write", { was: c.uid, now: uid });
+		Object.assign(c, { image: null, dbKnown: false, storage: null, rangeTried: false, prepared: false });
+		if (uid !== c.uid) c.rate = null;
 	}
 	const known = uid && S.baselines?.get(uid);
 	S.areaSource = known?.base ?? null;
@@ -1087,8 +1098,11 @@ async function offerUpdate(c) {
 }
 
 function writeRadio() {
-	return exclusive(planWrite);
+	return exclusive(() => planWrite());
 }
+
+// Says in a dialog that the radio isn't the one the user was asked about before
+const changedLine = (changed) => (changed ? [h("p", {}, t("editor.write_changed"))] : []);
 
 function sameIddb(a, b) {
 	const db = ({ bytes }) => (dbHeader(bytes) ? iddbRanges({ bytes }).map(([x, y]) => bytes.subarray(x, y)) : []);
@@ -1126,7 +1140,8 @@ function keptNote(area, want, own, ids) {
 	return key ? ` ${t(key)}` : "";
 }
 
-async function planWrite() {
+// changed: another radio is on the line than the one the user was asked about, and the new question says so
+async function planWrite(changed = false) {
 	const errors = problems().filter((p) => p.level === "error");
 	if (errors.length) {
 		say(t("editor.err.fix_first", { n: errors.length }), "bad");
@@ -1134,12 +1149,18 @@ async function planWrite() {
 	}
 	let stage = "connect";
 	try {
+		const ran = features();
 		const c = await connect();
 		if (!c) return;
-		stage = "prepare radio";
-		if (!await ensureStorage(c)) return;
 		stage = "check radio";
 		await onLine(c);
+		stage = "prepare radio";
+		const ready = await ensureStorage(c, changed);
+		if (ready === "changed") return await planWrite(true);
+		if (!ready) return;
+		c.radio = sizedRadio(c.transport);	// preparing can move the end of its room
+		const target = c.transport.target(c.uid);
+		if (changed || features() !== ran) refresh();
 		stage = "encode codeplug";
 		// own: the codeplug as planned, the baseline once it is written; file becomes what this radio gets
 		const { model, baselines, tried } = S, own = encode(model), file = own.clone();
@@ -1204,7 +1225,7 @@ async function planWrite() {
 			summary.textContent = text.join(" ");
 		};
 		summarize();
-		const body = [summary];
+		const body = [...changedLine(changed), summary];
 		// offered only when the radio's identity differs from the file's: otherwise there's nothing to keep
 		if (differs) {
 			const g = decodeGeneral(c.image.bytes), none = t("editor.keep_identity_none");
@@ -1221,7 +1242,7 @@ async function planWrite() {
 		}
 		dialog(t("editor.write"), body, t("editor.write"), (close) => {
 			close();
-			writeChosen({ c, held: c.image, had, area, model, own, want: choice().want, keep, iddb, prepared, baselines, tried });
+			writeChosen({ c, target, held: c.image, had, area, model, own, want: choice().want, keep, iddb, prepared, baselines, tried });
 		});
 	} catch (e) {
 		if (stage === "merge settings" && e instanceof RangeError) return say(t("editor.write_area_full", { radio: S.conn.radio.name }), "bad");
@@ -1288,15 +1309,25 @@ function unedited(own) {
 	}
 }
 
-// held: the bytes the radio had when the write was planned; had: its settings area then (ownArea)
-function writeChosen({ c, held, had, area, model, own, want, keep, iddb, prepared, baselines, tried }) {
+// The write the user agreed to, only to the radio it was planned for: any doubt and nothing is sent
+function writeChosen({ c, target, held, had, area, model, own, want, keep, iddb, prepared, baselines, tried }) {
 	return exclusive(async () => {
-		let step = "write codeplug";
+		let step = "check radio";
 		try {
+			const [base, baseHeld] = [S.areaSource, S.areaHeld];
+			await onLine(c);
+			if (!sameValue(c.transport.target(c.uid), target) ||
+				(!c.uid && !sameCodeplug(await readCodeplug(c, "editor.comparing", held), held))) {
+				diag.note("another radio than the write was planned for: asking again");
+				return await planWrite(true);
+			}
+			c.image = held;
 			if (c.uid) tried.set(c.uid, { own, want, held: had });
+			else [S.areaSource, S.areaHeld] = [base, baseHeld];
+			step = "write codeplug";
 			const res = await withProgress(t("editor.writing", { radio: c.radio.name }), async (bar, signal) => {
 				// the CPS rewrites the whole codeplug with a database; the fast protocol checks every block's CRC itself
-				const r = await c.transport.write(want, iddb && !c.transport.fast ? null : held, { iddb, signal, cache: c.cache, progress: (n, total) => bar.set(n, total, t("editor.progress.write")) });
+				const r = await c.transport.write(want, iddb && !c.transport.fast ? null : held, { iddb, signal, cache: c.cache, target, held, progress: (n, total) => bar.set(n, total, t("editor.progress.write")) });
 				step = "verify codeplug";
 				await c.transport.verify(want, r.plan, { progress: (n, total) => bar.set(n, total, t("editor.progress.verify")) });
 				step = "finish write";

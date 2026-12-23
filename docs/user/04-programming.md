@@ -47,7 +47,9 @@ nearest new level.
 
 To put one codeplug into several radios, write it to each in turn. Before each write the editor checks which radio is
 connected. A radio swapped on the programming cable is read before anything is written, so the write is compared with
-that radio's codeplug, not the last one's.
+that radio's codeplug, not the last one's. If you swap radios while the write dialog is open, nothing is written: the
+editor asks again for the radio that is connected now. Keep the same radio connected until the write is finished:
+a radio whose firmware doesn't give a chip ID can't always be told from another.
 
 A radio can hold settings that the editor doesn't show, such as Bluetooth pairings. They stay on their radio, and
 another radio never gets them. The settings that the editor does show, on the **Radio** and **Systems** tabs, are
