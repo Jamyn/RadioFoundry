@@ -87,7 +87,7 @@ A write goes only to the radio it was planned for:
 - The plan records the radio (`transport.target(uid)`): board, chip UID, base, end, protocol and database format.
 - After the dialog, and before anything is erased or written, the page identifies the radio and reads its codeplug
   again. If anything differs, it writes nothing, plans again for the radio that is there and shows a new dialog that
-  says so.
+  says so. If the codeplug was edited meanwhile, it plans again too.
 - During the write, `transport.write` confirms the radio (`confirm`) before each fast session, before a CPS sector is
   tried again, and before a write over the CPS that takes over from the fast protocol or is for a radio with a chip
   UID. The radio is confirmed inside the session too, before the first block: one that joins later has no session of
@@ -159,5 +159,5 @@ gigabytes of memory.
 | `editor-swap.test.mjs`, `editor-swap-write.test.mjs` | Another radio on the cable before and during a write, and lost replies |
 | `editor-reconnect.test.mjs` | A radio changed by its menus or another program between two writes, and what the write dialog and the result say |
 | `editor-open-port.test.mjs` | A radio changed, tuned or stopped while the port stays open: before the plan, at the write dialog and after it |
-| `editor-state.test.mjs` | What the page remembers of a radio and a codeplug after a write or an edit during one |
+| `editor-state.test.mjs` | Another file opened or an edit made while a write is planned or runs |
 | `editor-grid.test.mjs` | The table shown when another codeplug is opened |

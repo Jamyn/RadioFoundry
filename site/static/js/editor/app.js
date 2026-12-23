@@ -1212,6 +1212,7 @@ async function planWrite(changed = false) {
 		const { model, baselines, tried } = S, own = encode(model), file = own.clone();
 		stage = "read before write";
 		await readAgain(c);
+		if (S.model !== model) return await planWrite(changed);	// another codeplug was opened meanwhile
 		settleBaseline(c, file);
 		// the live VFOs the codeplug didn't change are the radio's: it was tuned since
 		const tuned = !!S.areaSource && equal(vfosOf(own), vfosOf(S.areaSource));
@@ -1249,12 +1250,13 @@ async function planWrite(changed = false) {
 		let keep = keepPref() && differs;
 		const choice = () => (keep ? { want: kept, ...plans.kept } : { want: file, ...plans.file });
 		diag.note("write plan", { bytes: choice().bytes, sectors: choice().plan.length, iddb, keep });
+		if (S.model !== model || !unedited(own).all) return await planWrite(changed);	// opened or edited meanwhile
 		const prepared = preparedText(c);
 		c.prepared = false;
 		// by the plan, not its bytes: a block written blank counts no bytes
 		if (!choice().plan.length) {
 			const holds = keep ? withUnitIds(own, kept) : own;
-			if (S.model === model) setBaseline(c, holds);
+			setBaseline(c, holds);
 			tried.delete(c.uid);
 			return say(prepared + t("editor.write_nothing", { radio: c.radio.name }) + keptNote(area, choice().want, holds, keep), "ok");
 		}
@@ -1289,6 +1291,7 @@ async function planWrite(changed = false) {
 		}
 		dialog(t("editor.write"), body, t("editor.write"), (close) => {
 			close();
+			if (S.model !== model) return writeRadio();	// another codeplug was opened behind the dialog
 			writeChosen({ c, target, held: c.image, had, area, model, own, want: choice().want, tuned, keep, iddb, prepared, baselines, tried });
 		});
 	} catch (e) {
@@ -1368,6 +1371,7 @@ function writeChosen({ c, target, held, had, area, model, own, want, tuned, keep
 				diag.note("another radio, or another codeplug on it, than the write was planned for: asking again");
 				return await planWrite(true);
 			}
+			if (S.model !== model || !unedited(own).all) return await planWrite();	// opened or edited since the dialog
 			for (const x of tuned ? [held, want] : [held]) vfosOf(x).set(vfosOf(now));	// tuned since the plan
 			c.image = held;
 			// the CPS rewrites the whole codeplug with a database; the fast protocol checks every block's CRC itself

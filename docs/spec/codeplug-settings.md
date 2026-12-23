@@ -375,8 +375,8 @@ to a radio it sends (`areaForWrite`):
   therefore sent too. If that write left the radio without a valid area, the area as held counts as the radio's.
 - **The radio is read again** before every plan, and once more after the write dialog is confirmed, also while the
   connection stays open: a menu, a Bluetooth pairing or another program can change it at any time. When it changed since
-  the plan, nothing is sent and the write is planned again. The ID database isn't part of this: it counts as unchanged
-  while its header reads the same.
+  the plan, or the codeplug was edited, nothing is sent and the write is planned again. The ID database isn't part of
+  this: it counts as unchanged while its header reads the same.
 - **The live VFOs** stay as the radio has them, unless they differ between the codeplug and the baseline. Tuning the
   radio while the write dialog is open doesn't plan the write again.
 - **The rest of the codeplug** (channels, contacts and everything else outside the settings area) goes as the codeplug
