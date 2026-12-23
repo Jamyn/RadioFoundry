@@ -104,7 +104,8 @@ edited in their own dialog). **Move Up** and **Move Down** shift the checked row
 a number you enter, as a block in the order shown. If another row holds that number, the rows between shift to make
 room; if no row holds it, the moved rows take it and the free numbers after it, and no other row moves. If the rows don't
 fit from that number, the dialog shows the nearest lower number they fit at. With no rows checked, the buttons act on the
-row you last clicked, moved to or opened. Checked rows that the filter hides are left out. Zones, lists and channels
+row you last clicked, moved to or opened. If you leave a cell with a click and the edit moves its row, that click is lost
+and the buttons are off until you choose a row. Checked rows that the filter hides are left out. Zones, lists and channels
 that use a moved record keep it. **Undo** and **Redo**
 cover every change, including an import. **New**, **Open File** and **Read from Radio** put another codeplug in place of
 the open one, which **Undo** can't bring back, so they ask first when there are unsaved changes.
