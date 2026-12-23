@@ -617,23 +617,35 @@ function problemsTab(p) {
 
 // --- Files ---
 
+// A codeplug read from a file in place of the one open, after a question when that has unsaved changes: load() drops
+// its undo and its draft
+function replaceWith(image, name, then) {
+	const model = decode(image);
+	const go = () => {
+		load(model, name.replace(/\.[^.]+$/, ""));
+		then();
+	};
+	if (S.dirty) confirmDialog(t("editor.open_confirm", { name }), t("editor.open"), go);
+	else go();
+}
+
 async function openPicked(name, bytes) {
 	try {
 		const f = await openFile(name, bytes);
 		if (f.kind === "image") {
-			load(decode(f.image), name.replace(/\.[^.]+$/, ""));
-			say(t("editor.opened", { name }), "ok");
+			replaceWith(f.image, name, () => say(t("editor.opened", { name }), "ok"));
 		} else if (f.kind === "converted") {
 			// another firmware's codeplug (a stock radio's backup, say): converted, never shown as raw bytes
-			load(decode(f.image), name.replace(/\.[^.]+$/, ""));
-			const c = f.counts;
-			diag.note("codeplug converted", { from: f.from, ...c, notes: f.notes });
-			say(t("editor.converted", { name, format: t(`editor.format.${f.from}`), channels: c.channels, zones: c.zones, contacts: c.contacts, rxLists: c.rxLists }),
-				f.notes.length ? "warn" : "ok");
-			if (f.notes.length) {
-				dialog(t("editor.converted_left_out"), [h("ul", {}, ...f.notes.map((x) => h("li", {}, t(`editor.qdmr.note.${x.code}`, { n: x.n }))))],
-					null, null, () => {}, { cancel: t("editor.close") });
-			}
+			replaceWith(f.image, name, () => {
+				const c = f.counts;
+				diag.note("codeplug converted", { from: f.from, ...c, notes: f.notes });
+				say(t("editor.converted", { name, format: t(`editor.format.${f.from}`), channels: c.channels, zones: c.zones, contacts: c.contacts, rxLists: c.rxLists }),
+					f.notes.length ? "warn" : "ok");
+				if (f.notes.length) {
+					dialog(t("editor.converted_left_out"), [h("ul", {}, ...f.notes.map((x) => h("li", {}, t(`editor.qdmr.note.${x.code}`, { n: x.n }))))],
+						null, null, () => {}, { cancel: t("editor.close") });
+				}
+			});
 		} else if (f.kind === "foreign") {
 			diag.note("codeplug not readable", { format: f.format, size: bytes.length });
 			say(f.format === "tyt-uv380-rdt" ? t("editor.err.foreign_rdt") : t("editor.err.foreign", { format: t(`editor.format.${f.format}`) }), "bad");
@@ -664,18 +676,20 @@ function saveFile(kind) {
 		close();
 		withoutSecrets(img.bytes, box.checked);
 		if (!box.checked) dropUnreadable(img.bytes);
-		saveImage(kind, img);
+		saveImage(kind, img, box.checked);
 	});
 }
 
-function saveImage(kind, img) {
+// whole: false when the file leaves out keys. They are then still only here, so unsaved changes stay unsaved
+function saveImage(kind, img, whole = true) {
 	if (kind === "tftp") {
 		download("codeplug.bin", tftpBytes(img, iddbEnd(S.conn?.radio)));
 		say(t("editor.saved_tftp"), "info");
 		return;
 	}
 	download(`${datedName(S.fileName)}.bin`, saveBytes(img));
-	S.dirty = false;
+	if (whole) S.dirty = false;
+	else if (S.dirty) say(t("editor.saved_without_keys"), "info");
 	refresh();
 	draftSoon();
 }
