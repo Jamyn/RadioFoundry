@@ -27,7 +27,7 @@ function pencil() {
 // A column: {key, label, type: "text" | "number" | "select" | "bool", get(row), set(row, value) -> error string or
 // undefined, format(value), options(row) -> [[value, label]], width, readOnly}
 export class Grid {
-	constructor({ columns, rows, onChange, onSelect, onOpen, t, empty = "" }) {
+	constructor({ columns, rows, onChange, onSelect, onOpen, t, empty = "", label = null }) {
 		Object.assign(this, { columns, rows, onChange, onSelect, onOpen, t, empty });
 		this.filter = "";
 		this.sort = null;	// {key, dir}
@@ -35,7 +35,7 @@ export class Grid {
 		this.focus = { row: 0, col: 0 };
 		this.at = null;	// the row last gone to, as its record: sorting, filtering and edits move it
 		this.el = h("div", { class: "grid-wrap" });
-		this.table = h("table", { class: "grid", role: "grid" });
+		this.table = h("table", { class: "grid", role: "grid", "aria-label": label });
 		this.el.append(this.table);
 		this.table.addEventListener("keydown", (e) => this.key(e));
 		this.table.addEventListener("click", (e) => {
@@ -83,6 +83,11 @@ export class Grid {
 		return list;
 	}
 
+	// The name of a control of row r, for a screen reader: every row has the same ones
+	named(what, r) {
+		return `${what}: ${r.name}`;
+	}
+
 	// always a string: a column's format may hand back the value itself (a record number), and the filter and sort
 	// compare text
 	text(c, r) {
@@ -118,7 +123,7 @@ export class Grid {
 		const body = h("tbody"), rows = [];
 		this.view.forEach((r, i) => {
 			const check = h("input", {
-				type: "checkbox", "aria-label": this.t("editor.grid.select_row"),
+				type: "checkbox", "aria-label": this.named(this.t("editor.grid.select_row"), r),
 				onchange: (e) => {
 					e.target.checked ? this.selected.add(r) : this.selected.delete(r);
 					tr.classList.toggle("selected", e.target.checked);
@@ -127,12 +132,13 @@ export class Grid {
 			});
 			check.checked = this.selected.has(r);
 			const tr = h("tr", { "data-i": i, class: this.selected.has(r) ? "selected" : "" }, h("td", { class: "grid-check" }, check));
-			if (this.onOpen) tr.append(h("td", { class: "grid-open" }, h("button", { type: "button", class: "btn-quiet", "aria-label": this.t("editor.grid.open"), title: this.t("editor.grid.open"), onclick: () => this.onOpen(r) }, pencil())));
+			const open = this.onOpen ? h("button", { type: "button", class: "btn-quiet", "aria-label": this.named(this.t("editor.grid.open"), r), title: this.t("editor.grid.open"), onclick: () => this.onOpen(r) }, pencil()) : null;
+			if (open) tr.append(h("td", { class: "grid-open" }, open));
 			this.columns.forEach((c, j) => {
 				tr.append(h("td", { "data-col": j, tabindex: -1, class: this.cellClass(c, r), title: c.title ? c.title(r) : null }, this.text(c, r)));
 			});
 			body.append(tr);
-			rows.push({ tr, check });
+			rows.push({ tr, check, open });
 		});
 		const cols = this.columns.length + 1 + (this.onOpen ? 1 : 0);
 		if (!this.view.length) body.append(h("tr", {}, h("td", { colspan: cols, class: "muted grid-empty" }, this.rows.length ? this.t("editor.grid.no_match") : this.empty)));
@@ -155,7 +161,9 @@ export class Grid {
 		d.all.checked = v.every((r) => this.selected.has(r));
 		this.columns.forEach((c, j) => d.heads[j].setAttribute("aria-sort", this.sort?.key !== c.key ? "none" : this.sort.dir > 0 ? "ascending" : "descending"));
 		v.forEach((r, i) => {
-			const { tr, check } = d.rows[i];
+			const { tr, check, open } = d.rows[i];
+			check.setAttribute("aria-label", this.named(this.t("editor.grid.select_row"), r));
+			open?.setAttribute("aria-label", this.named(this.t("editor.grid.open"), r));
 			check.checked = this.selected.has(r);
 			tr.classList.toggle("selected", check.checked);
 			for (const td of tr.querySelectorAll("td[data-col]")) {
@@ -291,6 +299,7 @@ export class Grid {
 		} else {
 			input = h("input", { type: "text", value: typed ?? (c.editValue ? c.editValue(c.get(r), r) : this.text(c, r)), spellcheck: "false" });
 		}
+		input.setAttribute("aria-label", this.named(c.label, r));
 		td.replaceChildren(input);
 		td.classList.add("editing");
 		// a long list of usual values (the tones): a searchable list, any other valid value still taken
@@ -318,6 +327,7 @@ export class Grid {
 				const err = this.commit(r, c, v);
 				if (err) {
 					done = false;
+					input.setAttribute("aria-invalid", "true");
 					input.setCustomValidity?.(err);
 					// takes the focus back to this cell (Chromium), not the user to this row
 					this.refusing = true;
@@ -345,7 +355,10 @@ export class Grid {
 			}
 		});
 		for (const used of ["mousedown", "keydown", "input"]) input.addEventListener(used, () => done || this.goTo(r));
-		input.addEventListener("input", () => input.setCustomValidity?.(""));
+		input.addEventListener("input", () => {
+			input.setAttribute("aria-invalid", "false");
+			input.setCustomValidity?.("");
+		});
 		input.addEventListener("blur", () => finish(true));
 		// a closed list gives a change for every arrow key and letter: those wait for Enter, Tab or leaving the cell
 		if (c.type === "select") {

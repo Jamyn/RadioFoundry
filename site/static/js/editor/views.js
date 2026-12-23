@@ -420,7 +420,7 @@ const coord = (t, max) => (r, k, v) => {
 // opts.list: one field per line, for forms whose fields carry help text
 export function formDialog(title, fields, record, t, onSave, opts = {}) {
 	const work = { ...record };
-	const errs = h("p", { class: "notice bad", hidden: true });
+	const errs = h("p", { class: "notice bad", role: "alert", hidden: true });
 	const rows = [];
 	const body = h("div", { class: opts.list ? "form-grid form-list" : "form-grid" });
 	// One field: its label and input, kept in rows for sync() and save()
@@ -556,7 +556,7 @@ export function formDialog(title, fields, record, t, onSave, opts = {}) {
 	body.addEventListener("change", sync);
 	body.addEventListener("input", sync);
 	sync();
-	const dlg = h("dialog", { class: "confirm editor-dialog" });
+	const dlg = h("dialog", { class: "confirm editor-dialog", "aria-label": title });
 	const save = () => {
 		const bad = [];
 		for (const { f, input } of rows) {
@@ -572,6 +572,7 @@ export function formDialog(title, fields, record, t, onSave, opts = {}) {
 			}
 			const text = f.combo ? comboText(input) : input.value;
 			const err = f.parse ? f.parse(work, f.key, text) : ((work[f.key] = text), null);
+			(input.tomselect?.control_input ?? input).setAttribute("aria-invalid", String(!!err));
 			if (err) bad.push(`${typeof f.label === "function" ? f.label(work) : f.label}: ${err}`);
 		}
 		if (bad.length) {
@@ -627,7 +628,7 @@ export function membersDialog(title, members, pool, max, t, label, onSave) {
 	avail.addEventListener("dblclick", add);
 	chosen.addEventListener("dblclick", del);
 	fill();
-	const dlg = h("dialog", { class: "confirm editor-dialog" });
+	const dlg = h("dialog", { class: "confirm editor-dialog", "aria-label": title });
 	dlg.append(h("h2", {}, title),
 		h("div", { class: "members" },
 			h("div", {}, h("h3", {}, t("editor.members.available")), filter, avail),
