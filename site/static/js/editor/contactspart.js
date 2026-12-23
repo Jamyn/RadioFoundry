@@ -221,10 +221,10 @@ function update() {
 	const unknown = !db && !skipped && unreadable(api.model.base.bytes);
 	// removed without reading it first: a skipped database can be too big or too slow to read
 	const remove = () => button(t("editor.rid.remove_db"), () => api.confirmDialog(t("editor.rid.remove_confirm"), t("editor.rid.remove_db"), () => {
-		// a skipped one is erased in the model already: no undo step, as undo couldn't bring the skip back
-		if (!skipped) api.change(t("editor.rid.undo_remove"), () => eraseIddb(api.model));
-		api.markIddb();
-		if (skipped) api.refresh();
+		api.change(t("editor.rid.undo_remove"), () => {
+			eraseIddb(api.model);	// a new image for a skipped one too: undo tells the two apart by it (app.js iddbRestored)
+			api.markIddb();
+		});
 	}), { danger: true });
 	P.current.replaceChildren(...[skipped ? h("p", { class: "notice" }, t("editor.iddb_read.skipped", { n: skipped.count }), " ",
 		button(t("editor.iddb_read.read"), () => api.readSkippedIddb(), { primary: true }), " ", remove())
@@ -431,8 +431,8 @@ function output(kind) {
 			let r = null;
 			api.change(t("editor.rid.undo_db"), () => {
 				r = writeIddb(api.model, sel, { template: pr.template, upper: pr.upper, textLen: pr.textLen, end: iddbEnd(targetRadio()), fmt: idFormat() });
+				api.markIddb();
 			});
-			api.markIddb();
 			api.say(t("editor.rid.db_done", { n: r.count }) + (r.dropped ? " " + t("editor.rid.db_dropped", { n: r.dropped }) : ""), r.dropped ? "warn" : "ok");
 		};
 		if (api.model.iddb) api.confirmDialog(t("editor.rid.replace_confirm", { n: api.model.iddb.count }), t("editor.rid.write_db"), go);

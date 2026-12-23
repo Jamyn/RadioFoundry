@@ -106,7 +106,8 @@ difference between the codeplug and `base` decides which keys of the settings ar
 goes. The difference between the radio's area and `held` shows what was changed on the radio elsewhere
 ([codeplug-settings.md](../spec/codeplug-settings.md) 7), and `seen` does so for channels, contacts and the rest.
 `S.tried` keeps what an unfinished write was sending. A database whose read was skipped (`S.iddbUnread`) never counts as
-a difference.
+a difference. Undo and redo put back the image that held the database, and `iddbRestored` tells from it whether a write
+has to send one: not when it is the image of the skipped database, or the one last loaded or sent (`S.iddbClean`).
 
 `keepIdentity(want, have)` copies the radio's name, DMR ID and boot text (`IDENTITY`) into the image it writes, for one
 codeplug written to several radios. `keepUnitIds` does the same for the radio-wide P25 and NXDN unit IDs, which are
@@ -156,6 +157,7 @@ gigabytes of memory.
 | `area-write.test.mjs` | Every row of the settings area's rule table |
 | `editor-rewrite.test.mjs` | Several writes, to one radio and to several: each radio's own settings stay |
 | `editor-undo-write.test.mjs` | Undo and redo after a write, the ID database included |
+| `editor-state-iddb.test.mjs` | A skipped DMR ID database through undo, redo, removal and a later read |
 | `editor-swap.test.mjs`, `editor-swap-write.test.mjs` | Another radio on the cable before and during a write, and lost replies |
 | `editor-reconnect.test.mjs` | A radio changed by its menus or another program between two writes, and what the write dialog and the result say |
 | `editor-open-port.test.mjs` | A radio changed, tuned or stopped while the port stays open: before the plan, at the write dialog and after it |

@@ -55,6 +55,8 @@ const S = {
 	iddbChanged: false,
 	iddbUnread: null,	// the model's base while the radio's ID database in it is one a read skipped
 	iddbUnreadOn: null,	// and that radio's chip UID
+	iddbOffer: null,	// what iddbSkipped says of that database, for an undo back to it
+	iddbClean: null,	// the model's base when iddbChanged was last false: loaded so, or sent
 	sim: location.hash.startsWith("#sim"),		// #sim-foreign: a radio still holding stock data in its settings area
 	filter: {},
 };
@@ -80,6 +82,8 @@ function load(model, name, { fromRadio = false } = {}) {
 	S.iddbChanged = false;
 	S.iddbSkipped = null;
 	S.iddbUnread = null;
+	S.iddbOffer = null;
+	S.iddbClean = model.base;
 	S.grid = null;	// its columns hold the records of the codeplug it was built for
 	if (S.conn) S.conn.anon = null;
 	if (!fromRadio && S.conn) S.conn.dbKnown = false;
@@ -1031,6 +1035,7 @@ function readSkippedIddb() {
 			keepRadioImage(c);
 			S.iddbSkipped = null;
 			S.iddbUnread = null;
+			S.iddbOffer = null;
 			diag.note("iddb read", { bytes: img.bytes.length });
 			refresh();
 			draftSoon();
@@ -1081,12 +1086,14 @@ async function readRadio() {
 			if (mine !== c.image.bytes) S.tried.set(c.uid, { own: S.areaSource, want: c.image, held: S.areaHeld });
 			if (db && !readDb) [S.iddbUnread, S.iddbUnreadOn] = [S.model.base, c.uid];
 			S.iddbSkipped = db && !readDb ? { count: db.count, bytes: dbBytes, seconds } : null;
+			S.iddbOffer = S.iddbSkipped;
 			if (S.iddbSkipped) refresh();
 			say(t("editor.read_done", { radio: c.radio.name, channels: S.model.channels.length, contacts: S.model.contacts.length }), "ok");
 			// the database's format against what this radio's firmware reads (iddb-compact.md 6)
 			const fmt = S.model.iddb?.format;
 			if (fmt === "C" && !c.transport.compact) {
 				S.iddbChanged = true;
+				S.iddbClean = null;
 				say(t("editor.iddb.old_radio_reads_none"), "warn");
 			} else if (fmt === "N" && c.transport.compact && convertDue(c.radio.id)) {
 				confirmDialog(t("editor.iddb.upgrade", { radio: c.radio.name }), t("editor.iddb.convert"), upgradeIddb,
@@ -1234,7 +1241,7 @@ async function planWrite(changed = false) {
 		const undone = S.iddbUnread !== model.base && [S.areaSource, S.tried.get(c.uid)?.own].some((x) => x && !sameIddb(own, x));
 		const iddb = S.iddbChanged || (!!dbHeader(file.bytes) && !c.dbKnown) || undone;
 		const dbStays = !iddb && !dbHeader(file.bytes) && !!dbHeader(c.image.bytes) &&
-			(S.iddbUnread !== model.base || S.iddbUnreadOn !== c.uid || !S.areaSource);
+			(!S.iddbSkipped || S.iddbUnreadOn !== c.uid || !S.areaSource);
 		// a compact database to a radio that reads only format N goes as format N (iddb-compact.md 6)
 		let older = null;
 		if (iddb && dbHeader(file.bytes)?.format === "C" && !c.transport.compact) older = convertDb(file, "N", { end: c.transport.end });
@@ -1272,6 +1279,17 @@ async function planWrite(changed = false) {
 			const holds = keep ? withUnitIds(own, kept) : own;
 			setBaseline(c, holds);
 			tried.delete(c.uid);
+			if (iddb) {	// the radio's was compared, and is the one sent: as after a write
+				const { want } = choice();
+				for (const [a, b] of iddbRanges(want)) {
+					c.image.ensure(b);
+					c.image.bytes.set(want.bytes.subarray(a, b), a);
+				}
+				c.dbKnown = true;
+				S.iddbChanged = false;
+				S.iddbOffer = null;
+				S.iddbClean = model.base;
+			}
 			return say(prepared + t("editor.write_nothing", { radio: c.radio.name }) + keptNote(area, choice().want, holds, keep) +
 				(area.left ? ` ${t("editor.write_left_out")}` : "") + (dbStays ? ` ${t("editor.write_iddb_stays")}` : ""), "ok");
 		}
@@ -1381,7 +1399,7 @@ function unedited(own) {
 // The write the user agreed to, only to the radio it was planned for: any doubt and nothing is sent
 function writeChosen({ c, target, held, had, area, model, own, want, tuned, keep, iddb, prepared, baselines, tried }) {
 	return exclusive(async () => {
-		let step = "check radio", before;
+		let step = "check radio", before, known = null;
 		try {
 			const [base, baseHeld] = [S.areaSource, S.areaHeld];
 			await onLine(c);
@@ -1398,6 +1416,12 @@ function writeChosen({ c, target, held, had, area, model, own, want, tuned, keep
 			before = tried.get(c.uid);
 			if (c.uid) tried.set(c.uid, { own, want, held: had, over });
 			else [S.areaSource, S.areaHeld] = [base, baseHeld];
+			const sent = S.model.base;
+			// from here the radio's own database may be gone: an undo can't promise it any more
+			if (iddb) {
+				known = [S.iddbOffer, S.iddbClean];
+				S.iddbOffer = S.iddbClean = null;
+			}
 			step = "write codeplug";
 			const res = await withProgress(t("editor.writing", { radio: c.radio.name }), async (bar, signal) => {
 				const r = await c.transport.write(want, over, { iddb, signal, cache: c.cache, target, held, progress: (n, total) => bar.set(n, total, t("editor.progress.write")) });
@@ -1417,7 +1441,10 @@ function writeChosen({ c, target, held, had, area, model, own, want, tuned, keep
 			const holds = keep ? withUnitIds(own, want) : own;
 			// another codeplug may have been opened after Stop: this write says nothing about that one
 			if (S.model === model) {
-				if (iddb) c.dbKnown = true;
+				if (iddb) {
+					c.dbKnown = true;
+					S.iddbClean = sent;
+				}
 				setBaseline(c, holds, areaOf(c.image.bytes), baselines);
 				tried.delete(c.uid);
 				const same = unedited(own);
@@ -1429,6 +1456,7 @@ function writeChosen({ c, target, held, had, area, model, own, want, tuned, keep
 			say(prepared + t("editor.write_done", { radio: c.radio.name, bytes: fmtNum(res.bytes) }) + keptNote(area, want, holds, keep), "ok");
 		} catch (e) {
 			// nothing was sent: what an earlier write left is all there is
+			if (e?.sent === false && known && S.model === model) [S.iddbOffer, S.iddbClean] = known;
 			if (e?.sent === false && c.uid) before ? tried.set(c.uid, before) : tried.delete(c.uid);
 			await fail(step, e, prepared);
 		}
@@ -1445,8 +1473,19 @@ async function dropConnection() {
 
 // --- Undo ---
 
+// The ID database's state after an undo or redo, which put back the image it is in (undo.js); was: the image before
+function iddbRestored(was) {
+	const { base } = S.model;
+	S.model.iddb = dbHeader(base.bytes);	// a skipped database read since went into this same image
+	if (base === was) return;
+	S.iddbSkipped = base === S.iddbUnread ? S.iddbOffer : null;
+	S.iddbChanged = base !== S.iddbUnread && base !== S.iddbClean;
+}
+
 function undo() {
+	const was = S.model.base;
 	if (S.history.undo(S.model) !== null) {
+		iddbRestored(was);
 		S.dirty = true;
 		refresh();
 		draftSoon();
@@ -1454,7 +1493,9 @@ function undo() {
 }
 
 function redo() {
+	const was = S.model.base;
 	if (S.history.redo(S.model) !== null) {
+		iddbRestored(was);
 		S.dirty = true;
 		refresh();
 		draftSoon();
