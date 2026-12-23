@@ -216,6 +216,22 @@ refreshed with a month of RadioID's changes (about 1,600 records added, removed 
 1,047 KB, some 95 s on a 115200 baud host port; as patches, 22.9 KB, about 2 s. A renamed channel in the simulator's
 codeplug is 731 stream bytes as a block and 48 as a patch.
 
+### 3.8 A session left open
+
+A host whose connection is cut in a write leaves its session open on the radio. Until it ends, a BEGIN is refused
+(reason 6), a READ is answered busy while a block is open, and every CODEPLUG request (no other debug
+link command) starts the 10 s again: a host that keeps trying keeps the session open. So a host asks STATUS after INFO on
+a new connection, before it reads:
+
+| State | The host |
+|---|---|
+| 1 or 2, its own session (same chip UID, its last request less than 10 s ago) | sends ABORT |
+| 1 or 2, any other | sends no CODEPLUG request for a little over 10 s and asks again. A session still open then belongs to a host at work: it isn't ended, and BEGIN is refused |
+| 3 | polls STATUS until the commit has ended: blocks read during it are a mix of old and new |
+
+A host that ends its own session after an error checks first that the radio is still the same one (its board and chip
+UID): on a cable another may be there by then, with another host's session.
+
 ## 4. The hash: CRC-32
 
 The block hash is CRC-32 (IEEE 802.3, reflected, the zlib `crc32`), over the 4096 bytes of the block as the image shows
