@@ -107,17 +107,95 @@ function change(label, fn) {
 	return true;
 }
 
-let draftTimer = null;
-function draftSoon() {
-	clearTimeout(draftTimer);
-	draftTimer = setTimeout(() => {
-		try {
-			saveDraft({ bytes: saveBytes(encode(S.model)), name: S.fileName, dirty: S.dirty, at: new Date().toISOString() });
-		} catch {
-			// an invalid model can't be encoded yet; the next change saves it
-		}
-	}, 800);
+// The draft: the working codeplug kept in this browser (files.js). One for all tabs, the last one changed. pending: this
+// tab's codeplug isn't in it yet; lost: why it isn't ("failed", or "other_tab" took its place); other: the ID of another
+// tab's draft that is there. A draft's ID is its work's, new for every codeplug loaded, and its own; id: the last one this
+// tab saved or put back. n: changes since the start, 0 while this tab only shows what it put back
+const DRAFT_TAB = "rfoundry-editor-draft-tab";
+const newId = () => `${Date.now()}-${Math.random()}`;
+const D = { timer: null, n: 0, pending: false, lost: null, other: null, model: null, work: null, id: null };
+const draftNote = h("div", { "aria-live": "polite" });
+
+function draftLost(why) {
+	if (why === D.lost) return;
+	D.lost = why;
+	draftNote.replaceChildren(...(why ? [notice(t(`editor.draft.${why}`), "warn")] : []),
+		...(why === "other_tab" ? [button(t("editor.draft.replace"), () => keepDraft(true))] : []));
 }
+
+function draftSoon() {
+	clearTimeout(D.timer);
+	if (S.model !== D.model) Object.assign(D, { model: S.model, work: newId() });	// another codeplug loaded
+	Object.assign(D, { n: D.n + 1, pending: true, timer: setTimeout(keepDraft, 800) });
+}
+
+// The codeplug is safe elsewhere, in a file or on the radio: the draft says so too, unless another tab's is there
+function draftSafe() {
+	if (!D.other) return keepDraft();
+	clearTimeout(D.timer);
+	Object.assign(D, { timer: null, pending: false });
+	draftLost(null);
+}
+
+// The draft there, when it is another tab's unsaved work
+async function othersDraft() {
+	const d = await loadDraft();
+	return d?.dirty && d.id !== D.id ? d : null;
+}
+
+// replace: the user gave up the unsaved work of another tab that is there. Without that it is never replaced
+async function keepDraft(replace = false) {
+	clearTimeout(D.timer);
+	D.timer = null;
+	D.pending = true;
+	const { n, other } = D, id = `${D.work} ${newId()}`;
+	let kept = false, why = "failed";
+	try {
+		const draft = { bytes: saveBytes(encode(S.model)), name: S.fileName, dirty: S.dirty, iddbChanged: S.iddbChanged, id, at: new Date().toISOString() };
+		// looked at every time: a tab that can't use localStorage tells nobody
+		const theirs = replace ? null : await othersDraft();
+		if (theirs) [why, D.other] = ["other_tab", D.other ?? theirs.id];
+		else kept = await saveDraft(draft);
+	} catch {
+		// an invalid model can't be encoded yet; the next change saves it
+	}
+	if (kept) {
+		D.id = id;
+		// another tab saved meanwhile, told or not: whose came last?
+		const now = await loadDraft();
+		if (now ? now.id !== id : D.other !== other) [kept, why] = [false, "other_tab"];
+	}
+	if (n !== D.n) return;	// changed since: that save says how it went
+	D.pending = !kept;
+	if (kept) D.other = null;
+	draftLost(kept || !S.dirty ? null : why);
+	// nothing unsaved, so the older draft goes: put back, it could erase a radio's ID database again
+	if (!kept && !S.dirty && !D.other && D.id !== null) clearDraft();
+	try {
+		if (kept) localStorage.setItem(DRAFT_TAB, id);	// tells the other tabs (the storage event)
+	} catch {
+		// storage blocked: they can't be told
+	}
+}
+
+addEventListener("storage", (e) => {
+	if (e.key !== DRAFT_TAB || !e.newValue) return;
+	D.other = e.newValue;
+	// a newer copy of the work this tab only put back: nothing of its own is lost
+	if (S.dirty && (D.n || !e.newValue.startsWith(`${D.work} `))) draftLost("other_tab");
+});
+// Leaving the page: what isn't kept yet is saved now. Whether that ends in time isn't known, so unsaved changes are
+// asked about until it has
+const leaving = () => {
+	if (D.timer || D.pending) keepDraft();	// pending without a timer: a save that failed, tried again
+};
+addEventListener("pagehide", leaving);
+addEventListener("beforeunload", (e) => {
+	leaving();
+	if (!S.dirty || (!D.pending && !D.lost)) return;
+	e.preventDefault();
+	e.returnValue = "";
+});
 
 // report: a failure worth a bug report gets the way to make one
 // report: the record of the error shown (diag.error's return): under the message, that it was sent automatically, or
@@ -686,26 +764,28 @@ function saveFile(kind) {
 			withoutSecrets(img.bytes);
 			dropUnreadable(img.bytes);
 		}
-		saveImage(kind, img);
+		saveImage(kind, img, box.checked);
 	});
 }
 
-function saveImage(kind, img) {
+// whole: nothing was left out of the file
+function saveImage(kind, img, whole = true) {
 	if (kind === "tftp") {
 		download("codeplug.bin", tftpBytes(img, iddbEnd(S.conn?.radio)));
 		say(t("editor.saved_tftp"), "info");
 		return;
 	}
 	download(`${datedName(S.fileName)}.bin`, saveBytes(img));
+	if (!whole) return;	// the keys are in no file: still unsaved
 	S.dirty = false;
 	refresh();
-	draftSoon();
+	draftSafe();
 }
 
 function newCodeplug() {
 	const go = () => {
 		load(empty(), "codeplug");
-		clearDraft();
+		if (!D.other) othersDraft().then((d) => d ?? clearDraft());
 	};
 	if (S.dirty) confirmDialog(t("editor.new_confirm"), t("editor.new"), go);
 	else go();
@@ -1301,6 +1381,7 @@ async function planWrite(changed = false) {
 				S.iddbChanged = false;
 				S.iddbOffer = null;
 				S.iddbClean = model.base;
+				if (!D.other) keepDraft();
 			}
 			return say(prepared + t("editor.write_nothing", { radio: c.radio.name }) + keptNote(area, choice().want, holds, keep) +
 				(area.left ? ` ${t("editor.write_left_out")}` : "") + (dbStays ? ` ${t("editor.write_iddb_stays")}` : ""), "ok");
@@ -1462,6 +1543,9 @@ function writeChosen({ c, target, held, had, area, model, own, want, tuned, keep
 				tried.delete(c.uid);
 				if (same.iddb) S.iddbChanged = false;
 				if (same.all) S.dirty = false;
+				// at once: a draft that still says the ID database was removed would erase it again
+				if (!S.dirty) draftSafe();
+				else if (!D.other) keepDraft();
 			}
 			keepRadioImage(c);
 			refresh();
@@ -1621,7 +1705,7 @@ function reportFiles() {
 async function start() {
 	initReporting({ tool: "editor", context: reportContext, attachments: reportFiles,
 		backend: { api: API, meta: reportMeta, lead: "report.text_backend_editor", practice: () => S.sim } });
-	root.replaceChildren(h("div", { class: "ed-head" }, toolbar, status), messages, tabs, view);
+	root.replaceChildren(h("div", { class: "ed-head" }, toolbar, status), draftNote, messages, tabs, view);
 	try {
 		const r = await fetch(`${ROOT}data/radios.json`);
 		S.radios = (await r.json()).radios || [];
@@ -1632,9 +1716,18 @@ async function start() {
 	if (draft?.bytes) {
 		load(decode(imageFrom(draft.bytes)), draft.name || "codeplug");
 		S.dirty = !!draft.dirty;
+		D.id = draft.id;
+		D.work = draft.id?.split(" ")[0] ?? D.work;
+		if (draft.iddbChanged) {
+			S.iddbChanged = true;
+			S.iddbClean = null;	// no image this tab knows is the radio's
+		}
 		refresh();
 		say(t("editor.draft_restored", { time: fmtDate(new Date(draft.at), { dateStyle: "medium", timeStyle: "short" }) }), "info");
 	} else load(empty(), "codeplug");
+	// nothing of this tab's to keep yet: a copy of the draft put back would take the place of another tab's newer one
+	clearTimeout(D.timer);
+	Object.assign(D, { timer: null, pending: false, n: 0 });
 	if (!serialSupported() && !S.sim) say(t("editor.no_serial"), "info");
 	if (S.sim) say(t("editor.sim"), "info");
 }

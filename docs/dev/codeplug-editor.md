@@ -116,6 +116,13 @@ records of the settings area: a radio without one gets none, so no radio takes o
 A browser can't reach the radio's UDP port or its http server (see USB network mode above), so for a radio in USB
 network mode the editor saves `codeplug.bin` for `tftp put` instead.
 
+The working codeplug is kept in the browser 0.8 s after a change and at once after a write (`keepDraft`), with whether
+its ID database was changed. There is one draft for all tabs. A tab that saves its own tells the others the draft's ID
+through `localStorage`. A tab told of another's never replaces unsaved work there: it shows a notice while its own changes
+aren't kept, with a button that replaces the other's. The first half of the ID stands for the work, so a tab that only put
+the same work back isn't told that anything is lost. Leaving with unsaved changes asks only while the draft doesn't hold
+them, and tries a failed save again. When a save fails and nothing is unsaved, the older draft is deleted.
+
 A radio that lists `CPS_FAST` in its features is read and written with the fast protocol (`fastlink.js`) on the
 same port: SUMS compares 4 KB blocks by CRC, so a read with a cached image moves only blocks that differ, and a
 write sends only changed blocks, LZ4 coded. The codeplug goes in one staged session when it fits the staging area.
@@ -154,13 +161,16 @@ gigabytes of memory.
 
 | File | What it checks |
 |---|---|
+| `editor-state-draft.test.mjs` | The copy kept in the browser: a failed save, another tab's, a reload |
 | `area-write.test.mjs` | Every row of the settings area's rule table |
 | `editor-rewrite.test.mjs` | Several writes, to one radio and to several: each radio's own settings stay |
 | `editor-undo-write.test.mjs` | Undo and redo after a write, the ID database included |
+| `editor-state-keys.test.mjs` | Keys, and a settings area that can't be read, in every kind of saved file |
 | `editor-state-iddb.test.mjs` | A skipped DMR ID database through undo, redo, removal and a later read |
 | `editor-swap.test.mjs`, `editor-swap-write.test.mjs` | Another radio on the cable before and during a write, and lost replies |
 | `editor-reconnect.test.mjs` | A radio changed by its menus or another program between two writes, and what the write dialog and the result say |
 | `editor-open-port.test.mjs` | A radio changed, tuned or stopped while the port stays open: before the plan, at the write dialog and after it |
 | `editor-state.test.mjs` | Another file opened or an edit made while a write is planned or runs |
+| `editor-state-open.test.mjs` | Open File with unsaved changes: asked first, and Cancel keeps everything |
 | `editor-state-stop.test.mjs` | An edit made or a file opened after Stop, while a write is still being checked |
 | `editor-grid.test.mjs` | The table shown when another codeplug is opened |

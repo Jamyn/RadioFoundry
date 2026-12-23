@@ -136,7 +136,10 @@ leaves them as they are on the radio. Other programming software that writes the
 either: the radio keeps its own unless the software writes them in RadioFoundry's format.
 
 The page keeps the working codeplug in the browser, so closing or reloading the page doesn't lose edits. **New** starts
-over.
+over. The browser keeps one codeplug for all tabs, the one changed last, but doesn't put it in place of another tab's
+unsaved changes. When it doesn't keep yours, the page says so and asks before you leave it with unsaved changes. Save the
+codeplug as a file then, or choose **Replace the Other Tab's Copy**, which gives up the other tab's changes if that tab is
+closed. To get those changes instead, reload the page.
 
 ### Digital modes and systems
 
@@ -161,6 +164,7 @@ Per system:
 
 When the codeplug holds keys, **Save** as a codeplug file asks whether to include them;
 they are left out unless you tick **Include the keys in this file**. Anyone with a file that holds them can read them.
+After a save without the keys, unsaved changes still count as unsaved, because the keys are in no file.
 If the codeplug's settings area is damaged or was saved by newer firmware, the editor can't tell whether it holds keys.
 It then leaves out the whole area, with the systems and settings in it, unless you tick the box. When you open a radio
 backup, the editor takes only the codeplug from it, not the radio's own settings.

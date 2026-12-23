@@ -166,15 +166,17 @@ async function tx(mode, fn, store = STORE) {
 		const t = d.transaction(store, mode);
 		const req = fn(t.objectStore(store));
 		t.oncomplete = () => resolve(req?.result);
-		t.onerror = () => reject(t.error);
+		t.onerror = t.onabort = () => reject(t.error);	// a full disk aborts it without an error event
 	});
 }
 
+// False when it couldn't be kept: a private window, storage blocked or full. The page works without a draft, but says so
 export async function saveDraft(draft) {
 	try {
 		await tx("readwrite", (s) => s.put(draft, "current"));
+		return true;
 	} catch {
-		// private window or storage blocked: the page works without a draft
+		return false;
 	}
 }
 
