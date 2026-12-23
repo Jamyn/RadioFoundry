@@ -713,12 +713,14 @@ export async function choosePort(options) {
 // chooser opens only within a few seconds of the click that asked for it
 // A cable that fails its send check (SerialStream.open) is the answer when no other port is: its CableError is thrown,
 // so the page says what to do instead of opening it once more
+// Two radios that answer are the user's to choose between: null. The same chip UID on two ports (a radio on its USB and
+// on a programming cable) is one radio
 export async function knownRadioPort(filters, want = () => true) {
 	if (straightToChooser) {
 		straightToChooser = false;
 		return null;
 	}
-	let stuck = null;
+	let stuck = null, found = null;
 	for (const port of await grantedPorts(filters)) {
 		let stream;
 		try {
@@ -728,9 +730,19 @@ export async function knownRadioPort(filters, want = () => true) {
 			continue;	// held by another tab or program, or a cable that sends nothing
 		}
 		const p = await probe(new Link(stream, { timeout: 700 }));
-		if (p && want(p)) return { stream, port, probe: p };
+		const wanted = p && want(p);
+		if (wanted && !found) {
+			found = { stream, port, probe: p };
+			continue;
+		}
 		try { await stream.close(); } catch { /* gone */ }
+		if (wanted && !(p.chip?.uid && p.chip.uid === found.probe.chip?.uid)) {
+			try { await found.stream.close(); } catch { /* gone */ }
+			note("two known radios answer: the user chooses");
+			return null;
+		}
 	}
+	if (found) return found;
 	if (stuck) throw stuck;
 	return null;
 }
