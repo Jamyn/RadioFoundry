@@ -10,6 +10,7 @@ import { LIMITS } from "./records.js";
 import { parseTone } from "./fields.js";
 import { exportModes, importModes } from "./qdmrmodes.js";
 import { syncModes } from "./channelmodes.js";
+import { KINDS } from "./modes.js";
 
 export class QdmrError extends Error {
 	constructor(code, params = {}) {
@@ -154,17 +155,54 @@ function element(x) {
 	return { type: keys[0], v: x[keys[0]] };
 }
 
+// Gives every text field of the parsed file the characters the file has. qdmr writes a channel named 145.500 and the
+// DTMF code 0123 without quotes, and those read as numbers. asText is the same file read as text (yaml.js parse): the
+// fields that are numbers or booleans keep their value from doc
+function keepText(doc, asText) {
+	const take = (a, b, keys) => {
+		if (!a || !b || typeof a !== "object") return;
+		for (const k of keys) if (a[k] != null) a[k] = b[k];
+	};
+	const each = (k, keys, more = () => {}) => {
+		if (Array.isArray(doc[k])) doc[k].forEach((x, i) => {
+			const e = element(x), t = asText[k][i];
+			if (e) {
+				take(e.v, t[e.type], typeof keys === "function" ? keys(e.type) : keys);
+				more(e.v, t[e.type]);
+			}
+		});
+	};
+	take(doc.settings, asText.settings, ["defaultID"]);
+	take(doc.settings?.boot, asText.settings?.boot, ["message1", "message2"]);
+	each("radioIDs", ["id", "name"]);
+	each("contacts", (type) => (type === "dtmf" ? ["id", "name", "number"] : ["id", "name"]));
+	each("positioning", ["id", "name", "revert", "source", "path", "message"]);
+	each("channels", ["id", "name", "contact", "groupList", "radioId", "radioID", "aprs"],
+		(v, t) => take(v.radioFoundry, t?.radioFoundry, ["system", "fallback"]));
+	for (const [k, keys] of [["groupLists", ["id", "name", "contacts"]], ["zones", ["id", "name", "A", "B"]]]) {
+		if (Array.isArray(doc[k])) doc[k].forEach((x, i) => take(x, asText[k][i], keys));
+	}
+	const block = doc.radioFoundry, blockText = asText.radioFoundry;
+	if (Array.isArray(block?.systems)) block.systems.forEach((x, i) => take(x, blockText.systems[i], ["id", "name", "fallback"]));
+	for (const { short, module } of KINDS) {
+		const fresh = module.settings?.decode(null) ?? {};
+		take(block?.modeSettings?.[short], blockText?.modeSettings?.[short], Object.keys(fresh).filter((k) => typeof fresh[k] === "string"));
+	}
+}
+
 // The model built from a qdmr YAML file, written into m: {counts, notes}. Throws QdmrError
 export function importQdmr(m, yamlText) {
-	let doc;
+	let doc, asText;
 	try {
 		doc = parse(yamlText);
+		asText = parse(yamlText, { asText: true });
 	} catch (e) {
 		throw new QdmrError("bad_yaml", { error: e.message });
 	}
 	if (!doc || typeof doc !== "object" || Array.isArray(doc) || !(doc.channels || doc.contacts || doc.radioIDs)) {
 		throw new QdmrError("not_qdmr");
 	}
+	keepText(doc, asText);
 	const notes = new Map();
 	const note = (code, n = 1) => notes.set(code, (notes.get(code) || 0) + n);
 	const list = (k) => (Array.isArray(doc[k]) ? doc[k] : []);

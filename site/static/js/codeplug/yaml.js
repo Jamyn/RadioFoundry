@@ -67,8 +67,10 @@ function lines(text) {
 // The text after a key, a dash or a tag, or "" if that is a comment
 const unlessComment = (t) => (t[0] === "#" ? "" : t);
 
-export function parse(text) {
-	const p = new BlockParser(lines(text));
+// asText: plain numbers and booleans stay the text the file has (0123, 1.50, yes), for the fields that are text. null
+// is null either way
+export function parse(text, { asText = false } = {}) {
+	const p = new BlockParser(lines(text), asText ? (s) => (resolve(s) === null ? null : s) : resolve);
 	p.skipBlank();
 	if (p.done()) return null;
 	const v = p.node(p.cur().indent);
@@ -78,8 +80,9 @@ export function parse(text) {
 }
 
 class BlockParser {
-	constructor(ls) {
+	constructor(ls, scalar) {
 		this.ls = ls;
+		this.scalar = scalar;	// a plain scalar's value from its text
 		this.i = 0;
 	}
 
@@ -183,7 +186,7 @@ class BlockParser {
 		} else if (text === "" && tag) {
 			v = this.child(indent);
 		} else {
-			const f = new FlowParser(text, l.line, (quoted) => this.nextLine(quoted ? quoteIndent : null));
+			const f = new FlowParser(text, l.line, this.scalar, (quoted) => this.nextLine(quoted ? quoteIndent : null));
 			v = f.value(false);
 			f.end();
 		}
@@ -253,10 +256,11 @@ function keyOf(text, line) {
 
 class FlowParser {
 	// nextLine(quoted): the text of the line after s, null for none
-	constructor(s, line, nextLine = () => null) {
+	constructor(s, line, scalar = resolve, nextLine = () => null) {
 		this.s = s;
 		this.i = 0;
 		this.line = line;
+		this.scalar = scalar;
 		this.nextLine = nextLine;
 	}
 
@@ -385,7 +389,7 @@ class FlowParser {
 		return String.fromCodePoint(parseInt(hex, 16));
 	}
 
-	// A plain scalar, resolved to null, a boolean, a number or a string; asKey: stops at ':' too
+	// A plain scalar, resolved to null, a boolean, a number or a string (parse's asText: null or its text); asKey: stops at ':' too
 	plain(inFlow, asKey = false) {
 		const start = this.i;
 		while (this.i < this.s.length || (inFlow && this.more())) {
@@ -401,7 +405,7 @@ class FlowParser {
 			if (c === ":" && (asKey || inFlow) && (this.i + 1 >= this.s.length || /[\s,\]}]/.test(this.s[this.i + 1]))) break;
 			this.i++;
 		}
-		return resolve(this.s.slice(start, this.i).trim());
+		return this.scalar(this.s.slice(start, this.i).trim());
 	}
 }
 
