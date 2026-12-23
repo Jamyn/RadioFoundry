@@ -287,12 +287,12 @@ export function ownArea(radio, held, cut) {
 // write to it since didn't finish. Throws RangeError when the keys don't fit together. Returns what to tell the user:
 // replaced (systems of the radio that neither base nor file has are gone), undone (else: records of the systems group
 // changed on the radio are gone), changed (settings changed on the radio since
-// held stay), blocked (the radio's newer area takes no settings)
+// held stay), left (keys the editor doesn't know were left out), blocked (the radio's newer area takes no settings)
 export function areaForWrite(file, radio, base = null, held = null, cut = false) {
 	const own = ownArea(radio, held, cut);
 	const f = decodeArea(file), r = decodeArea(own), b = base && decodeArea(base), h = base && held && decodeArea(held);
 	const now = dedupe(f.entries), was = b ? dedupe(b.entries) : [], had = dedupe(r.entries);
-	const told = { replaced: false, undone: false, changed: false, blocked: r.state === "newer" && now.length > 0 };
+	const told = { replaced: false, undone: false, changed: false, left: false, blocked: r.state === "newer" && now.length > 0 };
 	const radios = () => { sector(file).set(sector(own)); return told; };
 	if (r.state === "newer" || f.state === "bad" || f.state === "newer") return radios();
 	const edited = new Set(b ? keysThatDiffer(was, now).filter(shown) : []);
@@ -303,7 +303,7 @@ export function areaForWrite(file, radio, base = null, held = null, cut = false)
 		const mine = (e) => shown(e.key) || (h ? sameBytes(getValue(h.entries, e.key), e.value) : !!b);
 		if (now.every(mine)) return told;
 		sector(file).set(encodeArea(now.filter(mine), sector(file)));
-		return told;
+		return { ...told, left: true };
 	}
 	if (!b && f.state === "empty") return radios();
 	const there = systemsIn(had).join();
@@ -319,6 +319,7 @@ export function areaForWrite(file, radio, base = null, held = null, cut = false)
 	told.replaced = group && systemsIn(had).some((x) => x.includes(":") && !known.has(x));
 	told.undone = !!b && !told.replaced && (had.some((e) => inGroup(e.key) && (!edited.has(e.key) || since.has(e.key)) &&
 		!sameBytes(e.value, getValue(entries, e.key))) || entries.some((e) => inGroup(e.key) && since.has(e.key) && !getValue(had, e.key)));
+	told.left = !b && now.some((e) => !shown(e.key) && !sameBytes(getValue(had, e.key), e.value));
 	told.changed = [...since].some((k) => shown(k) && !fromFile(k) && !inGroup(k) && !sameBytes(getValue(had, k), getValue(now, k)));
 	const same = entries.length === had.length && entries.every((e, i) => e.key === had[i].key && sameBytes(e.value, had[i].value));
 	if (same) return radios();

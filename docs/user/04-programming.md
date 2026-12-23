@@ -52,8 +52,8 @@ editor asks again for the radio that is connected now. Keep the same radio conne
 a radio whose firmware doesn't give a chip ID can't always be told from another.
 
 A radio can hold settings that the editor doesn't show, such as Bluetooth pairings. They stay on their radio, and
-another radio never gets them. The settings that the editor does show, on the **Radio** and **Systems** tabs, are
-handled like this:
+another radio never gets them. If a codeplug has such settings from another radio, the editor says that they are left
+out. The settings that the editor does show, on the **Radio** and **Systems** tabs, are handled like this:
 
 - After you read a radio or write to it, the next write sends only the settings you changed since then. A change you
   undid counts too.
@@ -69,6 +69,7 @@ handled like this:
 - If the radio's codeplug changes while the write dialog is open, nothing is written. The editor asks again.
 - The editor can't always tell when another program put a different DMR ID database with the same number of names on the
   radio. To be sure that yours is sent, save the codeplug, open the file and write it.
+- If the codeplug has no DMR ID database and the radio does, the radio keeps its database. The editor says so.
 - If settings or systems on the radio still differ from the codeplug, the editor says so after the write. Choose **Read
   from Radio** to see them.
 - If newer firmware saved the radio's settings in a way the editor doesn't know, they are left alone. The editor says

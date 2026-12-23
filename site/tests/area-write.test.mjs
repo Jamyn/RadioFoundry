@@ -166,13 +166,13 @@ test("changed since, a single setting: the radio's stays and is reported, unless
 test("no valid area on the radio: unknown keys go only back to the radio that held them", () => {
 	const f = area({ 1: [5, 0, 0, 0], ...BT, ...LATER });
 	let s = sendHeld(f, area(null), null, null);
-	assert.deepEqual(s.keys, keys({ 1: [5, 0, 0, 0] }));
+	assert.deepEqual([s.keys, s.left], [keys({ 1: [5, 0, 0, 0] }), true]);
 	s = sendHeld(f, area(null), area({ 1: [4, 0, 0, 0] }), null);
-	assert.deepEqual(s.keys, keysOf(f));
+	assert.deepEqual([s.keys, s.left], [keysOf(f), false]);
 	s = sendHeld(f, area(null), f, f);
-	assert.deepEqual(s.keys, keysOf(f), "reset since: it gets its own back");
+	assert.deepEqual([s.keys, s.left], [keysOf(f), false], "reset since: it gets its own back");
 	s = sendHeld(f, area(null), f, area({ 1: [5, 0, 0, 0], 0x1E00: [8, 8], 0x7009: [1] }));
-	assert.deepEqual(s.keys, keys({ 1: [5, 0, 0, 0] }), "neither another value nor one the codeplug doesn't have");
+	assert.deepEqual([s.keys, s.left], [keys({ 1: [5, 0, 0, 0] }), true], "neither another value nor one the codeplug doesn't have");
 });
 
 test("a newer area on the radio is reported when the codeplug has settings", () => {
@@ -212,6 +212,14 @@ test("changed since, a codeplug and a baseline without an area: the radio's syst
 test("changed since, a codeplug and a baseline without any systems: the radio's stay, whatever else is set", () => {
 	const s = sendHeld(area({ 1: [5, 0, 0, 0] }), area({ ...SYS_A, 0x0401: [1] }), area(null), area(SYS_B));
 	assert.deepEqual([s.keys, s.replaced], [keys({ 1: [5, 0, 0, 0], ...SYS_A, 0x0401: [1] }), false]);
+});
+
+test("no baseline, both areas valid: keys the editor doesn't know that don't go are reported", () => {
+	const f = area({ 1: [5, 0, 0, 0], ...BT });
+	assert.equal(send(f, area({ 1: [4, 0, 0, 0] }), null).left, true);
+	assert.equal(send(f, area({ 0x1E00: [9] }), null).left, true, "another value");
+	assert.equal(send(f, area(BT), null).left, false, "the radio has it");
+	assert.equal(send(f, area({ 1: [4, 0, 0, 0] }), f).left, false, "said when it was first written");
 });
 
 test("a key the editor doesn't know is never copied over a radio's or removed from it, whatever the baseline says", () => {

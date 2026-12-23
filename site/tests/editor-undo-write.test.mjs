@@ -155,7 +155,7 @@ both("a database skipped on one radio, then a swap at the open dialog: both radi
 	p.cable.plug(b);
 	await p.confirm();
 	assert.equal(b.written.length, 0);
-	assert.doesNotMatch(p.dialogs().at(-1).textContent, /ID database/);
+	assert.deepEqual(p.dialogText().match(/[^.]*ID database[^.]*\./g), [" The radio's DMR ID database stays as it is."], "said, and nothing else about it");
 	await p.confirm();
 	assert.equal((await b.model()).channels[0].name, "Edited");
 	assert.deepEqual([(await db(a)).length, (await db(b)).length], [40, 25]);

@@ -8,6 +8,7 @@ import assert from "node:assert/strict";
 import { openEditor, SimRadio, codeplug, addSystem, both } from "./editorpage.mjs";
 import { setKind } from "../static/js/codeplug/channelmodes.js";
 import { decode, encode } from "../static/js/codeplug/model.js";
+import * as iddb from "../static/js/codeplug/iddb.js";
 import { decodeArea, getValue, KV_ADDR, KV_SIZE } from "../static/js/codeplug/kv.js";
 
 const CHANGED = /changed on the radio since/, KEPT = /differ from this codeplug/;
@@ -195,17 +196,27 @@ both("the first write of a codeplug says which of the radio's settings it replac
 	assert.doesNotMatch(await p.plan(), /replaced or removed/, "nothing of the radio's goes");
 });
 
-both("a radio without settings doesn't get another one's unknown keys", async (fast) => {
+both("a radio without settings doesn't get another one's unknown keys, and the dialog says so", async (fast) => {
 	const a = new SimRadio({ image: trunked({ 0x1E00: [5, 5] }), fast }), b = new SimRadio({ image: codeplug("Blank"), fast, uid: 0x22 });
 	const p = await openEditor(a);
 	await p.read();
 	p.cable.plug(b);
-	await p.write();
+	assert.match(await p.plan(), /left out/);
+	await p.confirm();
 	assert.deepEqual([await key(b, 0x1E00), await key(b, 0x7001), await key(b, 1)], [null, null, [100, 0, 0, 0]]);
 	assert.equal((await b.model()).systems.length, 1);
 	p.rename(0, "Edited");
-	await p.write();
+	assert.doesNotMatch(await p.plan(), /left out/);
+	await p.confirm();
 	assert.equal(await key(b, 0x1E00), null);
+});
+
+both("another radio's unknown keys aren't written over a radio's own settings either, and the dialog says so", async (fast) => {
+	const b = new SimRadio({ image: codeplug("Own", { keys: { 2: 5 } }), fast }), p = await openEditor(b);
+	await p.open("file.bin", trunked({ 0x1E00: [5, 5] }));
+	assert.match(await p.plan(), /left out/);
+	await p.confirm();
+	assert.deepEqual([await key(b, 0x1E00), await key(b, 0x7001)], [null, null]);
 });
 
 both("a newer settings area on the radio: the page says that the codeplug's settings are not written", async (fast) => {
@@ -244,10 +255,43 @@ both("nothing to write also says what the radio keeps, a system or a channel's m
 	assert.doesNotMatch(await p.write(), KEPT);
 });
 
+both("nothing to write also says what of the codeplug was left out", async (fast) => {
+	const r = new SimRadio({ image: codeplug("Same", { keys: { 1: 5 } }), fast }), p = await openEditor(r);
+	await p.open("same.bin", codeplug("Same", { keys: { 1: 5, 0x1E00: [1] } }));
+	assert.match(await p.write(), /already holds.*left out/);
+});
+
 both("records kept by number that the page doesn't show are said too", async (fast) => {
 	for (const [i, k] of [0x0900, 0x1000, 0x1D00].entries()) {
 		const r = new SimRadio({ image: codeplug("Same", { keys: { [k]: [1, 2] } }), fast, uid: 0x50 + i }), p = await openEditor(r);
 		await p.open("same.bin", codeplug("Same"));
 		assert.match(await p.write(), KEPT, k.toString(16));
 	}
+});
+
+both("an ID database the codeplug doesn't have stays on the radio, and it is said", async (fast) => {
+	const db = () => { const img = codeplug("Db"); iddb.write(img, Array.from({ length: 20 }, (_, i) => ({ id: 9900000 + i, text: `N${i}` })), { format: "N", textLen: 16 }); return img; };
+	const a = new SimRadio({ image: db(), fast, compact: false }), b = new SimRadio({ image: db(), fast, compact: false, uid: 0x22 }), p = await openEditor(a);
+	await p.open("bare.bin", codeplug("Db"));
+	p.cable.plug(b);
+	assert.match(await p.write(), /already holds.*ID database stays/);
+	p.rename(0, "Edited");
+	assert.match(await p.plan(), /ID database stays/);
+	await p.confirm();
+	assert.equal(iddb.read((await b.image(0x130000)).bytes).length, 20);
+});
+
+both("a skipped ID database: another radio's own one stays, and it is said there only", async (fast) => {
+	const withDb = (n) => { const img = codeplug("Db"); iddb.write(img, Array.from({ length: n }, (_, i) => ({ id: 9900000 + i, text: `N${i}` })), { format: "N", textLen: 16 }); return img; };
+	const a = new SimRadio({ image: withDb(14000), fast: false, compact: false }), b = new SimRadio({ image: withDb(40), fast, compact: false, uid: 0x22 }), p = await openEditor(a);
+	await p.plan();
+	p.cancel();
+	p.S.conn.rate = 10;	// a slow link: the database is offered
+	await p.read({ iddb: "Skip" });
+	assert.ok(p.S.iddbSkipped);
+	assert.doesNotMatch(await p.write(), /ID database stays/);
+	p.cable.plug(b);
+	assert.match(await p.write(), /already holds.*ID database stays/);
+	p.cable.plug(a);
+	assert.doesNotMatch(await p.write(), /ID database stays/);
 });

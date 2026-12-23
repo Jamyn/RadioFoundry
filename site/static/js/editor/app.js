@@ -53,6 +53,7 @@ const S = {
 	areaHeld: null,	// and that radio's settings area then
 	iddbChanged: false,
 	iddbUnread: null,	// the model's base while the radio's ID database in it is one a read skipped
+	iddbUnreadOn: null,	// and that radio's chip UID
 	sim: location.hash.startsWith("#sim"),		// #sim-foreign: a radio still holding stock data in its settings area
 	filter: {},
 };
@@ -1068,7 +1069,7 @@ async function readRadio() {
 			}
 			load(decode(img), `${c.radio.id}-codeplug`, { fromRadio: true });
 			setBaseline(c, encode(S.model));
-			if (db && !readDb) S.iddbUnread = S.model.base;
+			if (db && !readDb) [S.iddbUnread, S.iddbUnreadOn] = [S.model.base, c.uid];
 			S.iddbSkipped = db && !readDb ? { count: db.count, bytes: dbBytes, seconds } : null;
 			if (S.iddbSkipped) refresh();
 			say(t("editor.read_done", { radio: c.radio.name, channels: S.model.channels.length, contacts: S.model.contacts.length }), "ok");
@@ -1222,6 +1223,8 @@ async function planWrite(changed = false) {
 		// opened since, or another radio on the cable. The fast protocol then sends only its blocks that differ
 		const undone = S.iddbUnread !== model.base && [S.areaSource, S.tried.get(c.uid)?.own].some((x) => x && !sameIddb(own, x));
 		const iddb = S.iddbChanged || (!!dbHeader(file.bytes) && !c.dbKnown) || undone;
+		const dbStays = !iddb && !dbHeader(file.bytes) && !!dbHeader(c.image.bytes) &&
+			(S.iddbUnread !== model.base || S.iddbUnreadOn !== c.uid || !S.areaSource);
 		// a compact database to a radio that reads only format N goes as format N (iddb-compact.md 6)
 		let older = null;
 		if (iddb && dbHeader(file.bytes)?.format === "C" && !c.transport.compact) older = convertDb(file, "N", { end: c.transport.end });
@@ -1259,7 +1262,8 @@ async function planWrite(changed = false) {
 			const holds = keep ? withUnitIds(own, kept) : own;
 			setBaseline(c, holds);
 			tried.delete(c.uid);
-			return say(prepared + t("editor.write_nothing", { radio: c.radio.name }) + keptNote(area, choice().want, holds, keep), "ok");
+			return say(prepared + t("editor.write_nothing", { radio: c.radio.name }) + keptNote(area, choice().want, holds, keep) +
+				(area.left ? ` ${t("editor.write_left_out")}` : "") + (dbStays ? ` ${t("editor.write_iddb_stays")}` : ""), "ok");
 		}
 		const summary = h("p", {});
 		const summarize = () => {
@@ -1267,10 +1271,12 @@ async function planWrite(changed = false) {
 			const text = [t("editor.write_summary", { radio: c.radio.name, bytes: fmtNum(bytes), seconds: estimate(bytes, c.cable, choice().blocks) })];
 			// no database in the file: its header goes erased, and the radio's database with it
 			if (iddb) text.push(dbHeader(file.bytes) ? t(c.transport.fast ? "editor.write_iddb_fast" : "editor.write_iddb", { n: dbHeader(file.bytes).count }) : t("editor.write_iddb_erase"));
+			if (dbStays) text.push(t("editor.write_iddb_stays"));
 			if (area.replaced) text.push(t("editor.write_systems_replaced"));
 			if (area.undone || (first && settingsLost(had, choice().want.bytes, !area.replaced))) text.push(t("editor.write_settings_replaced"));
 			if (area.changed) text.push(t("editor.write_radio_changed"));
 			if (partsReplaced(c, choice().want)) text.push(t("editor.write_parts_replaced"));
+			if (area.left) text.push(t("editor.write_left_out"));
 			if (area.blocked) text.push(t("editor.write_area_newer"));
 			if (older) text.push(t("editor.write_iddb_older"));
 			if (older?.dropped) text.push(t("editor.write_iddb_cut", { dropped: fmtNum(older.dropped) }));

@@ -350,7 +350,8 @@ to a radio it sends (`areaForWrite`):
 
 - **The keys the editor shows** are the rows of `KEYS` and `RECORD_KEYS`, the settings records of the modes it knows
   (0x0A00 + kind) and the systems group. The others (Bluetooth pairings, keys of a later version) belong to one radio:
-  the editor never removes them, and never copies them to another radio, whatever the baseline says.
+  the editor never removes them, and never copies them to another radio, whatever the baseline says. When a write
+  without a baseline leaves some out, the write dialog says so, or the message that there is nothing to write.
 - **The systems group** is 0x0100-0x09FF and 0x1000-0x1DFF. Its records name a system by its number, so a part of it
   merged into another codeplug's systems would attach to the wrong one. The radio's systems are the baseline's when
   the system, entry and traffic keys are the same and each system has the same type and identity
@@ -391,7 +392,8 @@ The write dialog also says when a write without a baseline replaces or removes s
 radio's area is of a newer version, the dialog and the result say that the codeplug's settings aren't written.
 
 When settings or systems on the radio still differ from the codeplug, the editor says so after the write, and also when
-there is nothing to write. It doesn't add them to the codeplug.
+there is nothing to write. It doesn't add them to the codeplug. A codeplug without an ID database leaves the radio's in
+place unless the user removed it from the codeplug, and the dialog or the message says so.
 
 ## 8. The native codeplug
 
