@@ -26,7 +26,7 @@ The file is one YAML 1.2 document. qdmr uses a small part of YAML, and `yaml.js`
 | Block list | `  - dmr:` | qdmr indents a list two spaces under its key |
 | Flow map | `{id: cont1, name: TG 9, number: 9}` | Contacts, radio IDs and group lists are written this way. A bare `[` or `{` inside plain text is refused here; in a block value it is a character |
 | Flow list | `A: [ch1, ch2]`, `B: []` | References and paths |
-| Plain scalar | `name: Repeater TS1`, `name: 201` | A plain `201` reads as a number; names are converted back to text |
+| Plain scalar | `name: Repeater TS1`, `name: 201` | A plain `201` reads as a number, except in a text field (names, DTMF codes, boot and APRS text, ids and references), which keeps the file's characters: `0123`, `145.500`. A plain `~` or `null` is no value there too |
 | Quoted scalar | `password: ""`, `'It''s'`, `"a\tb"` | Double quotes take the usual escapes. A quote opens one only at the start of a value, inside plain text it is a character. One that starts on its key's line may continue on lines indented deeper than the key |
 | Null | `rxTone: ~` | |
 | Tag | `power: !default ""` | `!default`: use the radio's global value |
