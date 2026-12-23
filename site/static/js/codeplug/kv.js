@@ -285,13 +285,14 @@ export function ownArea(radio, held, cut) {
 // The area a write to a radio sends, by the rules of docs/spec/codeplug-settings.md 7, put into file's bytes. base: the
 // codeplug as encoded when this radio was last read or written, null when unknown; held: the radio's area then; cut: a
 // write to it since didn't finish. Throws RangeError when the keys don't fit together. Returns what to tell the user:
-// replaced (systems of the radio that neither base nor file has are gone), changed (settings changed on the radio since
-// held stay)
+// replaced (systems of the radio that neither base nor file has are gone), undone (else: records of the systems group
+// changed on the radio are gone), changed (settings changed on the radio since
+// held stay), blocked (the radio's newer area takes no settings)
 export function areaForWrite(file, radio, base = null, held = null, cut = false) {
 	const own = ownArea(radio, held, cut);
 	const f = decodeArea(file), r = decodeArea(own), b = base && decodeArea(base), h = base && held && decodeArea(held);
 	const now = dedupe(f.entries), was = b ? dedupe(b.entries) : [], had = dedupe(r.entries);
-	const told = { replaced: false, changed: false };
+	const told = { replaced: false, undone: false, changed: false, blocked: r.state === "newer" && now.length > 0 };
 	const radios = () => { sector(file).set(sector(own)); return told; };
 	if (r.state === "newer" || f.state === "bad" || f.state === "newer") return radios();
 	const edited = new Set(b ? keysThatDiffer(was, now).filter(shown) : []);
@@ -316,11 +317,20 @@ export function areaForWrite(file, radio, base = null, held = null, cut = false)
 	for (const e of now) if (fromFile(e.key)) entries = setValue(entries, e.key, e.value);
 	const known = new Set([...systemsIn(was), ...systemsIn(now)]);
 	told.replaced = group && systemsIn(had).some((x) => x.includes(":") && !known.has(x));
+	told.undone = !!b && !told.replaced && (had.some((e) => inGroup(e.key) && (!edited.has(e.key) || since.has(e.key)) &&
+		!sameBytes(e.value, getValue(entries, e.key))) || entries.some((e) => inGroup(e.key) && since.has(e.key) && !getValue(had, e.key)));
 	told.changed = [...since].some((k) => shown(k) && !fromFile(k) && !inGroup(k) && !sameBytes(getValue(had, k), getValue(now, k)));
 	const same = entries.length === had.length && entries.every((e, i) => e.key === had[i].key && sameBytes(e.value, had[i].value));
 	if (same) return radios();
 	sector(file).set(encodeArea(entries, sector(own)));
 	return told;
+}
+
+// Whether a write of want's area replaces or removes settings of the radio that the editor shows; systems: whether the
+// systems group counts
+export function settingsLost(radio, want, systems) {
+	const [had, now] = [radio, want].map((x) => dedupe(decodeArea(x).entries));
+	return had.some((e) => shown(e.key) && (systems || !inGroup(e.key)) && !sameBytes(e.value, getValue(now, e.key)));
 }
 
 // An area known of a radio (its baseline, or its own as last held) after a write to it that didn't finish: tried is what

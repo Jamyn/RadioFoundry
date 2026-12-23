@@ -365,7 +365,8 @@ to a radio it sends (`areaForWrite`):
 - **The radio's area as held** is kept with the baseline: the area that the radio had after that read or write. A key
   that differs from it now was changed elsewhere, by the radio's menus or another program:
   - In the systems group, when the radio still has the same systems, a key that the baseline or the codeplug has goes as
-    the codeplug has it, and a new key is removed. A changed key that the codeplug never showed stays.
+    the codeplug has it, and a new key is removed. The write dialog says that settings are replaced or removed. A
+    changed key that the codeplug never showed stays.
   - When the radio has other systems, the whole group goes as the codeplug has it.
   - When neither the baseline nor the codeplug has a key of the group, the radio's group stays.
   - Any other key stays as the radio has it. The editor says so in the write dialog and after the write, and also when
@@ -385,6 +386,9 @@ to a radio it sends (`areaForWrite`):
   sector that it was changing and that now reads erased as a whole.
 - **A radio that doesn't give its chip UID** has a baseline only on the same connection, and only while its codeplug
   still reads as it was last read or written.
+
+The write dialog also says when a write without a baseline replaces or removes settings that the radio has. When the
+radio's area is of a newer version, the dialog and the result say that the codeplug's settings aren't written.
 
 When settings or systems on the radio still differ from the codeplug, the editor says so after the write, and also when
 there is nothing to write. It doesn't add them to the codeplug.

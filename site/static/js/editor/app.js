@@ -12,7 +12,7 @@ import { decode, encode, empty, remove, moveTo, validate, newChannel, newContact
 import { LIMITS, decodeGeneral } from "../codeplug/records.js";
 import { CpsSerial, TransportError, estimate, keepIdentity, identityDiffers, iddbRanges, idDbEnd, sameCodeplug, writeRanges, codeplugBytes, sectorErased, changes, VFOS } from "../codeplug/transport.js";
 import { FastError } from "../codeplug/fastlink.js";
-import { areaForWrite, areaOf, ownArea, settledBase, decodeArea, inGroup, getValue, getKey, getRecord, sameRecord, KEYS, RECORD_KEYS, SIG_HZ_MAX, SIG_HZ_UNIT, SIG_MS_MAX, SIG_STEPS } from "../codeplug/kv.js";
+import { areaForWrite, areaOf, ownArea, settingsLost, settledBase, decodeArea, inGroup, getValue, getKey, getRecord, sameRecord, KEYS, RECORD_KEYS, SIG_HZ_MAX, SIG_HZ_UNIT, SIG_MS_MAX, SIG_STEPS } from "../codeplug/kv.js";
 import { toSerial, CLICK_WAIT_MS } from "../flasher/netmode.js";
 import { convert as convertDb, readHeader as dbHeader } from "../codeplug/iddb.js";
 import { convertIddb, fitIddb, eraseIddb, iddbEnd } from "../codeplug/sources/output.js";
@@ -1182,7 +1182,8 @@ function keepsUnseen(want, own, ids) {
 // What the radio's settings area keeps although the codeplug differs, said after a write or when there is none to make.
 // area: what areaForWrite told
 function keptNote(area, want, own, ids) {
-	const key = area.changed ? "editor.write_radio_changed" : keepsUnseen(want, own, ids) ? "editor.write_kept" : null;
+	const key = area.blocked ? "editor.write_area_newer" : area.changed ? "editor.write_radio_changed" :
+		keepsUnseen(want, own, ids) ? "editor.write_kept" : null;
 	return key ? ` ${t(key)}` : "";
 }
 
@@ -1232,7 +1233,7 @@ async function planWrite(changed = false) {
 		// has no baseline: it is a replacement, and one taken for it would drop unchanged channel tags and systems
 		const area = areaForWrite(file.bytes, c.image.bytes, S.areaSource?.bytes ?? null, S.areaHeld, S.tried.has(c.uid));
 		// what the radio had, for the next write if this one is cut short too
-		const had = ownArea(areaOf(c.image.bytes), S.areaHeld, S.tried.has(c.uid));
+		const had = ownArea(areaOf(c.image.bytes), S.areaHeld, S.tried.has(c.uid)), first = !S.areaSource;
 		// the same codeplug with this radio's own name, ID and boot text kept, and what each would send
 		// (compared byte for byte: two plans can send the same number of bytes. The second is planned only when there
 		// is something to keep: each plan is a pass over every block's CRC)
@@ -1267,8 +1268,10 @@ async function planWrite(changed = false) {
 			// no database in the file: its header goes erased, and the radio's database with it
 			if (iddb) text.push(dbHeader(file.bytes) ? t(c.transport.fast ? "editor.write_iddb_fast" : "editor.write_iddb", { n: dbHeader(file.bytes).count }) : t("editor.write_iddb_erase"));
 			if (area.replaced) text.push(t("editor.write_systems_replaced"));
+			if (area.undone || (first && settingsLost(had, choice().want.bytes, !area.replaced))) text.push(t("editor.write_settings_replaced"));
 			if (area.changed) text.push(t("editor.write_radio_changed"));
 			if (partsReplaced(c, choice().want)) text.push(t("editor.write_parts_replaced"));
+			if (area.blocked) text.push(t("editor.write_area_newer"));
 			if (older) text.push(t("editor.write_iddb_older"));
 			if (older?.dropped) text.push(t("editor.write_iddb_cut", { dropped: fmtNum(older.dropped) }));
 			summary.textContent = text.join(" ");

@@ -5,7 +5,7 @@
 // (editorpage.mjs), over the CPS and the fast protocol.
 
 import assert from "node:assert/strict";
-import { openEditor, SimRadio, codeplug, both, pageTest, sameBytes } from "./editorpage.mjs";
+import { openEditor, SimRadio, codeplug, addSystem, both, pageTest, sameBytes } from "./editorpage.mjs";
 import { decode, encode, newContact } from "../static/js/codeplug/model.js";
 import { getValue } from "../static/js/codeplug/kv.js";
 import * as iddb from "../static/js/codeplug/iddb.js";
@@ -117,6 +117,18 @@ both("an ID database replaced on the radio meanwhile: the write sends the codepl
 	assert.match(await p.write(), /now holds/);
 	assert.equal(iddb.read((await r.image(0x130000)).bytes).length, 60);
 	assert.match(await p.write(), /already holds/);
+});
+
+both("keys and records of a system changed on the radio go: the dialog says so", async (fast) => {
+	const r = new SimRadio({ image: image({ make: (m) => addSystem(m, "County") }), fast }), p = await openEditor(r);
+	await p.read();
+	await r.menu({ 0x0300: [1, 2, 3], 0x1900: [0, 1, 1, 0, 0, 9, 9] });
+	p.rename(0, "Edited");
+	assert.match(await p.plan(), /replaced or removed/);
+	await p.confirm();
+	assert.deepEqual([await key(r, 0x0300), await key(r, 0x1900)], [null, null]);
+	p.rename(0, "Again");
+	assert.doesNotMatch(await p.plan(), /replaced or removed/);
 });
 
 for (const [what, change] of Object.entries({

@@ -58,10 +58,12 @@ handled like this:
 - After you read a radio or write to it, the next write sends only the settings you changed since then. A change you
   undid counts too.
 - The first write of a file, a draft or a new codeplug to a radio replaces the radio's settings and systems with the
-  ones in the codeplug. If the codeplug has no such settings at all, the radio keeps its own.
+  ones in the codeplug. The write dialog tells you when settings are replaced or removed. If the codeplug has no such
+  settings at all, the radio keeps its own.
 - If you change a setting in the radio's own menus between two writes, the radio keeps the change, and the editor says
-  so. Systems and channel modes that were changed on the radio go back to the ones in the codeplug. A radio
-  whose firmware doesn't give a chip ID doesn't keep such a change: the next write is then like the first one.
+  so. Systems and channel modes that were changed on the radio go back to the ones in the codeplug, and the write dialog
+  says that settings are replaced or removed. A radio whose firmware doesn't give a chip ID doesn't keep such a change:
+  the next write is then like the first one.
 - If channels, contacts or other parts of the codeplug were changed on the radio since, the write replaces them. The
   write dialog tells you first, unless the radio's firmware doesn't give a chip ID.
 - If the radio's codeplug changes while the write dialog is open, nothing is written. The editor asks again.
@@ -69,6 +71,8 @@ handled like this:
   radio. To be sure that yours is sent, save the codeplug, open the file and write it.
 - If settings or systems on the radio still differ from the codeplug, the editor says so after the write. Choose **Read
   from Radio** to see them.
+- If newer firmware saved the radio's settings in a way the editor doesn't know, they are left alone. The editor says
+  that the settings and systems in the codeplug are not written.
 - If you add or change systems while the radio holds others that the codeplug doesn't show, the radio's are replaced.
   The write dialog tells you first.
 

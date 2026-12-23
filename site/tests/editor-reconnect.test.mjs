@@ -180,6 +180,21 @@ both("a write cut short that left no settings area: the radio's own settings go 
 
 // --- What the write dialog and the result say ---
 
+both("the first write of a codeplug says which of the radio's settings it replaces", async (fast) => {
+	const r = new SimRadio({ image: codeplug("Radio", { keys: { 1: 100, 2: 5, 0x1E00: [1] } }), fast }), p = await openEditor(r);
+	await p.create();
+	p.edit((m) => (m.general.batteryTone = true));
+	assert.match(await p.plan(), /replaced or removed/);
+	await p.confirm();
+	assert.deepEqual([await key(r, 1), await key(r, 0x1E00)], [null, [1]]);
+	p.edit((m) => (m.general.batteryTone = false));
+	assert.doesNotMatch(await p.plan(), /replaced or removed/, "an edit of the user's own");
+	p.cancel();
+	const same = new SimRadio({ image: codeplug("Same", { keys: { 5: [0] } }), fast, uid: 0x22 });
+	p.cable.plug(same);
+	assert.doesNotMatch(await p.plan(), /replaced or removed/, "nothing of the radio's goes");
+});
+
 both("a radio without settings doesn't get another one's unknown keys", async (fast) => {
 	const a = new SimRadio({ image: trunked({ 0x1E00: [5, 5] }), fast }), b = new SimRadio({ image: codeplug("Blank"), fast, uid: 0x22 });
 	const p = await openEditor(a);
@@ -191,6 +206,19 @@ both("a radio without settings doesn't get another one's unknown keys", async (f
 	p.rename(0, "Edited");
 	await p.write();
 	assert.equal(await key(b, 0x1E00), null);
+});
+
+both("a newer settings area on the radio: the page says that the codeplug's settings are not written", async (fast) => {
+	const img = codeplug("Newer", { keys: { 1: 9 } });
+	img.bytes[KV_ADDR + 4] = 2;
+	const r = new SimRadio({ image: img, fast }), p = await openEditor(r), was = [...(await r.image()).bytes.slice(KV_ADDR, KV_ADDR + KV_SIZE)];
+	await p.open("file.bin", trunked());
+	assert.match(await p.plan(), /are not written/);
+	const said = await p.confirm();
+	assert.match(said, /are not written/);
+	assert.doesNotMatch(said, KEPT);
+	assert.match(await p.write(), /already holds.*are not written/);
+	assert.deepEqual([...(await r.image()).bytes.slice(KV_ADDR, KV_ADDR + KV_SIZE)], was);
 });
 
 both("nothing to write also says what the radio keeps, a system or a channel's mode alone too", async (fast) => {

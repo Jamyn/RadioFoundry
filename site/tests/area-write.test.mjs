@@ -6,7 +6,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { CodeplugImage } from "../static/js/codeplug/image.js";
-import { KV_ADDR, KV_SIZE, decodeArea, encodeArea, areaForWrite, settledBase } from "../static/js/codeplug/kv.js";
+import { KV_ADDR, KV_SIZE, decodeArea, encodeArea, areaForWrite, settledBase, settingsLost } from "../static/js/codeplug/kv.js";
 
 const sector = (b) => b.slice(KV_ADDR, KV_ADDR + KV_SIZE);
 const area = (keys) => {
@@ -175,6 +175,22 @@ test("no valid area on the radio: unknown keys go only back to the radio that he
 	assert.deepEqual(s.keys, keys({ 1: [5, 0, 0, 0] }), "neither another value nor one the codeplug doesn't have");
 });
 
+test("a newer area on the radio is reported when the codeplug has settings", () => {
+	assert.equal(send(area({ 1: [5, 0, 0, 0] }), newer({}), null).blocked, true);
+	assert.equal(send(area({}), newer({}), null).blocked, false);
+	assert.equal(send(area(null), newer({}), null).blocked, false);
+	assert.equal(send(area({ 1: [5, 0, 0, 0] }), area({}), null).blocked, false);
+});
+
+test("what a write replaces or removes of the radio's settings", () => {
+	const r = area({ 1: [5, 0, 0, 0], ...SYS_A, 0x0401: [1], ...BT });
+	for (const [want, systems, lost] of [
+		[r, true, false], [area({ 1: [5, 0, 0, 0], ...SYS_A, 0x0401: [1], 2: [1, 0, 0, 0] }), true, false], [area({ ...SYS_A }), true, true],
+		[area({ 1: [6, 0, 0, 0], ...SYS_A }), true, true], [area({ 1: [5, 0, 0, 0] }), true, true], [area({ 1: [5, 0, 0, 0] }), false, false],
+	]) assert.equal(settingsLost(r, want, systems), lost);
+	assert.equal(settingsLost(area(null), area({}), true), false);
+});
+
 test("a write cut short left no valid area: the radio's own as it was held before", () => {
 	const held = area({ 1: [5, 0, 0, 0], ...SYS_A, ...BT }), base = area({}), file = area({ 2: [7, 0, 0, 0] });
 	for (const gone of [area(null), bad({ 1: [5, 0, 0, 0] })]) {
@@ -203,4 +219,21 @@ test("a key the editor doesn't know is never copied over a radio's or removed fr
 	assert.deepEqual(send(area({ 0x7001: [9], 0x7002: [2], 2: [5, 0, 0, 0] }), r, base).keys, keys({ 1: [4, 0, 0, 0], 2: [5, 0, 0, 0], 0x7001: [1] }));
 	assert.deepEqual(send(area(null), r, base).keys, keysOf(r));
 	assert.deepEqual(send(area({ 0x7001: [9] }), r, base).sector, sector(r));
+});
+
+test("records of a system changed on the radio that go are reported", () => {
+	const base = area(SYS_A), r = area({ ...SYS_A, 0x0300: [7], 0x0900: [1] });
+	assert.equal(sendHeld(base, r, base, base).undone, true);
+	assert.equal(sendHeld(base, area({ ...SYS_A, 0x1901: [0, 1] }), base, base).undone, true, "a traffic key added");
+	assert.equal(sendHeld(base, base, base, base).undone, false);
+	assert.equal(sendHeld(area({ ...SYS_A, 0x0300: [8] }), base, base, base).undone, false, "the user's own edit");
+	assert.equal(sendHeld(base, area({ ...SYS_B }), base, base).undone, false, "said as replaced systems");
+});
+
+test("records of a system removed on the radio that come back are reported", () => {
+	const base = area({ ...SYS_A, 0x0401: [1], 1: [4, 0, 0, 0] });
+	assert.equal(sendHeld(base, area({ ...SYS_A, 1: [4, 0, 0, 0] }), base, base).undone, true, "a channel tag");
+	assert.equal(sendHeld(base, area({ 1: [4, 0, 0, 0] }), base, base).undone, true, "the system");
+	assert.equal(sendHeld(area({ ...SYS_A, 1: [4, 0, 0, 0] }), area({ ...SYS_A, 1: [4, 0, 0, 0] }), base, base).undone, false, "gone from the codeplug too");
+	assert.equal(sendHeld(base, area({ ...SYS_A, 0x0401: [1] }), base, base).undone, false, "a single setting stays removed");
 });

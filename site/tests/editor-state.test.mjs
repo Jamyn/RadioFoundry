@@ -108,6 +108,13 @@ both("another radio on the cable: nothing measured or tried on the last one coun
 	assert.equal(p.S.conn.rangeTried, false);
 });
 
+both("another codeplug opened: what is known of a radio without a chip UID was the last codeplug's", async (fast) => {
+	const r = new SimRadio({ image: codeplug("Radio", { keys: { 1: 100 } }), fast, uid: null }), p = await openEditor(r);
+	await p.read();
+	await p.open("file.bin", codeplug("File", { keys: { 2: 5 } }));
+	assert.match(await p.plan(), /replaced or removed/);
+});
+
 both("an edit made while the write is planned: planned again with it", async (fast) => {
 	const r = new SimRadio({ image: codeplug("Radio"), fast }), p = await openEditor(r);
 	await p.read();
