@@ -218,6 +218,26 @@ refreshed with a month of RadioID's changes (about 1,600 records added, removed 
 1,047 KB, some 95 s on a 115200 baud host port; as patches, 22.9 KB, about 2 s. A renamed channel in the simulator's
 codeplug is 731 stream bytes as a block and 48 as a patch.
 
+### 3.8 A session left open
+
+A host whose connection is cut in a write leaves its session open on the radio. Until it ends, a BEGIN is refused
+(reason 6), a READ is answered busy while a block is open, and every CODEPLUG request (no other debug
+link command) starts the 10 s again: a host that keeps trying keeps the session open. So the Codeplug Editor asks STATUS
+after INFO on a new connection, before it reads:
+
+| State | The editor |
+|---|---|
+| 1 or 2, taken for its own session: it left one open on a radio with this chip UID and sent that radio's last request less than 10 s ago | sends ABORT |
+| 1 or 2, any other | sends no CODEPLUG request for a little over 10 s and asks again. A session still open then belongs to a host at work: it isn't ended, and BEGIN is refused |
+| 3 | polls STATUS until the commit has ended: blocks read during it are a mix of old and new |
+
+A host that ends its own session after an error checks first that the radio is still the same one (its board and chip
+UID): on a cable another may be there by then, with another host's session.
+
+The protocol has no session number, so "its own" is an inference: a session that another host opened on the same radio
+within those 10 s is ended too. `tools/cps_fast.py` does none of this. After a write that was cut off, its next write is
+refused until the 10 s have passed.
+
 ## 4. The hash: CRC-32
 
 The block hash is CRC-32 (IEEE 802.3, reflected, the zlib `crc32`), over the 4096 bytes of the block as the image shows
