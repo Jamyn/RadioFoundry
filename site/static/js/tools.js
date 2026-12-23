@@ -17,6 +17,23 @@ function el(tag, text, cls) {
 	return e;
 }
 
+// What a conversion changed or left out (codeplug.js notes). The note texts are the editor's; when the page wasn't
+// given one, it says that something was left out and where the list is, never the key
+function showNotes(box, notes) {
+	const texts = notes.map(({ code, n }) => {
+		const key = [`tools.convert.note.${code}`, `editor.qdmr.note.${code}`].find((k) => page.has(k));
+		return key && t(key, { n });
+	});
+	const known = texts.filter((x) => x);
+	box.replaceChildren();
+	if (known.length) {
+		const ul = el("ul");
+		ul.append(...known.map((x) => el("li", x)));
+		box.append(el("p", t("tools.convert.left_out"), "notice"), ul);
+	}
+	if (known.length < texts.length) box.append(el("p", t("tools.convert.left_out_unlisted"), "notice"));
+}
+
 input?.addEventListener("change", async () => {
 	const f = input.files?.[0];
 	if (!f) return;
@@ -34,18 +51,21 @@ input?.addEventListener("change", async () => {
 		if (c.status === "ready") {
 			const b = el("button", opt(`tools.conv.${c.id}`, c.name), "btn");
 			b.type = "button";
+			const result = el("div");
 			b.addEventListener("click", async () => {
+				result.replaceChildren();
 				try {
 					const r = await c.convert(data, f.name);
 					const url = URL.createObjectURL(new Blob([r.data]));
 					const a = Object.assign(document.createElement("a"), { href: url, download: r.name });
 					a.click();
 					setTimeout(() => URL.revokeObjectURL(url), 10000);
+					showNotes(result, r.notes);
 				} catch (e) {
-					li.append(el("p", e.code ? t(`tools.convert.err.${e.code}`, e.params || {}) : e.message, "notice bad"));
+					result.replaceChildren(el("p", e.code ? t(`tools.convert.err.${e.code}`, e.params || {}) : e.message, "notice bad"));
 				}
 			});
-			li.append(b);
+			li.append(b, result);
 		} else {
 			li.append(el("span", opt(`tools.conv.${c.id}`, c.name) + " "), el("span", t("tools.convert.planned"), "badge badge-planned"));
 		}

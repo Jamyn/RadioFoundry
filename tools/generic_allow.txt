@@ -84,6 +84,7 @@ site/tests/flasher.test.mjs per-radio route or stock format data
 site/tests/iap.test.mjs per-radio route or stock format data
 site/tests/stock.test.mjs per-radio route or stock format data
 site/tests/stock_baofeng.test.mjs per-radio route or stock format data
+site/tests/tools-convert.test.mjs per-radio route or stock format data
 
 # Host tests built on one radio's recorded data (stock vectors, memory maps, measured values). To move each under boards/<id>/tests/ or name the data by its source.
 tests/host/Makefile uses one radio's recorded data

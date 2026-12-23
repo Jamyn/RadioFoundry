@@ -316,7 +316,8 @@ tab's settings other than the ARS server and IP gateway in one change, so one **
 Afterwards the editor lists what it changed or left out, such as scan lists, encryption keys and names that were
 shortened. Saving as qdmr YAML lists what qdmr's format can't hold: SFR settings, power levels qdmr has no name for,
 and locations, which are rounded to 6-character grid locators (about 5 km). The Tools page converts between qdmr YAML
-and codeplug files too, and converts an original firmware codeplug to either.
+and codeplug files too, and converts an original firmware codeplug to either. Afterwards it
+lists the same changes and omissions as the Codeplug Editor.
 
 Systems, channel modes (Tier III, P25, NXDN, YSF) and **Accept Invalid CRC** go into the qdmr file in a `radioFoundry`
 block. qdmr opens the file and ignores the block, and never writes one: save from the Codeplug Editor to keep the block.
