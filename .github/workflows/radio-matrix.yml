@@ -1,0 +1,52 @@
+# SPDX-License-Identifier: MIT
+# Only on this fork's ci/matrix/* branches, never in a pull request. queue/github-ci.sh commits it on top of the commit to
+# test and pushes that; each job checks out the parent, so it builds the fix without this file.
+name: Radio matrix
+
+on:
+  push:
+    branches: ["ci/matrix/**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: radio-matrix-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  matrix:
+    name: matrix ${{ matrix.board }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{ board: d578uva, toolchain: arm }, { board: d578uv, toolchain: arm }, { board: db25d, toolchain: csky }, { board: dm1701, toolchain: arm }, { board: dm1801pro, toolchain: csky }, { board: dm32, toolchain: csky }, { board: dm36, toolchain: csky }, { board: gd88b, toolchain: csky }, { board: gd88, toolchain: csky }, { board: md380, toolchain: arm }, { board: md9600, toolchain: arm }, { board: mduv380, toolchain: arm }, { board: rt10, toolchain: csky }]
+    permissions:
+      contents: read
+      packages: read   # the csky-elf image
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          submodules: false
+          fetch-depth: 2
+          persist-credentials: false
+      - name: The commit to test
+        run: git checkout -q --detach HEAD^ && git log -1 --oneline
+      - name: third_party submodules
+        run: tools/checkout-submodules.sh
+      - name: Toolchain
+        id: tc
+        uses: ./.github/actions/toolchain
+        with:
+          toolchain: ${{ matrix.toolchain }}
+          image: ${{ vars.RFOUNDRY_CSKY_IMAGE }}
+          registry: ${{ vars.RFOUNDRY_CSKY_REGISTRY }}
+          registry-user: ${{ github.actor }}
+          registry-token: ${{ github.token }}
+      - name: Every switch off alone
+        env:
+          RUN: ${{ steps.tc.outputs.run }}
+          BOARD: ${{ matrix.board }}
+        run: $RUN tools/ci.sh --matrix --steps firmware --board "$BOARD"
