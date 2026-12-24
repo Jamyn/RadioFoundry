@@ -341,7 +341,9 @@ board, `git=` and `off=`: the largest build at that commit with none of `off=`).
 switches, and every switch the build knew, so one newer than it is never taken as the user's choice. Without a record,
 what the build knew comes from its `git_time` and the time each switch came into the tree (`switchsince.js`), and from
 every name in its `off=`, its `features=` and its release. What it has on is what it knew and `off=` doesn't name. A
-switch that `features=` would name and neither list has is one the board couldn't have then, so it counts as new. A new
+switch that `features=` would name and neither list has is one the board couldn't have then, so it counts as new.
+`features=` doesn't name every switch, so when a board gets one that was unsupported or not written on it before, its
+time for that board goes in `BOARD_SINCE`, and an older build counts as not having it. A new
 switch needs its entry in `switchsince.js`: the time of the pull request's last update, never a later one (a host test
 fails on a missing entry and on a time in the future). The page names a switch it leaves out when nothing
 says whether the build has it (`planUpdate` `unsure`). Remove that table once no firmware from before the first release is
@@ -349,7 +351,9 @@ left to update.
 
 The switches are a variant's (`variantByRecord`) when they equal today's, not counting languages, the feature matrix's
 Bench group (an older update page turned those on by itself), switches that no longer exist, ones the radio can't
-have now (unsupported, not written or unconfirmed) and ones newer than the build. On a build from before the service named variants (`PRESET_SINCE`), switches Full has lost since don't count
+have now (unsupported, not written or unconfirmed) and ones newer than the build. A build that equals none of today's
+variants is compared with the board's variants as they were when it was made (`VARIANT_CHANGES` in `switchsince.js`: add
+an entry when a switch that a board could already have joins or leaves its variants). On a build from before the service named variants (`PRESET_SINCE`), switches Full has lost since don't count
 either: the service said custom for every build then. The service itself says custom for a variant with other languages
 built in; the update keeps those languages. A new Bench switch is never turned on.
 
@@ -375,7 +379,8 @@ the features its preset left out still on. With a preset selected it shows the p
 feature list.
 
 The start language is VERSION `start=`, else the record's start switch. Without either, a start switch that `off=`
-doesn't name is on only if the build is at least as new as that switch (`langsuggest.js` `START_SINCE`). A record that
+doesn't name is on only if the build is at least as new as that switch (`langsuggest.js` `START_SINCE`, and
+`BOARD_SINCE` for the board). A record that
 an Update asked for, on firmware without `start=`, may carry a start language that update set by mistake (before this
 rule, every radio updated came up in the newest language), and a start switch taken from `git_time` alone may be one the
 radio couldn't have then, which `off=` doesn't name. In both cases the page asks whether to keep it or start in English
@@ -387,7 +392,8 @@ is new. A release from before manifests carried `off` names only its variants' f
 on in no variant reads as new and follows Full.
 
 A start-language switch (`LANG_DEFAULT_<CODE>`) doesn't follow Full. One that `off=` doesn't name is on only when the
-radio's `git_time` is at or after that switch's merge (`START_SINCE` in `langsuggest.js`), with or without releases;
+radio's `git_time` is at or after that switch's merge (`START_SINCE` in `langsuggest.js`) and the board could have it
+by then (`BOARD_SINCE`), with or without releases;
 otherwise it is off and the radio keeps the language it starts in. A new start switch needs its entry there (a host test
 checks it).
 

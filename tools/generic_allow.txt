@@ -45,6 +45,7 @@ tools/rfoundry/tests/test_rfoundry.py per-radio flash routes, stock formats and 
 tools/rfoundry/tests/test_serialflash.py per-radio flash routes, stock formats and their tests; to read from registry.json
 
 # Web flasher and editor: per-radio routes and stock formats; to read from the generated registry.
+site/static/js/flasher/switchsince.js when each board could have a switch, and what changed in its variants, for builds from before the first release
 site/i18n/en.json per-radio route or stock format data
 site/i18n/es.json per-radio route or stock format data (en.json's keys, translated)
 site/i18n/it.json per-radio route or stock format data (en.json's keys, translated)

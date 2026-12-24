@@ -46,15 +46,47 @@ const SINCE = [
 	[1797986058, "LANG_PT"],
 ];
 
+// The switches a board could have only later than they came into the tree (unsupported or not written on it before), with
+// the time from which it could. off= never names a switch the board can't have, so without this an older build reads as
+// having it on. The times follow the rule of SINCE
+export const BOARD_SINCE = {
+	dm1701: { LANG_ZH: 1795323918, LANG_DEFAULT_ZH: 1795323918 },
+	md380: { LANG_ZH: 1798136022, LANG_DEFAULT_ZH: 1798136022 },
+	mduv380: { LANG_ZH: 1795323918, LANG_DEFAULT_ZH: 1795323918 },
+};
+
+// What changed in a board's variants since the first firmware that said preset=, newest first: the switches that joined
+// or left them at a time, though the board could have them before and after
+export const VARIANT_CHANGES = {
+	md380: [
+		{ at: 1798136022, variants: ["full", "amateur", "commercial"], joined: ["SIG_TONES"] },
+		{ at: 1796948432, variants: ["full", "amateur"], left: ["NET_KISS", "NET_APRSIS"] },
+		{ at: 1794442869, variants: ["commercial"], joined: ["GPS_SKY"] },
+	],
+};
+
+// A board's variant (its id, and on: its switches today) as it was at gitTime
+export function variantThen(board, id, on, gitTime) {
+	const then = new Set(on);
+	for (const { at, variants, joined = [], left = [] } of VARIANT_CHANGES[board] || []) {
+		if (!(Number(gitTime) < at) || !variants.includes(id)) continue;
+		for (const n of joined) then.delete(n);
+		for (const n of left) then.add(n);
+	}
+	return [...then];
+}
+
 // Whether the table (or START_SINCE) says when a switch came
 export const hasTime = (name) => knownAt([name], Infinity).has(name);
 
-// The switches of names a build made at gitTime (VERSION git_time) knew; null when the build doesn't say its time
-export function knownAt(names, gitTime) {
+// The switches of names a build for board (its id) made at gitTime (VERSION git_time) knew; null when the build doesn't
+// say its time
+export function knownAt(names, gitTime, board) {
 	const at = Number(gitTime) || 0;
 	if (!at) return null;
 	const had = new Set(SINCE.filter(([since]) => since <= at).flatMap(([, list]) => list.split(",")));
-	return new Set(names.filter((n) => had.has(n) || startKnownAt(n, at)));
+	const late = BOARD_SINCE[board] || {};
+	return new Set(names.filter((n) => (had.has(n) || startKnownAt(n, at)) && at >= (late[n] ?? 0)));
 }
 
 // The switches features= named only later than they came into the tree, with the build time from which it does: missing

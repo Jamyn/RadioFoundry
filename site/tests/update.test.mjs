@@ -10,8 +10,8 @@ import assert from "node:assert/strict";
 import { PRESET_SINCE, START_KEEP, addedPacks, currentBuild, dropPresetPacks, planUpdate, releaseOf, sameVariant } from "../static/js/flasher/update.js";
 import { Selection } from "../static/js/flasher/select.js";
 import { START_SINCE, startKnownAt } from "../static/js/flasher/langsuggest.js";
-import { hasTime, knownAt } from "../static/js/flasher/switchsince.js";
-import { readFileSync } from "node:fs";
+import { BOARD_SINCE, VARIANT_CHANGES, hasTime, knownAt, variantThen } from "../static/js/flasher/switchsince.js";
+import { existsSync, readFileSync } from "node:fs";
 
 // A radio with five switches: B needs A; NEW came in the second release
 const FEATURES = ["A", "B", "C", "D", "NEW"].map((name) => ({ name, needs: name === "B" ? { all: ["A"], any: [] } : { all: [], any: [] } }));
@@ -158,6 +158,12 @@ test("no switch's time in switchsince.js or START_SINCE lies in the future", () 
 	assert.ok(names.length > 100);
 	const now = knownAt(names, Math.floor(Date.now() / 1000));
 	assert.deepEqual(names.filter((n) => !now.has(n)), []);
+	const late = [...Object.entries(BOARD_SINCE).flatMap(([board, since]) => Object.entries(since).map(([n, at]) => [board, at, [n]])),
+		...Object.entries(VARIANT_CHANGES).flatMap(([board, list]) => list.map((c) => [board, c.at, [...(c.joined || []), ...(c.left || [])]]))];
+	for (const [board, at, list] of late) {
+		assert.ok(existsSync(new URL(`../../boards/${board}/board.toml`, import.meta.url)), board);
+		assert.ok(at <= Date.now() / 1000 && list.length && list.every(hasTime), `${board} ${list}`);
+	}
 });
 
 // A switch without its time reads as newer than every build, so an update could turn it on, or leave it out, against the user
@@ -597,6 +603,76 @@ test("what a build knew by its time: every switch in the tree then, the start la
 	assert.deepEqual([...knownAt(names, AFTER)], ["FM", "P25", "LANG_DEFAULT_ZH"]);
 	assert.ok(startKnownAt("LANG_DEFAULT_ZH", AFTER));
 	assert.equal(knownAt(names, undefined), null);
+});
+
+// Real switches of a board that could have Chinese only since LATE, and whose Full gained the signaling tones and lost two
+// network services
+const [LATER, CHANGES] = Object.entries(VARIANT_CHANGES).find(([id, list]) => BOARD_SINCE[id]?.LANG_ZH && list.some((c) => c.joined?.includes("SIG_TONES")));
+const LATE = BOARD_SINCE[LATER].LANG_ZH;
+const TONES = CHANGES.find((c) => c.joined?.includes("SIG_TONES")).at, LEFT = CHANGES.find((c) => c.left).at;
+const MFEATS = ["FM", "APRS", "NET_KISS", "NET_APRSIS", "SIG_TONES", "LANG_ES", "LANG_IT", "LANG_ZH", "CJK_GLYPHS", "LANG_DEFAULT_ES", "LANG_DEFAULT_IT", "LANG_DEFAULT_ZH"]
+	.map((name) => ({ name, group: "Radio", needs: { any: [], all: name.startsWith("LANG_DEFAULT_") ? [`LANG_${name.slice(13)}`]
+		: name === "CJK_GLYPHS" ? ["LANG_ZH"] : [] } }));
+const MRADIO = { ...RADIO, id: LATER, config: { full: ["FM", "APRS", "SIG_TONES", "LANG_ES"], amateur: ["FM", "SIG_TONES", "LANG_ES"] } };
+const MSTARTS = "LANG_DEFAULT_ES,LANG_DEFAULT_IT";
+const mupdate = (version, match = null, rels = []) => {
+	const cur = currentBuild(probe({ git: "abc", preset: "custom", ...version }), MRADIO, rels, [], match, MFEATS);
+	const s = new Selection(MRADIO, MFEATS, [{ id: "full" }, { id: "amateur" }]), plan = planUpdate(cur, s);
+	return { kind: cur.kind, preset: plan.preset, ready: plan.ready, startAsk: plan.startAsk, unsure: plan.unsure, on: [...s.on].sort().join() };
+};
+
+test("a switch the board couldn't have when the build was made is off, not on, for want of an off= entry", () => {
+	// the last build before, without APRS: off= can't name Chinese
+	const off = `APRS,NET_KISS,NET_APRSIS,SIG_TONES,LANG_IT,CJK_GLYPHS,${MSTARTS}`;
+	for (const start of [{ start: "en" }, {}])
+		assert.deepEqual(mupdate({ git_time: LATE - 1, off, ...start }),
+			{ kind: "preset", preset: "amateur", ready: true, startAsk: [], unsure: [], on: "FM,LANG_ES,SIG_TONES" });
+	const own = mupdate({ git_time: LATE - 1, off: `FM,${off}`, start: "en" });
+	assert.deepEqual([own.kind, own.on], ["custom", "LANG_ES"]);
+	// a build since then can have it, and off= leaving it out means it does
+	const since = mupdate({ git_time: LATE, off: `FM,APRS,NET_KISS,NET_APRSIS,SIG_TONES,LANG_IT,${MSTARTS}` });
+	assert.deepEqual([since.kind, since.startAsk], ["custom", ["LANG_DEFAULT_ZH"]]);
+	assert.ok(since.on.includes("LANG_ZH") && since.on.includes("CJK_GLYPHS"));
+});
+
+test("a start language the board couldn't have isn't asked about", () => {
+	// after LANG_DEFAULT_ZH came into the tree, before firmware said start=
+	const git_time = String(START_SINCE.LANG_DEFAULT_ZH + 1), off = `NET_KISS,NET_APRSIS,LANG_IT,${MSTARTS}`;
+	const full = { version: "v1", git: "abc", git_time: Number(git_time), variant: "full", features: "FM,APRS,LANG_ES", off };
+	for (const preset of ["custom", "full"]) for (const rels of [[], [full]]) {
+		const r = mupdate({ git_time, preset, off }, null, rels);
+		assert.deepEqual([r.preset, r.ready, r.startAsk, r.on], ["full", true, [], "APRS,FM,LANG_ES,SIG_TONES"], `${preset}, ${rels.length} releases`);
+	}
+	// older than the signaling tones, which come on as for any new switch
+	const own = mupdate({ git_time, off: `APRS,FM,${off}` }, null, [full]);
+	assert.deepEqual([own.kind, own.ready, own.on], ["custom", true, "LANG_ES,SIG_TONES"]);
+});
+
+test("a preset with a language added is compared with that preset as it was when the build was made", () => {
+	const off = `NET_KISS,NET_APRSIS,SIG_TONES,CJK_GLYPHS,${MSTARTS}`, old = { git_time: LATE - 1, start: "en" };
+	const on = ["FM", "APRS", "LANG_ES", "LANG_IT"];
+	for (const match of [record(...on), null]) {
+		const full = mupdate({ ...old, off }, match);
+		assert.deepEqual([full.preset, full.on], ["full", "APRS,FM,LANG_ES,LANG_IT,SIG_TONES"]);
+		const amateur = mupdate({ ...old, off: `APRS,${off}` }, match && record(...on.filter((n) => n !== "APRS")));
+		assert.deepEqual([amateur.preset, amateur.on], ["amateur", "FM,LANG_ES,LANG_IT,SIG_TONES"]);
+		// turned on by the user back then: Full has them now
+		assert.equal(mupdate({ ...old, off: off.replace("SIG_TONES,", "") }, match && record(...on, "SIG_TONES")).preset, "full");
+		// from before NET_KISS and NET_APRSIS left Full
+		const older = (git_time) => mupdate({ ...old, git_time, off: off.replace("NET_KISS,NET_APRSIS,", "") }, match && record(...on, "NET_KISS", "NET_APRSIS"));
+		assert.deepEqual([older(LEFT - 1).preset, older(LEFT - 1).on], ["full", "APRS,FM,LANG_ES,LANG_IT,SIG_TONES"]);
+		assert.equal(older(LEFT).kind, "custom", "the user's own since");
+		// off since Full has them: the user's choice
+		const since = mupdate({ git_time: TONES, off: `${off},LANG_ZH,LANG_DEFAULT_ZH`, start: "en" }, match);
+		assert.deepEqual([since.kind, since.on], ["custom", "APRS,FM,LANG_ES,LANG_IT"]);
+	}
+});
+
+test("a board's variant as it was at a time", () => {
+	const at = (id, time) => variantThen(LATER, id, ["FM", "SIG_TONES"], time).join();
+	assert.deepEqual([at("full", TONES), at("full", TONES - 1), at("full", LEFT - 1), at("commercial", LEFT - 1), at("full", undefined)],
+		["FM,SIG_TONES", "FM", "FM,NET_KISS,NET_APRSIS", "FM", "FM,SIG_TONES"]);
+	assert.deepEqual(variantThen("r1", "full", ["A"], 1), ["A"]);
 });
 
 // Too big for the radio
