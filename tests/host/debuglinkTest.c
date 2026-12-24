@@ -142,6 +142,22 @@ static void test_fmt(void)
 }
 
 // dl_deg: the text the four printers it replaced gave (APRS, position, the DMR view's GPS keys, the UDP fix)
+static void test_out(void)
+{
+	char b[16];
+	memset(b, '#', sizeof(b));
+	dl_out_t o = { b, b + 7 };	// a buffer of 8
+	dl_out(&o, "ab%u", 12u);
+	CHECK(strcmp(b, "ab12") == 0 && o.p == b + 4, "out fits: %s", b);
+	dl_out(&o, "%s", "cde");
+	CHECK(strcmp(b, "ab12cde") == 0 && o.p == o.end, "out exactly fits: %s", b);
+	dl_out(&o, "%02X", 0xFFu);
+	CHECK(strcmp(b, "ab12cde") == 0 && o.p == o.end && b[8] == '#', "out at zero room: %s", b);
+	o.p = b + 5;
+	dl_out(&o, "%u", 98765u);
+	CHECK(strcmp(b, "ab12c98") == 0 && o.p == o.end && b[8] == '#', "out cut: %s", b);
+}
+
 static void test_deg(void)
 {
 	char d[DL_DEG_LEN], old[32];
@@ -501,6 +517,7 @@ static void test_chip(void)
 int main(void)
 {
 	test_fmt();
+	test_out();
 	test_deg();
 	test_crc();
 	test_parser();

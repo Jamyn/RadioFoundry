@@ -12,6 +12,7 @@
 //   Timer 3              PA one-shot, armed with every burst: PA select and drive "DMR PA" ms later
 //   "dmr" task           drains the engine's events into the stack's callback; every 10 ms the stall watchdog
 // Task-level calls into the engine mask the modem sources at the PIC (hrc_modem_irqs_mask) for their register work.
+#include "debuglink/dl_fmt.h"
 #include <stddef.h>
 #include <string.h>
 #include "config.h"
@@ -758,43 +759,6 @@ HRC_FLASHFUNC void hrc_dmr_stats_reset(void)
 	hrc_audio_pcm_gate_reset();	// its line is one of ours
 }
 
-typedef struct {
-	char *p, *end;
-} out_t;
-
-HRC_FLASHFUNC static void put(out_t *o, const char *s)
-{
-	while (*s && o->p < o->end) {
-		*o->p++ = *s++;
-	}
-}
-
-HRC_FLASHFUNC static void put_u(out_t *o, uint32_t v)
-{
-	char t[11];
-	int n = 0;
-	do {
-		t[n++] = (char)('0' + v % 10u);
-		v /= 10u;
-	} while (v && n < 10);
-	while (n && o->p < o->end) {
-		*o->p++ = t[--n];
-	}
-}
-
-HRC_FLASHFUNC static void put_x(out_t *o, uint32_t v, int digits)
-{
-	for (int i = digits - 1; i >= 0 && o->p < o->end; i--) {
-		*o->p++ = "0123456789ABCDEF"[(v >> (4 * i)) & 0xFu];
-	}
-}
-
-HRC_FLASHFUNC static void put_kv(out_t *o, const char *k, uint32_t v)
-{
-	put(o, k);
-	put_u(o, v);
-}
-
 // Lines of at most about 20 characters (the 120-pixel-wide diagnostics page)
 HRC_FLASHFUNC bool hrc_dmr_stats_line(uint8_t i, char *buf, uint8_t len)
 {
@@ -805,105 +769,72 @@ HRC_FLASHFUNC bool hrc_dmr_stats_line(uint8_t i, char *buf, uint8_t len)
 	lock(NULL);
 	m = eng.st;
 	unlock(NULL);
-	out_t o = { buf, buf + len - 1 };
+	dl_out_t o = { buf, buf + len - 1 };
 	switch (i) {
 	case 0:		// alive: ticks climb by 33 per second once a DMR signal gave the chip timing
-		put(&o, active ? "DMR on" : "DMR off");
-		put(&o, stack_cb != NULL ? "+cb" : "");
-		put_kv(&o, " tk", m.ticks);
+		dl_out(&o, "%s%s tk%u", active ? "DMR on" : "DMR off", stack_cb != NULL ? "+cb" : "",
+			(unsigned)m.ticks);
 		break;
 	case 1:
-		put_kv(&o, "ts ", m.ts_tx_ints);
-		put_kv(&o, "/", m.ts_rx_ints);
-		put_kv(&o, " si", m.sys_ints);
+		dl_out(&o, "ts %u/%u si%u", (unsigned)m.ts_tx_ints, (unsigned)m.ts_rx_ints, (unsigned)m.sys_ints);
 		break;
 	case 2:
-		put_kv(&o, "V", m.rx_voice);
-		put_kv(&o, " H", m.rx_lc_header);
-		put_kv(&o, " T", m.rx_terminator);
-		put_kv(&o, " I", m.rx_idle);
+		dl_out(&o, "V%u H%u T%u I%u", (unsigned)m.rx_voice, (unsigned)m.rx_lc_header, (unsigned)m.rx_terminator,
+			(unsigned)m.rx_idle);
 		break;
 	case 3:
-		put_kv(&o, "C", m.rx_csbk);
-		put_kv(&o, " D", m.rx_data);
-		put_kv(&o, " crc", m.rx_crc_err);
-		put_kv(&o, " u", m.rx_unusable);
+		dl_out(&o, "C%u D%u crc%u u%u", (unsigned)m.rx_csbk, (unsigned)m.rx_data, (unsigned)m.rx_crc_err,
+			(unsigned)m.rx_unusable);
 		break;
 	case 4:
-		put_kv(&o, "le", m.late_entry);
-		put_kv(&o, " ab", m.slot_abnormal);
-		put_kv(&o, " rs", m.rx_restarts);
-		put_kv(&o, "/", m.rx_lost);
-		put_kv(&o, "/", m.rx_stale);
-		put_kv(&o, " h", m.rx_holds);
-		put_kv(&o, " st", m.stalls);
+		dl_out(&o, "le%u ab%u rs%u/%u/%u h%u st%u", (unsigned)m.late_entry, (unsigned)m.slot_abnormal,
+			(unsigned)m.rx_restarts, (unsigned)m.rx_lost, (unsigned)m.rx_stale, (unsigned)m.rx_holds,
+			(unsigned)m.stalls);
 		break;
 	case 5:		// last burst: CC, TS; raw RX_TYPE_INFO
-		put_kv(&o, "cc", m.last_cc);
-		put_kv(&o, " ts", (uint32_t)(m.last_ts < 0 ? 0 : m.last_ts));
-		put(&o, " ");
-		put_x(&o, m.last_rx_type_info, 8);
+		dl_out(&o, "cc%u ts%u %08X", (unsigned)m.last_cc, (unsigned)(m.last_ts < 0 ? 0 : m.last_ts),
+			(unsigned)m.last_rx_type_info);
 		break;
 	case 6:		// raw SYS_INTERP list and LAYER2 status of the last interrupts
-		put_x(&o, m.last_sys_list, 5);
-		put(&o, " ");
-		put_x(&o, m.last_l2_status, 8);
-		put_kv(&o, " k", m.sys_stuck);
+		dl_out(&o, "%05X %08X k%u", (unsigned)m.last_sys_list & 0xFFFFFu, (unsigned)m.last_l2_status,
+			(unsigned)m.sys_stuck);
 		break;
 	case 7:
-		put_kv(&o, "tx", m.tx_bursts);
-		put_kv(&o, " rf", m.rftx_ints);
-		put_kv(&o, " pa", m.last_pa_ms);
-		put_kv(&o, " s", m.tx_state);
+		dl_out(&o, "tx%u rf%u pa%u s%u", (unsigned)m.tx_bursts, (unsigned)m.rftx_ints, (unsigned)m.last_pa_ms,
+			(unsigned)m.tx_state);
 		break;
 	case 8:
-		put_kv(&o, "un", m.tx_underrun);
-		put_kv(&o, " rj", m.tx_rejected);
-		put_kv(&o, " ok", m.tx_done);
-		put_kv(&o, " ov", m.ev_overflow);
-		put_kv(&o, " L", m.rx_in_tx[0]);
-		put_kv(&o, "/", m.rx_in_tx[1]);
+		dl_out(&o, "un%u rj%u ok%u ov%u L%u/%u", (unsigned)m.tx_underrun, (unsigned)m.tx_rejected,
+			(unsigned)m.tx_done, (unsigned)m.ev_overflow, (unsigned)m.rx_in_tx[0], (unsigned)m.rx_in_tx[1]);
 		break;
 	case 9:		// the last TX start's slot: timing (0 own, 1 aligned, 2 ASAP), TS asked, our chip slot; the reception
 			// it came from: chip slot, TS, slot ticks since (255 none)
-		put_kv(&o, "txb m", m.txb_timing);
-		put_kv(&o, " ts", (uint32_t)(m.txb_ts < 0 ? 0 : m.txb_ts));
-		put_kv(&o, " c", m.txb_chip_slot);
-		put_kv(&o, " r", m.txb_rx_chip_slot);
-		put_kv(&o, "/", (uint32_t)(m.txb_last_ts < 0 ? 0 : m.txb_last_ts));
-		put_kv(&o, " a", m.txb_rx_age);
+		dl_out(&o, "txb m%u ts%u c%u r%u/%u a%u", (unsigned)m.txb_timing,
+			(unsigned)(m.txb_ts < 0 ? 0 : m.txb_ts), (unsigned)m.txb_chip_slot,
+			(unsigned)m.txb_rx_chip_slot, (unsigned)(m.txb_last_ts < 0 ? 0 : m.txb_last_ts),
+			(unsigned)m.txb_rx_age);
 		break;
 	case 10:	// its reception's raw RX_TYPE_INFO (b22 CACH TC, b19 chip slot); deframe ms into the slot at arming
-		put(&o, "txb ");
-		put_x(&o, m.txb_rx_type_info, 8);
-		put_kv(&o, " d", m.txb_deframe_ms);
+		dl_out(&o, "txb %08X d%u", (unsigned)m.txb_rx_type_info, (unsigned)m.txb_deframe_ms);
 		break;
 	case 11:	// through a repeater: TC lock count, ticks waited for it; an aligned start's first TX tick: the TC
 			// estimate (repeater) or LAYER2_STATUS b31 (SFR) in b0, the next slot ours in b1, and its 0.1 ms after
 			// the last receive tick (a multiple of 300 is on the received slot grid: 300 through a repeater, 600
 			// for an SFR, whose first TX-vector interrupt skips a slot)
-		put_kv(&o, "txh k", m.txb_tc_agree);
-		put_kv(&o, " w", m.txb_lock_wait);
-		put_kv(&o, " e", m.txa_est);
-		put_kv(&o, " u", m.txa_rx_us);
+		dl_out(&o, "txh k%u w%u e%u u%u", (unsigned)m.txb_tc_agree, (unsigned)m.txb_lock_wait,
+			(unsigned)m.txa_est, (unsigned)m.txa_rx_us);
 		break;
 #if defined(CONFIG_HOTSPOT_SPLIT) && CONFIG_HOTSPOT_SPLIT
 	case 12:	// the split duplex TX half's BS outbound (split-duplex.md 11.6), as the HR_C6000 radios' "bs" line
-		put_kv(&o, "bs sl", bs.st.slots);
-		put_kv(&o, " b", bs.st.bursts);
-		put_kv(&o, " u", bs.st.underruns);
-		put_kv(&o, " k", bs.st.keyups);
-		put_kv(&o, " c", bs.st.cach_written);
-		put_kv(&o, " st", bs.st.stalls);
+		dl_out(&o, "bs sl%u b%u u%u k%u c%u st%u", (unsigned)bs.st.slots, (unsigned)bs.st.bursts,
+			(unsigned)bs.st.underruns, (unsigned)bs.st.keyups, (unsigned)bs.st.cach_written,
+			(unsigned)bs.st.stalls);
 		break;
 	case 13:	// its slot clock: timeslot interrupts and the boundaries they made, PHY_RDY, RF TX, late slots, the
 			// longest gap (us)
-		put_kv(&o, "bs ti", bs.st.ts_ints);
-		put_kv(&o, " tt", bs.st.ts_ticks);
-		put_kv(&o, " ph", bs.st.phy_ints);
-		put_kv(&o, " ri", bs.st.rftx_ints);
-		put_kv(&o, " lt", bs.st.late);
-		put_kv(&o, " mg", bs.st.max_gap_us);
+		dl_out(&o, "bs ti%u tt%u ph%u ri%u lt%u mg%u", (unsigned)bs.st.ts_ints, (unsigned)bs.st.ts_ticks,
+			(unsigned)bs.st.phy_ints, (unsigned)bs.st.rftx_ints, (unsigned)bs.st.late,
+			(unsigned)bs.st.max_gap_us);
 		break;
 #endif
 	case HRC_DMR_DIAG_LINES - 2: {	// soft combining (dmr-modem.md 2.2.1): bursts taken, sets decoded, payloads
@@ -911,12 +842,10 @@ HRC_FLASHFUNC bool hrc_dmr_stats_line(uint8_t i, char *buf, uint8_t len)
 #if CONFIG_DMR
 		dmrSoftStats_t ss;
 		dmrSoftHoldStats(&soft_hold, &ss);
-		put_kv(&o, "soft t", ss.taken);
-		put_kv(&o, " c", ss.combined);
-		put_kv(&o, " x", ss.changed);
-		put_kv(&o, " s", ss.stale);
+		dl_out(&o, "soft t%u c%u x%u s%u", (unsigned)ss.taken, (unsigned)ss.combined, (unsigned)ss.changed,
+			(unsigned)ss.stale);
 #else
-		put(&o, "soft -");
+		dl_out(&o, "soft -");
 #endif
 		break;
 	}
@@ -925,10 +854,7 @@ HRC_FLASHFUNC bool hrc_dmr_stats_line(uint8_t i, char *buf, uint8_t len)
 		uint32_t g, l, ra, b, ov, un;
 		hrc_audio_pcm_gate_stats(&g, &l, &ra);
 		hrc_audio_pcm_stats(&b, &ov, &un);
-		put_kv(&o, "pg g", g);
-		put_kv(&o, " l", l);
-		put_kv(&o, " ra", ra);
-		put_kv(&o, " un", un);
+		dl_out(&o, "pg g%u l%u ra%u un%u", (unsigned)g, (unsigned)l, (unsigned)ra, (unsigned)un);
 		break;
 	}
 	default:

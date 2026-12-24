@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
 // DM-32UV diagnostics page lines: raw readings for bench checks (cached values only, no bus traffic)
+#include "debuglink/dl_fmt.h"
 #include <stddef.h>
 #include "dm32.h"
 #include "config.h"
@@ -8,37 +9,6 @@
 #include "dmr_rfburst.h"
 
 #if CONFIG_DIAG
-
-typedef struct {
-	char *p, *end;
-} out_t;
-
-static void put(out_t *o, const char *s)
-{
-	while (*s && o->p < o->end) {
-		*o->p++ = *s++;
-	}
-}
-
-static void put_u(out_t *o, uint32_t v)
-{
-	char t[11];
-	int n = 0;
-	do {
-		t[n++] = (char)('0' + v % 10);
-		v /= 10;
-	} while (v && n < 10);
-	while (n && o->p < o->end) {
-		*o->p++ = t[--n];
-	}
-}
-
-static void put_x(out_t *o, uint32_t v, int digits)
-{
-	for (int i = digits - 1; i >= 0 && o->p < o->end; i--) {
-		*o->p++ = "0123456789ABCDEF"[(v >> (4 * i)) & 0xF];
-	}
-}
 
 bool dm32_diag_line(uint8_t i, char *buf, uint8_t len)
 {
@@ -52,99 +22,57 @@ bool dm32_diag_line(uint8_t i, char *buf, uint8_t len)
 	}
 	i -= HRC_DMR_DIAG_LINES;
 #endif
-	out_t o = { buf, buf + len - 1 };
+	dl_out_t o = { buf, buf + len - 1 };
 	dm32_radio_diag_t d;
 	switch (i) {
 	case 0:
-		put(&o, "bat ");
-		put_u(&o, hrc_adc_last(2));
-		put(&o, " ");
-		put_u(&o, board.power->battery_mv());
-		put(&o, "mV");
+		dl_out(&o, "bat %u %umV", (unsigned)hrc_adc_last(2), (unsigned)board.power->battery_mv());
 		break;
 	case 1:
 		dm32_radio_diag(&d);
-		put(&o, "rssi ");
-		put_u(&o, d.rssi_raw);
-		put(&o, " nz ");
-		put_u(&o, d.noise_raw);
-		put(&o, " fm ");
-		put_u(&o, d.fm_noise);
+		dl_out(&o, "rssi %u nz %u fm %u", (unsigned)d.rssi_raw, (unsigned)d.noise_raw, (unsigned)d.fm_noise);
 		break;
 	case 2:
 		dm32_radio_diag(&d);
-		put(&o, "fd wr ");
-		put_u(&o, d.fd_writes);
-		put(&o, " uo ");
-		put_u(&o, hrc_host_uart_overruns());
-		put(&o, " ue ");
-		put_u(&o, hrc_host_uart_line_errors());
+		dl_out(&o, "fd wr %u uo %u ue %u", (unsigned)d.fd_writes, (unsigned)hrc_host_uart_overruns(),
+			(unsigned)hrc_host_uart_line_errors());
 		break;
 	case 3: {	// host port traffic: which side stopped when the link goes quiet
 		hrc_uart_traffic_t t;
 		hrc_host_uart_traffic(&t);
-		put(&o, "ur ");
-		put_u(&o, t.rx_bytes);
-		put(&o, " ut ");
-		put_u(&o, t.tx_bytes);
-		put(&o, " ts ");
-		put_u(&o, t.tx_stalls);
+		dl_out(&o, "ur %u ut %u ts %u", (unsigned)t.rx_bytes, (unsigned)t.tx_bytes, (unsigned)t.tx_stalls);
 		break;
 	}
 	case 4: {
 		hrc_uart_traffic_t t;
 		uint32_t ms;
 		hrc_host_uart_traffic(&t);
-		put(&o, "hb ");
-		put_u(&o, t.waits);
-		put(&o, " ie ");
-		put_x(&o, t.ier, 2);
-		put(&o, " fl ");
-		put(&o, hrc_flash_spi0_holder(&ms));
-		put(&o, " ");
-		put_u(&o, ms);
+		const char *holder = hrc_flash_spi0_holder(&ms);	// sets ms
+		dl_out(&o, "hb %u ie %02X fl %s %u", (unsigned)t.waits, (unsigned)t.ier & 0xFFu, holder, (unsigned)ms);
 		break;
 	}
 	case 5:
-		put(&o, "flash ");
-		put_x(&o, hrc_flash_spi0_jedec(), 6);
-		put(&o, " cal ");
-		put(&o, bf_cal_source());
+		dl_out(&o, "flash %06X cal %s", (unsigned)hrc_flash_spi0_jedec() & 0xFFFFFFu, bf_cal_source());
 		dm32_radio_diag(&d);
-		put(&o, " rf ");
-		put(&o, (char[]){ d.rf_setup, '\0' });
+		dl_out(&o, " rf %s", (char[]){ d.rf_setup, '\0' });
 		break;
 	case 6:
-		put(&o, "txc ");
-		put_u(&o, bf_cal_tx_center());
-		put(&o, " mod ");
-		put_x(&o, bf_cal_modcal(145000000u), 4);
-		put(&o, " ");
-		put_x(&o, bf_cal_modcal(435000000u), 4);
+		dl_out(&o, "txc %u mod %04X %04X", (unsigned)bf_cal_tx_center(),
+			(unsigned)bf_cal_modcal(145000000u) & 0xFFFFu, (unsigned)bf_cal_modcal(435000000u) & 0xFFFFu);
 		break;
 	case 7:	// PA drive, power level 1 (low) and 8 (high) at 145 / 435 MHz
-		put(&o, "pa ");
-		put_u(&o, bf_cal_power_level(145000000u, 1));
-		put(&o, "/");
-		put_u(&o, bf_cal_power_level(145000000u, 8));
-		put(&o, " ");
-		put_u(&o, bf_cal_power_level(435000000u, 1));
-		put(&o, "/");
-		put_u(&o, bf_cal_power_level(435000000u, 8));
+		dl_out(&o, "pa %u/%u %u/%u", (unsigned)bf_cal_power_level(145000000u, 1),
+			(unsigned)bf_cal_power_level(145000000u, 8), (unsigned)bf_cal_power_level(435000000u, 1),
+			(unsigned)bf_cal_power_level(435000000u, 8));
 		break;
 	case 8: {	// GPS (platform/hrc7000/gps_hrc.c): module heard, valid / bad sentences, bytes received
 #if CONFIG_GPS
 		uint32_t good, bad, n, baud;
 		board_gps_counts(&good, &bad, &n, &baud);
-		put(&o, board_has_gps() ? "gps yes " : "gps no ");
-		put_u(&o, good);
-		put(&o, "/");
-		put_u(&o, bad);
-		put(&o, " b");
-		put_u(&o, n);
-		put(&o, board_gps_running() ? " on" : " off");
+		dl_out(&o, "%s%u/%u b%u%s", board_has_gps() ? "gps yes " : "gps no ", (unsigned)good, (unsigned)bad,
+			(unsigned)n, board_gps_running() ? " on" : " off");
 #else
-		put(&o, "gps not built");
+		dl_out(&o, "gps not built");
 #endif
 		break;
 	}
@@ -152,33 +80,22 @@ bool dm32_diag_line(uint8_t i, char *buf, uint8_t len)
 			// 3 released by noise) and the held presses a flagged character ended (hardware-dm32.md 6.2)
 		uint8_t st, nr;
 		dm32_input_ptt_gate(&st, &nr);
-		put(&o, "ptt ign ");
-		put_u(&o, dm32_input_ptt_ignored());
-		put(&o, " st ");
-		put_u(&o, st);
-		put(&o, " nr ");
-		put_u(&o, nr);
+		dl_out(&o, "ptt ign %u st %u nr %u", (unsigned)dm32_input_ptt_ignored(), (unsigned)st, (unsigned)nr);
 		break;
 	}
 #if CONFIG_DMR
 	case 10: {
 		uint32_t b, ov, un;
 		hrc_audio_pcm_stats(&b, &ov, &un);
-		put(&o, "aud ");
-		put_u(&o, b);
-		put(&o, " ov ");
-		put_u(&o, ov);
-		put(&o, " un ");
-		put_u(&o, un);
+		dl_out(&o, "aud %u ov %u un %u", (unsigned)b, (unsigned)ov, (unsigned)un);
 		break;
 	}
 	case 11:
-		put(&o, "codec ");
+		dl_out(&o, "codec ");
 		if (hrc_vocoder_tag() != 0) {
-			put(&o, hrc_vocoder_tag() < 100 ? "0" : "");
-			put_u(&o, hrc_vocoder_tag());
+			dl_out(&o, "%s%u", hrc_vocoder_tag() < 100 ? "0" : "", (unsigned)hrc_vocoder_tag());
 		} else {
-			put(&o, "none");
+			dl_out(&o, "none");
 		}
 		break;
 	case 12: {	// DMR TX bursts (dmr_rfburst.h): TX-on / TX-off sequences run, RF RX interrupts, what woke the
@@ -186,18 +103,8 @@ bool dm32_diag_line(uint8_t i, char *buf, uint8_t len)
 			// started late and the last by how much
 		hrc_rfburst_stats_t t;
 		hrc_rfburst_stats(&t);
-		put(&o, "b");
-		put_u(&o, t.bursts);
-		put(&o, "/");
-		put_u(&o, t.ends);
-		put(&o, " rx");
-		put_u(&o, t.rfrx_ints);
-		char by[3] = { ' ', t.last_by != 0 ? t.last_by : '-', '\0' };
-		put(&o, by);
-		put(&o, " L");
-		put_u(&o, t.late);
-		put(&o, "/");
-		put_u(&o, t.last_late_us);
+		dl_out(&o, "b%u/%u rx%u %c L%u/%u", (unsigned)t.bursts, (unsigned)t.ends, (unsigned)t.rfrx_ints,
+			t.last_by != 0 ? t.last_by : '-', (unsigned)t.late, (unsigned)t.last_late_us);
 		break;
 	}
 	case 13: {	// The TX-on timing since the key-up, in us: the RF task's wake (largest), the PA up after the RF TX
@@ -205,18 +112,9 @@ bool dm32_diag_line(uint8_t i, char *buf, uint8_t len)
 			// earlier the first burst was timed than its interrupt
 		hrc_rfburst_stats_t t;
 		hrc_rfburst_stats(&t);
-		put(&o, "up w");
-		put_u(&o, t.wake_max_us);
-		put(&o, " u");
-		put_u(&o, t.up_min_us);
-		put(&o, "..");
-		put_u(&o, t.up_max_us);
-		put(&o, " g");
-		put_u(&o, t.grid_max_us);
-		put(&o, "/");
-		put_u(&o, t.regridded);
-		put(&o, " f");
-		put_u(&o, t.first_retimed_us);
+		dl_out(&o, "up w%u u%u..%u g%u/%u f%u", (unsigned)t.wake_max_us, (unsigned)t.up_min_us,
+			(unsigned)t.up_max_us, (unsigned)t.grid_max_us, (unsigned)t.regridded,
+			(unsigned)t.first_retimed_us);
 		break;
 	}
 #endif

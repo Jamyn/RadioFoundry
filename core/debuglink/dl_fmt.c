@@ -4,19 +4,14 @@
 #include <string.h>
 #include "debuglink/dl_fmt.h"
 
-typedef struct {
-	char *p;
-	char *end;	// the last byte, kept for the NUL
-} out_t;
-
-static void put_c(out_t *o, char c)
+static void put_c(dl_out_t *o, char c)
 {
 	if (o->p < o->end) {
 		*o->p++ = c;
 	}
 }
 
-static void put_num(out_t *o, uint32_t v, bool neg, unsigned base, bool upper, char pad, int width)
+static void put_num(dl_out_t *o, uint32_t v, bool neg, unsigned base, bool upper, char pad, int width)
 {
 	const char *digits = upper ? "0123456789ABCDEF" : "0123456789abcdef";
 	char t[12];
@@ -46,7 +41,7 @@ size_t dl_vfmt(char *buf, size_t cap, const char *fmt, va_list ap)
 	if (cap == 0) {
 		return 0;
 	}
-	out_t o = { buf, buf + cap - 1 };
+	dl_out_t o = { buf, buf + cap - 1 };
 	const char *prefix_end = fmt;
 
 	for (const char *f = fmt; *f != '\0'; f++) {
@@ -142,6 +137,14 @@ size_t dl_fmt(char *buf, size_t cap, const char *fmt, ...)
 	size_t n = dl_vfmt(buf, cap, fmt, ap);
 	va_end(ap);
 	return n;
+}
+
+void dl_out(dl_out_t *o, const char *fmt, ...)
+{
+	va_list ap;
+	va_start(ap, fmt);
+	o->p += dl_vfmt(o->p, (size_t)(o->end - o->p) + 1u, fmt, ap);
+	va_end(ap);
 }
 
 void dl_text_init(dl_text_t *t, char *buf, size_t cap)

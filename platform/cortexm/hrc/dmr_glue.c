@@ -18,6 +18,7 @@
 // Priority 5 is no more urgent than the syscall level (4), so the ISRs may notify the task. Task-level calls into the engine
 // raise BASEPRI to the syscall level for the duration of their register work, which keeps the three ISRs out (they
 // share the bit-banged config port).
+#include "debuglink/dl_fmt.h"
 #include <stddef.h>
 #include <string.h>
 #include "dmr_glue.h"
@@ -1268,58 +1269,9 @@ void hrc_glue_dmr_stats_reset(void)
 	rf_counters(&rf_base[0], &rf_base[1], &rf_base[2]);
 }
 
-typedef struct {
-	char *p, *end;
-} out_t;
-
-static void put(out_t *o, const char *s)
+static void put_four(dl_out_t *o, const char *label, const uint32_t *v)
 {
-	while (*s && o->p < o->end) {
-		*o->p++ = *s++;
-	}
-}
-
-static void put_c(out_t *o, char c)
-{
-	if (o->p < o->end) {
-		*o->p++ = c;
-	}
-}
-
-static void put_u(out_t *o, uint32_t v)
-{
-	char t[11];
-	int n = 0;
-	do {
-		t[n++] = (char)('0' + v % 10u);
-		v /= 10u;
-	} while (v && n < 10);
-	while (n && o->p < o->end) {
-		*o->p++ = t[--n];
-	}
-}
-
-static void put_x2(out_t *o, uint8_t v)
-{
-	if (o->p + 2 <= o->end) {
-		*o->p++ = "0123456789ABCDEF"[v >> 4];
-		*o->p++ = "0123456789ABCDEF"[v & 15u];
-	}
-}
-
-static void put_kv(out_t *o, const char *k, uint32_t v)
-{
-	put(o, k);
-	put_u(o, v);
-}
-
-static void put_four(out_t *o, const char *label, const uint32_t *v)
-{
-	put(o, label);
-	for (int k = 0; k < 4; k++) {
-		put(o, " ");
-		put_u(o, v[k]);
-	}
+	dl_out(o, "%s %u %u %u %u", label, (unsigned)v[0], (unsigned)v[1], (unsigned)v[2], (unsigned)v[3]);
 }
 
 // Lines of at most about 26 characters (the diagnostics page)
@@ -1332,45 +1284,30 @@ bool hrc_glue_dmr_stats_line(uint8_t i, char *buf, uint8_t len)
 	hrc_glue_dmr_stats_t s;
 	hrc_glue_dmr_stats(&s);
 	const hrc6000_dmr_stats_t *m = &s.modem;
-	out_t o = { buf, buf + len - 1 };
+	dl_out_t o = { buf, buf + len - 1 };
 	switch (i) {
 	case 0:		// alive: slot ticks climb by 33 per second once a DMR signal gave the chip timing
-		put(&o, s.active ? "DMR on" : "DMR off");
-		put(&o, s.stack_attached ? "+cb" : "");
-		put_kv(&o, " tk", m->ticks);
-		put_kv(&o, " si", m->sys_ints);
+		dl_out(&o, "%s%s tk%u si%u", s.active ? "DMR on" : "DMR off", s.stack_attached ? "+cb" : "",
+			(unsigned)m->ticks, (unsigned)m->sys_ints);
 		break;
 	case 1:		// bursts delivered
-		put_kv(&o, "V", m->rx_voice);
-		put_kv(&o, " H", m->rx_lc_header);
-		put_kv(&o, " T", m->rx_terminator);
-		put_kv(&o, " I", m->rx_idle);
+		dl_out(&o, "V%u H%u T%u I%u", (unsigned)m->rx_voice, (unsigned)m->rx_lc_header,
+			(unsigned)m->rx_terminator, (unsigned)m->rx_idle);
 		break;
-	case 2:
-		put_kv(&o, "C", m->rx_csbk);
-		put_kv(&o, " D", m->rx_data);
-		put_kv(&o, " crc", m->rx_crc_err);
-		put_kv(&o, " rc", m->rx_rc);
-		put_kv(&o, " rcr", m->rc_reports);	// reverse channel: from the chip's reports, from the raw bursts
-		put_kv(&o, " rct", m->rc_tap);
-		put_kv(&o, "/", m->rc_tap_changed);
+	case 2:		// rcr, rct: reverse channel, from the chip's reports, from the raw bursts
+		dl_out(&o, "C%u D%u crc%u rc%u rcr%u rct%u/%u", (unsigned)m->rx_csbk, (unsigned)m->rx_data,
+			(unsigned)m->rx_crc_err, (unsigned)m->rx_rc, (unsigned)m->rc_reports, (unsigned)m->rc_tap,
+			(unsigned)m->rc_tap_changed);
 		break;
 	case 3:		// last burst: CC, sync family as decoded, slot, delay; raw 0x5F
-		put_kv(&o, "cc", m->last_cc);
-		put(&o, " ");
-		put(&o, sync_names[m->last_sync >= DMR_SYNC_MS && m->last_sync <= DMR_SYNC_TS2 ? m->last_sync - 1 : 4]);
-		put_kv(&o, " ts", (uint32_t)(m->last_ts < 0 ? 0 : m->last_ts));
-		put_kv(&o, " @", m->last_report_ms);
-		put(&o, " 5F=");
-		put_x2(&o, m->last_r5f);
+		dl_out(&o, "cc%u %s ts%u @%u 5F=%02X", (unsigned)m->last_cc,
+			sync_names[m->last_sync >= DMR_SYNC_MS && m->last_sync <= DMR_SYNC_TS2 ? m->last_sync - 1 : 4],
+			(unsigned)(m->last_ts < 0 ? 0 : m->last_ts), (unsigned)m->last_report_ms,
+			(unsigned)m->last_r5f);
 		break;
 	case 4:		// raw 0x51 of the last report and of the last non-voice one; 0x42 at the last tick
-		put(&o, "51=");
-		put_x2(&o, m->last_r51);
-		put(&o, " d51=");
-		put_x2(&o, m->last_data_r51);
-		put(&o, " 42=");
-		put_x2(&o, m->last_r42);
+		dl_out(&o, "51=%02X d51=%02X 42=%02X", (unsigned)m->last_r51, (unsigned)m->last_data_r51,
+			(unsigned)m->last_r42);
 		break;
 	case 5:		// every report by 0x51 sync class (bits 1-0), before filtering
 		put_four(&o, "cls", m->by_class);
@@ -1387,109 +1324,73 @@ bool hrc_glue_dmr_stats_line(uint8_t i, char *buf, uint8_t len)
 		put_four(&o, "5F", m->by_r5f);
 		break;
 	case 11:	// ... by delay after the tick: <1 <3 <6 ms (then line 12: <12 <22 >=22); post-access interrupts
-		put_kv(&o, "ms ", m->dt_hist[0]);
-		put_kv(&o, " ", m->dt_hist[1]);
-		put_kv(&o, " ", m->dt_hist[2]);
-		put_kv(&o, " le", m->late_entry);
+		dl_out(&o, "ms %u %u %u le%u", (unsigned)m->dt_hist[0], (unsigned)m->dt_hist[1],
+			(unsigned)m->dt_hist[2], (unsigned)m->late_entry);
 		break;
 	case 12:
-		put_kv(&o, "ms12 ", m->dt_hist[3]);
-		put_kv(&o, " 22 ", m->dt_hist[4]);
-		put_kv(&o, " >", m->dt_hist[5]);
-		put_kv(&o, " oos", m->rx_out_of_step);
+		dl_out(&o, "ms12 %u 22 %u >%u oos%u", (unsigned)m->dt_hist[3], (unsigned)m->dt_hist[4],
+			(unsigned)m->dt_hist[5], (unsigned)m->rx_out_of_step);
 		break;
 	case 13:	// dropped duplicates: same tick, off timing, repeat
-		put_kv(&o, "dup s", m->rx_dup_slot);
-		put_kv(&o, " x", m->rx_dup_extra);
-		put_kv(&o, " e", m->rx_echo);
-		put_kv(&o, " r", m->rx_dup_repeat);
-		put_kv(&o, " ov", m->ev_overflow);
-		put_kv(&o, " st", m->stalls);
+		dl_out(&o, "dup s%u x%u e%u r%u ov%u st%u", (unsigned)m->rx_dup_slot, (unsigned)m->rx_dup_extra,
+			(unsigned)m->rx_echo, (unsigned)m->rx_dup_repeat, (unsigned)m->ev_overflow,
+			(unsigned)m->stalls);
 		break;
 	case 14:	// restarts by reason: idle, lost, out of step, cc, command, stall + tx end, aligned start deaf; holds after a
 		// transmission
-		put_kv(&o, "rs i", m->rs_why[HRC6000_RS_IDLE]);
-		put_kv(&o, " l", m->rs_why[HRC6000_RS_LOST]);
-		put_kv(&o, " o", m->rs_why[HRC6000_RS_OOS]);
-		put_kv(&o, " c", m->rs_why[HRC6000_RS_CC]);
-		put_kv(&o, " m", m->rs_why[HRC6000_RS_CMD]);
-		put_kv(&o, " s", m->rs_why[HRC6000_RS_STALL] + m->rs_why[HRC6000_RS_TX_END]);
-		put_kv(&o, " a", m->rs_why[HRC6000_RS_ALIGN]);
-		put_kv(&o, " h", m->rx_holds);
+		dl_out(&o, "rs i%u l%u o%u c%u m%u s%u a%u h%u", (unsigned)m->rs_why[HRC6000_RS_IDLE],
+			(unsigned)m->rs_why[HRC6000_RS_LOST], (unsigned)m->rs_why[HRC6000_RS_OOS],
+			(unsigned)m->rs_why[HRC6000_RS_CC], (unsigned)m->rs_why[HRC6000_RS_CMD],
+			(unsigned)(m->rs_why[HRC6000_RS_STALL] + m->rs_why[HRC6000_RS_TX_END]),
+			(unsigned)m->rs_why[HRC6000_RS_ALIGN], (unsigned)m->rx_holds);
 		break;
 	case 16:	// class 0 reports: no superframe on their slot, stale number, taken by sequence, number skipped,
 			// renumbered by the frame count
-		put_kv(&o, "v0 nc", m->rx_no_call);
-		put_kv(&o, " st", m->rx_stale);
-		put_kv(&o, " sf", m->rx_seq_fill);
-		put_kv(&o, " sj", m->rx_seq_jump);
-		put_kv(&o, " sx", m->rx_seq_fix);
+		dl_out(&o, "v0 nc%u st%u sf%u sj%u sx%u", (unsigned)m->rx_no_call, (unsigned)m->rx_stale,
+			(unsigned)m->rx_seq_fill, (unsigned)m->rx_seq_jump, (unsigned)m->rx_seq_fix);
 		break;
 	case 17:	// lone voice syncs dropped (no B after); voice CCs replaced (filter / superframe); system interrupts
 			// serviced at the timeslot interrupt (line still low, no edge)
-		put_kv(&o, "v1 lone", m->rx_lone);
-		put_kv(&o, " acc", m->rx_a_cc);
-		put_kv(&o, " at", m->sys_at_tick);
+		dl_out(&o, "v1 lone%u acc%u at%u", (unsigned)m->rx_lone, (unsigned)m->rx_a_cc,
+			(unsigned)m->sys_at_tick);
 		break;
 	case 18:	// the sticky LC rule at burst F (no LC yet): new (taken), same as the capture (held back), same
 			// but taken by the voice count, CRC error
-		put_kv(&o, "lc n=", m->lc_f_new);
-		put_kv(&o, " s=", m->lc_f_stale);
-		put_kv(&o, " v=", m->lc_f_count);
-		put_kv(&o, " c=", m->lc_f_crc);
+		dl_out(&o, "lc n=%u s=%u v=%u c=%u", (unsigned)m->lc_f_new, (unsigned)m->lc_f_stale,
+			(unsigned)m->lc_f_count, (unsigned)m->lc_f_crc);
 		break;
 	case 19:	// ... a new LC found at the next A, at F's repeated report, at a post-access interrupt; kept ones
 			// handed over with the next voice burst; LCs held back as the other slot's call's
-		put_kv(&o, "lc2 a=", m->lc_a_new);
-		put_kv(&o, " f=", m->lc_rep_new);
-		put_kv(&o, " p=", m->lc_pa_new);
-		put_kv(&o, " k=", m->lc_kept);
-		put_kv(&o, " o=", m->lc_other_slot);
-		put_kv(&o, " r=", m->lc_resumed);
+		dl_out(&o, "lc2 a=%u f=%u p=%u k=%u o=%u r=%u", (unsigned)m->lc_a_new, (unsigned)m->lc_rep_new,
+			(unsigned)m->lc_pa_new, (unsigned)m->lc_kept, (unsigned)m->lc_other_slot,
+			(unsigned)m->lc_resumed);
 		break;
 	case 20: {	// the last reception's LC trace: capture (how, source ID), then <ev><res><ticks> per look
-		put(&o, "lt ");
-		put_c(&o, m->lc_cap_how != 0 ? m->lc_cap_how : '?');
-		put_u(&o, m->lc_cap_src);
+		dl_out(&o, "lt %c%u", m->lc_cap_how != 0 ? m->lc_cap_how : '?', (unsigned)m->lc_cap_src);
 		for (uint8_t k = 0; k < m->lc_n && k < HRC6000_LC_TRACE_N; k++) {
-			put_c(&o, ' ');
-			put_c(&o, m->lc_tr[k].ev);
-			put_c(&o, m->lc_tr[k].res);
-			put_u(&o, m->lc_tr[k].tk);
+			dl_out(&o, " %c%c%u", m->lc_tr[k].ev, m->lc_tr[k].res, (unsigned)m->lc_tr[k].tk);
 		}
 		break;
 	}
 	case 22:	// tick reads: receptions, bursts; reads lost, the port unchanged / changed but no frame checked (a dropout)
-		put_kv(&o, "tr c", m->tr_calls);
-		put_kv(&o, " b", m->tr_bursts);
-		put_kv(&o, " same", m->tr_miss_same);
-		put_kv(&o, " bad", m->tr_miss_bad);
+		dl_out(&o, "tr c%u b%u same%u bad%u", (unsigned)m->tr_calls, (unsigned)m->tr_bursts,
+			(unsigned)m->tr_miss_same, (unsigned)m->tr_miss_bad);
 		break;
 	case 24:	// embedded LCs put together from the tap, voice indexes the EMB corrected; voice bursts with a CRC
 			// error, the last one's voice index and its place in the LC look
-		put_kv(&o, "emb", m->tr_emb_lcs);
-		put_kv(&o, " bd", m->tr_emb_bd);
-		put_kv(&o, " fix", m->tr_index_fix);
-		put_kv(&o, " cv", m->rx_crc_voice);
-		put_kv(&o, " i", m->crc_voice_idx);
-		put_kv(&o, " n", m->crc_voice_n);
+		dl_out(&o, "emb%u bd%u fix%u cv%u i%u n%u", (unsigned)m->tr_emb_lcs, (unsigned)m->tr_emb_bd,
+			(unsigned)m->tr_index_fix, (unsigned)m->rx_crc_voice, (unsigned)m->crc_voice_idx,
+			(unsigned)m->crc_voice_n);
 		break;
 	case 21:	// the split duplex TX half's BS outbound (split-duplex.md 11.6)
 #if CONFIG_HOTSPOT_SPLIT
-		put_kv(&o, "bs sl", bs.st.slots);
-		put_kv(&o, " b", bs.st.bursts);
-		put_kv(&o, " u", bs.st.underruns);
-		put_kv(&o, " k", bs.st.keyups);
-		put_kv(&o, " c", bs.st.cach_written);
-		put_kv(&o, " rf", bs.st.rf_fail);
-		put_kv(&o, " st", bs.st.stalls);
-		put_kv(&o, " rs", bs.st.restarts);
-		put_kv(&o, " ri", bs.st.rs_ignored);
-		put_kv(&o, " r1", (uint32_t)bs.st.rs_dt[0]);
-		put_kv(&o, " r2", (uint32_t)bs.st.rs_dt[1]);
-		put_kv(&o, " r3", (uint32_t)bs.st.rs_dt[2]);
+		dl_out(&o, "bs sl%u b%u u%u k%u c%u rf%u st%u rs%u ri%u r1%u r2%u r3%u", (unsigned)bs.st.slots,
+			(unsigned)bs.st.bursts, (unsigned)bs.st.underruns, (unsigned)bs.st.keyups,
+			(unsigned)bs.st.cach_written, (unsigned)bs.st.rf_fail, (unsigned)bs.st.stalls,
+			(unsigned)bs.st.restarts, (unsigned)bs.st.rs_ignored, (unsigned)bs.st.rs_dt[0],
+			(unsigned)bs.st.rs_dt[1], (unsigned)bs.st.rs_dt[2]);
 #else
-		put(&o, "bs -");
+		dl_out(&o, "bs -");
 #endif
 		break;
 	case 23: {	// soft combining (dmr-modem.md 2.2.1): bursts taken, sets decoded, payloads replaced, stages
@@ -1497,25 +1398,17 @@ bool hrc_glue_dmr_stats_line(uint8_t i, char *buf, uint8_t len)
 #if CONFIG_DMR
 		dmrSoftStats_t ss;
 		dmrSoftHoldStats(&soft_hold, &ss);
-		put_kv(&o, "soft t", ss.taken);
-		put_kv(&o, " c", ss.combined);
-		put_kv(&o, " x", ss.changed);
-		put_kv(&o, " s", ss.stale);
+		dl_out(&o, "soft t%u c%u x%u s%u", (unsigned)ss.taken, (unsigned)ss.combined, (unsigned)ss.changed,
+			(unsigned)ss.stale);
 #else
-		put(&o, "soft -");
+		dl_out(&o, "soft -");
 #endif
 		break;
 	}
 	case 15:
-		put_kv(&o, "tx", m->tx_bursts);
-		put_kv(&o, " rf", m->rftx_ints);
-		put_kv(&o, " pa", m->last_pa_ms);
-		put_kv(&o, " ld", m->pa_lead_us);
-		put_kv(&o, " on", m->pa_on_us);
-		put_kv(&o, " rj", m->tx_rejected);
-		put_kv(&o, " sk", s.rf_skipped);
-		put_kv(&o, " na", s.rf_unarmed);
-		put_kv(&o, " rb", s.rf_rx);
+		dl_out(&o, "tx%u rf%u pa%u ld%u on%u rj%u sk%u na%u rb%u", (unsigned)m->tx_bursts,
+			(unsigned)m->rftx_ints, (unsigned)m->last_pa_ms, (unsigned)m->pa_lead_us, (unsigned)m->pa_on_us,
+			(unsigned)m->tx_rejected, (unsigned)s.rf_skipped, (unsigned)s.rf_unarmed, (unsigned)s.rf_rx);
 		break;
 	default:
 		return false;
