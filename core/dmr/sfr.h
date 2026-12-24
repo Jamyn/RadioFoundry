@@ -192,7 +192,6 @@ typedef struct
 {
 	sfrConfig_t cfg;
 
-	sfrBurst_t  queue[SFR_QUEUE_SIZE];
 	uint8_t     head;			// next out
 	uint8_t     count;
 
@@ -222,6 +221,7 @@ typedef struct
 	uint8_t     txLc[SFR_LC_LENGTH];// the LC of the voice burst returned (its embedded LC)
 	uint8_t     txLcOrigin;		// SFR_BURST_FLAG_NET or 0, of the LC in txLc
 	bool        hangVoice;		// the last traffic was voice with a known LC: repeat its terminator through the hang
+	sfrBurst_t  queue[SFR_QUEUE_SIZE];	// last: the fields above stay in reach of a 2-byte load or store
 } sfrEngine_t;
 
 void          sfrEngineInit(sfrEngine_t *e, const sfrConfig_t *cfg);

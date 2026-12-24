@@ -73,18 +73,27 @@ static struct {
 	const hal_dmr_modem_t *modem;
 	const dmr_voice_sink_t *sink;
 	const dmr_voice_source_t *source;
+	// Hot flags first: a byte below offset 32 loads and stores in 2 bytes of code, not 4
+	uint8_t tx;
+	bool dirty;
+	uint8_t rx;
+	bool data_active;	// a list is being sent or its repeater woken (TX_WAKE / TX_WAKE_LISTEN / TX_DATA*)
+	uint8_t stage_n;
+	bool stop_req;
+	bool ptt;
+	bool running;
+	bool wake_listening;	// wake_listen_fn was last told true
+	uint8_t voice_index;
+	bool slot_waiting;	// an aligned key-up is held for the modem's slot_verified, since slot_wait_ms
+	bool reply_set;
 	dmr_call_config_t cfg;
 	bool configured;
-	bool running;
 	uint32_t now;		// time of the current / last poll
 	dmr_call_view_t view;
-	bool dirty;
 
-	bool ptt;
 	bool ptt_seen;		// PTT state as last handled by the poll
 
 	// RX
-	uint8_t rx;
 	uint8_t call_lc[DMR_LC_BYTES];
 	int8_t call_ts;
 	bool rx_cc_known;	// view.rx_cc came from a burst that carries a color code (not burst A)
@@ -169,22 +178,18 @@ static struct {
 	uint32_t tick_seen;
 
 	// TX
-	uint8_t tx;
 	uint8_t tx_lc[DMR_LC_BYTES];
 	dmr_target_t tx_target_used;
 	uint8_t headers_left;
-	uint8_t voice_index;
 	uint32_t queued;
 	uint32_t started;
 	uint8_t queue_cap;	// the modem's free queue space right after tx_begin
-	bool stop_req;
 	bool tot_hit;
 	uint8_t tail_holds;		// superframe boundaries passed with the source's tail still to send (voice_source_t.busy)
 	bool tail_read;		// the source had a tail after the release: read to the over's end (silence after a final tone)
 	bool ceased;		// the reverse channel stopped this over (rc_heard)
 	uint32_t rc_cease_ms;	// the last cease heard, | 1 (0: none)
 	uint8_t stage[DMR_AMBE_FRAMES_PER_BURST][DMR_AMBE_FRAME_BYTES];
-	uint8_t stage_n;
 	// At the release, the frames the encoder already had (said before it), for what remains of the superframe
 	uint8_t tail[5 * DMR_AMBE_FRAMES_PER_BURST][DMR_AMBE_FRAME_BYTES];
 	uint8_t tail_n, tail_at;
@@ -192,8 +197,6 @@ static struct {
 	uint32_t deadline;
 	uint32_t wake_sent_ms;
 	uint8_t wake_tries;
-	bool wake_listening;	// wake_listen_fn was last told true
-	bool slot_waiting;	// an aligned key-up is held for the modem's slot_verified, since slot_wait_ms
 	uint32_t slot_wait_ms;
 	bool rewoken;		// this key-up woke the repeater again after a voice start the modem gave up (tx_rewake)
 	bool tx_listening;	// this over hears the repeater between its bursts (the modem's tx_listen)
@@ -228,11 +231,9 @@ static struct {
 	// reply window
 	dmr_target_t reply;
 	uint32_t reply_until;
-	bool reply_set;
 
 	// data (dmr_call_data_tx): the list being sent, and where received data bursts go
 	dmr_data_source_t data;
-	bool data_active;	// a list is being sent or its repeater woken (TX_WAKE / TX_WAKE_LISTEN / TX_DATA*)
 	bool data_staged;	// data_stage taken from the list but not queued yet
 	dmr_tx_burst_t data_stage;
 	dmr_data_rx_fn data_rx;
