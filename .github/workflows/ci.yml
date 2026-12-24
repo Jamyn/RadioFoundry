@@ -10,7 +10,8 @@
 #              --steps bench); the UI screen gallery
 #   checks     Python checks (doc links among them), license checks
 #   firmware   one job per toolchain (Arm, C-SKY): every board built with it, from the registry (tools/ci.sh
-#              --toolchain), each build option value too, with zero warnings, the size report and the app region fit.
+#              --toolchain), each build option value and each [ci] extra with quick = true too, with zero warnings, the
+#              size report and the app region fit.
 #              The compiler comes from .github/actions/toolchain (platform.toml's pin); C-SKY builds run in the
 #              csky-elf image (platform.toml's image, public on ghcr.io; the repository variable RFOUNDRY_CSKY_IMAGE
 #              overrides it) unless the runner has csky-elf GCC, and are skipped with a notice where that image
@@ -134,7 +135,7 @@ jobs:
     name: firmware (${{ matrix.name }})
     if: (github.server_url != 'https://github.com' || vars.RFOUNDRY_CI_GITHUB == 'true')
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:

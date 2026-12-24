@@ -503,9 +503,11 @@ build() {
 	target=$(make -s BOARD="$b" BUILD="$dir" "$@" print-vars VARS=TARGET | sed 's/^TARGET=//')	# build options name it
 	rm -f "$target.elf"		# always relink: the size report reads the linker's memory-usage lines
 	if ! make BOARD="$b" BUILD="$dir" -j"$JOBS" "$@" > "$log" 2>&1; then
-		grep -E 'error|undefined|overflowed' "$log" | head -10
-		bad "$b $name: build failed ($*; see $log)"
-		echo "| $b | $name | build failed | | | | |" >> "$REPORT"
+		grep -E 'error|undefined' "$log" | head -10
+		# an image that doesn't fit: by how much, from the linker's "region `FLASH' overflowed by 372 bytes"
+		over=$(sed -n "s/.*region .\([A-Z_]*\)' overflowed by \([0-9]*\) bytes.*/, \1 over by \2 bytes/p" "$log" | head -1)
+		bad "$b $name: build failed$over ($*; see $log)"
+		echo "| $b | $name | build failed$over | | | | |" >> "$REPORT"
 		return
 	fi
 	if grep -qi 'warning:' "$log"; then
@@ -577,7 +579,7 @@ build() {
 	fi
 }
 
-# builds BOARD [--extra]: each "name VAR=value..." line tools/boards.py builds prints, built. Read from a file, not a
+# builds BOARD [--extra|--quick]: each "name VAR=value..." line tools/boards.py builds prints, built. Read from a file, not a
 # pipe: a pipe's loop runs in a subshell, and build's ok / bad would be lost with it
 builds() {
 	reg builds "$@" > "$OUT/$1.builds" || bad "$1: tools/boards.py builds $*"
@@ -639,7 +641,7 @@ for bm in boards/*/board.mk boards/*/; do
 		build "$b" fm-minimal CONFIG_DMR=n CONFIG_USB=n CONFIG_VFO=n CONFIG_DIAG=n CONFIG_SUBTONE=n CONFIG_FONT_XL=n
 	else
 		# The extras closest to full: a pull request that no longer fits them fails here, not in the matrix
-		builds "$b" --extra --quick
+		builds "$b" --quick
 	fi
 	# A switch whose parent is left out (everything that needs DMR on a board where DMR isn't written) is left out too:
 	# config/features.mk's checks name one such switch per pass, until the set passes them

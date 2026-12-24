@@ -2765,7 +2765,7 @@ def main(argv=None):
     p = sub.add_parser("builds", help="a board's images besides the default ('name make-args', one per line)")
     p.add_argument("board")
     p.add_argument("--extra", action="store_true", help="the [ci] extra configurations instead")
-    p.add_argument("--quick", action="store_true", help="with --extra: only those with quick = true")
+    p.add_argument("--quick", action="store_true", help="only the [ci] extra configurations with quick = true")
     p = sub.add_parser("json", help="the merged view")
     p.add_argument("--for", dest="view", choices=("all", "rfoundry", "site", "build"), default="all",
                    help="all: every field; rfoundry: the flashing tools' registry.json; site: the web site's boards; "
@@ -2833,7 +2833,7 @@ def main(argv=None):
             if a.board not in boards:
                 raise RegistryError("unknown board %r (known: %s)" % (a.board, ", ".join(boards)))
             b = boards[a.board]
-            for name, args in (b.ci_extra(a.quick) if a.extra else b.builds()):
+            for name, args in (b.ci_extra(a.quick) if a.extra or a.quick else b.builds()):
                 print(" ".join([name] + args))
         elif a.cmd == "json":
             text = dumps({"rfoundry": rfoundry_view, "site": site_view, "build": build_view,
