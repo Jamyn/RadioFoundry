@@ -167,12 +167,8 @@ static bool divide_i32_q30(int32_t numerator, uint32_t denominator, int32_t *res
 	return true;
 }
 
-static int32_t q30_mul(int32_t left, int32_t right)
-{
-	return (int32_t)(((int64_t)left * right) >> 30);
-}
-
-static int32_t value_mul_q30(int32_t value, int32_t factor_q30)
+// One copy: inlined, the 64-bit product is repeated at some 70 calls
+static __attribute__((noinline)) int32_t value_mul_q30(int32_t value, int32_t factor_q30)
 {
 	return (int32_t)(((int64_t)value * factor_q30) >> 30);
 }
@@ -456,7 +452,7 @@ static bool parse_elements(satellite_orbit_t *orbit, const satellite_record_t *r
 
 	int32_t sine_inc, cosine_inc;
 	phase_sincos(orbit->inclination_phase, &sine_inc, &cosine_inc);
-	int32_t eccentricity_sq = q30_mul((int32_t)orbit->eccentricity_q30,
+	int32_t eccentricity_sq = value_mul_q30((int32_t)orbit->eccentricity_q30,
 					   (int32_t)orbit->eccentricity_q30);
 	int32_t semilatus_rectum_m = value_mul_q30((int32_t)orbit->semi_major_axis_m,
 						      SAT_Q30_ONE - eccentricity_sq);
@@ -466,13 +462,13 @@ static bool parse_elements(satellite_orbit_t *orbit, const satellite_record_t *r
 	if (!divide_i32_q30((int32_t)SAT_WGS72_RADIUS_M, (uint32_t)semilatus_rectum_m,
 			    &radius_ratio_q30))
 		return false;
-	int32_t ratio_sq_q30 = q30_mul(radius_ratio_q30, radius_ratio_q30);
-	int32_t j2_factor_q30 = q30_mul(SAT_EARTH_J2_1P5_Q30, ratio_sq_q30);
+	int32_t ratio_sq_q30 = value_mul_q30(radius_ratio_q30, radius_ratio_q30);
+	int32_t j2_factor_q30 = value_mul_q30(SAT_EARTH_J2_1P5_Q30, ratio_sq_q30);
 	int32_t j2_factor_phase_s_q16 = (int32_t)(((int64_t)mean_motion_phase_s_q8(
 		orbit->mean_motion_rev_day_e8) * j2_factor_q30) >> 22);
 	int64_t perigee_factor_q30 = ((int64_t)5 *
-		q30_mul(cosine_inc, cosine_inc) - SAT_Q30_ONE) / 2;
-	orbit->raan_rate_phase_s_q16 = -q30_mul(j2_factor_phase_s_q16, cosine_inc);
+		value_mul_q30(cosine_inc, cosine_inc) - SAT_Q30_ONE) / 2;
+	orbit->raan_rate_phase_s_q16 = -value_mul_q30(j2_factor_phase_s_q16, cosine_inc);
 	orbit->argument_perigee_rate_phase_s_q16 = (int32_t)(
 		(int64_t)j2_factor_phase_s_q16 * perigee_factor_q30 / SAT_Q30_ONE);
 	orbit->catalog_id = record->catalog_id;
@@ -547,7 +543,7 @@ bool satellite_orbit_at(satellite_orbit_t *orbit, int64_t utc_s, satellite_orbit
 			(int32_t)orbit->eccentricity_q30);
 		int32_t residual_phase = (int32_t)(eccentric_anomaly - mean_phase) - eccentric_sine_phase;
 		int32_t derivative_q30 = SAT_Q30_ONE -
-			q30_mul((int32_t)orbit->eccentricity_q30, cosine_e);
+			value_mul_q30((int32_t)orbit->eccentricity_q30, cosine_e);
 		int32_t correction_phase;
 		if (derivative_q30 <= 0 ||
 		    !divide_i32_q30(residual_phase, (uint32_t)derivative_q30, &correction_phase))
@@ -574,10 +570,10 @@ bool satellite_orbit_at(satellite_orbit_t *orbit, int64_t utc_s, satellite_orbit
 	phase_sincos(argument_phase, &sine_arg, &cosine_arg);
 
 	int32_t eccentricity_q30 = (int32_t)orbit->eccentricity_q30;
-	int32_t beta_q30 = sqrt_q30(SAT_Q30_ONE - q30_mul(eccentricity_q30, eccentricity_q30));
+	int32_t beta_q30 = sqrt_q30(SAT_Q30_ONE - value_mul_q30(eccentricity_q30, eccentricity_q30));
 	int32_t x_orbit_m = value_mul_q30((int32_t)semi_major_axis, cosine_e - eccentricity_q30);
 	int32_t y_orbit_m = value_mul_q30(value_mul_q30((int32_t)semi_major_axis, beta_q30), sine_e);
-	int32_t denominator_q30 = SAT_Q30_ONE - q30_mul(eccentricity_q30, cosine_e);
+	int32_t denominator_q30 = SAT_Q30_ONE - value_mul_q30(eccentricity_q30, cosine_e);
 	int32_t eccentric_rate_q30;
 	if (denominator_q30 <= 0 ||
 	    !divide_i32_q30(mean_motion_rad_s_q30(current_motion), (uint32_t)denominator_q30,
@@ -589,22 +585,22 @@ bool satellite_orbit_at(satellite_orbit_t *orbit, int64_t utc_s, satellite_orbit
 		value_mul_q30(value_mul_q30((int32_t)semi_major_axis, beta_q30), cosine_e),
 		eccentric_rate_q30) * 100;
 
-	int32_t p_x = q30_mul(cosine_raan, cosine_arg) -
-		q30_mul(q30_mul(sine_raan, sine_arg), cosine_inc);
-	int32_t p_y = q30_mul(sine_raan, cosine_arg) +
-		q30_mul(q30_mul(cosine_raan, sine_arg), cosine_inc);
-	int32_t p_z = q30_mul(sine_arg, sine_inc);
-	int32_t q_x = -q30_mul(cosine_raan, sine_arg) -
-		q30_mul(q30_mul(sine_raan, cosine_arg), cosine_inc);
-	int32_t q_y = -q30_mul(sine_raan, sine_arg) +
-		q30_mul(q30_mul(cosine_raan, cosine_arg), cosine_inc);
-	int32_t q_z = q30_mul(cosine_arg, sine_inc);
+	int32_t p_x = value_mul_q30(cosine_raan, cosine_arg) -
+		value_mul_q30(value_mul_q30(sine_raan, sine_arg), cosine_inc);
+	int32_t p_y = value_mul_q30(sine_raan, cosine_arg) +
+		value_mul_q30(value_mul_q30(cosine_raan, sine_arg), cosine_inc);
+	int32_t p_z = value_mul_q30(sine_arg, sine_inc);
+	int32_t q_x = -value_mul_q30(cosine_raan, sine_arg) -
+		value_mul_q30(value_mul_q30(sine_raan, cosine_arg), cosine_inc);
+	int32_t q_y = -value_mul_q30(sine_raan, sine_arg) +
+		value_mul_q30(value_mul_q30(cosine_raan, cosine_arg), cosine_inc);
+	int32_t q_z = value_mul_q30(cosine_arg, sine_inc);
 	state->position_m[0] = value_mul_q30(x_orbit_m, p_x) + value_mul_q30(y_orbit_m, q_x);
 	state->position_m[1] = value_mul_q30(x_orbit_m, p_y) + value_mul_q30(y_orbit_m, q_y);
 	state->position_m[2] = value_mul_q30(x_orbit_m, p_z) + value_mul_q30(y_orbit_m, q_z);
 
-	int32_t normal_x = q30_mul(sine_raan, sine_inc);
-	int32_t normal_y = -q30_mul(cosine_raan, sine_inc);
+	int32_t normal_x = value_mul_q30(sine_raan, sine_inc);
+	int32_t normal_y = -value_mul_q30(cosine_raan, sine_inc);
 	int32_t normal_z = cosine_inc;
 	int32_t raan_rate_rad_s_q30 = phase_rate_q16_to_rad_q30(orbit->raan_rate_phase_s_q16);
 	int32_t arg_rate_rad_s_q30 =
@@ -672,9 +668,9 @@ bool satellite_orbit_observe(satellite_orbit_t *orbit, int64_t utc_s, int32_t la
 	int32_t sine_lat, cosine_lat, sine_lon, cosine_lon;
 	phase_sincos(degrees_e7_to_phase(latitude_e7), &sine_lat, &cosine_lat);
 	phase_sincos(degrees_e7_to_phase(longitude_e7), &sine_lon, &cosine_lon);
-	int32_t sine_lat_sq = q30_mul(sine_lat, sine_lat);
+	int32_t sine_lat_sq = value_mul_q30(sine_lat, sine_lat);
 	int32_t prime_vertical_root = sqrt_q30(SAT_Q30_ONE -
-		q30_mul(SAT_WGS84_E2_Q30, sine_lat_sq));
+		value_mul_q30(SAT_WGS84_E2_Q30, sine_lat_sq));
 	int32_t inverse_root_q30;
 	if (prime_vertical_root <= 0 ||
 	    !divide_i32_q30(SAT_Q30_ONE, (uint32_t)prime_vertical_root, &inverse_root_q30))
