@@ -320,20 +320,58 @@ typedef struct {
 #endif
 
 typedef struct {
+	// Hot flags first, 24 bytes: a byte below offset 32 loads and stores in 2 bytes of code, not 4. view.state and
+	// view.vfo, the most used of the view, are still below it
+	bool ptt;			// PTT held
+	bool hotspot;			// hotspot mode: the host link owns the modem
+	bool have_channels;		// some zone holds a readable channel
+	uint8_t board_mode;		// radio_mode_t the board was last put in
+	uint8_t temp_ts;		// a timeslot chosen for now (RREQ_DMR_TS), 0 = none
+	bool vfo_seeded;		// vfo_ch holds a frequency
+	bool vfo_talk_private;
+	uint8_t vfo_idx;		// which VFO vfo_ch and the vfo_ fields are: 0 or 1 (view.vfo_index)
+#if CONFIG_DMR
+	bool dmr_running;		// the call stack has the modem
+	bool dmr_keyed;			// board.radio->tx() armed the per-burst keying (until tx_off)
+	bool sfr_rpt;			// the channel's SFR repeater role has the modem (radio_sfr.c), not the call stack
+	bool one_shot;
+	bool manual;
+	bool hear_all_latch;
+#endif
+#if CONFIG_DMR && RADIO_SM_CW
+	uint8_t cw_phase;		// a CW ID: CW_* in radio_sm.c, 0 = not keying
+#endif
+#if CONFIG_DMR_TRUNK
+	bool t3_on;
+	uint8_t t3_fb;			// fallback (dmr-trunking.md 12): 0 off, 1 on the fallback channel, 2 probing
+	bool t3_ptt_wait;		// waiting for our grant after a PTT-initiated call request
+#endif
+#if CONFIG_AIR
+	bool air_tx;			// a transmission runs in the engine (from prepare until it is done and cleared)
+#endif
+#if CONFIG_SCAN
+	uint8_t dual_sel;		// ... the selected one (PTT)
+	uint8_t dual_at;		// ... the one the receiver is on
+#endif
+#if CONFIG_FM_TX_TONES
+	bool burst_keyed;		// the 1750 Hz burst keyed the transmitter (not PTT)
+#endif
+#if CONFIG_APRS_AFSK
+	uint8_t aprs_phase;		// APRS_RF_* in radio_sm.c, 0 = not on the APRS frequency
+#endif
+#if CONFIG_BEEP
+	uint8_t beep_due;		// a beep asked for later (RREQ_BEEP arg2), BEEP_NONE = none
+#endif
 	radio_view_t view;
 	uint32_t serial;		// bumped on every visible change
 
 	zone_t zone;			// the current zone's channel list
 	channel_t vfo_ch;		// the VFO's settings, kept while on a channel
-	bool vfo_seeded;		// vfo_ch holds a frequency
 	uint32_t vfo_step_set;		// the VFO's step as set, 0 = auto: from the width (view.vfo_step_hz has the one in use)
 	uint32_t vfo_talk_id;		// the DMR VFO's talk target (CONFIG_VFO with CONFIG_DMR), 0 = none chosen: talkgroup 9
-	bool vfo_talk_private;
-	uint8_t vfo_idx;		// which VFO the four above are: 0 or 1 (view.vfo_index)
 #if CONFIG_DUAL_WATCH
 	radio_vfo_t vfo_other;		// the other VFO, swapped in by vfo_use
 #endif
-	bool have_channels;		// some zone holds a readable channel
 
 	uint8_t base_squelch;		// squelch without the temporary change
 	bool temp_power;
@@ -345,11 +383,9 @@ typedef struct {
 	uint8_t base_cc;		// the channel's own color code, timeslot and mode (temporary changes)
 	uint8_t base_ts;
 	uint8_t base_mode;
-	uint8_t temp_ts;		// a timeslot chosen for now (RREQ_DMR_TS), 0 = none
 	uint32_t base_rx_hz;		// the channel's own frequencies: talkaround and reverse (view.split) start from them
 	uint32_t base_tx_hz;
 	uint8_t ts_pending;		// RREQ_DMR_TS that came during a transmission without PTT: applied at its end
-	uint8_t board_mode;		// radio_mode_t the board was last put in
 	uint8_t vol_step;		// the volume step of a radio without a knob
 	int8_t vol_override;		// the debug link's step over the knob, -1 = none
 	int16_t volume_sent;		// last level given to board.radio->volume, -1 = none yet
@@ -359,7 +395,6 @@ typedef struct {
 #endif
 	bool vol_hold;			// RREQ_VOLUME_HOLD: the level stays, the knob is ignored
 
-	bool ptt;			// PTT held
 	bool host_audio;		// this PTT is a host audio session's (USRP): its audio, not the microphone
 	uint32_t host_pushes;		// the host's audio pushes last seen, and when they last moved (the watchdog)
 	uint32_t host_push_ms;
@@ -400,10 +435,8 @@ typedef struct {
 	bool wake_led;
 	uint8_t wake_seen;		// dmr_call_view_t.wake_sent last seen
 	bool led_timed;			// a timed signal was showing at the last outputs(): the tick keeps calling it
-	bool hotspot;			// hotspot mode: the host link owns the modem
 #if CONFIG_AIR
 	// An air-framed mode (P25, NXDN, YSF; radio_air.h)
-	bool air_tx;			// a transmission runs in the engine (from prepare until it is done and cleared)
 	bool air_keyed;			// board.radio->tx() keyed for it (until tx_off)
 #endif
 #if CONFIG_P25
@@ -429,8 +462,6 @@ typedef struct {
 #if CONFIG_SCAN
 	scan_t scan;
 	radio_dual_ref_t dual[2];	// SCAN_DUAL: the two channels
-	uint8_t dual_sel;		// ... the selected one (PTT)
-	uint8_t dual_at;		// ... the one the receiver is on
 	// Zone scan, an FM stop about to hold on a signal that may be digital (scan_mixed): the FM stop, while the scan
 	// checks the digital channel of its frequency, and whether that check heard its mode's signal; then the FM stop
 	// the check heard none on, which holds when the scan goes back to it. SCAN_NO_POS: none
@@ -465,14 +496,12 @@ typedef struct {
 	uint32_t batt_ms;		// last battery reading
 	uint32_t tx_end_ms;		// end of the last transmission (battery readings wait)
 #if CONFIG_BEEP
-	uint8_t beep_due;		// a beep asked for later (RREQ_BEEP arg2), BEEP_NONE = none
 	uint32_t beep_due_ms;		// when it plays
 #endif
 #if CONFIG_FM_TX_TONES
 	bool burst_timed, burst_held;
 	bool burst_key_owned;		// side-key release owns the burst or its TX denial
 	uint32_t burst_ms;		// start of the side-key burst
-	bool burst_keyed;		// the 1750 Hz burst keyed the transmitter (not PTT)
 	uint32_t burst_end_ms;		// the burst ends by itself at this time (RREQ_TONE_BURST arg2), 0 = no limit
 	uint32_t roger_ms;		// start of the roger beep's current step (the end tone's, sigtone.h), 0 = none
 #if CONFIG_SIG_TONES
@@ -534,10 +563,7 @@ typedef struct {
 	uint32_t dmr_end_ms;		// when it started waiting
 #endif
 	bool codec;			// the vocoder is present
-	bool dmr_running;		// the call stack has the modem
 	bool dmr_killed;		// settings t3_kill: no DMR at all (dmr-trunking.md 7.9)
-	bool dmr_keyed;			// board.radio->tx() armed the per-burst keying (until tx_off)
-	bool sfr_rpt;			// the channel's SFR repeater role has the modem (radio_sfr.c), not the call stack
 	bool sfr_denied;		// a repeater channel kept ordinary because the radio may not transmit or a scan
 					// runs: the role starts once it may (TX inhibit cleared, the scan stopped)
 	uint32_t dmr_rx_hz;		// the frequency the call stack's receiver searched for slot timing on
@@ -553,14 +579,12 @@ typedef struct {
 	radio_name_t lookups[RADIO_LOOKUPS];	// cache of codeplug_contact_find / dmr_iddb_lookup answers ("" = none)
 	uint8_t lookup_next;
 	// A talk target chosen for now (RREQ_DMR_TARGET / _CONTACT / _CALL_BACK), on channel manual_ch
-	bool manual;
 	uint32_t manual_id;
 	bool manual_private, manual_saving;
 	uint8_t manual_ts;
 	uint16_t manual_ch;
 	bool manual_vfo;
 	// Hear all latched (RREQ_DMR_HEAR_ALL) on channel latch_ch
-	bool hear_all_latch;
 	uint16_t latch_ch;
 	bool latch_vfo;
 	bool scan_hear_all;	// ... and carried by a scan (not dual watch) started with it on: on at every stop
@@ -569,7 +593,6 @@ typedef struct {
 	// one_shot_until (0 = while the call goes on), on channel one_shot_ch
 	uint32_t focus_id;
 	bool focus_private;
-	bool one_shot;
 	uint32_t one_shot_id;
 	bool one_shot_private;
 	uint16_t one_shot_ch;
@@ -585,7 +608,6 @@ typedef struct {
 	bool hs_power_due;		// hotspot: hs_power came while the modem transmitted; keyed again at its end
 	bool hs_carrier;		// hotspot: the receiver hears a carrier
 #if RADIO_SM_CW
-	uint8_t cw_phase;		// a CW ID: CW_* in radio_sm.c, 0 = not keying
 	morse_t cw;
 	uint32_t cw_ms;			// start of the current phase
 	uint32_t cw_start_ms;		// carrier up
@@ -599,19 +621,16 @@ typedef struct {
 #endif
 #if CONFIG_DMR_TRUNK
 	// A Tier III trunked system (radio_trunk.h): the engine drives the channel the radio is on
-	bool t3_on;
 	bool t3_pending;		// a trunked channel was selected: start its system (t3s) at the next t3_tick
 	bool t3_tagged;			// the channel is a trunked one (channel_t.kind)
 	bool t3_ch_rx;			// and receive only (its tag): the system runs listen only from it
 	bool t3_monitor_set;		// the loaded system's own T3_OPT_MONITOR; digital monitor adds it while on (t3_monitor)
 	uint8_t t3_kv;			// codeplug_kv_serial() when t3s was loaded from the codeplug
-	uint8_t t3_fb;			// fallback (dmr-trunking.md 12): 0 off, 1 on the fallback channel, 2 probing
 	uint16_t t3_fb_number;		// the fallback channel, 0: none
 	uint32_t t3_hunt_ms;		// since when the engine has been hunting with no TSCC (0: it isn't)
 	uint32_t t3_probe_ms;		// on the fallback channel: when to look next; probing: until when
 	channel_t t3_fb_ch;
 	bool t3_both;			// on a control channel: both slots
-	bool t3_ptt_wait;		// waiting for our grant after a PTT-initiated call request
 	bool t3_als_keyed;		// keyed by an Ambient Listening call (6.6.2.6), not by the user
 	uint32_t t3_als_quiet_ms;	// unkeyed at T_ALS: the call ends once the terminator is out
 	uint8_t t3_stun_kept;		// settings t3_stun as last written for the system in use (0: not stunned)
@@ -661,7 +680,6 @@ typedef struct {
 #endif
 #if CONFIG_APRS_AFSK
 	// APRS transmissions on FM (core/aprs, docs/spec/aprs.md 6): the radio leaves the channel for the APRS frequency
-	uint8_t aprs_phase;		// APRS_RF_* in radio_sm.c, 0 = not on the APRS frequency
 	uint32_t aprs_ms;		// start of the current phase (LISTEN: of the current slot)
 	uint32_t aprs_listen_ms;	// start of the wait for a clear channel
 	uint32_t aprs_rand;		// p-persistence

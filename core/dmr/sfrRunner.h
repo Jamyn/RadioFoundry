@@ -75,27 +75,28 @@ typedef struct {
 
 typedef struct {
 	const hal_dmr_modem_t *modem;
-	sfrEngine_t eng;
+	// Hot bytes first: below offset 32 one loads and stores in 2 bytes of code, not 4
+	uint8_t state;			// sfrRunState_t
+	uint8_t in_modem;		// bursts queued in the modem, not yet on air
+	bool pending;			// pending_burst: one the modem refused to start with: tried again at the next poll
+	uint8_t sent_next;		// of sent
+	uint8_t fifo_head, fifo_count;	// of fifo
+	bool beaconing;
 	bool has_up;
+	sfrEngine_t eng;
 	sfrRunnerUplink_t up_ops;
 	sfrUplink_t up;
 	sfrLateEntry_t late;
-	uint8_t state;			// sfrRunState_t
-	uint8_t in_modem;		// bursts queued in the modem, not yet on air
-	bool pending;			// a burst the modem refused to start with: tried again at the next poll
 	sfrBurst_t pending_burst;
 	uint8_t emb_lc[SFR_LC_LENGTH];	// the embedded LC the modem has
 	bool voice_since_header;	// in the inbound call (sfrLcBurstGuess)
 	sfrRunnerSent_t sent[SFR_RUNNER_ECHO_NUM];	// ms 0: queued, not on air yet
-	uint8_t sent_next;
 	uint8_t fifo[4];		// what the modem holds, in order: an index into sent[], 0xFF idle, 0xFE a placeholder
-	uint8_t fifo_head, fifo_count;
 	// The idle beacon (docs/spec/dmr-roaming.md 7): idle bursts for beacon_len_ms every beacon_ms while nothing is
 	// repeated, so roaming radios can measure this repeater when it carries no traffic. 0 = off
 	uint32_t beacon_ms, beacon_len_ms;
 	uint32_t beacon_next;		// the next one is due
 	uint32_t beacon_until;		// the one on the air ends
-	bool beaconing;
 	sfrRunnerStats_t stats;
 } sfrRunner_t;
 
