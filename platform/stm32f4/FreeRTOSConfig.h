@@ -55,6 +55,13 @@ extern uint32_t SystemCoreClock;
 #define configTIMER_TASK_PRIORITY		(configMAX_PRIORITIES - 1)
 #define configTIMER_QUEUE_LENGTH		8
 #define configTIMER_TASK_STACK_DEPTH		256
+// Words: these radios' chains go deeper than the shared defaults leave room for. A board.mk may set its own
+#ifndef START_TASK_STACK
+#define START_TASK_STACK		656
+#endif
+#ifndef UI_TASK_STACK_WORDS
+#define UI_TASK_STACK_WORDS		532
+#endif
 #define configUSE_TRACE_FACILITY		0
 #define configUSE_STATS_FORMATTING_FUNCTIONS	0
 
