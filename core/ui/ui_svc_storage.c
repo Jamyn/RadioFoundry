@@ -91,21 +91,84 @@ static uint16_t clamp16(int32_t v, int32_t lo, int32_t hi)
 	return (uint16_t)(v < lo ? lo : v > hi ? hi : v);
 }
 
-// The UI's on / off settings kept as settings_t.ui_flags bits (0: not one of them)
-static uint8_t ui_flag(uint8_t id)
-{
-	switch (id) {
-	case UI_SET_LARGE_TEXT: return SETTINGS_UI_LARGE_TEXT;
-	case UI_SET_HINTS: return SETTINGS_UI_HINTS;
-	case UI_SET_MESSAGE_TONE: return SETTINGS_UI_MESSAGE_TONE;
-	case UI_SET_ALIAS_SHOW: return SETTINGS_UI_ALIAS;
-	case UI_SET_PTT_LOCKED: return SETTINGS_UI_PTT_LOCKED;
-	case UI_SET_HEAR_ALL_DEFAULT: return SETTINGS_UI_HEAR_ALL;
+// The settings that are one bit of a byte in settings_t: where it is, and whether the bit is stored for "off" (inv)
+typedef struct {
+	uint16_t off : 15;
+	uint16_t inv : 1;
+	uint8_t mask;
+	uint8_t id;
+} flag_row_t;
+
+#define FLAG(i, f, m, v)	{ .off = offsetof(settings_t, f), .inv = v, .mask = m, .id = i }
+static const flag_row_t flag_rows[] = {
+	FLAG(UI_SET_LARGE_TEXT, ui_flags, SETTINGS_UI_LARGE_TEXT, 0),
+	FLAG(UI_SET_HINTS, ui_flags, SETTINGS_UI_HINTS, 0),
+	FLAG(UI_SET_MESSAGE_TONE, ui_flags, SETTINGS_UI_MESSAGE_TONE, 0),
+	FLAG(UI_SET_ALIAS_SHOW, ui_flags, SETTINGS_UI_ALIAS, 0),
+	FLAG(UI_SET_PTT_LOCKED, ui_flags, SETTINGS_UI_PTT_LOCKED, 0),
+	FLAG(UI_SET_HEAR_ALL_DEFAULT, ui_flags, SETTINGS_UI_HEAR_ALL, 0),
 #if CONFIG_DUAL_WATCH
-	case UI_SET_DUAL_TALK_BACK: return SETTINGS_UI_DUAL_TALK_BACK;
+	FLAG(UI_SET_DUAL_TALK_BACK, ui_flags, SETTINGS_UI_DUAL_TALK_BACK, 0),
 #endif
-	default: return 0;
+	FLAG(UI_SET_VIBRATE, ui_flags, SETTINGS_UI_NO_VIBRATE, 1),
+	FLAG(UI_SET_LABEL_FIRST, updown_home, SETTINGS_HOME_LABEL_FIRST, 0),
+	FLAG(UI_SET_STRIP, accent, SETTINGS_ACCENT_PLAIN, 1),
+	FLAG(UI_SET_NOISE_REDUCTION, accent, SETTINGS_AUDIO_NO_NOISE_REDUCTION, 1),	// ui_svc_apply hands these two
+	FLAG(UI_SET_MIC_AGC, accent, SETTINGS_AUDIO_AGC, 0),				// to the vocoder
+	FLAG(UI_SET_KNOB_WHEN_LOCKED, sound_flags, SETTINGS_KNOB_LOCK, 1),	// stored as the lock, shown as the knob working
+	FLAG(UI_SET_HANDSET_SPK, sound_flags, SETTINGS_SOUND_HANDSET_SPK, 0),	// ui_svc_apply hands it to radio/speaker_out.h
+#if CONFIG_BT
+	FLAG(UI_SET_BT_PTT_TOGGLE, bt_flags, BT_FLAG_PTT_TOGGLE, 0),
+	FLAG(UI_SET_BT_LOCAL_SPK, bt_flags, BT_FLAG_LOCAL_SPK, 0),
+#endif
+};
+
+static const flag_row_t *flag_find(uint8_t id)
+{
+	for (size_t i = 0; i < sizeof flag_rows / sizeof flag_rows[0]; i++) {
+		if (flag_rows[i].id == id)
+			return &flag_rows[i];
 	}
+	return NULL;
+}
+
+// The settings that are one number of settings_t: where it is, its bits, the range a set is clamped to and what a value
+// read outside it means
+enum { NUM_RAW, NUM_RANGE, NUM_ZERO_RAM };	// as stored; outside lo..hi: bad; 0: the build's default (ui_svc_ram_get)
+typedef struct {
+	uint16_t off : 13;
+	uint16_t wide : 1;	// two bytes, no mask
+	uint16_t kind : 2;
+	uint8_t id;
+	uint8_t mask;
+	uint16_t lo, hi;
+	uint8_t bad;
+} num_row_t;
+
+#define NUM(i, f, m, k, l, h, b) \
+	{ .off = offsetof(settings_t, f), .wide = sizeof(((settings_t *)0)->f) == 2, .kind = k, .id = i, .mask = m, .lo = l, .hi = h, .bad = b }
+static const num_row_t num_rows[] = {
+	NUM(UI_SET_THEME, theme, SETTINGS_SMALL_MASK, NUM_RAW, 0, 3, 0),
+	NUM(UI_SET_ACCENT, accent, SETTINGS_ACCENT_COLOR, NUM_RAW, 0, SETTINGS_ACCENT_COLOR, 0),
+	NUM(UI_SET_UPDOWN_HOME, updown_home, SETTINGS_SMALL_MASK, NUM_RANGE, 0, 2, 0),
+	NUM(UI_SET_LOW_BATTERY, low_batt_pct, 0xFF, NUM_RAW, 0, 50, 0),
+	NUM(UI_SET_AUTO_OFF_MIN, auto_off_min, 0, NUM_RAW, 0, 24u * 60u, 0),
+	NUM(UI_SET_MIC_GAIN, mic_gain, 0xFF, NUM_RANGE, 0, 10, 5),
+	NUM(UI_SET_AUTO_LOCK_S, auto_lock_s, 0, NUM_RAW, 0, 3600, 0),
+	NUM(UI_SET_LONG_PRESS_MS, long_press_ms, 0, NUM_ZERO_RAM, 200, 3000, 0),
+	NUM(UI_SET_REPEAT_MS, repeat_ms, 0, NUM_ZERO_RAM, 40, 1000, 0),
+	NUM(UI_SET_POS_FORMAT, pos_format, 0xFF, NUM_RANGE, 0, POS_FMT_COUNT - 1, POS_FMT_DEGREES),
+	NUM(UI_SET_POS_SEND_S, pos_send_s, 0, NUM_RAW, 0, 0xFFFF, 0),
+	NUM(UI_SET_BRIGHTNESS, brightness, 0xFF, NUM_RANGE, 10, 100, 100),
+};
+
+static const num_row_t *num_find(uint8_t id)
+{
+	for (size_t i = 0; i < sizeof num_rows / sizeof num_rows[0]; i++) {
+		if (num_rows[i].id == id)
+			return &num_rows[i];
+	}
+	return NULL;
 }
 
 radio_view_t ui_svc_view;	// ui_svc.h
@@ -255,17 +318,19 @@ static __attribute__((noinline)) int32_t setting_get_radio(uint8_t id)
 // made it one of the deepest on the radio, UI and host tasks' paths (docs/dev/stack-check.md)
 static __attribute__((noinline)) int32_t setting_get_flash(uint8_t id)
 {
+	const flag_row_t *f = flag_find(id);
+	if (f != NULL)
+		return ((settings_read_field(f->off, 1) & f->mask) != 0) != f->inv;
+	const num_row_t *n = num_find(id);
+	if (n != NULL) {
+		int32_t v = n->wide ? (int32_t)settings_read_field(n->off, 2) : (int32_t)(settings_read_field(n->off, 1) & n->mask);
+		if (n->kind == NUM_RANGE && (v < n->lo || v > n->hi))
+			return n->bad;
+		return n->kind == NUM_ZERO_RAM && v == 0 ? ui_svc_ram_get(id) : v;
+	}
 	switch (id) {
 	case UI_SET_VOLUME:
 		return radio_volume_step(SETTINGS_FIELD(volume));
-	case UI_SET_KNOB_WHEN_LOCKED:
-		return (SETTINGS_FIELD(sound_flags) & SETTINGS_KNOB_LOCK) == 0;	// stored as the lock, shown as the knob working
-	case UI_SET_HANDSET_SPK:
-		return (SETTINGS_FIELD(sound_flags) & SETTINGS_SOUND_HANDSET_SPK) != 0;
-	case UI_SET_BRIGHTNESS: {
-		uint8_t brightness = SETTINGS_FIELD(brightness);
-		return brightness >= 10 && brightness <= 100 ? brightness : 100;
-	}
 	case UI_SET_SQUELCH: {
 		uint8_t squelch = SETTINGS_FIELD(squelch);
 		return squelch <= 9 ? squelch : ui_svc_ram_get(id);
@@ -280,10 +345,6 @@ static __attribute__((noinline)) int32_t setting_get_flash(uint8_t id)
 #endif
 	case UI_SET_HOTSPOT_AUTO:
 		return SETTINGS_FIELD(hotspot_allowed) != 0;
-	case UI_SET_MIC_GAIN: {
-		uint8_t mic_gain = SETTINGS_FIELD(mic_gain);
-		return mic_gain <= 10 ? mic_gain : 5;
-	}
 	case UI_SET_REF_TRIM:
 		return ref_trim_clamp(SETTINGS_FIELD(ref_trim_ppb));
 	case UI_SET_VFO_STEP: {
@@ -300,25 +361,11 @@ static __attribute__((noinline)) int32_t setting_get_flash(uint8_t id)
 		       ((dual_state & SETTINGS_DUAL_B_SEL) ? UI_DUAL_B_SEL : 0);
 	}
 #endif
-	case UI_SET_AUTO_LOCK_S:
-		return SETTINGS_FIELD(auto_lock_s);
-	case UI_SET_LONG_PRESS_MS: {
-		uint16_t ms = SETTINGS_FIELD(long_press_ms);
-		return ms != 0 ? ms : ui_svc_ram_get(id);
-	}
-	case UI_SET_REPEAT_MS: {
-		uint16_t ms = SETTINGS_FIELD(repeat_ms);
-		return ms != 0 ? ms : ui_svc_ram_get(id);
-	}
 	case UI_SET_GPS:
 		return SETTINGS_FIELD(gps) != 0;
 	case UI_SET_BLUETOOTH:
 		return SETTINGS_FIELD(bt_off) == 0;
 #if CONFIG_BT
-	case UI_SET_BT_PTT_TOGGLE:
-		return (SETTINGS_FIELD(bt_flags) & BT_FLAG_PTT_TOGGLE) != 0;
-	case UI_SET_BT_LOCAL_SPK:
-		return (SETTINGS_FIELD(bt_flags) & BT_FLAG_LOCAL_SPK) != 0;
 	case UI_SET_BT_MIC_GAIN:
 		return bt_flag_level(SETTINGS_FIELD(bt_flags), BT_FLAG_MIC_SHIFT);
 	case UI_SET_BT_SPK_GAIN:
@@ -326,40 +373,8 @@ static __attribute__((noinline)) int32_t setting_get_flash(uint8_t id)
 	case UI_SET_BT_HOST_LINK:
 		return bt_host_link();
 #endif
-	case UI_SET_POS_FORMAT: {
-		uint8_t format = SETTINGS_FIELD(pos_format);
-		return format < POS_FMT_COUNT ? format : POS_FMT_DEGREES;
-	}
-	case UI_SET_POS_SEND_S:
-		return SETTINGS_FIELD(pos_send_s);
 	case UI_SET_LANGUAGE:
 		return (int32_t)((uint8_t)SETTINGS_FIELD(lang[0]) << 8 | (uint8_t)SETTINGS_FIELD(lang[1]));
-	case UI_SET_LARGE_TEXT:
-	case UI_SET_HINTS:
-	case UI_SET_MESSAGE_TONE:
-	case UI_SET_ALIAS_SHOW:
-	case UI_SET_PTT_LOCKED:
-	case UI_SET_HEAR_ALL_DEFAULT:
-#if CONFIG_DUAL_WATCH
-	case UI_SET_DUAL_TALK_BACK:
-#endif
-		return (SETTINGS_FIELD(ui_flags) & ui_flag(id)) != 0;
-	case UI_SET_VIBRATE:
-		return (SETTINGS_FIELD(ui_flags) & SETTINGS_UI_NO_VIBRATE) == 0;
-	case UI_SET_THEME:
-		return settings_theme_of(SETTINGS_FIELD(theme));
-	case UI_SET_ACCENT:
-		return SETTINGS_FIELD(accent) & SETTINGS_ACCENT_COLOR;
-	case UI_SET_STRIP:
-		return (SETTINGS_FIELD(accent) & SETTINGS_ACCENT_PLAIN) == 0;
-	case UI_SET_UPDOWN_HOME:
-		return settings_updown_home_of(SETTINGS_FIELD(updown_home));
-	case UI_SET_LABEL_FIRST:
-		return (SETTINGS_FIELD(updown_home) & SETTINGS_HOME_LABEL_FIRST) != 0;
-	case UI_SET_LOW_BATTERY:
-		return SETTINGS_FIELD(low_batt_pct);
-	case UI_SET_AUTO_OFF_MIN:
-		return SETTINGS_FIELD(auto_off_min);
 	case UI_SET_EMERGENCY_TONE: {
 		dmr_emergency_settings_t es;
 		dmr_emergency_get_settings(&es);
@@ -375,10 +390,6 @@ static __attribute__((noinline)) int32_t setting_get_flash(uint8_t id)
 	case UI_SET_DMR_ID:
 		return (int32_t)codeplug_dmr_id();
 #endif
-	case UI_SET_NOISE_REDUCTION:
-		return (SETTINGS_FIELD(accent) & SETTINGS_AUDIO_NO_NOISE_REDUCTION) == 0;
-	case UI_SET_MIC_AGC:
-		return (SETTINGS_FIELD(accent) & SETTINGS_AUDIO_AGC) != 0;
 #if CONFIG_DMR_PRIVACY
 	case UI_SET_PRIVACY_TYPE: {
 		uint8_t type = SETTINGS_FIELD(privacy_type[0]);
@@ -469,6 +480,26 @@ bool ui_svc_setting_set(uint8_t id, int32_t value)
 		return key_set(id, value);
 	}
 #endif
+	const flag_row_t *f = flag_find(id);
+	if (f != NULL) {
+		st = settings_begin();
+		uint8_t *p = (uint8_t *)st + f->off;
+		*p = (uint8_t)((value != 0) != f->inv ? *p | f->mask : *p & ~f->mask);
+		settings_end(hal_millis());
+		return true;
+	}
+	const num_row_t *n = num_find(id);
+	if (n != NULL) {
+		uint16_t v = clamp16(value, n->lo, n->hi);
+		st = settings_begin();
+		uint8_t *p = (uint8_t *)st + n->off;
+		if (n->wide)
+			memcpy(p, &v, sizeof v);
+		else
+			*p = (uint8_t)((*p & ~n->mask) | v);
+		settings_end(hal_millis());
+		return true;
+	}
 	switch (id) {
 	case UI_SET_KEY_TONES:
 	case UI_SET_TONE_VOLUME:
@@ -500,81 +531,23 @@ bool ui_svc_setting_set(uint8_t id, int32_t value)
 	case UI_SET_ROAM_PROBE:
 #endif
 		return true;	// ui_svc_apply hands it to the radio core, which saves it
-	case UI_SET_LARGE_TEXT:
-	case UI_SET_HINTS:
-	case UI_SET_MESSAGE_TONE:
-	case UI_SET_ALIAS_SHOW:
-	case UI_SET_PTT_LOCKED:
-	case UI_SET_HEAR_ALL_DEFAULT:
-#if CONFIG_DUAL_WATCH
-	case UI_SET_DUAL_TALK_BACK:
-#endif
-		st = settings_begin();
-		st->ui_flags = (uint8_t)(value != 0 ? st->ui_flags | ui_flag(id) : st->ui_flags & ~ui_flag(id));
-		settings_end(hal_millis());
-		return true;
-	case UI_SET_LABEL_FIRST:
-		st = settings_begin();
-		st->updown_home = (uint8_t)(value != 0 ? st->updown_home | SETTINGS_HOME_LABEL_FIRST :
-					    st->updown_home & ~SETTINGS_HOME_LABEL_FIRST);
-		settings_end(hal_millis());
-		return true;
-	case UI_SET_VIBRATE:
-		st = settings_begin();
-		st->ui_flags = (uint8_t)(value != 0 ? st->ui_flags & ~SETTINGS_UI_NO_VIBRATE :
-					 st->ui_flags | SETTINGS_UI_NO_VIBRATE);
-		settings_end(hal_millis());
-		return true;
 	case UI_SET_BLUETOOTH:
 		st = settings_begin();
 		st->bt_off = value == 0;
 		settings_end(hal_millis());
 		return true;
 #if CONFIG_BT
-	case UI_SET_BT_PTT_TOGGLE:
-	case UI_SET_BT_LOCAL_SPK:
 	case UI_SET_BT_MIC_GAIN:
-	case UI_SET_BT_SPK_GAIN: {
+	case UI_SET_BT_SPK_GAIN:
 		st = settings_begin();
-		uint8_t f = st->bt_flags;
-		if (id == UI_SET_BT_PTT_TOGGLE || id == UI_SET_BT_LOCAL_SPK) {
-			uint8_t bit = id == UI_SET_BT_PTT_TOGGLE ? BT_FLAG_PTT_TOGGLE : BT_FLAG_LOCAL_SPK;
-			f = (uint8_t)(value != 0 ? f | bit : f & ~bit);
-		} else {
-			f = bt_flag_set_level(f, id == UI_SET_BT_MIC_GAIN ? BT_FLAG_MIC_SHIFT : BT_FLAG_SPK_SHIFT,
-					      (uint8_t)clamp16(value, 0, HAL_BT_GAIN_LEVELS - 1));
-		}
-		st->bt_flags = f;
+		st->bt_flags = bt_flag_set_level(st->bt_flags, id == UI_SET_BT_MIC_GAIN ? BT_FLAG_MIC_SHIFT : BT_FLAG_SPK_SHIFT,
+						 (uint8_t)clamp16(value, 0, HAL_BT_GAIN_LEVELS - 1));
 		settings_end(hal_millis());
 		return true;
-	}
 	case UI_SET_BT_HOST_LINK:
 		bt_set_host_link(value != 0);
 		return true;
 #endif
-	case UI_SET_THEME:
-	case UI_SET_ACCENT:
-	case UI_SET_STRIP:
-	case UI_SET_UPDOWN_HOME:
-	case UI_SET_LOW_BATTERY:
-	case UI_SET_AUTO_OFF_MIN:
-		st = settings_begin();
-		if (id == UI_SET_THEME) {
-			st->theme = (uint8_t)((st->theme & ~SETTINGS_SMALL_MASK) | clamp16(value, 0, 3));
-		} else if (id == UI_SET_ACCENT) {
-			st->accent = (uint8_t)((st->accent & ~SETTINGS_ACCENT_COLOR) |
-					       clamp16(value, 0, SETTINGS_ACCENT_COLOR));
-		} else if (id == UI_SET_STRIP) {
-			st->accent = (uint8_t)(value ? st->accent & ~SETTINGS_ACCENT_PLAIN : st->accent | SETTINGS_ACCENT_PLAIN);
-		} else if (id == UI_SET_UPDOWN_HOME) {
-			st->updown_home = (uint8_t)((st->updown_home & ~SETTINGS_SMALL_MASK) | clamp16(value, 0, 2));
-		} else if (id == UI_SET_LOW_BATTERY) {
-			st->low_batt_pct = (uint8_t)clamp16(value, 0, 50);
-		} else {
-			st->auto_off_min = clamp16(value, 0, 24u * 60u);
-		}
-		settings_end(hal_millis());
-		return true;
 #if CONFIG_DMR_PRIVACY
 	case UI_SET_PRIVACY_TYPE:
 		privacy_store((uint8_t)clamp16(value, 0, DMR_PRIVACY_NUM_TYPES - 1),
@@ -600,29 +573,9 @@ bool ui_svc_setting_set(uint8_t id, int32_t value)
 		st->ref_trim_ppb = ref_trim_clamp(value);
 		settings_end(hal_millis());
 		return true;
-	case UI_SET_MIC_GAIN:
-	case UI_SET_AUTO_LOCK_S:
-	case UI_SET_LONG_PRESS_MS:
-	case UI_SET_REPEAT_MS:
 	case UI_SET_GPS:
-	case UI_SET_POS_FORMAT:
-	case UI_SET_POS_SEND_S:
 		st = settings_begin();
-		if (id == UI_SET_MIC_GAIN) {
-			st->mic_gain = (uint8_t)clamp16(value, 0, 10);
-		} else if (id == UI_SET_AUTO_LOCK_S) {
-			st->auto_lock_s = clamp16(value, 0, 3600);
-		} else if (id == UI_SET_LONG_PRESS_MS) {
-			st->long_press_ms = clamp16(value, 200, 3000);
-		} else if (id == UI_SET_REPEAT_MS) {
-			st->repeat_ms = clamp16(value, 40, 1000);
-		} else if (id == UI_SET_GPS) {
-			st->gps = value != 0;
-		} else if (id == UI_SET_POS_FORMAT) {
-			st->pos_format = (uint8_t)clamp16(value, 0, POS_FMT_COUNT - 1);
-		} else {
-			st->pos_send_s = clamp16(value, 0, 0xFFFF);
-		}
+		st->gps = value != 0;
 		settings_end(hal_millis());
 		return true;
 	case UI_SET_LANGUAGE:
@@ -633,28 +586,11 @@ bool ui_svc_setting_set(uint8_t id, int32_t value)
 		st->lang[1] = (char)value;
 		settings_end(hal_millis());
 		return true;
-	case UI_SET_KNOB_WHEN_LOCKED:
-		st = settings_begin();
-		st->sound_flags = (uint8_t)(value == 0 ? st->sound_flags | SETTINGS_KNOB_LOCK :
-							st->sound_flags & ~SETTINGS_KNOB_LOCK);
-		settings_end(hal_millis());
-		return true;
-	case UI_SET_HANDSET_SPK:	// ui_svc_apply hands it to radio/speaker_out.h
-		st = settings_begin();
-		st->sound_flags = (uint8_t)(value != 0 ? st->sound_flags | SETTINGS_SOUND_HANDSET_SPK :
-							st->sound_flags & ~SETTINGS_SOUND_HANDSET_SPK);
-		settings_end(hal_millis());
-		return true;
 	case UI_SET_VOLUME:
 		st = settings_begin();
 		st->volume = radio_volume_stored((uint8_t)clamp16(value, 0, RADIO_VOLUME_MAX));
 		settings_end(hal_millis());
 		radio_req_volume((uint8_t)clamp16(value, 0, RADIO_VOLUME_MAX));	// in force now, not at the next reload
-		return true;
-	case UI_SET_BRIGHTNESS:
-		st = settings_begin();
-		st->brightness = (uint8_t)(value < 10 ? 10 : value > 100 ? 100 : value);
-		settings_end(hal_millis());
 		return true;
 	case UI_SET_SQUELCH:
 		st = settings_begin();
@@ -710,16 +646,6 @@ bool ui_svc_setting_set(uint8_t id, int32_t value)
 	case UI_SET_DMR_ID:
 		return dmr_id_post((uint32_t)value);
 #endif
-	case UI_SET_NOISE_REDUCTION:	// ui_svc_apply hands them to the vocoder
-	case UI_SET_MIC_AGC: {
-		// The stored bit is set for "on" with AGC, for "off" with noise reduction (0 = the defaults)
-		uint8_t bit = id == UI_SET_MIC_AGC ? SETTINGS_AUDIO_AGC : SETTINGS_AUDIO_NO_NOISE_REDUCTION;
-		bool set = (value != 0) == (id == UI_SET_MIC_AGC);
-		st = settings_begin();
-		st->accent = (uint8_t)(set ? (st->accent | bit) : (st->accent & ~bit));
-		settings_end(hal_millis());
-		return true;
-	}
 #if CONFIG_DMR_DATA_CORE
 	case UI_SET_CHECK_REPLY:
 	case UI_SET_ALERT_ANSWER:

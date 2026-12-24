@@ -6162,6 +6162,38 @@ static void test_ui_glue(void)
 	CHECK(ui_svc_setting_set(UI_SET_VIBRATE, 1) && ui_svc_setting_get(UI_SET_VIBRATE) == 1);
 	settings_read(&sv);
 	CHECK(!(sv.ui_flags & SETTINGS_UI_NO_VIBRATE));
+	// The settings that are one bit (flag_rows, ui_svc_storage.c): each sets and clears its own bit and no other
+	{
+		static const struct {
+			uint8_t id, mask;
+			uint16_t off;
+			bool inv;	// the stored bit means off
+		} bits[] = {
+			{ UI_SET_MESSAGE_TONE, SETTINGS_UI_MESSAGE_TONE, offsetof(settings_t, ui_flags), false },
+			{ UI_SET_ALIAS_SHOW, SETTINGS_UI_ALIAS, offsetof(settings_t, ui_flags), false },
+			{ UI_SET_VIBRATE, SETTINGS_UI_NO_VIBRATE, offsetof(settings_t, ui_flags), true },
+			{ UI_SET_LABEL_FIRST, SETTINGS_HOME_LABEL_FIRST, offsetof(settings_t, updown_home), false },
+			{ UI_SET_STRIP, SETTINGS_ACCENT_PLAIN, offsetof(settings_t, accent), true },
+			{ UI_SET_NOISE_REDUCTION, SETTINGS_AUDIO_NO_NOISE_REDUCTION, offsetof(settings_t, accent), true },
+			{ UI_SET_MIC_AGC, SETTINGS_AUDIO_AGC, offsetof(settings_t, accent), false },
+			{ UI_SET_KNOB_WHEN_LOCKED, SETTINGS_KNOB_LOCK, offsetof(settings_t, sound_flags), true },
+			{ UI_SET_HANDSET_SPK, SETTINGS_SOUND_HANDSET_SPK, offsetof(settings_t, sound_flags), false },
+		};
+		for (size_t i = 0; i < sizeof bits / sizeof bits[0]; i++) {
+			int32_t was = ui_svc_setting_get(bits[i].id);
+			settings_t want;
+			for (int on = 1; on >= 0; on--) {
+				settings_read(&want);
+				uint8_t *p = (uint8_t *)&want + bits[i].off;
+				*p = (uint8_t)((on != 0) != bits[i].inv ? *p | bits[i].mask : *p & ~bits[i].mask);
+				CHECK(ui_svc_setting_set(bits[i].id, on) && ui_svc_setting_get(bits[i].id) == on);
+				settings_read(&sv);
+				CHECK(memcmp(&sv, &want, sizeof sv) == 0);
+			}
+			CHECK(ui_svc_setting_set(bits[i].id, was));
+		}
+		settings_read(&sv);
+	}
 	// The setting is usable only on a board with a motor; ui_svc_vibrate reaches it through the radio core
 	CHECK(!(ui_svc_feat_radio() & UI_FEAT_VIBRATE));
 	vibrations = 0;
