@@ -163,6 +163,17 @@ if [ -n "$REG_PY" ]; then
 		cat "$OUT/registry-docs.log"
 		bad "generated docs (run tools/boards.py docs; see $OUT/registry-docs.log)"
 	fi
+	# a switch a board got or lost, or that joined or left its variants, has its time in board.toml [switches]
+	if $REG_PY tools/switch_times.py > "$OUT/switch-times.log" 2>&1; then
+		grep '^::warning\|^warning: ' "$OUT/switch-times.log" || true
+		case "$(tail -1 "$OUT/switch-times.log")" in
+		*": skipped") skip "$(tail -1 "$OUT/switch-times.log" | sed 's/: skipped$//')" ;;
+		*) ok "$(tail -1 "$OUT/switch-times.log")" ;;
+		esac
+	else
+		cat "$OUT/switch-times.log"
+		bad "switch times (see $OUT/switch-times.log)"
+	fi
 	# every board's defaults resolve with DMR or FM off (unless the board requires it), as the nightly's fm-minimal and
 	# no-<F> builds turn them off: a default that needs a backend the radio lacks stops print-config, and pull requests
 	# build only one board per platform
