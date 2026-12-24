@@ -11,6 +11,7 @@
 #include "crash/crash.h"
 #include "debuglink/debuglink.h"
 #include "debuglink/debuglink_proto.h"
+#include "debuglink/dl_field.h"
 #include "radio/speaker_out.h"
 #include "radio/beep.h"
 #include "radio/spk_aux.h"
@@ -285,41 +286,33 @@ void debuglink_view_keys(dl_text_t *t)
 // One setting by id (DL radio op SETTING; docs/spec/debuglink.md 3.8)
 static bool set_one(radio_settings_t *s, uint8_t id, uint16_t v)
 {
+#define SET(id, name, max)	[id] = DL_FIELD(radio_settings_t, name, max)
+	static const dl_field_t fields[] = {
+		SET(1, tot_s, 0), SET(2, tot_warn_s, 0), SET(3, bcl, RADIO_BCL_WRONG_TONE), SET(4, roger_beep, 0),
+		SET(5, tx_inhibit, 0), SET(6, scan_resume, 2), SET(7, scan_hold_s, 0), SET(8, scan_delay_ms, 0),
+		SET(9, scan_dwell_ms, 0), SET(10, scan_priority, 0), SET(11, beep_level, 100), SET(12, key_beep, 0),
+		SET(13, vox, RADIO_VOX_ALL), SET(14, vox_level, 10), SET(15, vox_tail_ms, 0), SET(16, rx_save, 3),
+		SET(17, rx_save_idle_s, 0), SET(18, battery_off_s, 0), SET(19, scan_beep, 0), SET(20, reply_s, 0),
+		SET(22, roam_hyst_db, 30), SET(23, roam_probe, 1), SET(24, roam_check_s, 3600), SET(25, roam_beacon_s, 600),
+		SET(26, roam_beacon_len_s, 10), SET(27, roam_survey, 2), SET(28, rpt_beacon, 0),
+		SET(30, dual_delay_ms, RADIO_DUAL_DELAY_MAX_MS),
+#if CONFIG_SFR
+		SET(33, sfr_cwid, RADIO_CWID_CODES - 1), SET(34, sfr_rx, 2),
+#else
+		SET(34, sfr_rx, 1),
+#endif
+	};
+#undef SET
+	// The limits other than a maximum
 	switch (id) {
-	case 1: s->tot_s = v; break;
-	case 2: s->tot_warn_s = (uint8_t)v; break;
-	case 3: if (v > RADIO_BCL_WRONG_TONE) return false; s->bcl = (uint8_t)v; break;
-	case 4: s->roger_beep = v != 0; break;
-	case 5: s->tx_inhibit = v != 0; break;
-	case 6: if (v > 2) return false; s->scan_resume = (uint8_t)v; break;
-	case 7: s->scan_hold_s = (uint8_t)v; break;
-	case 8: s->scan_delay_ms = v; break;
-	case 9: s->scan_dwell_ms = v; break;
-	case 10: s->scan_priority = v != 0; break;
-	case 11: if (v > 100) return false; s->beep_level = (uint8_t)v; break;
-	case 12: s->key_beep = v != 0; break;
-	case 13: if (v > RADIO_VOX_ALL) return false; s->vox = (uint8_t)v; break;
-	case 14: if (v > 10) return false; s->vox_level = (uint8_t)v; break;
-	case 15: s->vox_tail_ms = v; break;
-	case 16: if (v > 3) return false; s->rx_save = (uint8_t)v; break;
-	case 17: s->rx_save_idle_s = v; break;
-	case 18: s->battery_off_s = v; break;
-	case 19: s->scan_beep = v != 0; break;
-	case 20: if (v > 30 && v != RADIO_REPLY_CODEPLUG) return false; s->reply_s = (uint8_t)v; break;
-	case 21: if ((int16_t)v < -125 || (int16_t)v > -60) return false; s->roam_rssi_dbm = (int8_t)(int16_t)v; break;
-	case 22: if (v < 1 || v > 30) return false; s->roam_hyst_db = (uint8_t)v; break;
-	case 23: if (v > 1) return false; s->roam_probe = (uint8_t)v; break;
-	case 24: if (v != 0 && (v < 30 || v > 3600)) return false; s->roam_check_s = v; break;
-	case 25: if (v != 0 && (v < 10 || v > 600)) return false; s->roam_beacon_s = v; break;
-	case 26: if (v < 1 || v > 10) return false; s->roam_beacon_len_s = (uint8_t)v; break;
-	case 27: if (v > 2) return false; s->roam_survey = (uint8_t)v; break;
-	case 28: s->rpt_beacon = v != 0; break;
-	case 30: if (v > RADIO_DUAL_DELAY_MAX_MS) return false; s->dual_delay_ms = v; break;
-	case 33: if (v >= RADIO_CWID_CODES || !CONFIG_SFR) return false; s->sfr_cwid = (uint8_t)v; break;
-	case 34: if (v > 2 || (v == 2 && !CONFIG_SFR)) return false; s->sfr_rx = (uint8_t)v; break;
-	default: return false;
+	case 20: if (v > 30 && v != RADIO_REPLY_CODEPLUG) return false; break;
+	case 21: if ((int16_t)v < -125 || (int16_t)v > -60) return false; s->roam_rssi_dbm = (int8_t)(int16_t)v; return true;
+	case 22: case 26: if (v < 1) return false; break;
+	case 24: if (v != 0 && v < 30) return false; break;
+	case 25: if (v != 0 && v < 10) return false; break;
+	default: break;
 	}
-	return true;
+	return dl_field_set(s, fields, sizeof(fields) / sizeof(fields[0]), id, v);
 }
 
 // SCAN's own command after the radio_scan_cmd_t ones: dual watch selects A (0) or B (1), the pair kept. The UI follows
