@@ -3,10 +3,10 @@
 # Copyright (c) 2026 The RadioFoundry Authors
 """Checks that a branch which changes what a board can have, or what its variants include, records when: the web updater
 reads older builds by those times (board.toml [switches], docs/dev/board-registry.md). It compares every board's switches,
-as the build resolves them, with the base commit's, and prints the entry to add for each change without one.
+as the build resolves them, with the base commit's, and prints the lines to put in for the changes without one.
 
-    tools/switch_times.py [BASE]    BASE: the commit to compare with; by default the first parent of a pull request's merge
-                                    commit in GitHub Actions (fetched), else the merge base with RFOUNDRY_FLOOR_REF
+    tools/switch_times.py [BASE]    BASE: the commit to compare with; by default the first parent of the pull request's or
+                                    merge queue's commit in GitHub Actions (fetched), else the merge base with RFOUNDRY_FLOOR_REF
                                     (default origin/main), as in tools/ci.sh
     tools/switch_times.py --self-test
 
@@ -37,13 +37,15 @@ def git(*args, root=ROOT):
 
 
 def base_commit(root=ROOT):
-    if os.environ.get("GITHUB_BASE_REF"):
-        # the job checks out the merge commit alone. Its own first parent, not the branch's tip now: a later commit there
-        # would read as this branch undoing it
-        if git("rev-parse", "-q", "--verify", "HEAD^2", root=root) is None:
+    queue = os.environ.get("GITHUB_EVENT_NAME") == "merge_group"
+    if queue or os.environ.get("GITHUB_BASE_REF"):
+        # the job checks out one commit alone: the pull request's merge commit, or the queue's commit for it. Its own first
+        # parent, not the branch's tip now: a later commit there would read as this branch undoing it
+        needs = "HEAD^1" if queue else "HEAD^2"
+        if git("rev-parse", "-q", "--verify", needs, root=root) is None:
             git("fetch", "-q", "--no-tags", "--depth=2", "origin", os.environ.get("GITHUB_SHA", "HEAD"), root=root)
-        merge = git("rev-parse", "-q", "--verify", "HEAD^2", root=root) is not None
-        return git("rev-parse", "-q", "--verify", "HEAD^1", root=root) if merge else None
+        found = git("rev-parse", "-q", "--verify", needs, root=root) is not None
+        return git("rev-parse", "-q", "--verify", "HEAD^1", root=root) if found else None
     return git("merge-base", "HEAD", os.environ.get("RFOUNDRY_FLOOR_REF") or "origin/main", root=root)
 
 
@@ -117,6 +119,21 @@ def compare(old, new, now, base_time=0, ignore=()):
     return missing, late
 
 
+def lines(entries, since, variants):
+    """The lines of a board's [switches] with these missing entries in: the whole since, and the new variants entries"""
+    out = []
+    new = [e.split(" = ", 1) for _, key, e in entries if key == "since"]
+    if new:
+        have = {s: "[%s]" % ", ".join(map(str, t)) for s, t in since.items()}
+        out.append("since = { %s }" % ", ".join("%s = %s" % kv for kv in {**have, **dict(new)}.items()))
+    new = [e for _, key, e in entries if key == "variants"]
+    if new and variants:
+        out += ["variants, first in its list (newest first):"] + ["\t" + e for e in new]
+    elif new:
+        out += ["variants = ["] + ["\t" + e for e in new] + ["]"]
+    return out
+
+
 def bench_switches():
     """The feature matrix's Bench group, which the updater leaves out when it compares variants (testSwitches)"""
     sys.path.insert(0, os.path.join(ROOT, "site"))
@@ -142,19 +159,23 @@ def main():
         return 0
     with tempfile.TemporaryDirectory() as tmp:
         export(base, tmp)
+        new = state(ROOT)
         base_time = int(git("show", "-s", "--format=%ct", base))
-        missing, late = compare(state(tmp), state(ROOT), int(time.time()), base_time, bench_switches())
+        missing, late = compare(state(tmp), new, int(time.time()), base_time, bench_switches())
     actions = os.environ.get("GITHUB_ACTIONS") == "true"
     for b, s, at in late:
         text = ("%s: the time of %s, %d, is before the base commit: a build made from main since then would be read wrongly. "
                 "Set it to the time of the last push" % (b, s, at))
         print("::warning file=boards/%s/board.toml,title=Switch time::%s" % (b, text) if actions else "warning: " + text)
-    for b, what, key, entry in missing:
+    for b in sorted({m[0] for m in missing}):
+        entries = [m[1:] for m in missing if m[0] == b]
+        text = ["%s: %s. In boards/%s/board.toml, %s:" % (b, "; ".join(e[0] for e in entries), b,
+                "[switches]" if new[b]["since"] or new[b]["variants"] else "a new table [switches] before [flash]")]
+        text += ["    " + line for line in lines(entries, new[b]["since"], new[b]["variants"])]
         if actions:
-            print("::error file=boards/%s/board.toml,title=Switch without its time::%s: %s. Add to [switches] %s: %s"
-                  % (b, b, what, key, entry))
+            print("::error file=boards/%s/board.toml,title=Switch without its time::%s" % (b, "%0A".join(text)))
         else:
-            print("%s: %s. Add to boards/%s/board.toml [switches] %s:\n    %s" % (b, what, b, key, entry))
+            print("\n".join(text))
     if missing:
         print("switch times: %d change(s) without a time: the web updater would misread older builds "
               "(docs/dev/board-registry.md, [switches])" % len(missing))
@@ -208,6 +229,15 @@ def self_test():
     if late != ([("r", "B", 90)], []):
         bad += 1
         print("FAIL late: %s" % (late,))
+    entries = [("", "since", "B = [9]"), ("", "variants", "{ x },")]
+    for what, got, want in (
+        ("a new table", lines(entries, {}, []), ["since = { B = [9] }", "variants = [", "\t{ x },", "]"]),
+        ("a table there", lines(entries, {"A": [1], "B": [2, 3]}, [{}]),
+         ["since = { A = [1], B = [9] }", "variants, first in its list (newest first):", "\t{ x },"]),
+    ):
+        if got != want:
+            bad += 1
+            print("FAIL lines, %s: %s" % (what, got))
     print("switch times self-test %s (%d failures)" % ("FAILED" if bad else "PASSED", bad))
     return 1 if bad else 0
 

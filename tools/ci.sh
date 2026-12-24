@@ -27,7 +27,7 @@
 # reported as ok / FAIL / skip:
 #   0. registry: boards/*/board.toml and platform/*/platform.toml (tools/boards.py) are well formed and agree
 #      with board.mk, the linker scripts and board_t; tools/rfoundry/rfoundry/registry.json is current; the loader's
-#      self-test
+#      self-test; a board's changed switches have their times (tools/switch_times.py)
 #   1. host tests (make -C tests/host, with each board's boards/<b>/tests/host.mk), and with RFOUNDRY_CI_SANITIZE=1 again
 #      under ASan and UBSan
 #   1b. bench: each bench tool under tools/bench/*/ (its Makefile builds it from core/ sources, e.g. the P25, NXDN and
@@ -165,7 +165,9 @@ if [ -n "$REG_PY" ]; then
 	fi
 	# a switch a board got or lost, or that joined or left its variants, has its time in board.toml [switches]
 	if $REG_PY tools/switch_times.py > "$OUT/switch-times.log" 2>&1; then
-		grep '^::warning\|^warning: ' "$OUT/switch-times.log" || true
+		grep '^::warning' "$OUT/switch-times.log" || true	# a pull request annotation
+		n=$(grep -cE '^(::warning|warning: )' "$OUT/switch-times.log" || true)
+		[ "$n" = 0 ] || warn "switch times: $n older than the base commit (see $OUT/switch-times.log)"
 		case "$(tail -1 "$OUT/switch-times.log")" in
 		*": skipped") skip "$(tail -1 "$OUT/switch-times.log" | sed 's/: skipped$//')" ;;
 		*) ok "$(tail -1 "$OUT/switch-times.log")" ;;
