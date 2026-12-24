@@ -483,7 +483,7 @@ clock`; ? = not known yet). No driver reads the clock yet ([radio-features.md](s
 |---|---:|---:|
 | Default | 704,632 | 588,228 |
 | Maximal (every compatible switch on) | 733,604 | 705,648 |
-| FM only, minimal | 240,436 | 211,604 |
+| FM only, minimal | 240,436 | 211,560 |
 
 Link time optimization is on by default on both radios, for the third-party code too (`LTO_3P=1`). That takes
 about 3.5 KB off the DM-1701's image; the DM-1701 figures above were measured without it.
