@@ -20,6 +20,13 @@
 size_t dl_vfmt(char *buf, size_t cap, const char *fmt, va_list ap);
 size_t dl_fmt(char *buf, size_t cap, const char *fmt, ...) __attribute__((format(printf, 3, 4)));
 
+// A line being written: [p, end) is its room. end is the buffer's last byte (buf + size - 1), writable, for the NUL
+// dl_out appends to the line; what does not fit is cut
+typedef struct {
+	char *p, *end;
+} dl_out_t;
+void dl_out(dl_out_t *o, const char *fmt, ...) __attribute__((format(printf, 2, 3)));
+
 // An appending text buffer for key=value records. full is set once something did not fit (the record is cut at the
 // last whole line that fitted)
 typedef struct {

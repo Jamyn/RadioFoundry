@@ -3,6 +3,7 @@
 // GD-88 SoC A diagnostics page lines: what the bring-up needs to see: the RF chips' IDs, the raw key scan (to name
 // the keys), the ADC channels, the serial chain's outputs, the host UART's overruns, the calibration page and the PA
 // values it gives, the NAND, the link to SoC B, the storage and the settings, the GPS and the DMR modem
+#include "debuglink/dl_fmt.h"
 #include <stddef.h>
 #include "gd88.h"
 #include "config.h"
@@ -18,194 +19,96 @@
 #define DIAG_GPS_LINE		(DIAG_FIXED_LINES + DIAG_STORAGE_LINES)
 #define DIAG_DMR_FIRST		(DIAG_GPS_LINE + 1)
 
-typedef struct {
-	char *p, *end;
-} out_t;
-
-static void put(out_t *o, const char *s)
-{
-	while (*s && o->p < o->end) {
-		*o->p++ = *s++;
-	}
-}
-
-static void put_u(out_t *o, uint32_t v)
-{
-	char t[11];
-	int n = 0;
-	do {
-		t[n++] = (char)('0' + v % 10);
-		v /= 10;
-	} while (v && n < 10);
-	while (n && o->p < o->end) {
-		*o->p++ = t[--n];
-	}
-}
-
-#if CONFIG_DMR
-static void put_i(out_t *o, int32_t v)
-{
-	if (v < 0) {
-		put(o, "-");
-		v = -v;
-	}
-	put_u(o, (uint32_t)v);
-}
-#endif
-
-static void put_x(out_t *o, uint32_t v, int digits)
-{
-	for (int i = digits - 1; i >= 0 && o->p < o->end; i--) {
-		*o->p++ = "0123456789ABCDEF"[(v >> (4 * i)) & 0xF];
-	}
-}
-
 bool gd88_diag_line(uint8_t i, char *buf, uint8_t len)
 {
 	if (len == 0) {
 		return false;
 	}
-	out_t o = { buf, buf + len - 1 };
+	dl_out_t o = { buf, buf + len - 1 };
 	gd88_radio_diag_t d;
 	gd88_radio_diag(&d);
 	switch (i) {
 	case 0:
-		put(&o, "rf ");
-		put_x(&o, d.main_id, 4);
-		put(&o, " lo ");
-		put_x(&o, d.lo_id, 4);
+		dl_out(&o, "rf %04X lo %04X", (unsigned)d.main_id & 0xFFFFu, (unsigned)d.lo_id & 0xFFFFu);
 		break;
 	case 1:
-		put(&o, "rssi ");
-		put_x(&o, d.rssi_raw, 4);
-		put(&o, " n ");
-		put_x(&o, d.noise_raw, 4);
+		dl_out(&o, "rssi %04X n %04X", (unsigned)d.rssi_raw & 0xFFFFu, (unsigned)d.noise_raw & 0xFFFFu);
 		break;
 	case 2:			// the key lines, then the knob's power switch (1 = off)
-		put(&o, "keys ");
-		put_x(&o, gd88_input_raw(), 5);
-		put(&o, " off ");
-		put_u(&o, gd88_power.switch_off());
+		dl_out(&o, "keys %05X off %u", (unsigned)gd88_input_raw() & 0xFFFFFu,
+			(unsigned)gd88_power.switch_off());
 		break;
 	case 3:
-		put(&o, "adc0 ");
-		put_u(&o, hrc_adc_read(GD88_ADC_MIC));
-		put(&o, " 1 ");
-		put_u(&o, hrc_adc_read(GD88_ADC_VOLUME));
-		put(&o, " 2 ");
-		put_u(&o, hrc_adc_read(GD88_ADC_BATTERY));
+		dl_out(&o, "adc0 %u 1 %u 2 %u", (unsigned)hrc_adc_read(GD88_ADC_MIC),
+			(unsigned)hrc_adc_read(GD88_ADC_VOLUME), (unsigned)hrc_adc_read(GD88_ADC_BATTERY));
 		break;
-	case 4:
-		put(&o, "bat ");			// raw then mV, as the other radios (the HIL voltage test reads both)
-		put_u(&o, hrc_adc_read(GD88_ADC_BATTERY));
-		put(&o, " ");
-		put_u(&o, gd88_power.battery_mv());
-		put(&o, "mV vol ");
-		put_u(&o, (uint32_t)gd88_power.volume());
+	case 4:		// raw then mV, as the other radios (the HIL voltage test reads both)
+		dl_out(&o, "bat %u %umV vol %u", (unsigned)hrc_adc_read(GD88_ADC_BATTERY),
+			(unsigned)gd88_power.battery_mv(), (unsigned)gd88_power.volume());
 		break;
-	case 5:
-		put(&o, "rf wr ");
-		put_u(&o, d.rf_writes);
-		put(&o, " ovr ");
-		put_u(&o, hrc_host_uart_overruns());
-		put(&o, " ue ");
-		put_u(&o, hrc_host_uart_line_errors());	// the UART flagged a character: its FIFO overran (interrupts held off)
+	case 5:		// ue: the UART flagged a character, its FIFO overran (interrupts held off)
+		dl_out(&o, "rf wr %u ovr %u ue %u", (unsigned)d.rf_writes, (unsigned)hrc_host_uart_overruns(),
+			(unsigned)hrc_host_uart_line_errors());
 		break;
 	case 6:
-		put(&o, "cal ");
-		put(&o, gd88_cal_source() == GD88_CAL_FLASH ? "flash #" : gd88_cal_source() == GD88_CAL_NAND ? "nand #" : "none");
+		dl_out(&o, "cal %s",
+			gd88_cal_source() == GD88_CAL_FLASH ? "flash #" :
+			gd88_cal_source() == GD88_CAL_NAND ? "nand #" : "none");
 		if (gd88_cal_valid()) {
-			put_u(&o, gd88_cal_counter());
-			put(&o, " c ");
-			put_u(&o, gd88_cal_tx_center());
+			dl_out(&o, "%u c %u", (unsigned)gd88_cal_counter(), (unsigned)gd88_cal_tx_center());
 		}
 		break;
 	case 7:
 		// The PA values the page gives at 446 and 146 MHz, high / low
-		put(&o, "pa ");
-		put_u(&o, gd88_cal_pa(446000000, true));
-		put(&o, "/");
-		put_u(&o, gd88_cal_pa(446000000, false));
-		put(&o, " ");
-		put_u(&o, gd88_cal_pa(146000000, true));
-		put(&o, "/");
-		put_u(&o, gd88_cal_pa(146000000, false));
+		dl_out(&o, "pa %u/%u %u/%u", (unsigned)gd88_cal_pa(446000000, true),
+			(unsigned)gd88_cal_pa(446000000, false), (unsigned)gd88_cal_pa(146000000, true),
+			(unsigned)gd88_cal_pa(146000000, false));
 		break;
 	case 8:
 		// The NAND's ID (98 then the device) and how many page reads needed ECC corrections
-		put(&o, "nand ");
+		dl_out(&o, "nand ");
 		if (nand_store_ready()) {
-			put_x(&o, nand_store_id(), 4);
-			put(&o, " ecc ");
-			put_u(&o, gd88_nand_corrected());
+			dl_out(&o, "%04X ecc %u", (unsigned)nand_store_id() & 0xFFFFu, (unsigned)gd88_nand_corrected());
 		} else {
-			put(&o, "none");
+			dl_out(&o, "none");
 		}
 		break;
 	case 9: {
 		// The serial chain's 64 outputs (chain_gd88.c), high word then low
 		uint64_t c = gd88_chain_shadow();
-		put(&o, "chain ");
-		put_x(&o, (uint32_t)(c >> 32), 8);
-		put(&o, " ");
-		put_x(&o, (uint32_t)c, 8);
+		dl_out(&o, "chain %08X %08X", (unsigned)(c >> 32), (unsigned)c);
 		break;
 	}
 	case 10:
 		// Key scans with PTA9 low that the shared-line gate took for serial data
-		put(&o, "ptt ign ");
-		put_u(&o, gd88_input_ptt_ignored());
+		dl_out(&o, "ptt ign %u", (unsigned)gd88_input_ptt_ignored());
 		break;
 	case 11:
 		// The page's PA rows at the tuned frequency, low / high (0: TX refused here), and the TX state; the levels' drives
 		// are in the core view (tx_drive)
-		put(&o, "tx ");
-		put_u(&o, d.hz / 1000u);
-		put(&o, "k pa ");
-		put_u(&o, d.pa_low);
-		put(&o, "/");
-		put_u(&o, d.pa_high);
-		put(&o, d.transmitting ? " ON" : "");
+		dl_out(&o, "tx %uk pa %u/%u%s", (unsigned)(d.hz / 1000u), (unsigned)d.pa_low, (unsigned)d.pa_high,
+			d.transmitting ? " ON" : "");
 		break;
 	case 12: {
 		// SoC B over UART3: up, its protocol version and flags, its firmware; then frames, bad frames, tunes sent and
 		// resent, and the UART's overruns and line errors
 		gd88_rx2_diag_t r;
 		gd88_rx2_diag(&r);
-		put(&o, "b ");
-		put(&o, r.up ? "up v" : "down v");
-		put_u(&o, r.version);
-		put(&o, " f");
-		put_x(&o, r.flags, 2);
-		put(&o, " ");
-		put(&o, r.fw);
+		dl_out(&o, "b %s%u f%02X %s", r.up ? "up v" : "down v", (unsigned)r.version, (unsigned)r.flags & 0xFFu,
+			r.fw);
 		break;
 	}
 	case 13: {
 		gd88_rx2_diag_t r;
 		gd88_rx2_diag(&r);
-		put(&o, "bl ");
-		put_u(&o, r.frames);
-		put(&o, " x");
-		put_u(&o, r.bad);
-		put(&o, " t");
-		put_u(&o, r.tunes);
-		put(&o, "/");
-		put_u(&o, r.resent);
-		put(&o, " o");
-		put_u(&o, r.uart.overruns);
-		put(&o, " e");
-		put_u(&o, r.uart.line_errors);
+		dl_out(&o, "bl %u x%u t%u/%u o%u e%u", (unsigned)r.frames, (unsigned)r.bad, (unsigned)r.tunes,
+			(unsigned)r.resent, (unsigned)r.uart.overruns, (unsigned)r.uart.line_errors);
 		break;
 	}
 	case 14:
 		// The display: the panel variant in use (ili9341.h), what chose it and the panel's ID
-		put(&o, "lcd v");
-		put_u(&o, gd88_panel_variant());
-		put(&o, " ");
-		put(&o, gd88_panel_source());
-		put(&o, " id ");
-		put_x(&o, gd88_panel_id(), 4);
+		dl_out(&o, "lcd v%u %s id %04X", (unsigned)gd88_panel_variant(), gd88_panel_source(),
+			(unsigned)gd88_panel_id() & 0xFFFFu);
 		break;
 #if CONFIG_NAND_STORAGE
 	case 15:
@@ -216,46 +119,28 @@ bool gd88_diag_line(uint8_t i, char *buf, uint8_t len)
 		// then torn pages the mount set aside, blocks retired since boot and the next sequence number
 		nand_sectors_stats_t st;
 		nand_store_stats(&st);
-		put(&o, "nst ");
+		dl_out(&o, "nst ");
 		if (nand_store_flash.size == 0) {
 			if (st.status == NAND_SECTORS_FOREIGN && i == 15) {
 				// Data RadioFoundry didn't write in its range: nothing touched, no storage. The physical block and how many
-				put(&o, "foreign ");
-				put_u(&o, GD88_NAND_RFOUNDRY_FIRST + st.foreign_block);
-				put(&o, " n");
-				put_u(&o, st.foreign);
+				dl_out(&o, "foreign %u n%u", (unsigned)(GD88_NAND_RFOUNDRY_FIRST + st.foreign_block),
+					(unsigned)st.foreign);
 			} else if (i == 15) {
-				put(&o, "none");
+				dl_out(&o, "none");
 			} else if (i == 16) {
 				// The mount status (nand_sectors_status_t): 0 never mounted (no NAND), 2 bad set-up, 3 foreign
-				put(&o, "st");
-				put_u(&o, st.status);
+				dl_out(&o, "st%u", (unsigned)st.status);
 			} else {
-				put(&o, "-");
+				dl_out(&o, "-");
 			}
 		} else if (i == 15) {
-			put(&o, "u");
-			put_u(&o, st.blocks_used);
-			put(&o, " f");
-			put_u(&o, st.blocks_free);
-			put(&o, " bad");
-			put_u(&o, st.blocks_bad);
+			dl_out(&o, "u%u f%u bad%u", (unsigned)st.blocks_used, (unsigned)st.blocks_free,
+				(unsigned)st.blocks_bad);
 		} else if (i == 16) {
-			put(&o, "w");
-			put_u(&o, st.writes);
-			put(&o, " e");
-			put_u(&o, st.erases);
-			put(&o, " gc");
-			put_u(&o, st.gc_blocks);
-			put(&o, " x");
-			put_u(&o, st.verify_fails);
+			dl_out(&o, "w%u e%u gc%u x%u", (unsigned)st.writes, (unsigned)st.erases, (unsigned)st.gc_blocks,
+				(unsigned)st.verify_fails);
 		} else {
-			put(&o, "t");
-			put_u(&o, st.torn);
-			put(&o, " r");
-			put_u(&o, st.retired);
-			put(&o, " #");
-			put_u(&o, st.seq);
+			dl_out(&o, "t%u r%u #%u", (unsigned)st.torn, (unsigned)st.retired, (unsigned)st.seq);
 		}
 		break;
 	}
@@ -264,14 +149,8 @@ bool gd88_diag_line(uint8_t i, char *buf, uint8_t len)
 		static const char *const load[] = { "ram", "dflt", "load", "upgr", "frgn" };
 		settings_stats_t st;
 		settings_get_stats(&st);
-		put(&o, "set ");
-		put(&o, st.load < sizeof(load) / sizeof(load[0]) ? load[st.load] : "?");
-		put(&o, " #");
-		put_u(&o, st.seq);
-		put(&o, " s");
-		put_u(&o, st.saves);
-		put(&o, " f");
-		put_u(&o, st.failures);
+		dl_out(&o, "set %s #%u s%u f%u", st.load < sizeof(load) / sizeof(load[0]) ? load[st.load] : "?",
+			(unsigned)st.seq, (unsigned)st.saves, (unsigned)st.failures);
 		break;
 	}
 	case 19: {
@@ -280,21 +159,14 @@ bool gd88_diag_line(uint8_t i, char *buf, uint8_t len)
 		// block when foreign data stopped it
 		nand_blocks_stats_t st;
 		nand_store_ext_stats(&st);
-		put(&o, "iddb ");
+		dl_out(&o, "iddb ");
 		if (st.status == NAND_BLOCKS_MOUNTED) {
-			put_u(&o, st.blocks_used);
-			put(&o, " free ");
-			put_u(&o, st.blocks_free);
-			put(&o, " bad ");
-			put_u(&o, st.blocks_bad);
-			put(&o, " lost ");
-			put_u(&o, st.lost);
+			dl_out(&o, "%u free %u bad %u lost %u", (unsigned)st.blocks_used, (unsigned)st.blocks_free,
+				(unsigned)st.blocks_bad, (unsigned)st.lost);
 		} else {
-			put(&o, "off ");
-			put_u(&o, st.status);
+			dl_out(&o, "off %u", (unsigned)st.status);
 			if (st.status == NAND_BLOCKS_FOREIGN) {
-				put(&o, " ");
-				put_u(&o, GD88_NAND_IDDB_FIRST + st.foreign_block);
+				dl_out(&o, " %u", (unsigned)(GD88_NAND_IDDB_FIRST + st.foreign_block));
 			}
 		}
 		break;
@@ -307,15 +179,10 @@ bool gd88_diag_line(uint8_t i, char *buf, uint8_t len)
 #if CONFIG_GPS
 			uint32_t good, bad, n, baud;
 			board_gps_counts(&good, &bad, &n, &baud);
-			put(&o, board_has_gps() ? "gps yes " : "gps no ");
-			put_u(&o, good);
-			put(&o, "/");
-			put_u(&o, bad);
-			put(&o, " b");
-			put_u(&o, n);
-			put(&o, board_gps_running() ? " on" : " off");
+			dl_out(&o, "%s%u/%u b%u%s", board_has_gps() ? "gps yes " : "gps no ", (unsigned)good,
+				(unsigned)bad, (unsigned)n, board_gps_running() ? " on" : " off");
 #else
-			put(&o, "gps not built");
+			dl_out(&o, "gps not built");
 #endif
 			break;
 		}
@@ -327,30 +194,21 @@ bool gd88_diag_line(uint8_t i, char *buf, uint8_t len)
 		}
 		if (i == DIAG_DMR_FIRST + HRC_DMR_DIAG_LINES) {
 			uint32_t ph = gd88_dmr_phase();
-			put(&o, "codec ");	// three digits, as the other radios print it (the HIL codec check)
+			dl_out(&o, "codec ");	// three digits, as the other radios print it (the HIL codec check)
 			if (hrc_vocoder_tag() != 0) {
-				put(&o, hrc_vocoder_tag() < 100 ? "0" : "");
-				put_u(&o, hrc_vocoder_tag());
+				dl_out(&o, "%s%u", hrc_vocoder_tag() < 100 ? "0" : "", (unsigned)hrc_vocoder_tag());
 			} else {
-				put(&o, "none");
+				dl_out(&o, "none");
 			}
-			put(&o, " ph ");
-			put_i(&o, (int32_t)(ph << 2) >> 18);		// b29:16, a 14-bit signed value
-			put(&o, "/");
-			put_i(&o, (int32_t)(ph << 18) >> 18);		// b13:0
+			dl_out(&o, " ph %d/%d", (int)((int32_t)(ph << 2) >> 18),	// b29:16, a 14-bit signed value
+				(int)((int32_t)(ph << 18) >> 18));			// b13:0
 			break;
 		}
 		if (i == DIAG_DMR_FIRST + HRC_DMR_DIAG_LINES + 3) {
 			// The speaker path: the amplifier, its requests (FM receive audio open, the modem's PCM) and the modem's
 			// ring play. The amplifier on with neither request, or for the PCM with ring play off, sounds as a hum
-			put(&o, "spk a");
-			put_u(&o, gd88_path_speaker_wanted());
-			put(&o, " o");
-			put_u(&o, d.audio_open);
-			put(&o, " p");
-			put_u(&o, d.pcm_on);
-			put(&o, " r");
-			put_u(&o, gd88_dmr_ring_play());
+			dl_out(&o, "spk a%u o%u p%u r%u", (unsigned)gd88_path_speaker_wanted(), (unsigned)d.audio_open,
+				(unsigned)d.pcm_on, (unsigned)gd88_dmr_ring_play());
 			break;
 		}
 #if GD88_TX
@@ -359,17 +217,9 @@ bool gd88_diag_line(uint8_t i, char *buf, uint8_t len)
 			// (R: RF RX interrupt, T: slot tick, A: abort), and how many ramp downs started late, the last by how much
 			hrc_rfburst_stats_t t;
 			hrc_rfburst_stats(&t);
-			put(&o, "b");
-			put_u(&o, t.bursts);
-			put(&o, "/");
-			put_u(&o, t.ends);
-			put(&o, " rx");
-			put_u(&o, t.rfrx_ints);
-			put(&o, t.last_by == 'R' ? " R" : t.last_by == 'T' ? " T" : t.last_by == 'A' ? " A" : " -");
-			put(&o, " L");
-			put_u(&o, t.late);
-			put(&o, "/");
-			put_u(&o, t.last_late_us);
+			dl_out(&o, "b%u/%u rx%u%s L%u/%u", (unsigned)t.bursts, (unsigned)t.ends, (unsigned)t.rfrx_ints,
+				t.last_by == 'R' ? " R" : t.last_by == 'T' ? " T" : t.last_by == 'A' ? " A" : " -",
+				(unsigned)t.late, (unsigned)t.last_late_us);
 			break;
 		}
 		if (i == DIAG_DMR_FIRST + HRC_DMR_DIAG_LINES + 2) {
@@ -378,18 +228,9 @@ bool gd88_diag_line(uint8_t i, char *buf, uint8_t len)
 			// earlier the first burst was timed than its interrupt
 			hrc_rfburst_stats_t t;
 			hrc_rfburst_stats(&t);
-			put(&o, "up w");
-			put_u(&o, t.wake_max_us);
-			put(&o, " u");
-			put_u(&o, t.up_min_us);
-			put(&o, "..");
-			put_u(&o, t.up_max_us);
-			put(&o, " g");
-			put_u(&o, t.grid_max_us);
-			put(&o, "/");
-			put_u(&o, t.regridded);
-			put(&o, " f");
-			put_u(&o, t.first_retimed_us);
+			dl_out(&o, "up w%u u%u..%u g%u/%u f%u", (unsigned)t.wake_max_us, (unsigned)t.up_min_us,
+				(unsigned)t.up_max_us, (unsigned)t.grid_max_us, (unsigned)t.regridded,
+				(unsigned)t.first_retimed_us);
 			break;
 		}
 #endif
