@@ -149,6 +149,19 @@ class Generate(unittest.TestCase):
                                "VOLUME": b"Volume ", "BAD": b"Bad", "RX": b"RX"})
         self.assertEqual({k: i18n.tr(ids, translated, english, None, k) for k in ids}["DONE"], b"Done")
 
+    def test_repeated_strings_are_references(self):
+        strings = [b"", b"Power saving", b"saving", b"Off", b"Power saving", b"aving", b"x", b"Volume", b"saving"] * 3
+        blob, offs = i18n.string_table(strings)
+        self.assertEqual([i18n.lookup(blob, offs, i) for i in range(len(strings))], strings)
+        self.assertEqual(blob.count(b"saving"), 1)
+        self.assertEqual(blob.count(b"Volume"), 1)
+        # Past the first 16 KB a reference needs the next first byte
+        strings = [b"%06d" % i for i in range(3000)] * 2
+        blob, offs = i18n.string_table(strings)
+        self.assertEqual([i18n.lookup(blob, offs, i) for i in range(len(strings))], strings)
+        with self.assertRaises(i18n.I18nError):
+            i18n.string_table([b"\x01bad"])
+
     def test_translation_for_other_english_is_not_used(self):
         # a catalog not synced since the English changed: its translation was made for other text
         found = scan(SRC.replace('TRN(DONE, "Done")', 'TRN(DONE, "Done!")').replace('TR(DONE, "Done")',
