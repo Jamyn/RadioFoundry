@@ -18,8 +18,9 @@ static uint32_t last;		// the cycle count at the last read
 static uint32_t now_us, us_cycles;	// microseconds, and the cycles past the last one
 static uint32_t now_ms, ms_us;	// milliseconds, and the microseconds past the last one
 
-// Folds the cycles since the last call in (interrupts off: any task or interrupt may read the clock)
-static void fold(void)
+// Folds the cycles since the last call in (interrupts off: any task or interrupt may read the clock) and returns the
+// milliseconds: hal_millis() is then one call wherever it is inlined
+static uint32_t fold(void)
 {
 	uint32_t primask = __get_PRIMASK();
 	__disable_irq();
@@ -36,9 +37,11 @@ static void fold(void)
 	now_us += q;
 	us_cycles = r;
 	uint32_t t = ms_us + q;
-	now_ms += t / 1000u;
+	uint32_t ms = now_ms + t / 1000u;
+	now_ms = ms;
 	ms_us = t % 1000u;
 	__set_PRIMASK(primask);
+	return ms;
 }
 
 void stm32_time_init(void)
@@ -52,8 +55,7 @@ void stm32_time_init(void)
 
 uint32_t hal_millis(void)
 {
-	fold();
-	return now_ms;
+	return fold();
 }
 
 uint32_t hal_micros(void)
