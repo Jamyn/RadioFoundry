@@ -98,7 +98,6 @@ static struct {
 	volatile uint32_t rx_tune_hz;	// the AT1846S receive frequency: rx_hz plus the DMR receive offset (uvf_dmr_rx_offset_hz)
 	volatile bool rf_isr_dirty;	// the ISR wrote the AT1846S behind the task-level driver
 	volatile bool rf_rx_pending;	// a back-to-RX write was skipped: retry at the next timeslot interrupt
-	volatile uint8_t rf_page;	// AT1846S page last written to reg 0x7F, 0xFF unknown
 	volatile int8_t rf_ref;		// calibrated HR_C6000 MOD1 offset (4:0x04) for the RX frequency
 	volatile bool rf_direct;	// this burst was keyed without the idle step: 4:0x04 raised, the receiver not retuned
 	bool (*sfr_repeats)(void);	// asked at each burst: an SFR repeats now, direct keying allowed (dmr_direct_query)
@@ -114,7 +113,9 @@ static struct {
 	bool key_timed;		// this burst's drop is the timer's
 	volatile uint32_t key_apc;	// the drive now: what the PA point keys with
 	uint32_t rf_skipped, rf_unarmed, rf_rx_retries;
-} r = { .rf_page = 0xFF };
+} r;
+// AT1846S page last written to reg 0x7F, 0xFF unknown. Not in r: its initializer would put all of r in flash
+static volatile uint8_t rf_page = 0xFF;
 
 static I2C_HandleTypeDef i2c3;
 static DAC_HandleTypeDef dac;
@@ -232,11 +233,11 @@ static bool rf_write(void *ctx, uint8_t reg, uint16_t val)
 {
 	uint8_t buf[2] = { (uint8_t)(val >> 8), (uint8_t)val };
 	if (reg == 0x7F) {
-		r.rf_page = 0xFF;	// unknown until the write is through (the modem ISRs only write on page 0)
+		rf_page = 0xFF;	// unknown until the write is through (the modem ISRs only write on page 0)
 	}
 	bool ok = i2c_xfer(reg, buf, true);
 	if (ok && reg == 0x7F) {
-		r.rf_page = (uint8_t)val;
+		rf_page = (uint8_t)val;
 	}
 	return ok;
 }
@@ -245,7 +246,7 @@ static bool rf_write(void *ctx, uint8_t reg, uint16_t val)
 // transfer owns I2C3 or the chip is on another page. Never touches the task-level driver's cache
 static bool rf_isr_write(uint8_t reg, uint16_t val)
 {
-	if (r.rf_page != 0 || HAL_I2C_GetState(&i2c3) != HAL_I2C_STATE_READY) {
+	if (rf_page != 0 || HAL_I2C_GetState(&i2c3) != HAL_I2C_STATE_READY) {
 		return false;
 	}
 	uint8_t buf[2] = { (uint8_t)(val >> 8), (uint8_t)val };
