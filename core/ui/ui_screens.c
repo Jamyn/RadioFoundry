@@ -17,6 +17,18 @@
 #include "dmr/trunk/t3_ms.h"	// the engine's states, for the trunked status words
 #endif
 
+// Text in the middle of the screen's width
+static __attribute__((noinline)) void text_center(const font_t *f, int y, const char *s, color_t c)
+{
+	gfx_text(f, (gfx_width() - gfx_text_width(f, s)) / 2, y, s, c);
+}
+
+// Text that ends at x_end
+static __attribute__((noinline)) void text_right(const font_t *f, int x_end, int y, const char *s, color_t c)
+{
+	gfx_text(f, x_end - gfx_text_width(f, s), y, s, c);
+}
+
 ui_layout_t ui_layout;
 static const font_t *font_largest;	// the large text setting's font (large_font)
 
@@ -797,10 +809,10 @@ void ui_draw_hint(const char *text, bool toast)
 			top = overlay_top(y);
 		}
 		gfx_fill(0, top, w, gfx_height() - top, bg);
-		gfx_text(f, (w - gfx_text_width(f, fit)) / 2, y, fit, fg);
+		text_center(f, y, fit, fg);
 		if (second[0]) {
 			gfx_text_fit(f, second, w - 2, fit, sizeof fit);
-			gfx_text(f, (w - gfx_text_width(f, fit)) / 2, y + f->h, fit, fg);
+			text_center(f, y + f->h, fit, fg);
 		}
 		return;
 	}
@@ -834,7 +846,7 @@ void ui_draw_hint(const char *text, bool toast)
 		rw = w - 2 * margin;
 	if (right[0]) {
 		gfx_text_fit(f, right, rw, fit, sizeof fit);
-		gfx_text(f, w - margin - gfx_text_width(f, fit), L->hint_y, fit, fg);
+		text_right(f, w - margin, L->hint_y, fit, fg);
 	}
 	if (left[0]) {
 		gfx_text_fit(f, left, w - 2 * margin - (right[0] ? rw + f->w : 0), fit, sizeof fit);
@@ -1015,11 +1027,11 @@ void ui_draw_splash(const char *board_name, const char *version, const char *lin
 		for (int i = 0; i < 2; i++) {
 			if (lines[i][0] == '\0')
 				continue;
-			gfx_text(lf, (w - gfx_text_width(lf, lines[i])) / 2, y, lines[i], ui_col.fg);
+			text_center(lf, y, lines[i], ui_col.fg);
 			y += lf->h;
 		}
 	}
-	gfx_text(ff, (w - gfx_text_width(ff, foot)) / 2, foot_y, foot, ui_col.dim);
+	text_center(ff, foot_y, foot, ui_col.dim);
 }
 
 // --- Home ---
@@ -1869,13 +1881,13 @@ void ui_draw_incoming_call(const radio_view_t *v, const ui_state_t *s, const cha
 	y += title_font->h + gap;
 	if (named) {
 		gfx_text_fit(L->small, name, w - 4, fit, sizeof fit);
-		gfx_text(L->small, (w - gfx_text_width(L->small, fit)) / 2, y, fit, ui_col.fg);
+		text_center(L->small, y, fit, ui_col.fg);
 		y += L->small->h;
 	}
-	gfx_text(id_font, (w - gfx_text_width(id_font, id)) / 2, y, id, ui_col.fg);
+	text_center(id_font, y, id, ui_col.fg);
 	y += id_font->h + gap;
 	for (int i = 0; i < lines; i++, y += L->small->h)
-		gfx_text(L->small, (w - gfx_text_width(L->small, prompt[i])) / 2, y, prompt[i], ui_col.fg);
+		text_center(L->small, y, prompt[i], ui_col.fg);
 }
 
 // What the radio is doing on the trunked channel's system (dmr-trunking.md 12.4); *warn: something the user should see
@@ -2144,7 +2156,7 @@ static void draw_last_heard_ysf(const ui_state_t *s, int y)
 	int cw = gfx_text_width(sm, fit);
 	gfx_text(sm, 0, y, fit, ui_col.fg);
 	gfx_text_fit(sm, where, w - cw - sm->w, fit, sizeof fit);
-	gfx_text(sm, w - gfx_text_width(sm, fit), y, fit, ui_col.dim);
+	text_right(sm, w, y, fit, ui_col.dim);
 }
 #endif
 
@@ -3163,7 +3175,7 @@ static void dual_activity(const radio_view_t *v, const ui_state_t *s, int y, int
 		if (!v->aprs_tx) {
 			sb_init(&b, buf, sizeof buf);
 			sb_mmss(&b, v->tx_elapsed_ms / 1000u);
-			gfx_text(sm, w - gfx_text_width(sm, buf), y, buf, ui_col.fg);
+			text_right(sm, w, y, buf, ui_col.fg);
 		}
 		y += sm->h;
 		lines--;
@@ -3370,7 +3382,7 @@ void ui_draw_banner(const ui_state_t *s)
 	uint32_t left = (int32_t)(bn->until_ms - s->now_ms) > 0 ? bn->until_ms - s->now_ms : 0;
 	sb_u32(&b, (left + 999u) / 1000u, 1);
 	sb_chr(&b, 's');
-	gfx_text(f, w - 2 - gfx_text_width(f, sec), ty, sec, gfx_bpp() == 1 ? fg : ui_col.dim);
+	text_right(f, w - 2, ty, sec, gfx_bpp() == 1 ? fg : ui_col.dim);
 }
 
 // --- List screens (Hub, Contacts, Find, Settings, ...): title, optional header and body, rows, hint ---
@@ -3744,9 +3756,9 @@ void ui_draw_emergency(const radio_view_t *v, const ui_state_t *s, uint32_t id, 
 	const font_t *big = gfx_text_width(L->large, word) <= w ? L->large : L->medium;
 	if (gfx_bpp() == 1) {
 		gfx_fill(0, y, w, big->h, ui_col.fg);
-		gfx_text(big, (w - gfx_text_width(big, word)) / 2, y, word, ui_col.bg);
+		text_center(big, y, word, ui_col.bg);
 	} else {
-		gfx_text(big, (w - gfx_text_width(big, word)) / 2, y, word, fg);
+		text_center(big, y, word, fg);
 	}
 	y += big->h + 2;
 	sb_init(&b, buf, sizeof buf);
@@ -3756,13 +3768,13 @@ void ui_draw_emergency(const radio_view_t *v, const ui_state_t *s, uint32_t id, 
 		sb_u32(&b, id, 1);
 	char fit[40];
 	gfx_text_fit(L->medium, buf, w, fit, sizeof fit);
-	gfx_text(L->medium, (w - gfx_text_width(L->medium, fit)) / 2, y, fit, fg);
+	text_center(L->medium, y, fit, fg);
 	y += L->medium->h;
 	if (name != NULL && name[0] && y + L->small->h <= L->hint_y) {
 		sb_init(&b, buf, sizeof buf);
 		sb_str(&b, "ID ");
 		sb_u32(&b, id, 1);
-		gfx_text(L->small, (w - gfx_text_width(L->small, buf)) / 2, y, buf, fg);
+		text_center(L->small, y, buf, fg);
 	}
 	ui_draw_hint(s->toast != NULL ? s->toast : TR(EMERG_HINT, "OK acknowledge  Back hide"), s->toast != NULL);
 }
@@ -3818,7 +3830,7 @@ __attribute__((noinline)) void ui_draw_volume_bar(const ui_state_t *s, bool top)
 		sbuf_t b;
 		sb_init(&b, num, sizeof num);
 		sb_u32(&b, (uint32_t)step, 1);
-		gfx_text(f, w - 2 - gfx_text_width(f, num), y, num, ui_col.fg);
+		text_right(f, w - 2, y, num, ui_col.fg);
 		volume_segments(lw + 6, y + 1, w - lw - nw - 12, f->h - 2, step);
 	}
 }
@@ -3841,7 +3853,7 @@ void ui_draw_volume(const radio_view_t *v, const ui_state_t *s)
 	const font_t *big = L->large;
 	if (gfx_text_width(big, buf) > w)
 		big = L->medium;
-	gfx_text(big, (w - gfx_text_width(big, buf)) / 2, y, buf, ui_col.fg);
+	text_center(big, y, buf, ui_col.fg);
 	y += big->h + 6;
 	volume_segments(4, y, w - 8, L->row_h > 10 ? L->row_h : 10, s->volume);
 	ui_draw_bottom(s, TR(VOL_HINT, "Up Down change  OK done"));
