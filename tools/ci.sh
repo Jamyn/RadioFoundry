@@ -5,7 +5,7 @@
 # The release gate: everything CI runs, in one script (docs/testing/README.md).
 #
 #   tools/ci.sh                 host tests, Python checks, every board with its feature matrix, license checks
-#   tools/ci.sh --quick         the same with only each board's default and maximal builds (no matrix)
+#   tools/ci.sh --quick         the same with only each board's default, maximal and quick = true builds (no matrix)
 #   tools/ci.sh --board dm1701  one board only (or a comma separated list: --board dm1701,md380); an unknown id fails
 #   tools/ci.sh --toolchain arm every board whose platform builds with that toolchain (platform.toml [toolchain] id,
 #                               or a comma separated list), from the registry; what each CI firmware job runs
@@ -58,7 +58,7 @@
 #        <value>            each build option value but the first (board.toml [[build_options]], e.g. a band),
 #                           default config; not with --matrix
 #        <extra>            each board.toml [ci] extra configuration (e.g. a bench diagnostic with the variables it
-#                           needs to fit)
+#                           needs to fit); with --quick only those with quick = true, the ones closest to full
 #      and each platform.toml stubs entry (a flash stub: make -C <dir> all check) of a platform with a selected board,
 #      with that platform's compiler.
 #      Each must build with zero compiler and linker warnings. Sizes go to build/ci/size-report.md. The default and the
@@ -503,7 +503,7 @@ build() {
 	target=$(make -s BOARD="$b" BUILD="$dir" "$@" print-vars VARS=TARGET | sed 's/^TARGET=//')	# build options name it
 	rm -f "$target.elf"		# always relink: the size report reads the linker's memory-usage lines
 	if ! make BOARD="$b" BUILD="$dir" -j"$JOBS" "$@" > "$log" 2>&1; then
-		grep -E 'error|undefined' "$log" | head -10
+		grep -E 'error|undefined|overflowed' "$log" | head -10
 		bad "$b $name: build failed ($*; see $log)"
 		echo "| $b | $name | build failed | | | | |" >> "$REPORT"
 		return
@@ -637,6 +637,9 @@ for bm in boards/*/board.mk boards/*/; do
 		# The board's [ci] extra configurations (a diagnostic only one board carries, with what it needs to fit)
 		builds "$b" --extra
 		build "$b" fm-minimal CONFIG_DMR=n CONFIG_USB=n CONFIG_VFO=n CONFIG_DIAG=n CONFIG_SUBTONE=n CONFIG_FONT_XL=n
+	else
+		# The extras closest to full: a pull request that no longer fits them fails here, not in the matrix
+		builds "$b" --extra --quick
 	fi
 	# A switch whose parent is left out (everything that needs DMR on a board where DMR isn't written) is left out too:
 	# config/features.mk's checks name one such switch per pass, until the set passes them

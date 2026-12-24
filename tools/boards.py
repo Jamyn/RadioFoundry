@@ -235,7 +235,9 @@ BOARD_SCHEMA = {
                                                              # matches each listed version)
                                                              "stock_pattern": _opt(str)}))})),
     # ram_static: the most static RAM the default build may use, in bytes (docs/dev/ram.md; ci.sh's firmware step)
-    "ci": _opt({"extra": _opt(("list", {"name": _req(str), "make": _req(STR_LIST)})), "ram_static": _opt(int)}),
+    # extra: more configurations ci.sh builds, those with quick = true with --quick too
+    "ci": _opt({"extra": _opt(("list", {"name": _req(str), "make": _req(STR_LIST), "quick": _opt(bool)})),
+                "ram_static": _opt(int)}),
     "flash": _req({
         "family": _req(tuple(FAMILIES)),
         "keep_codec": _req(bool),
@@ -1062,8 +1064,10 @@ class Board:
                 out.append((v["id"], ["%s=%s" % (o["name"], v["id"])]))
         return out
 
-    def ci_extra(self):
-        return [(e["name"], list(e["make"])) for e in self.data.get("ci", {}).get("extra", [])]
+    def ci_extra(self, quick=False):
+        """The [ci] extra configurations; quick: only those ci.sh --quick builds too (quick = true)."""
+        return [(e["name"], list(e["make"])) for e in self.data.get("ci", {}).get("extra", [])
+                if e.get("quick") or not quick]
 
 
 def _read_toml(path):
@@ -2176,6 +2180,13 @@ def self_test():
     ok(stamp_bad({"model": "R-1", "looks": [], "flash": {"anytone": {"models": {}, "stamp": {"X": "R-1"}}}}) ==
        ["flash.anytone.stamp: no look gives a model, so nothing is stamped"], "stamp: a map without look models")
 
+    # the [ci] extras: all of them (the matrix), and those ci.sh --quick builds on every pull request
+    xb = Board.__new__(Board)
+    xb.data = {"ci": {"extra": [{"name": "x", "make": ["A=y"]}, {"name": "tight", "quick": True, "make": ["B=y"]},
+                                {"name": "z", "quick": False, "make": []}]}}
+    ok([n for n, _ in xb.ci_extra()] == ["x", "tight", "z"] and xb.ci_extra(quick=True) == [("tight", ["B=y"])],
+       "ci_extra: quick takes only quick = true")
+
     # list's selection (ci.sh --platform, the workflows' per-platform jobs)
     from types import SimpleNamespace as NS
     fp = {p: NS(id=p, data={"toolchain": {"id": t}}) for p, t in (("p1", "t1"), ("p2", "t2"), ("p3", "t1"))}
@@ -2754,6 +2765,7 @@ def main(argv=None):
     p = sub.add_parser("builds", help="a board's images besides the default ('name make-args', one per line)")
     p.add_argument("board")
     p.add_argument("--extra", action="store_true", help="the [ci] extra configurations instead")
+    p.add_argument("--quick", action="store_true", help="with --extra: only those with quick = true")
     p = sub.add_parser("json", help="the merged view")
     p.add_argument("--for", dest="view", choices=("all", "rfoundry", "site", "build"), default="all",
                    help="all: every field; rfoundry: the flashing tools' registry.json; site: the web site's boards; "
@@ -2821,7 +2833,7 @@ def main(argv=None):
             if a.board not in boards:
                 raise RegistryError("unknown board %r (known: %s)" % (a.board, ", ".join(boards)))
             b = boards[a.board]
-            for name, args in (b.ci_extra() if a.extra else b.builds()):
+            for name, args in (b.ci_extra(a.quick) if a.extra else b.builds()):
                 print(" ".join([name] + args))
         elif a.cmd == "json":
             text = dumps({"rfoundry": rfoundry_view, "site": site_view, "build": build_view,

@@ -132,7 +132,7 @@ to the build directory and the image: `make BOARD=<id> BAND=vhf` writes `build/<
 
 | Key | Meaning |
 |---|---|
-| `extra` | A list of `{ name, make }`: more configurations ci.sh builds for this board, with their make arguments |
+| `extra` | A list of `{ name, make, quick }`: more configurations ci.sh builds for this board, with their make arguments. `quick = true` (optional): `--quick` builds it too, so every pull request does. Set it on a configuration close to full |
 | `ram_static` | The most static RAM the default build may use, in bytes, rounded up to a 512 B step. ci.sh's firmware step needs it ([RAM](ram.md)) |
 
 ### [flash]
@@ -340,7 +340,7 @@ example `ARM_GCC_VERSION`) to a literal other than the pin: take it from `platfo
 | `tools/boards.py list [--platform P[,Q]] [--toolchain T[,U]] [--release R] [--comma]` | Board ids; an unknown platform or toolchain fails. `tools/ci.sh --toolchain` and the CI workflows select boards with it |
 | `tools/boards.py get <id> [key.path]` | One value; a list prints one item per line |
 | `tools/boards.py platform <p> [key.path]` | One platform value |
-| `tools/boards.py builds <id> [--extra]` | The board's builds besides the default, or its `[ci]` extras |
+| `tools/boards.py builds <id> [--extra [--quick]]` | The board's builds besides the default, or its `[ci]` extras; `--quick`: only those with `quick = true` |
 | `tools/boards.py json [--for all\|rfoundry\|build]` | A merged view, below |
 | `tools/boards.py check` | Every inconsistency, and every radio named outside its own places ([Radio names](#radio-names)); ci.sh's registry step runs it |
 | `tools/boards.py docs [--check] [--floor REF]` | Writes the generated blocks of the README, the user manual's radio pages, the feature matrix (its Built by default table, and its Checked on each radio table from the bring-up records in `docs/testing/results/`), the bug report form's and the pull request template's radio lists, and the survey's Port cells (`tools/registry_docs.py`). `--check` lists the stale ones instead; `--floor REF` fails when a radio's marks or status in the README read lower than at commit `REF`. ci.sh runs `--check --floor origin/main` |
