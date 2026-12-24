@@ -15,7 +15,7 @@
 #include "position/position.h"
 #endif
 
-#define GPS_TASK_STACK		384	// words: the position service's NMEA parser runs on it
+#define GPS_TASK_STACK		336	// words: the position service's NMEA parser runs on it
 #define GPS_TASK_PRIORITY	1
 #define GPS_POLL_MS		20
 #define GPS_IRQ_PRIORITY	7	// numerically >= 4: may call FreeRTOS, doesn't need to
