@@ -470,8 +470,8 @@ static int64_t cos_rad(int64_t t)
 }
 
 // cos of a phase in 1/65536 turn, x 2^30: folded to the first quarter, then the series to x^8 (2.5e-5 off at most),
-// so no floating point and no library cosine are built in
-static int64_t cos_turn(uint32_t ph)
+// so no floating point and no library cosine are built in. One copy: inlined at each call it costs flash
+static __attribute__((noinline)) int64_t cos_turn(uint32_t ph)
 {
 	int64_t t;
 	int sign = 1;
