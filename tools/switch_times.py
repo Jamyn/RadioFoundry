@@ -6,7 +6,8 @@ reads older builds by those times (board.toml [switches], docs/dev/board-registr
 as the build resolves them, with the base commit's, and prints the entry to add for each change without one.
 
     tools/switch_times.py [BASE]    BASE: the commit to compare with; by default the first parent of a pull request's merge
-                                    commit in GitHub Actions (fetched), else the merge base with origin/main
+                                    commit in GitHub Actions (fetched), else the merge base with RFOUNDRY_FLOOR_REF
+                                    (default origin/main), as in tools/ci.sh
     tools/switch_times.py --self-test
 
 A switch new to the tree needs no entry here: its time is in site/static/js/flasher/switchsince.js, which has its own test.
@@ -43,7 +44,7 @@ def base_commit(root=ROOT):
             git("fetch", "-q", "--no-tags", "--depth=2", "origin", os.environ.get("GITHUB_SHA", "HEAD"), root=root)
         merge = git("rev-parse", "-q", "--verify", "HEAD^2", root=root) is not None
         return git("rev-parse", "-q", "--verify", "HEAD^1", root=root) if merge else None
-    return git("merge-base", "HEAD", "origin/main", root=root)
+    return git("merge-base", "HEAD", os.environ.get("RFOUNDRY_FLOOR_REF") or "origin/main", root=root)
 
 
 def state(root):
@@ -53,11 +54,11 @@ def state(root):
     # full is no variant to make: it is the board's defaults
     ids = ["full"] + sorted(f[:-3] for f in os.listdir(os.path.join(root, "config", "variants")) if f.endswith(".mk"))
     toml = {b: boards._read_toml(os.path.join(root, "boards", b, "board.toml")) for b in boards.board_dirs(root)}
-    # a part of another board (its second SoC) has no builds of its own to update
-    toml = {b: d for b, d in toml.items() if d.get("part_of") is None}
+    # a radio's second SoC has no builds of its own to update; the board of a hardware variant does (boards.site_view)
+    toml = {b: d for b, d in toml.items() if d.get("part_of") is None or d.get("variant_of")}
     names = ["FEATURES", "BOARD_UNSUPPORTED", "BOARD_NOT_WRITTEN"] + ["CONFIG_" + n for n in configs]
     with concurrent.futures.ThreadPoolExecutor(os.cpu_count() or 1) as pool:
-        got = {(b, v): pool.submit(boards.make_vars, root, b, names, () if v == "full" else ("VARIANT=" + v,))
+        got = {(b, v): pool.submit(boards.make_vars, root, b, names, ("VARIANT=" + ("" if v == "full" else v),))
                for b in toml for v in ids}
         got = {k: f.result() for k, f in got.items()}
     out = {}
@@ -83,8 +84,9 @@ def compare(old, new, now, base_time=0, ignore=()):
             if can == (s not in o["cant"]):
                 continue
             had, has = list(o["since"].get(s, [])), list(n["since"].get(s, []))
-            # an odd number of times: the board can have it
-            if has != had and has and len(has) % 2 == can and has[-1] > (had[-1] if had else 0):
+            # an odd number of times: the board can have it. The earlier ones stay, unless the list was wrong
+            kept = has[:len(had)] == had or len(had) % 2 == can
+            if has != had and has and len(has) % 2 == can and has[-1] > (had[-1] if had else 0) and kept:
                 if has[-1] < base_time:
                     late.append((b, s, has[-1]))
                 continue
@@ -92,8 +94,9 @@ def compare(old, new, now, base_time=0, ignore=()):
             keep = had if len(had) % 2 != can else [] if can else [0]
             missing.append((b, "%s can %s be built" % (s, "now" if can else "no longer"), "since",
                             "%s = [%s]" % (s, ", ".join(map(str, keep + [now])))))
-        # a switch the board couldn't have before or can't have now isn't compared, nor a language
-        fair = {s for s in both - o["cant"] - n["cant"] - set(ignore) if not s.startswith("LANG_")}
+        # not a switch the board could never have before: no older build knows it. One it loses did count, and does again
+        # if it comes back. Nor a language: the updater doesn't compare variants by them
+        fair = {s for s in both - (o["cant"] - set(o["since"])) - set(ignore) if not s.startswith("LANG_")}
         added = [c for c in n["variants"] if c not in o["variants"]]
         moves = {}
         for v in sorted(set(o["on"]) & set(n["on"])):
@@ -189,6 +192,11 @@ def self_test():
         ("left again, the old entry doesn't count", board(full="A B", variants=[{"at": 50, "ids": ["full", "amateur"], "left": ["B"]}]),
          board(variants=[{"at": 50, "ids": ["full", "amateur"], "left": ["B"]}]), ['{ at = 100, ids = [%s], left = ["B"] },' % both]),
         ("gained and joined: only when the board could have it", board("B"), board(full="A B", since={"B": [90]}), []),
+        ("lost, and left", board(full="A B"), board("B"), ["B = [0, 100]", '{ at = 100, ids = [%s], left = ["B"] },' % both]),
+        ("back again, and joined", board("B", since={"B": [0, 50]}), board(full="A B", since={"B": [0, 50, 90]}),
+         ['{ at = 100, ids = [%s], joined = ["B"] },' % both]),
+        ("back again, the earlier times dropped", board("B", since={"B": [0, 50]}), board(since={"B": [90]}), ["B = [0, 50, 100]"]),
+        ("back again, a wrong list put right", board("B", since={"B": [50]}), board(since={"B": [0, 50, 90]}), []),
         ("a language", board(), board(full="A LANG_X"), []),
         ("a bench switch", board(), board(full="A C"), []),
     ):

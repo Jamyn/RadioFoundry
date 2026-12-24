@@ -239,7 +239,7 @@ BOARD_SCHEMA = {
     # what the web updater needs to read a build from before the first release (docs/dev/web-flasher.md, "The Update task"),
     # times in Unix seconds. since: a switch the board couldn't always have -> from when it could, until when,
     # from when again, and so on.
-    # variants: switches that joined or left the board's variants (ids) while the board could have them, newest first
+    # variants: switches that joined or left the board's variants (ids), also by the board losing them, newest first
     "switches": _opt({"since": _opt(("map", ("list", int))),
                       "variants": _opt(("list", {"at": _req(int), "ids": _req(STR_LIST), "joined": _opt(STR_LIST),
                                                  "left": _opt(STR_LIST)}))}),
