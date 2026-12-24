@@ -8,6 +8,7 @@
 #include "config.h"
 #include "debuglink/debuglink.h"
 #include "debuglink/debuglink_proto.h"
+#include "debuglink/dl_field.h"
 
 #if CONFIG_APRS
 #include "hal_time.h"
@@ -120,68 +121,21 @@ static void text_arg(char *dst, const uint8_t *a, uint16_t n)
 // DL_APRS_OP_SET: field u8, value u32 (signed fields as two's complement)
 static uint8_t set_field(uint8_t field, uint32_t val)
 {
+#define SET(id, name, max)	[DL_APRS_F_##id] = DL_FIELD(aprs_cfg_t, name, max)
+	static const dl_field_t fields[] = {
+		SET(TX, tx_on, 0), SET(REGION, region, APRS_REGION_COUNT - 1), SET(FREQ_HZ, freq_hz, 0), SET(SSID, ssid, 15),
+		SET(INTERVAL_S, interval_s, 0), SET(SMART, smart, 0), SET(VIA, via, APRS_VIA_COUNT - 1),
+		SET(DMR_DST, dmr_dst, 0), SET(LEVEL, level, 100), SET(PATH, path, APRS_PATH_COUNT - 1), SET(KISS, kiss, 0),
+		SET(DMR_UDT, dmr_udt, 0), SET(AFTER_PTT, after_ptt, 0), SET(DISTANCE_M, distance_m, 0), SET(RX, rx_on, 0),
+		SET(IGATE, igate, 0), SET(IGATE_TX, igate_tx, 0), SET(DIGI, digi, 0), SET(TXDELAY, txdelay, 100),
+		SET(TO_IS, to_is, 0), SET(POWER, power, 0), SET(MUTE, mute, 0),
+	};
+#undef SET
 	aprs_cfg_t c;
 
 	aprs_get_cfg(&c);
-	switch (field) {
-	case DL_APRS_F_TX: c.tx_on = val != 0; break;
-	case DL_APRS_F_REGION:
-		if (val >= APRS_REGION_COUNT) {
-			return DL_ST_BAD_ARG;
-		}
-		c.region = (uint8_t)val;
-		break;
-	case DL_APRS_F_FREQ_HZ: c.freq_hz = val; break;
-	case DL_APRS_F_SSID:
-		if (val > 15) {
-			return DL_ST_BAD_ARG;
-		}
-		c.ssid = (uint8_t)val;
-		break;
-	case DL_APRS_F_INTERVAL_S: c.interval_s = (uint16_t)val; break;
-	case DL_APRS_F_SMART: c.smart = val != 0; break;
-	case DL_APRS_F_VIA:
-		if (val >= APRS_VIA_COUNT) {
-			return DL_ST_BAD_ARG;
-		}
-		c.via = (uint8_t)val;
-		break;
-	case DL_APRS_F_DMR_DST: c.dmr_dst = val; break;
-	case DL_APRS_F_LEVEL:
-		if (val > 100) {
-			return DL_ST_BAD_ARG;
-		}
-		c.level = (uint8_t)val;
-		break;
-	case DL_APRS_F_PATH:
-		if (val >= APRS_PATH_COUNT) {
-			return DL_ST_BAD_ARG;
-		}
-		c.path = (uint8_t)val;
-		break;
-	case DL_APRS_F_KISS: c.kiss = val != 0; break;
-	case DL_APRS_F_DMR_UDT: c.dmr_udt = val != 0; break;
-	case DL_APRS_F_AFTER_PTT: c.after_ptt = val != 0; break;
-	case DL_APRS_F_DISTANCE_M: c.distance_m = (uint16_t)val; break;
-	case DL_APRS_F_RX: c.rx_on = val != 0; break;
-	case DL_APRS_F_IGATE: c.igate = val != 0; break;
-	case DL_APRS_F_IGATE_TX: c.igate_tx = val != 0; break;
-	case DL_APRS_F_DIGI: c.digi = (uint8_t)val; break;
-	case DL_APRS_F_TO_IS: c.to_is = val != 0; break;
-	case DL_APRS_F_MUTE: c.mute = val != 0; break;
-	case DL_APRS_F_POWER:
-		if (val > board.power_count) {
-			return DL_ST_BAD_ARG;
-		}
-		c.power = (uint8_t)val;
-		break;
-	case DL_APRS_F_TXDELAY:
-		if (val < 5 || val > 100) {
-			return DL_ST_BAD_ARG;
-		}
-		c.txdelay = (uint8_t)val;
-		break;
-	default:
+	if ((field == DL_APRS_F_TXDELAY && val < 5) || (field == DL_APRS_F_POWER && val > board.power_count) ||
+	    !dl_field_set(&c, fields, sizeof(fields) / sizeof(fields[0]), field, val)) {
 		return DL_ST_BAD_ARG;
 	}
 	aprs_set_cfg(&c, hal_millis());
