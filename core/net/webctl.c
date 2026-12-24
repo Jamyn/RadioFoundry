@@ -46,7 +46,6 @@
 #endif
 
 static struct {
-	int c;			// the client's connection, -1 = none
 	bool control;		// from the host: keys and PTT taken
 	bool audio;		// the client asked for the receive audio
 	bool screen;		// the client asked for the screen
@@ -67,7 +66,8 @@ static struct {
 	bool ptt;		// this client holds PTT
 	bool ptt_expired;	// held to WEBCTL_PTT_MAX_MS: not again until the page lets go
 	uint32_t ptt_ms;
-} w = { .c = -1 };
+} w;
+static int conn = -1;	// the client's connection, -1 = none. Not in w: its initializer would put all of w in flash
 
 static char json[JSON_MAX];
 static struct {
@@ -81,12 +81,12 @@ static bool send_frame(uint8_t op, const void *data, uint32_t len)
 	uint8_t hdr[10];
 	int hl = ws_frame_header(hdr, op, len);
 
-	if ((w.c < 0) || w.closing || (tcp_space(w.c) < hl + (int)len)) {
+	if ((conn < 0) || w.closing || (tcp_space(conn) < hl + (int)len)) {
 		return false;
 	}
-	tcp_write(w.c, hdr, hl);
+	tcp_write(conn, hdr, hl);
 	if (len > 0) {
-		tcp_write(w.c, data, (int)len);
+		tcp_write(conn, data, (int)len);
 	}
 	st.frames_out++;
 	return true;
@@ -313,7 +313,7 @@ static void screen_poll(void)
 	int keep = 4 + (w.audio ? 2 + 2 * WEBCTL_AUDIO_SAMPLES : 0);
 
 	for (y = gfx_row_next(0); y >= 0;) {
-		int room = tcp_space(w.c) - keep, n = 2 + 2 * pn, first = y, last = -1;
+		int room = tcp_space(conn) - keep, n = 2 + 2 * pn, first = y, last = -1;
 
 		if (room > JSON_MAX) {
 			room = JSON_MAX;
@@ -485,8 +485,8 @@ static void frame(uint32_t now)
 		// Echo the client's code (7.1.5) and end
 		close_with((w.pn >= 2) ? (uint16_t)((w.pay[0] << 8) | w.pay[1]) : WS_CLOSE_NORMAL);
 		release_all();
-		tcp_close(w.c);
-		w.c = -1;
+		tcp_close(conn);
+		conn = -1;
 		break;
 	case WS_OP_PONG:
 		break;
@@ -500,11 +500,11 @@ void webctl_recv(int c, const uint8_t *d, int n)
 {
 	uint32_t now = hal_millis();
 
-	if (c != w.c) {
+	if (c != conn) {
 		return;
 	}
 	w.rx_ms = now;
-	for (int i = 0; (i < n) && (w.c == c) && !w.closing; i++) {
+	for (int i = 0; (i < n) && (conn == c) && !w.closing; i++) {
 		if (!w.in_payload) {
 			w.hb[w.hn++] = d[i];
 			int r = ws_parse_header(w.hb, w.hn, PAYLOAD_MAX, &w.h);
@@ -539,7 +539,7 @@ void webctl_recv(int c, const uint8_t *d, int n)
 
 int webctl_conn(void)
 {
-	return w.c;
+	return conn;
 }
 
 static void hello(void)
@@ -590,7 +590,7 @@ static void hello(void)
 void webctl_open(int c, uint32_t now_ms)
 {
 	memset(&w, 0, sizeof(w));
-	w.c = c;
+	conn = c;
 	w.control = tcp_remote_ip(c) == ipGatewayHostIP();	// as rigctld's PTT: never from beyond the host
 	w.rx_ms = now_ms;
 	w.ping_ms = now_ms;
@@ -601,9 +601,9 @@ void webctl_open(int c, uint32_t now_ms)
 
 static void gone(int c)
 {
-	if (c == w.c) {
+	if (c == conn) {
 		release_all();
-		w.c = -1;
+		conn = -1;
 	}
 }
 
@@ -614,7 +614,7 @@ void webctl_sent(int c)
 
 void webctl_peer_closed(int c)
 {
-	if (c == w.c) {
+	if (c == conn) {
 		gone(c);
 		tcp_close(c);
 	}
@@ -706,19 +706,19 @@ static uint32_t fnv(const void *p, size_t n)
 
 void webctl_poll(uint32_t now_ms)
 {
-	if (w.c < 0) {
+	if (conn < 0) {
 		return;
 	}
 	if (w.closing) {
 		release_all();
-		tcp_close(w.c);	// the close frame is in TCP's buffer: FIN after it
-		w.c = -1;
+		tcp_close(conn);	// the close frame is in TCP's buffer: FIN after it
+		conn = -1;
 		return;
 	}
 	if ((now_ms - w.rx_ms) >= WEBCTL_IDLE_MS) {
 		release_all();
-		tcp_abort(w.c);	// a page that went away without closing (a laptop asleep, the cable)
-		w.c = -1;
+		tcp_abort(conn);	// a page that went away without closing (a laptop asleep, the cable)
+		conn = -1;
 		return;
 	}
 	if (w.ptt && ((now_ms - w.ptt_ms) >= WEBCTL_PTT_MAX_MS)) {
@@ -764,7 +764,7 @@ void webctl_audio(const int16_t *pcm, uint32_t n, bool open)
 {
 	uint8_t le[2 + 2 * WEBCTL_AUDIO_SAMPLES] = { 'A', 0 };	// 'A' and a reserved byte: PCM16 at an even offset
 
-	if ((w.c < 0) || !w.audio || !open || (n != WEBCTL_AUDIO_SAMPLES)) {
+	if ((conn < 0) || !w.audio || !open || (n != WEBCTL_AUDIO_SAMPLES)) {
 		return;
 	}
 	for (uint32_t i = 0; i < n; i++) {
@@ -783,7 +783,7 @@ void webctl_view(dl_text_t *t)
 	dl_text(t, "webctl.client=%u\nwebctl.control=%u\nwebctl.conns=%u\nwebctl.commands=%u\nwebctl.refused=%u\n"
 		"webctl.busy=%u\nwebctl.errors=%u\nwebctl.frames_out=%u\nwebctl.audio_out=%u\nwebctl.audio_dropped=%u\n"
 		"webctl.screen=%u\nwebctl.screen_out=%u\nwebctl.ptt=%u\nwebctl.ptt_downs=%u\nwebctl.gps=%u\n"
-		"webctl.changes=%u\nwebctl.fota=%u\n", w.c >= 0, w.control,
+		"webctl.changes=%u\nwebctl.fota=%u\n", conn >= 0, w.control,
 		(unsigned)st.conns, (unsigned)st.commands, (unsigned)st.refused, (unsigned)st.busy, (unsigned)st.errors,
 		(unsigned)st.frames_out, (unsigned)st.audio_out, (unsigned)st.audio_dropped, w.screen,
 		(unsigned)st.screen_out, w.ptt, (unsigned)st.ptt_downs, w.gps, w.changes, (unsigned)st.fota);

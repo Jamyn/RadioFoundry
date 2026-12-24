@@ -42,7 +42,7 @@ static radio_ysf_settings_t set;
 static uint8_t wx_buf[YSF_WX_CMD_MAX], wx_len, wx_cmd = YSF_WX_NONE;
 static uint32_t wx_arg;
 static uint16_t wx_first = 1;		// the first entry of the list asked for last: rooms_first once its answer is here
-static radio_ysf_wx_t wx_state = { .asked_cmd = YSF_WX_NONE };
+static radio_ysf_wx_t wx_state;	// asked_cmd: radio_ysf_init
 static volatile uint8_t wx_seq;
 // This radio's RID and where it came from: worked out on the radio task only (init, and again at each begin while
 // it is the fallback, which follows the codeplug); other tasks copy it under rid_seq (odd while it is written)
@@ -78,6 +78,7 @@ static void rid_update(void)
 void radio_ysf_init(void)
 {
 	memset(&set, 0, sizeof set);
+	wx_state.asked_cmd = YSF_WX_NONE;
 	eng = NULL;
 	rid_update();		// the chip's ID now; a fallback is worked out again at each begin, once the codeplug is read
 }
