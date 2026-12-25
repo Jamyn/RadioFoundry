@@ -90,7 +90,7 @@ once with the deny tone. On a busy channel there is no tone, and the call you ar
 | Message | Cause | What to do |
 |---|---|---|
 | This channel is RX only | The channel is set receive only | Pick another channel |
-| Outside ... | The frequency is outside the radio's transmit bands | Pick another channel, or tune into a band in the VFO |
+| Bands ... | The transmit frequency is outside the radio's transmit bands, which the message lists | Pick another channel, or tune into a band in the VFO |
 | TX time-out reached | You talked longer than the transmit timeout | Release **PTT** and press it again |
 | No TX frequency set | The channel has no transmit frequency | Fix the channel in the codeplug |
 | No codec: voice off | DMR voice without the codec | "Add codec with rfoundry" ([Installing](02-installing.md#no-codec-no-codec-voice-off)) |

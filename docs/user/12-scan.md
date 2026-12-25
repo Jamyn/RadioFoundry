@@ -21,15 +21,16 @@ If dual watch is running, starting a scan stops it. The radio stays on the selec
 ## How the scan moves
 
 - The scan visits the zone's channels in order, from the one it started on. It skips empty positions and channels
-  the codeplug marks to skip, and channels outside the radio's bands. FM, DMR, P25, NXDN and YSF channels can be mixed. P25 trunked channels are skipped.
-- On each channel it listens for 150 ms. An FM channel stops the scan when the squelch opens (with the channel's tone,
-  if it needs one). A DMR, P25, NXDN or YSF channel stops it when the radio plays a call. On a signal it listens up to
-  1.5 s for a call it would play.
+  the codeplug marks to skip, and channels outside the radio's bands. FM, DMR, P25, NXDN and YSF channels can be mixed.
+  Trunked channels (P25 and DMR Tier III) are skipped.
+- On each channel it listens for 75 to 150 ms, depending on the radio. An FM channel stops the scan when the squelch
+  opens (with the channel's tone, if it needs one). A DMR, P25, NXDN or YSF channel stops it when the radio plays a
+  call. On a signal it listens up to 1.5 s for a call it would play.
 - Turn on [digital monitor](09-dmr.md) before you start the scan to stop on a call to any talkgroup, not only
   the channel's talkgroup and RX group list. It stays on at every channel and on the one the scan ends on. Pressing
   **Monitor** on a DMR channel during the scan turns it off or on for the rest of the scan.
 - On a signal the scan holds. It moves on 2 s after the signal ends, and stays if the signal comes back.
-- Holding **Monitor** pauses the scan.
+- Holding **Monitor** pauses the scan, except on a DMR channel, where the key turns digital monitor on or off.
 
 ## While scanning
 
@@ -67,11 +68,12 @@ VFO. It is two frequencies, not the two timeslots of one DMR frequency.
 - Each channel keeps its changes for now (power, squelch, tones, talk target and the like) while the radio goes back
   and forth between them. If you save just the power on one channel, the other channel keeps its
   temporary power setting.
-- The radio has one receiver, so it alternates between A and B. A call on one can be missed while the radio is on the
-  other. A radio with two receivers would hear both and show a call on each channel at once. No radio has that yet
-  ([Radio reference](23-radios.md#dual-watch-on-each-radio)).
-- A or B can be a P25, NXDN or YSF channel, but not a trunked P25 channel or a channel outside the radio's bands. On a radio with two receivers, the second
-  one doesn't take P25, NXDN or YSF: the radio alternates when the channel not selected is one of those.
+- Most radios have one receiver, so they alternate between A and B. A call on one can be missed while the radio is on
+  the other. A radio with a second receiver keeps it on the other channel. If that receiver can't decode DMR, it plays
+  FM only and just watches a DMR channel for a signal ([Radio reference](23-radios.md#dual-watch-on-each-radio)).
+- A or B can be a P25, NXDN or YSF channel, but not a trunked channel (P25 or DMR Tier III) or a channel outside
+  the radio's bands. On a radio with two receivers, the second one doesn't take P25, NXDN or YSF: the radio alternates
+  when the channel not selected is one of those.
 
 ### Start it
 
@@ -132,19 +134,20 @@ By default a call on the other channel never moves **PTT**. You choose.
 
 ### The wait after a call
 
-The radio has one receiver, so it switches between A and B. When a call ends, it stays on that channel for 1 s so it
-hears the reply. While it waits, it takes short looks at the other channel. A call there shows **Busy** but doesn't
-interrupt: when the wait ends, the radio goes to it. Change the wait with **Settings > Talk > Dual watch delay**
-(0.5 s to 5 s). Shorter finds the other channel sooner; longer keeps more of a reply that starts late.
+A radio with one receiver switches between A and B. When a call ends, it stays on that channel for 1 s so it hears the
+reply. While it waits, it takes short looks at the other channel. A call there shows **Busy** but doesn't interrupt:
+when the wait ends, the radio goes to it. Change the wait with **Settings > Talk & listen > Dual watch delay** (0.5 s to
+5 s). Shorter finds the other channel sooner; longer keeps more of a reply that starts late.
 
 The signal bars at the top show the selected channel. While a call comes in on the other channel, they show that call.
 
 ### Talk back
 
-Turn on **Settings > Talk > Dual watch talk back** (off by default) and **PTT** follows the call. When a call ends on
-the other channel, that channel becomes the selected one ("Talk back on B"), so **PTT** answers there. The 10 s timer
-starts over with each reply and each call there. After it, the selection goes back ("Talking on A"). **#**, **1**, the
-**A/B** key, or **Left** / **Right** on a radio without one, go back at once. While it is on, the hint row says "# 1 back to A  Back stop".
+Turn on **Settings > Talk & listen > Dual watch talk back** (off by default) and **PTT** follows the call. When a call
+ends on the other channel, that channel becomes the selected one ("Talk back on B"), so **PTT** answers there. The 10 s
+timer starts over with each reply and each call there. After it, the selection goes back ("Talking on A"). **#**, **1**,
+the **A/B** key, or **Left** / **Right** on a radio without one, go back at once. While it is on, the hint row says "# 1
+back to A  Back stop".
 
 <img src="../ux/screens/240x320/home_dual_talk_back.png" width="200" alt="Talk back on B">
 

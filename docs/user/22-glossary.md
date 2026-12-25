@@ -11,7 +11,7 @@ Terms the user guide uses. In the web version, hover over, focus or tap a dotted
 | Term | Meaning |
 |---|---|
 | <a id="t-all-call"></a>All call | DMR talkgroup 16777215, heard by every radio on the slot. |
-| <a id="t-ambe-2"></a>AMBE+2 (AMBE) | DVSI's voice codec used by DMR. Not part of RadioFoundry. Taken from each radio's stock firmware. [More](../dev/codec.md) |
+| <a id="t-ambe-2"></a>AMBE+2 (AMBE) | DVSI's voice codec used by DMR. Not part of RadioFoundry. Most radios take it from their stock firmware, and some have it in their DMR chip. [More](../dev/codec.md) |
 | <a id="t-call-alert"></a>Call alert | A DMR page that makes another radio ring. |
 | <a id="t-color-code"></a>Color code (CC) | A number from 0 to 15 a DMR channel uses. Radios only hear calls with their color code. |
 | <a id="t-confirmed-data"></a>Confirmed data | DMR packet data the receiving radio acknowledges. What didn't arrive is sent again. |
@@ -61,7 +61,7 @@ Terms the user guide uses. In the web version, hover over, focus or tap a dotted
 | Term | Meaning |
 |---|---|
 | <a id="t-ars"></a>ARS | Automatic Registration Service: a radio tells a presence server it is on the air. |
-| <a id="t-basic-privacy"></a>Basic privacy (Basic Privacy, Enhanced privacy, Enhanced Privacy) | A fixed voice scrambling from Motorola and Anytone radios. Not encryption. |
+| <a id="t-basic-privacy"></a>Basic privacy (Basic Privacy) | A fixed voice scrambling from Motorola and Anytone radios. Not encryption. |
 | <a id="t-control-station"></a>Control station | A radio a dispatch program on a computer uses to reach the fleet over the air. |
 | <a id="t-cps"></a>CPS | Customer programming software: the program that writes the codeplug. RadioFoundry uses qdmr. [More](04-programming.md) |
 | <a id="t-lrrp"></a>LRRP (LIP) | Location Request and Response Protocol: a dispatcher asks a radio for its position. Motorola's position format; the standard has LIP. |
@@ -75,7 +75,7 @@ Terms the user guide uses. In the web version, hover over, focus or tap a dotted
 |---|---|
 | <a id="t-aprs"></a>APRS | Automatic Packet Reporting System: positions and short messages shared between amateur stations. [More](13-aprs.md) |
 | <a id="t-brandmeister"></a>BrandMeister | A worldwide amateur DMR network of linked servers and talkgroups. |
-| <a id="t-cw-id"></a>CW ID | A station's callsign sent in Morse code. A standalone SFR repeater channel sends one in FM every few minutes after traffic (Settings > Talk & listen > SFR CW ID). [More](14-hotspot.md) |
+| <a id="t-cw-id"></a>CW ID | A station's callsign sent in Morse code. A standalone SFR repeater channel can send one in FM every few minutes after traffic (Settings > Talk & listen > SFR CW ID, off by default). [More](14-hotspot.md) |
 | <a id="t-dmr-id"></a>DMR ID (RadioID, DMR IDs) | The number that identifies your radio on DMR. Amateur IDs come from RadioID.net. |
 | <a id="t-hotspot"></a>Hotspot | A small DMR modem that connects radios nearby to a DMR network over the internet. [More](14-hotspot.md) |
 | <a id="t-igate"></a>iGate | A station that passes APRS packets between the air and the APRS-IS internet network. |
@@ -105,7 +105,7 @@ Terms the user guide uses. In the web version, hover over, focus or tap a dotted
 | <a id="t-radiofoundry"></a>RadioFoundry | RadioFoundry, this firmware. |
 | <a id="t-recent"></a>Recent | RadioFoundry's list of stations heard and calls made. |
 | <a id="t-reply-window"></a>Reply window | The time after a call during which PTT answers it. |
-| <a id="t-stock-firmware"></a>Stock firmware | The firmware a radio shipped with, before RadioFoundry. Each RadioFoundry radio takes its voice codec from it. |
+| <a id="t-stock-firmware"></a>Stock firmware | The firmware a radio shipped with, before RadioFoundry. Most radios take their voice codec from it. |
 | <a id="t-talk-target"></a>Talk target | Where PTT goes: a talkgroup, a person or all call. |
 | <a id="t-temporary-change"></a>Temporary change | A change that lasts until the channel changes or you press Back on Home. Hold OK to keep it. |
 | <a id="t-ui"></a>UI | User interface: the screen, keys and menus. |

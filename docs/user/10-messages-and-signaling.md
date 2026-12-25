@@ -64,7 +64,7 @@ comes as a banner:
 | Banner | Meaning |
 |---|---|
 | "Delivered to ..." | The person's radio confirmed the message |
-| "No answer from ...", with "Not delivered: send it again" | No confirmation came. The message isn't kept for a retry. Send it again from the actions |
+| "No answer from ...", with "Not delivered: send again" | No confirmation came. The message isn't kept for a retry. Send it again from the actions |
 | "Sent to ..." | A message to a talkgroup has gone out. Talkgroup messages have no confirmation |
 
 With confirmed IP data turned off (`tools/rfoundry_debug.py data ip-settings auto off`), ETSI messages to a person also go
@@ -132,8 +132,8 @@ range.
 
 1. Open the actions for the person.
 2. Press **4** (Radio check). The radio shows "Checking ...".
-3. The radio tries up to 3 times. The result is a banner. "... answered (0.8 s)" gives the round-trip time. "...: no
-   answer" comes with "Off, out of range or elsewhere".
+3. The radio tries up to 3 times. The result is a banner. "... answered (0.8 s)" gives the round-trip time. "No answer
+   from ..." comes with "Off or out of range: try later".
 
 <img src="../ux/screens/160x120i5/banner_radio_check.png" width="200" alt="A radio check result">
 
@@ -150,6 +150,7 @@ set: **Settings > Connections > Data services > ARS server**. Type the server's 
 off. The screen shows the registration: Registering, Registered, Refused or No answer. The ID is saved in the
 codeplug, so the [Codeplug Editor](04-programming.md) can set it too.
 
-LRRP answers location requests from a dispatcher. A radio without GPS ([Radio reference](23-radios.md)) answers "no
-fix". Periodic reports go 30 s to 1 day apart, whatever the dispatcher asks. **Settings > Location > Answer GPS
-requests** turns the answers off.
+LRRP answers location requests from a dispatcher. A radio without a GPS fix answers with the position a computer gives
+it or your **Fixed position**, as **Position source** allows ([Settings](17-settings.md#location-key-5)), and "no fix"
+when it has none. Periodic reports go 30 s to 1 day apart, whatever the dispatcher asks. **Settings > Location > Answer
+GPS requests** turns the answers off.

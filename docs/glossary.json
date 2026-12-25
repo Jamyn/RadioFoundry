@@ -358,7 +358,7 @@
    ],
    "category": "DMR",
    "scope": "user",
-   "definition": "DVSI's voice codec used by DMR. Not part of RadioFoundry. Taken from each radio's stock firmware.",
+   "definition": "DVSI's voice codec used by DMR. Not part of RadioFoundry. Most radios take it from their stock firmware, and some have it in their DMR chip.",
    "link": "dev/codec.md",
    "preview": true
   },
@@ -466,7 +466,7 @@
    "aliases": [],
    "category": "Amateur and network",
    "scope": "user",
-   "definition": "A station's callsign sent in Morse code. A standalone SFR repeater channel sends one in FM every few minutes after traffic (Settings > Talk & listen > SFR CW ID).",
+   "definition": "A station's callsign sent in Morse code. A standalone SFR repeater channel can send one in FM every few minutes after traffic (Settings > Talk & listen > SFR CW ID, off by default).",
    "link": "user/14-hotspot.md",
    "preview": true
   },
@@ -712,9 +712,7 @@
   {
    "term": "Basic privacy",
    "aliases": [
-    "Basic Privacy",
-    "Enhanced privacy",
-    "Enhanced Privacy"
+    "Basic Privacy"
    ],
    "category": "Vendor terms",
    "scope": "user",
@@ -1125,7 +1123,7 @@
    "aliases": [],
    "category": "RadioFoundry and firmware",
    "scope": "user",
-   "definition": "The firmware a radio shipped with, before RadioFoundry. Each RadioFoundry radio takes its voice codec from it.",
+   "definition": "The firmware a radio shipped with, before RadioFoundry. Most radios take their voice codec from it.",
    "link": "",
    "preview": false
   },

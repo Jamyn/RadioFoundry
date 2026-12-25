@@ -38,7 +38,7 @@ RadioFoundry is early software. Each feature is in one of three groups.
 |---|---|
 | Verified on the radio | Tested on a radio, on air against the SDR bench where RF is involved. The [Radio reference](23-radios.md) says what is verified on each radio |
 | Built, host-tested | Works against simulated chips in the host tests, or is only partly checked on a radio |
-| Not built yet | Shown in the menus, dimmed, with a message when selected: voice prompts, typed text messages, speed dial, editing or deleting a stored contact on the radio |
+| Not built yet | Dimmed in the menus: voice prompts, **Speak status**, asking another radio for its position, **Always skip** in the scan actions. Not in the menus: speed dial, editing or deleting a stored contact on the radio |
 
 Some features aren't on every radio. Either the hardware lacks something, or the radio's board code isn't written yet.
 The [Radio reference](23-radios.md) lists them for each radio.
@@ -62,10 +62,11 @@ The [Radio reference](23-radios.md) lists them for each radio.
 
 ## The AMBE codec
 
-DMR voice needs DVSI's proprietary AMBE+2 vocoder. RadioFoundry never ships it. Each radio runs the codec from its own
-stock firmware. The installer keeps the codec already in your radio, or takes it from the stock firmware file on your
-computer and writes it to the radio ([Installing](02-installing.md)). Without the codec the radio works on FM, shows
-DMR calls and handles DMR data. It plays and sends no DMR voice.
+DMR voice needs DVSI's proprietary AMBE+2 vocoder. RadioFoundry never ships it. Some radios have it in their DMR chip
+and need nothing more. The others run the codec from their own stock firmware: the installer keeps the codec already
+in your radio, or takes it from the stock firmware file on your computer and writes it to the radio
+([Installing](02-installing.md)). Without the codec the radio works on FM, shows DMR calls and handles DMR data. It
+plays and sends no DMR voice.
 
 ## Conventions in this manual
 

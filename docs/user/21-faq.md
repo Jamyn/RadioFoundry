@@ -65,9 +65,10 @@ Problem**.
 
 **Why doesn't the release include the codec?**
 
-The AMBE+2 codec DMR voice needs is DVSI's, and RadioFoundry can't distribute it. Your radio already has it, in its stock
-firmware. rfoundry leaves it in place when it's already there, or takes it from your radio's stock firmware file on
-your own computer ([Installing](02-installing.md)).
+The AMBE+2 codec DMR voice needs is DVSI's, and RadioFoundry can't distribute it. Most radios already have it in their
+stock firmware, and some have it in their DMR chip. rfoundry leaves it in place where it can. On radios where the
+firmware shares flash with the codec, it writes it again, from a copy read back from the radio or from your radio's
+stock firmware file on your own computer ([Installing](02-installing.md)).
 
 **Can I use RadioFoundry without the codec?**
 
