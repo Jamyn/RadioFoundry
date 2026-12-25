@@ -482,9 +482,14 @@ with fixed meanings (not one of the `board.side_keys`), so Settings > Keys doesn
 
 EMERGENCY is hold-to-activate (principles P2): a key whose long action is EMERGENCY needs `INPUT_HOLD_MS` (1.5 s)
 whatever the long press time (`input_long_threshold`, core/input). Which key carries it is the board's key map
-(`board.keymap`): for example a side key's long action in builds with `CONFIG_DMR_EMERGENCY` (else long USER_3 as above), or a dedicated SOS key; the short press stays USER_3. A hold toggles:
-"EMERGENCY sent: hold again to cancel", "Emergency canceled" (`ui_svc_emergency_active` reads the radio core's state,
-so a cancel from elsewhere counts). A board whose key map has no EMERGENCY entry has no emergency key (for example a board whose third side key isn't located yet).
+(`board.keymap`): for example a side key's long action in builds with `CONFIG_DMR_EMERGENCY` (else long USER_3 as
+above), or a dedicated SOS key; the short press stays USER_3. A hold toggles (`ui_svc_emergency_active` reads the radio
+core's state, so a cancel from elsewhere counts). A start is only queued, so the UI says "Sending emergency" until
+`ui_svc_emergency_outcome` knows the result ([dmr-emergency.md](dmr-emergency.md) 3), then "EMERGENCY sent: hold again
+to cancel" or "EMERGENCY on: hold again to cancel", or a warning banner when it was refused (with the reason,
+`data_deny`) or no alarm went out (a toast without the reason on the Hotspot and alert screens, which draw no banner). A
+cancel says "Emergency canceled". A board whose key map has no EMERGENCY entry has no emergency key (for example a board
+whose third side key isn't located yet).
 
 PTT while the keys are locked works unless Settings > Key lock > PTT when locked is off: the UI then tells the input
 layer (`ui_svc_ptt_block`, `input_set_ptt_block`), which keeps PTT DOWN from the radio core (UP always passes), and the

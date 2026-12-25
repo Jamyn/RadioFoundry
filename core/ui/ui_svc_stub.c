@@ -209,6 +209,7 @@ WEAK bool ui_svc_satellite_update_busy(void) { return false; }
 WEAK uint8_t ui_svc_gps_power(void) { return UI_GPS_POWER_NONE; }
 WEAK bool ui_svc_gps_sat(uint8_t i, ui_gps_sat_t *out) { (void)i; (void)out; return false; }
 WEAK bool ui_svc_emergency(bool on) { (void)on; return false; }
+WEAK dmr_emergency_outcome_t ui_svc_emergency_outcome(void) { return DMR_EMERGENCY_OUTCOME_NONE; }
 WEAK void ui_svc_emergency_dismiss(void) { }
 WEAK bool ui_svc_emergency_active(void) { return false; }
 WEAK bool ui_svc_factory_reset(void) { return false; }

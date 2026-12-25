@@ -4756,6 +4756,7 @@ static void test_dmr_emergency(void)
 	CHECK(ui_svc_emergency(true));
 	run(50);
 	CHECK(dmr_emergency_state() == DMR_EMERGENCY_HOT_MIC && sm.view.state == RS_TX);
+	CHECK(ui_svc_emergency_outcome() == DMR_EMERGENCY_OUTCOME_CALL);	// call mode: no alarm to send
 	CHECK(ui_svc_emergency(true));		// already on
 	CHECK(ui_svc_emergency(false));
 	run(20);
@@ -7488,8 +7489,9 @@ static void test_vfo_dmr_data(void)
 	CHECK(!dmrDataServiceSendIP(false, 9991234, DMR_DATA_IP_OURS, DMR_DATA_IP_OURS, DMR_IP_TTL_DEFAULT,
 				    DMR_IP_PROTO_UDP, l4, sizeof(l4)));
 	run(3000);
-	dmr_emergency_start();		// queued, then refused by the tick
+	CHECK(ui_svc_emergency(true));	// queued, then refused by the tick
 	run(3000);
+	CHECK(ui_svc_emergency_outcome() == DMR_EMERGENCY_OUTCOME_REFUSED && sm.view.data_deny == TXDENY_NOT_DMR);
 	CHECK(dmr_emergency_state() == DMR_EMERGENCY_FAILED && !sm.em_keyed);
 	CHECK(sim.air_count == n0 && hw.tx_calls == tx0);
 	dmr_emergency_cancel();

@@ -47,6 +47,7 @@ static dmr_emergency_stats_t stats;
 static dmr_emergency_alert_t alert;
 static volatile uint32_t serial;
 static volatile uint8_t shown_state;
+static volatile uint8_t outcome;	// dmr_emergency_outcome_t, written by the radio task only
 
 // Requests from other tasks
 static struct {
@@ -95,6 +96,7 @@ void dmr_emergency_init(const dmr_emergency_settings_t *s)
 	set_serial++;
 	state = DMR_EMERGENCY_IDLE;
 	shown_state = state;
+	outcome = DMR_EMERGENCY_OUTCOME_NONE;
 	hot_mic = false;
 	tone_due = false;
 	recent_count = 0;
@@ -164,6 +166,13 @@ static void begin_call(uint32_t now_ms)
 	set_state(DMR_EMERGENCY_HOT_MIC);
 }
 
+static void refuse(void)
+{
+	stats.failed++;
+	set_state(DMR_EMERGENCY_FAILED);
+	outcome = DMR_EMERGENCY_OUTCOME_REFUSED;
+}
+
 // The emergency key: the target from the settings or the channel, then the alarm or the call
 static void start(uint32_t now_ms, const dmr_emergency_channel_t *ch)
 {
@@ -171,8 +180,7 @@ static void start(uint32_t now_ms, const dmr_emergency_channel_t *ch)
 	uint32_t id = set.dst != 0 ? set.dst : ch->talk_id;
 	bool priv = set.dst != 0 ? set.dst_private : ch->talk_private;
 	if (!ch->can_transmit || id == 0) {
-		stats.failed++;
-		set_state(DMR_EMERGENCY_FAILED);
+		refuse();
 		return;
 	}
 	if (id != target_id || priv != target_private) {
@@ -182,8 +190,7 @@ static void start(uint32_t now_ms, const dmr_emergency_channel_t *ch)
 	}
 	if (set.mode != DMR_EMERGENCY_MODE_CALL) {
 		if (!dmrDataServiceEmergencyAlarm(id, !priv, set.etsi_fid ? DMR_FID_ETSI : DMR_FID_MOTOROLA, set.alarm_tries)) {
-			stats.failed++;
-			set_state(DMR_EMERGENCY_FAILED);
+			refuse();
 			return;
 		}
 		stats.alarms_started++;
@@ -191,6 +198,7 @@ static void start(uint32_t now_ms, const dmr_emergency_channel_t *ch)
 		return;
 	}
 	begin_call(now_ms);
+	outcome = DMR_EMERGENCY_OUTCOME_CALL;
 }
 
 void dmr_emergency_tick(uint32_t now_ms, const dmr_emergency_channel_t *ch)
@@ -205,6 +213,12 @@ void dmr_emergency_tick(uint32_t now_ms, const dmr_emergency_channel_t *ch)
 	do_set = mbox.settings;
 	ns = mbox.set;
 	mbox.start = mbox.cancel = mbox.dismiss = mbox.settings = false;
+	// With the mailbox emptied under one lock: dmr_emergency_outcome() never shows the last start's
+	if (do_cancel) {
+		outcome = DMR_EMERGENCY_OUTCOME_NONE;
+	} else if (do_start && !dmr_emergency_in_progress()) {
+		outcome = DMR_EMERGENCY_OUTCOME_WAITING;
+	}
 	if (do_dismiss && alert.active) {
 		alert.active = false;
 		alert.pending = 0;
@@ -226,6 +240,11 @@ void dmr_emergency_tick(uint32_t now_ms, const dmr_emergency_channel_t *ch)
 
 	switch (state) {
 	case DMR_EMERGENCY_ALARM:
+		if (dmrDataServiceEmergencyAlarmSent()) {
+			outcome = DMR_EMERGENCY_OUTCOME_SENT;
+		} else if (!dmrDataServiceEmergencyAlarmBusy()) {
+			outcome = DMR_EMERGENCY_OUTCOME_NO_ALARM;
+		}
 		if (!dmrDataServiceEmergencyAlarmBusy()) {
 			begin_call(now_ms);	// all tries out (or the channel went: the call then fails like PTT would)
 		}
@@ -350,6 +369,14 @@ void dmr_emergency_dismiss(void)
 dmr_emergency_state_t dmr_emergency_state(void)
 {
 	return (dmr_emergency_state_t)shown_state;
+}
+
+dmr_emergency_outcome_t dmr_emergency_outcome(void)
+{
+	lock();
+	uint8_t o = mbox.start ? DMR_EMERGENCY_OUTCOME_WAITING : mbox.cancel ? DMR_EMERGENCY_OUTCOME_NONE : outcome;
+	unlock();
+	return (dmr_emergency_outcome_t)o;
 }
 
 bool dmr_emergency_alert(dmr_emergency_alert_t *out)

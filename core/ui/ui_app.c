@@ -2282,6 +2282,66 @@ bool ui_app_key_while_dark(const input_event_t *ev)
 	return ev->action == ACT_PTT || ev->action == ACT_MONITOR || ev->action == ACT_EMERGENCY;
 }
 
+#if CONFIG_DMR_EMERGENCY
+static bool emergency_asked;	// started with the key, and the user hasn't been told what became of it
+
+static void emergency_failed(const char *title, const char *text)
+{
+	bool no_banner = stack[sp].scr == SCR_EMERGENCY;	// this screen and the Hotspot one don't draw it
+#if CONFIG_HOTSPOT
+	no_banner = no_banner || in_hotspot();
+#endif
+	if (no_banner)
+		ui_toast(title);
+	else
+		banner(UI_BANNER_RESULT, true, 0, title, text);
+}
+
+static __attribute__((noinline)) void emergency_refused(void)
+{
+	char why[UI_BANNER_TEXT];
+	const char *text = TR(EMERG_WHY_NEEDS_DMR_AND_ID, "Emergency needs a DMR channel and ID");
+	if (view->data_deny == TXDENY_TRUNK)	// ui_deny_text would give the last refused PTT's reason
+		text = TR(DENY_WHY_P25T_NO_CC, "No control channel");
+	else if (view->data_deny != TXDENY_NONE)
+		text = ui_deny_text(view, view->data_deny, why, sizeof why);
+	emergency_failed(TR(EMERG_BANNER_NOT_SENT, "Emergency not sent"), text);
+}
+
+// The key only asks: say "sent" when an alarm has gone out, and never leave the user believing one did
+static void emergency_tick(void)
+{
+	const char *sending = TR(EMERG_TOAST_SENDING, "Sending emergency");
+	if (!emergency_asked)
+		return;
+	switch (ui_svc_emergency_outcome()) {
+	case DMR_EMERGENCY_OUTCOME_WAITING:	// a busy channel can hold the alarm back for seconds
+		if (ui_st.toast == sending)
+			toast_until = now + TOAST_MS;
+		else if (ui_st.toast == NULL)
+			ui_toast(sending);
+		return;
+	case DMR_EMERGENCY_OUTCOME_SENT:
+		ui_toast(TR(EMERG_TOAST_SENT, "EMERGENCY sent: hold again to cancel"));
+		break;
+	case DMR_EMERGENCY_OUTCOME_CALL:
+		ui_toast(TR(EMERG_TOAST_ON, "EMERGENCY on: hold again to cancel"));
+		break;
+	case DMR_EMERGENCY_OUTCOME_NO_ALARM:
+		emergency_failed(TR(EMERG_BANNER_NO_ALARM, "Emergency alarm not sent"),
+			TR(EMERG_BANNER_STILL_ON, "Emergency still on: hold to cancel"));
+		break;
+	case DMR_EMERGENCY_OUTCOME_REFUSED:
+		emergency_refused();
+		break;
+	default:	// canceled over the debug link
+		ui_toast(TR(EMERG_TOAST_CANCELED, "Emergency canceled"));
+		break;
+	}
+	emergency_asked = false;
+}
+#endif
+
 static bool emergency_key(const input_event_t *ev)
 {
 	if (ev->action != ACT_EMERGENCY || ev->gesture != GESTURE_LONG)
@@ -2292,8 +2352,12 @@ static bool emergency_key(const input_event_t *ev)
 	} else if (!ui_svc_emergency(!on)) {
 		ui_toast(TR(EMERG_WHY_NEEDS_DMR_AND_ID, "Emergency needs a DMR channel and ID"));
 	} else {
-		ui_toast(!on ? TR(EMERG_TOAST_SENT, "EMERGENCY sent: hold again to cancel") :
-			TR(EMERG_TOAST_CANCELED, "Emergency canceled"));
+#if CONFIG_DMR_EMERGENCY
+		emergency_asked = !on;
+		if (ui_st.banner.kind == UI_BANNER_RESULT)
+			ui_st.banner.kind = UI_BANNER_NONE;	// the last start's result
+#endif
+		ui_toast(!on ? TR(EMERG_TOAST_SENDING, "Sending emergency") : TR(EMERG_TOAST_CANCELED, "Emergency canceled"));
 	}
 	return true;
 }
@@ -2849,6 +2913,10 @@ __attribute__((noinline)) bool ui_app_tick(const radio_view_t *v, uint32_t now_m
 		ev_tail = (uint8_t)((ev_tail + 1u) % UI_EVENTS);
 		handle_event(&ev);
 	}
+#if CONFIG_DMR_EMERGENCY
+	// After the events, whose banners would replace the result
+	emergency_tick();
+#endif
 #if CONFIG_ZONE_WRITE
 	// The codeplug changed (a zone edit's job, an import, a CPS write): the screens holding a zone index follow it when
 	// zones moved (zone_edit.h), a filtered list reads its rows again, so the zone editor's lists show the change, and

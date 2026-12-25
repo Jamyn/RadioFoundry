@@ -30,13 +30,17 @@ alarm 3 times. Then it keys the transmitter for 10 s, so the people listening he
 call you make until you cancel carries the emergency flag and goes to the channel's talk target. Pressing **PTT**
 during the hot mic takes over the transmission.
 
-Hold the **Power level** key for 1.5 s. The screen says "EMERGENCY sent: hold
-again to cancel". Hold it again for 1.5 s to cancel ("Emergency canceled"). A short press of the same key still
-changes the power level. Letting go before 1.5 s never starts an emergency. Where it can't start (see below) the
-radio says "Emergency needs a DMR channel and ID".
+Hold the **Power level** key for 1.5 s. The screen says "Sending emergency", then "EMERGENCY sent: hold again to
+cancel" once an alarm has gone out. In the call only mode, which sends no alarm, it says "EMERGENCY on: hold again to
+cancel". Hold the key again for 1.5 s to cancel ("Emergency canceled"). A short press of the same key still changes the
+power level. Letting go before 1.5 s never starts an emergency.
 
-The "EMERGENCY sent" message is feedback for the start request. It does not confirm that all the alarm repeats went
-out or that another radio received them.
+If the emergency can't start (see below), the screen says "Emergency not sent" and why (in hotspot mode, without the
+reason). If no alarm could go out, for example because the channel stayed busy, it says "Emergency alarm not sent". The
+radio is then still in emergency, and the hot mic still follows if the mode has one.
+
+"EMERGENCY sent" means that the radio transmitted at least one alarm. It does not confirm that all the repeats went
+out or that another radio received them. On a DMR trunked system it means that the system acknowledged the alarm.
 
 Only radios with a **Power level** key can declare an emergency from the keys. The [Radio
 reference](23-radios.md#key-roles) says which radios have one.

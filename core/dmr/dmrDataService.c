@@ -199,6 +199,7 @@ static struct
 {
 	bool active;
 	bool failed;
+	bool sent;							// at least one try went out
 	uint32_t dst;
 	bool group;
 	uint8_t fid;
@@ -1472,6 +1473,7 @@ bool dmrDataServiceEmergencyAlarm(uint32_t dst, bool group, uint8_t fid, uint8_t
 	emg.waiting = false;
 	emg.due = now;
 	emg.failed = false;
+	emg.sent = false;
 	emg.active = true;
 	if (!canTransmit())
 	{
@@ -1490,6 +1492,11 @@ void dmrDataServiceEmergencyAlarmCancel(void)
 bool dmrDataServiceEmergencyAlarmBusy(void)
 {
 	return emg.active;
+}
+
+bool dmrDataServiceEmergencyAlarmSent(void)
+{
+	return emg.sent;
 }
 
 static void emergencyTick(void)
@@ -1521,6 +1528,7 @@ static void emergencyTxDone(bool ok)
 	}
 	emg.waiting = false;
 	emg.failed |= !ok;
+	emg.sent |= ok;
 	if (emg.tries > 0)
 	{
 		emg.tries--;

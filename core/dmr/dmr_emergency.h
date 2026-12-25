@@ -45,6 +45,16 @@ typedef enum {
 	DMR_EMERGENCY_FAILED,		// couldn't start (not a DMR channel we may transmit on, no target); until the next start
 } dmr_emergency_state_t;
 
+// What became of the last start asked for. The state goes on to the call when no alarm went out, so it doesn't tell
+typedef enum {
+	DMR_EMERGENCY_OUTCOME_NONE = 0,	// none asked for, or canceled
+	DMR_EMERGENCY_OUTCOME_WAITING,	// not known yet
+	DMR_EMERGENCY_OUTCOME_SENT,	// an alarm went out (on a trunked system: the system acknowledged it)
+	DMR_EMERGENCY_OUTCOME_CALL,	// in emergency with no alarm to send (DMR_EMERGENCY_MODE_CALL)
+	DMR_EMERGENCY_OUTCOME_NO_ALARM,	// in emergency, but every alarm failed
+	DMR_EMERGENCY_OUTCOME_REFUSED,	// not in emergency: DMR_EMERGENCY_FAILED
+} dmr_emergency_outcome_t;
+
 typedef enum {
 	DMR_EMERGENCY_ALERT_NONE = 0,
 	DMR_EMERGENCY_ALERT_ALARM,	// an emergency alarm CSBK
@@ -133,6 +143,7 @@ void dmr_emergency_cancel(void);
 // The user has seen the alert(s): the banner goes
 void dmr_emergency_dismiss(void);
 dmr_emergency_state_t dmr_emergency_state(void);
+dmr_emergency_outcome_t dmr_emergency_outcome(void);
 // A copy of the newest alert; false when none is active (out filled either way)
 bool dmr_emergency_alert(dmr_emergency_alert_t *out);
 // Bumped on every state change and alert
@@ -148,6 +159,7 @@ static inline bool dmr_emergency_start(void) { return false; }
 static inline void dmr_emergency_cancel(void) { }
 static inline void dmr_emergency_dismiss(void) { }
 static inline dmr_emergency_state_t dmr_emergency_state(void) { return DMR_EMERGENCY_IDLE; }
+static inline dmr_emergency_outcome_t dmr_emergency_outcome(void) { return DMR_EMERGENCY_OUTCOME_NONE; }
 static inline bool dmr_emergency_alert(dmr_emergency_alert_t *out)
 { if (out) { *out = (dmr_emergency_alert_t){ 0 }; } return false; }
 static inline uint32_t dmr_emergency_serial(void) { return 0; }
