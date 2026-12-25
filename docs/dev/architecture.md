@@ -13,15 +13,15 @@ reaches it at run time through the board descriptor, `board_t` in [hal/board.h](
               APRS, IP services (TCP, HTTP, mDNS, TFTP, SNMP)
    |  calls only hal/*.h and board.<field>
  hal/         interfaces: board_t, radio, DMR modem, audio, vocoder, display, input, flash, power, stream, netif,
-              system, AFSK, broadcast receiver
+              system, AFSK, broadcast receiver and others
    |  implemented by
  boards/<b>/  the radio: board_t, pins, key map, how its build differs from the platform's, codec hosting, chip glue;
               radios of one board design share it in a family directory (adding-a-radio.md)
    |  uses
- drivers/     chips shared by several radios: AT1846S, BK4819, FD6818, SKY72310, HR_C6000, HR_C7000, ST7735, ST7789,
-              RDA5807M, SPI NOR, key matrix, encoder, NMEA GPS, USB; and the math they share (mic level, battery)
+ drivers/     chips shared by several radios, such as AT1846S, BK4819, FD6818, SKY72310, HR_C6000, HR_C7000, ST7735,
+              ST7789, RDA5807M, SPI NOR, key matrix, encoder, NMEA GPS, USB; and the math they share (mic level, battery)
  platform/<p>/ the SoC: start-up, clocks, interrupts, time base, FreeRTOS port glue, and the build defaults its
-              boards share (stm32f4, hrc7000)
+              boards share (stm32f4, hrc7000, gd32f30x, at32f43x)
  third_party/ FreeRTOS, TinyUSB, ST HAL and CMSIS (submodules, permissive licenses)
 ```
 
@@ -69,10 +69,14 @@ sizes):
 | ui | `core/ui` | Frame pacing, drawing, the UI's behavior |
 | gps | board | NMEA from the GPS module, on radios that have one |
 
-Other tasks talk to the radio core through requests (`radio_req_*`, queued, never waiting) and read a copy of its
-state (`radio_view_t`). The UI never calls the RTOS from its behavior code, so the host simulator runs it unchanged.
+Other tasks talk to the radio core through requests (`radio_req_*`) and read a copy of its state (`radio_view_t`).
+Most requests are queued without waiting. Those that must not be lost, such as PTT, volume and power off, wait up to
+50 ms for room in a full queue. The UI never calls the RTOS from its behavior code, so the host simulator runs it
+unchanged.
 
 ## The core, by directory
+
+The main directories:
 
 | Directory | Spec | Contents |
 |---|---|---|
@@ -85,7 +89,7 @@ state (`radio_view_t`). The UI never calls the RTOS from its behavior code, so t
 | `core/snmp` | [snmp](../spec/snmp.md) | SNMPv2c agent, the RadioFoundry MIB, notifications |
 | `core/aprs` | [aprs](../spec/aprs.md) | The APRS engine and its two backends: AX.25 / AFSK (beacons, messages, KISS TNC, iGate rules) and positions over DMR |
 | `core/position` | [position](../spec/position.md) | Where the radio is (board GPS, host NMEA, fixed position) for DMR GPS Info, LRRP and APRS; NMEA parsing |
-| `core/usbaudio` | [usb-audio](../spec/usb-audio.md) | USRP and the jitter buffer (host tested, not in an image yet) |
+| `core/usbaudio` | [usb-audio](../spec/usb-audio.md) | USRP, its jitter buffer and the PCM stream shared with APRS receive (built with `CONFIG_NET_USRP`, the stream also for APRS receive on some radios) |
 | `core/hostlink` | [cps-protocol](../spec/cps-protocol.md) 1 | Dispatch of the host port by first byte; the USB network side |
 | `core/cps` | [cps-protocol](../spec/cps-protocol.md) | The open-firmware CPS shim |
 | `core/codeplug` | [open-firmware-cps](../spec/open-firmware-cps.md), [codeplug-native](../spec/codeplug-native.md) | Codeplug reading and editing, the DMR ID database |

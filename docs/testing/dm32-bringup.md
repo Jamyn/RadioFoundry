@@ -52,7 +52,7 @@ Run the first boots with the antenna on and **no PTT**. Transmit only into a dum
 | Radio stays on after you let go of the knob (power latch) | crt0 ran, clocks, `board_early_init` (latch first) | Nothing ran at all: check the image starts with `psrclr ie` at 0x0300C000 (`csky-elf-objdump -d build/dm32/rfoundry_dm32.elf | head`); re-enter update mode |
 | Backlight on, then the Home screen | RTOS tick (Timer 1), LCD controller, ST7789 init | Backlight but no picture: `display_dm32.c` (LCDC_CFG 0x010303, IO_DIPLEX2 hand-over). Picture upside down or mirrored: MADCTL in `display_dm32.c` (0xC0 now; try 0x00, 0x40, 0x80) |
 | Colors right (black background, not white) | inversion on | `st7789_t.invert` |
-| Picture fills the panel, no tearing seams | 2x scaling, window | `st7789_write_rows` |
+| Picture fills the panel, no tearing seams | window write | `display_dm32.c` (`st7789_write_window_indexed`) |
 | Hangs before the screen | interrupts or the scheduler | `platform/hrc7000/irq.c`: the PIC may deliver all sources on autovector 10 instead of vectors 32+n (open item); the irq entry then reads the wrong source. `freertos/port.c` / `portasm.S` for a hang after the first task switch |
 
 ## 2. The debug link on the programming cable
@@ -77,7 +77,7 @@ python3 -m pytest tests/hil -v -rs --radio-port /dev/cu.usbserial-XXXX -k "healt
 | Check | If not |
 |---|---|
 | Every keypad key moves the UI as its label says (6.1 table); `rfoundry_debug.py view --section input` shows the physical key bits | Rows / columns or the matrix map in `input_dm32.c`; phantom keys: raise the 5 us settle delay |
-| SK1 (below PTT) = monitor, SK2 = talk target; holding SK1 doesn't kill the column 3 keys' neighbors | `direct[]` in `input_dm32.c` |
+| SK1 (below PTT) = monitor, SK2 = A/B (held: dual watch on or off), unless they are reassigned in Settings > Keys; holding SK1 doesn't kill the column 3 keys' neighbors | `direct[]` in `input_dm32.c` |
 | Encoder: one step per detent, right direction | `keymatrix_encoder_step` sign; one count per edge of B (6.3): if a detent gives two, count one edge only (`hrc_pin_irq` in `input_dm32.c`) |
 | PTT shows as key bit 20 | GPIO 0x2B |
 | Red LED on transmit, green on receive | `PIN_LED_RED` / `PIN_LED_GREEN` in `pins.h` (settled on the radio: 0x20 green, 0x21 red) |
@@ -92,7 +92,7 @@ Boya-flash radios), `txc` not 128, `pa` values not 1408.
 
 | If | Then |
 |---|---|
-| `flash 000000` or `FFFFFF` | SPI0 set-up in `flash_dm32.c` (BAUDR 4 = 21 MHz; try 8), CS pin 0x12 |
+| `flash 000000` or `FFFFFF` | SPI0 set-up in `platform/hrc7000/flash_spi0.c` (divider 4 = 21 MHz; try 8), CS pin 0x12 |
 | `cal none` | The factory page (block ID 2 in the last byte of a 4 KB page in 0x1000..0xC8000) wasn't found: dump the codeplug area through the stock CPS and compare (`drivers/cal/baofeng/baofeng_cal.c`) |
 
 ## 5. FM receive

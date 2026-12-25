@@ -110,7 +110,8 @@ the project lead, never in public CI).
 - Anything that costs flash goes behind a `CONFIG_` switch ([Building](building.md)).
 - A fact about a radio that the build doesn't need goes in its `board.toml`, once ([The board registry](board-registry.md)).
   Tools, tests and docs read the boards from the registry; none keeps a list of radios.
-- C11 (gnu11) with `-Wall -Wextra -Wshadow -Wdouble-promotion`. Zero warnings in every configuration.
+- C11 (gnu11) with `-Wall -Wextra -Wno-unused-parameter -Wshadow -Wdouble-promotion`. Zero warnings in every
+  configuration.
 - Follow the style of the file you edit. Comments say why, not what.
 - Keep RTOS calls and blocking waits out of the UI's behavior code and the protocol engines, so the host tests can run them.
 - Read the gotchas page for the subsystem you change ([the index](../spec/gotchas.md) lists them).
@@ -178,6 +179,8 @@ JOBS=8 tools/ci.sh
 ```
 
 It must end with "all checks passed". Skips (a missing compiler, `reuse` not installed) are reported; install what you
-can. CI runs the quick part on every push and the feature matrix nightly ([CI](ci.md)); run the whole gate before you
-open the pull request. Commit in small steps with messages that say what changed and why. Then open the pull request
-into `main` as [Branches and pull requests](#branches-and-pull-requests) describes.
+can. On a fork, set `RFOUNDRY_FLOOR_REF=upstream/main`: the check that no radio's support level drops compares with
+`origin/main` by default, which on a fork can be old. CI runs the quick part on every pull request and again on `main`
+after the merge, and the feature matrix nightly ([CI](ci.md)); run the whole gate before you open the pull request.
+Commit in small steps with messages that say what changed and why. Then open the pull request into `main` as
+[Branches and pull requests](#branches-and-pull-requests) describes.

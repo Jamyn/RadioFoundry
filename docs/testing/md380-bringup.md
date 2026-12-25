@@ -130,7 +130,7 @@ Open Diagnostics (Menu > Settings > Diagnostics, or `rfoundry_debug.py diag`). T
 | Check | If not |
 |---|---|
 | "keys r0 r1 r2": one bit per key press; the UI acts as the key's label says | Matrix positions in `input_md380.c` (`matrix[][]`), hardware-md380.md 9.1. Unknown 3 |
-| SK1 = monitor, SK2 = talk target | the K3 row's columns |
+| SK1 = monitor, SK2 = A/B (held: dual watch on or off), unless they are reassigned in Settings > Keys | the K3 row's columns |
 | "ch x" changes by one per detent across all 16 positions, the channel steps the right way | Settled: the Gray code table in `input_md380.c` (hardware-md380.md 9.2) |
 | PTT (and the accessory PTT) key the PTT bit | PE11 / PE12 pulls in `input_md380.c` |
 | "vol" follows the knob (two models examined: 2 to 1970, or 2 to 2019); the red LED lights on TX later | PA0 / PE1 (the sources disagree). Unknown 5 |
@@ -155,7 +155,7 @@ Open Diagnostics (Menu > Settings > Diagnostics, or `rfoundry_debug.py diag`). T
 |---|---|
 | A signal generator or another radio on a simplex channel opens squelch and plays clean audio | DMR_SW, FM_SW, FM_MUTE, SPK_C, AFCO polarities (`radio_md380.c` `rx_path`, `speaker_apply`); the HR_C5000 feed-through 0x36. Unknown 12 |
 | 12.5 / 25 kHz channels sound right (no distortion on wide, no hiss on narrow) | W/N_SW (PA13) polarity in `set_wide` |
-| "rssi" and "busy" move with the signal: record both at -120, -110, -100, -80, -60 dBm | fit `status()` (`RSSI_FLOOR_DBM`, `RSSI_SPAN_DB`, the noise scale). Unknown 13 |
+| "rssi" and "busy" move with the signal: record both at -120, -110, -100, -80, -60 dBm | fit `md380_rssi_dbm()` in `calibration_md380.c` and the noise scale in `status()` (`radio_md380.c`). Unknown 13 |
 | The squelch setting opens and closes where expected | the noise mapping (larger = noisier) |
 
 ## 6. FM transmit (dummy load)

@@ -68,8 +68,8 @@ Only with a dummy load or a test set on an allowed frequency. The radio refuses 
 read.
 
 1. Key at low power: the carrier is on frequency with no splatter. Check the PA ramp and the TX path pins.
-2. Compare the three power levels with a meter: L < M < H, the nominal values are
-   [hardware-dm1801pro.md](../spec/hardware-dm1801pro.md) 6.4's open item (which level uses which array).
+2. Compare the five power levels with a meter: 250 mW, 1 W, 2.5 W, 4 W and 7 W, each higher than the one before.
+   [hardware-dm1801pro.md](../spec/hardware-dm1801pro.md) 6.4 says which calibration row each level uses.
 3. Deviation and modulation balance with a test set; the modulation byte is read at the calibration page's TX points
    (hardware-dm1801pro.md 6.4).
 4. Repeat 1 to 3 on VHF. The `pa 145` line shows the VHF drive. No power on VHF while UHF works points at the TX path's
@@ -142,14 +142,15 @@ and the motor doesn't, the pin isn't the motor driver (hardware-dm1801pro.md 8 i
 
 ## 9. DMR
 
-DMR is built (`CONFIG_DMR`), without voice. Do this after FM receive and transmit work. The Diagnostics page starts with the
-DMR counters.
+DMR is built (`CONFIG_DMR`). Voice needs the radio's own codec merged into the codec slot
+([codec-dm1801pro.md](../spec/codec-dm1801pro.md) 4). Do this after FM receive and transmit work. The Diagnostics page
+starts with the DMR counters.
 
 | Step | Expect | If not |
 |---|---|---|
 | Select a DMR channel on a local repeater or hotspot | `tk` (ticks) climbs by about 33 a second, `ts` interrupts count up | No ticks: the modem never got timing; check the DMR mode register set (`dmr_table` in `drivers/rf/fd6818/fd6818_setup_b.c`) and the RX path |
 | Receive a transmission | `H` (headers) and `V` / `T` counters rise, `crc` stays low | Many `crc` or `u` (unusable): the bandwidth word 0x3048 or the DMR register set |
-| Hear a call | Silence: the codec is located but not hosted yet | |
+| Hear a call (with the codec merged) | Clean voice | Silence: no codec in the slot ([codec-dm1801pro.md](../spec/codec-dm1801pro.md) 4), or the programming cable is plugged in (it mutes the speaker) |
 | Transmit on a dummy load (data call or a short key-up) | A burst per slot on a meter or SDR, `tx`, `rf` and `ok` rise | `un` (underrun) or `rj`: the per-burst switch takes too long (`dmr_rf_switch`, the RF bus timing in `drivers/rf/rfbus/rfbus.h`); no carrier: `dmr_pa_on`, the 28 ms PA delay |
 | The mic on DMR transmit, no person: `pytest tests/hil -k mic_uart_inject --allow-rf --mic-inject` on the host the cable is plugged into (its device path, not a network bridge) | The tone bursts sent on the cable's line show at the vocoder: `voice.tx_mic_spread_db` 12 or more, `tx_mic_level_db` 9 dB over a quiet over | Both overs at the ADC's floor (level about 6, no spread): the mic doesn't reach the codec ADC on DMR. PTB14 must be high, as for FM ([hardware-dm1801pro.md](../spec/hardware-dm1801pro.md) 3.1) |
 
@@ -203,5 +204,6 @@ from the diagnostics page.
 
 ## 11. After this
 
-DMR voice needs the codec hosted (it is the DM-32UV's: [hardware-dm1801pro.md](../spec/hardware-dm1801pro.md) 6.5) and the air band and the tuner a check on the radio (6). The
-open items are in [hardware-dm1801pro.md](../spec/hardware-dm1801pro.md) 10.
+The air band and the broadcast tuner still need a check on the radio
+([hardware-dm1801pro.md](../spec/hardware-dm1801pro.md) 12). The open items are in
+[hardware-dm1801pro.md](../spec/hardware-dm1801pro.md) 10.

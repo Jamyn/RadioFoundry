@@ -244,9 +244,10 @@ rfoundry-*` (or right-click, Open). Windows SmartScreen asks once.
 
 ## The serial route (HR_C7000 radios)
 
-Radios on the serial-loader and serial-iap families are flashed over the programming cable, not DFU. rfoundry
-(`rfoundry/serialflash.py`, [tools/rfoundry/README.md](../../tools/rfoundry/README.md)) doesn't speak either protocol
-itself; it calls the tools that do:
+Radios of the `serial-loader` family are flashed over the programming cable, not DFU. Radios of the `serial-iap` and
+`boot-rom` families are installed with the web flasher or `stub/stubtool.py`, not with rfoundry. rfoundry
+(`rfoundry/serialflash.py`, [tools/rfoundry/README.md](../../tools/rfoundry/README.md)) doesn't speak the
+`serial-loader` protocol or the stub's itself; it calls the tools that do:
 
 | Route | Tool | Chosen by `--route auto` when | Codec |
 |---|---|---|---|
