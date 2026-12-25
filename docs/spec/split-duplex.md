@@ -5,10 +5,13 @@
 Two RadioFoundry radios, each connected to the same host as an MMDVM modem, act together as one full-duplex DMR
 repeater: the **TX half** transmits the repeater output (BS sourced, continuous, both slots, with the CACH), the
 **RX half** receives the repeater input (MS sourced bursts on both slots) and labels each burst TS1 or TS2 from the TX
-half's slot timing. The host (`tools/split_duplex_host.py`, or any duplex host that implements section 8) coordinates the pair and can present it to
-MMDVMHost as one ordinary duplex modem (section 8).
+half's slot timing. The host coordinates the pair. A duplex host that implements section 8 can present it to MMDVMHost
+as one ordinary duplex modem; `tools/split_duplex_host.py` runs the pair for bring-up and timing, and doesn't connect to
+MMDVMHost.
 
-Switch: `CONFIG_HOTSPOT_SPLIT`, on wherever `CONFIG_HOTSPOT` is except where a board lists it as unsupported or not written, a child of `CONFIG_HOTSPOT` (`docs/build-config.md`). Built in, the
+Switch: `CONFIG_HOTSPOT_SPLIT`, a child of `CONFIG_HOTSPOT` (`docs/build-config.md`). It is on wherever
+`CONFIG_HOTSPOT` is, except where a board lists it as unsupported or not written, or leaves it off by default to save
+flash (`CONFIG_HOTSPOT_SPLIT=y` turns it on, and something else has to go to make room). Built in, the
 radio still behaves exactly as a simplex hotspot (and as the SFR of `sfr.md`) until a host that knows this extension
 enables a role with the new vendor command (section 3). No existing MMDVM implementation splits TX and RX across two
 modems, so this document defines the small extension; everything else uses the standard MMDVM commands with their

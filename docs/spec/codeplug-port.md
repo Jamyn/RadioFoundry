@@ -125,10 +125,12 @@ offset") (T).
 
 The stock codeplug is also ported to RadioFoundry, by the same steps as a migration tool (section 1, without the
 radio): `<name>-ported.yaml` and `.dfu`, and `<name>-ported.bin`, the 0x120000-byte open-firmware image the web Codeplug
-Editor and Restore take. `cps_client.py write` writes the `.bin` to a radio that runs RadioFoundry. The tool prints the
-counts before and after, the sections over RadioFoundry's limits and what they drop, and stops when channels went in
-and none came out. `--no-port` skips the port, `--no-cleanup` the RX group list clean-up. (T: a backup of 52
-channels, 9 zones and 19 contacts, all kept; one of 508 channels, 46 zones and 96 contacts, all 403 TX contacts kept.)
+Editor and Restore take. `cps_client.py write` writes the `.bin` to a radio that runs RadioFoundry. Where the
+open-firmware image doesn't start at address 0 of the data flash, give its start with `--offset` (the debug link's
+`cps.openfw_eeprom`). The tool prints the counts before and after, the sections over RadioFoundry's limits and what they
+drop, and stops when channels went in and none came out. `--no-port` skips the port, `--no-cleanup` the RX group list
+clean-up. (T: a backup of 52 channels, 9 zones and 19 contacts, all kept; one of 508 channels, 46 zones and 96 contacts,
+all 403 TX contacts kept.)
 
 ### 5.2 A mixed codeplug
 

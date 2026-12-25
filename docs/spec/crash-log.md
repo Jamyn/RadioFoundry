@@ -273,8 +273,9 @@ section (NOLOAD). The start-up neither copies nor clears it, and the main stack 
 The words are on top: if something before the application uses the top of SRAM (the vendor bootloader's stack, which
 is not known), they are lost first and the next start reads `power`, which shows it. A record that is overwritten fails
 its CRC and reads as none. Restart: `NVIC_SystemReset` after the soft mark, then the vendor bootloader and RadioFoundry
-as at power-on. Unverified on hardware: that the store survives the vendor bootloader, and what the bootloader does to
-the reset flags (`RCU_RSTSCK`, `CRM_CTRLSTS`).
+as at power-on. On the GD32F303 the store survives the restart (`docs/testing/results/`). Unverified
+on the AT32F43x: that the store survives the vendor bootloader, and what the bootloader does to its reset flags
+(`CRM_CTRLSTS`).
 
 ## 3. The record
 
@@ -389,7 +390,7 @@ Checked with `tests/hil/test_crash.py` and `tests/hil/test_watchdog.py` under `-
 
 Each radio's result is in its hardware spec and in `docs/testing/results/`. Not checked: the report on the air (no
 receiver for port 4090 exists yet) and, on a radio that has not run `test_crash.py`, that its store survives the
-restart. No GD32F30x radio has run it yet (2.4). Check: `rfoundry_debug.py crash test trap`, then
+restart. Check: `rfoundry_debug.py crash test trap`, then
 `rfoundry_debug.py crash` after the restart.
 
 ## 7. Tests

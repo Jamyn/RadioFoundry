@@ -188,8 +188,8 @@ All of these are still layout 1: they were appended before any firmware with the
 is full: its later fields went into reserved bytes where 0 already meant
 "as before" (`net_flags`, `snmp_rf_manager[3]`, `aprsis_range_km`, `snmp_flags`, `aprsis_port`, `snmp_rf_gap_s`, `aprs_power`, `aprs_cp_path`, `volume`, `vfo_talk_lo`), or the new defaults (`accent`: the filled status strip, a new look on purpose). No reserved byte is left. One-byte
 fields that hold small numbers (`hotspot_allowed`, `usb_mode`) still have free upper bits (`theme` and `updown_home` hold the crash report's target, `updown_home` bit 7 the talk line order;
-`accent` bits 6-7 are free); `vfo_power` does not (its "not set" is 0xFF). New settings are appended to page 1 as
-plain fields; a page 2 follows when page 1 is full (2.1).
+`accent` bits 4-5 the crash report mode and bits 6-7 the mic options); `vfo_power` does not (its "not set" is 0xFF). New
+settings are appended to page 1 as plain fields; a page 2 follows when page 1 is full (2.1).
 
 ### 3.0 Who writes, and storage jobs
 

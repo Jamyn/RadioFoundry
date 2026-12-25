@@ -804,7 +804,8 @@ HIL: `tests/hil/test_ui.py` (`tests/hil/README.md`) replays the main sequences o
   range. Only key slot 1 is reachable from the menu.
 - Switching USB to network has no confirmation (P7: reversible); the info page says what stops and how to get back.
 - A failed message isn't kept for a retry: the banner says "Not delivered: send it again".
-- Compose offers canned texts only ("OK", "On my way", "Call me", "Can't talk now"), sent in the language in use (2.5); free text is dimmed.
+- Compose offers canned texts ("OK", "On my way", "Call me", "Can't talk now"), sent in the language in use (2.5), and
+  Write... for a typed message.
 - Deleting a message has no undo. An open DMR message keeps its local inbox ID through new arrivals; display, Reply,
   Call and Delete resolve that ID. An entry evicted from the RAM inbox has no action target; Delete treats it as
   already gone and returns to Messages.

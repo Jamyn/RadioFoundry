@@ -969,7 +969,7 @@ channel. The radio follows the system on it as on a listen-only system (12.1) an
 | The user selects | The radio |
 |---|---|
 | a trunked channel, its system not running | starts the system (section 11), its talkgroups the channel's |
-| a trunked channel of the system running | keeps the TSCC; takes the channel's talk target and talkgroups, and registers again only when its talkgroups changed and the system registers with them (0x0040) |
+| a trunked channel of the system running | keeps the TSCC; takes the channel's talk target and talkgroups, and registers again only when its talkgroups changed and the system registers with them (0x0040). Between a receive-only and a transmitting channel, or after a codeplug key was written, the system starts again instead: a call ends and the radio hunts |
 | a trunked channel of another system | leaves the running one and starts the new one |
 | a conventional channel or the VFO | leaves the system |
 | a receive-only trunked channel | runs the system listen only: no registration, nothing sent, PTT refused |

@@ -5,9 +5,9 @@
 
 The receive side of a P25 Phase 2 (TDMA) outbound voice channel: two logical channels (slots) on one 12.5 kHz
 carrier, H-DQPSK at 6000 symbols/s. Standards: TIA-102.BBAB (physical layer), TIA-102.BBAC and its addendum BBAC-1
-(MAC layer). Clause numbers below are theirs. Switch: `CONFIG_P25_PHASE2`, off by default; needs `CONFIG_P25_TRUNK`
-and `CONFIG_DMR` (the voice frames go through the DMR vocoder path). Code: `core/p25/p25p2*.c`, `core/p25/p25p2.h`,
-`core/p25/p25p2_rx.h`. Phase 1 is [p25.md](p25.md); trunking is [p25-trunking.md](p25-trunking.md).
+(MAC layer). Clause numbers below are theirs. Switch: `CONFIG_P25_PHASE2`, on with `CONFIG_P25_TRUNK` by default; needs
+`CONFIG_P25_TRUNK` and `CONFIG_DMR` (the voice frames go through the DMR vocoder path). Code: `core/p25/p25p2*.c`,
+`core/p25/p25p2.h`, `core/p25/p25p2_rx.h`. Phase 1 is [p25.md](p25.md); trunking is [p25-trunking.md](p25-trunking.md).
 
 State:
 
@@ -144,7 +144,8 @@ The walk through a PDU takes each message's length from table 8-2, the manufactu
 octet, paging from its count. TIA-102.AABH 6.2 specifies fixed lengths for the MFID `0x90` abbreviated
 regroup user (8 bytes) and regroup update (7 bytes). The extended user must declare 16 bytes. An update
 describes another channel and never replaces this slot's destination. A null or unknown message ends the walk. Every message goes to the sink's `msg` hook
-for the follower.
+when there is one. The radio core sets none: from these messages the follower gets only the state of its slot (another
+group, encrypted, ended, idle), not the grants or updates for other channels.
 
 ## 7. The engine (`core/p25/p25p2_rx.c`)
 

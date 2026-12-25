@@ -18,7 +18,7 @@ State:
 |---|---|
 | Frame codec: sync, FICH, header and terminator channels, DCH, VCH, VW voice frames, CSD3 (2, 3) | written, host tested |
 | Receive, the call layer, the engine (4, 5) | written, host tested: header and late entry, the DG-ID squelch |
-| Voice | through the DMR side's voice path to the vocoder the board hosts (`hal_vocoder_t`), or to a baseband that plays the voice itself, as NXDN's (5); VW's through the full-rate one (3.5, 5.5). VW isn't checked on a radio |
+| Voice | through the DMR side's voice path to the vocoder the board hosts (`hal_vocoder_t`), or to a baseband that plays the voice itself, as NXDN's (5); VW's through the full-rate one (3.5, 5.5) |
 | The radio core: mode, PTT, scan, dual watch, debug link, Home (5) | written, host tested |
 | The radio ID (6) | written, host tested |
 | Codeplug channels, the site's Codeplug Editor ([ysf-codeplug.md](ysf-codeplug.md)) | written, host tested |

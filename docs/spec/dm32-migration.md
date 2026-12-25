@@ -7,9 +7,9 @@ DM-32UV from its stock firmware to RadioFoundry and keeps the codeplug. The user
 [Moving from stock DM-32UV firmware](../user/19-moving-from-stock-dm32.md). The MD-380 counterpart, whose structure
 and safety rules this follows, is [md380-migration.md](md380-migration.md).
 
-Neither tool has been run against a radio (see `docs/testing/dm32-bringup.md`). Facts marked (T) were tested with dmrconf
-0.15.1 on files, or against the simulators in the self-tests. qdmr is GPL: RadioFoundry runs `dmrconf` as an external
-program and contains none of its code.
+No flash of a DM-32UV with `serial_loader.py` is recorded, and `dm32_migrate.py` hasn't been run against a radio (see
+`docs/testing/dm32-bringup.md`). Facts marked (T) were tested with dmrconf 0.15.1 on files, or against the simulators
+in the self-tests. qdmr is GPL: RadioFoundry runs `dmrconf` as an external program and contains none of its code.
 
 | Section | Contents |
 |---|---|
@@ -51,7 +51,7 @@ size checks.
 
 - RadioFoundry's DM-32 board keeps the open-firmware codeplug (the EEPROM image and the flash image of
   [open-firmware-cps.md](open-firmware-cps.md) 7) at **+0x700000** in the 16 MB data flash: EEPROM image
-  0x700000, flash image 0x720000 (`boards/dm32/flash_dm32.c`, `boards/dm32/board.mk`). The settings ring and the
+  0x700000, flash image 0x720000 (`boards/dm32/board.c`). The settings ring and the
   journal are at 0x711000..0x71AFFF, the native area at 0xF00000.
 - Below 0x700000 is stock data: the stock codeplug pages and the factory calibration (0x001000..0x0C8FFF), the stock
   contact database and more ([hardware-dm32.md](hardware-dm32.md) 10.1). RadioFoundry's flash driver refuses every write and

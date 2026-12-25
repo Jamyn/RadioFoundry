@@ -4,20 +4,25 @@
 
 Part of [the gotchas](../gotchas.md): how entries are written, the status words and the other sections.
 
-**2.2 Write the modem registers once at init.** RF_CONTROL 0x41F1A; RF_MODE stays 0x03269860. Entering DMR turns the PA
-bias DAC on and pulses WORK_MODE 0x80 then 0x6E (layer 2, slots chosen by LAYER2_TXRX_CTRL; layer 3 never used). RX
-(re)start uses LAYER2_SLOTON with TXRX 0x800000 / 0x40 and VOICE_EMB_CTRL 2; TX start sets LAYER2_CONTROL 0xC3, with no
-bit 31 write. Confirmed on a radio.
+**2.2 Write the modem registers once at init.** RF_CONTROL 0x41F1A with the default TX data advance (b20:16,
+`tx_pre_on`) and lead (b13:8, 2.4), which a board can set; RF_MODE 0x03269860, where only b12 (cleared without a color
+code filter) and the board's own bits change. Entering DMR turns the PA bias DAC on and pulses WORK_MODE 0x80 then 0x6E
+(layer 2, slots chosen by LAYER2_TXRX_CTRL; layer 3 never used). RX (re)start uses LAYER2_SLOTON with TXRX 0xC00000 /
+0x40 and VOICE_EMB_CTRL 2. A transmission on the radio's own timing sets LAYER2_CONTROL 0xC3 (0xCB when it listens
+between its bursts), with no bit 31 write. An aligned one doesn't write LAYER2_CONTROL, which stays as receive left it:
+0xC0, or 0xC4 through a repeater. Confirmed on a radio.
 
 **2.3 Interrupt masking.** Disable / enable the modem interrupts through PIC_MASK bits 29-31 and PIC_MASK_1 bit 0, not
 vector numbers 93-95. Setting PIC_MASK_1 bits 29-31 (vectors 93-95) in a "critical section" masks nothing at all.
 
-**2.4 PA per burst by a one-shot timer.** PA band select and bias are switched per burst by a one-shot timer, with a
-configurable delay (default 28 ms, range 1-35 ms); the FD6818 must be put into TX for DMR and the audio path pin 0x2E
-set per mode. Repeater wake is the BS activation CSBK sent in two consecutive slots with the PA keyed.
-A wake burst sent with the PA unkeyed (the repeater hears a bare carrier). RF_CONTROL 0x41F1A (was
-0x40A0A) moves the RF TX interrupt from about 1.0 ms to 3.1 ms before the burst so the FD6818 has time to switch; the PA timer uses Timer4 because Timer3 drives the ADC. TX needs active timing: LAYER2_CONTROL 0xC3 at TX start
-(0xC0 is passive, for RX); arm RX with LAYER2_TXRX_CTRL 0x40, not 0x8040. TX audio encoding must run from the tick, or the transmission is silence.
+**2.4 The PA is keyed per burst from the RF TX interrupt.** Each board gives its key-up and key-down as burst sequences
+(`hrc_dmr_board_t.burst`), which the RF task runs, timed from that interrupt ([modem-hrc7000.md](../modem-hrc7000.md)
+3.1a). RF_CONTROL b13:8 sets how early the interrupt comes: 3.1 ms by default, and each board sets its own
+(`hrc7000_set_rf_tx_lead`). The FD6818 must be put into TX for DMR and the audio path pin 0x2E set per mode. Repeater
+wake-up is one BS_Dwn_Act CSBK per attempt, with the PA keyed, up to 3 attempts by default
+([dmr-modem.md](../dmr-modem.md) 2.7). With the PA unkeyed, the repeater hears a bare carrier. Start receive with
+LAYER2_TXRX_CTRL 0x40, and give a slot that carries voice 0x8040 (14.15). TX audio encoding must run from the tick, or
+the transmission is silence.
 
 **2.6 HR_C5000 register differences.** Configuration page 0 (page 4 on the HR_C6000); reg 0x10 = 0x6B simplex,
 0x4F repeater (never the C6000's 0x6E, which audio routing code wrote mid-DMR); no 0x21 / 0x22 vocoder writes at TX

@@ -3,9 +3,10 @@
 
 # Native codeplug (draft)
 
-Status: **draft**. Today the radio stores the open-firmware layout (`open-firmware-cps.md` 7), so qdmr and the open-firmware CPS
-work unchanged. This page sets out the model the core already uses, which stays when the storage changes, and the
-plan for a native format. Nothing in section 4 is built yet.
+Status: **draft**. Today the radio stores the open-firmware layout (`open-firmware-cps.md` 7), so qdmr and the
+open-firmware CPS work unchanged. This page sets out the model the core already uses, which stays when the storage
+changes, and the plan for a native format. Section 4 isn't built, apart from the native area's place in the flash map,
+where the CPS can't write, factory reset's erase of it, and the codeplug settings area in the open-firmware image.
 
 ## 1. Goals
 

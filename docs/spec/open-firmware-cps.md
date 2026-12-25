@@ -31,7 +31,7 @@ not NUL terminated, unless stated otherwise.
 | --- | --- | --- |
 | STM32F405 radios | USB full speed CDC-ACM, VID 0x1FC9 PID 0x0094; qdmr matches on the VID and PID only | USB bulk packets (64 bytes max), reassembled as below |
 | NXP MK22 radios | USB full speed CDC-ACM, VID 0x1FC9 PID 0x0094 | as STM32 |
-| HR_C7000 radios with no USB | Programming cable on a UART at 115200 8N1, through a USB-serial adapter. No USB on the radio | A request ends after 3 ms without a received byte, or when the header gives the length. Image at the STM32 addresses |
+| HR_C7000 radios with no USB | Programming cable on a UART at 115200 8N1, through a USB-serial adapter. No USB on the radio | A request ends after 3 ms without a received byte, or when the header gives the length. The image starts at the board's offset (7.4) |
 
 | STM32 radios in our USB network mode | USB CDC-NCM (VID 0x1FC9 PID 0x0096, no serial port). The serial protocol is carried in UDP datagrams to port 3334 at the radio's address | one datagram is one USB packet. Replies go back to the address and port that sent last. One client at a time |
 | MK22 radios in our USB network mode | Composite device VID 0x1FC9 PID 0x0095: CDC-ACM (interfaces 0-1) plus CDC-NCM (interfaces 2-3) | as USB |
@@ -84,7 +84,7 @@ The first byte of a request selects the command.
 | `W` (0x57) | Write. On the MK22 this is the real write command. On the STM32 radios and the HR_C7000 radios it is a "fake write": the radio acknowledges it (echoes bytes 0-1) and does nothing | all |
 | `X` (0x58) | Write, on the STM32 radios and the HR_C7000 radios (sub commands as for `W`) | STM32, HR_C7000 |
 | `C` (0x43) | Control command | all |
-| `D` (0x44) | Our DMR data service host commands (section 5). A build with USB debug commands uses `D` for the debug console | all of our builds |
+| `D` (0x44) | Our DMR data service host commands (section 5, not built). A build with USB debug commands uses `D` for the debug console | all of our builds |
 | 0xE0 | First byte of an MMDVM frame: switches to hotspot mode (section 6) | all, when a hotspot type is set |
 | anything else | Answered with `-` | |
 
@@ -195,7 +195,7 @@ A typical session, as qdmr does it:
 
 | Area | Name | Address space | Notes |
 | --- | --- | --- | --- |
-| 1 | Flash | Image address in the external SPI flash (section 7) | STM32 and HR_C7000 radios: the calibration window is served from the working copy, and the VFO overlay applies (2.2). HR_C7000: image addresses are offset by +0x700000 physically (section 7.4). RadioFoundry serves it on a radio without a flash map too (a chip smaller than the board's map needs), up to the chip's end, so a backup can read it |
+| 1 | Flash | Image address in the external SPI flash (section 7) | STM32 and HR_C7000 radios: the calibration window is served from the working copy, and the VFO overlay applies (2.2). HR_C7000: image addresses are offset physically by the board's offset (section 7.4). RadioFoundry serves it on a radio without a flash map too (a chip smaller than the board's map needs), up to the chip's end, so a backup can read it |
 | 2 | EEPROM | EEPROM image address, 0x0000..0xFFFF | MK22: the 64 KB I2C EEPROM. STM32 and HR_C7000: emulated in the external flash at flash image 0x00000 (same bytes as area 1 at the same address). Refused on a radio without a flash map |
 | 5 | MCU ROM | Offset into the MCU's program flash | STM32: offset from 0x08000000. MK22: absolute address from 0. HR_C7000: offset from 0x03000000, bounds-checked to 1 MB (other builds don't check bounds) |
 | 6 | Display buffer | Byte offset into the frame buffer | MK22: 128x64 mono, 1 bit per pixel (1024 bytes, 8-pixel pages). STM32 and HR_C7000: RGB565, 2 bytes per pixel (160x128 on the STM32 radios). Some panels have an 8-row top offset: the first 8 rows read 0xFF (white). Used for screenshots |
@@ -252,8 +252,9 @@ qdmr chooses its "extended callsign DB" layout when features bit 1 is set and bi
 
 ## 5. `D`: DMR data service host commands (ours)
 
-This is our protocol: it has no open-firmware counterpart and no other users yet. It is available in programming mode on
-the serial port, and on the STM32 radios also over UDP 3334 in network mode. It doesn't run in hotspot mode.
+This is our protocol: it has no open-firmware counterpart. RadioFoundry doesn't implement it yet and answers every `D`
+request with result 0 (failed). The rest of this section is the design: it is meant for programming mode on the serial
+port, and on the STM32 radios also over UDP 3334 in network mode, not for hotspot mode.
 
 Each request is one USB packet (64 bytes at most) or one UART frame: `D`, the sub command, then the arguments. Every
 reply starts with `D`, the sub command, and a result byte: 1 means OK; 0 means failed, busy or nothing available.
@@ -328,7 +329,7 @@ again after every write.
 | --- | --- | --- | --- |
 | MK22 | Real EEPROM, address = EEPROM image address | Flash address = flash image address (offset 0) | `R` 2 / `W` 4 |
 | STM32 (radio types 5-10) | Flash address = EEPROM image address (offset 0; this occupies flash 0x00000..0x0FFFF) | Flash address = flash image address + 0x20000 (the "128 KB offset") | `R` 1 or 2 / `X` 1-3 (flash sector writes). qdmr's OpenUV380 driver puts everything in its flash bank |
-| HR_C7000 | As STM32 at the physical offset EEPROM image + 0x700000 (7.4) | flash image + 0x20000 + 0x700000, the STM32 mapping | `R` 1 or 2 / `X` 1-3 |
+| HR_C7000 | As STM32, plus the board's offset, which is 0 on some boards (7.4) | flash image + 0x20000 + the same offset, the STM32 mapping | `R` 1 or 2 / `X` 1-3 |
 
 The rest of this section gives flash image addresses without the offset. For the STM32 family, add 0x20000 to get
 the address on the wire.
@@ -598,11 +599,13 @@ Calibration: on the STM32 and HR_C7000 radios, the window at flash image 0x10000
 copy (2.2). This address is physical, not offset. On an MK22 radio, calibration is at 0xF000 (working copy) and 0x8F000
 (factory; 0x6F000 on type 2), read raw.
 
-HR_C7000 specifics:
+HR_C7000 specifics, for a board with its image at +0x700000 (a board's flash map gives its own offset and end):
 - **Physical offset.** Every flash address the CPS uses (the EEPROM image, the flash image, the DMR ID DB, voice
   prompts) is placed at +0x700000 in the 16 MB data flash (`board.openfw_eeprom` 0x700000, `board.openfw_flash`
-  0x720000, end 0xF00000). Below that is the radio's own data (settings, contacts, fonts, voice prompts,
-  recordings, factory calibration), which is never touched. The window therefore covers 9 MB (to 0xFFFFFF).
+  0x720000, and the end the flash map gives). Below that is the radio's own data (settings, contacts, fonts, voice
+  prompts, recordings, factory calibration), which is never touched. The CPS can write the EEPROM image (0x700000 to
+  0x70FFFF) and the flash image from 0x720000 to that end, but not the gap between them, which holds the settings ring
+  and the journal.
 - **Collision with the radio's own firmware.** The window sits inside a region (0x6DC000..0xFFFFFF) that the original
   firmware may use for recording and extended contacts. Going back to the original firmware and recording can
   overwrite the codeplug.

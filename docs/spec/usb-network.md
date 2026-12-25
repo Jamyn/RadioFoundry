@@ -160,8 +160,10 @@ goes to the debug link ahead of the table, with the request's IPv4 source ([debu
 The radio's own TCP services on its address (status page, KISS TNC, rigctld, APRS-IS) are in
 [tcp-services.md](tcp-services.md); TCP to other radios is not carried.
 
-Voice over the network personality (USRP audio, host PTT, COS) is designed in [usb-audio.md](usb-audio.md) 4.2;
-not built yet.
+Voice over the network personality (USRP audio, host PTT, COS) is built with `CONFIG_NET_USRP` (on by default with
+`CONFIG_DMR_IP_GATEWAY`; off by default on the HR_C7000 platform, to save RAM; not available on radios whose DMR modem
+keeps the voice). The radio listens on UDP 34001, and a frame with keyup set keys the transmitter
+([usb-audio.md](usb-audio.md) 9.1).
 
 ### 3.1 Routing and IP addresses
 

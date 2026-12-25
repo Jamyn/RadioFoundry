@@ -62,8 +62,9 @@ of noise bytes (`0xFC`, `0xFE`) between requests. Answered `-`, such a burst was
 
 A request longer than 2048 bytes (`CPS_REQUEST_MAX`) is dropped up to the next quiet gap and answered `-`
 (`cps.overflows`). Several requests in one USB packet are handled in order. The debug link's `cps.openfw_eeprom` is
-where the image starts in the flash: what a client adds to its addresses (0 on the STM32 radios, 0x700000 on the
-HR_C7000 ones; `tools/cps_client.py --offset`).
+where the image starts in the flash: what a client adds to its addresses (`tools/cps_client.py --offset`). The board's
+flash map sets it: it is 0 on the STM32 radios and on some HR_C7000 radios, and not on others, so read it rather than
+assume it.
 
 ### 2.2 Reads (`R`)
 
@@ -122,10 +123,11 @@ Every `C` request is answered `-`, which the open-firmware tools treat as "done"
 
 | Request | Effect |
 |---|---|
-| `C 0` - `C 4` | programming screen, text, backlight: nothing (the radio keeps its own screen) |
+| `C 0` | programming screen: the radio keeps its own screen; `C 6 0` and `C 6 1` work from here on |
+| `C 1` - `C 4` | screen text, backlight: nothing |
 | `C 5` | close: drop a pending sector, re-read the codeplug if written |
-| `C 6 0` | save the settings, then reboot about 500 ms after the reply |
-| `C 6 1` | reboot without saving |
+| `C 6 0` | only after a `C 0`, with no quiet longer than 10 s since: save the settings, then reboot about 500 ms after the reply. Otherwise answered `-` and ignored (`cps.reboots_ignored`) |
+| `C 6 1` | the same without saving |
 | `C 6 2` | save the settings now (`settings_flush`) |
 | `C 6` other | nothing |
 | other | nothing |
@@ -138,7 +140,9 @@ data service in RadioFoundry yet.
 qdmr's open-firmware driver opens with `C 0`, `C 1`, `C 2` text, `C 3`, `C 6 3/4` and `C 6 2`. It reads area 9,
 then area 1 in 32-byte blocks over its regions: EEPROM 0x80-0x6060 and 0x7500-0xB000, custom data 0x20000-0x211A0,
 codeplug 0x9B000-0xAEE60. It writes with `X 1/2/3` per sector and ends with `C 5` and, for a write, `C 6 0`.
-`tools/cps_client.py` does the same (`--regions qdmr`, the default) and is the test client:
+`tools/cps_client.py` does the same with `--regions qdmr`. Its default, `--regions radio`, also transfers the codeplug
+settings area (0xE000-0xF000), and writes it only when the file holds a valid one and the radio's isn't of a newer
+version. It is the test client:
 
 ```
 python3 tools/cps_client.py info
