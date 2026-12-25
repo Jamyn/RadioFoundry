@@ -682,15 +682,25 @@ msgctxt "SET_TOAST_RX_PAST_BANDS"
 msgid "Receive only. Sensitivity not rated"
 msgstr "Só recepção. Sensibilidade não garantida"
 
-#: core/ui/ui_app.c core/ui/ui_menus.c
-msgctxt "WHY_EMERGENCY_NOT_IN_BUILD"
-msgid "Emergency: not in this build"
-msgstr "Emergência: não inclusa"
-
 #: core/ui/ui_app.c
 msgctxt "EMERG_WHY_NEEDS_DMR_AND_ID"
 msgid "Emergency needs a DMR channel and ID"
 msgstr "Emergência pede canal DMR e ID"
+
+#: core/ui/ui_app.c core/ui/ui_screens.c
+msgctxt "DENY_WHY_P25T_NO_CC"
+msgid "No control channel"
+msgstr "Sem canal de controle"
+
+#: core/ui/ui_app.c
+msgctxt "EMERG_BANNER_NOT_SENT"
+msgid "Emergency not sent"
+msgstr "Emergência não enviada"
+
+#: core/ui/ui_app.c
+msgctxt "EMERG_TOAST_SENDING"
+msgid "Sending emergency"
+msgstr "Enviando emergência"
 
 #: core/ui/ui_app.c
 msgctxt "EMERG_TOAST_SENT"
@@ -698,9 +708,29 @@ msgid "EMERGENCY sent: hold again to cancel"
 msgstr "EMERGÊNCIA enviada: segure para cancelar"
 
 #: core/ui/ui_app.c
+msgctxt "EMERG_TOAST_ON"
+msgid "EMERGENCY on: hold again to cancel"
+msgstr "EMERGÊNCIA ativa: segure para cancelar"
+
+#: core/ui/ui_app.c
+msgctxt "EMERG_BANNER_NO_ALARM"
+msgid "Emergency alarm not sent"
+msgstr "Alarme não enviado"
+
+#: core/ui/ui_app.c
+msgctxt "EMERG_BANNER_STILL_ON"
+msgid "Emergency still on: hold to cancel"
+msgstr "Emergência ainda ativa: segure para cancelar"
+
+#: core/ui/ui_app.c
 msgctxt "EMERG_TOAST_CANCELED"
 msgid "Emergency canceled"
 msgstr "Emergência cancelada"
+
+#: core/ui/ui_app.c core/ui/ui_menus.c
+msgctxt "WHY_EMERGENCY_NOT_IN_BUILD"
+msgid "Emergency: not in this build"
+msgstr "Emergência: não inclusa"
 
 #: core/ui/ui_app.c
 msgctxt "HOME_WHY_CALL_BACK_DMR_ONLY"
@@ -5551,11 +5581,6 @@ msgstr "Este modo: só recepção"
 msgctxt "DENY_WHY_DATA_ENCRYPTED"
 msgid "Encrypted channels can't send text"
 msgstr "Canal cifrado não manda texto"
-
-#: core/ui/ui_screens.c
-msgctxt "DENY_WHY_P25T_NO_CC"
-msgid "No control channel"
-msgstr "Sem canal de controle"
 
 #: core/ui/ui_screens.c
 msgctxt "DENY_WHY_P25T_NOT_REG"

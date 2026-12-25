@@ -17,7 +17,7 @@ uint32_t ui_svc_feat_ext(void)
 }
 
 // on: start (true also when one is running already); off: cancel. The outcome (alarm sent, hot mic, a channel we
-// can't transmit on) follows in dmr_emergency_state()
+// can't transmit on) follows in ui_svc_emergency_outcome()
 bool ui_svc_emergency(bool on)
 {
 	if (!on) {
@@ -29,6 +29,11 @@ bool ui_svc_emergency(bool on)
 	}
 	dmr_emergency_state_t st = dmr_emergency_state();
 	return st == DMR_EMERGENCY_ALARM || st == DMR_EMERGENCY_HOT_MIC || st == DMR_EMERGENCY_ACTIVE;
+}
+
+dmr_emergency_outcome_t ui_svc_emergency_outcome(void)
+{
+	return dmr_emergency_outcome();
 }
 
 bool ui_svc_emergency_active(void)

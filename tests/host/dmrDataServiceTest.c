@@ -838,13 +838,16 @@ static void testEmergencyAlarmResult(void)
 	// The first alarm times out waiting for a clear channel. The remaining two go out.
 	channelClear = false;
 	runMainTask(START_TIMEOUT_MS + 20);
+	dmr_emergency_tick(millis, &emChannel);
 	CHECK(sentCount == 0 && dmrDataServiceEmergencyAlarmBusy());
+	CHECK(dmr_emergency_outcome() == DMR_EMERGENCY_OUTCOME_WAITING);	// not sent yet: not shown as sent
 	CHECK(events[DMR_DATA_EV_EMERGENCY_SENT] == 0 && events[DMR_DATA_EV_EMERGENCY_FAILED] == 0);
 	channelClear = true;
 	runMainTask(2 * DMR_DATA_EMERGENCY_GAP_MS + 100);
 	dmr_emergency_tick(millis, &emChannel);
 	int alarms = countCsbk(DMR_CSBKO_EMERGENCY_ALARM, emChannel.talk_id);
 	bool active = dmr_emergency_state() == DMR_EMERGENCY_ACTIVE;
+	CHECK(dmr_emergency_outcome() == DMR_EMERGENCY_OUTCOME_SENT);	// two of three went out
 	if (alarms != 2 || !active || events[DMR_DATA_EV_EMERGENCY_SENT] != 0 || events[DMR_DATA_EV_EMERGENCY_FAILED] != 1)
 	{
 		printf("SuppSvc emergency: TX=%d/3 SENT=%d FAILED=%d active=%d\n", alarms,
@@ -863,7 +866,33 @@ static void testEmergencyAlarmResult(void)
 	CHECK(countCsbk(DMR_CSBKO_EMERGENCY_ALARM, emChannel.talk_id) == 3);
 	CHECK(events[DMR_DATA_EV_EMERGENCY_SENT] == 1 && events[DMR_DATA_EV_EMERGENCY_FAILED] == 0);
 	dmr_emergency_cancel();
+	CHECK(dmr_emergency_outcome() == DMR_EMERGENCY_OUTCOME_NONE);
 	dmr_emergency_tick(millis, &emChannel);
+
+	// The channel never clears: no alarm goes out, though the radio stays in emergency
+	reset();
+	channelClear = false;
+	CHECK(dmr_emergency_start());
+	CHECK(dmr_emergency_outcome() == DMR_EMERGENCY_OUTCOME_WAITING);	// the last one's is gone at once
+	dmr_emergency_tick(millis, &emChannel);
+	runMainTask(3 * (START_TIMEOUT_MS + DMR_DATA_EMERGENCY_GAP_MS) + 100);
+	dmr_emergency_tick(millis, &emChannel);
+	CHECK(sentCount == 0 && dmr_emergency_state() == DMR_EMERGENCY_ACTIVE);
+	CHECK(dmr_emergency_outcome() == DMR_EMERGENCY_OUTCOME_NO_ALARM);
+	channelClear = true;
+	dmr_emergency_cancel();
+	dmr_emergency_tick(millis, &emChannel);
+
+	// A channel that can't transmit: refused, and again on a second try
+	const dmr_emergency_channel_t noTx = { .can_transmit = false, .talk_id = 91 };
+	for (int i = 0; i < 2; i++)
+	{
+		CHECK(dmr_emergency_start());
+		CHECK(dmr_emergency_outcome() == DMR_EMERGENCY_OUTCOME_WAITING);
+		dmr_emergency_tick(millis, &noTx);
+		CHECK(dmr_emergency_state() == DMR_EMERGENCY_FAILED && sentCount == 0);
+		CHECK(dmr_emergency_outcome() == DMR_EMERGENCY_OUTCOME_REFUSED);
+	}
 }
 #endif
 

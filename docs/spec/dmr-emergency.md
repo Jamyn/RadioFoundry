@@ -68,6 +68,18 @@ access. The radio core reconfigures the call stack when the emergency starts, en
 It can't start (state `failed`, until the next start) when the channel is not a DMR channel we may transmit on (the
 data service's rule: not RX only, in band, not in hotspot mode, an own ID; a DMR VFO counts) or there is no target.
 
+`dmr_emergency_start()` only queues the request, and the state goes on to the call even when no alarm went out.
+`dmr_emergency_outcome()` tells what became of the start, for the UI's message ([ui.md](ui.md) 3):
+
+| Outcome | Meaning |
+|---|---|
+| `NONE` | none asked for, or canceled |
+| `WAITING` | queued, or no alarm has gone out yet |
+| `SENT` | the modem sent at least one alarm, which nobody confirms; on a Tier III system, the system acknowledged the status |
+| `CALL` | in emergency in the `call` mode, which has no alarm |
+| `NO_ALARM` | in emergency, but every alarm failed or, on a Tier III system, none was acknowledged |
+| `REFUSED` | not started (state `failed`) |
+
 On a Tier III trunked system the alarm and its cancel are statuses 126 and 124, and the call is an emergency request
 ([dmr-trunking.md](dmr-trunking.md) 7.8).
 
@@ -119,7 +131,9 @@ Debug link view section `dmr_ext` (`debuglink.md` 3.7): `em.state em.mode em.dst
 - `dmrDataChainTest`: alarms in (alert once for repeats, another group only counted, our own ignored, nothing sent)
   and out (3 CSBKs, opcode, FID, IDs, at least 1 s apart, `EMERGENCY_SENT`, state active, cancel).
 - `dmrDataServiceTest`: a first alarm that times out and two successful repeats report `EMERGENCY_FAILED` while
-  emergency mode stays active. A new sequence with all attempts sent reports `EMERGENCY_SENT`.
+  emergency mode stays active. A new sequence with all attempts sent reports `EMERGENCY_SENT`. The outcome in each
+  case, when no alarm goes out, and when the start is refused.
+- `uiFlowTest` "E emergency": the message for each outcome.
 - `radioCoreTest` `test_dmr_emergency`: the hot mic keys a call with the option to the talk target, released after
   the hot mic, the user's own calls keep the option until canceled, PTT takes the hot mic over, a set target, an
   emergency call heard raises one alert and one tone, `UI_EV_EMERGENCY`, the UI's key.

@@ -684,15 +684,25 @@ msgctxt "SET_TOAST_RX_PAST_BANDS"
 msgid "Receive only. Sensitivity not rated"
 msgstr "仅接收。灵敏度未标定"
 
-#: core/ui/ui_app.c core/ui/ui_menus.c
-msgctxt "WHY_EMERGENCY_NOT_IN_BUILD"
-msgid "Emergency: not in this build"
-msgstr "紧急：本版本无"
-
 #: core/ui/ui_app.c
 msgctxt "EMERG_WHY_NEEDS_DMR_AND_ID"
 msgid "Emergency needs a DMR channel and ID"
 msgstr "紧急需 DMR 信道和 ID"
+
+#: core/ui/ui_app.c core/ui/ui_screens.c
+msgctxt "DENY_WHY_P25T_NO_CC"
+msgid "No control channel"
+msgstr "未找到网络"
+
+#: core/ui/ui_app.c
+msgctxt "EMERG_BANNER_NOT_SENT"
+msgid "Emergency not sent"
+msgstr "紧急未发送"
+
+#: core/ui/ui_app.c
+msgctxt "EMERG_TOAST_SENDING"
+msgid "Sending emergency"
+msgstr "正在发送紧急"
 
 #: core/ui/ui_app.c
 msgctxt "EMERG_TOAST_SENT"
@@ -700,9 +710,29 @@ msgid "EMERGENCY sent: hold again to cancel"
 msgstr "紧急已发：再长按取消"
 
 #: core/ui/ui_app.c
+msgctxt "EMERG_TOAST_ON"
+msgid "EMERGENCY on: hold again to cancel"
+msgstr "紧急已开启：再长按取消"
+
+#: core/ui/ui_app.c
+msgctxt "EMERG_BANNER_NO_ALARM"
+msgid "Emergency alarm not sent"
+msgstr "紧急警报未发送"
+
+#: core/ui/ui_app.c
+msgctxt "EMERG_BANNER_STILL_ON"
+msgid "Emergency still on: hold to cancel"
+msgstr "仍在紧急状态：长按取消"
+
+#: core/ui/ui_app.c
 msgctxt "EMERG_TOAST_CANCELED"
 msgid "Emergency canceled"
 msgstr "紧急呼叫已取消"
+
+#: core/ui/ui_app.c core/ui/ui_menus.c
+msgctxt "WHY_EMERGENCY_NOT_IN_BUILD"
+msgid "Emergency: not in this build"
+msgstr "紧急：本版本无"
 
 #: core/ui/ui_app.c
 msgctxt "HOME_WHY_CALL_BACK_DMR_ONLY"
@@ -5553,11 +5583,6 @@ msgstr "此模式：仅接收"
 msgctxt "DENY_WHY_DATA_ENCRYPTED"
 msgid "Encrypted channels can't send text"
 msgstr "加密信道无法发送消息"
-
-#: core/ui/ui_screens.c
-msgctxt "DENY_WHY_P25T_NO_CC"
-msgid "No control channel"
-msgstr "未找到网络"
 
 #: core/ui/ui_screens.c
 msgctxt "DENY_WHY_P25T_NOT_REG"
