@@ -1,9 +1,11 @@
 # codecs/
 
-Put your radio's stock firmware file here and every build also writes an image with the AMBE+2 codec merged in.
+Put your radio's stock firmware file here, or for some radios a read of its program flash, and that radio's build also
+writes an image with the AMBE+2 codec merged in.
 
 DMR voice needs the radio maker's AMBE+2 codec. That codec belongs to DVSI and the radio maker, so this repository
-and the release images never contain it. Each radio uses the codec from its own stock firmware.
+and the release images never contain it. Radios that don't have the codec in their DMR chip use the one from their own
+stock firmware.
 
 ## Use
 
@@ -37,6 +39,9 @@ and the release images never contain it. Each radio uses the codec from its own 
    | MD-9600 | TYT `MD9600-CSV(V4)-V16.45.bin` (V4 boards) | `de368437de05307d3e217f049bb5e30b1a8ec201e50b8e81aa5c506089c53532` |
    | MD-9600 | Any other TYT MD-9600 or Retevis RT90 original firmware file (versions 03.28 to 26.57, V5 radios' 26.xx files included, in the CSV, CSV-GPS, REC and GPS-REC variants) | The hashes are in [docs/spec/codec-md9600.md](../docs/spec/codec-md9600.md#stock-files) |
    | DM-1801 Pro | A 1 MB program flash read of the radio running its stock firmware (`stub/stubtool.py --progmem`) | Any file whose codec code window hashes to `8f7641b6…` (`tools/hrc7000_codec.py`) |
+   | MD-UV380, MD-UV390, RT3S | A supported TYT or Retevis original firmware file | The hashes are in [docs/spec/codec-mduv380.md](../docs/spec/codec-mduv380.md#stock-files) |
+   | DM-36 | A 1 MB program flash read of the radio running its stock firmware (DM36.NRFB.01.015, .020 or .026) | The codec code window is checked (`tools/hrc7000_codec.py`) |
+   | RT10 | A program flash read of the radio running its stock firmware (V1.1.2) | The codec code window is checked (`tools/hrc7000_codec.py`) |
 
    The DM-1801 Pro has no published update file, so the codec comes from the radio's own flash. Read it **before** the
    first RadioFoundry install: RadioFoundry overwrites the stock firmware, and the codec with it.
@@ -54,7 +59,7 @@ for the MD-380). If you have the radio's 1024-byte firmware key file, you can pu
 instead.
 
 The DB25-D writes `build/db25d/rfoundry_db25d_codec.bin`: the BL2, the application and the codec in one file, the one
-to flash (DMR on that radio is a receive-only build option, `CONFIG_DMR=y`, hardware-db25d.md 9).
+to flash. DMR receive and transmit are on by default on that radio.
 
 The AT-D578UV needs nothing here: its DMR chip holds the vocoder, and the plain image runs DMR.
 
@@ -65,7 +70,7 @@ running its stock firmware works too (`stub/stubtool.py --progmem`). The B file,
 when no A file is here.
 
 If no supported file is here, the build prints a line saying so and writes only the plain image. A radio running the
-plain image works on FM only and shows "No codec: voice off".
+plain image has no DMR voice and shows "No codec: voice off". FM, DMR data and hotspot mode still work.
 
 ## What stays local
 

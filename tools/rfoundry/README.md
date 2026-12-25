@@ -68,7 +68,7 @@ finished by running it again (through the bootloader route if the radio now star
 which copy or file finishes it ([codec-placement.md](../../docs/spec/codec-placement.md), "Moving to a new layout").
 
 If rfoundry keeps a codec that turns out not to be there, nothing breaks: the firmware checks the codec before it
-uses it, so the radio runs FM only and shows "No codec: voice off". Flash again with `--stock`.
+uses it, so the radio has no DMR voice and shows "No codec: voice off". Flash again with `--stock`.
 
 An image with the codec already merged in (`rfoundry merge`, or the `_codec.bin` a build writes when the stock file is
 in `codecs/`) needs no manifest or `--board`, and `--stock` only for the bootloader key: rfoundry checks every codec
