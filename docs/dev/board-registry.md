@@ -3,9 +3,10 @@
 # The Board Registry
 
 The registry holds every fact about a radio that the build itself doesn't need: its identity, status, build options,
-flashing route, codec route and the web site's data. The tools, CI, the docs and the site read it. The build reads no
-TOML: make keeps its own facts in `board.mk`, `config.mk` and `memory.ld`, and the registry reads those through
-make.
+flashing route, codec route and the web site's data. The tools, CI, the docs and the site read it. Make keeps its own
+facts in `board.mk`, `config.mk` and `memory.ld`, and the registry reads those through make. The build also reads a few
+values straight from `board.toml` with `sed`: `aprs_tocall` (`Makefile`), and `part_of`, `variant_of` and the
+`[hardware]` keys `gallery`, `display` and `power` (`config/features.mk`).
 
 `tools/boards.py` loads and checks the registry. It needs Python 3.11 or later (`tomllib`); scripts find one with
 `tools/rfoundry_python.sh`.
@@ -41,8 +42,8 @@ Derived values:
 
 ## board.toml
 
-The schema in `tools/boards.py` (`BOARD_SCHEMA`) lists every key; `check` refuses an unknown or missing one. Copy a
-neighbor on the same platform.
+The schema in `tools/boards.py` (`BOARD_SCHEMA`) lists every key; `check` refuses an unknown or missing one. The
+tables below cover most keys, and the schema's comments cover the rest. Copy a neighbor on the same platform.
 
 ### Identity
 
@@ -139,7 +140,7 @@ to the build directory and the image: `make BOARD=<id> BAND=vhf` writes `build/<
 
 | Key | Meaning |
 |---|---|
-| `family` | The flashing route, by protocol: `usb-dfu`, `serial-loader` or `serial-iap` |
+| `family` | The flashing route, by protocol: `usb-dfu`, `serial-loader`, `serial-iap`, `anytone-update` or `boot-rom` |
 | `keep_codec` | True when an update leaves the codec in place |
 | `sectors` | Optional: a geometry of the platform other than its `default_sectors` |
 | `restore_end` | Optional: where a restored original firmware may end, when it is larger than `flash_end`; defaults to `flash_end` |
@@ -222,7 +223,7 @@ all of its targets; the platform's `stubs` entry says which stub a board's recor
 |---|---|---|
 | `stubtool` (HR_C7000) | `hold_power` (the stub drives the power latch), `progmem` (program flash size), `calibration` | `stock_console` (the original firmware answers a console the web flasher reads), `read_rate`, `uart` (the UART the stub answers on before CONFIG), `bridge` (reached through the main SoC's stub, for a `part_of` board: `uart`, the main SoC's UART to it, and `mux`, `[address, bits]` set in that word to give the UART its pins), `nand` (SPI NAND the build has no driver for), `write_test` (the data flash offset of the 16 KB `--write-test` erases and programs; the check refuses one that overlaps the flash map, a protected region or the chip's end, or a NAND. Without it the tool writes no data flash), `rom_entry` (the boot ROM starts the application itself: the flag sector at program flash 0 names this entry) |
 | `f4stub` (STM32F4) | `spi = { bus, mode, hz }` (the SPI flash's bus 1-3, SPI mode 0-3, fastest clock) | `idle_cs` (up to two `pins.h` names of other chip selects on that bus, held high) |
-| `f4stub` (GD32F30x, AT32F43x) | none: the record is the board id and the application base, from the linker script | none |
+| `f4stub` (GD32F30x, AT32F43x) | none: the board id and the application base, from the linker script, are always in the record | `spi_nand = { mb, dual }` (an SPI NAND the stub reads, its pins from `pins.h`) |
 
 A key of another platform's stub fails the check.
 
@@ -282,6 +283,8 @@ firmware keeps its own rules for what it writes (the CPS shim refuses its areas,
 
 ### [codec]
 
+Optional: a radio that needs no codec in flash, because its DMR modem codes the voice itself, has no `[codec]` table.
+
 | Key | Meaning |
 |---|---|
 | `tool` | The tool that extracts or merges it: `codec_extract` or `hrc7000_codec` |
@@ -289,11 +292,13 @@ firmware keeps its own rules for what it writes (the CPS shim refuses its areas,
 | `profile` | The codec id the firmware reports, for a codec in a linker slot |
 | `sources` | Where a slot codec comes from, for messages |
 | `installed` | Stock versions that leave exactly this codec in place |
+| `stock_version` | The stock version whose file carries the codec, as the web flasher asks for the file |
+| `from` | Boards whose codec this board runs too, preferred to its own stock files |
 
-A board has either `stock`, or `profile` with a linker codec slot. With `stock`, the profile and sources come from the
-stock files' profiles. The files must hold the same codec; each may put its tables at other addresses. The board's
-codec windows are the union of every file's layout. The image must stay out of all of them, and keeping the codec keeps
-all of them. A merge writes and checks the layout of the file it merges
+A board with the table has either `stock`, or `profile` with a linker codec slot. With `stock`, the profile and sources
+come from the stock files' profiles. The files must hold the same codec; each may put its tables at other addresses. The
+board's codec windows are the union of every file's layout. The image must stay out of all of them, and keeping the
+codec keeps all of them. A merge writes and checks the layout of the file it merges
 ([codec-placement.md](../spec/codec-placement.md)).
 
 ### [cps]

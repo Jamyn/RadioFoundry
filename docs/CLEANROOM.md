@@ -36,4 +36,5 @@ The authors' own work moves over; the aftermarket firmware's doesn't.
 - Every source file has an SPDX header, and `reuse lint` must pass. `docs/dev/ci.md` says what it still reports.
 - Every file is accounted for in the maintainers' provenance record, kept outside this repository. Each entry is `ours` (with the original commit), `clean` (with the spec section) or `third-party` (with the license, upstream and version).
 - Before each release, a similarity scan of this tree against the aftermarket firmware trees must have no unreviewed hits. Run it with `tools/similarity_scan.py REF...` or `RFOUNDRY_SIMILARITY_REFS="REF..." tools/ci.sh` (docs/testing/README.md).
-- `tools/license_grep.sh` finds no `commercial`, `Micrium`, `GPL`, `G4KLX`, `Roger Clark`, `Kai Ludwig` or similar markers outside `docs/` and `LICENSES/`.
+- `tools/license_grep.sh` finds no `commercial purposes`, `Micrium`, `GNU General Public`, `G4KLX`, `Roger Clark`, `Kai
+  Ludwig` or similar markers in tracked files, apart from `docs/`, `LICENSES/` and the other files the script excludes.

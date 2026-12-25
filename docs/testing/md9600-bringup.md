@@ -130,4 +130,5 @@ Transmit, UHF, 5 W into a dummy load, a `CONFIG_MD9600_TX` and `CONFIG_MD9600_DM
 | CTCSS 100.0 Hz | 368 Hz deviation at 12.5 kHz, 754 Hz at 25 kHz on UHF; 380 / 758 Hz on VHF; DCS D023N +-385 / +-399 Hz (`test_fm_tx_ctcss`, `test_fm_tx_bandwidth`) |
 | DCS D023N | +-700 Hz, 0.30 s turn-off tail (`test_fm_tx_dcs`); inverted until `MD9600_SUBTONE_TX_INVERT` |
 
-Transmit stays off in the build until the power levels are checked.
+Transmit is on in the default build. The radio refuses it until the board revision is confirmed and the calibration
+gives the power level at the frequency.

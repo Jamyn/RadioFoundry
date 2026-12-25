@@ -105,8 +105,12 @@ failure.
 
 ## 0. Before anything
 
-1. Back up the radio: the codeplug with the stock CPS, then the whole SPI flash and the internal flash through the
-   stub (`rfoundry backup`). The factory calibration is in the SPI flash security registers; RadioFoundry only reads it.
+1. Back up the codeplug with the stock CPS. The other memories can't be read while the stock firmware is on the radio.
+   Right after the first flash, before you change anything, read the SPI flash, the program flash and the security
+   registers into a folder `DIR` outside any git tree (the tool refuses one inside):
+   `stub/stubtool.py PORT --rfoundry-enter --board mduv380 --q128 DIR/spi.bin --progmem DIR/progmem.bin --secreg
+   DIR/secreg.bin --boot reset`.
+   The factory calibration is in the security registers; RadioFoundry only reads it.
 2. Build: `make BOARD=mduv380` (5 W) or `make BOARD=mduv380 POWER=10w` (10 W). With a supported TYT or Retevis
    file in `codecs/` ([codec-mduv380.md](../spec/codec-mduv380.md), "Stock files"), the build also writes `_codec.bin`
    with the codec merged in.

@@ -15,8 +15,8 @@ what each level is for and where a new test goes.
 | Release gate | the host | `JOBS=8 tools/ci.sh` | Everything above that needs no radio, plus every board's feature matrix with zero warnings, doc links and the license checks |
 
 `tools/ci.sh` must pass before every merge ([Contributing](contributing.md)); what it runs step by step is in
-[docs/testing/README.md](../testing/README.md) section 1. The CI workflows run its pieces per push and nightly
-([CI](ci.md)).
+[docs/testing/README.md](../testing/README.md) section 1. The CI workflows run its pieces on pull requests, on `main`
+and nightly ([CI](ci.md)).
 
 | Also | Command | Details |
 |---|---|---|
@@ -82,7 +82,8 @@ entry in the `gallery[]` table at the top of `tests/host/uiSim.c`.
 ## Hardware in the loop
 
 The HIL tests drive a radio through the [debug link](debug-link.md): they press keys, read the radio's state and take
-screenshots. Each test leaves the radio as it found it. Without a radio they all skip.
+screenshots. Each test puts back the channel, VFO, zone, power, squelch and monitor it found
+([tests/hil/README.md](../../tests/hil/README.md)). Without a radio they all skip.
 
 Every run that reaches a test about stored channels, with no flag, writes the HIL zone to the radio's codeplug: a
 zone named `HIL` after the user's zones, with channels of its own. The zone stays there for later runs, which write

@@ -53,9 +53,12 @@ The HIL tests use the `DebugLink` class from the same module.
 
 ## Safety limits
 
-Injected PTT ends after 10 s at most, and the radio's own transmit checks still apply. One injected key at a time,
-each held at most 10 s, 40 ms apart. Radio requests are rate limited. Nothing in the debug link writes internal flash
-or option bytes. See [debuglink.md](../spec/debuglink.md) section 4.
+Injected PTT ends after 10 s at most, and the radio's own transmit checks still apply. One injected key at a time, each
+held at most 10 s, 40 ms apart. Radio requests are rate limited. In a `CONFIG_FOTA` build, the FOTA command writes a new
+image to the staging area, which can be in internal flash. No other request writes internal flash or option bytes
+itself, but some can lead there: a write to a flash controller's registers (an armed poke, or on the STM32F4 a
+`CHIP_REG` write too), STUB, which hands the SoC to a flash writer, and a REBOOT into the chip's ROM bootloader or the
+BL2's loader. See [debuglink.md](../spec/debuglink.md) section 4.
 
 ## Adding a command
 

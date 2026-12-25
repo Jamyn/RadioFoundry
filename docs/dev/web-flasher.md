@@ -625,8 +625,10 @@ writes there. So the step needs no backup and loses nothing:
 | 2. Convert | `convertPagedStock`. No stock codeplug, or one without channels, ends the step |
 | 3. Write | `writeConverted` through the Codeplug Editor's transport (`CpsSerial`), which adds the board's codeplug base: the settings area claimed when foreign, the radio's codeplug read, the bytes that differ written and read back. A codeplug with channels already on the radio is replaced only when the user says so |
 | 4. Check | The radio's codeplug read again and counted. A mismatch is reported as a problem |
-The HR_C7000 backend has no conversion: its stock codeplug stays in the data flash and in the backup
-(`original-channels.bin`), and `tools/backup_codeplug.py` ports it.
+
+The stock codeplug also stays in the data flash and in the backup (`data-memory.bin`, or `original-channels.bin` when
+the whole data memory wasn't read), from which `tools/backup_codeplug.py` can port it for a board with a
+`[stock_codeplug]` layout in its `board.toml`.
 
 The AnyTone update mode backend (`anytoneui.js`) reads before the install instead: RadioFoundry keeps its codeplug in
 its own NAND blocks and can't read the stock tables once it runs. Its optional `at_channels` step, before Connect,
@@ -679,7 +681,7 @@ Not yet tested on a real radio.
 | Target | Writes | Limits |
 |---|---|---|
 | Exactly as backed up (backup taken on RadioFoundry) | The internal flash image through the bootloader (every sector erased and rewritten), then the codeplug areas that differ through CPS writes | The CPS refuses RadioFoundry's own areas and the calibration window |
-| Codeplug only (any backup that holds the codeplug span) | The codeplug areas that differ, through CPS writes; the firmware is not touched | As above |
+| Codeplug only (a backup taken on RadioFoundry whose memory chip read covers the codeplug, in RadioFoundry's layout) | The codeplug areas that differ, through CPS writes; the firmware is not touched | As above |
 | Previous open firmware (backup taken on another open firmware) | That firmware's internal flash image through the bootloader (`planInternal`) | The SPI flash is not written back, as for stock: that firmware's own CPS writes its codeplug from `spi-flash.bin` |
 | Back to stock | The stock application from the user's stock file, codec included, through the bootloader. Any file for this radio that its key opens can be used, mapped or not: no codec is taken from it | The SPI flash stays as it is: writing it back whole needs a firmware command that doesn't exist yet (a gated STORAGE write, like CLAIM). Until then the flasher says so, and the stock codeplug goes back with the vendor CPS |
 
@@ -1145,12 +1147,19 @@ failure message in the install steps links here (`helpLink`).
 
 ## USB network mode
 
-A radio in USB network mode (1FC9:0096, [usb-network.md](../spec/usb-network.md)) has no serial port, and the
-flasher can't reach it another way: pages can't send UDP (port 3334 carries the debug link and CPS in that mode), an
-https page can't fetch from the radio's http status server, and the OS network driver owns the adapter's interfaces,
-so WebUSB can't claim them. WebUSB can still list the device, so the flasher detects it (a radio this page has seen
-before is found without a prompt; otherwise "Check for USB network mode" under every connect button) and tells the user
-to switch USB back to serial on the radio. The bootloader is unaffected: it is a separate USB device.
+A radio in USB network mode (1FC9:0096, [usb-network.md](../spec/usb-network.md)) has no serial port. Pages can't
+send UDP (port 3334 carries the debug link and CPS in that mode), an https page can't fetch from the radio's http
+status server, and the OS network driver owns the adapter's interfaces. `netmode.js` therefore asks the radio for its
+serial port in one of two ways:
+
+- A WebUSB vendor request on endpoint 0, which the page tries by itself on connect for a radio it may already use. It
+  works only where the browser can open the device: on Android and macOS, and on Linux with a udev rule for it.
+- The radio's own page in a new tab, from the **Switch the radio to USB serial** button.
+
+The links **Radio not detected?** and **Radio in USB network mode? Switch it to USB serial** are under the connect
+buttons. If neither way reaches the radio, the page gives the steps to switch it on the radio. The radio returns to
+network mode when it restarts if **USB network at start** is on. The bootloader is unaffected: it is a separate USB
+device.
 
 ## The manual install kit
 

@@ -25,20 +25,23 @@ tools/ci.sh                    # everything below
 tools/ci.sh --quick            # each board's default and maximal builds (no feature matrix)
 tools/ci.sh --board <b>        # one board, for example dm1701
 tools/ci.sh --matrix           # only the feature matrix (no default builds)
-tools/ci.sh --steps host,python   # only some steps: host, python, firmware, licenses, similarity
+tools/ci.sh --steps host,python   # only some steps: registry, host, bench, python, firmware, licenses, similarity
 JOBS=8 tools/ci.sh             # parallel make jobs (default: the CPU count)
 RFOUNDRY_CI_PRUNE=0 tools/ci.sh     # keep every build tree (by default each is dropped once its size is recorded and it built clean)
 RFOUNDRY_CI_SANITIZE=1 tools/ci.sh  # the host step also runs the host tests under ASan and UBSan
 ```
 
-The CI workflows run these pieces per push and nightly ([docs/dev/ci.md](../dev/ci.md)).
+The CI workflows run these pieces on pull requests, on `main` and nightly ([docs/dev/ci.md](../dev/ci.md)).
 
 It runs, and reports each as ok / FAIL / skip (exit status 0 only when nothing failed):
 
-1. **Host tests**: `make -C tests/host` (the same as `make test`), built with no warnings. They need only the host's
+1. **Board registry**: every `board.toml` and `platform.toml` is well formed and agrees with the build's files, and
+   the generated files are current (`tools/boards.py`).
+2. **Host tests**: `make -C tests/host` (the same as `make test`), built with no warnings. They need only the host's
    C compiler. Their binaries, `.dSYM` bundles and outputs stay in `tests/host/` and are ignored by git
    (`tests/host/.gitignore` tracks only sources); `make -C tests/host clean` removes them.
-2. **Python**: every tool and HIL test parses, and pytest collects `tests/hil` (skipped without pytest:
+3. **Bench tools**: each tool with a Makefile under `tools/bench/*/`, built with zero warnings.
+4. **Python**: every tool and HIL test parses, and pytest collects `tests/hil` (skipped without pytest:
    `pip install pytest pyserial`). Every HIL skip names its kind (`tools/check_hil_skips.py`), and the feature
    checklist is consistent (`tools/bringup.py check` and the bring-up mode tests, [ci.md](../dev/ci.md)). The flashing tools' tests run: `tools/rfoundry/tests` (sector planning, manifests,
    the codec library and key derivation, the codec decision, whole flashes against a fake bootloader with a flash
@@ -46,14 +49,14 @@ It runs, and reports each as ok / FAIL / skip (exit status 0 only when nothing f
    `tools/md380_migrate.py`, `tools/serial_loader.py` (against a simulated Baofeng bootloader) and
    `tools/dm32_migrate.py` (DfuSe files, the conversion report, CPS writes against a simulated DM-32 shim), and the
    stack check's (`tools/stack_check.py`). `tools/check_doc_links.py` checks that every relative link, image and anchor in the Markdown resolves. `tools/check_keys.py` checks that the codeplug settings area's keys agree in the spec, the firmware and the Codeplug Editor.
-3. **Firmware, every board with the feature matrix**. For each `boards/<b>/board.mk` whose compiler is installed:
+5. **Firmware, every board with the feature matrix**. For each `boards/<b>/board.mk` whose compiler is installed:
    - `default`: the board's defaults;
    - `no-<FEATURE>`: every switch that is on by default, turned off alone (its sub-features follow it,
      `docs/build-config.md`);
    - `fm-minimal`: FM only, without DMR, USB, VFO, diagnostics and sub-audio tones;
    - `maximal`: every switch on, except the board's `BOARD_UNSUPPORTED`, `BOARD_NOT_WRITTEN` and `MAXIMAL_SKIP`,
      with its `MAXIMAL_VARS` (for example `LTO=1` on the DM-1701);
-   - `vhf`: the MD-380's VHF image (MD-380 only).
+   - `<value>`: each build option value but the first (`board.toml` `[[build_options]]`), such as the MD-380's `vhf`.
 
    Every configuration must build with zero compiler and linker warnings. The default and maximal ones must also pass
    the stack check: every task's deepest call chain fits its stack ([docs/dev/stack-check.md](../dev/stack-check.md)).
@@ -63,10 +66,10 @@ It runs, and reports each as ok / FAIL / skip (exit status 0 only when nothing f
    with its log next to it. The sizes go to `build/ci/size-report.md`: image bytes, the change against the board's
    default, and the space left in the linker's application region (the codec windows lie outside it, so "free" is
    what code can still grow into).
-4. **Licenses**: `tools/license_grep.sh` (markers of code that must not be here, `docs/CLEANROOM.md`) and
+6. **Licenses**: `tools/license_grep.sh` (markers of code that must not be here, `docs/CLEANROOM.md`) and
    `reuse lint`. Without `reuse` installed the lint is skipped with a notice; install it with `pipx install reuse`
    (or `pip install --user reuse`).
-5. **Similarity scan**, only when `RFOUNDRY_SIMILARITY_REFS` names the reference trees (space separated). The reference
+7. **Similarity scan**, only when `RFOUNDRY_SIMILARITY_REFS` names the reference trees (space separated). The reference
    trees are never part of this repository or of public CI; the project lead runs it against the aftermarket firmware trees
    before a release:
 

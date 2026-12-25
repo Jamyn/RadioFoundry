@@ -13,25 +13,26 @@ so one set serves the self-hosted Gitea runner and GitHub.
 | `ci.yml` | `ubuntu-24.04` | every push to `main` that changes source (below); by hand on any branch | the unit tests (once, with coverage and sanitizers), Python and license checks, every board's default build |
 | `pr-tests.yml` | `ubuntu-24.04` | every pull request, a fork's after a maintainer approves the run; the merge queue | `ci.yml`'s jobs and the manual check, for the files the pull request changes; `PR checks` gates the merge. A branch's only CI |
 | `nightly.yml` | `ubuntu-24.04` | 07:17 UTC daily when a file the firmware builds read changed since the last pass; by hand | the feature matrix of every board, `reuse lint` |
-| `site.yml` | `ubuntu-24.04` | a published release; by hand | asks Cloudflare Pages to build `main` again, for the new release's images. Pages itself builds every push ([website.md](website.md)); pull requests also build the site in the unit tests job |
+| `site.yml` | `ubuntu-24.04` | a published release; by hand | asks Cloudflare Pages to build `main` again, for the new release's images. Pages itself builds every push ([website.md](website.md)); pull requests also build the site in the `checks` job |
 | `hil.yml` | `rfoundry-hil` (the bench Mac) | by hand; nightly only when `RFOUNDRY_HIL_SCHEDULE=true` | `tests/hil` against the radio and the SDR bench |
 | `ui-gallery.yml` | `ubuntu-24.04` | a pull request that changes the UI (`core/ui/`, the simulator, `uiSim`) | renders the screen gallery at the base and at the pull request, and makes the side-by-side artifact |
-| `ui-gallery-comment.yml` | `ubuntu-24.04` | when `ui-gallery.yml` finishes on a pull request | posts the pull request's gallery comment with the changed screens attached |
+| `ui-gallery-comment.yml` | `ubuntu-24.04` | when `ui-gallery.yml` finishes on a pull request | posts the pull request's gallery comment with links to pictures of the changed screens |
 | `beep-reel.yml` | `ubuntu-24.04` | a pull request that changes the beeps (`core/radio/beep.c`, `beep.h`, the reel) | makes the beep reel with the base's beeps and with the pull request's, and uploads both videos and the changed beeps |
 | `manual.yml` | `ubuntu-24.04` | docs changes pushed to `main`, `v*` tags | the user manual PDF ([manual-pdf.md](manual-pdf.md)) |
 | `csky-image.yml` | `ubuntu-24.04`, `ubuntu-24.04-arm` | by hand on `main`, when the C-SKY toolchain changes | builds, checks and pushes the C-SKY image for amd64 and arm64 hosts under one tag ([runners](ci-runners.md#publishing-it-to-github-packages-ghcrio)) |
 | `release.yml` | `ubuntu-24.04`, and for rfoundry the hosted macOS / Windows runners | `v*` tags; pull requests that change rfoundry or this workflow (no release gate; `pr-tests.yml` runs the firmware packaging) | release images and rfoundry ([release.md](release.md)) |
-| `discord-release-notify.yml` | `ubuntu-24.04` | every push to upstream GitHub `main` that changes `ci.yml`'s source paths; by hand on `main` | posts a release notification with merged PRs and a `?version=<sha>` flasher link to Discord `#firmware-releases` (`DISCORD_FIRMWARE_RELEASES_WEBHOOK_URL`) |
+| `discord-release-notify.yml` | `ubuntu-24.04` | every push to upstream GitHub `main` that changes firmware source (fewer paths than `ci.yml`'s); by hand on `main` | posts a release notification with merged PRs and a `?version=<sha>` flasher link to Discord `#firmware-releases` (`DISCORD_FIRMWARE_RELEASES_WEBHOOK_URL`) |
 
-On GitHub, `ci.yml` and `nightly.yml` run only when the repository variable `RFOUNDRY_CI_GITHUB` is `true` (on a
-private copy, hosted runners use paid minutes). On Gitea they always run.
+On GitHub, `ci.yml`, `nightly.yml` and `ui-gallery-comment.yml` run only when the repository variable
+`RFOUNDRY_CI_GITHUB` is `true` (on a private copy, hosted runners use paid minutes), and `ui-gallery.yml` and
+`beep-reel.yml` need it only on a private repository. On Gitea they always run.
 
 Every job on GitHub runs on GitHub's hosted runners (`csky-image.yml` on the arm64 one too); only `hil.yml` has a runner of its own
 ([runners](ci-runners.md)).
 
 Each change is checked once. A branch is tested through its pull request (`pr-tests.yml`), and `main` again after
 the merge (`ci.yml`). The unit tests run once per check, with the coverage counters and the sanitizers in the same
-build. The unit tests job's Python step builds the site and runs the flasher's tests, and the release gate runs for a tag.
+build. The `checks` job's Python step builds the site and runs the flasher's tests, and the release gate runs for a tag.
 
 ## On main: `ci.yml`
 
@@ -61,9 +62,10 @@ application region, also put in the job summary on GitHub) and fails when the ap
 images and logs are workflow artifacts (`firmware-arm`, `firmware-csky`), as are the unit test logs with the screen gallery
 (`host-logs`) and the coverage report (`coverage-report`).
 
-`reuse lint` is part of the `checks` job only when the repository variable `RFOUNDRY_CI_REUSE` is `true`. The tree
-passes it; with the variable set, a pull request that adds a file without an SPDX header (or a `REUSE.toml` entry)
-fails the job. Without the variable the nightly reports it as a warning.
+`reuse lint` is part of `ci.yml`'s `checks` job only when the repository variable `RFOUNDRY_CI_REUSE` is `true`. The
+tree passes it; with the variable set, the job fails after a merge that adds a file without an SPDX header (or a
+`REUSE.toml` entry). `pr-tests.yml` reads no variables, so it doesn't run the lint on a pull request. Without the
+variable the nightly reports it as a warning.
 
 ## Submodules
 
@@ -161,9 +163,7 @@ before and after, side by side. It's advisory: no required check waits on it.
 Only the comment job has write permissions (`pull-requests: write`, and `contents: write` for `ui-previews` alone). It runs no code from the pull request or the
 artifact, the same split `pr-tests.yml` keeps for its status job. An artifact with more than 40 pictures fails the check.
 
-Nothing else is needed: no branch, no host. Attachments on a private repository are visible to the people who can
-see the pull request; the first run on a UI pull request confirms that and that `gh` accepts the attachments with the
-job's token. `workflow_run` runs only from the default branch's copy of the workflow, and Gitea Actions may not
+`workflow_run` runs only from the default branch's copy of the workflow, and Gitea Actions may not
 support it, so check the first run on the Gitea runner before relying on the comment there.
 
 ## Beep reel: `beep-reel.yml`
@@ -190,7 +190,7 @@ The job summary lists the changed beeps. A video is about 240 KB; a beep's WAV 2
 |---|---|
 | `matrix (Arm)` | `tools/ci.sh --matrix --steps firmware --toolchain arm`: for each board, each switch off alone, fm-minimal, maximal |
 | `matrix (C-SKY)` | the same for every board built with csky-elf GCC, in the csky-elf image unless the runner has csky-elf GCC |
-| `reuse` | `reuse lint`, a warning (the `checks` job fails on it once `RFOUNDRY_CI_REUSE` is `true`) |
+| `reuse` | `reuse lint`, a warning (`ci.yml`'s `checks` job fails on it once `RFOUNDRY_CI_REUSE` is `true`) |
 
 The maximal build turns on every switch except the board's `BOARD_UNSUPPORTED` (the hardware can't),
 `BOARD_NOT_WRITTEN` (the code isn't written for the radio yet) and `MAXIMAL_SKIP` lists, and `CONFIG_BENCH_DIAG`
