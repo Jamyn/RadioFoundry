@@ -1,8 +1,7 @@
 <!-- SPDX-License-Identifier: MIT -->
 # MD-380: hosting the AMBE+2 codec
 
-The merge moves the code to sector 11 (Hosting), or for a 35.14 file next to its tables in sector 10; the placed
-layout is checked on a host.
+The merge moves the code and every table window into sector 11 (Hosting); the placed layout is checked on a host.
 
 Rule: the radio runs exactly the codec its own TYT firmware shipped. The user's machine extracts it from a firmware
 file the user supplies. No codec bytes go in this repository or in released binaries.

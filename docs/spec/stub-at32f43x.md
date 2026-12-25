@@ -20,7 +20,8 @@ with the same board record (layouts 1 and 2). A running RadioFoundry loads it th
 | Host tool test | `tests/host/at32stubSim.c` with `f4stub_wire_check.py --at32`: the host tool against the real engine; `f4stub.py --self-test`; `site/tests/f4stub.test.mjs` |
 | Switch | `CONFIG_STUB_ENTRY`, on by default (`config/features.mk`) |
 
-Status (2026-10-31): built and host tested, host tools included. Nothing has run on a radio.
+Status: built, host tested and run on a radio of this platform (`tested = true` in the `[flash.stub]` of its board's
+`board.toml`).
 
 ## 1. Differences from the GD32F30x stub
 
@@ -150,7 +151,7 @@ carries this image under `targets.at32f43x`, but no flasher route offers the stu
 
 | Item | Why it matters |
 |---|---|
-| Hardware | nothing has run on a radio: the hand-over, the adopted and the cold USB start, the erase and program |
+| Hardware | the stub has run on a radio of this platform. Still to check one by one: the hand-over, the adopted and the cold USB start, the erase and program |
 | Sector size | the erase works with 2 KB or 4 KB sectors, but which one a part has is not confirmed on a part |
 | The zero-wait area | the first part of the flash is read through a zero-wait copy in SRAM. That the controller keeps the copy in step with an erase or a program is taken from the manual and not checked: the stub reads back each erased half and the host verifies every write by CRC, so a stale copy would show as a failed install, not a silent one |
 | The flash size and UID words | the stub reads them at 0x1FFFF7E0 and 0x1FFFF7E8, the platform's addresses, not checked on a part. A wrong size only narrows the map (it is cut to 1 MB either way) |

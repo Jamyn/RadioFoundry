@@ -1222,7 +1222,7 @@ Only facts already recorded in [modem-hrc6000.md](modem-hrc6000.md), plus the 20
 
 | Register | Bench fact |
 |---|---|
-| OPMode 010 | writes land in the TX RAM and go out bit exact; OPMode 110 untried |
+| OPMode 010 | writes land in the TX RAM and go out bit exact; OPMode 110 reads the TX RAM back |
 | 0x01 | 0xF0 in DMR (two-point TX, IF RX, bit 7 = 1) |
 | 0x04 | **FM TX, two-point mode (2026-10-12):** writing 0x04 moves the carrier about 75 Hz per step, as a signed byte around the calibrated base 0xCF, linear over ±128. Firmware writing 0x04 at 37,500 writes a second sends tones of 300-3000 Hz, about 57 Hz of deviation per step at 1 kHz |
 | 0x02, 0x03, 0x05, 0x45, 0x46, 0x47, 0x48 | stepped while keyed in FM: no carrier movement (2026-10-12) |
@@ -1233,7 +1233,7 @@ Only facts already recorded in [modem-hrc6000.md](modem-hrc6000.md), plus the 20
 | 0x82 | bit 7 is seen set when read on other interrupts. FM, keyed: bit 7 every 32 ms (31.0 a second) once 0x81 unmasks it. FM receive: bit 1 every 32 ms once unmasked (0x81 = 0x19 masks it) |
 | RX RAM FM buffers | 8 kHz, 16-bit big endian receive audio, ungated, after 0x34's processing; one 512-byte half per 32 ms, filled progressively |
 | 0x34 | de-emphasis (bit 5), band-pass (bit 7) and the wider RX filter (bit 2) act on the RX RAM tap; a fixed sub-audio high-pass stays about 20 dB down below 300 Hz |
-| TX RAM FM buffers | a 1 kHz tone in both halves, either byte order, never reached the air with: the flags unmasked, "0xDB" bit 1, 0x60 = 0x40 or 0xC0, 0x06 bits 0, 2, 3 or 4, 0xE0 bit 7 off, 0xE2 bit 4. The chip doesn't clear or rewrite the TX RAM |
+| TX RAM FM buffers | a 1 kHz tone in both halves, either byte order, never reached the air with: the flags unmasked, "0xDB" bit 1, 0x60 = 0x40 or 0xC0, 0x06 bits 0, 2, 3 or 4, 0xE0 bit 7 off, 0xE2 bit 4. The codec writes its own samples into these buffers while keyed, one half every 32 ms (read back through OPMode 110), so what the MCU writes there is overwritten: they are a tap, not a source ([modem-hrc6000.md](modem-hrc6000.md) 8.1) |
 | Prompt tone FIFO | drains at 8000 samples a second whether 0x06 bit 1 is set or not; never reaches the modulator, with or without 0xE3 bit 0 |
 | 0xE0 bit 5 (LINEIN2) | puts a 2.49-2.61 kHz tone of its own on air during FM TX |
 | 0xE3 bit 0 | no effect on FM TX from I2S; lowers FM RX on I2S |

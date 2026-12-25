@@ -64,7 +64,7 @@ Before the fix the idle radio used about 80% of the CPU and DMR voice encoding c
 | Initial PSR | 0x80000100 (supervisor mode, exceptions enabled) |
 | Stack top | 0x00057FFC |
 | Vector base | VBR points at a 1 KB aligned table copied into RAM (`boards/dm32/memory.ld`: VBR = 0x10000) |
-| Start-up copies | .data and RAM code from flash to SRAM 0x10000+; codec tables to modem SRAM 0x18000800 (see section 2) |
+| Start-up copies | .data and RAM code from flash to SRAM 0x10000+. The codec tables are copied later, when the radio starts and first checks the codec, to their window in modem SRAM, 0x18000E48 – 0x18003E38 (section 15) |
 
 ### 1.3 Cache controller (set before running from XIP flash)
 
@@ -88,10 +88,7 @@ Controller at 0xE000F000:
 | 0x03000000 – 0x0300BFFF | 48 KB | Baofeng bootloader (PTT + SK1 update mode). Never overwrite when using the Baofeng update path |
 | 0x0300C000 | | Application base (`APP_BASE`): what the Baofeng bootloader writes and starts |
 | 0x03001000 | | Application base for the ROM serial boot script (overwrites the Baofeng bootloader area) (unverified) |
-| 0x03061000 | 76577 B | Where a codec linked to run in place sits; an app using it must end below |
-| 0x030C1000 – 0x030D16D8 | | Codec code load image of a codec copied to RAM at boot (`codec-dm32.md`) |
-| 0x030D16D8 – 0x030D5478 | | Codec tables, copied to 0x18000800 |
-
+| 0x030E8000 – 0x030FFFFF | 96 KB | Codec slot: the application must end below it (`codec-dm32.md`, Hosting) |
 | 0x04000000 | | LCSFC flash controller register window (`FLASH_SPI_BASE`; not used directly) |
 | 0x11000000 – 0x1100FFFF | | Modem / system registers (clock, reset, IO mux, baseband) |
 | 0x12000000 – 0x1200FFFF | | i8080 LCD controller |
@@ -103,7 +100,7 @@ Controller at 0xE000F000:
 | 0x18000000 – 0x18007FFF | 32 KB | SRAM on the system AHB, shared with the modem |
 | 0x18000000 – 0x1800009F | 160 B | Microphone PCM for the encoder (written by hardware) |
 | 0x180000A0 – 0x1800013F | 160 B | Decoded PCM for the speaker (written by the CPU) |
-| 0x18000800 – 0x18007FFF | 30 KB | Free for software; the codec's tables are copied to 0x18000800 (up to 0x18004BFC for the largest) |
+| 0x18000800 – 0x18007FFF | 30 KB | Free for software, except 0x18000E48 – 0x18003E38, where RadioFoundry copies the codec's tables, and the two ranges below |
 | 0x18004F90 – 0x18007EEF | 12,128 B | RadioFoundry's cold state, `.modem_bss` (17.1) |
 | 0x18007EF0 – 0x18007FFF | 272 B | RadioFoundry's restart cause words and crash record ([crash-log.md](crash-log.md)) |
 | 0xE000F000 | | Cache controller |
@@ -278,7 +275,7 @@ channel), DATA_A 0x08, DATA_B 0x0C, DATA_C 0x10. Output pins DAC_VOUT_MCUA/B/C o
 |---|---|---|
 | A | unused (powered down, pin left as GPIO) | 0 |
 | B | **PA drive / APC bias**. 0 = PA off. TX value from the factory calibration (section 9), 0..4095 | fallback without calibration: 1408 |
-| C | unknown analog control, set once | 0x06E2 at init |
+| C | bias of the modem's AF ADC (8.10) | 0x06E2 at init, in FM and in VHF DMR; 0x0728 in UHF DMR on set-up A |
 
 At init RadioFoundry writes PD_CTRL = 0x01 (A off, B and C on), PD_MODE_EN = 0x01, clears IO_DIPLEX2 bit 28 (channel B
 pin to DAC). FM receive sets PD_CTRL bit 1 (B off); DMR and FM transmit must clear it again.
@@ -701,8 +698,9 @@ like an AGC/gain table).
 39=00DB (144.000 MHz), 32=0244, 07=0470, 07=21CE, 51=0000, 3F=0000, 37=1F0F, 30=0000, 30=BFF1, 47=6042 (AF mute),
 48=BBBF (volume).
 
-**Enter FM**: 30=0000, 13=037E, 47=6042, 7E=302E, 2B=C000, 43=3028, 07=0470, 07=21CE, 51=0000, 3F=0000,
-37=1F0F, 30=0000, 30=BFF1, 47=6042, 48=BBBF.
+**Enter FM**: 30=0000, 13=037E, 47=0140, 7E=302E, 2B=C000, 43=3028, 07=0470, 07=21CE, 51=0000, 3F=0000,
+37=1F0F, 30=0000, 30=BFF1, 47=0140, 48=BBBF. The radio's own firmware writes 47=6042 here, which leaves the chip's
+audio output silent.
 
 **Enter DMR**: 47=0000, 30=0000, 30=0000, 13=037E, 47=0140, 48=BBB8, 7E=B027, 2B=0700, 43=4048, 78=6968,
 30=0000, 32=0244, 37=1F1F, 30=0000, 30=BFF1, 47=0140, 3F=0000, C7=0140, 47=0140. 48 bits 3:0 (the AF level into the
@@ -1021,10 +1019,12 @@ outbound through a repeater is not measured on this radio yet ([modem-hrc7000.md
 
 ### 8.6 DMR PA timer
 
-The original firmware's PA timing. RadioFoundry keys the PA from the per-burst RF task instead: the key-up from the
-power cal table (PA select and a boost 1.5 ms before the burst's first symbol, a hold, then DAC B at the step's drive
-0.5 ms before), timed from the RF TX interrupt, and both off 0.3 ms after its last symbol's point (8.5, [pa-keyup.md](pa-keyup.md), [modem-hrc7000.md](modem-hrc7000.md)
-3.1a). At 0.5 ms with the step's drive alone the carrier was still rising for the first symbols (8.5).
+The original firmware's PA timing. RadioFoundry keys the PA from the per-burst RF task instead, with the key-up from the
+power cal table: a boost on DAC B from 1.5 ms before the burst's first symbol, the PA select 0.9 ms (UHF) or 0.5 ms
+(VHF) before it, and the step's own drive from 0.4 ms before it. It is timed from the RF TX interrupt. The drive goes to
+0 0.3 ms after the last symbol's point, and the PA select goes off 0.8 ms later (8.5, [pa-keyup.md](pa-keyup.md),
+[modem-hrc7000.md](modem-hrc7000.md) 3.1a). At 0.5 ms with the step's drive alone the carrier was still rising for the
+first symbols (8.5).
 
 | Item | Value |
 |---|---|
@@ -1296,8 +1296,8 @@ in a DM-32UV.
 | Speaker source | 0x2F = 1: the FD6818's AF output (and the C7000's AF input disconnected: PHASE_OUT goes flat); 0x2F = 0: the codec line out, AF into the C7000. 0x2E is driven as its complement outside TX. The amplifier (0x35) goes off before 0x2F changes (measured) |
 | FM RX audio while APRS listens | 0x2F stays 0, so the C7000 hears the FD6818 with the squelch open or shut and copies its FM audio to the CPU (`modem-hrc7000.md` 8.5). An open squelch plays FM through the C7000's FM playback (AUDIO_CONTROL bit 6) and the codec line out (`boards/dm32/radio_dm32.c`, `speaker_source`) (measured) |
 | FM RX audio | the FD6818's AF output (0x47 = 0x0140) through 0x2F = 1 while the squelch is open. The C7000's FM playback (AUDIO_CONTROL bit 6, `fm_play_ctrl`) stays off: with 0x2F = 1 its AF input is disconnected. The C7000's sub-audio decode loses its input while the squelch is open (open question) (measured) |
-| DMR RX audio | CPU writes 160 bytes of decoded 8 kHz PCM to 0x180000A0 per 10 ms and sets AUDIO_CONTROL bit 5; PCM_rd interrupt (vector 59) asks for the next block; clear with INTERP_CLEAR bit 5 |
-| Beeps / prompts | 64 bytes (32 samples, low byte first, 8 kHz) at a time to the prompt FIFO 0x16000980 while AUDIO_CONTROL bit 31 (`ring_full_two`) is 0; enable with AUDIO_CONTROL bit 7 (`ring_play_ctrl`). high byte first sounds distorted (`modem-hrc7000.md` 8.4); not yet heard on this radio |
+| DMR RX audio | the CPU's decoded 8 kHz PCM goes to the prompt FIFO (next row), 32 samples at a time, from Timer 6. The CPU-fed speaker buffer (0x180000A0, AUDIO_CONTROL bit 5) sounded rough on the bench and is not used |
+| Beeps / prompts | 64 bytes (32 samples, low byte first, 8 kHz) at a time to the prompt FIFO 0x16000980 while AUDIO_CONTROL bit 31 (`ring_full_two`) is 0; enable with AUDIO_CONTROL bit 7 (`ring_play_ctrl`). high byte first sounds distorted (`modem-hrc7000.md` 8.4) |
 | Amplifier users | the amplifier (0x35) is on while any user wants it (`amp()` in `boards/dm32/radio_dm32.c`): 0x01 receive audio (an open squelch), 0x02 speaker PCM (a beep, DMR or P25 voice), 0x04 the broadcast receiver, 0x40 the FM TX tone's sidetone. The debug link's `board.amp_users` ([debuglink.md](debuglink.md) 3.7, the `board` section) shows the bits in hex: 0x00 while nothing plays |
 | Receive gain view | `board.rx_gain` (the `board` section): the FD6818's 0x13 word in force, read from the chip (8.4) |
 
@@ -1433,7 +1433,7 @@ Read three pieces into a 0x175-byte working image:
 | 0x0E0 / 0x0E5 | 2 × 5 | VHF FM squelch thresholds, level 9 / level 1, as 0x064 / 0x069, at five points 136-174 MHz. One radio: 113-121 and 93-103 |
 | 0x0EA / 0x0EF | 2 × 5 | VHF, 106-113 and 24-35 on one radio: use not known |
 | 0x108 | 0x15 | from page +0x200, unused |
-| 0x11D | 4 × 5 × 4 | four frequency tables of five 32-bit little-endian entries, **8 BCD digits in flash**, frequency in 10 Hz units after conversion. Table 0 (0x11D) UHF TX, 1 (0x131), 2 (0x145) VHF TX, 3 (0x159) |
+| 0x11D | 4 × 5 × 4 | four frequency tables of five 32-bit little-endian entries, **8 BCD digits in flash**, frequency in 10 Hz units after conversion. Table 0 (0x11D) UHF RX, 1 (0x131) UHF TX, 2 (0x145) VHF RX, 3 (0x159) VHF TX |
 | 0x16D | 4 | computed K_VHF = (Σ over the 5 points of (freq_MHz × VHF modulation point)) / 5, freq from table 2, freq_MHz = 10 Hz units / 100000 (integer) |
 | 0x171 | 4 | computed K_UHF, same with table 0 and the UHF points |
 
@@ -1446,7 +1446,7 @@ Read three pieces into a 0x175-byte working image:
 | PA drive points for a TX frequency f | VHF table base 136 MHz, step 9.5 MHz (136, 145.5, 155, 164.5, 174); UHF base 400 MHz, step 17.5 MHz (400, 417.5, 435, 452.5, 470). idx = (f − base) / step capped at 4, linear interpolation to the next point; at idx 4 extrapolate with 2·v4 − v3; clamp 0..4096. f < 136 MHz: VHF point 0, no interpolation. UHF is f > 280 MHz |
 | Power levels | low L, mid M, high H from above. Level 0 = 0.90·L; 1 = L; 2, 3 = L + (M − L)·f1, f2; 4 = M; 5, 6, 7 = M + (H − M)·f3, f4, f5; 8 = H; 9 = user value; clamp 4095 |
 | Fractions f0..f5 | VHF 0.90, 0.41, 0.76, 0.34, 0.60, 0.81; 220 MHz 0.90, 0.42, 0.75, 0.31, 0.55, 0.78; UHF 0.90, 0.43, 0.74, 0.27, 0.51, 0.75 |
-| Fallback without calibration | DAC B = 1408 (the levels without calibration: 11.4); SIG_CENTER = 0x6D6C0000, RF_MOD_BIAS_CTRL = 0x01F0FFFF  |
+| Fallback without calibration | DAC B = 1408 (the levels without calibration: 11.4); SIG_CENTER = 0x80800000, RF_MOD_BIAS_CTRL = 0x02004D4D (TX center 128, modcal 0x4D4D) |
 
 For a UHF frequency below 400 MHz an unsigned subtraction gives idx 4. Clamp to 0.
 
@@ -1721,7 +1721,9 @@ no reply, still answering afterwards).
 
 ### 13.4 Backing up
 
-Back up the program flash (1 MB) and the data flash (16 MB) before flashing anything; both can be read through the bootloader/ROM path (unverified).
+Back up the program flash (1 MB) and the data flash (16 MB) before flashing anything. The update loader's known commands
+(13.2) only write. The RAM stub reads both chips (`stub/stubtool.py --progmem FILE --q128 FILE`, see [the user
+guide](../../stub/USER-GUIDE.md)).
 
 ---
 
@@ -1736,12 +1738,9 @@ Back up the program flash (1 MB) and the data flash (16 MB) before flashing anyt
 
 ## 15. AMBE codec placement (summary)
 
-The codec is not in this repository. Two placements work (details in `codec-dm32.md`):
-
-| Variant | Code | Tables | Entry points |
-|---|---|---|---|
-| In place | XIP at 0x03061000 (0x12B21 bytes) | copied to 0x18000800 (0x7803 bytes) | +0x0 decode, +0x260 encode, +0x1E34 ECC |
-| In RAM | copied to RAM 0x47900–0x57FD8 | copied to 0x18000800–0x180045A0 | 0x47900, 0x47B14, 0x4953C; first word at 0x47900 = 0x152514D6 when present |
+The codec is not in this repository. The user's machine merges the stock code and tables into the codec slot at
+0x030E8000. At start-up RadioFoundry copies the code to the codec window (0x43A00..0x58000) and the tables to their
+stock modem SRAM address (firmware 049: 0x18000EA8). Details: `codec-dm32.md`, "Hosting".
 
 ---
 
@@ -1778,18 +1777,18 @@ Runs on a radio: `docs/testing/dm32-bringup.md` is the bring-up checklist and li
 | Image | linked at 0x0300C000, crt0 (`Reset_Handler`) is the first byte; wrapped with `tools/serial_loader.py --wrap` for the Baofeng updater | `boards/dm32/memory.ld`, `platform/hrc7000/crt0.S` |
 | Program flash | app 0x0300C000..0x030E8000 (880 KB); codec slot 0x030E8000..0x03100000, filled only on the user's machine by `tools/hrc7000_codec.py` | `boards/dm32/memory.ld` |
 | SRAM | one region, 0x10000..0x43A00 (211,456 B): vector table (VBR = 0x10000), RAM code (interrupt entry, clock set-up, the DMR slot engine and the board's DMR glue), `.ram_lo` (the state the core marks `RFOUNDRY_CPU_RAM`, the zeroed state of the radio task, APRS, hotspot rings and DMR data buffers, and the interrupt stack), data, bss (the network buffers), and the RTOS heap last, whose top 2 KB is the start-up stack until the scheduler runs. 0x43A00..0x58000 (83,456 B) is the codec window and is not linked. See 17.1 | `boards/dm32/memory.ld`, `platform/hrc7000/common.ld` |
-| Modem SRAM | 0x18000000..0x1800013F PCM buffers; 0x18000E48..0x18003E38 the codec's tables (copied at first use); 0x18004F90..0x18007EF0 `.modem_bss`, the cold state the core marks `RFOUNDRY_COLD_RAM` (17.1); 0x18007EF0..0x18008000 the crash log | `platform/hrc7000/audio_pcm.c`, `platform/hrc7000/vocoder.c`, `boards/dm32/memory.ld`, `platform/hrc7000/crash_hrc.c` |
+| Modem SRAM | 0x18000000..0x1800013F PCM buffers; 0x18000E48..0x18003E38 the codec's tables (copied at start-up); 0x18004F90..0x18007EF0 `.modem_bss`, the cold state the core marks `RFOUNDRY_COLD_RAM` (17.1); 0x18007EF0..0x18008000 the crash log | `platform/hrc7000/audio_pcm.c`, `platform/hrc7000/vocoder.c`, `boards/dm32/memory.ld`, `platform/hrc7000/crash_hrc.c` |
 | Clocks | XIP quad mode and divider (1.1 steps 2-3) always; the rest of 1.1 only when the bootloader left the system clock on the oscillator; watchdog off (then `main()` starts it, [watchdog.md](watchdog.md)); cache as 1.3 | `platform/hrc7000/clock.c` |
 | Interrupts | PIC sources 0-63 as vectors 32-95 (assumed vectored), level mode, one level, never nested; EOI by writing 0x04 to 0x17000010 in the common entry | `platform/hrc7000/irq.c`, `freertos/portasm.S` |
-| Timers | 1: RTOS tick (1 kHz); 2: free-running cycle clock (microseconds, `hal_millis`); 3: DMR PA one-shot; 4: APRS AFSK, tops up the prompt FIFO every 2 ms while sending | `platform/hrc7000/time.c`, `platform/hrc7000/dmr_glue.c`, `platform/hrc7000/hrc_afsk.c` |
+| Timers | 1: RTOS tick (1 kHz); 2: free-running cycle clock (microseconds, `hal_millis`); 3: the PA one-shot of a board without burst sequences, unused here; 4: APRS AFSK, tops up the prompt FIFO every 2 ms while sending; 5: the waits of the DMR RF burst task; 6: the speaker's PCM FIFO | `platform/hrc7000/time.c`, `platform/hrc7000/dmr_glue.c`, `platform/hrc7000/hrc_afsk.c` |
 | RTOS | FreeRTOS, port from the T-HEAD CK802 one: 17-word frame (r0-r13, r15, PSR, PC), switch at interrupt exit or by `vPortYield` | `platform/hrc7000/freertos/` |
 | Host link | UART0 115200 (divisor 46): debug link, CPS, MMDVM hotspot, PPP. Receive by interrupt into a 1,024-byte ring, transmit by polling. No USB: the radio has no USB data port (the USB-C socket is on the battery pack and only charges it; 3.11), so `CONFIG_USB=n`, `CONFIG_HOSTLINK=y` | `platform/hrc7000/uart.c` |
 | Display | 240x320 in 16 colors (a 33.3 KB frame buffer of palette indexes for the 220x310 safe area); MADCTL 0xC0, inversion on | `boards/dm32/display_dm32.c`, `drivers/display/st7789` |
-| Keys | matrix 5x4 on LCD DB0-DB4 / GPIO 0x31-0x34 under the LCD bus lock; SK1 / SK2 as column-to-ground keys; encoder on the GPIO B interrupt (B edges, acked); every other input without interrupts | `input_dm32.c`, `drivers/input/keymatrix` |
+| Keys | matrix 5x4 on LCD DB0-DB4 / GPIO 0x31-0x34 under the LCD bus lock; SK1 / SK2 as column-to-ground keys; encoder on the GPIO B interrupt (both lines, both edges, 2 steps per detent); every other input without interrupts | `input_dm32.c`, `drivers/input/keymatrix` |
 | Data flash | SPI0 plus manual CS. The driver accepts any part with a known capacity code ([flash-parts.md](flash-parts.md)), including GD25Q128, Puya, Boya and Winbond. See the [16 MiB flash layout](platform-hrc7000.md#data-flash-layout). On this board the open-firmware region ends at 0xF00000. Optional satellite snapshots occupy 0x71B000–0x71DFFF. The stub uses 0x71E000–0x71FFFF for its data-flash write test. The map has no calibration window or TFTP staging area. | [SPI0 driver](../../platform/hrc7000/flash_spi0.c) |
 | Calibration | 11, read only; a decoded copy at 0x710000 as a fallback; UHF below 400 MHz clamps to the first point | `drivers/cal/baofeng/baofeng_cal.c` |
 | Radio | FD6818 bit-banged (each frame with interrupts off: the DMR interrupts switch it per burst); C7000 FM and TX sub-audio, FD6818 RX sub-audio; PA drive on DAC B from the calibration | `radio_dm32.c`, `drivers/rf/fd6818`, `drivers/modem/hrc7000` |
-| DMR | the HR_C7000 slot engine behind `hal_dmr_modem.h` (`modem-hrc7000.md` 3, 5, 6); FD6818 idle -> TX at the RF TX interrupt, PA keyed 28 ms after each burst is armed, off at the first tick 20 ms after the RF TX interrupt | `drivers/modem/hrc7000/hrc7000_dmr.c`, `platform/hrc7000/dmr_glue.c`, `boards/dm32/radio_dm32.c` (the RF and PA hooks) |
+| DMR | the HR_C7000 slot engine behind `hal_dmr_modem.h` (`modem-hrc7000.md` 3, 5, 6); FD6818 idle -> TX just ahead of each burst and the PA keyed per burst by the RF task, both timed from the RF TX interrupt, the drive off 0.3 ms after the last symbol's point and the PA select 0.8 ms later (8.6) | `drivers/modem/hrc7000/hrc7000_dmr.c`, `platform/hrc7000/dmr_glue.c`, `boards/dm32/radio_dm32.c` (the RF and PA hooks) |
 
 ### 17.1 SRAM layout
 

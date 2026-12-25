@@ -225,7 +225,9 @@ Frame lengths by kind:
 
 USBD, empty and short bursts are not sent.
 
-Start (`start`), all packets TYPE 0x05 (the voice set-up of section 2 ran once at boot):
+Start (`start`; the voice set-up of section 2 ran once at boot): a control packet (TYPE 0x00) with VOCODER_SEL,
+PROCESS_MODE, REPORT_FIELD and the board's control `start_fields`, then a DMR packet (TYPE 0x05) with DMR_CALL_OPTION,
+DMR_CC, DMR_OWN_ID_BCD and the board's DMR `start_fields`:
 
 | Field | Value |
 | --- | --- |
@@ -387,12 +389,12 @@ DMR call a voice sink and source that do nothing: no PCM, no vocoder, no `board.
 | Feature | With `CAP_MODEM_VOICE` |
 | --- | --- |
 | Voice calls, data, CSBK, SMS | work: the modem takes and reports bursts in their slots |
-| Privacy (voice bit scrambling) | nothing to work on |
+| Privacy (voice bit scrambling) and AES | work: on such a channel the voice frames go through the MCU (7.5) |
 | Call recording, voice prompts in a call | nothing to work on |
 | Hotspot voice | the frames go through the MCU for the hotspot (7.5) |
 | The store-and-forward repeater | needs the AMBE frames on the MCU in every call (not written, section 10) |
 
-The board turns those switches off in its `config.mk` ([build-config.md](../build-config.md)).
+A board turns off the switches that have nothing to work on in its `config.mk` ([build-config.md](../build-config.md)).
 
 The speaker: the core opens the board's receive audio (`hal_radio_t.audio`) while it plays a DMR call (RDMR_RX), as
 it does for an FM signal, and closes it at the call's end; a call it doesn't play (RDMR_RX_OTHER) and a hotspot don't

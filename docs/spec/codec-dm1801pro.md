@@ -4,7 +4,7 @@
 # DM-1801 Pro: the AMBE+2 codec and how it is called
 
 Status: research, 2026-10-15. Taken from the radio's complete program flash image (1,048,576 bytes, sha256
-`072ece15...9f29e42a`). Nothing here has run on a radio.
+`072ece15...9f29e42a`). What has been measured on a radio is marked as such.
 
 The rule of [codec-dm32.md](codec-dm32.md) holds: the radio runs the codec it already carries, the user's machine
 carves it from the radio's own flash image or an original update file, and no codec bytes go in this repository or in
@@ -186,7 +186,7 @@ stops with an error code 1, 2 or 3 if one fails; that is task start-up, not the 
 |---|---|
 | Slot tool | `tools/hrc7000_codec.py --board dm1801pro` takes a 1 MB program flash read (offset 0 = 0x03000000), recognizes it by the sha256 of the code window (`8f7641b6…`), checks the tables' sha256 (`10684c33…`) and carves the two windows of section 1 into the slot at 0x030E8000, in the DM-32UV slot format. `tools/codec_auto.py` runs it on `make` when the read is in `codecs/` |
 | Host | The shared `platform/hrc7000/vocoder.c`, the DM-32UV's. It takes its RAM windows from the linker (`__codec_run_lo/hi`, `__codec_tab_lo/hi`) and its profile prefix from `RFOUNDRY_BOARD_ID` (the board's id), so it reports `codec=dm1801pro-049` |
-| Linker | `boards/dm1801pro/memory.ld`: code RAM 0x16CDC..0x2B2DC and table RAM 0x18000EE0..0x18003E68 (the union of the builds' tables) are left free; RadioFoundry's own RAM starts at 0x2B2DC; the low-RAM state (`RFOUNDRY_CPU_RAM_SECTION`) goes below 0x16CDC |
+| Linker | `boards/dm1801pro/memory.ld`: RadioFoundry's RAM is one region from 0x10000 to 0x43A00. The codec code is copied to the window 0x43A00..0x58000 above it and runs there. The table window 0x18000EE0..0x18003E68 (the union of the builds' tables) is reserved |
 | Flashing | `tools/rfoundry` profile `dm1801pro-049`. Through update mode the slot is merged on every flash, as on the DM-32UV (the updater erases the whole application area). Through the stub (`stub/stubtool.py --write-app`) only the sectors the image covers are written, so an image without the slot keeps the one in the radio |
 
 Before the move, RAM was split in two around the codec's vendor addresses.

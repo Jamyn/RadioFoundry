@@ -65,7 +65,8 @@ to 128 data bytes and burst reads of up to 96.
 | 4 | system parameter table (the main registers) | everything else |
 
 The manual's command table lists page 2 as the RX ("receive end") RAM and page 6 as the TX ("write end") RAM. On air,
-writes to page 2 land in the TX RAM and are sent bit exact. Page 6 has not been tried.
+writes to page 2 land in the TX RAM and are sent bit exact. Page 6 reads the TX RAM back (8.1); writing to it has not
+been tried.
 
 TX RAM layout (the manual):
 
@@ -256,11 +257,15 @@ doesn't count.
 
 ### 4.3 RF TX interrupt
 
-The interrupt comes before each burst the chip is about to send. The handler keys the PA and switches the RF chip to
-TX. On a board without the RF RX interrupt the MCU ends each TX burst itself. At the next timeslot interrupt, if the PA
-has been on for more than 20 ms, the MCU turns it off and puts the RF chip back in RX. After the last burst of a
-transmission, a one-shot 29 ms timer does the same. Keying takes the PA enables high and writes AT1846S register
-0x30 = 0x60C6 (digital TX). Un-keying takes them low and writes 0x30 = 0x7026 (25 kHz) or 0x6026 (12.5 kHz). A board may key a fixed delay after the interrupt (a timer, 1 ms on one board) and switch from RX straight to TX or through idle; its hardware page has the sequences.
+The interrupt comes before each burst the chip is about to send. The handler keys the PA and switches the RF chip to TX.
+On a board without the RF RX interrupt the MCU ends each TX burst itself: a timer starts the PA's turn-off at the last
+symbol's end, 27.5 ms after the burst's first symbol. At the next timeslot interrupt, if the PA has been on for more
+than 20 ms, the driver calls the board's RF switch-off, which turns the PA off if the timer hasn't. A board with an
+AT1846S also puts that chip back in RX there. The other boards leave the synthesizer on the TX frequency until the
+transmission ends, unless the radio listens between its bursts. A task-level poll does the same after 40 ms. Keying
+takes the PA enables high and writes AT1846S register 0x30 = 0x60C6 (digital TX). Un-keying takes them low and writes
+0x30 = 0x7026 (25 kHz) or 0x6026 (12.5 kHz). A board may key a fixed delay after the interrupt (a timer, 1 ms on one
+board) and switch from RX straight to TX or through idle; its hardware page has the sequences.
 
 On such a board the RF chip's "transmitting" state therefore goes on and off **burst by burst**. Code that needs to
 know whether a transmission is in progress must use the modem slot state (section 7.5), not the PA.
@@ -566,11 +571,10 @@ the next transmission; it doesn't rewrite 0x1F or restart the receiver. Restarti
 call after the change: its headers always, its voice in most tries. With bit 3 set, the first call after a change
 decodes in full, through a repeater and in direct mode with each call on another CC.
 
-**HR_C5000** (bit 3 not confirmed on this chip): follow an unknown CC. At each system interrupt with an SNR margin
-of at least 5 dB, compare 0x52's CC with the last one seen (within 200 ms). On every second match write the new CC
-to 0x1F and rewrite 0x40=0xC3 (through a repeater also the 0x41 resync sequence: 0x20, 0x00, 0x20, 0x50), then
-wait 3 ms (a busy wait in the interrupt: faster rewrites crashed the radio). After 8 matches the CC is held.
-Release the hold after 5 s of no received audio while idle.
+**HR_C5000** (bit 3 not confirmed on this chip): follow an unknown CC. At each system interrupt, compare 0x52's CC
+with the last one seen (within 200 ms). Two in a row of a CC other than 0x1F's: write it to 0x1F and restart the
+receiver at the next timeslot interrupt (5.1). After 8 matches the CC is held. Release the hold after 5 s of no
+received audio while idle.
 
 A call in a CC other than 0x1F's raises no system interrupt on the HR_C5000, so the follow above never starts for it,
 and 0x41 bit 3 made no difference in a test. The timeslot ticks still come while a signal is present. At each tick
@@ -605,10 +609,10 @@ chip descriptor's `slc_rx_addr` gives the location; a chip without one reports n
 ### 5.6 Late entry
 
 The post-access interrupt (0x82 bit 4) comes when the chip acquires a voice call in progress from its embedded
-signaling. If idle, with the CC held and matching: write 0x41=0x50 and start receiving as for a header. Skip voice
-until two bursts A have passed, unless the source ID is already known and isn't our own. The LC comes from page 2 once
-the embedded LC is complete (subject to the sticky-LC rule above). The driver reads page 2 at the interrupt and keeps an
-LC that differs from the capture for the next voice burst (counted as `lc2 p=`, traced as `P`). On the HR_C5000 the
+signaling. At the interrupt the driver only reads page 2, and on the HR_C5000 it also starts the decoder. The call stack
+joins the call once it has two consecutive voice bursts and an LC. The LC comes from page 2 once the embedded LC is
+complete (subject to the sticky-LC rule above). The driver keeps an LC that differs from the capture for the next voice
+burst (counted as `lc2 p=`, traced as `P`). On the HR_C5000 the
 interrupt comes once per superframe, just after burst E (bench trace), and starts the decoder, so it comes
 before the reception. An LC read then that differs from the last capture is kept for the reception's first burst
 (traced `pk`): the capture that follows holds that same LC, and the sticky rule would make it wait for the next A.
@@ -731,8 +735,8 @@ frequency) writes 0x20=0x00 and 0x21=0x02 (impolite).
 | 7 | ours | voice burst n (A..F) with the next encoded AMBE, or silence if the encoder is behind; first superframe of a call with a talker alias: the alias or LC in page 2 (section 6.4) |
 | 8 | | back to 6 with n+1 mod 6 |
 | 9 | ours | (LC again if talker alias was on) silence AMBE; 0x41=0x80; 0x50=0x20 (terminator) |
-| 10 | other | direct: arm the 29 ms PA-off timer, restart the receiver. Repeater: 0x40=0xC3 (passive timing), 0x41=0x00, arm the 29 ms timer. Hold the slot lock on our slot for the capture timeout so a reply comes back on it |
-| 11 | ours | the terminator goes out in this slot. Direct: back to idle (clear the slot sync). Repeater: 0x41=0x50, receive |
+| 10 | other | 0x41=0x00. The terminator goes out in the slot that starts now |
+| 11 | ours | The PA drops (4.3) and the transmission is over: 0x40=0xC3 (passive timing) and 0x41 = receive, without a restart. Direct: the end holds the receiver (6.6). A repeater transmission on our own timing restarts the receiver instead |
 
 So a transmission is 3 voice LC headers in our slot (180 ms of lead-in), then whole superframes, then the terminator.
 It always ends at a superframe boundary: PTT release takes effect only before burst A.
@@ -756,7 +760,8 @@ byte 2 and 6 characters), and FLCO 8 for GPS (7 bytes: longitude as 25-bit two's
 
 1. Write page 2: B8 00 00 00 00 00 00 + source ID (3 bytes) + 00 00 (BS_Dwn_Act CSBK, LB=1, BS address 0), 0x50=0x30
    (CSBK), 0x41=0x80, 0x40=0xE3 (active timing). One CSBK in our slot.
-2. Next timeslot interrupt: arm the 29 ms PA-off timer, restart the receiver (passive).
+2. Next timeslot interrupt: the transmission ends (6.3, rows 10 and 11): the PA is off and the
+   receiver restarts (passive).
 3. Wait for the repeater: the received TC must toggle correctly more than 3 times in a row. Then treat it as the
    "already receiving the repeater" case above.
 4. The [call stack](dmr-modem.md#27-bs-activation-repeater-wake-up) handles the response timeout and retries.
@@ -1241,7 +1246,7 @@ Open: what starts the physical layer record clock on this chip (11).
 
 ## 11. Open questions
 
-- Page 6 (manual: TX RAM) vs page 2 for TX: page 2 works; page 6 untested.
+- Page 6 (manual: TX RAM) vs page 2 for TX: page 2 works; writing to page 6 is untested.
 - The meaning of the unexplained init values (0x10=0xF3 / 0x6B during init, the 0x11-0x3C bulk block, the page 1 tables).
 - Whether the post-access interrupt is reliable for data calls (it is a voice mechanism in the manual).
 - Crystal frequency on the boards (the PLL values match 29.4912 MHz).

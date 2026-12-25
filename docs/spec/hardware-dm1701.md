@@ -257,10 +257,10 @@ interrupt uses 4. The level is even so a part with 3 priority bits can hold it (
 | EXTI15_10 | 6 | rotary encoder A (PE14, EXTI14) and B (PB11, EXTI11) |
 | DMA1_Stream0 | 6 | I2S3 RX |
 | DMA1_Stream5 | 6 | I2S3ext TX |
-| USART1 | 6 | GPS |
+| USART1 | 7 | GPS |
 | OTG_FS | 6 | USB |
+| DMA2_Stream2 | 6 | TIM8 CH3 (FM TX audio by PWM) |
 | DMA2_Stream1 | 7 | TIM1 CC1 backlight pattern |
-| DMA2_Stream2 | 7 | USART1 RX |
 | DMA2_Stream4 | 7 | ADC1 |
 | PendSV | 7 | RTOS |
 
@@ -274,8 +274,9 @@ The three HR_C6000 interrupts only matter in DMR mode; in FM they can be ignored
 | DMA1 S5 ch2 | I2S3_EXT_TX | M->P | 16 bit | circular | low |
 | DMA2 S0 ch0 | memory-to-memory (frame buffer -> LCD data address) | M->M | 8 bit, FIFO on | normal | low |
 | DMA2 S1 ch6 | TIM1_CH1 (backlight pattern -> GPIO BSRR) | M->P | 32 bit | circular | high |
-| DMA2 S2 ch4 | USART1_RX | P->M | 8 bit | circular | low |
+| DMA2 S2 ch0 | TIM8_CH3 (FM TX audio by PWM on PC8) | M->P | 16 bit | circular | high |
 | DMA2 S4 ch0 | ADC1 | P->M | 16 bit | circular | low |
+| DMA2 S5 ch6 | TIM1_UP (backlight on -> GPIO BSRR) | M->P | 32 bit | circular | very high |
 
 Memory-to-memory transfers on the F4 are only possible on DMA2. The frame buffer source must be in main SRAM (not CCM).
 
@@ -580,11 +581,11 @@ spur at 136.5, 409.5, 448 or 455 MHz, and a special word below 455 MHz (0x8643) 
 word follows the channel frequency, not the synthesizer word with the TX or DMR receive offset. The driver API is
 `at1846s_set_spurs` and `at1846s_r05`.
 
-TX frequency offset (empirical): with the normal TX sequence (RX frequency written, then TX frequency written with RX
-on, then TX on) the carrier is about 3 kHz low; RadioFoundry adds +3.00 kHz (12.5 kHz) or +6.15 kHz (25 kHz FM) to
-the TX word. With a different sequence (frequency written with the receiver off, then straight to TX) there is no
-offset and adding it puts the carrier +2.93 kHz high (measured on air). The cause is unknown; a new driver should
-measure the actual offset of its own sequence.
+TX frequency offset (empirical): with the RX frequency written, then the TX frequency written with RX on, then TX on,
+the carrier is about 3 kHz low. RadioFoundry writes the TX frequency with the receiver off and goes straight to TX.
+That sequence has no offset, so RadioFoundry adds none (`UVF_TX_OFFSET_HZ_12K5` and `UVF_TX_OFFSET_HZ_25K` are 0);
+adding 3 kHz there puts the carrier 2.93 kHz high (measured on air). The cause is unknown; a new driver should measure
+the actual offset of its own sequence.
 
 Band selection for the receive front end: VHF band -> PA5 high, PA2 low; UHF -> PA2 high, PA5 low (5.8, section 6).
 
@@ -1617,7 +1618,7 @@ records are in `open-firmware-cps.md`.
 
 | Item | Details |
 |---|---|
-| GPS (where fitted) | USART1 RX on PA10, 9600 8N1, DMA2 Stream2 circular, half/full callbacks; power on PA9 (high = on) |
+| GPS (where fitted) | USART1 RX on PA10, 9600 8N1, received by the USART1 interrupt; power on PA9 (high = on) |
 | RTC | LSE 32.768 kHz, 24 h format; keeps time while the MCU has power (no separate backup battery confirmed, unverified) |
 | LEDs | PE0 green, PE1 red, active high |
 | Backup SRAM | unused |
@@ -1872,7 +1873,7 @@ Build variants: DM1701, RT84, MDUV380, MDUV380_10W_PLUS. The MD-2017 is not buil
 | PA band select / backlight | PC6 / PD8 | PC6 / PD8 | PC6 / PD8 | **PD8 / PC6 (swapped)** | as MD-UV380 (unverified) |
 | Battery ADC divisor | 37.5 | 37.5 | 40.3 | 40.3 | 37.5 (unverified) |
 | Volume pot range | 29..2075, break 318 | as DM-1701 | 22..2070 / 309 (RT3S 23..2020 / 317) | 19..2054 / 308 | 32..2048 / 321 |
-| Max power | 5 W | 5 W | 5 W (a 10 W radio can be forced by setting) | 10 W | |
+| Max power | 5 W | 5 W | 5 W | 10 W (its own image, `POWER=10w`) | |
 | Power fractions | 7, 12.1 DM-1701 rows | same | 5 W rows | 10 W rows | |
 | AT1846S count | 1 | 1 | 1 | 1 | 2 (two independent receivers) |
 | DFU key | DM-1701 key | DM-1701 key (unverified) | MD-UV380 key | MD-UV380 key | MD-UV380 key |
@@ -1894,8 +1895,7 @@ across the family.
    (`RFOUNDRY_CPU_RAM`) is zeroed and `.ccmdata` (`RFOUNDRY_CPU_DATA`) copied from flash before `main` by a
    `.preinit_array` entry in `platform/stm32f4/ccm.c`, `.ccmram` (`RFOUNDRY_CPU_RAM_NOINIT`) is not. The heap is the rest of
    the CCM. DMA buffers stay static in main SRAM, and each stream's set-up checks that (`DMA_RAM_OK`).
-5. The codec must be at exactly 0x0807537C; the code budget is the space below it. Keep large constant tables above the
-   codec end if the code grows.
+5. The codec runs in place from internal flash sectors 10 and 11 (1.4). The application must end below 0x080C0000.
 6. PA13 is SWDIO; driving it as mic power breaks SWD (use connect-under-reset).
 7. LCD data lines double as keypad columns: discharge them before reading keys, and leave them low after LCD writes.
 8. HR_C6000 config SPI and AT1846S I2C are touched from ISRs and tasks: make transactions atomic, and never block on I2C

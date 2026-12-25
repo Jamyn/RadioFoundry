@@ -286,7 +286,7 @@ registers this driver writes:
 | 0x0B | PLLM (reset 0x0A) | 0x28 |: with XTAL 29.4912 MHz, M = 40 |
 | 0x0C | PLLBP bit 7 (0 = PLL, reset 0x82 = bypass), PLL SLEEP bit 6, PLLDO bits 5-4, PLLN bits 3-0 | 0x33 |: N = 3, DO = 3 (divide by 8), PLL on. 29.4912 x 40 / 3 / 8 = 49.152 MHz, the manual's system clock |
 | 0xB9-0xBB | not in the register table | 0x32, 0x22, 0x11 | Not confirmed. The manual gives the system clocks as fixed from 49.152 MHz: DMR 9.8304 MHz, FM 8.192 MHz, CodeC 12.288 MHz, external CodeC 24.576 MHz (unverified) |
-| 0x18 / 0x19 | section 6 says the system clock is set here; the table defines them as group address registers | not written | Contradiction in the manual; unresolved (unverified) |
+| 0x18 / 0x19 | section 6 says the system clock is set here; the table defines them as group address registers | 0xEF, 0x00, from the 0x11 block | Contradiction in the manual; unresolved (unverified) |
 | 0x00 | active-low resets: bit 7 DMR protocol, bit 6 PHY, bit 5 codec, bit 4 FM, bit 3 vocoder, bit 2 UDC/DDC, bit 1 I2S, bit 0 CodeC (0 = reset) | 0x28 | DMR frames go out with DMR protocol and PHY at 0, so 0 is a running block here and the manual's polarity looks inverted (unverified) |
 | 0x01 | bit 7 RFTransIQMode, bit 6 RFRecvIQMode (0 = IQ, 1 = QI) | 0xB0 (UHF), 0xF0 (VHF) | UHF: TX QI, RX IQ. VHF: both QI (unverified) |
 | 0x10 | ModulatorMode bit 7 (0 DMR, 1 FM), ISRepeater bit 2 | 0x6B simplex, 0x4F repeater, 0x80 FM | |
@@ -316,15 +316,15 @@ Tester logs: [issue 3](https://github.com/radiofoundry/radiofoundry/issues/3).
 | Every set-up's 0x11 block writes 0x36 = 0xF0. On the HR_C6000 bit 7 of 0x36 turns the external-codec BCLK / LRCK off; the C5000 has the same pins (17-20, BCLK / LRCK / ADCDAT / DACDAT) | HR_C6000 manual |
 | RadioFoundry never wrote 0x36 after the block, so with the same bit meaning the clocks stay off. The reset register tries (0x28, 0x2A, 0x3F, 0xFF) changed nothing | tester logs |
 
-The driver writes 0x36 = 0x00 while a PCM stream runs and puts 0xF0 back when it stops. Clearing bit 7 alone (0x70)
-left the clocks stopped; with 0x00 they run and DMR transmit voice decodes on another radio (issue 66, 2026-10-17).
-On receive the PCM doesn't reach the speaker yet: with every value from 0x00 to 0x60 the speaker plays only a faint
-TDMA buzz, which sounds like the receiver's audio passed through (4.9)
-(`hrc5000_i2s_clock()`, called from `audio_md380.c`); a full set-up re-applies the state, since its block rewrites 0x36.
-The value is a hypothesis (unverified): the bit is not in the C5000 manual, and bits 6-4 are unknown. `-DHRC5000_I2S_CTL_ON=<v>`
-tries another value (0x00, 0x30). With the clocks running, the diagnostics line `i2s ck N ws N` (`MD380_I2S_PROBE`)
-gives the rates. The Mclk arithmetic in 4.7 says 16 kHz or 8 kHz for WS; the STM32 side assumes 8 kHz with 32-bit
-channels, so a 16 kHz WS means the sample rate or the channel length needs changing (unverified).
+The driver writes 0x36 = 0x00 while a PCM stream runs and puts 0xF0 back when it stops. Clearing bit 7 alone (0x70) left
+the clocks stopped; with 0x00 they run and DMR transmit voice decodes on another radio (issue 66, 2026-10-17). 0x36
+alone doesn't bring received speech to the speaker, which needs the LINEOUT route (4.10): without that route, with every
+value from 0x00 to 0x60, the speaker plays only a faint TDMA buzz, which sounds like the receiver's audio passed through
+(4.9) (`hrc5000_i2s_clock()`, called from `audio_md380.c`); a full set-up re-applies the state, since its block rewrites
+0x36. The value is a hypothesis (unverified): the bit is not in the C5000 manual, and bits 6-4 are unknown.
+`-DHRC5000_I2S_CTL_ON=<v>` tries another value (0x00, 0x30). With the clocks running, the diagnostics line `i2s ck N ws
+N` (`MD380_I2S_PROBE`) gives the rates. The Mclk arithmetic in 4.7 says 16 kHz or 8 kHz for WS; the STM32 side assumes 8
+kHz with 32-bit channels, so a 16 kHz WS means the sample rate or the channel length needs changing (unverified).
 
 Interrupts (manual section 7, with the sub-status registers):
 
@@ -842,7 +842,8 @@ monitor held on an FM channel): noise only with FM_MUTE high, FM_SW high, SPK_C 
 a received FM call plays clearly. The GT3136's discriminator audio also reaches the MCU on PC3, which
 RadioFoundry doesn't use.
 Our tests (2026-10-19, not authoritative) found the HR_C5000's codec output reaching the speaker with FM_SW and
-FM_MUTE low; DMR voice through it doesn't work yet (4.10).
+FM_MUTE low. DMR voice takes that path, through the codec's LINEOUT, which the driver switches on while it plays
+(4.10).
 
 The speaker is loud only with the receiver up: 5RC (PC9) and DMR_SW (PA10) high (5.4). Both are low during DMR
 transmit, so the HR_C5000 codec output is nearly silent there, and 5RC on during DMR transmit breaks the bursts (no LC
@@ -944,14 +945,12 @@ sine at the same swing (`subaudio_tx_tail`, with the interrupt held off for the 
 
 **Unverified, check on a radio** (`docs/testing/md380-bringup.md` 5 and 6):
 
-- That PC7 reaches the modulator and where (summing into the HR_C5000's modulation input or the VCO line), and the
-  deviation 30 % gives. CTCSS wants 0.5 to 0.75 kHz of deviation.
 - The PWM's own filter: the carrier is 17.6 kHz and the tone at most 254.1 Hz, so any RC corner under about 1 kHz works.
 - The signal on PA2: its level (`MD380_SUBTONE_MIN_AMP`, default 8 counts of 4096) and its polarity for DCS.
 - That the ADC rate really is 2613 Hz (the 480-cycle sampling is the existing scan's) and that PA2 is not
   loaded by the longer sampling.
-- A DCS transmission ends without the 134.4 Hz turn-off burst (not written); the receiving squelch tail may be
-  longer than with a hardware decoder.
+- The DCS turn-off tail (134.4 Hz) hasn't been checked on a radio; the receiving squelch tail may be longer than with a
+  hardware decoder.
 
 ---
 
@@ -1225,10 +1224,10 @@ refuses it.
 
 The AMBE+2 codec is inside the manufacturer's application: the same library as the
 DM-1701's, at other addresses. In the D002.032 file: code window 0x08050C44+0x10884, table window 0x0808FC64+0xAFF8 and
-four small table windows in sectors 10 and 11. The merge moves the code to 0x080E0000, keeps the table windows at
-their original addresses and writes a descriptor at 0x080FFF80; the codec runs in place from there. The D35.14 (MD-380)
-and S35.14 (MD-390) files work too: they carry the MD-UV380 family's codec, placed next to its tables in sectors 9 and
-10 (untested on the radio). Entry points,
+four small table windows in sectors 10 and 11. The merge moves the code and every table window into sector 11, each as
+one block, and writes a descriptor at 0x080FFF80; the codec runs in place from there. The D35.14 (MD-380) and S35.14
+(MD-390) files work too: they carry the MD-UV380 family's codec, which the merge also puts in sector 11 (untested on the
+radio). Entry points,
 calling convention, state sizes, the placement and the extraction recipe are in [codec-md380.md](codec-md380.md).
 `stockfw.PROFILES` has the profiles, the codec maps (`rfoundry/codec_maps/md380/`, one per build) the rewrites,
 `boards/md380/memory.ld` keeps the application out of sector 11, `vocoder_md380.c` checks and hosts the codec, and

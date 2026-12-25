@@ -43,7 +43,7 @@ on the radio`, any of the three. The README marks each ◐ until the board merge
 | Radioddity GD-88 | two HR_C7000 class SoCs, A and B | HR_C7000 on each SoC | an RF pair on each SoC, parts vary by unit: main BK4819 or FD6818, LO BK4819, FD6818, WX4818N or AT1141 | 320x240 color, 8080 bus, four init variants | SPI NAND on each SoC; 2 MB program flash each | yes, on SoC A, module ? | IAP loader over the K-plug cable | Bring-up |
 | Baofeng DM-32UV | HR_C7000 SoC, C-SKY CK803S core (unverified) | HR_C7000 (unverified) | FD6818 (unverified) | 240x320 color, ST7789 class | 16 MB data flash (unverified); program flash size ? | yes, ATGM336H | Baofeng bootloader over UART cable (unverified) | Supported ([dm32-bringup.md](../testing/dm32-bringup.md)) |
 | Baofeng DM-36 | HR_C7000 SoC (photo) | HR_C7000 | FD6818B (photo) | 2.0" 240x320 color, ST7789 class | 16 MB data flash | no | Boot ROM serial stub over the cable | Bring-up ([hardware-dm36.md](hardware-dm36.md)) |
-| Baofeng DM-1801 Pro (Sept 2026) | HR_C7000 class SoC (the DM-32UV platform; the MCU part ?) | HR_C7000 (FCC photo) | FD6818 | 1.77", type and controller ? | ? | none | ? | Supported ([dm1801pro-bringup.md](../testing/dm1801pro-bringup.md)) |
+| Baofeng DM-1801 Pro (Sept 2026) | HR_C7000 class SoC (the DM-32UV platform; the MCU part ?) | HR_C7000 (FCC photo) | FD6818 | 1.77", 128x64 monochrome, ST7567 class | ? | none | ? | Supported ([dm1801pro-bringup.md](../testing/dm1801pro-bringup.md)) |
 | Baofeng DM-1801 v2 (2021-2022) / DR-1801UV (2022-2024) | ? (inside the AM6102 module ?) | Auctus AM6102 module (FCC photo) | ? | ? | ? | ? | K1 USB-to-serial cable | Not planned |
 | Radioddity DB25-D / DB25-D PRO, Retevis RT73, Kydera CDR-300UV (mobile) | HR_C7000 SoC (FCC photo) | HR_C7000 | 2x BK4819 on the PRO; FD6818 on earlier batches | 1.77" color TFT, ST7735S class, serial bus | 2 Gbit SPI NAND, Kioxia TC58CVG1S3 (FCC photo) | yes, module ? | Vendor IAP loader over a UART cable, plain images | Supported ([hardware-db25d.md](hardware-db25d.md)) |
 | Radioddity DB40-D, Kydera CDR-700UV (mobile) | two processors "A" and "B", likely two HR_C7000 (two, from the photos; ? for the part) | HR_C7000 | ? (separate VHF and UHF chains and PA modules) | 2.4" color TFT, controller ? | SPI NAND, TC58 family | yes, module ? | Vendor IAP loader over RJ-45 only, two plain images | Planned, hardware needed. Dual HR_C7000-class SoCs (A and B); follows the GD-88 port |
@@ -141,7 +141,7 @@ A forum thread reports a 2023+ HD1 v2 on the HR_C7000, but posters contradict ea
   HR_C5000 is a variant of `drivers/modem/hrc6000` (a chip flag selects the register differences). New:
   `drivers/rf/sky72310` (shared with the MD-9600 later), `drivers/gps/nmea_line`, run-time GPS detection
   (`board_t.gps`). DMR voice uses the codec of the vendor D002.032, D35.14 or S35.14 file, merged at build time
-  and run in place ([codec-md380.md](codec-md380.md)); untested on a radio.
+  and run in place ([codec-md380.md](codec-md380.md)). DMR voice works on a UHF radio; the VHF image is untested.
 
 ### Radioddity GD-77 family
 
@@ -182,7 +182,8 @@ A forum thread reports a 2023+ HD1 v2 on the HR_C7000, but posters contradict ea
   UART1 at 115200. The radio has no USB port.
 - **RadioFoundry:** in development (`make BOARD=gd88`, `boards/gd88`). It reuses `platform/hrc7000` and `drivers/modem/hrc7000`
   from the DM-32UV. New: the RF chip(s), the display, and core support for two simultaneous receivers (SoC B is a real
-  second receiver; the link is in [rx2-link.md](rx2-link.md)). Not yet run on a radio.
+  second receiver; the link is in [rx2-link.md](rx2-link.md)). It runs on the radio; what works is in the
+  [feature matrix](../feature-matrix.md).
 
 ### Baofeng DM-32UV
 
@@ -221,8 +222,8 @@ A forum thread reports a 2023+ HD1 v2 on the HR_C7000, but posters contradict ea
   ([Baofeng DM-1801 v2 / DR-1801UV](#baofeng-dm-1801-v2--dr-1801uv)).
 - **RadioFoundry:** reuses `platform/hrc7000`, `drivers/modem/hrc7000`, the FD6818 driver (own register set) and the shared
   factory calibration reader. New: the ST7567 display driver and the board. The hardware is in
-  [hardware-dm1801pro.md](hardware-dm1801pro.md); the radio is not yet run on a bench. Needs: the key map, the update
-  path and the codec's location.
+  [hardware-dm1801pro.md](hardware-dm1801pro.md), the bench runs in
+  [dm1801pro-bringup.md](../testing/dm1801pro-bringup.md). It is supported: FM and DMR work on air.
 
 ### Baofeng DM-1801 v2 / DR-1801UV
 
@@ -372,14 +373,14 @@ different architecture from anything in RadioFoundry. The Retevis C62 and Quansh
 | `platform/mk22` | **new** | GD-77 family, HD1 |
 | `drivers/modem/hrc5000` (with `hrc_common`) | yes (`hrc5000_attach`) | MD-380 |
 | `drivers/rf/sky72310` (+ receive chain) | yes (MD-380 board glue) | MD-380, MD-9600 (older boards), CS7000 |
-| UC1701 / ST7567 mono display driver | **new** | GD-77 family (UC1701), MD-9600 (ST7567). Both are 128x64-class page-addressed controllers, so one driver may cover both |
+| UC1701 / ST7567 mono display driver | yes (`drivers/display/st7567`; not tried with a UC1701) | GD-77 family (UC1701), MD-9600 (ST7567). Both are 128x64-class page-addressed controllers, so one driver may cover both |
 | I2C EEPROM | **new** | GD-77 family |
 | GPS NMEA reader on a UART | yes (`drivers/gps/nmea_line`; the UART in the board) | MD-UV380G, MD-9600G, MD-380G, DM-32UV, GD-88, DB25-D, DB40-D |
 | BK4819 transceiver | yes | DB25-D PRO (two per radio), GD-88 (some units) |
-| SPI NAND + storage adapter | **new** | DB25-D, DB40-D (Kioxia TC58CVG1S3, bad-block handling) |
+| SPI NAND + storage adapter | yes (`drivers/flash/spi_nand`) | DB25-D, DB40-D (Kioxia TC58CVG1S3, bad-block handling) |
 | `drivers/bcast/rda5807m` | yes | DM-32UV; the RDA5802 in the DB25-D and DB40-D is a close relative (register compatibility ?) |
-| Dual-SoC (A/B) core support | **new** | GD-88, DB40-D |
-| GD32F30x platform + SCT3258 modem | **new** | Anytone family |
+| Dual-SoC (A/B) core support | yes (`core/rx2`) | GD-88, DB40-D |
+| GD32F30x platform + SCT3258 modem | yes (`platform/gd32f30x`, `drivers/modem/sct`) | Anytone family |
 
 ## Suggested port order
 

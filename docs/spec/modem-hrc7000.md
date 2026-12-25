@@ -279,7 +279,7 @@ LAYER2_STATUS b29 against an offset captured at that moment, never from b31 or b
 
 Values written to
 LAYER2_TXRX_CTRL: 0x00 nothing next slot; 0x40 receive next slot; 0x80 transmit next slot; 0x8040 receive next slot
-with the voice-access flag; 0x800000 release RX slot sync.
+with the voice-access flag; 0xC00000 release the RX and TX slot sync.
 
 ### 2.6 LAYER2_SEND_TYPE codes
 
@@ -297,9 +297,8 @@ with the voice-access flag; 0x800000 release RX slot sync.
 | 0x08 + (n << 4) + LCSS | Voice burst n = 0..5 (A..F) | AMBE 27 bytes to the voice RAM 0x16000960; for burst A also the call's LC (bytes 0–8) at 0x16000000 for the embedded LC |
 
 Datasheet example for one superframe: A = 0x08, B = 0x19, C = 0x2B, D = 0x3B, E = 0x4A, F = 0x50, i.e. LCSS 0 on A,
-1 (first fragment) on B, 3 (continuation) on C and D, 2 (last) on E, 0 on F. **The driver writes
-LCSS = 0 on every voice burst** (0x08, 0x18, 0x28, 0x38, 0x48, 0x58). Whether the chip then still sends the
-embedded LC fragments correctly is unverified; follow the datasheet.
+1 (first fragment) on B, 3 (continuation) on C and D, 2 (last) on E, 0 on F. **The driver writes these LCSS
+values**, and F as 0x58, which the formula above gives, not the example's 0x50.
 
 ### 2.7 RX_TYPE_INFO (0x390, read after a deframe interrupt)
 
@@ -526,7 +525,7 @@ Slewing (`split-duplex.md` 3.8, capability bit 2), 2026-10-22, no RF. (measured)
 | Vector (PIC source) | Name | Fires | What it means / what to do | Clear |
 |---|---|---|---|---|
 | 61 (29) | System_inter | after the chip deframes a burst (bit 3), on late entry (bit 2), slot abnormalities, FM signaling | read SYS_INTERP_LIST, act, write it back to SYS_INTERP_CLEAR until 0 | SYS_INTERP_CLEAR |
-| 62 (30) | Time_slot_inter_tx | every 30 ms on the TX slot clock | **decide the next slot**: write TX RAM / voice RAM, SEND_TYPE, then TXRX_CTRL (0x80 = send in the coming slot, 0x00 / 0x40 otherwise). Start the PA one-shot whenever 0x80 is written | INTERP_CLEAR b0 and b1 |
+| 62 (30) | Time_slot_inter_tx | every 30 ms on the TX slot clock | **decide the next slot**: write TX RAM / voice RAM, SEND_TYPE, then TXRX_CTRL (0x80 = send in the coming slot, 0x00 / 0x40 otherwise). The PA is keyed per burst (3.1a) | INTERP_CLEAR b0 and b1 |
 | 63 (31) | Time_slot_inter_rx | every 30 ms on the RX slot clock | same decision while receiving (and for the last repeater-wake wait state) | INTERP_CLEAR b0 and b1 |
 | 64 (32) | Rf_tx_inter | rf_pre_on_tx × 100 us (**3.1 ms** with RF_CONTROL 0x41F1A) before each TX burst | put the RF chip into TX (first burst: full TX set-up; later bursts: idle → TX); note the time | INTERP_CLEAR b2 (first thing) |
 | 65 (33) | Rf_rx_inter | rf_pre_on_rx before an RX slot | not used; TX is turned off from the next timeslot interrupt once the burst has run ≥ 20 ms | INTERP_CLEAR b3 |
@@ -683,9 +682,9 @@ Used at DMR entry, after TX through a repeater (direct: 5.2a), after a stalled t
 |---|---|---|---|
 | 1 | (enter DMR, 5.1) | | |
 | 2 | VOICE_EMB_CTRL | 0x02 | burst F EMB from the chip's encoder |
-| 3 | LAYER2_CONTROL | 0xC0 | TX/RX enabled, passive timing |
+| 3 | LAYER2_CONTROL | 0xC0, or 0xC4 on a repeater channel | TX/RX enabled, passive timing; with 0xC4 the TX slots follow the receiver (2.5) |
 | 4 | LAYER2_SLOTON | 0x00 | drop slot establishment |
-| 5 | LAYER2_TXRX_CTRL | 0x800000 | release RX slot sync |
+| 5 | LAYER2_TXRX_CTRL | 0xC00000 | release the RX and the TX slot sync (2.5) |
 | 6 | LAYER2_TXRX_CTRL | 0x40 | receive in the next slot |
 | 7 | LAYER2_SLOTON | 0x05 | dll_rx_slot_on and dll_tx_slot_on |
 
@@ -834,15 +833,14 @@ Encoded audio must be produced continuously during TX: encode one 20 ms block pe
 | # | Slot | Writes |
 |---|---|---|
 | 1 | active | voice RAM = silence; TX RAM = LC; TXRX_CTRL = 0x80; SEND_TYPE = 0x20 |
-| 2 | next | direct mode: done → idle (RadioFoundry: the 5.2a hold). Repeater mode: LAYER2_CONTROL = 0xC0, TXRX_CTRL = 0 |
-| 3 | next (repeater mode) | TXRX_CTRL = **0x40** (receive next slot) → receiving |
+| 2 | next | TXRX_CTRL = 0. Direct mode: the 5.2a hold. Repeater mode: the receive restart of 5.2 → receiving |
 
 ### 6.4 Data and CSBK
 
 Per burst, in an active slot: write the payload to TX RAM (10 bytes for CSBK / MBC header / data header: the chip
 appends the CRC-16 with the programmed mask because SEND_TYPE b8 = 0; 12 / 18 / 24 bytes for rate ½ / ¾ / 1 blocks,
-CRC-9 and CRC-32 computed by the CPU), SEND_TYPE = data type << 4, TXRX_CTRL = 0x80, start the PA one-shot. Inactive
-slot: TXRX_CTRL = 0 (or 0x40 to listen for a response). Sequence for a packet: data header (0x60), blocks
+CRC-9 and CRC-32 computed by the CPU), SEND_TYPE = data type << 4, TXRX_CTRL = 0x80; the PA is keyed per burst (3.1a).
+Inactive slot: TXRX_CTRL = 0 (or 0x40 to listen for a response). Sequence for a packet: data header (0x60), blocks
 (0x70/0x80/0xA0), optional terminator. CSBK signaling: optional preamble CSBKs then the function CSBK, all 0x30
 (datasheet appendices B, C). Open RX afterwards to catch the response.
 
@@ -863,13 +861,11 @@ No layer-3 BS activation: LAYER2_BS_MODE, BS_* registers and WORK_MODE values 0x
 | # | When | Writes |
 |---|---|---|
 | 1 | PTT on a repeater channel with no repeater heard | codec reset; LAYER2_CONTROL = 0xC3 |
-| 2 | timeslot interrupt | TX RAM bytes 0–11: 0xB8 (last block, CSBKO 0x38 BS_Dwn_Act), FID 0, bytes 2–6 = 0 (BS address 0), bytes 7–9 = own ID big endian, bytes 10–11 = 0; SEND_TYPE = 0x30; TXRX_CTRL = 0x80; **start the PA one-shot**; red LED |
-| 3 | next timeslot interrupt | **SEND_TYPE = 0x30, TXRX_CTRL = 0x80 again**: the same CSBK in the immediately following slot |
-| 4 | next | go to receive (5.2), count TC toggles |
-| 5 | while waiting | when the received TC has toggled correctly 4 times → repeater awake, start 6.1; the [call stack](dmr-modem.md#27-bs-activation-repeater-wake-up) handles the response timeout and retries |
+| 2 | timeslot interrupt | TX RAM bytes 0–11: 0xB8 (last block, CSBKO 0x38 BS_Dwn_Act), FID 0, bytes 2–6 = 0 (BS address 0), bytes 7–9 = own ID big endian, bytes 10–11 = 0; SEND_TYPE = 0x30; TXRX_CTRL = 0x80; red LED |
+| 3 | our next slots | nothing more is armed: one CSBK per attempt. The transmission ends and the receiver restarts (5.2) |
+| 4 | while waiting | when the received TC has toggled correctly 4 times → repeater awake, start 6.1; the [call stack](dmr-modem.md#27-bs-activation-repeater-wake-up) handles the response timeout and retries |
 
-One CSBK without keying the PA gives only an unmodulated carrier. The PA one-shot and the second consecutive CSBK
-make repeater wake work (which of the two matters is not known).
+The CSBK needs the PA keyed: without it the repeater hears only an unmodulated carrier.
 
 ---
 
@@ -889,6 +885,9 @@ information bits in the RX RAM.
 ---
 
 ## 8. FM mode
+
+Sub-audio: a board with a separate FM RF chip detects the receive tone in that chip. The transmit tone comes from the
+HR_C7000's own engine or from the RF chip, depending on the board.
 
 ### 8.1 Registers
 
@@ -1113,14 +1112,14 @@ What a working DMR driver does that a first attempt tends to miss. Details are i
 | 3 | RF_MODE | 0x03269860 always, b11 set (2.1a) |
 | 4 | RF_CONTROL | 0x00041F1A, RF TX interrupt 3.1 ms early; 0x00040A0A gives bad timeslots at low power |
 | 5 | DMR entry | calibration, mic gain, DAC_PD_CTRL bit 1 cleared, WORK_MODE 0x80 then 0x6E (5.1) |
-| 6 | RX restart | SLOTON 0, TXRX 0x800000, 0x40, SLOTON 5, VOICE_EMB_CTRL 2 (5.2) |
+| 6 | RX restart | SLOTON 0, TXRX 0xC00000, 0x40, SLOTON 5, VOICE_EMB_CTRL 2 (5.2) |
 | 7 | RX start and after TX | TXRX 0x40; 0x8040 only in the steady receive alternation |
 | 8 | CC probe | no busy wait |
 | 9 | TX start | LAYER2_CONTROL 0xC3, TXRX bit 31 not set (6.1) |
-| 10 | PA keying | one-shot timer from each arming, "DMR PA" delay default 28 ms |
+| 10 | PA keying | the per-burst RF task keys the PA, timed from the RF TX interrupt (3.1a) |
 | 11 | RF chip | idle to TX at TX start and at every RF TX interrupt |
 | 12 | Mic switch | set the board's mic switch to analog at each TX start so DMR audio reaches the codec |
-| 13 | Repeater wake | CSBK in two consecutive slots, PA keyed, extra wait state (6.5) |
+| 13 | Repeater wake | one CSBK per attempt, PA keyed, then receive (6.5) |
 | 14 | TX audio | encode in the tick when 2 or more PCM buffers wait (6.2) |
 | 15 | Timeslot handler | run it from RAM so flash busy time adds no jitter |
 | 16 | Calibration | SIG_CENTER and RF_MOD_BIAS_CTRL from factory data |
@@ -1261,14 +1260,12 @@ receiving the control channel, so the copy set-up doesn't keep the RF TX interru
 
 ## 11. Open questions
 
-1. LCSS bits on voice bursts B–E (2.6): the datasheet sets them, the driver does not. Does late entry work on other
-   radios receiving this modem's transmissions?
+1. Late entry: do other radios join this modem's transmissions from the embedded LC (LCSS bits, 2.6)?
 2. Whether the 0x370–0x37C, 0x168 and bit-31 sync-enable writes matter.
 3. RF_RECV_DELAY 0x36B0 vs the datasheet's 2000 for AF mode.
 4. The real timing of the TX timeslot interrupt relative to the slot boundary (section 3.1 is inferred).
 5. Data and CSBK transmission on the C7000 have only been checked against the datasheet and shared host tests, not on air.
-6. FM sub-audio: the C7000's own CTCSS/CDCSS engine (section 8) is not used on a board with a separate FM RF chip; the driver routes
-   TX CTCSS to that chip instead.
+6. FM sub-audio, receive and transmit: settled (section 8).
 7. RF_MODE b11 (2.1a) on simplex receive: does a radio with the bit set hear a call on the second timeslot that it misses
    with the bit clear? No on-air test has compared the two. A test: a call on one timeslot while the radio receives the
    other, with b11 on and then off. Also: RadioFoundry sets b11 on repeater channels. Does that change repeater

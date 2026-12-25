@@ -21,8 +21,8 @@ The broadcast FM receiver plays through the speaker gate side A uses, so side A'
 On the AT-D868UV, every bus (the SCT3258 host port, the LCD, the SPI NAND, the AT1846S and I2C) is bit-banged on GPIO; no bus uses an SPI, I2C or EXMC peripheral. Loading our firmware looks possible: native USB, a documented vendor
 update mode, and SWD pads with no read-out protection on the units documented so far. The cost is the baseband:
 it runs the DMR voice itself, so the boards drive it as a packet modem with its own vocoder (`CAP_MODEM_VOICE`,
-[modem-sct.md](modem-sct.md)), and features that need the AMBE bits on the MCU (privacy, the hotspot voice bridge) are
-left out.
+[modem-sct.md](modem-sct.md)), and the AMBE bits reach the MCU only over the packet interface: privacy and AES use that
+([modem-sct.md](modem-sct.md) 7.5), and the hotspot voice bridge is left out.
 
 A value marked `(datasheet)` is from the Sicomm CT3258 / SCT3258 datasheet and "Packet Interface of CT3258" v1.0 (2015), copies of which are mirrored on hackaday.io; their license is unclear, so cite them, don't copy them into this repository. `(unverified)` is not confirmed on a radio or in a datasheet.
 
@@ -105,8 +105,8 @@ frames. On the SCT3258:
 | --- | --- |
 | Voice calls, group and private, talker alias, embedded GPS | Yes: the stack builds the LC; the chip does the bursts and voice |
 | CSBK, data headers, rate 1/2, 3/4, 1 data (SMS, IP over DMR, LRRP, ARS) | Likely, through `DIGC_DATA_FRAME` data types. Needs confirming per data type |
-| Basic privacy (Motorola, Anytone BP) | Not by RadioFoundry: it XORs the AMBE bits, which the MCU never sees. The chip may have its own scrambler (not checked) |
-| Hotspot / MMDVM voice bridge, voice relay from the network | Not unless AMBE frames can be passed through in DMR mode |
+| Basic privacy (Motorola, Anytone BP) | Yes: on a channel with privacy the voice frames go through the MCU ([modem-sct.md](modem-sct.md) 7.5) |
+| Hotspot / MMDVM voice bridge, voice relay from the network | Not written: the driver can pass the AMBE frames in DMR mode ([modem-sct.md](modem-sct.md) 7.5), but no board has the hotspot yet |
 | RadioFoundry's own FEC and burst code (`core/dmr/fec`, `ambeFec`) | Unused: the chip does it |
 | Split duplex, the hotspot's BS outbound | Maybe, through base station activation; voice still needs the AMBE bits |
 | The software vocoder (`hal_vocoder`) | Not needed. A stub reports the vocoder as hosted by the modem |
@@ -125,9 +125,8 @@ core to know that voice frames don't pass through the MCU on this radio, so the 
 | Scrambler | `SCRAMBLER_SEED` is used (the radio's basic privacy, unverified) |
 | Other fields | Gains (`MOD_GAIN`, `DEMOD_GAIN`, `DIGI_MIC_GAIN`, `DIGI_SPEAKER_GAIN`, `MISC_GAIN`), `ANALOG_CONFIG`, `CTC_PARAM`, `ANALOG_SUBAUDIO`, `DC_OFFSET`, `IQCOMP_COEF`, `AFC_CONFIG`, `MODOUT_CONFIG`, `EQUALIZER_FILTER`, `SQ_LEVEL`, `BER_REPORT`, `PARITY_ENABLE`. Two field IDs, 0x2B and 0x3B, aren't in the v1.0 manual |
 
-This changes the fit in 2.4: if `CHAN_D` carries the AMBE frames in DMR mode, privacy and the hotspot voice bridge
-are possible on this baseband, either in easy mode with the vocoder routed through the MCU or in layer 2 mode. To
-confirm on the radio: the `CHAN_D` frame format in DMR mode and its timing against the 60 ms slots.
+`CHAN_D` carries the AMBE frames in DMR mode, and RadioFoundry uses that in layer 2 mode ([modem-sct.md](modem-sct.md)
+7.5).
 
 ## 3. Update and recovery
 
@@ -143,7 +142,7 @@ confirm on the radio: the `CHAN_D` frame format in DMR mode and its timing again
 | Transfer | The host sends "UPDATE", then the .CDD in 32-byte packets with an additive checksum. The image is staged in the external flash and installed on the next boot |
 | After the update | "MCU reboot": PTT + PF1 at power-on (578: P2 + channel knob), confirm, set the date and time. This initializes the radio and erases the codeplug |
 | Encryption, signing | None on the images examined: each .CDD is a plain Cortex-M image starting with its vector table. The tool's grayed "Encrypt" option shows the format can carry encryption |
-| Bootloader | Anytone's own, internal flash 0x08000000–0x08003FFF; application from 0x08004000 |
+| Bootloader | Anytone's own, in internal flash from 0x08000000. The application starts at 0x08004000 (868, 878) or 0x08006000 (578) |
 | SWD | Pads marked "AF" beside the MCU. A documented 868 → 878 conversion read and wrote internal flash with an ST-LINK, so read-out protection was off on those radios. Recovery from a bad write: hold NRST (MCU pin 14) low |
 | SWD while running | The vendor application turns SWJ off early in its init (AFIO remap: SWJ fully disabled) and reuses PA13/PA14 as inputs. A debugger must connect under reset (NRST held low) |
 | SCT3258 update | Separate "Boot Mode for Sct": hold # + the top key at power-on. Sicomm's SCT_PORT tool talks to the chip through the radio's COM port (9600 shown) and writes an Intel-hex file (`SCT3258TD_UpdateFlash_V2_01_07BF.hex` in the 578 package) |
@@ -247,9 +246,8 @@ of this table is what the handhelds still need.
 4. **The .CDD format**: plain, a Cortex-M image linked at 0x08004000 (868/878) or 0x08006000 (578). Still open:
    the 878 trailer after the stated length, how the identity check works, and whether the vendor update mode loads
    any image. The update protocol lives in the bootloader, which isn't in the update files.
-6. **AMBE pass-through in DMR mode.** The vendor firmware uses `VOCODER_IO_SET` and `CHAN_D` in its DMR build
-   (2.5). Still to confirm on the radio: the 36-byte `CHAN_D` format and timing in DMR. It decides whether privacy
-   and the hotspot voice bridge are possible.
+6. **AMBE pass-through in DMR mode.** Settled on a radio: the frames pass both ways
+   ([modem-sct.md](modem-sct.md) 7.5).
 7. **Data types** that `DIGC_DATA_FRAME` accepts in layer 2 mode (CSBK, rate 1/2, 3/4, 1, UDT) and whether
    the chip filters any of them. (The vendor firmware uses easy mode for voice, 2.5.)
 10. **Calibration over USB**: whether the vendor programming protocol reads NAND addresses directly (4.4).
