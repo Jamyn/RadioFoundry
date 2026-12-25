@@ -195,7 +195,7 @@ What the records don't hold yet: limits and known problems from the bring-up pag
 | DM-32UV | The transmit half of a split duplex pair and both slots through a duplex hotspot not checked. A DMR receive fault after hours of uptime (cause unknown). USB not available | [dm32-bringup](testing/dm32-bringup.md) |
 | DM-1801 Pro | The receive half of a split duplex pair, VHF transmit and VOX not checked. Chinese is unavailable: the 5x8 words leave no 16 px line for a CJK glyph, so a hand-tuned small-height CJK face and a layout to match are needed, not a switch ([UI spec](spec/ui.md) 2.5) | [hardware-dm1801pro](spec/hardware-dm1801pro.md) |
 | DB25-D PRO | The older FD6818 batches (D64, D66, D6T) are driven by the same image, untested on a radio. Split duplex not built. Standalone and MMDVM SFR checked on the SDR bench (experimental). DMR audio from the speaker, a GPS fix and settings kept across power off not confirmed | [hardware-db25d](spec/hardware-db25d.md) |
-| MD-380 | Fully operational (UHF)¹. DCS, the VHF image, tone deviation and data from a DMR VFO not checked. Split duplex and SFR not available (HR_C5000). The Chinese image builds in ci but is untested on a radio | [md380-bringup](testing/md380-bringup.md) |
+| MD-380 | Fully operational (UHF)¹. DCS, the VHF image, tone deviation and data from a DMR VFO not checked. Split duplex and SFR not available (HR_C5000). Chinese is not available: the build leaves it off | [md380-bringup](testing/md380-bringup.md) |
 
 ¹ Frequency accuracy depends on each radio's factory calibration: confirm it against an external reference (frequency counter, service monitor, or a hotspot's MMDVMCal BER test). Two MD-380s measured 2-2.5 kHz high, outside an MMDVM hotspot's decode window; Settings > Advanced > Freq trim corrects receive and transmit together ([radio-features](spec/radio-features.md) 6.1, [hardware-md380](spec/hardware-md380.md)). The `ref_trim` row above lists the radios that have the trim.
 
@@ -206,7 +206,8 @@ it: the board or its platform lists it in `BOARD_UNSUPPORTED` with the reason (`
 the radio's driver or glue isn't written yet (`BOARD_NOT_WRITTEN`) · ? off, and no source says yet whether the radio
 has the part it needs (`board.toml` `[hardware] unconfirmed`). The rule:
 [build-config.md](build-config.md#unsupported-not-written-unconfirmed). From each board's `make print-config`. A switch
-that needs hardware some radios lack (`hardware` in `tests/hil/features.toml`) is never ○. The last two rows are not
+that needs hardware some radios lack (`hardware` in `tests/hil/features.toml`) is ○ only where it is written but left off
+on purpose, for example because it doesn't fit beside the other features. The last two rows are not
 switches. Voltage reading: what the radio measures, its battery, its DC input (Supply) or none (`board_volts()` in
 `hal/board.h`). Clock: whether the radio's real-time clock keeps time through power-off (`board.toml` `[hardware]
 clock`; ? = not known yet). No driver reads the clock yet ([radio-features.md](spec/radio-features.md) 5.6).
@@ -339,7 +340,7 @@ clock`; ? = not known yet). No driver reads the clock yet ([radio-features.md](s
 | FM VOX | `VOX` | 352 | 356 |  |
 | Frequency trim, Settings > Advanced | `REF_TRIM` | 2,012 | 2,356 | The hook on each radio, the page and the setting |
 | Air band AM receive (108-137 MHz) | `AM_RX` | 408* | — | Needs a receiver that does AM |
-| Broadcast FM receiver | `BCAST_FM` | ~0* | — | Needs a second receiver chip (DM-32's RDA5807M); glue not written yet |
+| Broadcast FM receiver | `BCAST_FM` | ~0* | — | Needs a broadcast receiver chip. DB25-D: the chip is fitted, but its glue isn't written yet |
 | Receive past the rated bands, Settings > Advanced | `RX_EXT` | 560 | — | Receive only, FM, off by default; ranges from each receiver chip's documents and, where measured, where its synthesizer locks. MD-380: no receiver range in its chip documents |
 | DMR Tier II voice (modem, call stack, AMBE FEC, vocoder) | `DMR` | 377,332 | 275,716 | Includes every DMR feature and everything on IP over DMR |
 | P25 Phase 1 conventional: the air interface (framer, soft modem, shared FEC), the engine, the P25 channel mode and the full-rate voice decoder on the MBE core | `P25` | 40,588 | 24,640* | Needs a board with an air interface provider (`board.air`); without one nothing runs ([air-interface.md](spec/air-interface.md)). Off on the MD-380 until receive is written ([hardware-md380.md](spec/hardware-md380.md) 4.11). Receive and transmit checked on air against the SDR bench on the DM-32UV and the DM-1701, receive, zone scan and dual watch on the MD-9600. The D578UV has no PCM path on the MCU: its baseband carries the voice codec's microphone and speaker as PCM ([modem-sct.md](spec/modem-sct.md) 7.3), receive and transmit checked against the SDR bench; the VFO's mode tile, the debug link or a stored P25 channel sets it ([p25.md](spec/p25.md)). RAM: 6,640 B on the DM-1701, 424 B on the MD-380 |
@@ -357,7 +358,7 @@ clock`; ? = not known yet). No driver reads the clock yet ([radio-features.md](s
 | Trunked calls and services: voice, status, short data, packet data, authentication | `DMR_TRUNK_TX` | 12,456 | 11,948 | Needs `DMR_TRUNK`. Includes its children. Off, the radio follows a system and never transmits there |
 | Trunked supplementary data and the short data poll | `DMR_TRUNK_SUPL` | 708 | 808 | Needs `DMR_TRUNK_TX` |
 | Trunked calls through a system's telephone, line and dispatcher gateways: dialed digits sent with the call | `DMR_TRUNK_GW` | 1,400 | 720 | Needs `DMR_TRUNK_TX` |
-| P25 channels in the codeplug: the conventional codec | `P25` | 56 | — | The codec only: a P25 channel is shown as a mode not in this build ([p25-codeplug.md](spec/p25-codeplug.md)). A stored P25 channel runs on its own parameters ([p25.md](spec/p25.md) 7) |
+| P25 channels in the codeplug: the conventional codec | `P25` | 56 | — | The codeplug codec ([p25-codeplug.md](spec/p25-codeplug.md)). A stored P25 channel runs on its own parameters ([p25.md](spec/p25.md) 7). A build that can't run P25 shows "Mode: not in this build" on it |
 | P25 trunked systems in the codeplug: the codec | `P25_TRUNK` | 13,888 | — | Needs `P25`; on top of it. Off on the MD-380 with `P25`. A trunked channel hunts its system's control channel and follows voice grants for its talk group; where the system allows transmit it registers, affiliates, asks for a voice channel on PTT and transmits on the grant ([p25-trunking.md](spec/p25-trunking.md)). Run on the DM-1701 and the DM-32UV against a control channel the SDR bench plays, not on a live system. RAM: 1,232 B on the DM-1701 |
 | P25 Phase 2 (TDMA) voice channels: the follower takes a grant on a two-slot carrier, and the soft modem's receive engine decodes the slot's signaling and voice, which plays through the DMR vocoder | `P25_PHASE2` | 5,888 | — | Needs `P25_TRUNK` and `DMR`. Receive only. Run on the DM-1701, the DM-32UV, the MD-9600, the GD-88 and the DB25-D against a mixed Phase 1 and Phase 2 site the SDR bench plays, not on a live system: recorded speech on both phases in turn, every call followed and decoded, and on the GD-88 and the DB25-D the speaker's sound matched to the speech sent ([p25-phase2.md](spec/p25-phase2.md)). RAM: 72 B on the DM-1701 |
 | VFO (hand-tuned frequency) | `VFO` | 3,496 | 1,592 | Includes the FM and DMR VFO and Copy to VFO ([dmr-voice.md](spec/dmr-voice.md) 2.2), which is about 750 B on the C-SKY radios |
@@ -402,7 +403,7 @@ clock`; ? = not known yet). No driver reads the clock yet ([radio-features.md](s
 | USB device | `USB` | 212,740 | 182,860 | DM-32 has no USB (host link on the programming cable's UART). Includes everything on USB |
 | Host link: hotspot, CPS, debug link on the host port | `HOSTLINK` | 199,640 | 171,960 | Includes its children |
 | MMDVM hotspot | `HOTSPOT` | 33,868 | 12,700 | Includes split duplex and MMDVM SFR where built. MD-380: size estimated |
-| Split duplex repeater (two radios, one duplex modem) | `HOTSPOT_SPLIT` | 18,356 | — | MD-380: HR_C6000-only glue. DM-1701, DM-32UV, DM-1801 Pro: each half checked alone on the SDR bench; one pair (DM-1801 Pro TX, DM-32UV RX) with a subscriber: 29 of 31 calls on the right slot |
+| Split duplex repeater (two radios, one duplex modem) | `HOTSPOT_SPLIT` | 18,356 | — | MD-380: not written (the glue is for the HR_C6000 and HR_C7000 only). DM-1701, DM-32UV, DM-1801 Pro: each half checked alone on the SDR bench; one pair (DM-1801 Pro TX, DM-32UV RX) with a subscriber: 29 of 31 calls on the right slot |
 | Debug link | `DEBUGLINK` | 88,944 | 80,128 |  |
 | Task stacks in the debug link view | `TASK_STACKS` | 976 | 944 | Each task's least free stack, the `tasks` view section ([debuglink](spec/debuglink.md) 3.7) |
 | Memory and pin access on the debug link | `DEBUG_MEM` | 928 | 664 | Reads of any address and, armed with a key, writes, bit changes and GPIO pin changes ([debuglink](spec/debuglink.md) 3.24) |
@@ -442,7 +443,7 @@ clock`; ? = not known yet). No driver reads the clock yet ([radio-features.md](s
 |---|---|---:|---:|---|
 | Settings menu on the radio | `UI_SETTINGS` | 13,984 | 11,000 |  |
 | Diagnostics page | `DIAG` | 4,216 | 4,556 |  |
-| Satellite TLE catalog, pass prediction and Doppler compensation | `SATELLITE_TLE` | 28,184 | 27,724 | Needs `DEBUGLINK`. RAM: about 1,270 B, all static. The DM-1701 and MD-UV380 maximal builds keep it on; the MD-9600 maximal build leaves it off to fit app flash. The AT-D578UV AT32 build leaves it off by default and in its maximal build, for RAM. A radio without a display can't have it. Other default builds keep it on ([satellite.md](spec/satellite.md)). |
+| Satellite TLE catalog, pass prediction and Doppler compensation | `SATELLITE_TLE` | 28,184 | 27,724 | Needs `DEBUGLINK`. RAM: about 1,270 B, all static. The DM-1701 and MD-UV380 maximal builds keep it on; the MD-9600 maximal build leaves it off to fit app flash. Both AT-D578UV builds leave it off by default and in their maximal builds, for RAM. A radio without a display can't have it. Other default builds keep it on ([satellite.md](spec/satellite.md)). |
 | Support info on About and the debug link (build source, chips, image hash) | `SUPPORT_INFO` | 3,016 | 2,572 | About 515 bytes of RAM, most of it About's longer text. Read only when About opens or a host asks ([support-info.md](spec/support-info.md)) |
 | Color screen settings (theme, highlight color, filled status bar) | `UI_COLOR` | 1,088 | 1,040 | Off on the DM-1801 Pro (monochrome screen) |
 | 16x32 font | `FONT_XL` | 6,352* | — | Only useful at 240 px and wider (MD-380 is 160 px). Anti-aliased on the DM-32 (7.4 KB of glyphs) |
@@ -452,8 +453,8 @@ clock`; ? = not known yet). No driver reads the clock yet ([radio-features.md](s
 | Italian on the radio | `LANG_IT` | 21,376* | 20,216* | Off by default; measured with Spanish on (its text, and the hashes of strings Spanish leaves untranslated). Alone it costs about as much as Spanish |
 | French on the radio | `LANG_FR` | 18,088* | 17,024* | Off by default; measured with Spanish on, as Italian |
 | Portuguese on the radio | `LANG_PT` | 21,304* | 19,724* | Off by default; measured with Spanish on, as Italian |
-| Chinese on the radio | `LANG_ZH` | 48,052* | — | Off by default. Not the text alone: 25,664 B of 16x16 glyph bitmaps plus 1,604 B of code points (802 characters, `core/ui/cjk_font_data.c`: the catalog's characters plus a reviewed list of province/city names and repeater words in `tools/cjk_names_zh.txt`) and about 17 KB of UTF-8 text, with the text layer's decoder. Channel names that use a character outside the list draw a box. Needs a 16 px line height: a 240 px color radio draws its words in 8x16 and shows Chinese on every screen, the 160 px class moves its words up to 8x16 while a wide language is in use (2 rows fewer on a 160x120 panel, Home without its zone line), and a 128x64 panel has no room for it and must not build it. A board without room leaves `LANG_ZH` off in its `config.mk`. Measured with Spanish on |
-| Chinese glyph table for channel names | `CJK_GLYPHS` | 27,336 | — | The 802 16x16 glyph bitmaps and code points (25,664 + 1,604 B) in `LANG_ZH`'s figure, split out so a board too small for Chinese keeps its translated menus without the table (Chinese then draws as boxes). Defaults to `LANG_ZH`, which it needs |
+| Chinese on the radio | `LANG_ZH` | 48,052* | — | Off by default. Not the text alone: 25,760 B of 16x16 glyph bitmaps plus 1,610 B of code points (805 characters, `core/ui/cjk_font_data.c`: the catalog's characters plus a reviewed list of province/city names and repeater words in `tools/cjk_names_zh.txt`) and about 17 KB of UTF-8 text, with the text layer's decoder. Channel names that use a character outside the list draw a box. Needs a 16 px line height: a 240 px color radio draws its words in 8x16 and shows Chinese on every screen, the 160 px class moves its words up to 8x16 while a wide language is in use (2 rows fewer on a 160x120 panel, Home without its zone line), and a 128x64 panel has no room for it and must not build it. A board without room leaves `LANG_ZH` off in its `config.mk`. Measured with Spanish on. Measured with 802 characters; the table now has 805, about 100 bytes more |
+| Chinese glyph table for channel names | `CJK_GLYPHS` | 27,336 | — | The 805 16x16 glyph bitmaps and code points (25,760 + 1,610 B) in `LANG_ZH`'s figure, split out so a board too small for Chinese keeps its translated menus without the table (Chinese then draws as boxes). Defaults to `LANG_ZH`, which it needs. Measured with 802 characters; the table now has 805, about 100 bytes more |
 | Start in Spanish | `LANG_DEFAULT_ES` | 0 | 0 | The language the radio starts in until the user picks one (needs `LANG_ES`); the web flasher sets it from its Radio language choice |
 | Start in Italian | `LANG_DEFAULT_IT` | 0 | 0 | As `LANG_DEFAULT_ES` (needs `LANG_IT`) |
 | Start in French | `LANG_DEFAULT_FR` | 0 | 0 | As `LANG_DEFAULT_ES` (needs `LANG_FR`) |
@@ -501,11 +502,14 @@ and the hotspot off. Until every codec window moved into sector 11 it was 475,13
 
 ### DM-32UV
 
-The DM-32UV has 880 KB of code space, so RAM limits it: 165,612 bytes above the stock codec's RAM window and 27,868
-below it (RAM_LO). Its network is PPP on the programming cable (`NET_PPP`), on by default with the IP gateway and
-every service, `TCP_CONNS=3` (`boards/dm32/config.mk`). It fits because the state the core marks `RFOUNDRY_CPU_RAM` lives
-in RAM_LO ([hardware-dm32.md](spec/hardware-dm32.md) 17.1). Measured with csky-elf GCC 14 (bytes of the image, RAM
-of the linker's regions; the RTOS heap is inside the used part, 40 KB then: it held every task stack, which are statics now):
+The DM-32UV has 880 KB of code space, so RAM limits it: 211,456 bytes below the codec window
+(`boards/dm32/memory.ld`). Its network is PPP on the programming cable (`NET_PPP`), on by default with the IP gateway
+and every service, `TCP_CONNS=3` (`platform/hrc7000/config.mk`).
+
+The figures below were measured with an earlier memory layout, which split the RAM into 165,612 bytes of main RAM and
+27,868 bytes of RAM_LO, with the state the core marks `RFOUNDRY_CPU_RAM` in RAM_LO. Measured with csky-elf GCC 14
+(bytes of the image, RAM of the linker's regions; the RTOS heap is inside the used part, 40 KB then: it held every
+task stack, which are statics now):
 
 | DM-32UV build | Image | RAM (165,612 B) | RAM_LO (27,868 B) |
 |---|---:|---:|---:|
@@ -515,8 +519,8 @@ of the linker's regions; the RTOS heap is inside the used part, 40 KB then: it h
 | default, `TCP_CONNS=2` | 365,276 | 152,892 (12,720 free) | 24,392 |
 | maximal (also `AUDIO_PROBE`, `FONT_XL`) | 372,856 | 155,740 (9,872 free) | 24,392 |
 
-The margin kept, about 11 KB of main RAM, is what the image had before the network went in. RAM_LO has 3.5 KB left
-for the RAM code (`.ramfunc`) and the core's `RFOUNDRY_CPU_RAM` state to grow.
+In that layout the margin kept, about 11 KB of main RAM, was what the image had before the network went in. RAM_LO had
+3.5 KB left for the RAM code (`.ramfunc`) and the core's `RFOUNDRY_CPU_RAM` state to grow.
 
 Flash each network switch costs on the DM-32UV (default minus the build with it off): the gateway with PPP and every
 service 51,428 (`NET_PPP` or `DMR_IP_GATEWAY` off), TCP and what runs on it 17,028, SNMP 9,116, mDNS 7,220, TFTP
@@ -525,9 +529,10 @@ of RAM (TCP, HTTP, rigctld).
 
 ### DB25-D PRO
 
-Same SoC and glue as the DM-32UV, with 876 KB of code space and 165,424 bytes of main RAM above the codec window plus
-52,912 in RAM_LO (`boards/db25d/memory.ld`). The network buffers stay in RAM_LO. Left off: split duplex, USRP (PCM does not fit the 115200 baud host port), SFR, APRS receive and
-iGate, USB, broadcast FM, air band AM and `FONT_XL` (`boards/db25d/config.mk`).
+Same SoC and glue as the DM-32UV, with 876 KB of code space and 216,576 bytes of RAM below the codec window
+(`boards/db25d/memory.ld`). Left off: split duplex, USRP (for RAM), VOX, USB, broadcast FM, air band AM and `FONT_XL`
+(`boards/db25d/config.mk`, `platform/hrc7000/config.mk`). The table below was measured with an earlier memory layout,
+which split the RAM into main RAM and RAM_LO.
 
 | DB25-D build | Image | RAM (165,424 B) | RAM_LO (52,912 B) |
 |---|---:|---:|---:|

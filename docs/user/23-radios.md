@@ -30,11 +30,11 @@ The manual names keys by the job they do. Each radio puts those jobs on its own 
 
 | Name in this manual | Job (press / hold) | DM-1701 | MD-380 | MD-UV380 | DM-32UV | DB25-D PRO | DM-1801 Pro |
 |---|---|---|---|---|---|---|---|
-| **OK** | Open or choose / save, make permanent | Green Menu key | Green Menu key | Green Menu key | Green Menu / OK key | Menu / OK key, or push the knob | Menu key |
+| **OK** | Open or choose / save, make permanent | Green Menu key | Green Menu key | Green Menu key | Green Menu / OK key | Push the knob | Menu key |
 | **Back** | Back one level / Home | Red Back key | Red Back key | Red Back key | Red Back key | B/E key | Back key |
 | **Up**, **Down** | Move the focus / repeat | Arrow keys | Arrow keys | Arrow keys | Up and Down keys | None: turn the knob | Up and Down keys |
 | **\*** | Quick settings / lock or unlock the keys | **\*** | **\*** | **\*** | **\*** | P1 | **\*** |
-| **#** | Actions / Recent | **#** | **#** | **#** | **#** | P2 | **#** |
+| **#** | Actions / talk target picker (DMR channels) | **#** | **#** | **#** | **#** | P2 | **#** |
 | **0** to **9** | Number keys | Number keys | Number keys | Number keys | Number keys | None | Number keys |
 | **Monitor** | FM: squelch open while held. DMR: digital monitor on / off. P25, NXDN, YSF: pauses a scan or dual watch while held | SK1 | SK1 | SK1 | SK1 | P3 | SK1 |
 | **Talk target** | Talk target picker | Hold **#** | Hold **#** | Hold **#** | Hold **#** | Hold **P2** | Hold **#** |
@@ -73,14 +73,14 @@ On a radio without a key for a job, the menus reach it:
 | Change the zone | **OK**, **4** (Zones), pick a zone |
 | Talk target | **\***, **8** |
 | Monitor | **\***, **5** latches it |
-| Emergency | No other way on the radio yet |
+| Emergency | Set the hold of a key to **Emergency** in **Settings > Keys** (not P1 or P2 on a DM-32UV or DM-36). The RT10 has no **Settings** menu |
 
 ## Dual watch on each radio
 
-[Dual watch](12-scan.md#dual-watch) listens on two channels, A and B. Every radio built today has one receiver, so
-on every radio it is pseudo dual watch: the radio alternates between A and B. A call on one channel can be missed
-while the radio is on the other. A radio with two receivers would hear both and show a call on each at once. The UI is ready for that (`ui_svc_receivers()` above 1), but no radio reports two receivers
-yet, and the core doesn't use them.
+[Dual watch](12-scan.md#dual-watch) listens on two channels, A and B. On a radio with one receiver it is pseudo dual
+watch: the radio alternates between A and B, and a call on one channel can be missed while the radio is on the other.
+The AnyTone AT-D578UV and the Radioddity GD-88 have a second receiver, which takes the channel that isn't selected.
+It can't take a P25, NXDN or YSF channel: with one there, these radios alternate too.
 
 | Radio | Dual watch | Start | Switch A / B |
 |---|---|---|---|
@@ -97,7 +97,8 @@ DM-1801 Pro's A/B key does both: a press switches A / B, a hold starts and stops
 On both it and the DM-32UV, **Left** / **Right** step the zone in dual watch too, moving the selected channel.
 
 A and B can be any channel of any zone, or the VFO ([how the core does it](../spec/radio-features.md#21-dual-watch)).
-Nothing about this dual watch has been checked on the air on any radio.
+Dual watch has been checked on the MD-9600, the GD-88 and the AT-D578UV. The table above says what is still open on the
+other radios.
 
 The AnyTone AT-D578UV has two receivers. When the other channel is FM, its second receiver stays on it, so dual watch
 hears both channels at once instead of in turn. When it is DMR, the second receiver watches it for a signal, and
@@ -262,14 +263,14 @@ make BOARD=dm1701 CONFIG_HOTSPOT_SPLIT=y CONFIG_YSF=n
 make BOARD=dm1701 CONFIG_SNMP=y CONFIG_NET_RIGCTL=y CONFIG_HOTSPOT_SPLIT=y CONFIG_LANG_ES=n
 ```
 
-Everything else in the default image stays, including YSF, P25, NXDN and the IP gateway's other services.
+Everything else in the default image stays, including P25, NXDN and the IP gateway's other services.
 
 ### What the DM-1701 lacks
 
-- No GPS from the factory. LRRP location requests get "no fix". APRS positions come from a computer or a fixed
-  position. If you fit a GPS module yourself, wire its NMEA output to PA10 (STM32 pin 69) and its power enable, if it
-  has one, to PA9. The radio finds it at start-up ([hardware-dm1701.md 14.2](../spec/hardware-dm1701.md#142-gps-module))
-  and powers it only while **Settings > Location > GPS** is on.
+- No GPS from the factory. Positions for APRS and LRRP location requests come from a computer or a fixed position.
+  Without one, location requests get "no fix". If you fit a GPS module yourself, wire its NMEA output to PA10 (STM32
+  pin 69) and its power enable, if it has one, to PA9. The radio finds it at start-up ([hardware-dm1701.md
+  14.2](../spec/hardware-dm1701.md#142-gps-module)) and powers it only while **Settings > Location > GPS** is on.
 - APRS receive needs the squelch open: the radio hears packets strong enough to open the squelch, not weaker ones.
 - No APRS iGate (passing heard packets to APRS-IS) in the default image: `CONFIG_APRS_IGATE` is off by default.
 - No vibration motor: **Settings > Sound > Vibrate** isn't in the image.
@@ -371,8 +372,8 @@ A 160 x 128 color screen, every row visible. The controller type is unconfirmed.
 - CTCSS works on air both ways. DCS isn't checked on a radio yet. A build with `CONFIG_SUBTONE=n` ([build switches](../build-config.md)) opens a channel with a tone on any carrier and sends no tone.
 - No roger beep, 1750 Hz burst or APRS on FM (the transmit tone path isn't written). APRS positions over DMR work.
 - No APRS receive.
-- MMDVM SFR and the split duplex repeater need the DMR chip of the DM-1701 (HR_C6000) and aren't built for the
-  MD-380 (HR_C5000). Hotspot mode is in.
+- MMDVM SFR and the split duplex repeater aren't built for the MD-380. Its DMR chip (HR_C5000) can't do SFR, and the
+  split duplex code for it isn't written. Hotspot mode is in.
 - USB network mode and its services are in.
 - Audio linking (USRP, [USB network](15-usb-network.md#linking-audio-allstarlink-and-dvswitch)) carries DMR only: the
   FM transmit path from the processor isn't written.
@@ -456,7 +457,7 @@ make BOARD=mduv380 CONFIG_HOTSPOT_SPLIT=y CONFIG_YSF=n
 make BOARD=mduv380 CONFIG_SNMP=y CONFIG_NET_RIGCTL=y CONFIG_HOTSPOT_SPLIT=y CONFIG_LANG_ES=n
 ```
 
-Everything else in the default image stays, including YSF, P25, NXDN and the IP gateway's other services.
+Everything else in the default image stays, including P25, NXDN and the IP gateway's other services.
 
 ### What the MD-UV380 lacks
 
@@ -482,7 +483,7 @@ Follow [Installing](02-installing.md) with these values. To keep the stock codep
 
 | Item | DM-32UV |
 |---|---|
-| Stock firmware file | The manufacturer's `DM32.01.01.049.bin` |
+| Stock firmware file | The manufacturer's `DM32.01.01.049.bin`, or another supported version ([list](../spec/codec-dm32.md#vendor-firmware-versions)) |
 | Cable | The USB-serial programming cable. The radio has no USB of its own |
 | Update mode | Hold **PTT** and **SK1** while you switch the radio on. The green LED lights |
 | If the cable can't prepare the radio | **Use Factory Update Mode**: the update mode above, with the stock firmware file for the codec. It takes about 2.5 minutes, and the radio restarts by itself. The install itself worked on a DM-32UV (2026-10-26); the web installer's own steps are still untested on a radio |
@@ -496,14 +497,15 @@ Follow [Installing](02-installing.md) with these values. To keep the stock codep
 | Green Menu / OK key | **OK** |
 | Red Back key | **Back** |
 | Up, Down | **Up**, **Down** |
-| P1, P2 (left and right on the 4-way key) | On Home, press or hold: **Previous zone**, **Next zone**, or what Settings > Keys sets for them. Left and right in the menus |
+| P1, P2 (left and right on the 4-way key) | On Home, press or hold: **Previous zone**, **Next zone**, or what Settings > Keys sets for them. Left and right in the editors |
 | SK1 (the side key below **PTT**) | **Monitor**. Held with **PTT** at power-on, it starts the bootloader |
 | SK2 | **A/B** |
 | **PTT** | **PTT** |
 | Channel knob | Channel knob |
 
-No **Power level** key and no emergency key by default. Give them to P1 or P2 in Settings > Keys (emergency on a
-hold), or change the power with **\***, **1**.
+No **Power level** key and no emergency key by default. Give **Power level** to P1 or P2 in **Settings > Keys**, or
+change the power with **\***, **1**. For emergency, set the hold of SK1 or SK2 to **Emergency**. P1 and P2 can't take
+it.
 
 ### DM-32UV power levels
 
@@ -533,7 +535,6 @@ A 240 x 320 color screen. RadioFoundry uses its full resolution, with smooth (an
 
 ### What the DM-32UV lacks
 
-- On the newer RF section (the diagnostics line ends in `rf B`), no air band AM receive yet: an AM channel plays as FM.
 - Split duplex repeater: each half passes on air with one radio (the transmit half's outbound with its CACH, a
   host-fed voice call, 5 minutes keyed within 60 Hz; the receive half's slot labels). As the receive half of a pair
   with a DM-1801 Pro transmitting, it labeled a subscriber's calls with the right slot in 29 of 31 sessions; the other
@@ -546,8 +547,9 @@ A 240 x 320 color screen. RadioFoundry uses its full resolution, with smooth (an
 - The GPS module is checked at start-up (it must answer within 5 s) and is then powered only while **Settings >
   Location > GPS** is on, which takes effect at once. Outdoors, the first fix took 17 to 51 seconds in three tests.
 - While APRS listens, FM on the APRS frequency plays through a different audio path, which may sound different.
-- Air band AM receive is not implemented on the GD-88. FM broadcast receive works on the radio and covers 65 to
-  108 MHz ([Air band and FM broadcast](07-channels-zones-vfo.md#air-band-and-fm-broadcast)).
+- Air band and FM broadcast receive
+  ([Air band and FM broadcast](07-channels-zones-vfo.md#air-band-and-fm-broadcast)) are built in but not checked on
+  the radio yet. Broadcast covers 65 to 108 MHz.
 - No VOX yet: the board code that reads the microphone level isn't written.
 - The microphone reaches the digital voice codec quieter than on other radios (measured 13 dB under another
   maker's handheld), so DMR adds 12 dB at **Mic gain** 5 and holds a loud voice back rather than letting it distort.
@@ -628,12 +630,11 @@ backup; back them up with the manufacturer's programming software or `tools/cps_
 
 ### DB25-D PRO keys
 
-The front keys' positions in the key matrix are provisional until checked on a radio. The radio has no number keys
-and no arrow keys of its own: the hand microphone supplies them.
+The radio has no number keys and no arrow keys of its own: the hand microphone supplies them.
 
 | Key | Role |
 |---|---|
-| Menu / OK, or push the knob | **OK** |
+| Push the knob | **OK** |
 | B/E | **Back** |
 | P1 | **\*** |
 | P2 | **#** |
@@ -672,8 +673,8 @@ Five levels: L--, L-, L, M, H. L and H (nominal 20 W) are the factory calibratio
 haven't been measured. A channel without a power in the codeplug uses L. The radio refuses to transmit until
 RadioFoundry can read its power calibration.
 
-The radio runs from a 13.8 V supply and has no battery. The status line shows no battery icon or percentage, Tools has
-Settings > Power saving has no Battery saver or Low battery warning. RadioFoundry doesn't read the supply
+The radio runs from a 13.8 V supply and has no battery. The status line shows no battery icon or percentage, and
+**Settings > Power saving** has no **Battery saver** or **Low battery warning**. RadioFoundry doesn't read the supply
 voltage, so nothing warns about it.
 
 ### DB25-D PRO display
@@ -723,11 +724,11 @@ storage holds another firmware's data (`nst foreign` on the diagnostics page, be
 
 The GPS module is checked at start-up: if it answers within 5 s the radio has GPS (the APRS position source and the Location settings), if not the GPS features are hidden. It stays powered only while **Settings > Location > GPS** is on. The module is heard on the radio (valid NMEA sentences); a fix outdoors hasn't been checked yet.
 
-The build has the MMDVM hotspot (simplex, over the programming cable) and the IP network over PPP with its services, as the DM-32UV does, both checked on this radio. The DMR VFO works on this radio too (receive and transmit checked). APRS works on FM both ways, checked on the radio in the 70 cm band, and positions also go out over DMR. While APRS listens, FM audio on the APRS frequency plays through the same speaker path as DMR voice, so it may sound slightly different. The volume setting doesn't affect decoding. There is no single frequency repeater and no split-duplex hotspot role. There is no VOX yet: the board code that reads the microphone level isn't written. DMR voice needs the codec from a supported stock file (8 in the hardware notes). DMR
+The build has the MMDVM hotspot (simplex, over the programming cable) and the IP network over PPP with its services, as the DM-32UV does, both checked on this radio. The DMR VFO works on this radio too (receive and transmit checked). APRS works on FM both ways, checked on the radio in the 70 cm band, and positions also go out over DMR. While APRS listens, FM audio on the APRS frequency plays through the same speaker path as DMR voice, so it may sound slightly different. The volume setting doesn't affect decoding. The single frequency repeater is built in and experimental: it has been checked on a test bench only. There is no split-duplex hotspot role. There is no VOX yet: the board code that reads the microphone level isn't written. DMR voice needs the codec from a supported stock file (8 in the hardware notes). DMR
 calls play clearly from the speaker but more quietly than with the stock firmware, so turn the volume up further than on other radios. Programming over the cable has been run on one radio. Settings are kept across power off, in a part of the radio's memory that is otherwise unused.
 If RadioFoundry finds data there it didn't write, it leaves it alone and keeps no settings (the diagnostics page shows `nst
-foreign`). Only the PRO (two BK4819 receiver chips) is supported, not the
-earlier batches.
+foreign`). The PRO (two BK4819 receiver chips) is the supported version. The
+earlier batches with the FD6818 chip run the same image, but it hasn't been checked on one: FM and DMR may not work.
 
 Audio linking ([USRP](15-usb-network.md#linking-audio-allstarlink-and-dvswitch)) works over the programming cable's
 PPP link as ADPCM, with DMR and FM in both directions, checked on the radio. The standard installation leaves audio
@@ -772,7 +773,7 @@ then install again in update mode ([Troubleshooting](20-troubleshooting.md#insta
 | Menu | **OK** |
 | Back | **Back** |
 | Up, Down | **Up**, **Down** |
-| Left, Right | Left and right in editors; hold: **Previous zone**, **Next zone** |
+| Left, Right | On Home: **Previous zone**, **Next zone** (press or hold). Left and right in the editors |
 | VFO/MR | Channel or VFO; hold: copy the channel to the VFO |
 | A/B | Press: A / B (dual watch). Hold: dual watch on or off |
 | **\*** | **\*** |
@@ -819,7 +820,7 @@ image ([AT-D578UV (AT32)](#anytone-at-d578uv-at32)). It runs on the radio.
 
 **Which AT-D578UV.** Open the radio's version screen. A radio that shows `GD_Ver` has the GD32F303 and takes the
 `d578uv` image. A radio that shows `AT_Ver` has the AT32 processor and takes the
-`d578uva` test build ([AT-D578UV (AT32)](#anytone-at-d578uv-at32)). Or press
+`d578uva` beta build ([AT-D578UV (AT32)](#anytone-at-d578uv-at32)). Or press
 **Auto-Detect Now** on the installer's build step and connect the radio as it is: on with its original firmware, in
 update mode, or running RadioFoundry. The installer checks the radio's model again just before it writes, and refuses
 the other variant's image.
@@ -838,7 +839,7 @@ install from them.
 |---|---|---|
 | Check the radio, write nothing | **Connect**: the page asks the radio its model | `rfoundry detect --board d578uv` |
 | Install | **Install**, **Connect**, **Install** | `rfoundry flash IMAGE --board d578uv` |
-| Back to the original firmware | **Help**, restore, pick the original firmware's `.CDD`, `.CDI` and `.spi` | `rfoundry restore-stock FW.CDD --board d578uv` |
+| Back to the original firmware | **Troubleshooting**, pick the radio, **Return to a previous firmware**, **Restore Original Firmware**, then select the original firmware's `.CDD`, `.CDI` and `.spi` together | `rfoundry restore-stock FW.CDD --board d578uv` |
 
 The install needs no original firmware file: the image runs DMR as released. The installer refuses a radio whose
 model doesn't match, and an AT32 radio (`AT_Ver`) given this image: it names
@@ -934,8 +935,8 @@ A keypad microphone unplugged while the radio is on stops its PTT within 3 secon
   the radio's APRS add-on board.
 - The backlight has five levels: **Brightness** picks one per 20 % (10-20 % the dimmest,
   90-100 % the brightest). By default it stays on: it runs from vehicle power, so there is no battery to save (**Backlight Dim/Off** Never). RadioFoundry doesn't control the status light yet, so its colors don't follow the radio's manual.
-- The hotspot, single frequency repeating, privacy, the USB network and zone sharing are left out: the
-  radio's memory is too small for all of them, and the vocoder runs in the DMR chip, out of the processor's reach.
+- The hotspot and single frequency repeating aren't written for this radio yet. The USB network and zone sharing are
+  left out: the radio's memory is too small for them.
 - NXDN ([NXDN channels](07-channels-zones-vfo.md#nxdn-channels)) receives and transmits voice: the DMR chip
   plays and encodes the speech, and the processor handles the rest of the signal.
 - P25 ([P25 channels](07-channels-zones-vfo.md#p25-channels)) receives and transmits voice: the DMR chip passes
@@ -955,28 +956,32 @@ room for what the GD32F303 image leaves out:
 - APRS receive ([Receiving](13-aprs.md#receiving)). The radio decodes the receive audio while you listen on the APRS
   frequency, whether or not the squelch is open.
 - The USB network ([USB network mode](15-usb-network.md)) with IP over DMR, finding the radio by name, TFTP
-  programming, SNMP and the control station mode. The TCP services (the status page, rig control, KISS over TCP and
+  programming and the control station mode. SNMP and the TCP services (the status page, rig control, KISS over TCP and
   APRS-IS) don't fit beside them and are left out, and network audio (AllStarLink, DVSwitch) isn't written: the
   voice stays in the DMR chip.
 
-**The AT32 image is a test build.** No AT32 radio has run RadioFoundry yet. The image is the GD32 build's code set up
+**The AT32 image is a beta build.** On AT-D578UVIII Plus radios, receive, FM transmit with CTCSS and DCS, and DMR on
+channels and in VFO mode work. Other AT32 radios have not been reported yet. The image is the GD32 build's code set up
 for the AT32F435, and the list above is what the build includes. The web installer and `rfoundry` both show this
 warning before writing. The factory update mode is never written, so a radio that doesn't start can still be put back.
 Please report what works and what doesn't.
 
+The 1750 Hz and DTMF tones, APRS, P25, NXDN and YSF transmit, and VOX are built in but haven't been checked on the air
+on an AT32 radio yet. The signal strength in dBm reads too high.
+
 **Radios with the WX4818N RF chip.** Some AT32 radios have WX4818N RF chips in place of the QA4818N. RadioFoundry
 finds the chip in each of the four slots at start-up (line 13 of the diagnostics screen: `qa`, `wx` or `no` per
-slot). Everything works with either chip except VOX, which doesn't key with a WX4818N in side A's transceiver slot
-(slot 0). With the WX4818N, the 1750 Hz burst, DTMF and APRS transmit are new and haven't been checked on the air yet.
+slot). VOX never keys the transmitter with a WX4818N in side A's transceiver slot (slot 0).
 The air band's signal scale and AM squelch aren't calibrated for the WX4818N yet.
 
 An AT32 radio can still get its original firmware back: `rfoundry restore-stock FW.CDD --board d578uva`, where the
-`.CDD` is an AT32 build, or the installer's restore task on the AT-D578UV.
+`.CDD` is an AT32 build, or the web installer's **Troubleshooting**, **Restore Original Firmware**, with an AT32
+version's three files.
 ## Retevis RT10
 
 A handheld for 902-928 MHz with a 16-position channel knob, two side keys and no display. FM receive with CTCSS
 and DCS decode, FM transmit, DMR transmit and receive with the radio's own codec, and APRS transmit work on the radio.
-DMR speech to the speaker isn't checked yet ([hardware and bring-up state](../spec/hardware-rt10.md#9-bring-up-state)).
+See the [hardware and bring-up state](../spec/hardware-rt10.md#9-bring-up-state).
 
 ### Installing on the RT10
 
@@ -1024,7 +1029,8 @@ A programming cable can hold the line low by itself. Then the flash starts whene
 Covers the TYT MD-9600 and the Retevis RT90, a mobile radio. **In testing.** One image serves every board revision. V1-V3 boards
 (original firmware V06.xx) have been tested on a radio: FM and DMR receive and transmit on both bands. V4 (V16.xx)
 boards have not. On one V4A/V5 (V26.xx) radio DMR transmit drops out ([#750](https://github.com/RadioFoundry/RadioFoundry/issues/750)),
-so receive or transmit may not work on these boards. SFR is not supported yet.
+so receive or transmit may not work on these boards. The single frequency repeater (SFR) is built in, but it loses
+received voice frames.
 
 The radio detects a V4A/V5 board by itself. It can't tell a V1-V3 board from a V4, so on those it asks once: the home
 screen says "Set: Board revision" and the radio won't transmit until you set it under Settings > Advanced > Hardware >
@@ -1064,7 +1070,7 @@ codec in an emulator on a computer.
 | P2 | **Context** |
 | P3 | **Monitor** |
 | P4 | **Talk target** |
-| Orange key | User key 3 |
+| Orange key | **Power level**. It doesn't send an emergency by default: set its hold to **Emergency** in **Settings > Keys** |
 | Channel knob | Channel knob |
 | **PTT** | **PTT** (on the hand microphone) |
 
@@ -1114,6 +1120,10 @@ receiver's chips are not shown.
 
 APRS works on FM in both directions, checked on the radio in the 70 cm band.
 
+FM broadcast receive works on the radio and covers 65 to 108 MHz
+([Air band and FM broadcast](07-channels-zones-vfo.md#air-band-and-fm-broadcast)). Air band AM receive isn't written
+for this radio yet.
+
 Audio linking ([USRP](15-usb-network.md#linking-audio-allstarlink-and-dvswitch)) works over the programming cable's
 PPP link as ADPCM, as on the other radios without USB, with FM in both directions, checked on the radio. The
 standard installation leaves audio linking out, and a **Custom** build with audio linking fits in memory only with
@@ -1143,7 +1153,7 @@ first chip the installer pauses and asks you to hold **SK1** until the top line 
 | SK1 (the side key above **PTT**) | **A/B**: press to switch A / B in dual watch, hold for dual watch on or off. Hold SK1 while turning the radio on to start update mode |
 | SK2 (the side key below **PTT**) | **Monitor** |
 | **#** | **#**. Hold it for the talk target picker |
-| SOS (the orange top key) | User key 3 |
+| SOS (the orange top key) | **Power level**. It doesn't send an emergency by default: set its hold to **Emergency** in **Settings > Keys** |
 | **PTT** | **PTT** |
 
 ### GD-88 beeps

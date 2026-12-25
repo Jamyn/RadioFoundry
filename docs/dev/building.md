@@ -147,7 +147,8 @@ Users flash with the web installer or `rfoundry`: [Installing](../user/02-instal
 | `stm32f4` | `rfoundry flash build/<b>/rfoundry_<b>.bin --board <b> [--stock FILE]` ([tools/rfoundry](../../tools/rfoundry/README.md)): keeps the radio's codec or merges it from the stock file, erases only the sectors it needs. The older two-step route still works: `tools/codec_extract.py --stock FILE`, then `tools/stm32_dfu.py IMAGE --model <b> --key <key file>`, which erases every application sector. Moving a radio from stock with its codeplug: `tools/<id>_migrate.py` where a board has one ([the migration specs](../spec/README.md#migrating-from-stock)) |
 | `hrc7000` | `tools/hrc7000_codec.py` merges the codec; `tools/serial_loader.py IMAGE` writes it through the vendor bootloader over the programming cable (`--wrap` makes the vendor file for the vendor's updater), or `rfoundry` over the serial route ([release.md](release.md#the-serial-route-hr_c7000-radios)) |
 
-Without a codec the firmware runs, with FM only. See [The codec](codec.md).
+Without a codec the firmware runs without DMR voice. FM, DMR data and hotspot mode still work. See [The
+codec](codec.md).
 
 With the radio's stock firmware file in `codecs/`, `make` also writes `<image>_codec.bin`, the image with the codec
 merged in (`tools/codec_auto.py` picks the stock file by SHA-256 and runs the board's codec tool). Flash that file with

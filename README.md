@@ -101,21 +101,21 @@ build switch ([build-config](docs/build-config.md)).
 ## Interoperability
 
 **Across hardware.** One core runs on every radio, and never checks which radio it's on. A board file picks the chips
-and describes the bands, power levels, screen and keys. Today that's two MCUs (STM32F405, C-SKY CK803S), three DMR
-modems (HR_C5000, HR_C6000, HR_C7000) and four RF chips (AT1846S, BK4819, FD6818, SKY72310) under the same code.
+and describes the bands, power levels, screen and keys. Today that's four MCUs (STM32F405, HR_C7000, GD32F303,
+AT32F435), four DMR modems (HR_C5000, HR_C6000, HR_C7000, SCT3258) and several RF chips under the same code.
 
 **With the radios and software people already have.** We support the formats other radios use:
 
 | Area | Supported now | Planned |
 |---|---|---|
-| Air interface | ETSI DMR Tier II: simplex, repeater, MMDVM SFR (single frequency repeater), repeater roaming; ETSI DMR Tier III trunking, radio side ([few radio checks recorded](docs/feature-matrix.md#checked-on-each-radio)) | Standalone SFR (repeater and user roles on a channel) |
+| Air interface | ETSI DMR Tier II: simplex, repeater, MMDVM SFR (single frequency repeater), repeater roaming; standalone SFR, repeater and user roles on a channel (experimental: calls don't come through reliably yet); ETSI DMR Tier III trunking, radio side ([few radio checks recorded](docs/feature-matrix.md#checked-on-each-radio)) | |
 | Text messages | ETSI IP text (the default; individual texts confirmed); Motorola TMS; ETSI short data in 7-bit, ISO 8859, UTF-8 and UTF-16; ETSI UDT text | Hytera text format |
-| Location | Motorola LRRP location answers and ARS registration; ETSI GPS Info in voice calls (the caller's position shown with distance and bearing, ours sent from the APRS position); APRS position, status and messages on FM (Bell 202 AFSK) and positions over DMR to an APRS gateway ID; KISS TNC on USB | NMEA from the radio's GPS receiver, ETSI UDT location reports, APRS receive and iGate on radios that can sample received audio |
-| Signaling | call alert, radio check and emergency, each in the Motorola and ETSI forms; talker alias in all four ETSI formats | DTMF and 5-tone on FM |
+| Location | Motorola LRRP location answers and ARS registration; ETSI GPS Info in voice calls (the caller's position shown with distance and bearing, ours sent from the APRS position); APRS position, status and messages on FM (Bell 202 AFSK) and positions over DMR to an APRS gateway ID, as LRRP or ETSI UDT location reports; position from the radio's GPS receiver (NMEA); APRS receive on radios that can sample received audio, and an iGate with a computer; KISS TNC on USB | |
+| Signaling | call alert, radio check and emergency, each in the Motorola and ETSI forms; talker alias in all four ETSI formats; DTMF sent from the keys on FM (not on every radio) | DTMF decoding and stored codes, 5-tone decoding on FM |
 | Privacy and encryption | Motorola Basic Privacy, Anytone 16-bit Basic Privacy; AES-256 voice per the DMR Association interoperability profile ([no radio checks recorded yet](docs/feature-matrix.md#checked-on-each-radio); on most radios, only RadioFoundry radios can decode what is sent) | ARC4 per the DMR Association interoperability profile; AES-256 voice that every radio can send to other makes |
 | Programming | The Codeplug Editor on the web site: every RadioFoundry radio over USB or the programming cable, CSV and qdmr YAML import and export, DMR ID database and contacts from RadioID.net. qdmr, over its open-firmware codeplug protocol | an open, published native codeplug format with its own qdmr driver |
 | Hotspot and network | MMDVM modem protocol (MMDVMHost, Pi-Star, WPSD and the networks behind them); IP over DMR with the radio as a USB network adapter (confirmed data, SAP 3 compressed UDP headers, control station mode for dispatch software); HTTP status, Hamlib rigctld, KISS over TCP, APRS-IS, mDNS, TFTP and SNMPv2c on the USB link; two radios as one full duplex repeater (experimental, build switch; each half passes on air, one pair checked on the bench) | the split duplex host side (`tools/split_duplex_host.py` is a test host) |
-| Audio to a computer | | USRP over UDP (AllStarLink, DVSwitch), USB sound card with serial-line PTT ([usb-audio](docs/spec/usb-audio.md)) |
+| Audio to a computer | USRP over UDP (AllStarLink, DVSwitch; on some radios only in a **Custom** build) | USB sound card with serial-line PTT ([usb-audio](docs/spec/usb-audio.md)) |
 
 "Supported now" means built and passing its tests; [Radios and status](#radios-and-status) says what is checked on air.
 Every format is specified in [docs/spec](docs/spec), so other projects can implement the same thing.
@@ -124,15 +124,18 @@ Every format is specified in [docs/spec](docs/spec), so other projects can imple
 
 DMR voice needs DVSI's proprietary AMBE+2 vocoder. RadioFoundry never ships it, in this repository or in any binary.
 
-Each radio runs the codec from its own stock firmware. [rfoundry](tools/rfoundry/README.md) takes it from the stock
-firmware file you downloaded, on your machine, checks that file by SHA-256 and writes the codec with RadioFoundry. If the radio
-already holds the right codec, it writes only RadioFoundry's own sectors. Without a codec the firmware runs FM only. Details
-and supported stock files: [the codec](docs/dev/codec.md).
+Some radios have the codec in their DMR chip and need nothing more. The others run it from their own stock firmware.
+[rfoundry](tools/rfoundry/README.md) takes it from the stock firmware file you downloaded, or for some radios from a
+read of the radio's program flash. It does that on your machine, checks the codec's source by SHA-256 and writes the
+codec with RadioFoundry. If the radio already holds the right codec, an update through the running RadioFoundry leaves
+it alone. On some radios installed over a programming cable, an install through the radio's update mode erases it, so
+rfoundry needs your stock file again. Without a codec, DMR voice is off. FM, DMR data and hotspot mode still work.
+Details and supported stock files: [the codec](docs/dev/codec.md).
 
 ## Building
 
-You need make, Python 3.11 or later, and `arm-none-eabi-gcc` (STM32F405 radios) or a `csky-elf` GCC (HR_C7000
-radios).
+You need make, Python 3.11 or later, and `arm-none-eabi-gcc` (STM32F405, GD32F303 and AT32F435 radios) or a `csky-elf`
+GCC (HR_C7000 radios).
 
 ```
 tools/boards.py list        # the board ids
@@ -251,7 +254,7 @@ of `core/`, put anything that costs flash behind a `CONFIG_` switch, and make su
 | `core/` | Radio-independent code: DMR stack (`core/dmr`), radio state machine (`core/radio`), UI (`core/ui`), hotspot, host link, codeplug, settings, CPS, debug link |
 | `hal/` | Interfaces the core uses (modem, RF, audio, codec, flash, display, input), and the `board_t` descriptor |
 | `drivers/` | Chip drivers shared across radios |
-| `platform/` | Per-SoC startup, clocks, interrupts and RTOS glue (`stm32f4`, `hrc7000`) |
+| `platform/` | Per-SoC startup, clocks, interrupts and RTOS glue (`stm32f4`, `hrc7000`, `gd32f30x`, `at32f43x`; the shared Cortex-M part in `cortexm`) |
 | `boards/` | One directory per radio: board descriptor, pins, feature defaults, linker script, codec hosting |
 | `boot/` | BL2s in front of the application, for radios whose loader starts it directly (`boot/db25d`, `boot/gd88`, `boot/gd88b`; the common part in `boot/hrc7000`) |
 | `config/` | Build-time feature switches |

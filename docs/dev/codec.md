@@ -35,7 +35,8 @@ For source builds, drop the stock file into `codecs/` and `make` runs the board'
 | The window kept free in flash | the board's linker script |
 | AMBE frame FEC and the voice path around the codec | `core/dmr/ambe` |
 
-Without a codec merged, the vocoder reports itself absent and the radio runs FM only.
+Without a codec merged, the vocoder reports itself absent and DMR voice is off. FM, DMR data and
+hotspot mode still work.
 
 ## Adding a radio's codec
 
