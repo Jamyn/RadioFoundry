@@ -53,7 +53,7 @@ nothing to save or discard. On a radio without **#**, hold **OK** wherever this 
   | 2 | Move down | swaps it with the channel below |
   | 3 | Copy here | opens a copy at the lowest free channel number, named with " 2" added. Change what differs and hold **OK**: the copy is saved and put after the channel in this zone |
   | 4 | Edit channel | opens the channel's settings ([Editing a channel](#editing-a-channel)) |
-  | 5 | Share channel to... | sends the channel to another radio or a talkgroup ([Sharing a zone](#sharing-a-zone)) |
+  | 5 | Share channel to... | sends the channel to another radio or a talkgroup ([Sharing a zone](#sharing-a-zone)). A build without zone sharing has no such row, and **Remove from zone** is 5 |
   | 6 | Remove from zone | takes it out of this zone. The channel stays in Channels and in any other zone |
 
 - **Zone options** (the last row):
@@ -62,7 +62,7 @@ nothing to save or discard. On a radio without **#**, hold **OK** wherever this 
   |---|---|---|
   | 1 | Rename | type the new name and press **OK** |
   | 2 | Copy as new zone | makes a new zone with the same channels, named with " 2" added |
-  | 3 | Share zone to... | sends the zone to another radio or a talkgroup ([Sharing a zone](#sharing-a-zone)) |
+  | 3 | Share zone to... | sends the zone to another radio or a talkgroup ([Sharing a zone](#sharing-a-zone)). A build without zone sharing has no such row, and **Delete zone** is 3 |
   | 4 | Delete zone | asks first, with "No, keep it" focused. The zone's channels stay in Channels |
 
 <img src="../ux/screens/160x120i5/zone_options.png" width="200" alt="Zone options">
@@ -196,9 +196,9 @@ zone's list ([Editing a zone](#editing-a-zone)), or use **Copy here** there to m
 
 ## Saving changes to a channel
 
-Change power, squelch, tone, bandwidth, timeslot, color code or mode with quick settings. Then hold **OK** on Home or
-in quick settings. The radio writes the channel in the background and shows "Saved to channel". The squelch is saved
-as the radio's default squelch, not in the channel.
+Change power, squelch, tone, bandwidth, timeslot or color code with quick settings. Then hold **OK** on Home or in quick
+settings. The radio writes the channel in the background and shows "Saved to channel". The squelch is saved as the
+radio's default squelch, not in the channel.
 
 A save that fails shows "Couldn't save: ..." and the change stays for now only.
 
@@ -282,9 +282,9 @@ what you typed as you go.
 
 ### Stepping
 
-**Up**, **Down** and the channel knob change the VFO frequency by its step. The step is **Settings > Talk > VFO step**. Its
-default, **Auto**, follows the width: 25 kHz at 25K (and in AM) and 12.5 kHz at 12.5K. In the broadcast band the step
-is always the FM broadcast step, whatever the VFO step. The step is in the status strip.
+**Up**, **Down** and the channel knob change the VFO frequency by its step. The step is **Settings > Talk & listen > VFO
+step**. Its default, **Auto**, follows the width: 25 kHz at 25K (and in AM) and 12.5 kHz at 12.5K. In the broadcast band
+the step is always the FM broadcast step, whatever the VFO step. The step is in the status strip.
 
 ### Split (repeater offset)
 
@@ -353,12 +353,12 @@ On a radio that runs P25 ([feature matrix](../feature-matrix.md)), P25 is one of
 
 ### P25 channels
 
-A P25 channel comes from a codeplug written on a computer ([P25 and NXDN in the editor](04-programming.md#p25-and-nxdn)), a zone shared by another radio, the VFO (in P25, open
-**Channels**, **New channel from current settings** and save it), or any channel: press **OK** on its Mode until it
-says P25, set the NAC and save. A channel made P25 starts with NAC 293. The channel keeps the network access codes, the
-talkgroup (when a contact has that talkgroup; else talkgroup 1) and talkaround. A shared one comes in receive only, as
-every shared channel does: turn RX only off in its settings. On a radio without P25 the channel shows as P25 and stays
-silent.
+A P25 channel comes from a codeplug written on a computer
+([P25 and NXDN in the editor](04-programming.md#p25-and-nxdn)), a zone shared by another radio, the VFO (in P25, open
+**Channels**, **New from current** and save it), or any channel: press **OK** on its Mode until it says P25, set the NAC
+and save. A channel made P25 starts with NAC 293. The channel keeps the network access codes, the talkgroup (when a
+contact has that talkgroup; else talkgroup 1) and talkaround. A shared one comes in receive only, as every shared
+channel does: turn RX only off in its settings. On a radio without P25 the channel shows as P25 and stays silent.
 
 - Home shows it as in the VFO. It hears its talkgroup, calls to everyone and calls to your ID, unless the codeplug
   says to hear every call.
@@ -443,9 +443,10 @@ is NXDN conventional voice at 9600 bit/s (12.5 kHz) or 4800 bit/s (6.25 kHz), th
 
 ### NXDN channels
 
-An NXDN channel comes from a codeplug written on a computer ([P25 and NXDN in the editor](04-programming.md#p25-and-nxdn)), a zone shared by another radio, the VFO (in NXDN,
-open **Channels**, **New channel from current settings** and save it), or any channel: press **OK** on its Mode until
-it says NXDN, set the RAN and rate, and save. A channel made NXDN starts with RAN 1 at 9600 bit/s. The channel keeps the rate, the RANs, the
+An NXDN channel comes from a codeplug written on a computer
+([P25 and NXDN in the editor](04-programming.md#p25-and-nxdn)), a zone shared by another radio, the VFO (in NXDN, open
+**Channels**, **New from current** and save it), or any channel: press **OK** on its Mode until it says NXDN, set the
+RAN and rate, and save. A channel made NXDN starts with RAN 1 at 9600 bit/s. The channel keeps the rate, the RANs, the
 squelch and the group (when a contact has that group; else group 1).
 
 - Home shows it as in the VFO. The channel's settings show "NXDN" as the mode.
@@ -495,12 +496,12 @@ Not in this first version: Group Monitor and a repeater's news (voice messages, 
 
 ### YSF channels
 
-A YSF channel comes from a codeplug written on a computer ([YSF in the editor](04-programming.md#ysf)), a zone shared
-by another radio, the VFO (in YSF, open **Channels**, **New channel from current settings** and save it), or any
-channel: press **OK** on its Mode until it says YSF, set the DG-ID and RX DG-ID, and save. A channel made YSF starts with both at 00.
+A YSF channel comes from a codeplug written on a computer ([YSF in the editor](04-programming.md#ysf)), a zone shared by
+another radio, the VFO (in YSF, open **Channels**, **New from current** and save it), or any channel: press **OK** on
+its Mode until it says YSF, set the TX DG-ID and RX DG-ID, and save. A channel made YSF starts with both at 00.
 
-- **DG-ID** (0-99) is in the channel's settings: the radio sends it and hears only calls with it. 00 sends 0 and hears
-  every DG-ID. (The codeplug can hold different DG-IDs for sending and hearing; the Codeplug Editor sets them apart.)
+- **TX DG-ID** and **RX DG-ID** (0-99) are in the channel's settings. The radio sends the first and hears only calls
+  with the second. An RX DG-ID of 00 hears every DG-ID.
 - A YSF channel has no TX contact and no Own ID: YSF names you by your callsign and radio ID.
 - **OK** on Mode steps on to FM, then back round to YSF with its settings as they were. Saving the channel as another
   mode removes its YSF settings: the radio asks first.
@@ -582,5 +583,6 @@ Either way you can type any frequency, 90.2 for example. In the air band **Auto*
 
 ## Channels the radio can't use
 
-Channels outside the radio's bands don't transmit ("Outside ..."). Receive-only channels show "RX only" as the talk
-target.
+A channel whose receive frequency is outside the radio's bands stays silent and doesn't transmit, and Home shows "Can't
+tune this frequency". If only the transmit frequency is outside, the channel receives, and **PTT** shows "Bands" with
+the radio's transmit bands. Receive-only channels show "RX only" as the talk target.

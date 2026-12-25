@@ -30,16 +30,17 @@ alarm 3 times. Then it keys the transmitter for 10 s, so the people listening he
 call you make until you cancel carries the emergency flag and goes to the channel's talk target. Pressing **PTT**
 during the hot mic takes over the transmission.
 
-Hold the **Power level** key for 1.5 s. The screen says "EMERGENCY sent: hold
-again to cancel". Hold it again for 1.5 s to cancel ("Emergency canceled"). A short press of the same key still
-changes the power level. Letting go before 1.5 s never starts an emergency. Where it can't start (see below) the
-radio says "Emergency needs a DMR channel and ID".
+Hold the emergency key for 1.5 s. Only some radios have one from the start: look it up in your radio's key table in the
+[Radio reference](23-radios.md) before you need it. A key marked SOS, or a **Power level** key, isn't an emergency key
+on every radio. On a radio without one, set a side key's hold to **Emergency** in **Settings > Keys** or in the codeplug
+([Settings](17-settings.md#keys-key-8)).
 
-The "EMERGENCY sent" message is feedback for the start request. It does not confirm that all the alarm repeats went
-out or that another radio received them.
+The screen says "EMERGENCY sent: hold again to cancel". Hold it again for 1.5 s to cancel ("Emergency canceled"). A
+short press of a **Power level** key still changes the power level. Letting go before 1.5 s never starts an emergency.
 
-Only radios with a **Power level** key can declare an emergency from the keys. The [Radio
-reference](23-radios.md#key-roles) says which radios have one.
+The "EMERGENCY sent" message only confirms that you started the emergency. The radio shows it even where an emergency
+can't start (see below), and then it sends nothing. The message doesn't confirm that all the alarm repeats went out or
+that another radio received them.
 
 Developers can also start and cancel it over the debug link:
 
@@ -51,5 +52,6 @@ tools/rfoundry_debug.py data emergency cancel
 The mode (alarm only, alarm then call, call only), the target, the number of alarms and the hot mic time are set the
 same way (`tools/rfoundry_debug.py data em-settings`). See [docs/spec/dmr-emergency.md](../spec/dmr-emergency.md).
 
-An emergency can't start on an FM channel or the FM VFO, a receive-only channel, in hotspot mode, or without a DMR ID.
-The DMR VFO works as a DMR channel does.
+An emergency can start only on a DMR channel or the DMR VFO, and only when the radio can transmit there. It can't start
+on an FM, P25, NXDN or YSF channel, a receive-only channel, a channel outside the radio's bands, in hotspot mode, or
+without a DMR ID. Anything else that keeps the radio from transmitting, such as a critical battery, stops it too.

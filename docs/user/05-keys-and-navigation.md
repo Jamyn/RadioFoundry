@@ -12,7 +12,7 @@ Each key does the same kind of thing on every screen.
    from anywhere.
 3. **\*** opens quick settings for what you are doing. Holding **\*** locks or unlocks the keys.
 4. **#** opens the actions for the thing with the focus, such as a person, a talkgroup, a message or the last caller.
-   Holding **#** opens Recent.
+   Holding **#** on a DMR channel opens the talk target picker.
 5. **PTT** talks to the person or talkgroup with the focus in any list, once. With nothing focused, it talks to the
    channel's talk target.
 
@@ -38,13 +38,14 @@ a key the radio doesn't have.
 | **0** to **9** | Home: start Find. Lists: pick a numbered row, or type to filter. VFO: type a frequency. While you transmit with **PTT**: FM sends the key's [touch tone](08-fm.md#touch-tones-dtmf), DMR nothing | Home: speed dial (not built yet). While you transmit with **PTT**: as a press |
 | **Previous zone**, **Next zone** | Home: previous or next zone | |
 | **Monitor** | FM: opens the squelch while held. DMR: digital monitor (every talkgroup) on or off. P25, NXDN, YSF: pauses a scan or dual watch while held | |
-| **Talk target** | Talk target picker (DMR channels) | Dual watch on or off |
-| **Power level** | Home: next power level | Hold 1.5 s: emergency ([Emergency](11-emergency.md)) |
+| **A/B** | Dual watch: the other channel | Dual watch on or off |
+| **Talk target** (a key some radios have, or one you set to it) | Talk target picker (DMR channels) | Dual watch on or off, on a radio that has this key instead of **A/B** |
+| **Power level** | Home: next power level | On some radios, hold 1.5 s: emergency ([Emergency](11-emergency.md)) |
 | **PTT** | Transmit | |
 | Channel knob | Each click is one step. Clockwise: the next channel on Home (as **Up**), the next row down in a list or menu, a higher value in an editor. Counterclockwise: the opposite | |
 
-The side keys (**Monitor**, **Talk target** and **Power level** on most radios) can do other jobs. Set them in
-**Settings > Keys** ([Settings](17-settings.md#keys-key-8)) or in the codeplug.
+The side keys (**Monitor** and **A/B** on most radios) can do other jobs. Set them in **Settings > Keys**
+([Settings](17-settings.md#keys-key-8)) or in the codeplug.
 
 Each key press gives a short key beep unless **Settings > Sound > Key tones** is off.
 
@@ -98,20 +99,19 @@ Then:
 | **#** | Actions for the focused talkgroup or person |
 | **Back** | Delete the last digit. With one digit left, leave Find |
 
-Settings also answer to other names. For example, "promiscuous" finds Digital monitor and "TOT" finds TX timeout.
+Settings also answer to other names. For example, "promiscuous" finds Monitor by default and "TOT" finds TX timeout.
 
 <img src="../ux/screens/160x120i5/find_name.png" width="200" alt="Find, matching a name">
 <img src="../ux/screens/160x120i5/find_number.png" width="200" alt="Find, matching a number">
 
 ## Temporary and permanent changes
 
-Changes you make while operating (power, squelch, tone, timeslot, color code, mode, talk target) are temporary. They
-last until you change the channel or press **Back** on Home. Home marks the changed fields. To keep a change in the
-channel, hold **OK** on Home or in quick settings. The radio shows "Saved to channel".
-In the VFO, changes are kept automatically, so a hold says "VFO settings save automatically". Squelch is one
-setting for the whole radio, so squelch set in the VFO becomes the default squelch on every channel too (the same as
-holding **OK** to save it on a channel). If another
-write is in progress, it says "Save busy: try again"; wait a moment and hold **OK** again.
+Changes you make while operating (power, squelch, tone, timeslot, color code, talk target) are temporary. They last
+until you change the channel or press **Back** on Home. Home marks the changed fields. To keep a change in the channel,
+hold **OK** on Home or in quick settings. The radio shows "Saved to channel". In the VFO, changes are kept
+automatically, so a hold says "VFO settings save automatically". Squelch is one setting for the whole radio, so squelch
+set in the VFO becomes the default squelch on every channel too (the same as holding **OK** to save it on a channel). If
+another write is in progress, it says "Save busy: try again"; wait a moment and hold **OK** again.
 
 **Back** on Home clears one thing per press, in this order:
 
@@ -125,9 +125,10 @@ write is in progress, it says "Save busy: try again"; wait a moment and hold **O
 ## Key lock
 
 On Home, hold **\*** to lock the keys. The screen shows "Keys locked: hold * to unlock" and an "L" in the status line.
-While locked, **PTT** and **Monitor** still work. Any other key, and the channel knob, shows the unlock hint. Hold
-**\*** again to unlock. The volume knob still works, unless **Settings > Key lock > Knob when locked** is Off.
-In menus holding **\*** doesn't lock, so a slow press can't lock the keys in the middle of a task.
+While locked, **PTT** and **Monitor** still work. Any other key, and the channel knob, shows the unlock hint. A key held
+for an emergency still starts one ([Emergency](11-emergency.md)). Hold **\*** again to unlock. The volume knob still
+works, unless **Settings > Key lock > Knob when locked** is Off. In menus holding **\*** doesn't lock, so a slow press
+can't lock the keys in the middle of a task.
 
 **Settings > Key lock > Auto lock** locks the keys by itself after a time without a key press. A radio with only
 side keys (no keypad, no Back key) never locks by itself: nothing could unlock it.

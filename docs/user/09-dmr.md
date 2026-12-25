@@ -67,7 +67,7 @@ A talk target has three lifetimes.
 |---|---|---|
 | Once | Focus a talkgroup or person in any list (Contacts, Recent, Find, the picker, actions) and press **PTT** | This call and its reply window |
 | For now | Focus it and press **OK**. The radio shows "Talking to ..." | Until you change the channel or press **Back** on Home |
-| Permanent | Focus it and hold **OK**. The radio shows "... is the default now" | Written to the channel |
+| Permanent | Focus it and hold **OK**. The radio shows "Default now: ..." | Written to the channel |
 
 A permanent talk target must be a contact in the codeplug. A typed number is used for now only. The radio shows
 "Not a stored contact: for now only". If you choose another target for now while the radio saves the default,
@@ -145,8 +145,8 @@ On Home, **#** opens the actions for the current or last caller. A digit picks a
 | 6 | Position | Not built yet |
 | 7 | Save as contact | Opens New Contact with their ID and name ([Contacts](#contacts)). "In contacts" when they are one |
 | 8 | Speak status | Not built yet |
-| 9 | Save to channel | Shown only when the channel has temporary changes |
-| last | Poll short data | Shown only on a trunked channel. Asks their radio for its short data; the answer arrives as a message. "Poll: no short data" when none comes |
+| 9 | Poll short data | Shown only on a trunked channel. Asks their radio for its short data; the answer arrives as a message. "Poll: no short data" when none comes |
+| 9 or 0 | Save to channel | Shown only when the channel has temporary changes. It is 0 on a trunked channel, after Poll short data |
 
 For a talkgroup the actions are Talk to, Make channel default and Message, and 4 Save as contact when it isn't a contact.
 
@@ -220,7 +220,7 @@ On a DMR channel, **\*** opens these tiles:
 | **1** | Power | Steps through the radio's lowest level, its default and its highest ([power levels](16-battery-and-power.md#transmit-power)) |
 | **2** | Slot | Switches between timeslot 1 and 2, for now. On a channel with an SFR user role, the role's inbound slot is the timeslot, so the slot stays as set |
 | **3** | Color | Opens the color code editor |
-| **4** | Mode | Shows DMR. Press it to listen and talk in FM on the same frequencies, for now |
+| **4** | To VFO | Copies the channel to the VFO and opens it ([the VFO](07-channels-zones-vfo.md#copy-a-channel-to-the-vfo)). In the VFO this tile is Mode |
 | **5** | DMon | Digital monitor on or off |
 | **6** | Privacy | Privacy on or off. In the VFO this tile is TX freq ([Split](07-channels-zones-vfo.md#split-repeater-offset)) |
 | **7** | Dual | Dual watch on or off |
@@ -501,8 +501,9 @@ the reasons for each are in [Recommended ham trunked systems](../spec/ham-trunki
   filled in: network model Huge, NET 1, category A, color code 1, registration on.
 - Or open the template
   [ham-tier3.yaml](https://github.com/radiofoundry/radiofoundry/blob/main/docs/examples/ham-tier3.yaml) with **Open
-  File** in the Codeplug Editor, change the radio ID, name and frequencies, and write the codeplug. The template holds
-  the system, the BrandMeister talkgroups 91, 93, 3100 and 9 and one channel.
+  File** in the Codeplug Editor, change the radio ID, name and frequencies (the channel's and the system's), set the
+  control channel's **Channel no.** in the system to 4 × the site's number + 1, and write the codeplug. The template
+  holds the system, the BrandMeister talkgroups 91, 93, 3100 and 9 and one channel.
 
 ### On the air
 
@@ -545,15 +546,15 @@ fallback channel and works there as on any channel. While that channel is quiet 
 
 ### Stun and kill
 
-A system can disable a radio it no longer trusts. Both are off unless you turn them on for the system (**Accept a
-stun**, **Accept a kill**).
+A system can disable a radio it no longer trusts. Both are off unless you turn them on for the system (**Allow remote
+stun**, **Allow remote disable (kill)**).
 
 | | What happens | Undone by |
 |---|---|---|
 | Stun | The radio stays on the system and can't call or follow calls there. Kept across power-off | The system's revive, or a factory reset |
 | Kill | All DMR stops, on every channel and the hotspot. FM still works. Taken only from a system whose key the radio holds | A factory reset only |
 
-On a system without a key a stun is taken as sent, from any transmitter that sends one: leave **Accept a stun** off
+On a system without a key a stun is taken as sent, from any transmitter that sends one: leave **Allow remote stun** off
 there.
 
 ## Accept invalid CRC

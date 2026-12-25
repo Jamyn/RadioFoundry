@@ -2,11 +2,12 @@
 
 # USB Network Mode
 
-In USB network mode the radio is a USB network adapter for the computer. It routes IPv4 packets to other radios over
-DMR packet data. It serves a status page, rig control, KISS, TFTP and SNMP to the computer. It is in the images for
-radios with USB. IP over DMR to another radio is host-tested only. Which services have been checked on each radio is
-in the [Radio reference](23-radios.md). A build made without it (`CONFIG_DMR_IP_GATEWAY=n`) says "USB network: not in
-this build" in **Tools > USB network**.
+In USB network mode the radio is a USB network adapter for the computer. It routes IPv4 packets to other radios over DMR
+packet data. It serves a status page, rig control, KISS, TFTP and SNMP to the computer. It is in the images for radios
+with USB, except where the radio's memory is too small for it. Some of those images leave out one or more of the status
+page, rig control, KISS and SNMP ([feature matrix](../feature-matrix.md)). IP over DMR to another radio is host-tested
+only. Which services have been checked on each radio is in the [Radio reference](23-radios.md). A build made without it
+(`CONFIG_DMR_IP_GATEWAY=n`) says "USB network: not in this build" in **Tools > USB network**.
 
 ## Switching the radio to network mode
 
@@ -109,7 +110,7 @@ The radio answers at its own address on these TCP ports, over the USB cable only
 |---|---|
 | 80 | The radio's front panel. Open `http://<radio address>/` in a browser. It shows the radio with its live screen and LEDs, and the channel, frequency, signal and battery. On a mobile radio its hand microphone is drawn too. Click a key or use the keyboard. Side and top keys also have a labeled button outside the radio's edge, and the arrows over the channel knob turn it one step per click (hold to keep turning). Keyboard keys: digits, `*` and `#`; the arrows; Enter for select (green key or MENU); Esc or Backspace for back (red key or BACK); `[` and `]` (or Page Up and Page Down) turn the channel knob; hold Space to talk. The page lists the keyboard keys your radio has beside the picture. **Listen** plays what the radio receives (on radios with network audio, [Linking audio](#linking-audio-allstarlink-and-dvswitch)); over the programming cable (PPP, below) the page has no Listen, since the cable is too slow for audio. Keys work only from the computer the radio is plugged into; one page at a time controls the radio, and others show the status only. Programs can read `/status` (JSON) and the debug link's sections at `/api/view?section=core`. Open the page at the radio's address or its `.local` name: at a name of your own (a hosts file entry) the page loads but gets no data. Besides the radio's own page, only pages on radiofoundry.org and pages served on your own computer (`localhost`) can use the radio from a browser |
 | 8001 | KISS over TCP for APRS programs (APRSdroid, Xastir, YAAC). Set the program's TNC to "KISS over TCP", the radio's address, port 8001. Turn on **KISS on USB** in Tools > APRS first. The radio sends only packets from your own callsign, and takes them only from your computer. On a radio that can't receive APRS ([Radio reference](23-radios.md)), programs see only what they send |
-| 4532 | Hamlib rig control for loggers, SDR and satellite programs. Choose "Hamlib NET rigctl" with the radio's address and port 4532, or run `rigctl -m 2 -r <radio address>:4532 f`. Programs can read and set the frequency, read the mode and the S meter, and key the transmitter. Setting the frequency of a channel switches to the VFO. Transmit works only from your computer, at most 3 minutes per keying |
+| 4532 | Hamlib rig control for loggers, SDR and satellite programs. Choose "Hamlib NET rigctl" with the radio's address and port 4532, or run `rigctl -m 2 -r <radio address>:4532 f`. Programs can read and set the frequency, read the mode and the S meter, and key the transmitter. Setting the frequency of a channel switches to the VFO. Transmit works only from your computer, at most 3 minutes per keying. Some radios' standard images leave rig control out to save memory ([feature matrix](../feature-matrix.md)), and a custom build can add it |
 
 ### APRS-IS from the radio
 
@@ -206,7 +207,7 @@ radio's own web page and takRF first: the radio takes one connection at a time.
 The radio speaks the USRP voice protocol on UDP port 34001, the protocol AllStarLink's USRP channel driver and DVSwitch
 Analog_Bridge use. A node on your computer hears what the radio receives and talks through it, as an RF link.
 
-A radio with USB links directly:
+A radio with USB links directly, unless its voice stays in the DMR chip ([feature matrix](../feature-matrix.md)):
 
 - AllStarLink: `rxchannel = USRP/<radio address>:34001:32001` in the node's `rpt.conf` section.
 - Analog_Bridge: `txPort = 34001`, `rxPort = 32001`, the radio's address as the destination.
@@ -307,7 +308,9 @@ from emergencies, they go at most once a minute. Nothing is encrypted. SNMP comm
 ## Network over the programming cable (PPP)
 
 Radios without USB ([Radio reference](23-radios.md)) can get the same network over their programming cable with PPP. A
-radio's image includes PPP when the radio has no USB and runs DMR. Other builds need `CONFIG_NET_PPP=y`. Run this on the computer as root. pppd comes with macOS and most Linux systems.
+radio's image includes PPP when the radio has no USB and runs DMR, except on a radio whose cable line can lock up when
+both ends send at once ([Radio reference](23-radios.md)). Other builds need `CONFIG_NET_PPP=y`. Run this on the computer
+as root. pppd comes with macOS and most Linux systems.
 
 ```
 sudo tools/rfoundry_ppp.sh /dev/ttyUSB0                 # Linux

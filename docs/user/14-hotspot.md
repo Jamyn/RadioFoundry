@@ -70,7 +70,7 @@ changes to the hotspot screen.
 
 The hotspot screen shows:
 
-- the state: STARTING, HOTSPOT, RX RF while a radio nearby talks, TX NET while a network call goes out;
+- the state: STARTING, READY, RX RF while a radio nearby talks, TX NET while a network call goes out;
 - the frequency, the color code and the power the hotspot transmits at;
 - the current or last call, with its source ("RF" or "Net"), the caller and the talkgroup.
 
