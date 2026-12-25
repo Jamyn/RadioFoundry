@@ -11,8 +11,10 @@ Firefox 151 or later on a computer also works for radios without a USB bootloade
 [Radio reference](23-radios.md) says how it installs. Before the page can use a serial port, Firefox asks you to install
 a site permission add-on, which you need to accept.
 
-The command line tool **rfoundry** does the same from a terminal. It is the advanced option: use it for scripts, for a
-browser that can't talk to a radio, or for a local build ([Advanced: rfoundry](#advanced-rfoundry-on-the-command-line)).
+The command line tool **rfoundry** installs and updates most radios from a terminal. It doesn't back up a radio, and it
+can't install on every radio, so use the web installer for those. rfoundry is the advanced option: use it for scripts,
+for a browser that can't talk to a radio, or for a local build ([Advanced:
+rfoundry](#advanced-rfoundry-on-the-command-line)).
 
 What differs from radio to radio (the stock firmware file, the keys that start the bootloader, the install route) is in
 your radio's "Installing" section of the [Radio reference](23-radios.md). A radio that runs a manufacturer's stock
@@ -106,8 +108,8 @@ that runs RadioFoundry already: [Updating RadioFoundry](#updating-radiofoundry))
 
 5. **Install.** Put the radio in its bootloader when asked ([your radio's keys](23-radios.md)). The installer writes
    the changed parts and restarts the radio. Do not unplug the radio until it says the installation is complete.
-6. **Verify.** The installer reads what the radio reports: the version it wrote, and "DMR voice is ready" when the
-   codec is in place.
+6. **Verify.** The installer reads what the radio reports: the version it wrote and, when the codec is in place, that
+   DMR voice is available.
 7. **Channels.** If the radio still holds its original firmware's codeplug, the installer converts it to the
    RadioFoundry layout and writes it to the radio, then reads it back and shows how many channels, zones and contacts
    came over. This runs on its own once the backup holds the original codeplug. If you skipped the backup, the installer
@@ -152,20 +154,27 @@ bootloader the installer controls. Your radio's section in the [Radio reference]
 one of them, and which keys start the update mode. The steps differ from the list above:
 
 1. **Radio** and **Build** as above.
-2. **Connect.** Turn the radio off, connect the USB cable, hold the update mode keys and turn the radio on. Choose
+2. **Channels.** With the original firmware still running and the USB cable connected, choose **Read Channels** to bring
+   your channels, zones, contacts and RX group lists along, or skip it.
+3. **Connect.** Start the update mode as the page and your radio's section in the [Radio reference](23-radios.md)
+   describe. On some radios that means disconnecting the power cable, not only switching the radio off. Choose
    **Connect** and pick the radio's serial port. The installer asks the radio for its model and tells which hardware
    variant it is. If you know the variant, you can pick it first; the installer stops if the radio reports another one.
    A variant RadioFoundry has no image for is refused: nothing is written, and its original firmware can still be
    written back (below).
-3. **Install.** The installer writes the image in small frames, each confirmed by the radio, and takes a minute or two.
+4. **Install.** The installer writes the image in small frames, each confirmed by the radio, and takes a minute or two.
    The image is complete as released, DMR included: no original firmware file is needed. If the write stops (a cable
    pulled, **Stop**), the radio stays in update mode: choose **Write Again**.
-4. **Done.** The radio installs the image on its own and restarts. Don't turn it off while it does.
+5. **Done.** The radio installs the image on its own and restarts. Don't turn it off while it does.
 
-These radios have no backup in the installer: back up the codeplug with the manufacturer's CPS first. To put the
-original firmware back, choose **Help**, pick the radio and the original firmware, and select the three files of one
-manufacturer firmware version at once (`.CDD`, `.CDI` and `.spi`). The installer writes them only if the `.spi` names
-the model the radio reports.
+The installer can't back these radios up before the installation, so back up the codeplug with the manufacturer's CPS
+first. **Read Channels** only copies the channels, zones, contacts, RX group lists, radio ID and radio name into
+RadioFoundry. Once RadioFoundry runs, the installer offers to save the original firmware's data to a file. Keep that
+file for the record: neither **Restore** nor the Codeplug Editor can use it yet, so it doesn't replace the CPS backup.
+
+To put the original firmware back, choose **Troubleshooting**, pick the radio, then **Return to a previous firmware**
+and **Restore Original Firmware**. Select the three files of one manufacturer firmware version at once (`.CDD`, `.CDI`
+and `.spi`). The installer writes them only if the `.spi` names the model the radio reports.
 
 ### Updating RadioFoundry
 
@@ -194,34 +203,63 @@ Start the radio normally with RadioFoundry running and choose **Update** in the 
 3. **Save a backup first** is optional and off. An update keeps the channels, settings, calibration and codec.
 4. Press **Update**. The installer builds the image, writes it and checks the version.
 
-The radio goes straight from RadioFoundry into the loader: no keys to hold, no stock file. The codeplug and the settings
-stay: they live in flash that updating never touches. **Install** still works on a radio that runs RadioFoundry, with
-every question asked.
+The radio goes straight from RadioFoundry into the loader: no keys to hold, no stock file. The exception is a radio
+installed through the manufacturer's update mode. Its updates go through that mode too, so hold the keys the page names.
+It needs no stock file either. The codeplug and the settings stay: they live in flash that updating never touches.
+**Install** still works on a radio that runs RadioFoundry, with every question asked.
 
 ### Backing up and restoring
 
-**Back Up** saves a file with the radio's firmware, codec, channels and settings. **Restore** takes that file and
-writes back the whole radio, only the firmware, or only the channels and settings. It can also return the radio to its
-original firmware, from your stock firmware file. Any version of the manufacturer's file for your radio works, not only
-the one the installer needs for the codec. A restore from the update mode works even when the firmware is damaged.
+**Back Up** saves a file with the radio's firmware, codec, channels and settings. What **Restore** can do with that file
+depends on how your radio is installed:
 
-**Back Up** asks what the radio runs now, as the install does. **RadioFoundry** reads it over the debug link.
-**Another open firmware** reads it through that firmware, on radios where the installer supports it. A radio on its
-original firmware is not backed up here: choose Install, which backs it up right after the installation.
+| Your radio is installed | What Restore writes back |
+|---|---|
+| Through a USB bootloader | Your choice of a full restore or only the channels and settings. Also the firmware the radio had before RadioFoundry, if the backup offers it |
+| Over its programming cable | Only the program memory (the firmware and the codec). The radio keeps its current channels and settings |
+| Through the manufacturer's update mode | Nothing. The file is for the record |
 
-Each radio lists every backup option and the time it takes: the program memory, the factory calibration and all
-channels and settings. **Calibration only** (or **Factory calibration**) reads just the factory calibration. On a radio
-that keeps a calibration copy in its program memory, that option is named **Program Memory & Calibration**. On a radio
-whose channels and settings are in NAND memory, **All channels and settings** reads the whole NAND, which can take
-several minutes. Restore doesn't write the NAND back yet, so the NAND copy stays in the backup file for the record.
+To return to the original firmware:
 
-Without the program memory, a backup can't be restored to your initial radio firmware using these tools. Restore
-writes back the program memory only; a backup's calibration and data memory are kept for the record. When you pick
-such a backup, Restore says so and offers **Select a Firmware File**: pick a manufacturer firmware file for your
-radio instead, in a version the installer supports. A whole program memory dump of the radio also works, even when its
-firmware version has not been mapped yet: Restore puts it back as it is, never touching the bootloader. An install
-can't use that dump's codec until the version is mapped, so the installer offers to send the dump to the RadioFoundry
-team for mapping and asks for a supported manufacturer firmware file instead.
+- On a radio with a USB bootloader, choose **Troubleshooting** and select your stock firmware file. Any version for your
+  radio works.
+- On a radio installed over its programming cable, choose **Restore** and select the backup you made before the first
+  installation. For some radios, the manufacturer's firmware file works too, in a version the installer supports.
+- On a radio installed through the manufacturer's update mode, follow [its
+  section](#radios-installed-through-the-manufacturers-update-mode).
+
+A restore from the update mode works even when the firmware is damaged.
+
+On a radio installed over its programming cable, **Back Up** doesn't ask what the radio runs. It reads a radio that runs
+RadioFoundry, and most radios on their original firmware. If it can't read your radio's original firmware version, it
+says so before anything is written.
+
+On other radios, it asks what the radio runs now, as the install does. It reads **RadioFoundry** over the USB cable, and
+**Another open firmware** through that firmware, on radios where the installer supports it. It can't read one of these
+radios on its original firmware. Choose **Install** instead, which offers the backup before or right after the
+installation.
+
+The choices depend on the radio, and each one shows how long it takes:
+
+- A radio installed over its programming cable lists the program memory, the factory calibration and **All channels and
+  settings**. On a radio that keeps a calibration copy in its program memory, the first is named **Program Memory &
+  Calibration**.
+- A radio with a USB bootloader offers **Everything**, **Firmware and calibration**, **Codeplug and calibration** or
+  **Calibration only**.
+- A radio installed through the manufacturer's update mode offers **Everything** or **Firmware**. Only **Everything**
+  includes the calibration.
+
+On a radio whose channels and settings are in NAND memory, **All channels and settings** or **Everything** reads the
+whole NAND, which can take several minutes. Restore doesn't write the NAND back yet, so that copy stays in the backup
+file for the record.
+
+On a radio installed over its programming cable, a backup without the program memory can't be restored to your initial
+radio firmware using these tools, because Restore writes back the program memory only. A backup's calibration and data
+memory are kept for the record. When you pick such a backup, Restore says so and offers **Select a Firmware File**: pick
+a manufacturer firmware file for your radio instead, in a version the installer supports. A whole program memory dump of
+the radio also works, even when its firmware version has not been mapped yet: Restore puts it back as it is, never
+touching the bootloader. An install can't use that dump's codec until the version is mapped, so the installer offers to
+send the dump to the RadioFoundry team for mapping and asks for a supported manufacturer firmware file instead.
 
 A backup you unpacked and zipped again (macOS unpacks downloads by itself) still restores. The backup is the .zip file
 itself (its name is the radio's model, `_Backup_` and the date), not one of the files inside it. When you pick a file
@@ -343,10 +381,13 @@ its revision after the installation, rfoundry asks for it on the terminal.
 | The radio runs | rfoundry |
 |---|---|
 | RadioFoundry, and DMR voice works | Keeps the codec: it writes only RadioFoundry's own sectors. It asks the running radio over USB before you switch it to the bootloader (or run `rfoundry probe` first) |
-| Anything else, or you're not sure | Writes the codec: from the copy it saved from this radio the last time it ran RadioFoundry, otherwise from the stock file (`--stock`) |
+| Anything else, or you're not sure | Writes the codec: from the copy it saved from this radio the last time it ran RadioFoundry, if it has one, otherwise from the stock file (`--stock`) |
 
 The stock firmware keeps the codec where RadioFoundry's own firmware goes, so a radio fresh from stock needs the stock
-file once. After that, rfoundry keeps a copy of the codec on your computer.
+file once. After that, rfoundry keeps a copy of the codec on your computer for a radio with a USB bootloader. For a
+radio that it installs over a programming cable, it keeps no copy. An update of such a radio through a running
+RadioFoundry leaves the codec in place, but an install through the radio's update mode needs `--stock` again, so keep
+that file.
 
 If rfoundry keeps a codec that isn't actually in the radio, nothing breaks: RadioFoundry checks the codec before it
 uses it. FM works, and DMR calls show "No codec: voice off". Flash again with `--stock` to fix it.
@@ -376,9 +417,10 @@ whose `.spi` doesn't name the radio's model.
 
 Developers build with `make BOARD=<board>` and flash the result with
 `rfoundry flash build/<board>/rfoundry_<board>.bin --board <board>` (same codec choices). With the stock file in
-`codecs/`, the build also writes `rfoundry_<board>_codec.bin`, which carries the codec: `rfoundry flash
-build/<board>/rfoundry_<board>_codec.bin` flashes it with no `--board`, and `--stock` is needed only for the
-bootloader key. See [building](../dev/building.md).
+`codecs/`, the build also writes `rfoundry_<board>_codec.bin`, which carries the codec. On a radio with a USB
+bootloader, `rfoundry flash build/<board>/rfoundry_<board>_codec.bin` flashes it with no `--board`, and `--stock` is
+needed only for the bootloader key. On a radio that rfoundry installs over a programming cable, add `--board <board>`;
+no `--stock` is needed. See [building](../dev/building.md).
 
 If the build also writes `rfoundry_<board>_install.bin`, flash that file instead of `rfoundry_<board>.bin`. The install
 file includes the bootloader that starts RadioFoundry, and the radio would not start without it.

@@ -32,7 +32,7 @@ contacts and your DMR ID. When RadioFoundry finds no channels there, it uses six
 | Simplex 446.500 | 446.500 MHz | 12.5 kHz |
 
 Check that these frequencies are legal for you before you transmit on them. **Settings > Advanced > Codeplug** shows
-which channels the radio uses: "built-in channels" or "from the CPS".
+which channels the radio uses: "None: built-in channels", "Built-in channels" or "Written by the CPS".
 
 A radio that ran its original firmware still holds that firmware's codeplug. RadioFoundry checks the codeplug when it
 starts. When it isn't a RadioFoundry (open-firmware) codeplug, the radio ignores it and uses the built-in channels.

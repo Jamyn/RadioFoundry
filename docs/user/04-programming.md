@@ -115,7 +115,7 @@ over.
 
 Besides FM and DMR, a channel can be of another digital mode, such as a trunked system. The channel form's **Mode**
 lists the modes the connected radio's firmware reports, and any mode the codeplug already holds. A channel of such a
-mode shows that mode's fields under **Mode settings**; a trunked channel takes its frequencies from its system. A radio
+mode shows that mode's fields under **Mode**; a trunked channel takes its frequencies from its system. A radio
 whose firmware doesn't run a channel's mode shows the mode's short name, receives nothing on it and doesn't transmit.
 The [feature matrix](../feature-matrix.md) lists which builds run which mode.
 
@@ -353,7 +353,7 @@ TFTP (USB network mode) and other CPS programs use the older format.
 | Item | Fields RadioFoundry uses |
 |---|---|
 | General settings | Your DMR ID. The callsign (radio name, 8 characters, sent as talker alias). The group and private call hang times (the reply window). The ARS server and IP gateway, when set |
-| Channels (up to 1024) | Name, receive and transmit frequency, mode (FM or DMR), bandwidth, receive and transmit tones, power, receive only, color code, timeslot, talk target contact, RX group list (listen list), a per-channel DMR ID, force direct mode, transmit timeout (Radio Default: the radio's own, [TX timeout](08-fm.md#transmit-timeout)), talker alias, zone scan skip, VOX allowed, 1750 Hz tone burst, no beep, no battery saving |
+| Channels (up to 1024) | Name, receive and transmit frequency, mode (FM, DMR, or another mode the firmware has, such as P25, NXDN, YSF or air band AM), bandwidth, receive and transmit tones, power, receive only, color code, timeslot, talk target contact, RX group list (listen list), a per-channel DMR ID, force direct mode, transmit timeout (Radio Default: the radio's own, [TX timeout](08-fm.md#transmit-timeout)), talker alias, zone scan skip, VOX allowed, 1750 Hz tone burst, no beep, no battery saving |
 | Zones | Name and channel list. Without zones, the radio shows one zone with all channels |
 | Contacts (up to 1024) | Name, DMR ID or talkgroup, private or group, timeslot override |
 | RX group lists | The talkgroups each channel listens to |
@@ -371,7 +371,7 @@ codeplug, so the next read shows them.
 
 The codeplug can't set these yet:
 
-- Privacy keys ([DMR](09-dmr.md#privacy)).
+- Basic privacy keys ([DMR](09-dmr.md#privacy)).
 - RadioFoundry's own settings ([Settings](17-settings.md)): they are kept separately from the codeplug. The signaling
   tones and the key assignments are the exceptions. The Codeplug Editor has no fields for the key assignments yet, but
   writing a codeplug that was read from a radio also restores the assignments in it.
@@ -396,7 +396,9 @@ that has no USB port, needs another route. The [Radio reference](23-radios.md#pr
 
 Read the codeplug and save it before you change it: **Save > Codeplug File (.bin)** in the editor, or a save in qdmr.
 A raw backup works too: `tools/cps_client.py read backup.bin` and `tools/cps_client.py write backup.bin` over the
-serial port, or TFTP in USB network mode ([USB network](15-usb-network.md#programming-over-the-network)).
+serial port, or TFTP in USB network mode ([USB network](15-usb-network.md#programming-over-the-network)). On some
+radios `cps_client.py` needs an `--offset`. Without it, a read saves other data than your codeplug and shows no error.
+The [Radio reference](23-radios.md#programming) says which radios need it.
 
 To get the codeplugs out of a web installer backup (the `.zip`) as qdmr YAML, run
 `tools/backup_codeplug.py BACKUP.zip -o DIR`. It writes RadioFoundry's codeplug and, where the backup holds it, the

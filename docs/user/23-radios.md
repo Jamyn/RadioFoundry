@@ -148,6 +148,14 @@ port and addresses its driver knows.
 | DB25-D PRO | Programming cable, K1 jack ([below](#programming-the-db25-d-pro-over-the-cable)) | Reports type 6. The codeplug sits at the DM-1701's addresses, so qdmr's MD-UV380 driver should work. Not tried |
 | DM-1801 Pro | Programming cable | Not listed |
 
+RadioFoundry keeps the codeplug at another place in the data flash of the radios below, so `tools/cps_client.py` needs
+the `--offset` shown here to read, write or verify it.
+
+| Radio | Option |
+|---|---|
+| DM-32UV, DM-1801 Pro, DM-36 | `--offset 0x700000` |
+| RT10 | `--offset 0x110000` |
+
 ### Codeplug files from the original firmware
 
 The Codeplug Editor converts these when you open them ([Files](04-programming.md#files)).
