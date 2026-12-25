@@ -8,11 +8,11 @@ This chapter is for a TYT MD-380, MD-390 or Retevis RT3 that runs TYT's stock fi
 2. It flashes RadioFoundry.
 3. It writes the codeplug back, plus the DMR ID (callsign) database.
 
-The web installer does the same: it backs up the radio, installs RadioFoundry, then converts the codeplug and writes it
-back ([Installing](02-installing.md)). The Codeplug Editor converts a backup later ([Programming the
-radio](04-programming.md#files)). Use this program to do it from the command line, with the ID database. What has been checked on the radio is in
-the [Radio reference](23-radios.md#tyt-md-380). Keep your stock firmware file, so you can go back to stock with TYT's
-updater.
+The web installer does the same in another order: it installs RadioFoundry, backs up the radio, then converts the
+codeplug and writes it back ([Installing](02-installing.md)). The Codeplug Editor converts a backup later ([Programming
+the radio](04-programming.md#files)). Use this program to do it from the command line, with the ID database. What has
+been checked on the radio is in the [Radio reference](23-radios.md#tyt-md-380). Keep your stock firmware file, so you
+can go back to stock with TYT's updater.
 
 ## What you need
 
@@ -21,15 +21,15 @@ updater.
 | Python 3.8 or newer | macOS and Linux tested on files only, Windows untested |
 | qdmr 0.12 or newer | Brings the `dmrconf` command that converts the codeplug. macOS: `brew install qdmr`. Linux: your distribution's `qdmr` package. Windows: the installer from dm3mat.darc.de/qdmr |
 | `pip install pyusb pyserial` and libusb | libusb: macOS `brew install libusb`, Linux `apt install libusb-1.0-0` |
-| The RadioFoundry image for your band | `rfoundry_md380_codec.bin` (codec included), or `rfoundry_md380.bin` with `--stock` (the tool merges the codec). A UHF image for a UHF radio, a VHF image for a VHF radio. See [Getting the image](#getting-the-image) |
+| The RadioFoundry image for your band | `rfoundry_md380_codec.bin` (codec included), or `rfoundry_md380.bin` with `--stock` (the tool merges the codec). For a VHF radio, `rfoundry_md380-vhf_codec.bin` or `rfoundry_md380-vhf.bin`. See [Getting the image](#getting-the-image) |
 | TYT's `MD-380-D2.32(AD).bin`, or the bootloader key file | The tool derives the bootloader key from the stock file and checks it. A key file (`--key`) works too |
 | The programming cable | The radio's USB cable |
 
 Where to get the stock file: TYT's download page ([tyt888.com/download.html](https://www.tyt888.com/download.html)) ships
 the firmware update as a Windows program, and the `.bin` is inside it. The archive at
 [md380.org/firmware/orig](https://md380.org/firmware/orig/) has every known MD-380 release as plain files. Use
-**D2.32** (`MD-380-D2.32(AD).bin`): it gives both the bootloader key and the voice codec. D2.30 gives the key only.
-The web flasher also takes TYT's download zip as it is, and checks every file by its SHA-256.
+**D2.32** (`MD-380-D2.32(AD).bin`): it gives both the bootloader key and the voice codec. D2.30 and several other
+releases give both too. The web flasher also takes TYT's download zip as it is, and checks every file by its SHA-256.
 
 A tester kit (`md380_migrate.py package`) is one folder with the script, its helpers, the image, a `README.txt` and
 a `requirements.txt`.
@@ -40,10 +40,11 @@ The release page carries the image of each band. To build one yourself ([buildin
 
 ```
 make BOARD=md380                                         # UHF: build/md380/rfoundry_md380.bin
-make BOARD=md380 BAND=vhf                                # VHF: build/md380-vhf/rfoundry_md380.bin
+make BOARD=md380 BAND=vhf                                # VHF: build/md380-vhf/rfoundry_md380-vhf.bin
 ```
 
-With TYT's `MD-380-D2.32(AD).bin` in `codecs/`, the build also writes `rfoundry_md380_codec.bin` with the codec merged in.
+With TYT's `MD-380-D2.32(AD).bin` in `codecs/`, the build also writes an image with the codec merged in:
+`rfoundry_md380_codec.bin` for UHF, `rfoundry_md380-vhf_codec.bin` for VHF.
 
 ## Run it
 
@@ -133,7 +134,9 @@ python3 md380_migrate.py flash --image "MD-380-D2.32(AD).bin"
 If the screen stays dark and the LED keeps blinking afterwards, the radio is still in the bootloader: switch it off
 and on. If the switch does nothing, take the battery off and refit it. The program tells you when it sees this.
 
-Then write your `backup-stock.rdt` or `backup-stock.dfu` with the TYT CPS or qdmr (`dmrconf write --radio md390`).
+Then write your codeplug back. If the program read it from the radio, write `backup-stock.dfu` with qdmr (`dmrconf write
+--radio md390`). If you started from a file with `--from`, write that file with the program that made it, which for an
+`.rdt` file is the TYT CPS.
 
 ## Limits and notes
 

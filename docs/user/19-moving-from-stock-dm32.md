@@ -75,8 +75,9 @@ The web installer brings these over by itself at the end of an install from the 
 data flash read: the web installer's backup `.zip` taken on the stock firmware, or the `data-memory.bin` or
 `original-channels.bin` in it. They bring over channels with their TX contact, contacts, RX group lists, zones, your
 DMR ID and the boot text. Power, bandwidth, tones, time slot and color code come with each channel. Squelch, TX
-timeout and scan lists stay at RadioFoundry's defaults, and channels past the first 84 are not read yet
-([the format](../spec/dm32-stock-codeplug.md)). qdmr 0.15 doesn't read the stock TX contacts, so this is the way to keep them.
+timeout and scan lists stay at RadioFoundry's defaults, and channels past the first 84, contacts past 170 and zones past
+28 are not read yet. The web installer and the Codeplug Editor report only the channels they leave out ([the
+format](../spec/dm32-stock-codeplug.md)). qdmr 0.15 doesn't read the stock TX contacts, so this is the way to keep them.
 
 ### From a web installer backup
 
@@ -85,7 +86,7 @@ timeout and scan lists stay at RadioFoundry's defaults, and channels past the fi
 
 - `<name>-stock.yaml` and `.dfu`: the stock codeplug as qdmr reads it.
 - `<name>-ported.yaml`, `.dfu` and `.bin`: it ported to RadioFoundry. Open the YAML in the Codeplug Editor, or write
-  the `.bin` with `cps_client.py write`.
+  the `.bin` with `tools/cps_client.py --port PORT --offset 0x700000 write FILE.bin`.
 - `<name>-rfoundry.yaml`: RadioFoundry's own codeplug, when the backup holds one.
 
 Checked on the owner's radio: the ported codeplug and the one the web installer wrote at the end of an install were the
@@ -131,9 +132,9 @@ Baofeng's firmware file goes through the same bootloader:
 python3 serial_loader.py --stock DM32.01.01.049.bin
 ```
 
-The stock codeplug was never overwritten, so the radio comes back with it. If it doesn't, write `backup-stock.dfu` with
-qdmr (`dmrconf write --radio dm32uv`). RadioFoundry's own data stays at 7 MB and up. The stock firmware may later reuse that
-space.
+The stock codeplug was never overwritten, so the radio comes back with it. If it doesn't, write `backup-stock.dfu`, or
+the file you gave with `--from`, with qdmr (`dmrconf write --radio dm32uv` for a `.dfu`). RadioFoundry's own data stays
+at 7 MB and up. The stock firmware may later reuse that space.
 
 ## Limits and notes
 
