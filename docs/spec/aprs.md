@@ -332,7 +332,7 @@ Triggers (`aprs_beacon.c`), all under the hard minimum:
 | Trigger | Default | |
 |---|---|---|
 | Interval | 10 min when beacons are on | 0 = none |
-| SmartBeaconing | on | slow 5 km/h -> 30 min, fast 90 km/h -> 3 min, linear in between; corner pegging: a turn sharper than 28 degrees + 400 / speed sends after 30 s |
+| SmartBeaconing | on | slow 5 km/h -> 30 min, fast 90 km/h -> 3 min, in between 3 min x 90 / speed, at most 30 min (45 km/h -> 6 min); corner pegging: a turn sharper than 28 degrees + 400 / speed sends after 30 s |
 | Distance | off | after moving N meters |
 | After PTT | off | after our own transmission (the user's PTT, not a DMR data burst list), if the last beacon is 2 min old |
 | Manual | | "Send position now" (UI, debug link) |
@@ -552,7 +552,7 @@ only on the APRS frequency). `usrpNetTest` checks the stream's APRS ring. `adcPc
 packet sampled as 12-bit readings off mid-scale, decoded by the demodulator at 9600 Hz. `tests/host/aprs_wav_check.sh` feeds the WAV to Direwolf's `atest`
 when it is installed (a black-box check).
 
-HIL (opt-in, `tests/hil/test_aprs.py`, README there): `--allow-rf --allow-service-stop --aprs-call CALL` (a licensed
+HIL (opt-in, `tests/hil/test_aprs.py`, README there): `--allow-rf --allow-service-stop --callsign CALL` (a licensed
 operator's callsign, set as the RAM-only test call; SSID `--aprs-ssid`, default 15).
 
 Where the AFSK tests transmit, so nothing reaches the APRS network: the custom region on `--aprs-test-mhz`

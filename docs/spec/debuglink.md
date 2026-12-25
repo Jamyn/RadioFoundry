@@ -459,7 +459,7 @@ At most one per 20 ms (busy otherwise; the radio core's queue holds 16).
 | 16 | index u16 | `radio_req_dmr_contact`: a codeplug contact as the talk target |
 | 17 | none | `radio_req_dmr_call_back`: talk to the last call heard (its ID if private, its talkgroup if group) |
 | 18 | none | `radio_req_dmr_target_clear`: back to the channel's talk target |
-| 19 | type u8, key u16 | `radio_req_dmr_privacy`: basic privacy key in RAM, type 0 off, 1 Motorola BP (key 1-255), 2 Anytone BP (CONFIG_DMR_PRIVACY builds; never stored) |
+| 19 | type u8, key u16 | `radio_req_dmr_privacy`: basic privacy key, type 0 off, 1 Motorola BP (key 1-255), 2 Anytone BP (CONFIG_DMR_PRIVACY builds; kept in settings slot 1, `settings-store.md` 3.1; type 0 turns privacy off and leaves the stored key) |
 | 20 | cmd u8 [, pos u16 \| pane u8] | `radio_req_scan`: 0 stop (stay where it is), 1 zone, 2 VFO (the band of the VFO frequency), 3 dual watch (pos = the second channel, required), 4 cancel (back to where it started), 5 nuisance delete (skip the current channel until the scan ends), 6 toggle (CONFIG_SCAN builds). Dual watch: stop, cancel and toggle end it on the selected channel and count in `dual_stops`, so the UI keeps it off as if the user stopped it. 7 select (pane 0 A, 1 B; `radio_req_dual` with the same pair): the UI follows, and the channel, zone and VFO requests (ops 2-6) then change that channel. UNAVAILABLE when the watch is off or not built (`CONFIG_DUAL_WATCH`). `rfoundry_debug.py radio scan select a\|b`. 8 dual watch of VFO A and VFO B, A selected (UNAVAILABLE without `CONFIG_DUAL_WATCH`) |
 | 21 | lo u32, hi u32 | `radio_req_scan_vfo`: VFO scan from lo to hi Hz in the VFO step |
 | 22 | beep u8 [, delay u8] | `radio_req_beep`: 1 key (only with `set.key_beep`), 2 error, 3 TX permit, 4 TX deny, 5 call end, 6 time-out warning, 7 battery low, 8 battery critical, 9 scan hold, 10 emergency, 11 message, 12 TX permit before keying, 13 the speaker test's sweep, 14 system back, 15 call alert (`radio-features.md` 4; CONFIG_BEEP builds). A delay of 1-255 s plays it that much later (`radio_req_beep_after`), so a radio that mutes its speaker with the cable in can be unplugged first; a later request replaces one still waiting |
@@ -765,15 +765,17 @@ The SNMP agent's settings ([snmp.md](snmp.md) 6, 7). Built without CONFIG_SNMP e
 ### 3.18 STUB
 
 Load the host's flash-access RAM monitor into a free RAM span and hand the SoC to it at run time, no power cycle
-(`CONFIG_STUB_ENTRY`, its own feature: [stub-entry.md](stub-entry.md); a build without the debug link answers this command with its own listener, byte for byte the same). Two platforms have it: the HR_C7000 (the "C7 stub", [stub-entry.md](stub-entry.md)) and the
-STM32F4 ([stub-stm32f4.md](stub-stm32f4.md)). Built without the switch, or on a
-board whose platform has no `hal_system_t.enter_stub`, every operation answers `DL_ST_UNAVAILABLE`. All u32 are little
-endian. The guard is a 32-bit magic key `'C7SB'` (`0x42533743`) on BEGIN and ENTER, plus the exact length and a CRC-32
-of the whole image checked before the jump.
+(`CONFIG_STUB_ENTRY`, its own feature: [stub-entry.md](stub-entry.md); a build without the debug link answers this
+command with its own listener, byte for byte the same). Four platforms have it: the HR_C7000 (the "C7 stub",
+[stub-entry.md](stub-entry.md)), the STM32F4 ([stub-stm32f4.md](stub-stm32f4.md)), the GD32F30x
+([stub-gd32f30x.md](stub-gd32f30x.md)) and the AT32F43x ([stub-at32f43x.md](stub-at32f43x.md)). Built without the
+switch, or on a board whose platform has neither `hal_system_t.enter_stub` nor `enter_stub_staged`, every operation
+answers `DL_ST_UNAVAILABLE`. All u32 are little endian. The guard is a 32-bit magic key `'C7SB'` (`0x42533743`) on BEGIN
+and ENTER, plus the exact length and a CRC-32 of the whole image checked before the jump.
 
 | Op | Request | Reply / effect |
 |---|---|---|
-| 0 INFO | none | magic u32, load_addr u32, region_size u32, max_chunk u16, armed u8, received u32: the span and transfer state. `load_addr` / `region_size` are the board's `HRC_STUB_BASE` / `HRC_STUB_SIZE` (a board's span depends on `CONFIG_DMR`: the build with DMR reports a smaller one) |
+| 0 INFO | none | magic u32, load_addr u32, region_size u32, max_chunk u16, armed u8, received u32: the span and transfer state. `load_addr` is the address the image is linked for (below) and `region_size` the span's size. On the HR_C7000 they are the board's `HRC_STUB_BASE` / `HRC_STUB_SIZE` (the span depends on `CONFIG_DMR`: the build with DMR reports a smaller one) |
 | 1 BEGIN | magic u32, total_len u32, crc32 u32, entry u32 | received u32 (0): zero the span and arm a transfer. Bad magic: refused; total 0 / over the span or entry outside it: bad argument |
 | 2 DATA | offset u32, bytes (<= max_chunk) | received u32: write a chunk (the frame's CRC-16 guards it). Not armed, or past total_len: bad argument |
 | 3 ENTER | magic u32 | ok then (after the reply) quiesce and jump; the monitor answers next. Bad magic: refused; incomplete or the CRC-32 mismatches: bad argument; the radio transmitting: busy (the image stays loaded, ENTER again later); the platform's image check says no: refused with reason byte 1 (`STUB_REFUSE_WATCHDOG`: the STM32's IWDG runs and the image header doesn't say the stub feeds it: no header, a version before 3 or no feed flag, [stub-stm32f4.md](stub-stm32f4.md) 3.1, [watchdog.md](watchdog.md) 3.1) |
@@ -792,7 +794,9 @@ Where the image runs: INFO's load_addr is the address the image is linked for, a
 it. On the HR_C7000 that is the span itself. On the STM32F4 the span is a staging buffer in RadioFoundry's own RAM and
 load_addr is the SRAM base (0x20000000, `hal_system_t.stub_run_addr`): `enter_stub` stops the DMA controllers,
 copies the buffer there and jumps with a handoff flag in r0 ([stub-stm32f4.md](stub-stm32f4.md) 3). The STM32F4
-stub then answers on the USB serial port, with the same framing as the C7 stub. ENTER is answered busy (3) while the
+stub then answers on the USB serial port, with the same framing as the C7 stub. On the GD32F30x and the AT32F43x the
+span is the display's frame buffer, with the UI held and the banner up from the first STUB request, and load_addr is the
+SRAM base again: `enter_stub_staged` copies the image there. ENTER is answered busy (3) while the
 radio transmits.
 
 The monitor never touches the RF chips, so the transmitter stays as RadioFoundry left it for the whole session. ENTER is
@@ -1255,9 +1259,10 @@ transfer.
 - Radio requests are rate limited (20 ms).
 - INFO_CHIP and READ_MEM only read. READ_MEM reads only the platform's windows (3.10): flash, ROM, OTP and option bytes
   on the STM32F4 (never RAM or peripherals); program flash, SRAM and a few register blocks without read side effects
-  (system block, GPIO, PIC), in aligned words only, on the HR_C7000. Nothing in the debug link writes or erases
-  internal flash or the option bytes, except a peek and poke write (CHIP_REG chip `0xFE`, 3.24) to a flash controller's registers, which the person at the
-  bench chooses.
+  (system block, GPIO, PIC), in aligned words only, on the HR_C7000. No request writes or erases internal flash or the
+  option bytes itself, except FOTA where the staging area is in internal flash (3.33). A write to a flash controller's
+  registers, which the person at the bench chooses, can: a poke (CHIP_REG chip `0xFE`, 3.24), or on the STM32F4 also
+  CHIP_REG chip `0xFF`.
 - CHIP_REG chip `0xFE` reads any address; a read can clear a status flag or pop a FIFO. Its writes and pin changes can key the
   transmitter, short a driven pin or hang the SoC: they need the key, last 60 s, and the host tool sends the key only
   with `--dangerous` (3.24).
@@ -1277,15 +1282,17 @@ transfer.
   the board offers and the SoC registers in the platform's windows (3.24); nothing else in the debug link writes chip
   registers, except an armed peek and poke (chip `0xFE`). A CHIP_REG write can move the transmitter's frequency or power (the radio's band and power limits don't
   apply to it) or stop a timer or an interrupt; a SoC register write or a poke is refused while transmitting.
-- STUB (bench builds only) writes arbitrary RAM and then runs it, giving the host full control: it is gated by a magic
-  key, the exact length and a CRC-32, loads only into the platform's declared free RAM span, is refused while
-  transmitting, and never returns (recover by a power cycle). Off in a release. The stub, not the debug link, is
-  what writes flash ([stub-stm32f4.md](stub-stm32f4.md) 6 for the STM32 one's rules).
+- STUB (`CONFIG_STUB_ENTRY`, on wherever the host link is, releases included) writes arbitrary RAM and then runs it,
+  giving the host full control: it is gated by a magic key, the exact length and a CRC-32, loads only into the
+  platform's declared free RAM span or the display's frame buffer (3.18), is refused while transmitting, and never
+  returns (recover by a power cycle). The stub, not the debug link, is what writes flash
+  ([stub-stm32f4.md](stub-stm32f4.md) 6 for the STM32 one's rules).
 - CODEPLUG writes only codeplug blocks of the open-firmware image, never the settings ring, the journal, the native
   area, the staging area or the calibration window, through the journal or a staged commit (3.20).
 - Over the air (7, `CONFIG_DEBUGLINK_DMRIP` builds only, off in every release): only authenticated requests to the
-  radio's own DMR ID are answered; only reads and DETOUR are taken (7.3), never the chip UID or memory; every change
-  a detour makes is undone at its deadline, by the radio, and none of the detour's changes is saved (7.4).
+  radio's own DMR ID are answered; only reads, RESET_COUNTERS, the RADIO operations listed in 7.3 and DETOUR are
+  taken, never the chip UID or memory; every change a detour makes is undone at its deadline, by the radio, and none of
+  the detour's changes is saved (7.4).
 - The debug link never enters hotspot or CPS mode, and never takes bytes that belong to an MMDVM frame or a CPS
   request (section 1).
 

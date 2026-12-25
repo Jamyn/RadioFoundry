@@ -59,7 +59,9 @@ Why this one:
   image address): a whole cps_client image (1,179,648 bytes), or an image that carries a DMR ID database (5.2).
   Bytes outside the regions and the database are ignored.
 - Not the radio's raw flash: the settings ring, the journal, the calibration sector and the native area aren't part
-  of a codeplug and stay out (privacy keys, calibration).
+  of a codeplug and stay out, with the privacy keys and the calibration. The codeplug settings area is in the file, with
+  the system secrets and traffic keys it holds, so keep the file private. The server answers only on the network link,
+  not over the air, and asks for no password.
 - Not a new container with a header: no tool reads one, and the open-firmware layout is still the radio's storage
   (`codeplug-native.md` 4). When the native codeplug comes, it gets a file of its own.
 

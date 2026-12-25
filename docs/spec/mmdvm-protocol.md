@@ -151,7 +151,7 @@ within a few tens of milliseconds even while transmitting (a standard host reset
 | 9 | YSF space: 00 |
 | 10 | P25 space: 00 |
 | 11 | NXDN space: 00 |
-| 12 | POCSAG space: 00 or 01, never more (see 2.6) |
+| 12 | POCSAG space: 00 (see 2.6) |
 | 13.. | Ours: the SFR debug bytes, only in SFR mode (section 6) |
 
 Send 13
@@ -224,7 +224,7 @@ Payload: 1 byte, the state. `E0 04 03 <state>`. A standard host doesn't wait for
 | --- | --- |
 | 00 idle | Stop accepting new traffic for TX; a transmission in progress ends cleanly (terminator) within a superframe; the TX queue is cleared; TX flag clears once off air. The receiver keeps running and what it hears goes up; a host switches to DMR mode on the first frame. CW ID is accepted only in idle. |
 | 02 DMR | Normal hotspot operation. **Must be ACKed even before any SET_CONFIG.** |
-| 06 POCSAG | ACK and keep receiving DMR but don't pass it up; never transmit pages. Pi-Star enables POCSAG by default; a host can switch to POCSAG mode when a page arrives. Report POCSAG space 00 or 01 so the host never writes page data (it writes only while above 1). |
+| 06 POCSAG | ACK and keep receiving DMR but don't pass it up; never transmit pages. Pi-Star enables POCSAG by default; a host can switch to POCSAG mode when a page arrives. The POCSAG space is always reported as 00, so the host never writes page data (it writes only while above 1). |
 | same as now | ACK, no change. |
 | 01, 03, 04, 05, 07, 0A and others | NAK 4. |
 
@@ -315,8 +315,9 @@ byte 13 mask C0). Sync words (ETSI TS 102 361-1 table 9.2), 48 bits:
   while still buffering (nothing on air yet) replaces the LC.
 - Terminator: ends the call now; send what is buffered, then the radio's own terminator; no network timeout, no
   extra delay (gotchas 8.1). Further terminators of the same call are accepted and dropped.
-- Start of transmission: start as soon as a few bursts are buffered (more than 4, or the terminator of a short call), never pad the start with silence superframes (gotchas 1.1). If nothing arrives for
-  about 360 ms while buffering, give up and return to receive.
+- Start of transmission: start as soon as a few bursts are buffered (more than 4, or the terminator of a short call),
+  never pad the start with silence superframes (gotchas 1.1). If the buffer stays shorter, the call keys up once its
+  first header has waited 240 ms. If no frame comes for 500 ms, the radio ends the call with its own terminator.
 - Lone CSBKs and data: key, send, unkey.
 - Length must be exactly 37 (34 payload bytes); NAK 4 otherwise.
 - Full buffer: NAK 5 and drop the frame; never overwrite unsent frames (gotchas 8.4).
@@ -456,7 +457,7 @@ headers, as far as space allows) and then at the network rate, about one frame p
 
 ### 3.6 Simplex (Duplex=0) DMR behavior
 
-- One timeslot on air. The host uses DMR_DATA2 / DMR_LOST2 only (slot 1 space is the constant 10).
+- One timeslot on air. The host uses DMR_DATA2 / DMR_LOST2 only (RadioFoundry reports slot 1 space as 0).
 - TX: MS-sourced framing on air regardless of the sync in the host's frames (a host may put MS sync on simplex
   traffic). The radio builds its own slot type,
   EMB and sync with the configured color code.
@@ -588,9 +589,9 @@ Command numbers live in `core/hotspot/mmdvm.h`. Host tools and tests take them b
 | DMR_START, DMR_SHORTLC | ACK and ignore (the radio owns its keying and has no CACH). |
 | GET_STATUS flag 01 | transmitting for any reason (the repeat, the host's traffic, the hang). |
 | GET_STATUS flag 80 | **inbound slot busy**: an RF call is being repeated, until its terminator has been repeated. |
-| GET_STATUS offsets 7 and 8 | both carry the outbound slot's free space (up to 16 bursts), so the host can write either slot's command. Outside SFR mode offset 7 is 10 as usual. |
+| GET_STATUS offsets 7 and 8 | both carry the outbound slot's free space (up to 16 bursts), so the host can write either slot's command. Outside SFR mode offset 7 is 0, except in the transmitting half of a split duplex repeater, where it is slot 1's free space ([split-duplex.md](split-duplex.md) 4.1). |
 | SEND_CWID | works while idle, as in simplex. |
-| SFR settings | color code from SET_CONFIG, frequency and RF level from SET_FREQ; inbound / outbound slot, framing, hang and TOT from the radio's own channel settings (defaults TS1 in, TS2 out, TS framing, 1 s hang, 180 s TOT). No SET_CONFIG byte is used for them. |
+| SFR settings | color code from SET_CONFIG, frequency and RF level from SET_FREQ. The rest is fixed, except that command 0xD5 can change the framing (6.4): TS1 in, TS2 out, TS framing, 1 s hang, 180 s TOT. The channel's SFR settings aren't used, and no SET_CONFIG byte is. |
 
 ### 6.3 GET_STATUS extra bytes (SFR mode only)
 
@@ -656,8 +657,8 @@ full where they matter; `<33>` is a 33-byte burst.
 | Id | Check |
 | --- | --- |
 | V-1 | Protocol byte 01; description printable ASCII, no NUL, ≤ 120 bytes; frame ≤ 255 bytes. |
-| V-2 | In SFR builds, the description contains ` SFR TS1>TS2 TS` (or the configured slots / framing), in the suffix format of 2.3.2. |
-| S-1 | `E0 03 01` → length ≥ 0D, byte 2 = 01, byte 3 has bit 02, byte 7 = 0A in simplex, byte 12 ≤ 01. Fresh radio after SET_CONFIG simplex + SET_MODE DMR: e.g. `E0 0D 01 22 02 00 00 0A <space> 00 00 00 01` with space ≥ 10 (16+ recommended). |
+| V-2 | In SFR builds, the description contains ` SFR TS1>TS2 TS` (or the framing 0xD5 set), in the suffix format of 2.3.2. |
+| S-1 | `E0 03 01` → length ≥ 0D, byte 2 = 01, byte 3 has bit 02, byte 7 = 00 in simplex, byte 12 = 00. Fresh radio after SET_CONFIG simplex + SET_MODE DMR: e.g. `E0 0D 01 22 02 00 00 00 <space> 00 00 00 00` with space ≥ 10 (16+ recommended). |
 | S-2 | 50 GET_STATUS 20 ms apart while a network call is being transmitted: 50 replies, each within 50 ms. |
 | S-3 | Lockout bit 10 never set; bits 02 and 20 never set. |
 | S-4 | TX overflow (08) appears in exactly one status after a NAK 5, then clears. |
@@ -743,7 +744,7 @@ Tests with a bench board or the host test's uplink stream recorder (`tests/host/
 
 | Id | Send | Expect |
 | --- | --- | --- |
-| X-1 | simplex config (flag 80) + RX = TX | status 13 or 14 bytes, no flag 80, offset 7 = 0A |
+| X-1 | simplex config (flag 80) + RX = TX | status 13 or 14 bytes, no flag 80, offset 7 = 00 |
 | X-2 | SET_CONFIG flag 00 + SET_FREQ RX = TX (either order) | SFR on: status length 79 hex (121), offsets 7 and 8 equal |
 | X-3 | X-2 then SET_FREQ RX ≠ TX | SFR off, status back to 13 / 14 bytes |
 | X-4 | `E0 05 D5 00 00` | `E0 04 70 D5` (SFR builds), `E0 05 7F D5 01` (non-SFR builds) |

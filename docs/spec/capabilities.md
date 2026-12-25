@@ -28,6 +28,7 @@ areas and says nothing about menus, screens or keys: the UI is designed in `docs
 | Text messages, call alert, radio check, ARS, LRRP, confirmed data, compressed headers | `DMR_SMS`, `DMR_SIGNALING`, `DMR_ARS`, `DMR_LRRP`, `DMR_UDP_COMPRESS` | [dmr-data.md](dmr-data.md) |
 | Emergency alarm, emergency call, hot mic | `DMR_EMERGENCY` | [dmr-emergency.md](dmr-emergency.md) |
 | Repeater roaming by position | `DMR_ROAMING` | [dmr-roaming.md](dmr-roaming.md) |
+| DMR Tier III trunked systems | `DMR_TRUNK`, `DMR_TRUNK_TX` | [dmr-trunking.md](dmr-trunking.md) |
 | ETSI GPS information | `DMR_GPS` | [dmr-data.md](dmr-data.md) |
 | IP over DMR, USB network adapter, TCP services, mDNS, TFTP, SNMP, PPP, USRP | `DMR_IP_GATEWAY`, `USB_NETWORK`, `NET_*`, `MDNS`, `TFTP`, `SNMP` | [usb-network.md](usb-network.md) and the pages it links |
 
@@ -57,6 +58,6 @@ areas and says nothing about menus, screens or keys: the UI is designed in `docs
 
 ## Not built
 
-- Trunking (Capacity Plus, Connect Plus, Tier III): not built.
+- Trunking with Capacity Plus or Connect Plus.
 - Encryption beyond Basic Privacy and AES-256 voice (ARC4, AES on data, enhanced privacy).
 - DTMF decode and stored DTMF codes ([radio-features.md](radio-features.md)).

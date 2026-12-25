@@ -44,8 +44,8 @@ The base record carries:
 | Record field | Use |
 |---|---|
 | Name, RX and TX frequency, power, TX time-out, scan skip | As any channel |
-| Contact | The talk target: a group contact = talk group (1-65535), a private contact = a unit call, the all-call contact = talk group 65535, none = talk group 1 |
-| RX group list | Kept; for several receive talk groups later |
+| Contact | The talk target: a group contact = talk group (1-65535), a private contact = a unit call, the all-call contact = talk group 65535. None = the first talk group or all-call of the RX group list, else talk group 1 |
+| RX group list | Its first talk group is the talk target of a channel without a contact. The rest is kept for later |
 | Per-channel DMR ID | This radio's unit ID on the channel; unset = the radio-wide one (1) |
 | Direct mode | Talkaround (2.2) |
 | Mode, receive only | DMR, receive only, always (the safe stand-in) |
@@ -63,8 +63,8 @@ Selective plays, of the calls on the RX NAC:
 
 On a channel whose contact is a private one (a unit call) or the all-call contact, selective plays the everyone talk
 group and unit calls to this radio. Normal squelch plays every call of the NAC. The record's RX group list is to widen
-selective later: its group contacts' talk groups are played too, the talk group first. Until then it is kept and not
-read.
+selective later: its group contacts' talk groups are played too, the talk group first. Until then only its first group
+is read, as the talk target of a channel without a contact.
 
 ### 2.2 Talkaround
 
@@ -76,18 +76,18 @@ is no stored "off" for a simplex frequency: a zeroed record is automatic, which 
 
 A P25 channel the radio saves (a VFO in P25 stored as a channel, a mode changed for now made permanent) is written as
 [channel-modes.md](channel-modes.md) 2.4 gives: the base record as the safe stand-in, then a new tag of kind 2 with no
-system, transmit allowed from the channel and a full parameter block: the RX and TX NAC, and the squelch selective
-where the settings name a talk group to hear, else normal. Its contact is the stored contact of the talk target, if
-any (else none: talk group 1). Talkaround on sets the direct-mode bit; automatic and off leave it clear (automatic, 2.2).
-A session unit ID is not stored. Editing a channel that is P25 already rewrites its record and lets the tag follow,
-the block kept byte for byte; a copy at another number takes the source's tag ([channel-modes.md](channel-modes.md)
-2.4). When the channel editor changed the NAC ([ui.md](ui.md) 2.1), the record is written as the safe stand-in and
-the tag follows it, then the edited NACs and the squelch as read are written over the front of its block
-([channel-modes.md](channel-modes.md) 2.4): the system, the fallback, the other flags and any later bytes of the block
-stay, and under a tag with the base-record flag the record keeps its own mode. A copy takes its source's tag first. A plain channel in P25 takes the
-edited NACs in place of the settings'. A channel the editor's Mode row made P25 is written the same way with a new
-tag and block: NAC 0x293 both ways (unless edited), squelch normal, its talk target and talkaround as the editor shows
-them.
+system, transmit allowed from the channel and a full parameter block: the RX and TX NAC, and the squelch selective where
+the settings name a talk group to hear, else normal. Its contact is the stored contact of the talk target, if any (else
+none, and the talk target then follows section 2). Talkaround on sets the direct-mode bit; automatic and off leave it
+clear (automatic, 2.2). A session unit ID is not stored. Editing a channel that is P25 already rewrites its record and
+lets the tag follow, the block kept byte for byte; a copy at another number takes the source's tag
+([channel-modes.md](channel-modes.md) 2.4). When the channel editor changed the NAC ([ui.md](ui.md) 2.1), the record is
+written as the safe stand-in and the tag follows it, then the edited NACs and the squelch as read are written over the
+front of its block ([channel-modes.md](channel-modes.md) 2.4): the system, the fallback, the other flags and any later
+bytes of the block stay, and under a tag with the base-record flag the record keeps its own mode. A copy takes its
+source's tag first. A plain channel in P25 takes the edited NACs in place of the settings'. A channel the editor's Mode
+row made P25 is written the same way with a new tag and block: NAC 0x293 both ways (unless edited), squelch normal, its
+talk target and talkaround as the editor shows them.
 
 ## 3. Trunked system (type 3)
 

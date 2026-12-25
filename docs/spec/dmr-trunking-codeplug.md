@@ -84,7 +84,8 @@ group list (the talkgroups followed), the name, power, TX time-out and talker al
 first control channel's. An all-call contact in the RX group list follows all-calls on that channel only; the system's
 option (1) follows them on all its channels. The talk target's talkgroup is always followed: when the RX group list
 fills the radio's 32 talkgroups, it takes the last place. Another channel of the system running takes its talk target
-and talkgroups without leaving the call or control channel the radio is on.
+and talkgroups without leaving the call or control channel the radio is on, if both channels allow transmit or both
+are receive only, and no codeplug key was written since. Otherwise the system starts again.
 
 ## 5. Short data poll and supplementary data
 

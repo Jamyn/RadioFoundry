@@ -42,8 +42,9 @@ Position source (setting: Auto, GPS, Computer, Fixed):
 | Computer | host NMEA: `position_nmea(..., gps = false)` | the same |
 | Fixed | the settings: latitude, longitude, altitude | position only |
 
-- Auto takes a GPS fix younger than 60 s (`POSITION_STALE_MS`), else a configured fixed position, else a host fix
-  younger than 60 s. This lets a saved location remain in use while GPS acquires a lock.
+- Auto takes a GPS fix younger than 60 s (`POSITION_STALE_MS`), else a host fix younger than 60 s, else a configured
+  fixed position. This lets a saved location remain in use while GPS acquires a lock. Satellite prediction is the
+  exception: in Auto it takes the fixed position before a host fix.
 - Satellite prediction uses the selected source when it has coordinates and altitude, then falls back to an
   altitude-bearing fixed position if that source is unavailable. It obtains date and UTC independently from a fresh
   GPS or host NMEA stream. RMC date and GGA/RMC time components are retained even when a sentence reports no position

@@ -291,14 +291,17 @@ of the bytes before it, counted in NNN; the microphone's have none.
 | 0x56 | Microphone | `56 b1 b2 b3 b4` + 18 bytes. b1 PTT level (nonzero held), b2 key code in the radio's key numbering, b3 key state (1 pressed, 2 held, 0 released) | `03 56 <1 PTT taken, else 0> 00` + sum |
 | 0x61 | Microphone | Keep-alive | `03 61 00 00` + sum |
 | 0x03 | Either | Acknowledgment of the other side's payload | nothing |
-| other | Microphone | Settings, actions, screen state | `03 <id> 00 00` + sum, no effect yet |
+| 0x04 | Microphone | Asks for a settings block, or steps the channel up or down | the block; after a step, the new channel's record |
+| 0x08 | Microphone | Changes a setting. The radio applies the backlight level and the zone, and ignores the others | `03 08 00 00` + sum |
+| 0x57 | Microphone | An action: no effect yet | `03 57 <type> 00` + sum |
+| other | Microphone | Channel fields (0x2F), screen state: no effect yet | `03 <id> 00 00` + sum |
 | 0x62 | Radio | `62` + sum: the link ended | |
 
 Each frame restarts a 4.5 s timer. When it runs out, PTT and the key are let go, so a microphone that goes away
 mid-transmission doesn't hold the transmitter on. The session stays, because the microphone is silent while idle: the
 radio's pushes (a call, a channel change) still go to it. The session ends when the module goes off or no device is
-linked any more. Only the first 6 payload bytes are read; longer frames
-(up to 157 bytes) are counted past. RAM: 16 B for the session, 10 B more for a cable's frame assembler.
+linked any more. Only the first 24 payload bytes are read; longer frames (up to 157 bytes)
+are counted past. RAM: 20 B for the session, 28 B more for a cable's frame assembler.
 
 Over Bluetooth the BT01 also sends text payloads, `+PTT=P`, `+PTT=R` and `+KEY=`, which the parser reads as for any
 speaker microphone. The cable transport (`bt01_cable_byte`) is written and tested on the host but not yet connected
@@ -316,7 +319,7 @@ Fixed sizes, no per-feature rings:
 | Request line | 48 | The longest command, the name set |
 | Host link | 256 + 224 | Section 6 (`CONFIG_BT_HOSTLINK` only) |
 | Raw log | 8 × 48 | Bring-up only (`CONFIG_BT_HOSTLINK`) |
-| BT01 session | 16 | Section 8 |
+| BT01 session | 20 | Section 8 |
 | Session | 20 | The state, step and timers every command set shares |
 | AT+ command set | 20 + 12 | Its tunnel, APRS and module state; the request queue |
 

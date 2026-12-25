@@ -277,9 +277,9 @@ option are descrambled. Without a key such bursts are never played; they count a
 The same key covers packet data where its scheme defines a data form (Motorola BP encrypts it, Anytone BP blocks
 data TX): [dmr-data.md](dmr-data.md) 13.
 
-The key is set over the debug link (RADIO op 19, `radio_req_dmr_privacy`). The radio core saves it in settings slot 1
-and loads the active slot at boot (`settings-store.md` 3.1); the open-firmware codeplug has no key storage, so qdmr can't
-set it.
+The key is set under Settings > Privacy or over the debug link (RADIO op 19, `radio_req_dmr_privacy`). It is saved in
+settings slot 1, and the radio core loads the active slot at boot (`settings-store.md` 3.1); the open-firmware codeplug
+has no key storage, so qdmr can't set it.
 
 PI header (data type 0, CRC-CCITT masked 0x6969): heard between the voice LC header and burst A, it marks the call
 encrypted. Its algorithm ID (octet 0), key ID (octet 2) and MI (octets 3-6) go to the caller info (`pi_alg`,

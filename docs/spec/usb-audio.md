@@ -13,7 +13,7 @@ sound card, the serial transports and CAT are not built. Section 9 lists what is
 
 | Question | Answer |
 |---|---|
-| DMR voice as PCM, both ways | Yes on every radio: the MCU runs the AMBE codec and already exchanges 8 kHz PCM with the audio codec. A USB endpoint uses the same blocks (5.6) |
+| DMR voice as PCM, both ways | Yes on radios where the MCU runs the AMBE codec: it already exchanges 8 kHz PCM with the audio codec, and a USB endpoint uses the same blocks (5.6). No on radios whose DMR modem keeps the voice (section 2) |
 | FM audio to and from the MCU | Depends on the radio (section 2) |
 | USB composite with a sound card | Fits on the STM32F405's OTG_FS: CDC-ACM + UAC1 or CDC-NCM + UAC1, not all three, and not serial + sound card + HID (3) |
 | Recommended protocols | IP: the USRP voice protocol over UDP (AllStarLink, DVSwitch Analog_Bridge, M17 and DMR bridges speak it) with PTT by its keyup flag; Hamlib's rigctld protocol, now on the radio (`CONFIG_NET_RIGCTL`, [tcp-services.md](tcp-services.md) 6). Serial: Kenwood-style CAT plus RTS/DTR PTT. Sound card: UAC1, PTT by the serial port's RTS/DTR (CM108-style HID as an alternative personality) (4) |
@@ -49,7 +49,7 @@ What each radio offers the design. Radios not listed have not been studied.
 | STM32 with an HR_C5000 | USB | I2S | the discriminator on an MCU ADC, unused so far | through the modem's codec, as with the HR_C6000; the C5000's FM registers are unconfirmed | the board's hardware page |
 | STM32 with an HR_C6000 and an IF chip | USB | I2S | the IF chip's discriminator on an MCU ADC; FM doesn't pass through the modem | as the HR_C6000 row | the board's hardware page |
 | STM32 with an FM chip and a DMR modem that keeps the voice | USB | none: the voice stays in the modem | the FM chip's audio on an MCU ADC (the receive tap), 16 kHz | PWM into the FM chip's line input (the transmit line) | the board's hardware page |
-| HR_C7000 without USB | UART on the programming cable (no USB connector) | the SoC's mic and speaker PCM buffers | plausible (documented FM data interrupts and PCM bits), unverified | plausible, unverified | the board's hardware page |
+| HR_C7000 without USB | UART on the programming cable (no USB connector) | the SoC's mic and speaker PCM buffers | the modem's FM receive copy (9.1) | the modem's prompt FIFO, on radios whose level has been measured (9.1) | the board's hardware page |
 
 A discriminator signal is flat (before de-emphasis and the voice filters). Voice needs de-emphasis and a 300 Hz high
 pass in software; 9600 baud packet and AFSK use the flat signal directly. A timer-triggered ADC samples it at 8-48 kHz

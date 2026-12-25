@@ -184,9 +184,8 @@ This is a behavioral diagram, not a structure to copy. The states and what they 
   until it is known to be this call's (modems may hold the previous call's LC: see 2.4).
 - **During voice**: every burst A-F is handed to the vocoder in order; a missing burst is replaced by silence; the
   embedded LC is re-checked each superframe (the talker may change between overs on a repeater without a header).
-- **End of call**: terminator with LC (DMO only: through a repeater, the MS hears its own terminators echoed and
-  must not end its next reception on them; use the timeout), or no valid burst on the slot for about 390 ms (13 slot
-  ticks), or loss of slot timing.
+- **End of call**: a terminator with LC (through a repeater only one with the call's own LC, because the MS hears its
+  own terminators echoed), or no valid burst on the slot for about 390 ms (13 slot ticks), or loss of slot timing.
 - **Data**: CSBK, MBC, data headers and blocks on our slot are passed to the data service. Blocks are taken even with
   a CRC error (the packet CRC-32 decides). Headers and CSBKs with a bad CRC go up flagged too (`crc_ok` false; for a
   voice LC header or terminator `lc_valid` false, and no call state changes): the receivers drop them, unless the
@@ -222,7 +221,7 @@ Counters: `soft` in the modem's diag line (taken, combined, changed, stale).
 | Slot number known from | CACH TC | not known (only "the slot heard") | sync family (TS1 / TS2 sync) |
 | Our TX slot | the channel's TS, aligned to the outbound | the slot phase we start in, or the one heard (reply aligned to the talker) | the channel's TS, aligned to the other slot's traffic if heard |
 | Busy from | AT bit + decoded traffic | decoded traffic | decoded traffic on our slot |
-| End of call | timeout (echoes) | terminator or timeout | terminator or timeout |
+| End of call | the call's own terminator or timeout | terminator or timeout | terminator or timeout |
 | Modem timing mode | passive (follow received) | active (own) when starting, passive when receiving | passive when the other slot is busy, otherwise active |
 
 A single-frequency repeater (SFR, ERDM) user is DMO framed but must transmit in the slot opposite to the one it hears
@@ -256,7 +255,6 @@ transmitting in the slot after the next one, in phase with the bursts being rece
   5-bit checksum carries it with `lc_valid` false and `lc_bad` true. The stack takes it only under the channel's Accept
   invalid CRC ([dmr-voice.md](dmr-voice.md) 1). A driver sets `lc_bad` only where it would have set `lc_valid` had
   the checksum held, and never ends its LC look on one.
-- Skip the first two bursts A of a late entry before playing audio, unless the source is already known and isn't us.
 - A call that faded or lost its sync (no terminator) and comes back within 1.5 s (`DMR_CALL_RESUME_MS`) with the same
   LC, on the same slot, is one call with a hole in it: the sink sees it end and begin, `rx_calls` counts it once and
   `rx_calls_resumed` counts the return. The return is a late entry, voice whose LC can't be read yet
@@ -303,7 +301,7 @@ The CC fields are defined by TS 102 361-1 9.1.2 (EMB), 9.1.3 (slot type) and 9.3
 ### 2.7 BS activation (repeater wake-up)
 
 - Send a BS_Dwn_Act CSBK (CSBKO 0x38, LB=1, FID 0, BS address 0 = any, source = own ID). Octets: B8 00 00 00 00 00 00
-  + source (3). HR_C7000 practice: in two consecutive slots with the PA keyed; HR_C6000 practice: one burst.
+  + source (3). Each attempt is one burst, with the PA keyed.
 - Then listen: the repeater is up when a burst of its outbound (BS sync, our color code) is heard after the CSBK went.
 - After sending the CSBK, wait up to 360 ms for sync (`T_SyncWu`, TS 102 361-1 5.2.2.2.1, 5.2.2.2.4 and F.1).
   If no repeater answers, send again up to the configured attempt limit, then report failure to the user.
@@ -330,7 +328,7 @@ The CC fields are defined by TS 102 361-1 9.1.2 (EMB), 9.1.3 (slot type) and 9.3
     only arms, and the receiver stays on until the first burst (`dmr_wake_listen(false)`). A key-up keyed some other
     way switches to receive at its first poll.
   - The receiver, back from our own over, takes 200-380 ms to hear the outbound again. The repeater therefore counts
-    as up for `DMR_CALL_OWN_ECHO_MS` (700 ms) after our over ends, and for `DMR_CALL_WAKEUP_LISTEN_MS` (600 ms) into
+    as up for `DMR_CALL_OWN_ECHO_MS` (700 ms) after our over ends, and for `DMR_CALL_WAKEUP_LISTEN_MS` (360 ms) into
     the wait. Not heard by then, the repeater is woken.
   - A modem that knows when a carrier returned gives `rx_acquiring`: true while a carrier that came back within the
     last second has not given it the outbound's verified slots yet. A key-up then listens for up to

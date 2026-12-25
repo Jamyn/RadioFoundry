@@ -50,9 +50,10 @@ several milliseconds beyond the bytes; hosts send DATA pipelined instead (sectio
 
 ## 2. The image and its blocks
 
-Addresses on the wire are image offsets, as in the files `tools/cps_client.py` and the web editor keep: 0 is the
-EEPROM image (`hal_flash_map_t.openfw_eeprom`), the flash image starts at `openfw_flash - openfw_eeprom` (0x20000 on
-every radio so far). The radio adds `openfw_eeprom` (0x700000 on the HR_C7000 radios), so a host never needs it.
+Addresses on the wire are image offsets, as in the files `tools/cps_client.py` and the web editor keep: 0 is the EEPROM
+image (`hal_flash_map_t.openfw_eeprom`), the flash image starts at `openfw_flash - openfw_eeprom` (0x20000 on every
+radio so far). The radio adds `openfw_eeprom` (where the image starts in the board's flash map), so a host never needs
+it.
 
 A block is 4096 bytes at an offset that is a multiple of 4096. The protocol reads and writes a block when all of it
 lies inside:
