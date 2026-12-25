@@ -53,7 +53,8 @@
 //   zoneexpire          the offer is gone (not opened in time)
 //   dlmode:fm|dmr|p25   the debug link sets the mode: the channel's for now, the VFO's own in the VFO
 //   dlvfo:<hz>          the debug link tunes the VFO to hz (it opens, as Find's Tune VFO)
-//   chhz:<n>,<hz>       stored channel n is an FM channel on hz (the air band with "am": received in AM)
+//   chhz:<n>,<hz>[,<tx>] stored channel n is an FM channel on hz (the air band with "am": received in AM), sending on
+//                       tx (hz)
 //   hotspot:on|off      the host link enters / leaves hotspot mode
 //   usbnet:off|on|up    USB a serial port, a network adapter, or a network adapter the computer has brought up
 //   fota:<pct>|verify|install|none   a FOTA update (CONFIG_FOTA builds): pct received, verifying, restarting to install
@@ -1437,8 +1438,21 @@ const radio_view_t *sim_view(void) { return &view; }
 void radio_get_view(radio_view_t *v) { *v = view; }
 uint32_t radio_view_serial(void) { return serial; }
 static int32_t sim_step;	// UI_SET_VFO_STEP: 0 auto (the width's), else 10 Hz units
+// radio_off_band (radio/radio_bands.h) on the writable board
+static bool sim_off_band(const channel_t *ch)
+{
+	bool ext = board.rx_ext_on != NULL && *board.rx_ext_on;
+	uint8_t n = ext ? board.band_count : (uint8_t)(board.band_count - board.rx_ext_count);
+	for (uint8_t i = 0; i < n; i++) {
+		if (ch->rx_hz >= board.bands[i].lo_hz && ch->rx_hz <= board.bands[i].hi_hz)
+			return false;
+	}
+	return !codeplug_kind_trunked(ch->kind);
+}
+
 static void changed(void)
 {
+	view.rx_off_band = !view.hotspot && sim_off_band(&view.ch);
 	view.vfo_step_hz = sim_step == 833 ? 8333u : sim_step > 0 ? (uint32_t)sim_step * 10u :
 			   view.ch.bw == RADIO_BW_25K ? 25000u : 12500u;
 	view.vfo_step_auto = sim_step == 0;
@@ -1806,9 +1820,10 @@ static void ptt(bool down)
 {
 	if (down) {
 		to_selected();	// the radio core transmits on the selected channel
-		if (view.ch.rx_only || view.rx_unlocked) {
+		if (view.ch.rx_only || view.rx_unlocked || view.rx_off_band) {
 			view.state = RS_TX_DENIED;
-			view.tx_deny = view.ch.rx_only ? TXDENY_RX_ONLY : TXDENY_UNLOCKED;
+			view.tx_deny = view.ch.rx_only ? TXDENY_RX_ONLY :
+				       view.rx_off_band && sim_tx_band(view.ch.tx_hz) < 0 ? TXDENY_BAND : TXDENY_UNLOCKED;
 			changed();
 			return;
 		}
@@ -2280,8 +2295,9 @@ bool ui_svc_dual(const ui_dual_ref_t ref[2], uint8_t sel)
 			zone_t z;
 			channel_t c;
 			if (!codeplug_zone(ref[i].zone, &z) || ref[i].pos >= z.count ||
-			    !codeplug_channel(z.channels[ref[i].pos], &c) || codeplug_kind_trunked(c.kind))
-				return false;	// unreadable or trunked: refused, as in ui_svc_radio.c
+			    !codeplug_channel(z.channels[ref[i].pos], &c) || codeplug_kind_trunked(c.kind) ||
+			    sim_off_band(&c))
+				return false;	// unreadable, trunked or outside the bands: refused, as in ui_svc_radio.c
 		}
 		if (!sim_same(&sim_dual[i], &ref[i]))
 			sim_keep_ok[i] = false;
@@ -3927,15 +3943,16 @@ static bool run_token(char *t, char *err, size_t len)
 		return true;
 	}
 	if (strcmp(t, "chhz") == 0) {		// stored channel n is an FM channel on hz
-		unsigned n = 0, hz = 0;
+		unsigned n = 0, hz = 0, tx = 0;
 		channel_t c;
-		if (arg == NULL || sscanf(arg, "%u,%u", &n, &hz) != 2 || !codeplug_channel((uint16_t)n, &c)) {
+		if (arg == NULL || sscanf(arg, "%u,%u,%u", &n, &hz, &tx) < 2 || !codeplug_channel((uint16_t)n, &c)) {
 			snprintf(err, len, "bad %s", t);
 			return false;
 		}
 		c.kind = CODEPLUG_KIND_NONE;	// a plain FM channel, whatever chkind made it
 		c.mode = RADIO_MODE_FM;
-		c.rx_hz = c.tx_hz = hz;
+		c.rx_hz = hz;
+		c.tx_hz = tx != 0 ? tx : hz;
 		if (sim_write((uint16_t)n, &c) < 0) {
 			snprintf(err, len, "no room for %s", t);
 			return false;

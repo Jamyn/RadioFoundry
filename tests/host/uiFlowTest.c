@@ -1276,6 +1276,15 @@ static const flow_t flows[] = {
 	{ "S USB network on", "", "ok 6 4 ok", "usbnet=1 toast=USB_is_a_network screen=home", 4, false },
 	{ "S USB network off", "ok 6 4 ok", "ok 6 4 ok", "usbnet=0 toast=USB_is_a_serial", 4, false },
 	{ "S message failed text", "", "", "screen=home", 0, false },
+	// A channel outside the radio's bands (radio-features.md 6.2)
+	{ "Home says when a channel is outside the radio's bands", "chhz:5,223500000 dlpos:5", "",
+	  "screen=home pos=5 shows=Can't_tune_this_frequency", 0, false },
+	{ "PTT refused where the radio can't receive", "chhz:5,223500000,146520000 dlpos:5 pttdown", "",
+	  "shows=Can't_tune_this_frequency shows=Pick_another_channel", 0, false },
+	{ "PTT refused where it can't transmit either", "chhz:5,223500000 dlpos:5 pttdown", "",
+	  "shows=Bands hides=Can't_tune_this_frequency", 0, false },
+	{ "The next channel is in band again", "chhz:5,223500000 dlpos:5 dlpos:3", "",
+	  "screen=home pos=3 hides=Can't_tune_this_frequency", 0, false },
 	// APRS (docs/spec/aprs.md 10): Tools 9, one row each
 	{ "A APRS page", "", "ok 6 8", "screen=aprs", 3, false },
 #if CONFIG_DMR_TRUNK
@@ -1985,6 +1994,16 @@ static const flow_t ysf_dual_flows[] = {
 	  "dual=1 shows=VW:_N1ABC hides=87.6_km", 0, false },
 };
 #endif
+// A channel outside the radio's bands is never one of the two: not the next channel, not the last B, and Up goes past it
+static const flow_t off_band_dual_flows[] = {
+	{ "11 dual watch: the next channel is out of band", "chhz:4,223500000 expect:pos=3", "quick 7",
+	  "dual=1 sel=A apos=3 bpos=5", 2, false },
+	{ "11 dual watch: the last B put out of band",
+	  "quick 7 ctx 3 5 ok expect:bpos=5 back back expect:dual=0 expect:pos=3 chhz:5,223500000", "quick 7",
+	  "dual=1 sel=A apos=3 bpos=4", 2, false },
+	{ "11 dual watch: Up past an out of band channel", "chhz:5,223500000 quick 7 expect:bpos=4", "up",
+	  "dual=1 sel=A apos=6 bpos=4", 1, false },
+};
 #if CONFIG_P25_TRUNK
 // #1744: the radio refuses to watch a trunked channel or one that can't be read, so a start never offers one as B: not
 // the next channel, not the last B, not the last A. Each setup checks where it leaves the radio
@@ -2933,6 +2952,8 @@ int main(void)
 	for (size_t i = 0; i < sizeof ysf_dual_flows / sizeof ysf_dual_flows[0]; i++)
 		run_flow(&ysf_dual_flows[i], sim_geom_find("240x320"), SIM_MAP_K, "K 240x320");
 #endif
+	for (size_t i = 0; i < sizeof off_band_dual_flows / sizeof off_band_dual_flows[0]; i++)
+		run_flow(&off_band_dual_flows[i], sim_geom_find("240x320"), SIM_MAP_K, "K 240x320");
 #if CONFIG_P25_TRUNK
 	for (size_t i = 0; i < sizeof trunked_dual_flows / sizeof trunked_dual_flows[0]; i++)
 		run_flow(&trunked_dual_flows[i], sim_geom_find("240x320"), SIM_MAP_K, "K 240x320");

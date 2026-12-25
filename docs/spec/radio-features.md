@@ -60,8 +60,8 @@ tuned channel or frequency is the core view's as usual.
 
 - **Zone scan** visits the current zone's channels in order, from the one it started on, skipping empty positions and
   channels marked "zone skip" in the codeplug. FM, DMR, P25, NXDN and YSF channels mix freely: each stop tunes the
-  channel as a channel change would (P25, NXDN, YSF: the engine starts there). Left out: parked channels, P25 trunked
-  channels, and NXDN channels at a rate the board can't receive ([p25.md](p25.md) 7.1, [nxdn.md](nxdn.md) 6.4).
+  channel as a channel change would (P25, NXDN, YSF: the engine starts there). Left out: parked channels, channels
+  outside the bands (6.2), P25 trunked channels, and NXDN channels at a rate the board can't receive ([p25.md](p25.md) 7.1, [nxdn.md](nxdn.md) 6.4).
 - **VFO scan** steps the VFO frequency by its step from `lo` to `hi` and wraps. Without a range it sweeps the board
   band the VFO frequency is in. Both ends must be in one band, at least one step apart.
 - **Dual watch** alternates between two channels, skip flags ignored (2.1). `radio_req_scan_dual(pos)` (the debug
@@ -158,9 +158,9 @@ A P25, NXDN or YSF channel (a stored one, or the VFO in that mode) can be either
 is one only where the board receives that mode at the channel's rate, never as a trunked channel, and a look there
 starts its engine, probes a carrier for up to 700 ms and holds for a call that plays. The air interface runs one engine
 at a time, so with two air modes on the two sides (P25 and NXDN, say) each hop stops one engine and starts the other. The UI
-refuses a trunked channel (P25 or Tier III) at once, and a start from the Dual watch key or tile doesn't use one it
-remembers or finds itself: when the last B (or the last A, taken when the radio is on the last B) is trunked or can't be
-read, B is the next channel that can be watched. A mode the board can't receive is refused by the radio core, and
+refuses a trunked channel (P25 or Tier III) and one outside the bands (6.2) at once, and a start from the Dual watch key
+or tile doesn't use one it remembers or finds itself: when the last B (or the last A, taken when the radio is on the
+last B) is one of these or can't be read, B is the next channel that can be watched. A mode the board can't receive is refused by the radio core, and
 the watch doesn't start. The panes name the mode and show no tone or bandwidth for it. They show the caller of a YSF
 call, not of a P25 or NXDN call.
 
@@ -1034,12 +1034,26 @@ A board may list receive-only ranges past its rated bands: the last `board_t.rx_
 | Variants | A board whose hardware variants lock over different ranges builds with `BOARD_BANDS_ALT` and defines `board_bands()` itself: one table per variant, all of `band_count` entries, picked once start-up knows the variant. |
 | Transmit | Never: `board_in_band(hz, true)` skips the entries, so PTT gives `TXDENY_BAND`. |
 | Modes | FM only, as in any receive-only band: the channel editor refuses DMR there. |
-| Turning it off | The radio core reloads. A VFO past the table returns to a band; a channel there stays stored and doesn't tune. |
+| Turning it off | The radio core reloads. A VFO past the table returns to a band; a channel there stays stored and doesn't tune (below). |
 
 A board's ranges come from its receiver chip's documents and, where measured, from where its synthesizer locks.
 Ranges are separate entries, so a gap between them (where the synthesizer can't lock) is refused like any frequency
 outside the table. Front-end filters may cut sensitivity well inside a range, and spurs aren't specified. A radio's
 ranges, and which of them are measured, are on its hardware page.
+
+A stored channel can have a receive frequency outside the bands: a codeplug may come from another radio, or have been
+written with RX past bands on. The board refuses to tune it and its receiver stays on the last frequency, so nothing it
+hears may count as the channel (`radio_off_band`). A trunked channel is left out of this: its system sets the
+frequencies. A Tier III channel whose system can't be used is on its own frequency, so it counts.
+
+| Rule | Detail |
+|---|---|
+| View | `radio_view_t.rx_off_band`, debug link `rx_off_band`, while the radio is on such a channel. Off in hotspot mode, which has its own frequencies. |
+| Receive | The board isn't asked to tune, and stays in FM with the DMR modem and the P25, NXDN and YSF engines off. The squelch stays closed, also with Monitor or squelch level 0, and the signal reads as none. |
+| Screen | As without a synthesizer lock (6.2.1): "Can't tune this frequency". |
+| Transmit | Refused with `TXDENY_UNLOCKED`, or `TXDENY_BAND` when the transmit frequency is out of the transmit bands too. With its transmit frequency in band the channel is refused all the same: the radio couldn't hear whether it is in use. |
+| Scan, dual watch | Zone scan skips it, and dual watch doesn't start with it. When a channel being watched becomes one, the watch goes on and hears nothing there; a second receiver (2.2) that was on it stops. |
+| APRS receive | Off there, also when the APRS frequency is the same one. An APRS transmission uses its own frequency, and listens there first as usual. |
 
 ### 6.2.1 Synthesizer lock
 

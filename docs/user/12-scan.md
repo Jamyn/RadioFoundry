@@ -21,7 +21,8 @@ If dual watch is running, starting a scan stops it. The radio stays on the selec
 ## How the scan moves
 
 - The scan visits the zone's channels in order, from the one it started on. It skips empty positions and channels
-  the codeplug marks to skip. FM, DMR, P25, NXDN and YSF channels can be mixed. P25 trunked channels are skipped.
+  the codeplug marks to skip. FM, DMR, P25, NXDN and YSF channels can be mixed. P25 trunked channels are skipped, and so are
+  channels outside the radio's bands.
 - On each channel it listens for 150 ms. An FM channel stops the scan when the squelch opens (with the channel's tone,
   if it needs one). A DMR, P25, NXDN or YSF channel stops it when the radio plays a call. On a signal it listens up to
   1.5 s for a call it would play.
@@ -84,8 +85,9 @@ Home shows both channels, A over B, and "DUAL" in the status strip.
 
 If dual watch is on when you switch the radio off, it starts again when you switch it on. The radio also keeps the
 last B when you switch it off. It is found again by its channel number: in A's zone first, then in
-the first zone that holds it. If the channel is gone from the codeplug, or is now a trunked channel,
-which dual watch can't use, B is the next channel again. The radio never chooses a trunked channel as B.
+the first zone that holds it. If the channel is gone from the codeplug, or is now one that dual watch can't use (a
+trunked channel, or one outside the radio's bands), B is the next channel again. The radio never chooses one of these
+as B.
 
 If you stop dual watch with B selected, the radio stays on B. The next start watches the same two channels.
 

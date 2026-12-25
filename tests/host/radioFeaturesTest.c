@@ -274,7 +274,10 @@ static bool t_inject(audio_tap_pull_t pull, audio_tap_mode_t mode)
 	tap_hw.pull = pull;
 	return true;
 }
-static hal_audio_tap_t fake_tap = { .caps = AUDIO_TAP_FM_RX | AUDIO_TAP_FM_TX, .fm_tx_inject = t_inject };
+static bool tap_fm_rx;		// the receiver's audio goes to the MCU
+static bool t_fm_rx(bool on) { tap_fm_rx = on; return true; }
+static hal_audio_tap_t fake_tap = { .caps = AUDIO_TAP_FM_RX | AUDIO_TAP_FM_TX, .fm_tx_inject = t_inject,
+				    .fm_rx_input = t_fm_rx };
 
 static bool v_present(void) { return true; }
 static void v_reset(void) {}
@@ -3357,6 +3360,17 @@ static void test_dual_rx2(void)
 	run(RADIO_RX2_RETRY_MS + 200);
 	CHECK(sm.view.rx2 && on_ref(home));
 
+	// Its channel edited to a frequency outside the bands: not left playing the old one, and nothing heard there
+	uint32_t hz = chans[5].rx_hz;
+	chans[5].rx_hz = 223500000;
+	int stopped = r2.stops;
+	run(RADIO_RX2_REFRESH_MS + 100);
+	CHECK(!sm.view.rx2 && !r2.on && r2.stops == stopped + 1 && sm.view.scan == SCAN_DUAL);
+	CHECK(wait_on(other, 1000) && sm.view.rx_off_band && sm.view.state == RS_IDLE);
+	chans[5].rx_hz = hz;
+	run(RADIO_RX2_RETRY_MS + 200);
+	CHECK(sm.view.rx2 && r2.t.rx_hz == hz && on_ref(home));
+
 	// It takes the settings but never says it's on them: alternating after RADIO_RX2_TUNE_MS
 	r2.deaf = true;
 	dual(home, tone, 0);
@@ -6112,6 +6126,54 @@ static void test_host_audio(void)
 	run(500);
 }
 
+#if CONFIG_DUAL_WATCH
+// A DMR channel edited to a frequency outside the bands during a watch gives no level, so the scan's floor stays the
+// receiver's: pulled down, the other channel's empty noise would count as a carrier and hold the watch
+static void test_dual_off_band_floor(void)
+{
+	start();
+	const radio_dual_ref_t dmr = { false, 0, 5 }, edited = { false, 0, 6 };
+	channel_t was = chans[7];
+	chans[7] = chans[6];
+	hw.floor_dbm = -95;
+	dual(dmr, edited, 0);
+	run(3000);
+	chans[7].rx_hz = 223500000;
+	int16_t floor = 0;
+	bool marked = false;
+	for (int t = 0; t < 5000; t += 25) {
+		run(25);
+		marked |= sm.view.rx_off_band;
+	}
+	CHECK(sm.view.scan == SCAN_DUAL && marked && scan_floor(&sm.scan, &floor) && floor > -100);
+	dual_stop();
+	hw.floor_dbm = 0;
+	chans[7] = was;
+}
+#endif
+
+// A host audio session gets the FM receiver's audio, but not on a channel outside the bands: the receiver is still on
+// the last one (radio-features.md 6.2)
+static void test_host_audio_off_band(void)
+{
+	start();
+	audio_mux_host_rx(AUDIO_MUX_RX_INPUT);
+	run(100);
+	CHECK(tap_fm_rx);
+	uint32_t hz = chans[2].rx_hz;
+	chans[2].rx_hz = 223500000;
+	req(RREQ_ZONE_POS, 1);
+	run(100);
+	CHECK(sm.view.rx_off_band && !tap_fm_rx);
+	req(RREQ_ZONE_POS, 0);
+	run(100);
+	CHECK(!sm.view.rx_off_band && tap_fm_rx);
+	audio_mux_host_rx(AUDIO_MUX_RX_SILENT);
+	run(100);
+	CHECK(!tap_fm_rx);
+	chans[2].rx_hz = hz;
+}
+
 int main(void)
 {
 	test_scan_engine();
@@ -6187,6 +6249,10 @@ int main(void)
 	test_dmr_short_press_wake();
 	test_vibrate();
 	test_host_audio();
+	test_host_audio_off_band();
+#if CONFIG_DUAL_WATCH
+	test_dual_off_band_floor();
+#endif
 	printf("# radioFeaturesTest: %d checks, %s\n", checks, failures ? "FAILED" : "PASSED");
 	return failures != 0;
 }

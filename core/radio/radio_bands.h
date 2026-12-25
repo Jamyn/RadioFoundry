@@ -8,6 +8,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include "config.h"
+#include "board.h"
+#include "codeplug/codeplug_modes.h"
 #include "radio/radio_am.h"
 #include "radio/radio_bcast.h"
 
@@ -24,6 +26,13 @@ static inline bool radio_listen_band(uint32_t hz)
 #endif
 	(void)hz;
 	return false;
+}
+
+// A channel whose receive frequency is outside the radio's bands (docs/spec/radio-features.md 6.2): the board refuses to
+// tune it, and its receiver stays where it was. A trunked channel's frequencies are its system's
+static inline bool radio_off_band(const channel_t *ch)
+{
+	return board_band_count() != 0 && !codeplug_kind_trunked(ch->kind) && !board_in_band(ch->rx_hz, false);
 }
 
 #endif

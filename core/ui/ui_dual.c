@@ -463,14 +463,20 @@ static void watch_on(ui_dual_t *d)
 	state_save();
 }
 
-// ui_svc_dual would take r: the VFO, or a channel that can be read and isn't trunked. The last B or A may not be: a
-// codeplug edit can change it, and a trunked channel picked during the watch is kept as the last one
+// Not a trunked channel, nor one outside the radio's bands
+static bool watchable(const channel_t *ch)
+{
+	return !codeplug_kind_trunked(ch->kind) && !radio_off_band(ch);
+}
+
+// ui_svc_dual would take r: the VFO, or a watchable channel that can be read. The last B or A may not be: a codeplug
+// edit can change it, and a trunked channel picked during the watch is kept as the last one
 static bool can_watch(const ui_dual_ref_t *r)
 {
 	if (r->vfo)
 		return CONFIG_VFO;
 	return codeplug_zone(r->zone, z) && r->pos < z->count && r->pos < CODEPLUG_ZONE_MAX &&
-		codeplug_channel(z->channels[r->pos], &ui_tmp_ch) && !codeplug_kind_trunked(ui_tmp_ch.kind);
+		codeplug_channel(z->channels[r->pos], &ui_tmp_ch) && watchable(&ui_tmp_ch);
 }
 
 // B with no last B to use: the next channel of a's zone that can be watched, else the first one of a later zone, else
@@ -487,7 +493,7 @@ static bool b_default(const ui_dual_ref_t *a, ui_dual_ref_t *out)
 		for (uint16_t j = 0; j < z->count && j < CODEPLUG_ZONE_MAX; j++) {
 			ui_dual_ref_t r = { false, zi, (uint16_t)((start + j) % z->count) };
 			if (!ref_same(&r, a) && codeplug_channel(z->channels[r.pos], &ui_tmp_ch) &&
-			    !codeplug_kind_trunked(ui_tmp_ch.kind)) {
+			    watchable(&ui_tmp_ch)) {
 				*out = r;
 				return true;
 			}

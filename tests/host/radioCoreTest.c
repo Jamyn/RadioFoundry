@@ -72,6 +72,7 @@ static struct {
 	radio_bw_t rx_bw;
 	subtone_t rx_tone;
 	int rx_calls;
+	int rx_refused;		// rx() on a frequency outside the bands
 	radio_bw_t tx_bw;
 	subtone_t tx_tone;
 	int tx_calls;
@@ -89,8 +90,13 @@ static void r_init(void) {}
 static radio_mode_t hw_mode;
 // As on the DM-1701: the modem starts only with the board in DMR mode (dm1701_dmr_enter)
 static void r_set_mode(radio_mode_t m) { hw_mode = m; hw.set_mode_calls++; sim.refuse_start = m != RADIO_MODE_DMR; }
+static bool rx_band_has(uint32_t hz);
 static bool r_rx(uint32_t hz, radio_bw_t bw, const subtone_t *t)
 {
+	if (!rx_band_has(hz)) {
+		hw.rx_refused++;
+		return false;	// as the boards do: the receiver stays where it was
+	}
 	hw.rx_hz = hz;
 	hw.rx_bw = bw;
 	hw.rx_tone = *t;
@@ -7527,6 +7533,202 @@ static void test_rx_ext(void)
 	CHECK(sm.view.vfo && rx_band_has(sm.view.ch.rx_hz));
 }
 
+// A stored channel outside the radio's bands (radio-features.md 6.2): the receiver stays on the last channel, so nothing
+// it hears may count as this one. A signal there never opens the squelch, moves the meter or stops a scan, PTT is refused
+// even with a transmit frequency in band, and the next channel works at once
+static void off_band_deaf(void)
+{
+	CHECK(sm.view.rx_off_band && sm.board_mode == RADIO_MODE_FM && hw_mode == RADIO_MODE_FM && !sm.dmr_running);
+	rx_signal(10, true);
+	hw.st.rssi_dbm = -60;
+	poll_for(400);
+	CHECK(sm.view.state == RS_IDLE && !hw.audio && !hw.led[LED_GREEN] && sm.view.rssi_dbm < -140);
+	CHECK(hw.rx_refused == 0);	// the board isn't asked: some take any frequency
+	hw.st.noise = 120;
+	poll_for(400);
+	CHECK(sm.sql_floor > RADIO_RSSI_NONE_DBM);	// the level shown there isn't the receiver's floor
+	hw.st.noise = 10;
+	int keyed = hw.tx_calls;
+	req(RREQ_PTT, 1);
+	CHECK(sm.view.state == RS_TX_DENIED && sm.view.tx_deny == TXDENY_UNLOCKED && hw.tx_calls == keyed && !hw.audio);
+	req(RREQ_PTT, 0);
+}
+
+#if CONFIG_AIR
+static bool air_engine_on(uint8_t mode)
+{
+	(void)mode;
+#if CONFIG_P25
+	if (mode == RADIO_MODE_P25) {
+		return radio_p25_running();
+	}
+#endif
+#if CONFIG_NXDN
+	if (mode == RADIO_MODE_NXDN) {
+		return radio_nxdn_running();
+	}
+#endif
+#if CONFIG_YSF
+	if (mode == RADIO_MODE_YSF) {
+		return radio_ysf_running();
+	}
+#endif
+	return false;
+}
+
+// The same for a P25, NXDN or YSF channel: its engine doesn't start on the last channel's frequency
+static void test_off_band_air(void)
+{
+	static const uint8_t modes[] = { RADIO_MODE_P25, RADIO_MODE_NXDN, RADIO_MODE_YSF };
+	static const bool built[] = { CONFIG_P25, CONFIG_NXDN, CONFIG_YSF };
+	for (unsigned i = 0; i < sizeof modes; i++) {
+		if (!built[i]) {
+			continue;
+		}
+		setup_codeplug();
+		add(3, "Air mode", 223500000, modes[i], false, 2);
+		chans[3].tx_hz = 446100000;
+		start();
+		req(RREQ_ZONE_POS, 2);
+		CHECK(sm.view.ch.mode == modes[i] && !air_engine_on(modes[i]));
+		off_band_deaf();
+		run(2000);
+		CHECK(!air_engine_on(modes[i]));
+		chans[3].rx_hz = 446100000;		// in band: it runs, and stops when it is out again
+		req(RREQ_ZONE_POS, 0);
+		req(RREQ_ZONE_POS, 2);
+		CHECK(!sm.view.rx_off_band && air_engine_on(modes[i]));
+		chans[3].rx_hz = 223500000;
+		req(RREQ_RELOAD, 0);
+		run(20);
+		CHECK(sm.view.channel_number == 3 && !air_engine_on(modes[i]));
+		off_band_deaf();
+		req(RREQ_ZONE_POS, 0);
+	}
+	rx_signal(120, true);
+	setup_codeplug();
+}
+#endif
+
+static void test_off_band(void)
+{
+	rx_ext_on = false;
+	setup_codeplug();
+	chans[1].rx_hz = 223500000;		// crossband: the transmit frequency stays in band
+	start();				// power on there
+	off_band_deaf();
+	CHECK(hw.rx_calls == 0);
+	uint8_t squelch = sm.view.squelch;
+	sm.view.squelch = 0;
+	off_band_deaf();			// not with the squelch held open either
+	sm.view.squelch = squelch;
+	req(RREQ_MONITOR, 1);
+	poll_for(100);
+	CHECK(!hw.audio);
+	req(RREQ_MONITOR, 0);
+
+	req(RREQ_ZONE_POS, 1);			// Weather, with the signal on it
+	CHECK(!sm.view.rx_off_band && hw.rx_hz == 162550000);
+	poll_for(100);
+	CHECK(sm.view.state == RS_RX && hw.audio && sm.view.rssi_dbm > -90);
+	req(RREQ_ZONE_POS, 0);			// and back: its signal stays behind
+	off_band_deaf();
+	CHECK(hw.rx_hz == 162550000);
+
+	// Outside for transmit too: the refusal names the transmit bands
+	chans[1].tx_hz = 223500000;
+	req(RREQ_ZONE_POS, 1);
+	req(RREQ_ZONE_POS, 0);
+	req(RREQ_PTT, 1);
+	CHECK(sm.view.state == RS_TX_DENIED && sm.view.tx_deny == TXDENY_BAND);
+	req(RREQ_PTT, 0);
+
+	// DMR: the modem stays off, and starts on the next DMR channel
+	uint32_t dmr_hz = chans[4].rx_hz;
+	chans[4].rx_hz = 224500000;
+	req(RREQ_ZONE_POS, 3);
+	off_band_deaf();
+	chans[4].rx_hz = dmr_hz;
+	req(RREQ_ZONE_POS, 0);
+	req(RREQ_ZONE_POS, 3);
+	CHECK(!sm.view.rx_off_band && sm.dmr_running && hw.rx_hz == dmr_hz);
+	chans[4].rx_hz = 224500000;		// from a DMR channel that runs
+	req(RREQ_RELOAD, 0);
+	run(20);
+	CHECK(sm.view.channel_number == 4);
+	off_band_deaf();
+	chans[4].rx_hz = dmr_hz;
+
+	// A hotspot sets its own frequency: the warning is the channel's, back when it ends
+	req(RREQ_ZONE_POS, 0);
+	CHECK(sm.view.rx_off_band);
+	req(RREQ_HS_ENTER, 0);
+	CHECK(sm.hotspot && !sm.view.rx_off_band);
+	req(RREQ_HS_LEAVE, 0);
+	CHECK(!sm.hotspot && sm.view.rx_off_band);
+
+#if CONFIG_SCAN
+	// A zone scan skips it, and dual watch refuses it
+	rx_signal(120, true);
+	req(RREQ_ZONE_POS, 1);
+	req(RREQ_SCAN, RSCAN_ZONE);
+	CHECK(sm.view.scan == SCAN_ZONE);
+	bool visited = false;
+	for (int i = 0; i < 6000; i++) {
+		run(1);
+		visited |= sm.view.channel_number == 1;
+	}
+	CHECK(!visited && sm.view.scan == SCAN_ZONE);
+	req(RREQ_SCAN, RSCAN_STOP);
+#if CONFIG_DUAL_WATCH
+	const ui_dual_ref_t pair[2] = { { false, 0, 1 }, { false, 0, 0 } };
+	CHECK(!ui_svc_dual(pair, 0) && sm.view.scan == SCAN_OFF);
+#endif
+	req(RREQ_ZONE_POS, 1);
+	radio_req_t dual = { RREQ_SCAN, RSCAN_DUAL, 0 };	// the debug link's: position 0 of the zone
+	radio_sm_request(&sm, &dual, now);
+	CHECK(sm.view.scan == SCAN_OFF && sm.view.channel_number == 2);
+#endif
+
+	// "RX past bands" (6.2) brings a channel in its range back, and parks it again when it goes off
+	chans[1].rx_hz = 500000000;
+	chans[1].tx_hz = 146520000;
+	req(RREQ_ZONE_POS, 0);
+	CHECK(sm.view.rx_off_band);
+	rx_ext_on = true;
+	req(RREQ_RELOAD, 0);
+	run(20);
+	CHECK(!sm.view.rx_off_band && hw.rx_hz == 500000000);
+	rx_ext_on = false;
+	req(RREQ_RELOAD, 0);
+	run(20);
+	CHECK(sm.view.channel_number == 1 && sm.view.ch.rx_hz == 500000000);
+	off_band_deaf();
+	rx_signal(120, true);
+
+#if CONFIG_DUAL_WATCH
+	// Off while dual watch talks on such a channel: PTT is refused there, never keyed on the other one
+	rx_ext_on = true;
+	req(RREQ_RELOAD, 0);
+	run(20);
+	req(RREQ_ZONE_POS, 0);
+	const ui_dual_ref_t ext[2] = { { false, 0, 0 }, { false, 0, 1 } };
+	CHECK(ui_svc_dual(ext, 0) && sm.view.scan == SCAN_DUAL);
+	for (int i = 0; i < 3000 && sm.dual_at != 1; i++) {
+		run(1);
+	}
+	CHECK(sm.dual_at == 1);
+	rx_ext_on = false;
+	req(RREQ_RELOAD, 0);
+	int keyed = hw.tx_calls;
+	req(RREQ_PTT, 1);
+	CHECK(sm.view.state == RS_TX_DENIED && sm.view.channel_number == 1 && hw.tx_calls == keyed);
+	req(RREQ_PTT, 0);
+	CHECK(ui_svc_dual(NULL, 0));
+#endif
+	setup_codeplug();
+}
+
 // ---- Error paths: the radio refuses to key, a channel without a TX frequency, retuning or scanning while
 // transmitting, the stack's own refusals, targets that end with their channel, stored emergency settings ----
 static void test_error_paths(void)
@@ -9190,6 +9392,22 @@ static void test_air_bench(void)
 	r = (radio_req_t){ RREQ_AIR_BENCH, 0, 0 };
 	radio_sm_request(&sm, &r, now);
 	CHECK(!sm.air_bench && radio_p25_running());
+	// From a channel outside the bands: the bench has no other frequency, so it doesn't key there either
+	chans[1].rx_hz = 223500000;
+	req(RREQ_ZONE_POS, 0);
+	CHECK(sm.view.rx_off_band);
+	r = (radio_req_t){ RREQ_AIR_BENCH, 1, 0 };
+	radio_sm_request(&sm, &r, now);
+	CHECK(sm.air_bench && sm.view.rx_off_band);
+	int keyed = hw.tx_calls;
+	CHECK(fake_air0.open(NULL, NULL, NULL) && fake_air0.tx_queue(&c));
+	r = (radio_req_t){ RREQ_AIR_TX, 1, 200 };
+	radio_sm_request(&sm, &r, now);
+	CHECK(!sm.bench_keyed && hw.tx_calls == keyed);
+	fake_air0.close();
+	r = (radio_req_t){ RREQ_AIR_BENCH, 0, 0 };
+	radio_sm_request(&sm, &r, now);
+	CHECK(!sm.air_bench && sm.view.rx_off_band);
 }
 
 // The codec's side (core/p25/p25_codeplug.c, tested in p25CodeplugTest): a stored channel's set-up, by number, and
@@ -9835,6 +10053,18 @@ static void test_p25_trunk(void)
 	CHECK(hw.rx_hz == TS_CC1 && hw.rx_bw == RADIO_BW_12K5);
 	run(1500);
 	CHECK(v->trunk == RADIO_P25_TRUNK_CONTROL && hw.rx_hz == TS_CC1 && sm.view.state == RS_IDLE);
+	// Its record's own frequency outside the bands: the system says where to listen, so it runs all the same
+	chans[3].rx_hz = 223500000;
+	req(RREQ_ZONE_POS, 0);
+	req(RREQ_ZONE_POS, 2);
+	CHECK(!sm.view.rx_off_band && radio_p25_trunked());
+	run(1500);
+	CHECK(v->trunk == RADIO_P25_TRUNK_CONTROL && hw.rx_hz == TS_CC1);
+	chans[3].rx_hz = TS_CC1;
+	req(RREQ_ZONE_POS, 0);
+	req(RREQ_ZONE_POS, 2);
+	run(1500);
+	trunk_loads = 1;
 	p25t_view_text(buf, sizeof buf);
 	CHECK(strstr(buf, "p25t.built=1\np25t.on=1\np25t.state=2\np25t.cc=0\n") != NULL);
 	CHECK(strstr(buf, "p25t.nac=659\np25t.wacn=674849\np25t.sysid=755\np25t.rfss=1\np25t.site=7\n") != NULL);
@@ -10873,6 +11103,7 @@ static void test_p25(void)
 	test_p25_rx();
 	test_p25_begin_retry();
 	test_p25_stored();
+	test_off_band_air();
 #if CONFIG_SCAN
 	test_p25_scan();
 #if CONFIG_DUAL_WATCH
@@ -12132,6 +12363,7 @@ static void test_nxdn(void)
 #endif
 	test_nxdn_mode();
 	test_nxdn_stored();
+	test_off_band_air();
 #if CONFIG_SCAN
 	test_nxdn_scan();
 #if CONFIG_P25
@@ -13514,6 +13746,24 @@ static void test_t3_send_refused(void)
 	sim.repeater = false;
 }
 
+// A control channel outside the bands stays the engine's to leave: not a channel the radio can't tune
+static void test_t3_off_band(void)
+{
+	dmr_start(true);
+	sim.repeater = true;
+	t3_stage_start();
+	req(RREQ_T3, RADIO_T3_STOP);
+	run(100);
+	radio_t3_setup_t *s = radio_t3_staged();
+	s->cfg.ctrl[0].rx_hz = s->chans[0].rx_hz = 223500000;
+	req(RREQ_T3, RADIO_T3_START);
+	run(100);
+	CHECK(sm.view.ch.rx_hz == 223500000 && sm.dmr_running && !sm.view.rx_off_band);
+	req(RREQ_T3, RADIO_T3_STOP);
+	run(100);
+	sim.repeater = false;
+}
+
 static void test_t3_talk(void)
 {
 	dmr_start(true);
@@ -14656,15 +14906,18 @@ static void test_t3_system_late(void)
 {
 	t3_cp_zone(T3_OPT_PRIVATE, 0, 0, NULL);
 	t3_cp_tag(7, 1);			// "Ops A" names system 1, which has no record yet
+	chans[7].rx_hz = 223500000;		// outside the bands: without a system it is what the radio would tune
 	req(RREQ_ZONE, 2);
 	req(RREQ_ZONE_POS, 0);
 	t3_site_run(300);
+	CHECK(sm.view.rx_off_band && !sm.dmr_running);
+	CHECK(sm.view.data_deny == TXDENY_UNLOCKED);
 	CHECK(sm.view.channel_number == 7 && radio_t3v.sys == 2 && radio_t3v.unavail && !radio_t3v.on &&
 	      sm.view.ch.rx_only);
 	t3_cp_system(1, T3_OPT_PRIVATE, 0, 0, NULL);
 	t3_site_run(600);
 	CHECK(sm.view.channel_number == 7 && radio_t3v.sys == 2 && !radio_t3v.unavail && radio_t3v.on &&
-	      radio_t3v.state == T3_CAMPED);
+	      radio_t3v.state == T3_CAMPED && !sm.view.rx_off_band);
 	t3_cp_done();
 }
 
@@ -15993,6 +16246,7 @@ int main(void)
 #if CONFIG_DMR_TRUNK_TX
 	test_t3_at();
 	test_t3_talk();
+	test_t3_off_band();
 	test_t3_send_refused();
 	test_t3_foacsu_ptt_release();
 	test_t3_incoming_foacsu();
@@ -16074,6 +16328,7 @@ int main(void)
 	test_soft_volume();
 	test_side_keys();
 	test_rx_ext();
+	test_off_band();
 	test_error_paths();
 	test_ptt_line_stuck();
 	test_hotspot();

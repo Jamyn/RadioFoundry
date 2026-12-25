@@ -626,6 +626,27 @@ static void test_busy_channel(void)
 	CHECK(hw.starts == 1);
 }
 
+// From a channel outside the radio's bands (radio-features.md 6.2), which reads as no signal: the beacon's carrier sense
+// is still the receiver's own on the APRS frequency, so it waits for a clear one there too
+static void test_busy_off_band(void)
+{
+	reset();
+	chan.rx_hz = 223500000u;
+	chan.tx_hz = 223500000u;
+	req(RREQ_RELOAD, 0);
+	aprs_set_test_call("Q1TST");
+	configure(60, false);
+	CHECK(sm.view.rx_off_band);
+	hw.noise_on_aprs = 30;	// a carrier on 144.390
+	run(71u * 1000u);
+	aprs_view_t v;
+	aprs_get_view(&v);
+	CHECK(v.rf_busy == 1 && hw.tx_calls == 0 && hw.starts == 0 && sm.view.rx_off_band);
+	hw.noise_on_aprs = 120;
+	run(20u * 1000u);
+	CHECK(hw.starts == 1 && hw.tx_hz == APRS_HZ);
+}
+
 // The wait after a busy or failed try is only for the try that follows it. Its time stamp is not compared again
 // later: half the clock's range on (24.8 days) it would read as still to come, and nothing would be sent
 static void test_retry_wait_uptime(void)
@@ -2236,6 +2257,23 @@ static void test_rx_release_on_retune(void)
 	CHECK(sm.scan.kind == SCAN_DUAL && pcm.starts > starts + 3 && retune_while_aprs == 0);
 	req(RREQ_SCAN, RSCAN_STOP);
 #endif
+	// An APRS frequency of the user's outside the bands, the channel on it: the receiver isn't there, so nothing to decode
+	aprs_cfg_t c;
+	aprs_get_cfg(&c);
+	c.region = APRS_REGION_CUSTOM;
+	c.freq_hz = 223500000u;
+	aprs_set_cfg(&c, now);
+	chan.rx_hz = c.freq_hz;
+	req(RREQ_RELOAD, 0);
+	req(RREQ_ZONE_POS, 0);
+	run(200);
+	CHECK(sm.view.rx_off_band && !aprs_rx_listening());
+	c.freq_hz = CH_HZ;		// the same set-up in band: it listens
+	aprs_set_cfg(&c, now);
+	chan.rx_hz = c.freq_hz;
+	req(RREQ_RELOAD, 0);
+	run(200);
+	CHECK(!sm.view.rx_off_band && aprs_rx_listening());
 	fake_tap.caps = 0;
 }
 
@@ -2714,6 +2752,7 @@ int main(void)
 	test_afsk_not_ready();
 	test_min_interval();
 	test_busy_channel();
+	test_busy_off_band();
 	test_retry_wait_uptime();
 	test_bcast_channel();
 	test_ptt_cuts();

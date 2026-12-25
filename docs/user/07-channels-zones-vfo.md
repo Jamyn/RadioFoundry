@@ -582,5 +582,10 @@ Either way you can type any frequency, 90.2 for example. In the air band **Auto*
 
 ## Channels the radio can't use
 
-Channels outside the radio's bands don't transmit ("Outside ..."). Receive-only channels show "RX only" as the talk
-target.
+On a channel with its receive frequency outside the radio's bands, Home shows "Can't tune this frequency". The radio
+stays silent there and doesn't transmit. Scan skips the channel, and dual watch doesn't use it. A codeplug made for
+another radio can hold such channels. If the frequency is in the range of **Settings > Advanced > RX past bands**, turn
+that setting on to receive it.
+
+A channel with only its transmit frequency outside the bands receives as usual but doesn't transmit. Receive-only
+channels show "RX only" as the talk target.
