@@ -32,14 +32,15 @@ No data sheet was found. Each register's meaning below is inferred from the valu
 | Address byte, read | `reg & 0x7F \| 0x80` | `(reg & 0x7F) << 1 \| 1` |
 | rfbus attach | `rfbus_3w_attach` | `rfbus_3w_attach_lsb` |
 
-A board whose slots may hold either class probes each chip alone, the QA4818N class first:
+A board whose slots may hold either class probes each chip alone, the WX4818N class first, one try of each class in turn
+for up to 101 rounds:
 
 | Step | Writes and reads | Answer |
 |---|---|---|
-| QA4818N (`qa4818_probe`) | 0x7F = 0, then up to 101 times: read 0x00, 1 ms | 0x7813 |
-| WX4818N (`wx4818n_probe`) | 0x50 = 1, 0x58 = 0xF1F0, then up to 101 times: 0x57 = 0xA888, 1 ms, read 0x57, 1 ms | 0xA888 read back |
+| WX4818N (`wx4818n_probe`) | 0x50 = 1, 0x58 = 0xF1F0, 0x57 = 0xA888, 1 ms, read 0x57, 1 ms | 0xA888 read back |
+| QA4818N (`qa4818_probe`) | 0x7F = 0, read 0x00, 1 ms | 0x7813 |
 
-A chip that answers the first probe answers at once (one read). The worst case, an empty slot, costs about 300 ms.
+A chip that answers does so in the first round. The worst case, an empty slot, costs about 300 ms.
 
 ## 2. Run states and frequency
 
@@ -129,7 +130,7 @@ bits are.
 | Receive CTCSS | detector threshold (0x2E, tag 0xE000) per standard tone, the word, 0x2485, word + 0x50 \| 0x4000, word - 0x50 \| 0x6000, 0x2C = 0x3850, then the 0x2D mode |
 | DCS words | (w & 0xFFF) \| 0x8000, ((w >> 12) & 0x7FF) \| 0xA000, 0x0B03, 0x2B03, with w from `subaudio_dcs_word` |
 | Transmit level | 0x2E tag 0xC000, bits 9:7 an octave and bits 6:0 a mantissa: deviation about 17 Hz × 2^octave × (1 + mantissa / 128), bits above 9 ignored. A 25 kHz channel adds one octave (0x80, twice the deviation), up to 0x3FF |
-| DCS inversion | by the 0x2D mode word (0x3294 inverted, 0x3214 normal); the code is never complemented |
+| DCS inversion | by the 0x2D mode word (0x3294 normal, 0x3214 inverted) in transmit. Receive uses 0x3214 for both, and 0x0E says which was heard. The code is never complemented |
 | Tone off (transmit) | 0x2F = 0x0A0F, 0x2D = 0x3205 |
 | Detector restart | 0x2F = 0x8A0F, then 0x0A0F |
 

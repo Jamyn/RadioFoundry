@@ -2,8 +2,8 @@
 # MD-9600: hosting the AMBE+2 codec
 
 Status: format description and a map and install profile for each of 39 TYT and Retevis original firmware files (03.28
-to 126.61, below). The codecs were run in a host instruction set emulator (measured); no MD-9600 has run any of them, the V5
-(26.xx) ones included.
+to 126.61, below). The codecs were run in a host instruction set emulator (measured). DMR voice with the codec works
+on air on a V1-V3 MD-9600. No V4 radio has run it, and DMR transmit drops out on one V4A/V5 radio (issue 750).
 
 Rule: the radio runs exactly the codec its own TYT firmware shipped. The user's machine extracts it from a firmware
 file the user supplies. No codec bytes go in this repository or in released binaries. Any MD-9600 firmware version is the

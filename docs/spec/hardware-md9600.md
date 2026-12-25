@@ -11,11 +11,11 @@ as two analog levels, a GPS option, and USB full speed on the MCU's own OTG_FS c
 no AT1846S and no RF transceiver chip at all; the HR_C6000 sees a 450 kHz IF from the IF receiver chip.
 
 TYT changed the synthesizer and IF parts during production. The board revision decides how the synthesizers (and on
-V5 the IF) are programmed, and **nothing in the firmware can read the revision**, so a build is made per revision (section 16).
+V5 the IF) are programmed. The firmware can tell V4A / V5 boards from the older ones, but not V1-V3 from V4. One image
+holds every revision's driver and picks one at start-up (19.3).
 
-Status (2026-10-20): **nothing in this file has been checked on a radio.** No MD-9600 is in hand, and every value is
-unverified until one is. RadioFoundry builds for it and drives FM receive on every board revision (section 19). Section
-17 lists every open question.
+Status: section 19 says what has been checked on a V1-V3 radio. V4 boards have not run on a radio. Every other value is
+unverified unless marked. Section 17 lists every open question.
 
 Conventions: register values are hex; HR_C6000 registers are written `page:reg = value` as in
 [modem-hrc6000.md](modem-hrc6000.md). Frequencies are given in Hz or MHz. A value marked `(datasheet)` is from the
@@ -68,7 +68,7 @@ applied, used for the standby flag (10.2) and for non-permanent settings.
 |---|---|---|
 | PA0 | ADC1 IN0: VHF RSSI |  |
 | PA1 | ADC1 IN1: supply voltage | 10.3 |
-| PA2 | ADC123 IN2: QT_DQT_IN, sub-audio tone input, sampled by ADC3 | ADC3 (unverified) |
+| PA2 | ADC123 IN2: QT_DQT_IN, sub-audio tone input, sampled by ADC2 for sub-audio detection | tone squelch checked on a radio |
 | PA3 | ADC1 IN3: VOX / mic level | the only mic level input (no separate "mic" signal). A level tap, not the audio: 3-4 counts with the mic quiet, unmoved by a beep in the speaker (2026-11-03). VOX reads it (`power_md9600.c`) |
 | PA4 | DAC1: TV_U, UHF receiver front-end tuning |  |
 | PA5 | DAC2: APC_TV_V, **shared** TX power (APC) reference and VHF receiver front-end tuning |  |
@@ -102,7 +102,7 @@ applied, used for the standby flag (10.2) and for non-permanent settings.
 | Pin | Function | Notes |
 |---|---|---|
 | PC0 / PC1 / PC2 | HR_C6000 timeslot / system / RF TX interrupts (EXTI0-2, falling edge) | see 4.4 for the RF TX line |
-| PC3 | ADC2 IN13: RX_2T_5T (discriminator audio), sampled with DMA for sub-audio tone detection | unverified |
+| PC3 | ADC3 IN13: RX_2T_5T (discriminator audio), sampled with DMA | unverified |
 | PC4 | RF_APC_SW, PA power loop on |  |
 | PC5 | ADC1 IN15: VHF noise level |  |
 | PC6 | Display_Light: LCD and key backlight, TIM8 CH1 PWM (AF3) | unverified, 7.3 |
@@ -163,13 +163,13 @@ debugger has to connect under reset (D for the pins; the consequence ours).
 | EXTI0/1/2 (PC0-PC2) | HR_C6000 timeslot / system / RF TX, priority 5 |  |
 | EXTI15_10 (PB10) | Channel encoder A, both edges, priority 5 |  |
 | DMA1 Stream0 ch0 / Stream5 ch2 | I2S3 RX / I2S3ext TX, circular | as the DM-1701 |
-| DMA2 Stream2 ch4 | USART1 RX (GPS), circular |  |
+| DMA2 Stream2 ch0 | TIM8 CH3: FM transmit audio from a host, by PWM on PC8 (19.9) |  |
 | DMA1 Stream1 / Stream3 ch4 | USART3 RX / TX (remote head only) |  |
 | TIM8 CH1 / CH2 / CH3 | PWM on PC6 (backlight), PC7 (sub-audio tone), PC8 (beep): prescaler 9, period 256, about 28 kHz at 72 MHz. CH4's pin (PC9) is a GPIO | unverified |
 | TIM6 | DAC2 trigger at 10 kHz for the PA power ramp | unverified |
 | ADC1 | 8-channel scan with DMA (10.3) | unverified |
-| ADC2 | IN13 (PC3, discriminator audio), circular DMA, for sub-audio tone detection | unverified |
-| ADC3 | IN2 (PA2, QT_DQT_IN) | unverified |
+| ADC2 | IN2 (PA2, QT_DQT_IN), circular DMA, for sub-audio tone detection | checked on a radio |
+| ADC3 | IN13 (PC3, discriminator audio), circular DMA | unverified |
 
 ---
 
@@ -683,7 +683,7 @@ the V16.45 ones 0x20001BB0.
 
 ### 14.4 Flashing: stock bootloader and stub
 
-Nothing below has run on an MD-9600 yet: every row is unverified.
+The flash stub's writes have been checked on a V1-V3 radio. Section 15 says what has been seen of the bootloader.
 
 | Route | When | How |
 |---|---|---|
@@ -695,7 +695,7 @@ SCK, PB14 MISO, PB15 MOSI, AF5), chip select PB12, mode 3, at most 4.5 MHz, the 
 the stub runs, an 8 MHz crystal, the bootloader ending at 0x0800C000. The stub never touches SPI1 / PD7, the HR_C6000's
 voice port here.
 
-An update with the stub writes the changed sectors of 3-8 only. It leaves the codec in sectors 9-11 alone unless the
+An update with the stub writes the changed sectors of 3-9 only. It leaves the codec in sectors 10-11 alone unless the
 image is merged with the codec (`rfoundry_md9600_codec.bin`), and never touches the bootloader in 0-2. Sector 3 is erased
 first and its first word written last, so an interrupted update leaves the application invalid. Whether the TYT
 bootloader then stays in DFU on its own, as the DM-1701's does, is unverified. If it doesn't, the key combination of
@@ -1013,7 +1013,8 @@ A row whose points are all 0xFF or all 0x00 has no value. Rows interpolate linea
 continue the last slope past the top point. Front-end tuning without a value is mid scale (2048). The four band edges
 are sorted by value, so the order of the halfwords in the block doesn't matter: the two below 300 MHz are VHF, the two
 above UHF, and anything else (a nibble above 9, three edges in one band, two equal) gives none. With the backlight bit
-set, any brightness above 0 drives the backlight fully on. Transmit stays refused whatever the PA rows hold.
+set, any brightness above 0 drives the backlight fully on. Transmit needs a confirmed revision (19.3) and PA rows
+that give a drive for the power level at the frequency (5.6, 19.8).
 
 ### 19.6 Debug link keys
 
@@ -1056,7 +1057,7 @@ supply, and the receiver tuned when the revision is driven. It never transmits a
 | TYT's CPS | not supported: its command set is unknown (17 #21). Nothing of it is implemented |
 | ROM DFU | debug link REBOOT mode 1 ([debuglink.md](debuglink.md) 3.11), only at RDP level 0, with the same safe pin levels as at power-up first (`board_sysboot_prepare`) |
 | TYT bootloader | the stock route (14.1, 14.2): keys held at power-up, then DFU with the MD-9600 key |
-| Flash stub | `CONFIG_STUB_ENTRY` (off by default, as on the DM-1701; in the maximal configuration): `board_stub_prepare` switches the transmitter off first, then the shared STM32F4 stub runs with this radio's board record (14.4). Not tried on this radio |
+| Flash stub | `CONFIG_STUB_ENTRY` (on by default with the host link): `board_stub_prepare` switches the transmitter off first, then the shared STM32F4 stub runs with this radio's board record (14.4). Writes checked on a V1-V3 radio |
 
 The rfoundry board entry, the web flasher's radio entry and the release images come from `boards/md9600/board.toml`.
 
@@ -1082,28 +1083,28 @@ synthesizer stays on the carrier. DMR receive uses the 12.5 kHz IF setting.
 
 DMR transmit (`CONFIG_MD9600_DMR_TX`): the HR_C6000 glue's prepare hook runs steps 1-4 without the waits (TX VCO on the
 carrier, receivers off) at the start of a transmission, and the task waits the synthesizer's transmit settle (step 4)
-plus 1 ms. Each burst then, 0.7 ms after the RF TX interrupt (a timer, no waits in an interrupt): the band's
-T5 on, 500 us,
-RF_APC_SW on, the APC reference up in 4 steps of 100 us; at its end the same ramp down, RF_APC_SW off, T5 off. The
-end is timed too: the key timer starts the ramp down at the last symbol's end (27.5 ms after the first, from the RF TX
-interrupt), and the carrier is off 0.85 ms after it, inside the slot's guard. The modem's timeslot interrupt comes
-1.85 ms after the last symbol: dropped there, the carrier stayed at full power 0.6 ms into the slot after and was off
-2.0 ms after the last symbol (SDR bench, the three lowest levels). The interrupt still ends a burst the timer did not
-(an SFR's, a BS outbound's). T5 alone leaks the carrier about 13 dB under full power, and that counts as on air: keyed at the
-interrupt itself (about 1.3 ms ahead of the slot), every burst was 31.7-31.9 ms long at floor + 10 dB on the SDR bench
-(2026-11-06, 461.4625 MHz, lowest power; the bench allows 27-31.5 ms). Delayed, full power still comes about 0.2 ms
-after the slot boundary, inside the guard ahead of the payload. The split duplex TX half (a BS outbound) keys once and
-has no guard: its slot starts with the CACH. Its key-up is timed from the slot clock instead, full power 6 ms ahead of
-a timeslot interrupt, after that slot's sync (`docs/spec/modem-hrc6000.md` 9.1). The receiver comes back at the last burst's PA
-drop when the engine says no burst follows (`hrc_glue_dmr_tx_last_out`), else at the slot engine's TX done, on every
-channel, with the receive column's synthesizer, front-end and line steps and no waits. Back only at TX done, the
-receiver was set up a slot later, as an answer starting at our last burst's end came in. On a split channel a
+plus 1 ms. Each burst then follows the key-up rule below. If the calibration gives no top level at the frequency, the
+burst is instead keyed 0.7 ms after the RF TX interrupt (a timer, no waits in an interrupt): the band's T5 on, 500 us,
+RF_APC_SW on, the APC reference up in 4 steps of 100 us; at its end the same ramp down, RF_APC_SW off, T5 off. The end
+is timed too: the key timer starts the ramp down at the last symbol's end (27.5 ms after the first, from the RF TX
+interrupt), and the carrier is off 0.85 ms after it, inside the slot's guard. The modem's timeslot interrupt comes 1.85
+ms after the last symbol: dropped there, the carrier stayed at full power 0.6 ms into the slot after and was off 2.0 ms
+after the last symbol (SDR bench, the three lowest levels). The interrupt still ends a burst the timer did not (an
+SFR's, a BS outbound's). T5 alone leaks the carrier about 13 dB under full power, and that counts as on air: keyed at
+the interrupt itself (about 1.3 ms ahead of the slot), every burst was 31.7-31.9 ms long at floor + 10 dB on the SDR
+bench (2026-11-06, 461.4625 MHz, lowest power; the bench allows 27-31.5 ms). Delayed, full power still comes about 0.2
+ms after the slot boundary, inside the guard ahead of the payload. The split duplex TX half (a BS outbound) keys once
+and has no guard: its slot starts with the CACH. Its key-up is timed from the slot clock instead, full power 6 ms ahead
+of a timeslot interrupt, after that slot's sync (`docs/spec/modem-hrc6000.md` 9.1). The receiver comes back at the last
+burst's PA drop when the engine says no burst follows (`hrc_glue_dmr_tx_last_out`), else at the slot engine's TX done,
+on every channel, with the receive column's synthesizer, front-end and line steps and no waits. Back only at TX done,
+the receiver was set up a slot later, as an answer starting at our last burst's end came in. On a split channel a
 wake-up then hears the repeater's answer (left on the carrier, every key-up to a repeater that was down ended in
 `no_repeater`). On simplex the reply to a confirmed packet comes in the next frame, 30 ms after the last burst, before
-the radio task ends the transmission. That end goes through the modem glue's shared path (`docs/spec/dmr-modem.md`
-6.4): with the receiver back from TX done, the board's `tx_end` keeps the synthesizer and only sets the front-end tune
-again (on VHF it shares the DAC with the PA drive, which the end of the transmission zeroes); `rx()` is a full set-up. An SFR receives between its bursts
-(below).
+the radio task ends the transmission. That end goes through the modem glue's shared path (`docs/spec/dmr-modem.md` 6.4):
+with the receiver back from TX done, the board's `tx_end` keeps the synthesizer and only sets the front-end tune again
+(on VHF it shares the DAC with the PA drive, which the end of the transmission zeroes); `rx()` is a full set-up. An SFR
+receives between its bursts (below).
 
 SFR (`CONFIG_SFR`; the transmission receives between its bursts, `docs/spec/sfr.md` 3 item 1, gotchas 14.6): at each
 burst's end, after the ramp down, the synthesizer goes back to the receive LO (receivers on, RX VCOs, the words, the
@@ -1161,8 +1162,8 @@ the VHF synthesizer set for 145 MHz receive. On V4A / V5 the LMX2571 reset goes 
 an input.
 
 Transmit is refused unless all hold: the build has `CONFIG_MD9600_TX` (on by default); the revision is confirmed
-(19.3); the frequency is in a band; the calibration's PA rows are present at every point and rise with the power
-level (11.2). A refusal or a bus failure leaves the PA loop and both T5 off and the receiver back on. While the
+(19.3); the frequency is in a band; the calibration gives a drive for the power level at the
+frequency (5.6). A refusal or a bus failure leaves the PA loop and both T5 off and the receiver back on. While the
 revision isn't confirmed, PTT says what to set (the core's `TXDENY_HWOPT`), never a band.
 
 Calibration as the RF code uses it (11.2, all unverified): front-end tuning, PA drive per level (5 W row 0x20, 10 W
@@ -1205,7 +1206,7 @@ The board's own switches, in `boards/md9600/board.mk` and `config.mk` (the share
 | `MD9600_REV_DEFAULT` | `v5` (default), `v4` or `v1v3`: the board revision driven when the AK2365A read test gives no verdict, none is stored and the probe gives none either (19.3) |
 | `MD9600_REV_PROBE` | `1`: the receiver probe at start-up picks the revision when none is stored. Off (`0`) until its thresholds are measured |
 | `CONFIG_MD9600_V1V3` / `_V4` / `_V5` | `y` (default) or `n`: the synthesizer driver per board revision: V1-V3 (SKY72310 and the AK2365A IF receivers), V4 (the 24-bit "PLL1590" part and the AK2365A), V4A / V5 (LMX2571). All on, one image runs every revision; fewer make a smaller image for those boards. At least one must be on (19.3) |
-| `CONFIG_MD9600_TX` | `y` (default) or `n`: the transmit sequence (`boards/md9600/rfseq_md9600.c`). Built, transmit is still refused until the board revision is confirmed (detected, or set by a person: 19.3) and the PA calibration rows look plausible (19.8) |
+| `CONFIG_MD9600_TX` | `y` (default) or `n`: the transmit sequence (`boards/md9600/rfseq_md9600.c`). Built, transmit is still refused until the board revision is confirmed (detected, or set by a person: 19.3) and the calibration gives the power level at the frequency (5.6) |
 | `CONFIG_MD9600_DMR_TX` | `y` (default) or `n`: DMR transmit, the per-burst RF keying of 19.8 from the HR_C6000 glue. Needs `CONFIG_MD9600_TX`, and keys only where it allows transmit |
 
 The 16.8 MHz TCXO has no control line (5.2), so the reference trim (`REF_TRIM`) programs each synthesizer for

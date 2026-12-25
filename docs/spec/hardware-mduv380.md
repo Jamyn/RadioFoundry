@@ -13,16 +13,16 @@ This file lists **only what differs from the DM-1701**. Everything not mentioned
 [hardware-dm1701.md](hardware-dm1701.md) (RadioFoundry's working board, `boards/dm1701`), and that file's section 17 already
 holds a variants table this file expands.
 
-Status: **nothing in this file has been run on an MD-UV380.** Where a value says "the TYT 19.26 images", it was read
+Status: a Retevis RT3S GPS has settled some of this file (section 14). The other values are unverified until a radio
+confirms them. Where a value says "the TYT 19.26 images", it was read
 from the four TYT 19.26 images ([codec-mduv380.md](codec-mduv380.md)): that settles what the vendor software does, not
 what a radio does. The port is `boards/mduv380` on the family's shared
 code in `boards/uv380_family`: every difference below is an entry of `uvf_variant` or `uvf_key_matrix` in
 `boards/mduv380/board.c`, a pin in `boards/uv380_family/pins.h`, or the `POWER` build option. The order to check them on
 a radio is [mduv380-bringup.md](../testing/mduv380-bringup.md).
 
-Values marked `(unverified)` are not confirmed on a radio or in a datasheet; `?` means not found or contradictory. As nothing
-in this file has been run on an MD-UV380, treat every value as unverified until a radio confirms it. Values marked
-"(images)" are read from the TYT 19.26 images. Sources: the
+Values marked `(unverified)` are not confirmed on a radio or in a datasheet; `?` means not found or contradictory.
+Values marked "(images)" are read from the TYT 19.26 images. Sources: the
 DM-1701 spec ([hardware-dm1701.md](hardware-dm1701.md)) and the codec spec ([codec-mduv380.md](codec-mduv380.md)).
 
 ---

@@ -316,10 +316,11 @@ areas, and some give 0x35 another meaning (a mode switch), so for any other manu
 before the chip sees anything.
 
 The host (`stubtool.py --secreg FILE`) reads all three into 768 bytes, each checked by its CRC-32, and prints the lock
-bits. `--write-secreg FILE --confirm-secreg` refuses a file that isn't 768 bytes, reads the registers, writes only the
-ones that differ, refuses before sending anything when one of those is locked, saves the old 768 bytes to
-`--backup-dir` (never inside a work tree), and reads all three again at the end. Power lost between a register's erase
-and its program leaves it erased: the saved file puts it back.
+bits. `--write-secreg FILE --confirm-secreg` refuses a file that isn't 768 bytes, reads the registers and writes only
+the ones that differ. It refuses before it writes anything when one of those is locked, or is a protected region of the
+board (`[[flash.protect]]` in its `board.toml`). It saves the old 768 bytes to `--backup-dir` (never inside a work
+tree), and reads all three again at the end. Power lost between a register's erase and its program leaves it erased: the
+saved file puts it back.
 
 ## 7. Update order and recovery
 

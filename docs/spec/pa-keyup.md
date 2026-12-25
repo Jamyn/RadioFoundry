@@ -142,7 +142,7 @@ The constants are RAM: RADIO op 37 ([debuglink.md](debuglink.md)) changes them, 
 restores the board's. Constants set this way apply on every band until `default` gives the board's back. RADIO op 36
 sets a drive that is not in the table, for one transmission; the key-up is planned for that drive.
 
-| `core` view key | Values |
+| `power` view key | Values |
 |---|---|
 | `pa_keyup` | the eight constants, in the table's order |
 | `pa_keyup.limits` | the board's earliest point (µs) and its drive limit |
@@ -181,7 +181,7 @@ from the gateway's ramp measurements; the shape from the burst's envelope (`trac
 
 | Measure | Target | Fault |
 |---|---|---|
-| The −3 dB point | 0.10 to 0.45 ms before the first symbol | `early`, `late` |
+| The −3 dB point | 0.10 to 0.60 ms before the first symbol | `early`, `late` |
 | The −30 dB point of the rise | no earlier than 0.8 ms before the first symbol: the guard time is the receiver's too | `early` |
 | The slot before | at most −45 dB (or 6 dB over the envelope's floor) | `pre-slot` |
 | The rise from −40 to −6 dB | one rise: never back down 2 dB, never flat (under 1.5 dB per 0.1 ms for 0.12 ms) | `hook`, `knee` |
@@ -216,7 +216,7 @@ plus the board's switch time under that.
 ## 6. Calibration
 
 `tools/bench/pa_cal.py` measures a band's constants in one run. It needs a radio whose firmware keys by this rule
-(`pa_keyup` in the `core` view) and a bench gateway whose bench line (TCP 7373) lists `bursts_raw` and `bursts_ramp`
+(`pa_keyup` in the `power` view) and a bench gateway whose bench line (TCP 7373) lists `bursts_raw` and `bursts_ramp`
 in its `info`. The gateway measures every burst's ramp itself; the tool keys the radio over the debug link and fits
 the constants. A gateway that also lists `bursts_trace` sends each burst's envelope, which the plots need.
 

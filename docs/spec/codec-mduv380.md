@@ -2,7 +2,8 @@
 # MD-UV380 / MD-UV390: hosting the AMBE+2 codec
 
 Status: format description, against the reference build ([codec-placement.md](codec-placement.md)). The codec of
-every build below was run in a host instruction set emulator (measured); nothing has run on a radio.
+every build below was run in a host instruction set emulator (measured). On a radio the merged codec passes the
+start-up check; DMR voice through it has no test record yet.
 
 Rule: the radio runs exactly the codec its own TYT firmware shipped. The user's machine extracts it from a firmware
 file the user supplies. No codec bytes go in this repository or in released binaries.

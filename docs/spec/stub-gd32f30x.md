@@ -19,7 +19,8 @@ cycle. Which radios are on this platform: [feature-matrix.md](../feature-matrix.
 | Host tool test | `tests/host/gd32stubSim.c` with `f4stub_wire_check.py --gd32`: the host tool against the real engine; `f4stub.py --self-test`; `site/tests/f4stub.test.mjs` |
 | Switch | `CONFIG_STUB_ENTRY`, on by default (`config/features.mk`) |
 
-Status (2026-10-31): built and host tested, host tools included. Nothing has run on a radio.
+Status: built, host tested and run on a radio of this platform (`tested = true` in the `[flash.stub]` of its board's
+`board.toml`).
 
 ## 1. Differences from the STM32F4 stub
 
@@ -204,7 +205,7 @@ this platform yet.
 | Item | Why it matters |
 |---|---|
 | The bootloader with an erased application | seen on a radio of this platform: its bootloader doesn't stay in its update mode when it finds the first application word erased. It starts nothing, shows nothing and doesn't come up on USB until the update-mode keys (that radio's hardware page). So an install cut short is finished in one of two ways. While the radio is still on, the stub runs and holds the power latch: the same command again attaches to the stub and carries on, with no reset or power cycle ([stub-stm32f4.md](stub-stm32f4.md) 7). Once the radio was switched off: remove all power (supply or battery, and the USB cable) for 15 s, hold the update-mode keys while power is connected, and install in update mode. `--boot reset` refuses an uncommitted application (`--force` resets anyway) |
-| Hardware | nothing has run on a radio: the adopt and cold USB starts, the FMC erase and program, the entry itself |
+| Hardware | the stub has run on a radio of this platform. Still to check one by one: the adopt and cold USB starts, the FMC erase and program and the entry itself |
 | A flasher route | the web flasher's update backends for these radios use the vendor update mode only |
 
 The switch is on: the code is written. What is untested is recorded in each radio's bring-up page.
