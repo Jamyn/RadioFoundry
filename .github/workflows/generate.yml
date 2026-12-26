@@ -6,7 +6,12 @@ permissions:
   contents: read
 jobs:
   generate:
+    name: generate (extensions ${{ matrix.extensions }})
     runs-on: windows-2025
+    strategy:
+      fail-fast: false
+      matrix:
+        extensions: [hidden, shown]   # Explorer's setting changes how the Save dialog reads a file name
     timeout-minutes: 10
     defaults:
       run:
@@ -17,7 +22,9 @@ jobs:
         run: |
           $ProgressPreference='SilentlyContinue'
           $f="$env:RUNNER_TEMP\cps.exe"
-          Invoke-WebRequest -UseBasicParsing 'https://www.opengd77.com/downloads/PC_CPS/Latest/OpenGD77CPSInstaller_E2026.05.26.01.exe' -OutFile $f
+          foreach($n in 1..4){
+            try{ Invoke-WebRequest -UseBasicParsing 'https://www.opengd77.com/downloads/PC_CPS/Latest/OpenGD77CPSInstaller_E2026.05.26.01.exe' -OutFile $f; break }
+            catch{ if($n -eq 4){ throw }; "try $n failed: $_"; Start-Sleep (15*$n) } }
           $h=(Get-FileHash $f).Hash; "installer sha256 $h"
           if($h -ne '74B5D81E1076D3213CE3ECC57B112601A9502B33AE43EC1B6543447887A3CA18'){ throw 'unexpected installer' }
       - name: Install the CPS
@@ -28,10 +35,14 @@ jobs:
           Get-Process OpenGD77CPS -ErrorAction SilentlyContinue | Stop-Process -Force
       - name: Generate the samples
         timeout-minutes: 5
-        run: ./generate.ps1 -FirstStart
+        run: |
+          $k='HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'
+          Set-ItemProperty $k HideFileExt $(if('${{ matrix.extensions }}' -eq 'hidden'){1}else{0}) -Type DWord
+          "HideFileExt=$((Get-ItemProperty $k).HideFileExt)"
+          ./generate.ps1 -FirstStart; exit $LASTEXITCODE
       - name: Keep a screenshot if it failed
         if: failure() && hashFiles('failure.png') != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
         with:
-          name: failure-screenshot
+          name: failure-screenshot-${{ matrix.extensions }}
           path: failure.png

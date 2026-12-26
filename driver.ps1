@@ -14,11 +14,13 @@ public class W {
   [DllImport("user32.dll")] static extern int GetDlgCtrlID(IntPtr h);
   [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
   [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern IntPtr SendMessageTimeout(IntPtr h, uint m, IntPtr w, StringBuilder l, uint f, uint t, out IntPtr r);
+  [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern IntPtr SendMessageTimeout(IntPtr h, uint m, IntPtr w, IntPtr l, uint f, uint t, out IntPtr r);
   [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
   static Ctl C(IntPtr h){ var c=new StringBuilder(256); GetClassName(h,c,256); var t=new StringBuilder(1024); IntPtr r; SendMessageTimeout(h,0xD,(IntPtr)1024,t,2,300,out r); return new Ctl{H=h,Id=GetDlgCtrlID(h),Class=c.ToString(),Text=t.ToString()}; }
   public static List<Ctl> Dialogs(uint pid){ var o=new List<Ctl>(); EnumWindows((h,l)=>{ uint p; GetWindowThreadProcessId(h,out p); if(p==pid&&IsWindowVisible(h)){ var c=C(h); if(c.Class=="#32770") o.Add(c);} return true; },IntPtr.Zero); return o; }
   public static List<Ctl> Kids(IntPtr w){ var o=new List<Ctl>(); EnumChildWindows(w,(h,l)=>{ if(IsWindowVisible(h)) o.Add(C(h)); return true; },IntPtr.Zero); return o; }
-  public static void SetText(IntPtr h,string s){ IntPtr r; SendMessageTimeout(h,0xC,IntPtr.Zero,new StringBuilder(s),2,2000,out r); }
+  // replaces the text by typing: with file extensions hidden, the Save dialog ignores text that is only set
+  public static void TypeText(IntPtr h,string s){ IntPtr r; SendMessageTimeout(h,0xB1,IntPtr.Zero,(IntPtr)(-1),2,2000,out r); foreach(char c in s) SendMessageTimeout(h,0x102,(IntPtr)c,(IntPtr)1,2,2000,out r); }
   public static void Command(IntPtr dlg,int id,IntPtr btn){ PostMessage(dlg,0x111,(IntPtr)id,btn); }
 }
 "@
@@ -80,7 +82,7 @@ function SaveG77($name){
   $path=Join-Path $Out $name; if(Test-Path $path){ throw "exists: $path" }
   Menu 'File>Save'; $d=WaitDialog; if(-not $d){ throw 'no Save dialog' }
   $e=[W]::Kids($d.H) | ?{ $_.Class -eq 'Edit' } | Select-Object -First 1; if(-not $e){ throw 'no file name box' }
-  Log "suggested name '$($e.Text)'"; for($n=0;$n -lt 10;$n++){ [W]::SetText($e.H,$path); Start-Sleep -Milliseconds 300; $now=([W]::Kids($d.H) | ?{ $_.H -eq $e.H }).Text; if($now -eq $path){ break } }
+  Log "suggested name '$($e.Text)'"; for($n=0;$n -lt 10;$n++){ [W]::TypeText($e.H,$path); Start-Sleep -Milliseconds 300; $now=([W]::Kids($d.H) | ?{ $_.H -eq $e.H }).Text; if($now -eq $path){ break } }
   if($now -ne $path){ throw "file name box holds '$now'" }; Press $d 1
   $m=WaitDialog 2; if($m){ Log "message: '$($m.Text)' [$(Text $m)]"; Press $m (([W]::Kids($m.H) | ?{ $_.Class -eq 'Button' })[0].Id) }
   if(-not (Test-Path $path)){ Get-ChildItem $env:USERPROFILE -Recurse -Filter *.g77* -ErrorAction SilentlyContinue | ?{ $_.LastWriteTime -gt (Get-Date).AddMinutes(-1) } | %{ Log "found instead: $($_.FullName)" }; throw "not saved: $path" }
