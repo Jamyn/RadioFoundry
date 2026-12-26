@@ -5,7 +5,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { empty } from "../static/js/codeplug/model.js";
+import { empty, newChannel } from "../static/js/codeplug/model.js";
 import { detect, importTable, importAll, exportAll, stringify } from "../static/js/codeplug/csv.js";
 
 const members = (word, n, names) => Array.from({ length: n }, (_, i) => (names ? names[i] ?? "" : `${word}${i + 1}`));
@@ -83,11 +83,29 @@ test("a zone takes its channels from Channel1 to Channel80, in order", () => {
 	assert.deepEqual(out[3].problems.map((p) => [p.row, p.column, p.code, p.params.name]), [[4, "Channels", "unknown_ref", "Lost"]]);
 });
 
-test("channels with the same name: a zone that lists all of them gets each once, and any other mention is a problem", () => {
+test("a zone with a name that several channels have lists it as a problem, never a guess", () => {
 	const { m, out } = load(channels(fm(1, "Twin", { rx: "146.10000" }), fm(2, "Other"), fm(3, "Twin", { rx: "146.20000" })),
-		zones(["Both", "Twin", "Other", "Twin"], ["One", "Twin", "Other"], ["Three", "Twin", "Twin", "Twin"]));
-	assert.deepEqual(m.zones.map((z) => z.channels.map((c) => c.number)), [[1, 2, 3], [2], [1, 3]]);
-	assert.deepEqual(out[1].problems.map((p) => [p.row, p.code]), [[3, "ambiguous_ref"], [4, "ambiguous_ref"]]);
+		zones(["Both", "Twin", "Other", "Twin"], ["One", "Twin", "Other"]));
+	assert.deepEqual(m.zones.map((z) => z.channels.map((c) => c.number)), [[2], [2]]);
+	assert.deepEqual(out[1].problems.map((p) => [p.row, p.code]), [[2, "ambiguous_ref"], [2, "ambiguous_ref"], [3, "ambiguous_ref"]]);
+});
+
+test("over a codeplug with channels, a row takes its number but never another channel's settings", () => {
+	const m = empty();
+	m.channels.push({ ...newChannel(), number: 1, name: "Old", sfr: true, sfrA: 3, dmo: true, toneBurst: true },
+		{ ...newChannel(), number: 2, name: "Hotspot", noEco: true, roam: true });
+	const [, same] = m.channels;
+	clean(importTable(m, channels(dmr(1, "Hotspot"), fm(2, "Repeater"))));
+	assert.deepEqual(m.channels.map((c) => [c.number, c.name, c.mode, c.sfr, c.sfrA, c.dmo, c.toneBurst]),
+		[[1, "Hotspot", "dmr", false, 0, false, false], [2, "Repeater", "fm", false, 0, false, false]]);
+	assert.equal(m.channels[0], same, "the channel of the same name is the one updated");
+	assert.equal(same.roam, true);
+});
+
+test("a member whose name looks like a number is found by its name", () => {
+	const { m, out } = load(channels(fm(1, "#2"), fm(2, "Other")), zones(["Z", "#2"]));
+	clean(out[1]);
+	assert.equal(m.zones[0].channels[0].number, 1);
 });
 
 test("a contact or TG list really named None is still found", () => {

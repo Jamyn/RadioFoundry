@@ -245,17 +245,14 @@ function refsText(list, pool) {
 }
 
 // Member lists: problems for the names that don't resolve, the rest kept. cells: one cell with every member, or a cell
-// for each. A name that several records have stands for all of them, in order, when the list has it at least that often
+// for each. Those are a CPS's and hold plain names, so one that looks like "#n" is looked for as a name first
 function findRefs(cells, pool, max, bad) {
-	const out = [], parts = (Array.isArray(cells) ? cells : cells.split(SEP)).map((x) => x.trim()).filter(Boolean);
-	const seen = new Map();
-	for (const part of parts) {
+	const out = [], each = Array.isArray(cells);
+	for (const part of each ? cells : cells.split(SEP)) {
+		if (!part.trim()) continue;
 		try {
-			const twins = pool.filter((x) => x.name === part);
-			const nth = seen.get(part) || 0;
-			seen.set(part, nth + 1);
-			const all = twins.length > 1 && parts.filter((x) => x === part).length >= twins.length;
-			out.push(all && nth < twins.length ? twins[nth] : findRef(part, pool));
+			const named = each ? pool.filter((x) => x.name === part.trim()) : [];
+			out.push(named.length === 1 ? named[0] : findRef(part, pool));
 		} catch (e) {
 			bad(e);
 		}
@@ -288,7 +285,9 @@ const ref = (header, key, table, aliases = []) => ({
 	},
 });
 
-const NUMBER = (max, aliases = []) => ({ header: "Number", aliases: ["No", "#", "Index", ...aliases], key: "number", get: (r) => r.number ?? "", set: (r, s) => {
+// cps: a CPS's header for the number. Its file says nothing of the settings only RadioFoundry has, so a row takes the
+// number but never the record that had it: that may be another channel, whose settings would stay
+const NUMBER = (max, cps = []) => ({ header: "Number", aliases: ["No", "#", "Index", ...cps], cps, key: "number", get: (r) => r.number ?? "", set: (r, s) => {
 	r.number = asInt(1, max, null)(s);
 } });
 
@@ -507,7 +506,8 @@ export function importTable(m, text, table = detect(text)) {
 	const { found, unknown } = mapHeader(spec, rows[0] || []);
 	const problems = [];
 	const keys = new Set(found.map((f) => f.col.key));
-	const hasNumber = keys.has("number");
+	const number = found.find((f) => f.col.key === "number");
+	const hasNumber = !!number && !number.col.cps.some((x) => norm(x) === norm(rows[0][number.index]));
 	const old = m[table];
 	const taken = new Set();
 	const out = [];

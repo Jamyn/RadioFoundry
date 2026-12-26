@@ -293,9 +293,10 @@ next 15 s step, as the radio stores it (100 s becomes 105 s).
 
 The editor also reads the CSV files that the OpenGD77 CPS exports. Put `Contacts.csv`, `TG_Lists.csv`, `Channels.csv`,
 `Zones.csv` and `DTMF.csv` in one `.zip` and open that, or open them one at a time in that order, because each file
-refers to the ones before it by name. `APRS.csv` is left out, so set up APRS in the editor. When several channels have
-the same name, a zone gets them only if it lists the name at least once for each of them. Otherwise the editor lists the
-name as a problem.
+refers to the ones before it by name. `APRS.csv` is left out, so set up APRS in the editor. A channel that uses an APRS
+configuration the codeplug doesn't have is listed after the import. Give every channel a name of its own first: when
+several channels have the same name, a zone can't tell them apart, so the editor leaves them out of the zone and lists
+the name.
 
 A qdmr file replaces the channels, zones, contacts, DTMF contacts, RX group lists, APRS configurations and the Radio
 tab's settings other than the ARS server and IP gateway in one change, so one **Undo** reverses it. The VFOs and the DMR ID database stay as they were.
