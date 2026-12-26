@@ -20,3 +20,6 @@ Written before the samples they affect were made. None of them comes from lookin
 | 3 | The open bundle also holds `provenance.csv`, without the held-back samples | It says which steps made each sample, which sections A, E and H need. Section 6 describes it, but section 3 doesn't name it |
 | 3 | The CSVs that our script wrote for the imports are left out | The plan gives the derivation the CPS's exports. The manifest holds what was entered |
 | 4 | One more pilot, after the samples: `pilot_id.ps1` on the maintainer's PC, with the radio type GD77 | To find out why two DMR IDs came back wrong ([RESULTS.md](RESULTS.md)). Its files were hashed and deleted |
+| 3 | The container is made with bubblewrap ([derive/box.sh](derive/box.sh)), from the PC's own system programs, not from an image | No Docker on the PC. `check_box.sh` tests it before every start |
+| 3 | Model calls go through [derive/gateway.py](derive/gateway.py), which keeps each one and refuses web search, web fetch, MCP servers and files by link | Those run on the model provider's servers, so closing the network doesn't stop them |
+| 3 | The task ([derive/PROMPT.md](derive/PROMPT.md)) was written by the session that made the bundle, which had read the notes about the existing reader | It holds the plan's steps and the names of the files to write, and says nothing about the format |
