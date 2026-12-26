@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 The RadioFoundry Authors
 # Tries every action the plan needs before the plan is locked. Its files are only hashed, never analysed.
-param([string]$RunName='g77-pilot',[string]$Python='python',[switch]$FirstStart,[ValidateSet('settings','files','radio','channel','aprs','modes','append','edit','edit2','rename','limits','limits2','leak','leak2')][string]$Part='settings')
+param([string]$RunName='g77-pilot',[string]$Python='python',[switch]$FirstStart,[ValidateSet('settings','files','radio','channel','aprs','modes','append','edit','edit2','rename','limits','limits2','leak','leak2','last')][string]$Part='settings')
 . "$PSScriptRoot\driver.ps1"
 foreach($p in $Out,$CsvRoot){ if(Test-Path $p){ throw "already exists: $p" }; New-Item -ItemType Directory $p | Out-Null }
 $script:Fails=0; $Utf8=New-Object System.Text.UTF8Encoding($false)
@@ -86,6 +86,10 @@ foreach($k in $lists){ Try-It "overfull $k" { & $Python -I "$PSScriptRoot\make_o
   $file=@{contacts='Contacts';tglists='TG_Lists';zones='Zones';dtmf='DTMF';aprs='APRS';channels='Channels';tgmembers='TG_Lists';zonemembers='Zones'}[$k]
   $in=@(Import-Csv "$CsvRoot\input-$k\$file.csv"); $o=@(Import-Csv "$CsvRoot\$x\$file.csv"); if($k -like '*members'){ $in=@($in[0].PSObject.Properties | Select-Object -Skip 1 | %{ $_.Value } | ?{ $_ }); $o=@($o[0].PSObject.Properties | Select-Object -Skip 1 | %{ $_.Value } | ?{ $_ }) }else{ $c=@($in[0].PSObject.Properties)[$(if($k -eq 'channels'){1}else{0})].Name; $in=@($in | %{ $_.$c.Trim() }); $o=@($o | %{ $_.$c.Trim() }) }
   Say "LIMIT ${k}: gave $($in.Count), kept $($o.Count), the first $($o.Count) in order: $(($in[0..([Math]::Max($o.Count-1,0))] -join '|') -eq ($o -join '|')); first '$($o[0])', last '$($o[-1])'"; $seen | Select-Object -Unique | %{ Say "  message: $_" } } }
+# what the last channel numbers do to the APRS list
+if($Part -eq 'last'){ NewCodeplug; ExportCsv 'blank'; & $Python -I "$PSScriptRoot\make_overfull.py" "$CsvRoot\blank" "$CsvRoot\input-channels" channels; if($LASTEXITCODE){ throw 'make_overfull.py failed' }
+  foreach($s in @('1-1022',1,1022),@('1-1023',1,1023),@('1-1024',1,1024),@('only 1023',1023,1023),@('only 1024',1024,1024)){ Try-It "channels $($s[0])" { $d="input-$($s[0] -replace ' ','')"; Copy-Item "$CsvRoot\blank" "$CsvRoot\$d" -Recurse; $l=[IO.File]::ReadAllLines("$CsvRoot\input-channels\Channels.csv"); [IO.File]::WriteAllLines("$CsvRoot\$d\Channels.csv",[string[]](@($l[0])+$l[$s[1]..$s[2]]),$Utf8)
+    NewCodeplug; ImportCsv $d; $x="out-$d"; ExportCsv $x; Say "Channels $($s[0]): export has $(@(Import-Csv "$CsvRoot\$x\Channels.csv").Count) channels and $(@(Import-Csv "$CsvRoot\$x\APRS.csv").Count) APRS configurations; $((Get-ChildItem "$CsvRoot\blank" | ?{ $_.Name -ne 'Channels.csv' -and (Get-FileHash $_.FullName).Hash -ne (Get-FileHash "$CsvRoot\$x\$($_.Name)").Hash } | %{ "$($_.Name) changed" }) -join ', ')" } } }
 # does New clear everything that was there before?
 $leak=if($Part -eq 'leak'){ 'aprs','dtmf','contacts' }elseif($Part -eq 'leak2'){ 'tglists','zones','channels' }else{ @() }
 if($leak){ NewCodeplug; ExportCsv 'blank'; NewCodeplug; ImportCsv 'blank'; SaveG77 'blank-imported.g77' }

@@ -90,6 +90,11 @@ The pilot has been run too ([pilot.txt](pilot.txt), GitHub Actions run 518941370
 - Deleting, moving, renaming and adding work in the CPS's windows. TG lists are deleted from the right-click menu of the tree, which needs the
   real mouse and so runs only on GitHub. The first zone and the first channel can't be deleted in their own windows; the channel table does
   delete the first channel.
+- A contact has a window of its own, opened from the tree, for its name, ID, type (All Call too) and TS override. Opening it doesn't change the file.
+- New clears everything: after an import that fills a list, New gives the same file as in a CPS that was just started. Samples made one after
+  another don't affect each other.
+- The CPS's message after an import can show a wrong number. It once said 8 APRS configurations when the export and the file had none. Rows are
+  counted in the export, never taken from the message.
 - An import changes the file even when nothing was edited, but the same import always gives the same file. After an import, a codeplug with one
   contact deleted is not the same file as an import of its own export, while an unedited one is. So an edit leaves something that the CSVs don't
   show. Section H looks for it.
@@ -177,14 +182,25 @@ export shows, are listed.
 
 | ID | Sample | Question |
 |---|---|---|
-| C1 | All 1023 channel numbers used | Where is each record? |
-| C2 | Only channel 1; only 1023; only the powers of two | How is an unused channel marked? |
+| C1 | All 1024 channel numbers used; also 1-1023, the guide's limit | Where is each record? |
+| C2 | Only channel 1; only 1023; only 1024; only the powers of two | How is an unused channel marked? |
 | C3 | Two channels swapped | Do references follow the number or the order in the CSV? |
 | C4 | Contacts, TG lists, zones, DTMF contacts and APRS: 0, 1, 2, and the most the CPS accepts | Where is each record, and what are the limits? |
 | C5 | References to the first, 255th, 256th, 257th and last item of a list | How wide is a reference? |
 
-The limits in C4 are found by importing more rows than the CPS accepts and reading back how many it kept. These probes run in a job of their
-own, because they may bring up popups the script doesn't know.
+The pilot found the limits by importing too many rows. The CPS keeps the first ones in order, drops the rest without saying so, and shows no
+other popup:
+
+| List | Kept |
+|---|---|
+| Channels | 1024 (the guide says 1023) |
+| Contacts | 1024 |
+| TG lists; members in one | 76; 32 |
+| Zones; channels in one | 68; 80 |
+| DTMF contacts | 63 |
+| APRS configurations | 8 |
+
+These are limits of the import. Whether the file has room for more is for the derivation to say.
 
 ### D. Lists
 
