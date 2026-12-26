@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 The RadioFoundry Authors
 # Tries every action the plan needs before the plan is locked. Its files are only hashed, never analysed.
-param([string]$RunName='g77-pilot',[string]$Python='python',[switch]$FirstStart,[ValidateSet('settings','files','radio','channel','aprs','modes','append','edit','edit2')][string]$Part='settings')
+param([string]$RunName='g77-pilot',[string]$Python='python',[switch]$FirstStart,[ValidateSet('settings','files','radio','channel','aprs','modes','append','edit','edit2','rename','limits','limits2')][string]$Part='settings')
 . "$PSScriptRoot\driver.ps1"
 foreach($p in $Out,$CsvRoot){ if(Test-Path $p){ throw "already exists: $p" }; New-Item -ItemType Directory $p | Out-Null }
 $script:Fails=0; $Utf8=New-Object System.Text.UTF8Encoding($false)
@@ -70,6 +70,22 @@ Try-It 'zones' { NewCodeplug; $f=OpenForm 'Setting>Zone>Zone List'; $f=PressTool
 Try-It 'APRS' { NewCodeplug; $f=OpenForm 'Setting>APRS Configuations'; [S]::Click([S]::Button($f,'Add')); NoPopup 'Add'; $f=OpenForm 'Setting>APRS Configuations'; [S]::Click([S]::Button($f,'Add')); NoPopup 'Add'; AddStep 'add two APRS configurations'; $f=OpenForm 'Setting>APRS Configuations'; PickRow $f 0; PressButton $f 'Delete'; CloseForms; ExportCsv 'ap1'; Want 'delete the first of two APRS configurations' (Table 'ap1' 'APRS*.csv' 'APRS config Name') 'APRS2' }
 if($env:GITHUB_ACTIONS){ Try-It 'delete a TG list' { NewCodeplug; ExportCsv 'td0'; TreeMenu 'TG Lists' 'Brandmeister' 'Delete'; ExportCsv 'td1'; Want 'delete the first of two TG lists' (Table 'td1' 'TG_Lists.csv' 'TG List Name') 'DMR MARC'
   Say "The channel that used it: '$(Table 'td0' 'Channels.csv' 'TG List')' before, '$(Table 'td1' 'Channels.csv' 'TG List')' after" } } }
+if($Part -eq 'rename'){
+Try-It 'rename a contact' { NewCodeplug; $c='Contacts>Digital Contacts'; $f=OpenTreeItem $c 'TG 9'; Say 'Fields of a contact''s own window:'; [S]::Dump($f) | %{ Say $_ }; SetField $f 'Name' 1 'T'; CloseForms; ExportCsv 'rn1'
+  Want 'a shorter contact name' (Table 'rn1' 'Contacts.csv' 'Contact Name').Split(',')[0] 'T'; Want 'its name in the TG list' (Import-Csv "$CsvRoot\rn1\TG_Lists.csv" | Select-Object -First 1).Contact1 'T'
+  $f=OpenTreeItem $c 'T'; SetField $f 'Call ID' 1 '1234567'; SetField $f 'Repeater Slot' 1 'TS 2'; CloseForms; $f=OpenTreeItem $c 'Parrot 9990'; SetField $f 'Call Type' 1 'All Call'; $id=[S]::Get((FieldOf $f 'Call ID')); CloseForms; SaveG77 'rn2.g77'; NewCodeplug; OpenG77 'rn2.g77'; ExportCsv 'rn2'
+  $t=@(Import-Csv "$CsvRoot\rn2\Contacts.csv"); Want 'every field after save, New and Open' "$($t[0].'Contact Name'.Trim()), $($t[0].ID.Trim()), $($t[0].'ID Type'), $($t[0].'TS Override')" 'T, 1234567, Group, 2'; Say "All Call: the window shows ID '$id', the CSV has $($t[1].'Contact Name'.Trim()), $($t[1].ID.Trim()), $($t[1].'ID Type')" }
+Try-It 'only opening a contact' { NewCodeplug; [void](OpenTreeItem 'Contacts>Digital Contacts' 'TG 9'); CloseForms; SaveG77 'opened-contact.g77'; Say "Only opening a contact, against a blank codeplug: $(Same 'blank.g77' 'opened-contact.g77')" } }
+$lists=if($Part -eq 'limits'){ 'contacts','tglists','zones','dtmf' }elseif($Part -eq 'limits2'){ 'aprs','channels','tgmembers','zonemembers' }else{ @() }
+if($lists){ NewCodeplug; ExportCsv 'blank' }
+foreach($k in $lists){ Try-It "overfull $k" { & $Python -I "$PSScriptRoot\make_overfull.py" "$CsvRoot\blank" "$CsvRoot\input-$k" $k; if($LASTEXITCODE){ throw 'make_overfull.py failed' }
+  if($CpsProc.HasExited){ StartCps }; NewCodeplug; Menu 'File>CSV>Import CSV'; $d=WaitDialog; Press $d 1; $d=WaitDialog; PickFolder $d "input-$k"; $script:Steps+="import input-$k"; $script:Inputs+="input-$k $(FolderHash "$CsvRoot\input-$k")"
+  $seen=@(); $w=60; while($m=WaitDialog $w){ $t=(Text $m) -replace [regex]::Escape($env:USERPROFILE),'~'; $b=@([W]::Kids($m.H) | ?{ $_.Class -eq 'Button' }); $seen+="[$t] ($($b.Text -join ', '))"; if($seen.Count -gt 5){ $CpsProc.Kill(); throw "more than 5 messages; the first: $($seen[0..2] -join ' ')" }; Press $m $b[-1].Id | Out-Null; $w=3 }
+  $CpsProc.Refresh(); if($CpsProc.HasExited){ throw 'the CPS exited during the import' }; if(-not $CpsProc.Responding){ throw 'the CPS stopped responding' }
+  $x="limit-$k"; ExportCsv $x; SaveG77 "$x.g77"
+  $file=@{contacts='Contacts';tglists='TG_Lists';zones='Zones';dtmf='DTMF';aprs='APRS';channels='Channels';tgmembers='TG_Lists';zonemembers='Zones'}[$k]
+  $in=@(Import-Csv "$CsvRoot\input-$k\$file.csv"); $o=@(Import-Csv "$CsvRoot\$x\$file.csv"); if($k -like '*members'){ $in=@($in[0].PSObject.Properties | Select-Object -Skip 1 | %{ $_.Value } | ?{ $_ }); $o=@($o[0].PSObject.Properties | Select-Object -Skip 1 | %{ $_.Value } | ?{ $_ }) }else{ $c=@($in[0].PSObject.Properties)[$(if($k -eq 'channels'){1}else{0})].Name; $in=@($in | %{ $_.$c.Trim() }); $o=@($o | %{ $_.$c.Trim() }) }
+  Say "LIMIT ${k}: gave $($in.Count), kept $($o.Count), the first $($o.Count) in order: $(($in[0..([Math]::Max($o.Count-1,0))] -join '|') -eq ($o -join '|')); first '$($o[0])', last '$($o[-1])'"; $seen | Select-Object -Unique | %{ Say "  message: $_" } } }
 if($Part -eq 'files'){
 Try-It 'only opening a window' { foreach($m in 'Setting>Channels','Setting>VFOs>VFO A','Setting>VFOs>VFO B','channel','Setting>Contact>Digital Contacts','Setting>TG Lists','Setting>Zone>Zone Basic','Setting>Zone>Zone List','Setting>APRS Configuations'){ $n='opened-'+($m -replace '[^A-Za-z]','')+'.g77'; NewCodeplug; [void](OpenCase $m); CloseForms; SaveG77 $n | Out-Null; Say "Only opening $m, against a blank codeplug: $(Same 'blank.g77' $n)" } }
 Try-It 'append' { NewCodeplug; ExportCsv 'blank'; & $Python -I "$PSScriptRoot\make_csv.py" "$CsvRoot\blank" "$CsvRoot\input1" pilot "$Out\manifest.csv"; if($LASTEXITCODE){ throw 'make_csv.py failed' }

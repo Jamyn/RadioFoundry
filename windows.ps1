@@ -86,8 +86,8 @@ function CloseForms{ foreach($g in [S]::Forms($CpsProc.MainWindowHandle)){ [S]::
 function WaitForm{ for($n=0;$n -lt 40;$n++){ $f=@([S]::Forms($CpsProc.MainWindowHandle)); if($f.Count){ Start-Sleep -Milliseconds 300; return @([S]::Forms($CpsProc.MainWindowHandle))[0] }; Start-Sleep -Milliseconds 100 }; throw 'no window opened' }
 function OpenForm($m){ CloseForms; Menu $m | Out-Host; $f=WaitForm; AddStep "open $m"; $f }
 function OpenTreeItem($folder,$name){ CloseForms; $h=([W]::Kids($CpsProc.MainWindowHandle) | ?{ $_.Class -like '*SysTreeView32*' } | Select-Object -First 1).H
-  $r=[Tree]::Root($h); $f=[Tree]::Kids($h,$r) | ?{ [Tree]::Name($h,$_) -eq $folder } | Select-Object -First 1; if(-not $f){ throw "no tree folder $folder" }
-  [Tree]::Expand($h,$f); Start-Sleep -Milliseconds 300; $k=[Tree]::Kids($h,$f) | ?{ [Tree]::Name($h,$_) -like $name } | Select-Object -First 1
+  $f=[Tree]::Root($h); foreach($part in $folder -split '>'){ $f=[Tree]::Kids($h,$f) | ?{ [Tree]::Name($h,$_) -eq $part } | Select-Object -First 1; if(-not $f){ throw "no tree folder $folder" }; [Tree]::Expand($h,$f); Start-Sleep -Milliseconds 300 }
+  $k=[Tree]::Kids($h,$f) | ?{ [Tree]::Name($h,$_) -like $name } | Select-Object -First 1
   if(-not $k){ throw "no '$name' in $folder; saw: $(([Tree]::Kids($h,$f) | %{ [Tree]::Name($h,$_) }) -join ', ')" }
   [Tree]::Select($h,$k); Start-Sleep -Milliseconds 200; [void][S]::OpenItem($h,$k); $f=WaitForm; AddStep "open $folder / $([Tree]::Name($h,$k))"; $f }
 function FieldOf($form,$label,$nth=1){ $h=[S]::Field($form,$label,$nth); if($h -eq [IntPtr]::Zero){ throw "no field '$label' ($nth) in '$([S]::Text($form))'" }; $h }
