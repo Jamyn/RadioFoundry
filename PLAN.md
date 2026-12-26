@@ -109,13 +109,17 @@ separators follow it.
 
 ### B. Channel fields
 
-Baselines: one Digital, one Analogue, one FM Broadcast, one AM.
+Baselines: one Digital, one Analogue, one FM Broadcast, one AM. Every experiment below is made on all four, also where the field seems not to
+apply to that type: the export then shows whether the CPS keeps, changes or drops the value.
+
+A field the guide doesn't describe (FM Broadcast, AM, APRS, latitude, longitude, use location) gets more values, not fewer: every choice of a
+list, and for a number the values in the table plus 50 spread evenly over the accepted range.
 
 | ID | Field | Values |
 |---|---|---|
 | B1 | Rx and Tx frequency, each alone | Each decimal digit position taken through 0-9 where the band allows; lowest and highest accepted; steps of 0.00001 MHz |
 | B2 | Bandwidth, timeslot, colour code, channel type | All |
-| B3 | Contact, TG list, APRS | None, first, second, last |
+| B3 | Contact, TG list, APRS | None, first, second, last; for APRS, every configuration in a full list |
 | B4 | DMR ID override | None, 1, each power of two, each power of ten, highest accepted |
 | B5 | Talker alias, timeslots 1 and 2 | All 4 choices each, and all 16 pairs |
 | B6 | Rx and Tx tone, each alone | All 217 choices, in a file of their own |
@@ -147,7 +151,7 @@ own, because they may bring up popups the script doesn't know.
 | D2 | TG lists | 0, 1, 2, 31, 32 members; the same members in another order; a contact twice; names as in B12 |
 | D3 | Zones | 0, 1, 2, 79, 80 members; the same members in another order; a channel in two zones and twice in one; names as in B12 |
 | D4 | DTMF contacts | Each of `0123456789ABCD*#`; lengths 1 to the highest accepted; names as in B12 |
-| D5 | APRS configurations | Every column alone: ends and middle of each range, all choices, texts as in B12 |
+| D5 | APRS configurations | Every column alone: all choices, texts as in B12, frequencies as in B1, positions as in B10, other numbers at every value up to 256 choices and 50 spread evenly above that |
 
 ### E. Settings that aren't in the CSVs
 
