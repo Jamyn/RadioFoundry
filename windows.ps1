@@ -56,14 +56,24 @@ public class S {
   // the items of the process's open drop-down menus, with their accessibility state (0x10: marked)
   public static List<string> MenuItems(uint pid){ var o=new List<string>(); EnumWindows((h,l)=>{ uint p; GetWindowThreadProcessId(h,out p); if(p!=pid||!IsWindowVisible(h)) return true; var g=new Guid("618736E0-3C3D-11CF-810C-00AA00389B71"); IAccessible a; if(AccessibleObjectFromWindow(h,0xFFFFFFFC,ref g,out a)!=0||a==null) return true;
     try{ if(Convert.ToInt32(a.get_accRole(0))!=11) return true; int n=a.accChildCount,got; var v=new object[n]; AccessibleChildren(a,0,n,v,out got); for(int i=0;i<got;i++){ var c=v[i] as IAccessible; if(c!=null) o.Add(((Convert.ToInt32(c.get_accState(0))&0x10)!=0?"[x] ":"[ ] ")+c.get_accName(0)); } }catch{} return true; },IntPtr.Zero); return o; }
+  static void ClickAt(IntPtr h,int sx,int sy){ var p=new R{L=sx,T=sy}; ScreenToClient(h,ref p); IntPtr l=(IntPtr)((p.T<<16)|(p.L&0xFFFF)); PostMessage(h,0x201,(IntPtr)1,l); PostMessage(h,0x202,IntPtr.Zero,l); }
+  static IAccessible Acc(IntPtr h){ var g=new Guid("618736E0-3C3D-11CF-810C-00AA00389B71"); IAccessible a; return AccessibleObjectFromWindow(h,0xFFFFFFFC,ref g,out a)==0?a:null; }
+  static List<IAccessible> Parts(IAccessible a){ var o=new List<IAccessible>(); if(a==null) return o; int n=a.accChildCount,got; var v=new object[n]; AccessibleChildren(a,0,n,v,out got); for(int i=0;i<got;i++){ var c=v[i] as IAccessible; if(c!=null) o.Add(c); } return o; }
+  // selects a table row by clicking its header, a list item by clicking it, and a toolbar button by its accessible name
+  public static bool SelectRow(IntPtr form,int row){ foreach(var h in All(form)) if(Grid(h)!=null) foreach(var r in Parts(Acc(h))) if(r.get_accName(0)=="Row "+row){ int x,y,w,z; Parts(r)[0].accLocation(out x,out y,out w,out z,0); ClickAt(h,x+w/2,y+z/2); return true; } return false; }
+  public static bool SelectItem(IntPtr form,int nth,int item){ var ls=All(form); ls.RemoveAll(q=>Cls(q)!="LISTBOX"||!IsWindowVisible(q)); ls.Sort((p,q)=>{ R u,v; GetWindowRect(p,out u); GetWindowRect(q,out v); return u.L.CompareTo(v.L); }); if(nth<=ls.Count){ var h=ls[nth-1]; if(item>=M(h,0x18B,0,null)) return false; long top=M(h,0x18E,0,null),z=M(h,0x1A1,0,null); R r; GetWindowRect(h,out r); ClickAt(h,r.L+12,(int)(r.T+2+(item-top)*z+z/2)); return true; } return false; }
+  public static List<string> Tools(IntPtr form,string press){ var o=new List<string>(); foreach(var h in All(form)) if(Text(h).StartsWith("toolStrip")) foreach(var c in Parts(Acc(h))){ string n=c.get_accName(0); o.Add(n+((Convert.ToInt32(c.get_accState(0))&1)!=0?" (disabled)":"")); if(n!=null&&n==press){ int x,y,w,z; c.accLocation(out x,out y,out w,out z,0); ClickAt(h,x+w/2,y+z/2); } } return o; }
   public static bool Enabled(IntPtr h){ return IsWindowEnabled(h); }
   public static string Kind(IntPtr h){ return Cls(h); }
   // v is a choice's text, or #n for the nth one, because some lists repeat a text
   public static bool Choose(IntPtr h,string v){ long n=M(h,0x146,0,null); for(int i=0;i<n;i++){ var b=new StringBuilder(500); M(h,0x148,i,b); if(b.ToString()==v||v=="#"+(i+1)){ M(h,0x14E,i,null); IntPtr r; SendMessageTimeout(GetParent(h),0x111,(IntPtr)((1<<16)|GetDlgCtrlID(h)),h,2,2000,out r); return true; } } return false; }
   [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern IntPtr SendMessageTimeout(IntPtr h, uint m, IntPtr w, IntPtr l, uint f, uint t, out IntPtr r);
-  // double-clicks a tree item, found by its accessible position
-  public static bool OpenItem(IntPtr tree,IntPtr item){ var g=new Guid("618736E0-3C3D-11CF-810C-00AA00389B71"); IAccessible a; if(AccessibleObjectFromWindow(tree,0xFFFFFFFC,ref g,out a)!=0) return false; IntPtr id; SendMessageTimeout(tree,0x112B,item,IntPtr.Zero,2,2000,out id);
+  [DllImport("user32.dll")] static extern bool SetCursorPos(int x,int y);
+  [DllImport("user32.dll")] static extern void mouse_event(uint f,int x,int y,uint d,IntPtr e);
+  // double-clicks a tree item, found by its accessible position; right: a real right click, only for GitHub's machines
+  public static bool OpenItem(IntPtr tree,IntPtr item,bool right=false){ var g=new Guid("618736E0-3C3D-11CF-810C-00AA00389B71"); IAccessible a; if(AccessibleObjectFromWindow(tree,0xFFFFFFFC,ref g,out a)!=0) return false; IntPtr id; SendMessageTimeout(tree,0x112B,item,IntPtr.Zero,2,2000,out id);
     int x,y,w,z; a.accLocation(out x,out y,out w,out z,(int)id); var p=new R{L=x+w/2,T=y+z/2}; ScreenToClient(tree,ref p); IntPtr l=(IntPtr)((p.T<<16)|(p.L&0xFFFF));
+    if(right){ SetCursorPos(x+w/2,y+z/2); mouse_event(8,0,0,0,IntPtr.Zero); mouse_event(16,0,0,0,IntPtr.Zero); return true; }
     PostMessage(tree,0x201,(IntPtr)1,l); PostMessage(tree,0x202,IntPtr.Zero,l); PostMessage(tree,0x203,(IntPtr)1,l); PostMessage(tree,0x202,IntPtr.Zero,l); return true; }
 }
 "@
@@ -85,3 +95,9 @@ function SetField($form,$label,$nth,$value){ $h=FieldOf $form $label $nth; if(-n
 function RadioMark{ $A=[System.Windows.Automation.AutomationElement]; $c=New-Object System.Windows.Automation.AndCondition((New-Object System.Windows.Automation.PropertyCondition($A::ControlTypeProperty,[System.Windows.Automation.ControlType]::MenuItem)),(New-Object System.Windows.Automation.PropertyCondition($A::NameProperty,'Radio type')))
   $x=$A::FromHandle($CpsProc.MainWindowHandle).FindFirst([System.Windows.Automation.TreeScope]::Descendants,$c).GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern)
   $x.Expand(); for($n=0;$n -lt 30;$n++){ Start-Sleep -Milliseconds 200; $i=@([S]::MenuItems($CpsPid)); if($i.Count -ge 3){ break } }; $x.Collapse(); Start-Sleep -Milliseconds 200; $i }
+function Wins{ @([S]::Forms($CpsProc.MainWindowHandle)) }
+function NoPopup($t){ Start-Sleep -Milliseconds 600; if($d=[W]::Dialogs($CpsPid) | Select-Object -First 1){ throw "popup after ${t}: '$($d.Text)' [$(Text $d)]" } }
+function PressButton($f,$name){ $b=[S]::Button($f,$name); if($b -eq [IntPtr]::Zero){ throw "no button '$name'" }; if(-not [S]::Enabled($b)){ throw "'$name' is disabled" }; [S]::Click($b); NoPopup $name; AddStep "$([S]::Text($f)) / press $name" }
+function PressTool($f,$name){ if([S]::Tools($f,'') -notcontains $name){ throw "'$name' is missing or disabled" }; [void][S]::Tools($f,$name); NoPopup $name; AddStep "$([S]::Text($f)) / press $name"; (Wins)[0] }
+function PickRow($f,$row){ if(-not [S]::SelectRow($f,$row)){ throw "no row $row" }; Start-Sleep -Milliseconds 400; AddStep "$([S]::Text($f)) / select row $row" }
+function PickItem($f,$list,$item){ if(-not [S]::SelectItem($f,$list,$item)){ throw "no item $item" }; Start-Sleep -Milliseconds 300; AddStep "$([S]::Text($f)) / select item $item of list $list" }

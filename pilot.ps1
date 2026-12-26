@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 The RadioFoundry Authors
 # Tries every action the plan needs before the plan is locked. Its files are only hashed, never analysed.
-param([string]$RunName='g77-pilot',[string]$Python='python',[switch]$FirstStart,[ValidateSet('settings','files','radio','channel','aprs','modes','append')][string]$Part='settings')
+param([string]$RunName='g77-pilot',[string]$Python='python',[switch]$FirstStart,[ValidateSet('settings','files','radio','channel','aprs','modes','append','edit','edit2')][string]$Part='settings')
 . "$PSScriptRoot\driver.ps1"
 foreach($p in $Out,$CsvRoot){ if(Test-Path $p){ throw "already exists: $p" }; New-Item -ItemType Directory $p | Out-Null }
 $script:Fails=0; $Utf8=New-Object System.Text.UTF8Encoding($false)
@@ -51,12 +51,31 @@ Try-It 'modes from a CSV' { NewCodeplug; ExportCsv 'blank'
 if($Part -eq 'append'){
 Try-It 'append over a mode' { NewCodeplug; ExportCsv 'blank'; $d=ModeInput 'Analogue'
   foreach($m in 'FM Broadcast','AM'){ NewCodeplug; $f=OpenCase 'channel'; SetField $f 'Mode' 1 $m; CloseForms; AppendCsv $d; Say "Set to $m in the window, then Append of the same channel as 'Analogue': the window shows $(Mode)" } } }
+function Table($sub,$csv,$col){ (Import-Csv (Get-ChildItem "$CsvRoot\$sub" -Filter $csv | Select-Object -First 1).FullName | %{ "$($_.$col)".Trim() }) -join ', ' }
+function Want($title,$got,$want){ $ok=$got -eq $want; if(-not $ok){ $script:Fails++ }; Say "$(if($ok){'ok  '}else{'FAIL'}) ${title}: $got$(if(-not $ok){" (expected $want)"})" }
+# an edited codeplug against a fresh import of its own export
+function AgainstFresh($n){ SaveG77 "$n.g77"; ExportCsv $n; NewCodeplug; ImportCsv $n; SaveG77 "$n-fresh.g77"; Say "$n against a fresh import of its own export: $(Same "$n.g77" "$n-fresh.g77")" }
+if($Part -eq 'edit'){
+Try-It 'control' { NewCodeplug; AgainstFresh 'unedited'; NewCodeplug; ImportCsv 'unedited'; SaveG77 'unedited-again.g77'; Say "The same import twice: $(Same 'unedited-fresh.g77' 'unedited-again.g77')" }
+Try-It 'channels' { NewCodeplug; $f=OpenForm 'Setting>Channels'; 1..3 | %{ PressButton $f 'Add' }; PickRow $f 1; PressButton $f 'Delete selected rows'; CloseForms; ExportCsv 'ch1'; Want 'delete the second of four channels' (Table 'ch1' 'Channels.csv' 'Channel Name') 'Channel1, Channel3, Channel4'
+  $f=OpenForm 'Setting>Channels'; PressButton $f 'Add'; CloseForms; ExportCsv 'ch2'; Say "Add after deleting: numbers $(Table 'ch2' 'Channels.csv' 'Channel Number'), names $(Table 'ch2' 'Channels.csv' 'Channel Name')"
+  $f=OpenTreeItem 'Channels' '*Channel1*'; SetField $f 'Name' 1 'Ch'; CloseForms; AgainstFresh 'ch3'; Want 'a shorter channel name' (Table 'ch3' 'Channels.csv' 'Channel Name').Split(',')[0] 'Ch' }
+Try-It 'first channel' { NewCodeplug; $f=OpenForm 'Setting>Channels'; PressButton $f 'Add'; PickRow $f 0; [S]::Click([S]::Button($f,'Delete selected rows')); Start-Sleep -Milliseconds 700; if($d=[W]::Dialogs($CpsPid) | Select-Object -First 1){ Say "Deleting the first channel: message [$(Text $d)]"; AfterMessages }; CloseForms; ExportCsv 'ch4'; Say "Deleting the first channel leaves: $(Table 'ch4' 'Channels.csv' 'Channel Name')" }
+Try-It 'contact in use' { NewCodeplug; $f=OpenForm 'Setting>Contact>Digital Contacts'; PickRow $f 0; PressButton $f 'Delete Selected'; CloseForms; ExportCsv 'co1'; Say "Deleting a contact that is in a TG list: contacts $(Table 'co1' 'Contacts.csv' 'Contact Name'); first TG list starts with $((Import-Csv "$CsvRoot\co1\TG_Lists.csv" | Select-Object -First 1).Contact1)"; AgainstFresh 'co2' } }
+if($Part -eq 'edit2'){
+Try-It 'TG list' { NewCodeplug; $f=OpenForm 'Setting>TG Lists'; PickItem $f 2 1; PressButton $f 'Up'; PickItem $f 2 2; PressButton $f 'Delete'; SetField $f 'Name' 1 'TGL'; CloseForms; ExportCsv 'tg1'; $t=Import-Csv "$CsvRoot\tg1\TG_Lists.csv" | Select-Object -First 1; Want 'move and remove a member, and rename' "$($t.'TG List Name'.Trim()): $($t.Contact1), $($t.Contact2), $($t.Contact3), $($t.Contact4)" 'TGL: TG 91 TS1, TG 9, OpenGD77 TG, ' }
+Try-It 'zones' { NewCodeplug; $f=OpenForm 'Setting>Zone>Zone List'; $f=PressTool $f 'Add'; $f=PressTool $f 'Add'; $f=OpenForm 'Setting>Zone>Zone Basic'; PickItem $f 1 2; PressButton $f 'Up'; CloseForms; ExportCsv 'zo1'; Say "Zones after moving the third up: $(Table 'zo1' 'Zones.csv' 'Zone Name')"
+  $f=OpenTreeItem 'Zones' 'Zone2'; SetField $f 'Name' 1 'Z'; $f=PressTool $f 'Delete'; CloseForms; ExportCsv 'zo2'; Say "Zones after deleting Zone2: $(Table 'zo2' 'Zones.csv' 'Zone Name')"; AgainstFresh 'zo3' }
+Try-It 'APRS' { NewCodeplug; $f=OpenForm 'Setting>APRS Configuations'; [S]::Click([S]::Button($f,'Add')); NoPopup 'Add'; $f=OpenForm 'Setting>APRS Configuations'; [S]::Click([S]::Button($f,'Add')); NoPopup 'Add'; AddStep 'add two APRS configurations'; $f=OpenForm 'Setting>APRS Configuations'; PickRow $f 0; PressButton $f 'Delete'; CloseForms; ExportCsv 'ap1'; Want 'delete the first of two APRS configurations' (Table 'ap1' 'APRS*.csv' 'APRS config Name') 'APRS2' }
+if($env:GITHUB_ACTIONS){ Try-It 'tree menu' { Add-Type -AssemblyName System.Windows.Forms,System.Drawing; CloseForms; $h=([W]::Kids($CpsProc.MainWindowHandle) | ?{ $_.Class -like '*SysTreeView32*' } | Select-Object -First 1).H; $n=[Tree]::Kids($h,[Tree]::Root($h)) | ?{ [Tree]::Name($h,$_) -eq 'TG Lists' }; [Tree]::Expand($h,$n); Start-Sleep -Milliseconds 300
+  foreach($k in @($n)+@([Tree]::Kids($h,$n) | Select-Object -First 1)){ [void][S]::OpenItem($h,$k,$true); Start-Sleep -Milliseconds 900; Say "Right click on $([Tree]::Name($h,$k)): $([S]::MenuItems($CpsPid) -join ' | ')"
+    $b=[System.Windows.Forms.SystemInformation]::VirtualScreen; $i=New-Object System.Drawing.Bitmap($b.Width,$b.Height); [System.Drawing.Graphics]::FromImage($i).CopyFromScreen($b.Location,[System.Drawing.Point]::Empty,$b.Size); $i.Save("$Out\right-click-$($k).png"); [W]::Post($h,0x100,0x1B); Start-Sleep -Milliseconds 300 } } } }
 if($Part -eq 'files'){
-Try-It 'only opening a window' { foreach($m in 'Setting>Channels','Setting>VFOs>VFO A','Setting>VFOs>VFO B','channel'){ $n='opened-'+($m -replace '[^A-Za-z]','')+'.g77'; NewCodeplug; [void](OpenCase $m); CloseForms; SaveG77 $n | Out-Null; Say "Only opening $m, against a blank codeplug: $(Same 'blank.g77' $n)" } }
+Try-It 'only opening a window' { foreach($m in 'Setting>Channels','Setting>VFOs>VFO A','Setting>VFOs>VFO B','channel','Setting>Contact>Digital Contacts','Setting>TG Lists','Setting>Zone>Zone Basic','Setting>Zone>Zone List','Setting>APRS Configuations'){ $n='opened-'+($m -replace '[^A-Za-z]','')+'.g77'; NewCodeplug; [void](OpenCase $m); CloseForms; SaveG77 $n | Out-Null; Say "Only opening $m, against a blank codeplug: $(Same 'blank.g77' $n)" } }
 Try-It 'append' { NewCodeplug; ExportCsv 'blank'; & $Python -I "$PSScriptRoot\make_csv.py" "$CsvRoot\blank" "$CsvRoot\input1" pilot "$Out\manifest.csv"; if($LASTEXITCODE){ throw 'make_csv.py failed' }
   AppendCsv 'input1'; ExportCsv 'appended'; $n=@(Import-Csv "$CsvRoot\appended\Channels.csv").Count; if($n -ne 56){ $script:Fails++ }; Say "Append of 55 channels to 1: $n channels"; SaveG77 'appended.g77' } }
 Try-It 'stop' { CloseForms; StopCps }; if(-not $CpsProc.HasExited){ $CpsProc.Kill() }
 & $Python -I "$PSScriptRoot\check_provenance.py" "$Out\provenance.csv" "$Out" "$CsvRoot"; if($LASTEXITCODE){ $script:Fails++ }
 Say "$(if($Fails){"FAIL: $Fails problems"}else{"PASS: $Part"})"
-if($env:GITHUB_ACTIONS){ New-Item -ItemType Directory "$PSScriptRoot\pilot-out" | Out-Null; Copy-Item "$Out\pilot.txt","$Out\provenance.csv","$Out\run.log" "$PSScriptRoot\pilot-out" }
+if($env:GITHUB_ACTIONS){ New-Item -ItemType Directory "$PSScriptRoot\pilot-out" | Out-Null; Copy-Item "$Out\*.png" "$PSScriptRoot\pilot-out"; Copy-Item "$Out\pilot.txt","$Out\provenance.csv","$Out\run.log" "$PSScriptRoot\pilot-out" }
 [Environment]::Exit([int]($Fails -gt 0))

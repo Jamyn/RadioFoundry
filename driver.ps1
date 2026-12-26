@@ -23,6 +23,8 @@ public class W {
   public static List<Ctl> Kids(IntPtr w){ var o=new List<Ctl>(); EnumChildWindows(w,(h,l)=>{ if(IsWindowVisible(h)) o.Add(C(h)); return true; },IntPtr.Zero); return o; }
   // replaces the text by typing: with file extensions hidden, the Save dialog ignores text that is only set
   public static void TypeText(IntPtr h,string s){ IntPtr r; SendMessageTimeout(h,0xB1,IntPtr.Zero,(IntPtr)(-1),2,2000,out r); foreach(char c in s) SendMessageTimeout(h,0x102,(IntPtr)c,(IntPtr)1,2,2000,out r); }
+  public static void Post(IntPtr h,uint m,int w){ PostMessage(h,m,(IntPtr)w,IntPtr.Zero); }
+  public static void PostL(IntPtr h,uint m,IntPtr w,int l){ PostMessage(h,m,w,(IntPtr)l); }
   public static void Command(IntPtr dlg,int id,IntPtr btn){ PostMessage(dlg,0x111,(IntPtr)id,btn); }
 }
 "@

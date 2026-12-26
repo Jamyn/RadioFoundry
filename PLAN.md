@@ -162,6 +162,11 @@ list, and for a number the values in the table plus 50 spread evenly over the ac
 | B11 | Force DMO, through the window | On, off |
 | B12 | Channel name | Lengths 0-20; every printable ASCII character; some accented and non-Latin ones; leading and trailing spaces |
 
+| B13 | Pairs of different fields | Rows chosen so that every pair of choices from two different fields appears together at least once. Fields: bandwidth, timeslot, colour code, talker alias 1 and 2, squelch, power, TOT, the Yes/No and On/Off fields, and 12 tones for each of Rx and Tx (None, the lowest and highest CTCSS, three others, and three DCS codes in both polarities). Made for Digital and Analogue through the CSV, and for FM Broadcast and AM with the mode set in the window |
+
+For B13 the rows are picked by a script from a fixed seed, and a test checks that no pair is missing. Pairs that the CPS doesn't keep, as the
+export shows, are listed.
+
 ### C. Position and capacity
 
 | ID | Sample | Question |
@@ -195,8 +200,22 @@ These are typed into the CPS's windows, one field per file, starting from New.
 | E2 | Boot screen | Both modes; line lengths 0 to the highest accepted; password `000000`, `123456`, `999999`; its switch |
 | E3 | Band limits | Each of the 4 numbers alone, 2 values each |
 | E4 | DTMF settings | Each field alone: lowest, middle, highest accepted |
-| E5 | VFO A and VFO B | Every field alone, 2 values; all 8 offset steps |
+| E5 | VFO A and VFO B | Every field alone: every choice of a list, both states of a switch, frequencies as in B1, other numbers as for channels; in all four modes |
 | E6 | APRS configuration | Beaconing Silently on and off, with each of: no Tx frequency, a Tx frequency, Transmit QSY on |
+
+### H. Edited codeplugs
+
+Real codeplugs have been changed many times. These start from one codeplug with 20 items in every list, and make one kind of change in the CPS's
+own windows. Each result is compared with the codeplug before the change, and with a fresh import of its own CSV export.
+
+| ID | Change | Question |
+|---|---|---|
+| H1 | Delete the first, a middle and the last channel; then all but one | Is old data left behind, and how is a deleted record marked? |
+| H2 | The same for contacts, TG lists, zones and APRS configurations, also ones that are in use | What happens to a reference to something deleted? |
+| H3 | Move zones up and down; move members in a zone and in a TG list | What does the order depend on? |
+| H4 | Give a channel, contact, TG list and zone a shorter name | Are the old characters left behind the new name? |
+| H5 | Add an item after deleting one | Is the freed place used again? |
+| H6 | 5 codeplugs with 50 random edits each, from the seeds 31-35 | Held back with F |
 
 ### F. Held back
 
@@ -204,6 +223,7 @@ These are typed into the CPS's windows, one field per file, starting from New.
 |---|---|
 | F1 | 20 codeplugs with random valid values in every field that the CSVs carry, from the fixed seeds 1-20, with different numbers of channels, contacts, lists and zones |
 | F2 | 5 codeplugs that also have random values in the windows of section E, and channels of all four modes, seeds 21-25 |
+| F3 | 10 codeplugs with channels of all four modes mixed and random values in every channel field, seeds 41-50 |
 
 F is made in the same run as the rest. Its hashes are published, but the files and their inputs are not given to the derivation. The seeds
 are public, so the check only means something because the derivation has no generator, no CPS and no network to make F with.
@@ -239,7 +259,7 @@ The `.g77` side is added in two steps, because its values can't be read before t
 line, which bytes differ from the baseline. The frozen decoder then adds what the `.g77` holds. The final table shows what we entered, what the
 CPS exported and what the `.g77` holds on one line.
 
-Both files are published. Those for the F samples are published only after the check.
+Both files are published. Those for the held-back samples (F and H6) are published only after the check.
 
 ### Provenance
 
@@ -282,7 +302,7 @@ this table. A test that builds its own bytes names the samples that its layout f
 5. Every byte that differs between any two samples must belong to a field or be listed as unknown. Bytes that never change are listed as
    constant, with their position, and no meaning is claimed for them.
 6. The layout and a decoder generated from it are committed. From then on both are frozen.
-7. The check decodes the F samples with the frozen decoder and compares them with the CPS's own CSV exports and typed values.
+7. The check decodes the held-back samples (F and H6) with the frozen decoder and compares them with the CPS's own CSV exports and typed values.
 8. Only then is the layout compared with the existing reader and RadioFoundry's spec. Each difference is explained in writing. The frozen
    layout is not changed to match them.
 
@@ -291,10 +311,13 @@ seeds that haven't been used.
 
 ## 9. Success
 
-- All F samples, under every radio type tested, decode with no wrong value in a field graded Shown.
+- All held-back samples (F and H6), under every radio type tested, decode with no wrong value in a field graded Shown.
 - Every field in the CSVs is Shown, or its gap is named.
 - A reader built from the layout refuses files it can't be sure about, instead of guessing.
 - Someone else can run the generator and the analysis and get the same hashes and the same layout.
+
+The CPS never reads a radio here, so these samples can't show what a codeplug read from a radio may hold besides what the CPS writes. That
+is named as a gap.
 
 Not a goal: writing `.g77` files, the DMR ID database, themes, firmware or calibration, and files from other CPS versions. A file from
 another version is tested afterwards, and the result is reported separately.
