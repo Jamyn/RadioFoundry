@@ -24,4 +24,17 @@ class P(unittest.TestCase):
     def test_bad(self):
         for rows,files in (([self.R],{'a.g77':'cd'}),([self.R],{}),([],{'a.g77':'ab'}),([self.R]*2,{'a.g77':'ab'}),([dict(self.R,**{'Input SHA-256':''})],{'a.g77':'ab'}),([dict(self.R,**{'Input settings':''})],{'a.g77':'ab'})):
             self.assertEqual(len(check(rows,files)),1)
+class A(unittest.TestCase):
+    H=['Channel Number','Channel Name']
+    def rows(self,*n): return [dict(zip(self.H,(str(i),f'Ch{i}'))) for i in n]
+    def test_dropped_row(self):
+        r=compare([],{'Channels.csv':self.rows(1,2,3,4)},{'Channels.csv':self.rows(1,3,4)}); self.assertEqual({(x['Row'],x['Result']) for x in r},{(2,'untested cell missing')})
+    def test_dropped_contact(self):
+        c=lambda *n:[{'Contact Name':x,'ID':x} for x in n]; r=compare([],{'Contacts.csv':c('a','b','c')},{'Contacts.csv':c('a','c')}); self.assertEqual({x['Row'] for x in r},{2})
+class S(unittest.TestCase):
+    def test_every_pair(self):
+        import itertools,make_samples as M
+        f={'a':list('0123456789'),'b':list('xyz'),'c':list('01'),'d':list('pqrstuv')}; rows=M.pairs(f,13)
+        self.assertEqual(rows,M.pairs(f,13)); self.assertLess(len(rows),100)
+        for x,y in itertools.combinations(f,2): self.assertEqual({(r[x],r[y]) for r in rows},set(itertools.product(f[x],f[y])))
 unittest.main()

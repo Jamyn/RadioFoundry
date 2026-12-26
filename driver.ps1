@@ -55,6 +55,8 @@ function AddProvenance($path,$name){
     'Input settings'=$Steps -join '; '; 'Input SHA-256'=$Inputs -join '; '
     Commit=$(if($env:GITHUB_SHA){ $env:GITHUB_SHA }else{ 'local' }); Run=$(if($env:GITHUB_RUN_ID){ "$env:GITHUB_RUN_ID attempt $env:GITHUB_RUN_ATTEMPT" }else{ 'local' }) } | Export-Csv "$Out\provenance.csv" -Append -NoTypeInformation -Encoding UTF8 }
 function StartCps([switch]$First){
+  # the CPS takes over the screen, and input meant for another program can land in it
+  if(-not $env:GITHUB_ACTIONS -and $env:CPS_ON_THIS_PC -ne 'yes'){ throw 'this opens the CPS on your screen; set CPS_ON_THIS_PC=yes if you want that' }
   $exe='C:\Program Files (x86)\OpenGD77CPS\OpenGD77CPS.exe'
   $script:CpsProc=Start-Process $exe -WorkingDirectory (Split-Path $exe) -PassThru; $script:CpsPid=$CpsProc.Id
   $t=[DateTime]::Now.AddSeconds(40)
@@ -132,7 +134,7 @@ function ImportCsv($sub){
   PickFolder $d $sub; AfterMessages; AddStep "import $sub"; $script:Inputs+="$sub $(FolderHash (Join-Path $CsvRoot $sub))" }
 function AppendCsv($sub){ Menu 'File>CSV>Append CSV'; $d=WaitDialog; if(-not $d -or $d.Text -ne 'Browse For Folder'){ throw 'no folder picker after Append' }
   PickFolder $d $sub; AfterMessages; AddStep "append $sub"; $script:Inputs+="$sub $(FolderHash (Join-Path $CsvRoot $sub))" }
-function SetRadioType($t){ Menu "Radio type>$t"; AfterMessages; ReadRadioType; if($Radio -ne $t){ throw "radio type is '$Radio', not '$t'" }; AddStep "radio type $t" }
+function SetRadioType($t){ if(-not $env:GITHUB_ACTIONS){ throw 'the CPS remembers the radio type, so it is only changed on GitHub' }; Menu "Radio type>$t"; AfterMessages; ReadRadioType; if($Radio -ne $t){ throw "radio type is '$Radio', not '$t'" }; AddStep "radio type $t" }
 function ReadRadioType{ $m=@(RadioMark | ?{ $_ -like '`[x`]*' }); if($m.Count -ne 1){ throw "can't read the radio type: $(RadioMark)" }; $script:Radio=$m[0].Substring(4) }
 function OpenG77($name){ Menu 'File>Open'; $d=WaitDialog; if(-not $d){ throw 'no Open dialog' }
   if($d.Text -ne 'Open'){ throw "unexpected after Open: '$($d.Text)' [$(Text $d)]" }

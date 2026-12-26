@@ -1,0 +1,79 @@
+name: Samples
+on:
+  push:
+    branches: [g77-generator-test]
+    paths: [SAMPLES]          # its first line is smoke (one of each kind) or full
+permissions:
+  contents: read
+jobs:
+  mode:
+    runs-on: ubuntu-24.04
+    outputs:
+      mode: ${{ steps.m.outputs.mode }}
+      copies: ${{ steps.m.outputs.copies }}
+      groups: ${{ steps.m.outputs.groups }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+      - run: python3 test_compare.py
+      - id: m
+        run: |
+          m=$(head -1 SAMPLES); [ "$m" = smoke ] || [ "$m" = full ]
+          echo "mode=$m" >> $GITHUB_OUTPUT; echo "copies=[1,2]" >> $GITHUB_OUTPUT
+          echo "groups=$(python3 -c 'import json,make_samples as m; print(json.dumps(list(m.GROUPS)))')" >> $GITHUB_OUTPUT
+  make:
+    name: ${{ matrix.group }} copy ${{ matrix.copy }}
+    needs: mode
+    runs-on: windows-2025
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        copy: ${{ fromJSON(needs.mode.outputs.copies) }}
+        group: ${{ fromJSON(needs.mode.outputs.groups) }}
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+      - uses: ./.github/actions/install-cps
+      - name: Make the samples
+        timeout-minutes: 140
+        run: |
+          $a=@{Group='${{ matrix.group }}';FirstStart=$true}; if('${{ needs.mode.outputs.mode }}' -eq 'smoke'){ $a.Smoke=$true }
+          ./samples.ps1 @a; exit $LASTEXITCODE
+      - name: Sort the results into public and encrypted
+        if: always()
+        run: ./pack.ps1 -Group '${{ matrix.group }}' -Copy ${{ matrix.copy }}; exit $LASTEXITCODE
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
+        if: always()
+        with:
+          name: public-${{ matrix.group }}-${{ matrix.copy }}
+          path: public
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
+        if: matrix.copy == 2 && hashFiles('encrypted/**') != ''
+        with:
+          name: encrypted-${{ matrix.group }}
+          path: encrypted
+          retention-days: 5
+  attest:
+    needs: [mode, make]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333   # v8.0.2
+        with:
+          pattern: public-*
+          path: all
+      - name: Both copies must have the same hashes
+        run: python3 -I combine.py all out
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8   # v4.2.2
+        with:
+          subject-path: out/*.csv
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
+        with:
+          name: attested
+          path: out

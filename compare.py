@@ -3,6 +3,7 @@
 # Fills in what the CPS exported for every value in the manifest, and reports any other cell that changed.
 import csv,os,sys
 from collections import Counter
+from difflib import SequenceMatcher
 from decimal import Decimal,InvalidOperation
 
 def read(path):
@@ -19,24 +20,39 @@ def verdict(entered,exported,baseline):
     if a==b or (number(a) is not None and number(a)==number(b)): return 'reformatted'
     return 'dropped' if b in ('',baseline.strip()) else 'changed'
 
-def compare(manifest,entered,exported):
+def align(f,rows,got):
+    """For each entered row the exported row that belongs to it, or None; then the exported rows that belong to none."""
+    if f=='Channels.csv':
+        at={}; more=[]
+        for g in got: more.append(g) if g['Channel Number'].strip() in at else at.update({g['Channel Number'].strip():g})
+        pairs=[at.pop(r['Channel Number'].strip(),None) for r in rows]; return pairs,list(at.values())+more
+    if len(rows)==len(got): return list(got),[]
+    key=lambda r:(next(iter(r.values())) or '').strip(); pairs=[None]*len(rows); used=set()
+    for a,b,n in SequenceMatcher(None,[key(r) for r in rows],[key(g) for g in got],False).get_matching_blocks():
+        for k in range(n): pairs[a+k]=got[b+k]; used.add(b+k)
+    return pairs,[g for i,g in enumerate(got) if i not in used]
+
+def compare(manifest,entered,exported,windows={}):
     """manifest: rows of manifest.csv; entered, exported: {file: rows}. Returns the result rows."""
-    out=[]; tested={}
+    out=[]; tested={}; sample=manifest[0]['Sample'] if manifest else ''
     for m in manifest:
+        if m['File'] not in entered:      # typed into a window, and read back from it
+            x=windows.get((m['Sample'],m['File'],m['Row'],m['Field'],m['Entered'])); out.append(dict(m,Exported=x[0] if x else '',Result=x[1] if x else 'missing')); continue
         row=int(m['Row'])-1; key=(m['File'],row,m['Field'])
         if key in tested: raise ValueError(f'listed twice: {key}')
         if entered[m['File']][row][m['Field']]!=m['Entered']: raise ValueError(f'manifest and input differ: {key}')
         tested[key]=m
     for f,rows in entered.items():
         got=exported.get(f,[])
-        for i in range(max(len(rows),len(got))):
-            if i>=len(rows): out.append(dict(File=f,Row=i+1,Test='-',Exported=' | '.join(v for v in got[i].values() if v),Result='extra row')); continue
+        mine,extra=align(f,rows,got)
+        for i in range(len(rows)):
             for field,v in rows[i].items():
                 m=tested.get((f,i,field)); base=m['Baseline'] if m else ''
-                if i>=len(got) or field not in got[i]: r,x='missing',''
-                else: x=got[i][field] or ''; r=verdict(v,x,base)
+                if mine[i] is None or field not in mine[i]: r,x='missing',''
+                else: x=mine[i][field] or ''; r=verdict(v,x,base)
                 if m: out.append(dict(m,Exported=x,Result=r))
-                elif r not in ('same','reformatted'): out.append(dict(File=f,Row=i+1,Name=next(iter(rows[i].values())),Test='-',Field=field,Entered=v,Exported=x,Result='untested cell '+r))
+                elif r not in ('same','reformatted'): out.append(dict(Sample=sample,File=f,Row=i+1,Name=next(iter(rows[i].values())),Test='-',Field=field,Entered=v,Exported=x,Result='untested cell '+r))
+        for g in extra: out.append(dict(Sample=sample,File=f,Test='-',Exported=' | '.join(v for v in g.values() if v),Result='extra row'))
     return out
 
 if __name__=='__main__':
