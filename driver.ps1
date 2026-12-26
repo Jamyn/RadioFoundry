@@ -36,7 +36,7 @@ public class Tree {
 }
 "@
 if(-not $RunName){ $RunName='g77-gen' }
-$Out=Join-Path $env:TEMP $RunName
+$Out=Join-Path $env:USERPROFILE "$RunName-files"
 function StartCps([switch]$First){
   $exe='C:\Program Files (x86)\OpenGD77CPS\OpenGD77CPS.exe'
   $script:CpsProc=Start-Process $exe -WorkingDirectory (Split-Path $exe) -PassThru; $script:CpsPid=$CpsProc.Id
@@ -80,9 +80,10 @@ function SaveG77($name){
   $path=Join-Path $Out $name; if(Test-Path $path){ throw "exists: $path" }
   Menu 'File>Save'; $d=WaitDialog; if(-not $d){ throw 'no Save dialog' }
   $e=[W]::Kids($d.H) | ?{ $_.Class -eq 'Edit' } | Select-Object -First 1; if(-not $e){ throw 'no file name box' }
-  Log "suggested name '$($e.Text)'"; [W]::SetText($e.H,$path); Press $d 1
+  Log "suggested name '$($e.Text)'"; for($n=0;$n -lt 10;$n++){ [W]::SetText($e.H,$path); Start-Sleep -Milliseconds 300; $now=([W]::Kids($d.H) | ?{ $_.H -eq $e.H }).Text; if($now -eq $path){ break } }
+  if($now -ne $path){ throw "file name box holds '$now'" }; Press $d 1
   $m=WaitDialog 2; if($m){ Log "message: '$($m.Text)' [$(Text $m)]"; Press $m (([W]::Kids($m.H) | ?{ $_.Class -eq 'Button' })[0].Id) }
-  if(-not (Test-Path $path)){ throw "not saved: $path" }
+  if(-not (Test-Path $path)){ Get-ChildItem $env:USERPROFILE -Recurse -Filter *.g77* -ErrorAction SilentlyContinue | ?{ $_.LastWriteTime -gt (Get-Date).AddMinutes(-1) } | %{ Log "found instead: $($_.FullName)" }; throw "not saved: $path" }
   Log "saved $name $((Get-Item $path).Length) bytes sha256 $((Get-FileHash $path).Hash)"
 }
 $CsvRoot=Join-Path $env:USERPROFILE $RunName
