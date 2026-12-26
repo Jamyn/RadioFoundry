@@ -51,6 +51,11 @@ public class S {
   public static string Get(IntPtr h){ return Cls(h)=="BUTTON"?(Checked(h)?"on":"off"):Text(h); }
   // the CPS draws its own tick boxes, so BM_GETCHECK always says off
   static bool Checked(IntPtr h){ var g=new Guid("618736E0-3C3D-11CF-810C-00AA00389B71"); IAccessible a; if(AccessibleObjectFromWindow(h,0xFFFFFFFC,ref g,out a)!=0||a==null) return false; try{ return (Convert.ToInt32(a.get_accState(0))&0x10)!=0; }catch{ return false; } }
+  [DllImport("user32.dll")] static extern bool EnumWindows(P p, IntPtr l);
+  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+  // the items of the process's open drop-down menus, with their accessibility state (0x10: marked)
+  public static List<string> MenuItems(uint pid){ var o=new List<string>(); EnumWindows((h,l)=>{ uint p; GetWindowThreadProcessId(h,out p); if(p!=pid||!IsWindowVisible(h)) return true; var g=new Guid("618736E0-3C3D-11CF-810C-00AA00389B71"); IAccessible a; if(AccessibleObjectFromWindow(h,0xFFFFFFFC,ref g,out a)!=0||a==null) return true;
+    try{ if(Convert.ToInt32(a.get_accRole(0))!=11) return true; int n=a.accChildCount,got; var v=new object[n]; AccessibleChildren(a,0,n,v,out got); for(int i=0;i<got;i++){ var c=v[i] as IAccessible; if(c!=null) o.Add(((Convert.ToInt32(c.get_accState(0))&0x10)!=0?"[x] ":"[ ] ")+c.get_accName(0)); } }catch{} return true; },IntPtr.Zero); return o; }
   public static bool Enabled(IntPtr h){ return IsWindowEnabled(h); }
   public static string Kind(IntPtr h){ return Cls(h); }
   // v is a choice's text, or #n for the nth one, because some lists repeat a text
@@ -76,3 +81,7 @@ function FieldOf($form,$label,$nth=1){ $h=[S]::Field($form,$label,$nth); if($h -
 function SetField($form,$label,$nth,$value){ $h=FieldOf $form $label $nth; if(-not [S]::Enabled($h)){ throw "'$label' is disabled" }
   switch([S]::Kind($h)){ 'EDIT'{ [W]::TypeText($h,$value) } 'COMBOBOX'{ if(-not [S]::Choose($h,$value)){ throw "no choice '$value' in '$label'" } } 'BUTTON'{ if([S]::Get($h) -ne $value){ [S]::Click($h); Start-Sleep -Milliseconds 300 } } }
   $now=[S]::Get((FieldOf $form $label $nth)); AddStep "$([S]::Text($form)) / $label$(if($nth -gt 1){" ($nth)"}) = $(if($value -like '#*'){"$now (choice $value)"}else{$now})" }
+# which radio type the menu marks as selected; opens the menu and closes it again
+function RadioMark{ $A=[System.Windows.Automation.AutomationElement]; $c=New-Object System.Windows.Automation.AndCondition((New-Object System.Windows.Automation.PropertyCondition($A::ControlTypeProperty,[System.Windows.Automation.ControlType]::MenuItem)),(New-Object System.Windows.Automation.PropertyCondition($A::NameProperty,'Radio type')))
+  $x=$A::FromHandle($CpsProc.MainWindowHandle).FindFirst([System.Windows.Automation.TreeScope]::Descendants,$c).GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern)
+  $x.Expand(); for($n=0;$n -lt 30;$n++){ Start-Sleep -Milliseconds 200; $i=@([S]::MenuItems($CpsPid)); if($i.Count -ge 3){ break } }; $x.Collapse(); Start-Sleep -Milliseconds 200; $i }

@@ -2,7 +2,7 @@ name: Pilot
 on:
   push:
     branches: [g77-generator-test]
-    paths: [pilot.ps1, windows.ps1, .github/workflows/pilot.yml]
+    paths: [pilot.ps1, driver.ps1, windows.ps1, .github/workflows/pilot.yml]
 permissions:
   contents: read
 jobs:
@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [settings, files, radio]
+        part: [settings, files, radio, channel, aprs]
     defaults:
       run:
         shell: powershell

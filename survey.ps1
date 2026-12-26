@@ -4,7 +4,6 @@
 param([string]$RunName='g77-survey',[switch]$FirstStart,[switch]$AllRadioTypes)
 . "$PSScriptRoot\driver.ps1"
 if(Test-Path $Out){ throw "already exists: $Out" }; New-Item -ItemType Directory $Out | Out-Null
-. "$PSScriptRoot\windows.ps1"
 Add-Type -AssemblyName System.Windows.Forms,System.Drawing
 $Utf8=New-Object System.Text.UTF8Encoding($false); $shot=0
 function Say($t){ foreach($l in $t){ $l; [IO.File]::AppendAllText("$Out\survey.txt","$l`n",$Utf8) } }

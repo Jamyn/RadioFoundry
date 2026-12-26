@@ -66,6 +66,7 @@ function StartCps([switch]$First){
   if($First -and -not $d){ throw 'no first-start notice' }
   if($d -and ((Text $d) -replace '\s+',' ').Trim() -eq $notice){ Press $d 6; $d=WaitDialog 3 }
   if($d){ throw "unexpected dialog at start: '$($d.Text)' [$(Text $d)]" }
+  ReadRadioType; Log "radio type: $Radio"
 }
 function StopCps{
   [void]$CpsProc.CloseMainWindow(); $d=WaitDialog 5
@@ -129,8 +130,10 @@ function ImportCsv($sub){
   PickFolder $d $sub; AfterMessages; AddStep "import $sub"; $script:Inputs+="$sub $(FolderHash (Join-Path $CsvRoot $sub))" }
 function AppendCsv($sub){ Menu 'File>CSV>Append CSV'; $d=WaitDialog; if(-not $d -or $d.Text -ne 'Browse For Folder'){ throw 'no folder picker after Append' }
   PickFolder $d $sub; AfterMessages; AddStep "append $sub"; $script:Inputs+="$sub $(FolderHash (Join-Path $CsvRoot $sub))" }
-function SetRadioType($t){ Menu "Radio type>$t"; AfterMessages; $script:Radio=$t; AddStep "radio type $t" }
+function SetRadioType($t){ Menu "Radio type>$t"; AfterMessages; ReadRadioType; if($Radio -ne $t){ throw "radio type is '$Radio', not '$t'" }; AddStep "radio type $t" }
+function ReadRadioType{ $m=@(RadioMark | ?{ $_ -like '`[x`]*' }); if($m.Count -ne 1){ throw "can't read the radio type: $(RadioMark)" }; $script:Radio=$m[0].Substring(4) }
 function OpenG77($name){ Menu 'File>Open'; $d=WaitDialog; if(-not $d){ throw 'no Open dialog' }
   if($d.Text -ne 'Open'){ throw "unexpected after Open: '$($d.Text)' [$(Text $d)]" }
   $path=Join-Path $Out $name; $e=[W]::Kids($d.H) | ?{ $_.Class -eq 'Edit' } | Select-Object -First 1; if(-not $e){ throw 'no file name box' }; [W]::TypeText($e.H,$path); Start-Sleep -Milliseconds 300
   Press $d 1; AfterMessages; $CpsProc.Refresh(); if($CpsProc.MainWindowTitle -notlike "*$name*"){ throw "not opened: '$($CpsProc.MainWindowTitle)'" }; $script:Steps=@("open $name"); $script:Inputs=@("$name $((Get-FileHash $path).Hash)"); Log "opened $name" }
+. "$PSScriptRoot\windows.ps1"
