@@ -109,8 +109,10 @@ test("a member whose name looks like a number is found by its name", () => {
 });
 
 test("a contact or TG list really named None is still found", () => {
-	const { m } = load(stringify([["Contact Name", "ID", "ID Type", "TS Override"], ["None", "5", "Group", "Disabled"]]), channels(dmr(1, "One")));
-	assert.equal(m.channels[0].contact, m.contacts[0]);
+	const { m } = load(stringify([["Contact Name", "ID", "ID Type", "TS Override"], ["None", "5", "Group", "Disabled"]]),
+		stringify([["TG List Name", ...members("Contact", 32)], ["None", "None"]]), channels(dmr(1, "One")));
+	assert.deepEqual([m.channels[0].contact, m.channels[0].rxList], [m.contacts[0], m.rxLists[0]]);
+	assert.deepEqual(m.rxLists[0].contacts, [m.contacts[0]]);
 });
 
 test("a .zip of the folder imports in any order; the APRS file is left out", () => {
@@ -131,4 +133,10 @@ test("a semicolon file with a decimal comma", () => {
 	const { m } = load(CONTACTS, LISTS, semi);
 	assert.deepEqual(m.channels.map((c) => c.rxHz), [439150000, 439150000, 146900000]);
 	assert.equal(m.channels[2].txTone, "91.5");
+});
+
+test("a file with a Channels column is read by it, whatever other columns it has", () => {
+	const { m, out } = load(CHANNELS, "Name,Channel1,Channels\nHome,Simplex,Hotspot|Repeater\n");
+	assert.deepEqual(m.zones[0].channels.map((c) => c.name), ["Hotspot", "Repeater"]);
+	assert.deepEqual(out[1].unknown, ["Channel1"]);
 });

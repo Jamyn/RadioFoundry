@@ -462,16 +462,17 @@ const norm = (s) => String(s).toLowerCase().replace(/\(.*?\)/g, "").replace(/[^a
 // The columns a header row names: [{col, index}], index an array for a column with each, plus the headers not recognized
 function mapHeader(spec, head) {
 	const found = [], unknown = [];
-	const used = new Set();
+	const used = new Set(), names = (x) => [x.header, ...x.aliases].map(norm);
 	head.forEach((hname, index) => {
 		const n = norm(hname);
-		const col = spec.columns.find((x) => !used.has(x) && [x.header, ...x.aliases].some((a) => norm(a) === n));
+		const col = spec.columns.find((x) => !used.has(x) && names(x).includes(n));
 		if (col) {
 			used.add(col);
 			found.push({ col, index });
 			return;
 		}
-		const list = spec.columns.find((x) => x.each?.test(n)), have = found.find((f) => f.col === list);
+		// a file with the one cell for every member is read by that
+		const list = spec.columns.find((x) => x.each?.test(n) && !head.some((y) => names(x).includes(norm(y)))), have = found.find((f) => f.col === list);
 		if (list && !have) {
 			used.add(list);
 			found.push({ col: list, index: [index] });
