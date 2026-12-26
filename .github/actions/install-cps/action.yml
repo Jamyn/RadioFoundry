@@ -1,0 +1,36 @@
+name: Install the CPS
+description: Takes the installer from the cache or from opengd77.com, checks its hash, and installs it
+runs:
+  using: composite
+  steps:
+    - id: cache
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9   # v6.1.0
+      with:
+        path: cps-installer
+        key: cps-74B5D81E1076D3213CE3ECC57B112601A9502B33AE43EC1B6543447887A3CA18
+    - name: Download the CPS
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: powershell
+      run: |
+        $ProgressPreference='SilentlyContinue'; New-Item -ItemType Directory -Force cps-installer | Out-Null
+        foreach($n in 1..4){
+          try{ Invoke-WebRequest -UseBasicParsing 'https://www.opengd77.com/downloads/PC_CPS/Latest/OpenGD77CPSInstaller_E2026.05.26.01.exe' -OutFile cps-installer\cps.exe; break }
+          catch{ if($n -eq 4){ throw }; "try $n failed: $_"; Start-Sleep (15*$n) } }
+    - name: Check the installer's hash
+      shell: powershell
+      run: |
+        "from the cache: ${{ steps.cache.outputs.cache-hit == 'true' }}"
+        $h=(Get-FileHash cps-installer\cps.exe).Hash; "installer sha256 $h"
+        if($h -ne '74B5D81E1076D3213CE3ECC57B112601A9502B33AE43EC1B6543447887A3CA18'){ throw 'unexpected installer' }
+    - name: Keep the installer for later runs
+      if: steps.cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9   # v6.1.0
+      with:
+        path: cps-installer
+        key: cps-74B5D81E1076D3213CE3ECC57B112601A9502B33AE43EC1B6543447887A3CA18
+    - name: Install
+      shell: powershell
+      run: |
+        $p=Start-Process cps-installer\cps.exe '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-' -PassThru -Wait
+        "exit $($p.ExitCode)"; if($p.ExitCode){ throw 'install failed' }
+        Get-Process OpenGD77CPS -ErrorAction SilentlyContinue | Stop-Process -Force

@@ -60,6 +60,9 @@ function StopCps{
   if(-not $CpsProc.WaitForExit(5000)){ throw 'the CPS did not close' }; Log 'closed the CPS'
 }
 $Allowed='File>New','File>Save','File>CSV>Export CSV','File>CSV>Import CSV'
+$SettingMenus='Boot screen','DMR ID and callsign','Band limits','DTMF Settings','APRS Configuations','Contact>DTMF','Contact>Digital Contacts','TG Lists','Zone>Zone Basic','Zone>Zone List','Channels','VFOs>VFO A','VFOs>VFO B' | %{ "Setting>$_" }
+$RadioTypes='GD77/GD77S/DM1801/RD5R','MD-9600/RT-90,MD-UV380/RT-3S,DM-1701/RT-84,MD-2017/RT-82','DM32/UV008'
+$Allowed+=$SettingMenus+($RadioTypes | %{ "Radio type>$_" })
 function Log($m){ $l="$(Get-Date -Format 'HH:mm:ss.fff') $m"; $l; Add-Content "$Out\run.log" $l }
 function Text($d){ ([W]::Kids($d.H) | ?{ $_.Class -eq 'Static' -and $_.Text } | %{ $_.Text }) -join ' / ' }
 function WaitDialog($sec=8){ $t=[DateTime]::Now.AddSeconds($sec); while([DateTime]::Now -lt $t){ $d=[W]::Dialogs($CpsPid); if($d.Count){ Start-Sleep -Milliseconds 300; return $d[0] }; Start-Sleep -Milliseconds 100 }; $null }

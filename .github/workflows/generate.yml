@@ -2,7 +2,7 @@ name: Generate .g77 samples
 on:
   push:
     branches: [g77-generator-test]
-    paths-ignore: ['**.md']
+    paths-ignore: ['**.md', survey.ps1, survey.txt, .github/workflows/survey.yml]
 permissions:
   contents: read
 jobs:
@@ -21,21 +21,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
       - name: Test the comparison
         run: python test_compare.py; exit $LASTEXITCODE
-      - name: Download the CPS and check its hash
-        run: |
-          $ProgressPreference='SilentlyContinue'
-          $f="$env:RUNNER_TEMP\cps.exe"
-          foreach($n in 1..4){
-            try{ Invoke-WebRequest -UseBasicParsing 'https://www.opengd77.com/downloads/PC_CPS/Latest/OpenGD77CPSInstaller_E2026.05.26.01.exe' -OutFile $f; break }
-            catch{ if($n -eq 4){ throw }; "try $n failed: $_"; Start-Sleep (15*$n) } }
-          $h=(Get-FileHash $f).Hash; "installer sha256 $h"
-          if($h -ne '74B5D81E1076D3213CE3ECC57B112601A9502B33AE43EC1B6543447887A3CA18'){ throw 'unexpected installer' }
-      - name: Install the CPS
-        timeout-minutes: 3
-        run: |
-          $p=Start-Process "$env:RUNNER_TEMP\cps.exe" '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-' -PassThru -Wait
-          "exit $($p.ExitCode)"; if($p.ExitCode){ throw 'install failed' }
-          Get-Process OpenGD77CPS -ErrorAction SilentlyContinue | Stop-Process -Force
+      - uses: ./.github/actions/install-cps
       - name: Generate the samples
         timeout-minutes: 5
         run: |
