@@ -7,10 +7,11 @@ $Held=$Group -in 'F','H6'     # held back: only names and hashes may reach the p
 foreach($p in $Out,$CsvRoot){ if(Test-Path $p){ throw "already exists: $p" }; New-Item -ItemType Directory $p | Out-Null }
 $script:First=@{}; $script:Fails=0; $script:Rows=New-Object Collections.Generic.List[object]; $Watch=[Diagnostics.Stopwatch]::StartNew()
 function Window($w,$tree){ if($tree){ OpenTreeItem $w[0] $w[1] }else{ OpenForm $w[0] } }
-function SetOne($w,$tree,$label,$nth,$v){ $f=Window $w $tree; $h=FieldOf $f $label $nth; if(-not [S]::Enabled($h)){ CloseForms; return @('','not offered') }
+# with $file the codeplug is saved before the value is read back, because opening a window again can change it
+function SetOne($w,$tree,$label,$nth,$v,$file){ $f=Window $w $tree; $h=FieldOf $f $label $nth; if(-not [S]::Enabled($h)){ CloseForms; return @('','not offered') }
   # '@first' is what the field held before its first value
   $key="$($w -join '>')|$label|$nth"; if($v -eq '@first'){ $v=$First[$key]; if($null -eq $v){ throw "no first value for $label" } }elseif(-not $First.ContainsKey($key)){ $t=[S]::Get($h); $First[$key]=if([S]::Kind($h) -eq 'COMBOBOX'){ "#$([S]::Index($h))" }elseif($t -eq [string][char]0x221E){ '0' }else{ $t } }
-  try{ SetField $f $label $nth $v }catch{ if("$_" -notlike 'no choice*'){ throw }; CloseForms; return @('','not offered') }; CloseForms; ReadOne $w $tree $label $nth $v }
+  try{ SetField $f $label $nth $v }catch{ if("$_" -notlike 'no choice*'){ throw }; CloseForms; return @('','not offered') }; CloseForms; if($file){ SaveG77 $file | Out-Null }; ReadOne $w $tree $label $nth $v }
 function ReadOne($w,$tree,$label,$nth,$v){ if($label -eq 'Name' -and $tree -and $w[1] -notlike '@*'){ $w=@($w[0],$v) }; $f=Window $w $tree; $h=FieldOf $f $label $nth; $x=[S]::Get($h); $i=[S]::Index($h); CloseForms
   $r=if($v -like '#*'){ if($i -eq [int]$v.Substring(1)){ 'same' }else{ 'changed' } }elseif($x -ceq $v){ 'same' }elseif(($v -eq '0' -and $x -eq [string][char]0x221E) -or ($v -match '^-?[\d.]+$' -and $x -match '^-?[\d.]+$' -and [decimal]$v -eq [decimal]$x)){ 'reformatted' }else{ 'changed' }
   @($x,$r) }
@@ -31,8 +32,8 @@ function Do-Step($s,$sample){ $a=@($s | Select-Object -Skip 1)
     'touch'{ [void](OpenForm $a[0]); CloseForms } 'touchtree'{ [void](OpenTreeItem $a[0] $a[1]); CloseForms }
     'fill'{ foreach($x in $a[1]){ $r=SetOne @($a[0]) $false $x[0] $x[1] $x[2]; Row $sample @($a[0]) '' $x[0] $x[1] $x[2] $r[0] $r[1] } }
     'tree'{ $n=$a[1]; foreach($x in $a[2]){ $r=SetOne @($a[0],$n) $true $x[0] $x[1] $x[2]; Row $sample @($a[0],$n) '' $x[0] $x[1] $x[2] $r[0] $r[1]; if($x[0] -eq 'Name' -and $n -notlike '@*'){ $n=$x[2] } } }
-    'set'{ $script:Now=$a[4]; $r=SetOne @($a[0]) $false $a[1] $a[2] $a[3]; Row $a[4] @($a[0]) '' $a[1] $a[2] $a[3] $r[0] $r[1]; SaveG77 "$($a[4]).g77" }
-    'settree'{ $w=@($a[0],$a[1]); $r=SetOne $w $true $a[2] $a[3] $a[4]; Row $a[5] $w '' $a[2] $a[3] $a[4] $r[0] $r[1]; SaveG77 "$($a[5]).g77" }
+    'set'{ $r=SetOne @($a[0]) $false $a[1] $a[2] $a[3] "$($a[4]).g77"; Row $a[4] @($a[0]) '' $a[1] $a[2] $a[3] $r[0] $r[1]; if($r[1] -eq 'not offered'){ SaveG77 "$($a[4]).g77" } }
+    'settree'{ $w=@($a[0],$a[1]); $r=SetOne $w $true $a[2] $a[3] $a[4] "$($a[5]).g77"; Row $a[5] $w '' $a[2] $a[3] $a[4] $r[0] $r[1]; if($r[1] -eq 'not offered'){ SaveG77 "$($a[5]).g77" } }
     'readback'{ $r=ReadOne @($a[0]) $false $a[1] $a[2] $a[3]; Row "$sample after Open" @($a[0]) '' $a[1] $a[2] $a[3] $r[0] $r[1] }
     'readbacktree'{ $r=ReadOne @($a[0],$a[1]) $true $a[2] $a[3] $a[4]; Row "$sample after Open" @($a[0],$a[1]) '' $a[2] $a[3] $a[4] $r[0] $r[1] }
     'modes'{ $m=$a[0]; EachChannel $m.Count { param($f,$i) $v=$m[$i-1]; if($v){ if(-not [S]::Choose((FieldOf $f 'Mode'),$v)){ throw "no mode $v" }; Start-Sleep -Milliseconds 30 } } $sample; AddStep "channel windows with Next: Mode = $(($m | %{ if($_){$_}else{'-'} } | Group-Object | %{ "$($_.Name) x$($_.Count)" }) -join ', ')"; $script:LastModes=$m }

@@ -9,7 +9,7 @@ jobs:
   pilot:
     name: pilot (${{ matrix.part }})
     runs-on: windows-2025
-    timeout-minutes: 12
+    timeout-minutes: 16
     strategy:
       fail-fast: false
       matrix:
@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
       - uses: ./.github/actions/install-cps
       - name: Try the actions
-        timeout-minutes: 6
+        timeout-minutes: 10
         run: ./pilot.ps1 -FirstStart -Part ${{ matrix.part }}; exit $LASTEXITCODE
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
         if: always() && hashFiles('pilot-out/**') != ''

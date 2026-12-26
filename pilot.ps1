@@ -108,9 +108,10 @@ if($Part -eq 'vfo'){ Try-It 'vfo values' { NewCodeplug; ExportCsv 'blank'; & $Py
   $f=OpenForm $vfo; SetField $f 'Mode' 1 'Digital'; CloseForms; SaveG77 'v0.g77'; $script:n=0
   function LeaveIt($f,$h,$how){ if($how -eq 'enter'){ [W]::Post($h,0x100,13); [W]::Post($h,0x102,13); [W]::Post($h,0x101,13) }elseif($how -eq 'leave'){ $o=FieldOf $f 'TOT [s]' 1; foreach($x in $o){ [W]::PostL($x,0x201,[IntPtr]1,0x50005); [W]::PostL($x,0x202,[IntPtr]0,0x50005) } }; Start-Sleep -Milliseconds 400 }
   function One($m,$label,$v,$how){ $script:n++; $f=OpenCase $m; $h=FieldOf $f $label 1; if($how -eq 'leave'){ [W]::PostL($h,0x201,[IntPtr]1,0x50005); [W]::PostL($h,0x202,[IntPtr]0,0x50005); Start-Sleep -Milliseconds 200 }
-    SetField $f $label 1 $v | Out-Null; $typed=[S]::Get($h); LeaveIt $f $h $how; $after=[S]::Get($h); CloseForms; $f=OpenCase $m; $x=[S]::Get((FieldOf $f $label 1)); CloseForms; SaveG77 "v$n.g77" | Out-Null; Say "$m / $label = $v ($how): shows '$typed', then '$after', reopened '$x', $(Same 'v0.g77' "v$n.g77") as before" }
+    SetField $f $label 1 $v | Out-Null; $typed=[S]::Get($h); LeaveIt $f $h $how; $after=[S]::Get($h); CloseForms; SaveG77 "v$n-a.g77" | Out-Null; $f=OpenCase $m; $x=[S]::Get((FieldOf $f $label 1)); CloseForms; SaveG77 "v$n-b.g77" | Out-Null
+    OpenG77 "v$n-a.g77" | Out-Null; $f=OpenCase $m; $y=[S]::Get((FieldOf $f $label 1)); CloseForms; Say "$m / $label = ${v}: typed '$typed', reopened '$x', from the first file '$y'; first file against the start: $(Same 'v0.g77' "v$n-a.g77"); saved again after reopening: $(Same "v$n-a.g77" "v$n-b.g77")"; OpenG77 'v0.g77' | Out-Null }
   $f=OpenForm $vfo; $d=[S]::Dump($f); CloseForms; $d | ?{ $_ -match 'COMBOBOX' } | %{ Say "  $($_.Substring(0,[Math]::Min(160,$_.Length)))" }; Say "timeout label: $(($d -match 'TOT|imeout') -join ' | ')"
-  foreach($v in '#256','#257','#258'){ Try-It "contact $v" { One $vfo 'Contact' $v 'plain' } }; foreach($v in '#2','#76','#77','#1'){ Try-It "TG list $v" { One $vfo 'TG List' $v 'plain' } }
+  foreach($m in $vfo,'channel'){ foreach($v in '#3','#256','#257','#258','#500','#1024','#1025'){ Try-It "contact $v" { One $m 'Contact' $v 'plain' } } }
   foreach($v in '1','1234567','16777215','99999999',''){ foreach($m in $vfo,'channel'){ Try-It "ID $v" { One $m 'Override master DMR ID' $v 'plain' } } } } }
 Try-It 'stop' { CloseForms; StopCps }; if(-not $CpsProc.HasExited){ $CpsProc.Kill() }
 & $Python -I "$PSScriptRoot\check_provenance.py" "$Out\provenance.csv" "$Out" "$CsvRoot"; if($LASTEXITCODE){ $script:Fails++ }
