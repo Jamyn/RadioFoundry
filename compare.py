@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 The RadioFoundry Authors
 # Fills in what the CPS exported for every value in the manifest, and reports any other cell that changed.
 import csv,os,sys
 from collections import Counter

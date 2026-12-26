@@ -1,7 +1,11 @@
 # Test plan: deriving the .g77 layout from generated files
 
+The objective is to work out the file format, not the software. The CPS is used only as a tool that writes files; how it works inside is
+not studied.
+
 Goal: describe the `.g77` file well enough to import it, using only files that a script made with the OpenGD77 CPS. Every statement
-about the layout must point to the samples that show it.
+about the layout must point to the samples that show it. The outcome is an importer developed from those files, with a set of test files that
+anyone can make again, and with nothing in it that would stop RadioFoundry from publishing it under its MIT license.
 
 This plan is committed before the samples it describes are made. It says what will be generated, how the layout is worked out, and
 what counts as success. It can still change until the pilot in section 4 is done; then it is locked with the tag `plan-locked`.
@@ -99,6 +103,8 @@ Two rules apply to every one-field experiment:
 - **One change.** A row or file differs from its baseline in one field, plus two that always vary between rows: the name and the channel
   number. Those two are worked out first, from B12 and C1-C3, and their bytes are left out when the other experiments are read. There is a
   baseline row at the start and at the end.
+- **Windows have their own baseline.** Opening a VFO's or a channel's window and closing it again changes the file, also when nothing is
+  edited. An experiment made through a window is therefore compared with a file where the same window was only opened and closed.
 - **Two places.** Row experiments are made twice, the second time in reverse order. A real field moves with its row, and a coincidence
   doesn't.
 
@@ -132,7 +138,7 @@ list, and for a number the values in the table plus 50 spread evenly over the ac
 | B4 | DMR ID override | None, 1, each power of two, each power of ten, highest accepted |
 | B5 | Talker alias, timeslots 1 and 2 | All 4 choices each, and all 16 pairs |
 | B6 | Rx and Tx tone, each alone | All 217 choices, in a file of their own |
-| B7 | Squelch, power | All 22; all 11 |
+| B7 | Squelch, power | All 22; all 11. In the window several power choices have the same text, so they are picked and recorded by their position in the list |
 | B8 | TOT | All 34 values, 0-495 in steps of 15 |
 | B9 | Yes/No and On/Off fields | Each alone, then every pair |
 | B10 | Latitude, longitude, use location | Zero, both signs, each decimal place, both limits |
@@ -218,6 +224,22 @@ CPS exported and what the `.g77` holds on one line.
 
 Both files are published. Those for the F samples are published only after the check.
 
+### Provenance
+
+`provenance.csv` has one line for every file the CPS writes, `.g77` and CSV. The generator writes the line when the file is saved.
+
+| Column | Content |
+|---|---|
+| File, SHA-256, Bytes | The file's name, hash and size |
+| CPS version, CPS SHA-256, Installer SHA-256 | The program that made it |
+| Radio type, Locale | The settings it ran with |
+| Input settings | Every step since File > New or Open: the CSV set that was imported, the windows that were opened, and each value entered |
+| Input SHA-256 | One hash for each CSV set or opened file that went in. For a CSV set it is the SHA-256 of a list with a line `name hash` for each file, sorted by name |
+| Commit, Run | The generator's commit and the GitHub run |
+
+A run fails if a file has no line, has two, has a wrong hash, or has an empty cell. Test files that a reader's tests use later keep their line from
+this table. A test that builds its own bytes names the samples that its layout facts come from.
+
 ## 7. How samples are accepted
 
 - Each sample is made twice, on two runners. The hashes must match, except for bytes that A1 shows to change by themselves; those are
@@ -270,8 +292,8 @@ Program > Read or Write, Firmware loader, Calibration, Download callsign databas
 Commits are pushed in this order, so GitHub shows the sequence: plan, survey, locked plan, inputs and generator, hashes and log, analysis script and
 layout, check result, comparison, reader.
 
-Kept for each run: the commit, the run's log, the hashes of the installer, program, inputs and outputs, and a signed GitHub attestation for
-the list of hashes. Logs are saved outside GitHub too, because it deletes old ones.
+Kept for each run: the commit, the run's log, `provenance.csv`, `manifest.csv` and `results.csv`, and a signed GitHub attestation for
+`provenance.csv`. Logs are saved outside GitHub too, because it deletes old ones.
 
 The `.g77` files are not published, because New puts the CPS's own default data in them.
 The preparer (section 3) makes them again and checks them against the attested hashes. Anyone else can do the same.

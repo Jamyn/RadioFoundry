@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 The RadioFoundry Authors
 # Makes .g77 samples from File > New and made-up CSVs, twice, restarting the CPS in between.
 param([string]$RunName='g77-gen',[string]$Python='python',[switch]$FirstStart)
 . "$PSScriptRoot\driver.ps1"
@@ -14,8 +16,9 @@ try{
   foreach($p in @("$Out\blank-1.g77","$Out\blank-2.g77"),@("$Out\input1-run1.g77","$Out\input1-run2.g77"),@("$CsvRoot\output1-run1\Channels.csv","$CsvRoot\output1-run2\Channels.csv")){
     if((Get-FileHash $p[0]).Hash -ne (Get-FileHash $p[1]).Hash){ throw "not repeatable: $($p -join ' and ')" } }
   & $Python -I "$PSScriptRoot\compare.py" "$Out\manifest.csv" "$CsvRoot\input1" "$CsvRoot\output1-run1" "$Out\results.csv"; if($LASTEXITCODE){ throw 'compare.py failed' }
+  & $Python -I "$PSScriptRoot\check_provenance.py" "$Out\provenance.csv" "$Out" "$CsvRoot"; if($LASTEXITCODE){ throw 'the provenance record is incomplete' }
   Log "results sha256 $((Get-FileHash "$Out\results.csv").Hash)"
-  if($env:GITHUB_ACTIONS){ Copy-Item "$Out\manifest.csv","$Out\results.csv" $PSScriptRoot }
+  if($env:GITHUB_ACTIONS){ Copy-Item "$Out\manifest.csv","$Out\results.csv","$Out\provenance.csv" $PSScriptRoot }
   Log 'PASS: both runs gave identical files'; $code=0
 }catch{
   Log "FAIL: $_"

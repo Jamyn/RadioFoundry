@@ -1,0 +1,78 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 The RadioFoundry Authors
+# Reads and fills in the CPS's settings windows
+Add-Type -ReferencedAssemblies Accessibility @"
+using System; using System.Text; using System.Collections.Generic; using System.Runtime.InteropServices; using Accessibility;
+public class S {
+  delegate bool P(IntPtr h, IntPtr l); [StructLayout(LayoutKind.Sequential)] public struct R { public int L,T,Rt,B; }
+  [DllImport("user32.dll")] static extern bool EnumChildWindows(IntPtr h, P p, IntPtr l);
+  [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+  [DllImport("user32.dll")] static extern bool IsWindowEnabled(IntPtr h);
+  [DllImport("user32.dll")] static extern IntPtr GetParent(IntPtr h);
+  [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out R r);
+  [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
+  [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
+  [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern IntPtr SendMessageTimeout(IntPtr h, uint m, IntPtr w, StringBuilder l, uint f, uint t, out IntPtr r);
+  [DllImport("oleacc.dll")] static extern int AccessibleObjectFromWindow(IntPtr h, uint id, ref Guid iid, [MarshalAs(UnmanagedType.Interface)] out IAccessible o);
+  [DllImport("oleacc.dll")] static extern int AccessibleChildren(IAccessible a, int s, int n, [Out] object[] v, out int got);
+  static long M(IntPtr h,uint m,int w,StringBuilder s){ IntPtr r; SendMessageTimeout(h,m,(IntPtr)w,s,2,1000,out r); return r.ToInt64(); }
+  static string Cls(IntPtr h){ var c=new StringBuilder(256); GetClassName(h,c,256); var s=c.ToString(); return s.Contains(".")?s.Split('.')[1]:s; }
+  public static string Text(IntPtr h){ var t=new StringBuilder(500); M(h,0xD,500,t); return t.ToString(); }
+  static List<IntPtr> All(IntPtr w){ var o=new List<IntPtr>(); EnumChildWindows(w,(h,l)=>{ o.Add(h); return true; },IntPtr.Zero); return o; }
+  public static List<IntPtr> Forms(IntPtr main){ var o=new List<IntPtr>(); foreach(var m in All(main)) if(Cls(m)=="MDICLIENT") foreach(var h in All(m)) if(GetParent(h)==m && IsWindowVisible(h)) o.Add(h); return o; }
+  public static void Close(IntPtr h){ PostMessage(h,0x10,IntPtr.Zero,IntPtr.Zero); }
+  public static IntPtr Button(IntPtr form,string text){ foreach(var h in All(form)) if(Cls(h)=="BUTTON" && Text(h)==text) return h; return IntPtr.Zero; }
+  public static void Click(IntPtr h){ PostMessage(h,0xF5,IntPtr.Zero,IntPtr.Zero); }
+  public static List<string> Dump(IntPtr form){ var o=new List<string>(); R f; GetWindowRect(form,out f);
+    var hs=All(form); hs.RemoveAll(h=>!IsWindowVisible(h));
+    hs.Sort((a,b)=>{ R x,y; GetWindowRect(a,out x); GetWindowRect(b,out y); return x.T/6!=y.T/6?(x.T/6).CompareTo(y.T/6):x.L.CompareTo(y.L); });
+    foreach(var h in hs){ string k=Cls(h), t=Text(h), x=""; R r; GetWindowRect(h,out r);
+      if(k=="COMBOBOX"){ long n=M(h,0x146,0,null); var l=new List<string>(); for(int i=0;i<n;i++){ var b=new StringBuilder(500); M(h,0x148,i,b); l.Add(b.ToString()); } x=" "+n+" choices: "+string.Join(" | ",l.ToArray()); }
+      else if(k=="LISTBOX"){ long n=M(h,0x18B,0,null); var l=new List<string>(); for(int i=0;i<n;i++){ var b=new StringBuilder(500); M(h,0x189,i,b); l.Add(b.ToString()); } x=" "+n+" items: "+string.Join(" | ",l.ToArray()); }
+      else if(k=="EDIT") x=" max length "+M(h,0xD5,0,null);
+      else if(k=="BUTTON"){ x=" checked="+(Checked(h)?1:0); }
+      else if(k!="STATIC"){ string g=Grid(h); if(g!=null) x=" table: "+g; else if(t=="") continue; }
+      o.Add("  ("+(r.L-f.L)+","+(r.T-f.T)+") "+k+" '"+t+"'"+(IsWindowEnabled(h)?"":" disabled")+x); }
+    return o; }
+  // a table's rows, read through the accessibility interface
+  static string Grid(IntPtr h){ var g=new Guid("618736E0-3C3D-11CF-810C-00AA00389B71"); IAccessible a; if(AccessibleObjectFromWindow(h,0xFFFFFFFC,ref g,out a)!=0||a==null) return null;
+    try{ if(Convert.ToInt32(a.get_accRole(0))!=24) return null; int n=Math.Min(a.accChildCount,4),got; var v=new object[n]; AccessibleChildren(a,0,n,v,out got); var rows=new List<string>();
+      for(int i=0;i<got;i++){ var row=v[i] as IAccessible; if(row==null) continue; int m=Math.Min(row.accChildCount,60),c; var w=new object[m]; AccessibleChildren(row,0,m,w,out c); var cells=new List<string>();
+        for(int j=0;j<c;j++){ var ce=w[j] as IAccessible; if(ce==null) continue; string nm="",va=""; try{ nm=ce.get_accName(0); }catch{} try{ va=ce.get_accValue(0); }catch{} cells.Add(i==0||string.IsNullOrEmpty(va)?nm:va); } rows.Add("["+string.Join(" ; ",cells.ToArray())+"]"); }
+      return a.accChildCount+" rows incl. header "+string.Join(" ",rows.ToArray()); }catch(Exception e){ return "unreadable: "+e.Message; } }
+  [DllImport("user32.dll")] static extern int GetDlgCtrlID(IntPtr h);
+  [DllImport("user32.dll")] static extern bool ScreenToClient(IntPtr h, ref R p);
+  // the nth field to the right of a label, or the button with that text
+  public static IntPtr Field(IntPtr form,string label,int nth){ var hs=All(form); hs.RemoveAll(h=>!IsWindowVisible(h)); R a=new R(); bool ok=false;
+    foreach(var h in hs) if(Text(h)==label){ if(Cls(h)=="BUTTON") return h; if(Cls(h)=="STATIC"){ GetWindowRect(h,out a); ok=true; } }
+    if(!ok) return IntPtr.Zero; var c=new List<IntPtr>();
+    foreach(var h in hs){ string k=Cls(h); R r; GetWindowRect(h,out r); if((k=="EDIT"||k=="COMBOBOX"||k=="BUTTON") && r.L>a.L && Math.Abs((r.T+r.B)-(a.T+a.B))<28) c.Add(h); }
+    c.Sort((x,y)=>{ R p,q; GetWindowRect(x,out p); GetWindowRect(y,out q); return p.L.CompareTo(q.L); }); return nth<=c.Count?c[nth-1]:IntPtr.Zero; }
+  public static string Get(IntPtr h){ return Cls(h)=="BUTTON"?(Checked(h)?"on":"off"):Text(h); }
+  // the CPS draws its own tick boxes, so BM_GETCHECK always says off
+  static bool Checked(IntPtr h){ var g=new Guid("618736E0-3C3D-11CF-810C-00AA00389B71"); IAccessible a; if(AccessibleObjectFromWindow(h,0xFFFFFFFC,ref g,out a)!=0||a==null) return false; try{ return (Convert.ToInt32(a.get_accState(0))&0x10)!=0; }catch{ return false; } }
+  public static bool Enabled(IntPtr h){ return IsWindowEnabled(h); }
+  public static string Kind(IntPtr h){ return Cls(h); }
+  // v is a choice's text, or #n for the nth one, because some lists repeat a text
+  public static bool Choose(IntPtr h,string v){ long n=M(h,0x146,0,null); for(int i=0;i<n;i++){ var b=new StringBuilder(500); M(h,0x148,i,b); if(b.ToString()==v||v=="#"+(i+1)){ M(h,0x14E,i,null); IntPtr r; SendMessageTimeout(GetParent(h),0x111,(IntPtr)((1<<16)|GetDlgCtrlID(h)),h,2,2000,out r); return true; } } return false; }
+  [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern IntPtr SendMessageTimeout(IntPtr h, uint m, IntPtr w, IntPtr l, uint f, uint t, out IntPtr r);
+  // double-clicks a tree item, found by its accessible position
+  public static bool OpenItem(IntPtr tree,IntPtr item){ var g=new Guid("618736E0-3C3D-11CF-810C-00AA00389B71"); IAccessible a; if(AccessibleObjectFromWindow(tree,0xFFFFFFFC,ref g,out a)!=0) return false; IntPtr id; SendMessageTimeout(tree,0x112B,item,IntPtr.Zero,2,2000,out id);
+    int x,y,w,z; a.accLocation(out x,out y,out w,out z,(int)id); var p=new R{L=x+w/2,T=y+z/2}; ScreenToClient(tree,ref p); IntPtr l=(IntPtr)((p.T<<16)|(p.L&0xFFFF));
+    PostMessage(tree,0x201,(IntPtr)1,l); PostMessage(tree,0x202,IntPtr.Zero,l); PostMessage(tree,0x203,(IntPtr)1,l); PostMessage(tree,0x202,IntPtr.Zero,l); return true; }
+}
+"@
+
+function CloseForms{ foreach($g in [S]::Forms($CpsProc.MainWindowHandle)){ [S]::Close($g) }; for($n=0;$n -lt 30 -and @([S]::Forms($CpsProc.MainWindowHandle)).Count;$n++){ Start-Sleep -Milliseconds 100 }
+  if($d=[W]::Dialogs($CpsPid) | Select-Object -First 1){ throw "popup closing a window: [$(Text $d)]" }; if(@([S]::Forms($CpsProc.MainWindowHandle)).Count){ throw 'a window did not close' } }
+function WaitForm{ for($n=0;$n -lt 40;$n++){ $f=@([S]::Forms($CpsProc.MainWindowHandle)); if($f.Count){ Start-Sleep -Milliseconds 300; return @([S]::Forms($CpsProc.MainWindowHandle))[0] }; Start-Sleep -Milliseconds 100 }; throw 'no window opened' }
+function OpenForm($m){ CloseForms; Menu $m | Out-Host; $f=WaitForm; AddStep "open $m"; $f }
+function OpenTreeItem($folder,$name){ CloseForms; $h=([W]::Kids($CpsProc.MainWindowHandle) | ?{ $_.Class -like '*SysTreeView32*' } | Select-Object -First 1).H
+  $r=[Tree]::Root($h); $f=[Tree]::Kids($h,$r) | ?{ [Tree]::Name($h,$_) -eq $folder } | Select-Object -First 1; if(-not $f){ throw "no tree folder $folder" }
+  [Tree]::Expand($h,$f); Start-Sleep -Milliseconds 300; $k=[Tree]::Kids($h,$f) | ?{ [Tree]::Name($h,$_) -like $name } | Select-Object -First 1
+  if(-not $k){ throw "no '$name' in $folder; saw: $(([Tree]::Kids($h,$f) | %{ [Tree]::Name($h,$_) }) -join ', ')" }
+  [Tree]::Select($h,$k); Start-Sleep -Milliseconds 200; [void][S]::OpenItem($h,$k); $f=WaitForm; AddStep "open $folder / $([Tree]::Name($h,$k))"; $f }
+function FieldOf($form,$label,$nth=1){ $h=[S]::Field($form,$label,$nth); if($h -eq [IntPtr]::Zero){ throw "no field '$label' ($nth) in '$([S]::Text($form))'" }; $h }
+function SetField($form,$label,$nth,$value){ $h=FieldOf $form $label $nth; if(-not [S]::Enabled($h)){ throw "'$label' is disabled" }
+  switch([S]::Kind($h)){ 'EDIT'{ [W]::TypeText($h,$value) } 'COMBOBOX'{ if(-not [S]::Choose($h,$value)){ throw "no choice '$value' in '$label'" } } 'BUTTON'{ if([S]::Get($h) -ne $value){ [S]::Click($h); Start-Sleep -Milliseconds 300 } } }
+  $now=[S]::Get((FieldOf $form $label $nth)); AddStep "$([S]::Text($form)) / $label$(if($nth -gt 1){" ($nth)"}) = $(if($value -like '#*'){"$now (choice $value)"}else{$now})" }

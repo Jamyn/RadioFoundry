@@ -22,6 +22,7 @@ runs:
         "from the cache: ${{ steps.cache.outputs.cache-hit == 'true' }}"
         $h=(Get-FileHash cps-installer\cps.exe).Hash; "installer sha256 $h"
         if($h -ne '74B5D81E1076D3213CE3ECC57B112601A9502B33AE43EC1B6543447887A3CA18'){ throw 'unexpected installer' }
+        Add-Content $env:GITHUB_ENV "CPS_INSTALLER_SHA256=$h"
     - name: Keep the installer for later runs
       if: steps.cache.outputs.cache-hit != 'true'
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9   # v6.1.0

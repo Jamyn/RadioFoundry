@@ -2,7 +2,7 @@ name: Survey the CPS's settings
 on:
   push:
     branches: [g77-generator-test]
-    paths: [survey.ps1, .github/workflows/survey.yml]
+    paths: [survey.ps1, windows.ps1, .github/workflows/survey.yml]
 permissions:
   contents: read
 jobs:

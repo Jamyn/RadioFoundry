@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 The RadioFoundry Authors
 # Made-up input: each row changes one field of its baseline row. Headers come from the CPS's own blank export.
 import csv,sys,os,shutil
 src,dst,sample,manifest=sys.argv[1:]; os.makedirs(dst,exist_ok=True)
