@@ -5,3 +5,5 @@ inspects the program itself. The files stay on the runner; the log lists the SHA
 
 `powershell -File generate.ps1` runs it on a PC with the CPS installed.
 Add `-FirstStart` if the CPS has never been started there: the script then accepts its "at your own risk" notice for you.
+
+[PLAN.md](PLAN.md) says how the samples will be used to work out the format.
