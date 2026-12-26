@@ -45,7 +45,11 @@ function StartCps{
   while($CpsProc.MainWindowTitle -notlike 'OpenGD77 CPS*' -and [DateTime]::Now -lt $t)
   Start-Sleep 3; $CpsProc.Refresh()
   Log "started the CPS: '$($CpsProc.MainWindowTitle)'"
-  $d=[W]::Dialogs($CpsPid) | Select-Object -First 1; if($d){ throw "unexpected dialog at start: '$($d.Text)' [$(Text $d)]" }
+  # shown at the first start on a new PC; the person running this script agreed to it
+  $notice="This software is supplied 'as is' with no warranties. You use it at your own risk to both your PC and to your DMR Radio. By pressing the Yes button you agree and understand."
+  $d=[W]::Dialogs($CpsPid) | Select-Object -First 1
+  if($d -and ((Text $d) -replace '\s+',' ').Trim() -eq $notice){ Press $d 6; $d=WaitDialog 3 }
+  if($d){ throw "unexpected dialog at start: '$($d.Text)' [$(Text $d)]" }
 }
 function StopCps{
   [void]$CpsProc.CloseMainWindow(); $d=WaitDialog 5
