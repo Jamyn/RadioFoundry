@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 The RadioFoundry Authors
 # Tries every action the plan needs before the plan is locked. Its files are only hashed, never analysed.
-param([string]$RunName='g77-pilot',[string]$Python='python',[switch]$FirstStart,[ValidateSet('settings','files','radio','channel','aprs','modes','append','edit','edit2','rename','limits','limits2','leak','leak2','last')][string]$Part='settings')
+param([string]$RunName='g77-pilot',[string]$Python='python',[switch]$FirstStart,[ValidateSet('settings','files','radio','channel','aprs','modes','append','edit','edit2','rename','limits','limits2','leak','leak2','last','vfo')][string]$Part='settings')
 . "$PSScriptRoot\driver.ps1"
 foreach($p in $Out,$CsvRoot){ if(Test-Path $p){ throw "already exists: $p" }; New-Item -ItemType Directory $p | Out-Null }
 $script:Fails=0; $Utf8=New-Object System.Text.UTF8Encoding($false)
@@ -20,7 +20,7 @@ $cases=@('Setting>Boot screen','Display mode',1,'Picture'),@('Setting>Boot scree
  @('Setting>DTMF Settings','First Digit Delay [ms]',1,'600'),@('Setting>DTMF Settings','First Digit Duration [ms]',1,'200'),@('Setting>DTMF Settings','*# Duration [ms]',1,'200'),@('Setting>DTMF Settings','DTMF Tail [ms]',1,'600'),@('Setting>DTMF Settings','DTMF Rate',1,'7'),
  @('Setting>VFOs>VFO A','Bandwidth [KHz]',1,'12.5'),@('Setting>VFOs>VFO A','Offset Step',1,'25'),@('Setting>VFOs>VFO A','Vox',1,'on'),@('Setting>VFOs>VFO B','Color Code',1,'3'),@('Setting>VFOs>VFO B','Force DMO',1,'on'),
  @('channel','Power Level',1,'#5'),@('channel','Force DMO',1,'on'),@('channel','Latitude',1,'10.5'),@('channel','Longitude',1,'-20.25'),@('channel','Use location',1,'on'),@('channel','Mode',1,'FM Broadcast'),@('channel','Mode',1,'AM')
-function OpenCase($m){ if($m -eq 'channel'){ OpenTreeItem 'Channels' '*Channel1*' }else{ OpenForm $m } }
+function OpenCase($m){ if($m -eq 'channel'){ OpenTreeItem 'Channels' $(if($Part -eq 'vfo'){ '@1' }else{ '*Channel1*' }) }else{ OpenForm $m } }
 if($Part -eq 'settings'){ NewCodeplug
 foreach($c in $cases){ Try-It "$($c[0]) / $($c[1])" { $f=OpenCase $c[0]; $was=[S]::Get((FieldOf $f $c[1] $c[2])); SetField $f $c[1] $c[2] $c[3]; $set=[S]::Get((FieldOf $f $c[1] $c[2])); $f=OpenCase $c[0]; $kept=[S]::Get((FieldOf $f $c[1] $c[2]))
   $ok=$set -ne $was -and $kept -eq $set; if(-not $ok){ $script:Fails++ }; Say "$(if($ok){'ok  '}else{'FAIL'}) $($c[0]) / $($c[1]) ($($c[2])): was '$was', entered '$($c[3])', shows '$set', after reopening '$kept'" } }
@@ -102,6 +102,17 @@ if($Part -eq 'files'){
 Try-It 'only opening a window' { foreach($m in 'Setting>Channels','Setting>VFOs>VFO A','Setting>VFOs>VFO B','channel','Setting>Contact>Digital Contacts','Setting>TG Lists','Setting>Zone>Zone Basic','Setting>Zone>Zone List','Setting>APRS Configuations'){ $n='opened-'+($m -replace '[^A-Za-z]','')+'.g77'; NewCodeplug; [void](OpenCase $m); CloseForms; SaveG77 $n | Out-Null; Say "Only opening $m, against a blank codeplug: $(Same 'blank.g77' $n)" } }
 Try-It 'append' { NewCodeplug; ExportCsv 'blank'; & $Python -I "$PSScriptRoot\make_csv.py" "$CsvRoot\blank" "$CsvRoot\input1" pilot "$Out\manifest.csv"; if($LASTEXITCODE){ throw 'make_csv.py failed' }
   AppendCsv 'input1'; ExportCsv 'appended'; $n=@(Import-Csv "$CsvRoot\appended\Channels.csv").Count; if($n -ne 56){ $script:Fails++ }; Say "Append of 55 channels to 1: $n channels"; SaveG77 'appended.g77' } }
+# which values the VFO window keeps, and whether typing needs the field to be left first
+if($Part -eq 'vfo'){ Try-It 'vfo values' { NewCodeplug; ExportCsv 'blank'; & $Python -I "$PSScriptRoot\make_samples.py" "$CsvRoot\blank" "$CsvRoot\g" E5-A-D smoke; if($LASTEXITCODE){ throw 'make_samples.py failed' }
+  Copy-Item "$CsvRoot\g\in-E5-A-D" "$CsvRoot\input-vfo" -Recurse; ImportCsv 'input-vfo'; $vfo='Setting>VFOs>VFO A'
+  $f=OpenForm $vfo; SetField $f 'Mode' 1 'Digital'; CloseForms; SaveG77 'v0.g77'; $script:n=0
+  function LeaveIt($f,$h,$how){ if($how -eq 'enter'){ [W]::Post($h,0x100,13); [W]::Post($h,0x102,13); [W]::Post($h,0x101,13) }elseif($how -eq 'leave'){ $o=FieldOf $f 'TOT [s]' 1; foreach($x in $o){ [W]::PostL($x,0x201,[IntPtr]1,0x50005); [W]::PostL($x,0x202,[IntPtr]0,0x50005) } }; Start-Sleep -Milliseconds 400 }
+  function One($m,$label,$v,$how){ $script:n++; $f=OpenCase $m; $h=FieldOf $f $label 1; if($how -eq 'leave'){ [W]::PostL($h,0x201,[IntPtr]1,0x50005); [W]::PostL($h,0x202,[IntPtr]0,0x50005); Start-Sleep -Milliseconds 200 }
+    SetField $f $label 1 $v | Out-Null; $typed=[S]::Get($h); LeaveIt $f $h $how; $after=[S]::Get($h); CloseForms; $f=OpenCase $m; $x=[S]::Get((FieldOf $f $label 1)); CloseForms; SaveG77 "v$n.g77" | Out-Null; Say "$m / $label = $v ($how): shows '$typed', then '$after', reopened '$x', $(Same 'v0.g77' "v$n.g77") as before" }
+  $f=OpenForm $vfo; $d=[S]::Dump($f); CloseForms; $d | ?{ $_ -match 'COMBOBOX' } | %{ Say "  $($_.Substring(0,[Math]::Min(160,$_.Length)))" }; Say "timeout label: $(($d -match 'TOT|imeout') -join ' | ')"
+  foreach($v in '#2','#3','#500','#1023','#1024','#1025','#1'){ Try-It "contact $v" { One $vfo 'Contact' $v 'plain' } }; foreach($v in '#2','#76','#77','#1'){ Try-It "TG list $v" { One $vfo 'TG List' $v 'plain' } }
+  foreach($how in 'plain','enter','leave'){ foreach($v in '1','100','1234567','9999999','16777215'){ Try-It "ID $v $how" { One $vfo 'Override master DMR ID' $v $how } } }
+  foreach($v in '1','1234567'){ Try-It "channel ID $v" { One 'channel' 'Override master DMR ID' $v 'plain' } } } }
 Try-It 'stop' { CloseForms; StopCps }; if(-not $CpsProc.HasExited){ $CpsProc.Kill() }
 & $Python -I "$PSScriptRoot\check_provenance.py" "$Out\provenance.csv" "$Out" "$CsvRoot"; if($LASTEXITCODE){ $script:Fails++ }
 Say "$(if($Fails){"FAIL: $Fails problems"}else{"PASS: $Part"})"

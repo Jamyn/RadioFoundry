@@ -18,7 +18,7 @@ function Row($file,$w,$row,$label,$nth,$v,$x,$r){ $Rows.Add([pscustomobject][ord
 # goes through the channel windows with Next; set: the mode for each channel, $null to leave it
 function EachChannel($n,$do,$sample){ $f=OpenTreeItem 'Channels' '@1'; $map=1..$n; $total=0
   for($k=0;$k -lt 100 -and -not $total;$k++){ foreach($t in [S]::Tools((Wins)[0],'')){ if($t -match '^\s*\d+ / (\d+)'){ $total=[int]$Matches[1] } }; Start-Sleep -Milliseconds 30 }
-  if($total -ne $n){ CloseForms; $script:Extra++; $x="$sample-names$Extra"; ExportCsv $x | Out-Null; $all=@(Import-Csv "$CsvRoot\$x\Channels.csv"); $map=@(0..($all.Count-1) | ?{ $all[$_].'Channel Name'.Trim() } | %{ $_+1 }); Public "$sample has $total channel windows for $n rows; $($map.Count) have a name"
+  if($total -ne $n){ CloseForms; $script:Extra++; $x="$sample-names$Extra"; ExportCsv $x | Out-Null; $all=@(Import-Csv "$CsvRoot\$x\Channels.csv"); $map=@($all | ?{ $_.'Channel Name'.Trim() } | %{ [int]$_.'Channel Number' }); Public "$sample has $total channel windows for $n rows; $($map.Count) have a name"
     if($map.Count -ne $total){ throw "$total windows, but $($map.Count) channels with a name" }; $n=$total; $f=OpenTreeItem 'Channels' '@1' }
   for($i=1;$i -le $n;$i++){ for($k=0;;$k++){ $f=(Wins)[0]; if($f -and ([S]::Tools($f,'') | ?{ $_ -match "^\s*$i / $n\b" })){ break }; if($k -gt 100){ throw "channel window $i of $n didn't come up; the window shows '$([S]::Tools((Wins)[0],'') -join '|')'" }; Start-Sleep -Milliseconds 30 }
     & $do $f $map[$i-1]; if($i -lt $n){ if([W]::Dialogs($CpsPid).Count){ throw 'popup in a channel window' }; [void][S]::Tools($f,'Next') } }; CloseForms }

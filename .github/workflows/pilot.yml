@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [settings, files, radio, channel, aprs, modes, append, edit, edit2, rename, limits, limits2, leak, leak2, last]
+        part: [settings, files, radio, channel, aprs, modes, append, edit, edit2, rename, limits, limits2, leak, leak2, last, vfo]
     defaults:
       run:
         shell: powershell
