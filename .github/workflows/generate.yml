@@ -2,6 +2,7 @@ name: Generate .g77 samples
 on:
   push:
     branches: [g77-generator-test]
+    paths-ignore: ['**.md']
 permissions:
   contents: read
 jobs:
