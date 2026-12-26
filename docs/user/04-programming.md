@@ -287,9 +287,15 @@ A new channel takes the editor's defaults for the columns the file leaves out, e
 in the file it transmits on its RX frequency, and with one the editor can't read it is receive only.
 The editor reads files saved as UTF-8, GBK (Chinese) or Windows-1252 (Western European), the encodings spreadsheet
 programs use.
-In the Mode column, Analog is read as FM and Digital as DMR. A new channel with any other mode, such as NXDN, is skipped.
+In the Mode column, Analog or Analogue is read as FM and Digital as DMR. A new channel with any other mode, such as NXDN, is skipped.
 Values the editor can't take are listed by row and column after the import. A channel's TX timeout rounds up to the
 next 15 s step, as the radio stores it (100 s becomes 105 s).
+
+The editor also reads the CSV files that the OpenGD77 CPS exports. Put `Contacts.csv`, `TG_Lists.csv`, `Channels.csv`,
+`Zones.csv` and `DTMF.csv` in one `.zip` and open that, or open them one at a time in that order, because each file
+refers to the ones before it by name. `APRS.csv` is left out, so set up APRS in the editor. When several channels have
+the same name, a zone gets them only if it lists the name at least once for each of them. Otherwise the editor lists the
+name as a problem.
 
 A qdmr file replaces the channels, zones, contacts, DTMF contacts, RX group lists, APRS configurations and the Radio
 tab's settings other than the ARS server and IP gateway in one change, so one **Undo** reverses it. The VFOs and the DMR ID database stay as they were.

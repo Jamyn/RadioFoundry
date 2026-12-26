@@ -188,9 +188,27 @@ const POWER = { ...POWER_NAMES };
 const powerText = (n) => POWER_NAMES[n] || String(n);
 const MODES = { fm: "FM", dmr: "DMR" };
 // The words a CPS writes under Channel Type. Read only: in MODES they would become a channel's mode and go into exports
-const CPS_MODES = new Map([["analog", "fm"], ["digital", "dmr"]]);
+const CPS_MODES = new Map([["analog", "fm"], ["analogue", "fm"], ["digital", "dmr"]]);
 const asMode = (s) => CPS_MODES.get(s.trim().toLowerCase()) ?? asWord(MODES, "fm")(s);
 const TYPES = Object.fromEntries(CALL_TYPES.map((k) => [k, k[0].toUpperCase() + k.slice(1)]));
+
+// The OpenGD77 CPS's other words, from its guide "CSV Export and Import Features". Read only, as CPS_MODES
+const is = (s, word) => s.trim().toLowerCase() === word;
+const asType = (s) => (is(s, "allcall") ? "all" : asWord(TYPES, "group")(s));
+// word stands for a blank cell
+const blankFor = (word, put) => (s) => put(is(s, word) ? "" : s);
+const asPower = (s) => {
+	const p = /^p([1-9])$/i.exec(s.trim());
+	if (p) return Number(p[1]);
+	return is(s, "master") ? 0 : is(s, "-w+") ? 10 : asWord(POWER, 0, 0, 10)(s);
+};
+// Level 1 is open, 21 closed, and the 19 between them are 5 % to 95 %
+const asSquelch = (s) => {
+	const p = /^(\d+)\s*%$/.exec(s.trim()), n = p && Number(p[1]);
+	if (p && n % 5 === 0 && n >= 5 && n <= 95) return n / 5 + 1;
+	return is(s, "disabled") ? 0 : is(s, "open") ? 1 : is(s, "closed") ? 21 : asInt(0, 21, 0)(s);
+};
+const asAlias = asWord({ 0: "Off", 1: "APRS", 2: "Text", 3: "APRS+Text" }, 0, 0, 3);
 
 // --- References by name ---
 
@@ -226,13 +244,18 @@ function refsText(list, pool) {
 	return list.map((x) => refText(x, pool)).join(SEP);
 }
 
-// Member lists: problems for the names that don't resolve, the rest kept
-function findRefs(text, pool, max, bad) {
-	const out = [];
-	for (const part of text.split(SEP)) {
-		if (!part.trim()) continue;
+// Member lists: problems for the names that don't resolve, the rest kept. cells: one cell with every member, or a cell
+// for each. A name that several records have stands for all of them, in order, when the list has it at least that often
+function findRefs(cells, pool, max, bad) {
+	const out = [], parts = (Array.isArray(cells) ? cells : cells.split(SEP)).map((x) => x.trim()).filter(Boolean);
+	const seen = new Map();
+	for (const part of parts) {
 		try {
-			out.push(findRef(part, pool));
+			const twins = pool.filter((x) => x.name === part);
+			const nth = seen.get(part) || 0;
+			seen.set(part, nth + 1);
+			const all = twins.length > 1 && parts.filter((x) => x === part).length >= twins.length;
+			out.push(all && nth < twins.length ? twins[nth] : findRef(part, pool));
 		} catch (e) {
 			bad(e);
 		}
@@ -246,7 +269,8 @@ function findRefs(text, pool, max, bad) {
 
 // --- Tables ---
 
-// A column: header, other names a file may use, get(record, model) -> text, set(record, text, model, bad)
+// A column: header, other names a file may use, get(record, model) -> text, set(record, text, model, bad). each: a file
+// may have a column for every member instead, with headers that match it (norm); set then takes their cells as an array
 const c = (header, key, put, get = (r) => r[key] ?? "", aliases = []) => ({
 	header, aliases, key,
 	get,
@@ -259,11 +283,12 @@ const ref = (header, key, table, aliases = []) => ({
 	header, aliases, key,
 	get: (r, m) => refText(r[key], m[table]),
 	set: (r, s, m) => {
-		r[key] = findRef(s, m[table]);
+		// a CPS writes None for no reference
+		r[key] = is(s, "none") && !m[table].some((x) => is(x.name, "none")) ? null : findRef(s, m[table]);
 	},
 });
 
-const NUMBER = (max) => ({ header: "Number", aliases: ["No", "#", "Index"], key: "number", get: (r) => r.number ?? "", set: (r, s) => {
+const NUMBER = (max, aliases = []) => ({ header: "Number", aliases: ["No", "#", "Index", ...aliases], key: "number", get: (r) => r.number ?? "", set: (r, s) => {
 	r.number = asInt(1, max, null)(s);
 } });
 
@@ -274,8 +299,8 @@ export const TABLES = {
 			NUMBER(LIMITS.contacts),
 			c("Name", "name", asName(LIMITS.name), undefined, ["Contact Name", "Contact"]),
 			c("ID", "id", asInt(1, 0xFFFFFF), undefined, ["DMR ID", "Call ID", "Radio ID", "TG", "Talkgroup"]),
-			c("Call Type", "type", asWord(TYPES, "group"), (r) => TYPES[r.type], ["Type"]),
-			c("Timeslot", "timeslot", asInt(0, 2, 0), (r) => r.timeslot || "", ["TS", "Timeslot Override"]),
+			c("Call Type", "type", asType, (r) => TYPES[r.type], ["Type", "ID Type"]),
+			c("Timeslot", "timeslot", blankFor("disabled", asInt(0, 2, 0)), (r) => r.timeslot || "", ["TS", "Timeslot Override", "TS Override"]),
 		],
 		create: () => newContact(),
 		required: ["name", "id"],
@@ -284,8 +309,8 @@ export const TABLES = {
 		file: "rx-group-lists.csv",
 		columns: [
 			NUMBER(LIMITS.rxLists),
-			c("Name", "name", asName(LIMITS.name), undefined, ["Group List", "RX Group List"]),
-			{ header: "Contacts", aliases: ["Members", "Talkgroups"], key: "contacts", get: (r, m) => refsText(r.contacts, m.contacts),
+			c("Name", "name", asName(LIMITS.name), undefined, ["Group List", "RX Group List", "TG List Name"]),
+			{ header: "Contacts", aliases: ["Members", "Talkgroups"], each: /^contact\d+$/, key: "contacts", get: (r, m) => refsText(r.contacts, m.contacts),
 				set: (r, s, m, bad) => {
 					r.contacts = findRefs(s, m.contacts, LIMITS.rxListContacts, bad);
 				} },
@@ -297,7 +322,7 @@ export const TABLES = {
 		file: "dtmf-contacts.csv",
 		columns: [
 			NUMBER(LIMITS.dtmfContacts),
-			c("Name", "name", asName(LIMITS.name)),
+			c("Name", "name", asName(LIMITS.name), undefined, ["Contact Name"]),
 			c("Code", "code", (s) => {
 				s = s.trim().toUpperCase();
 				if (!validDtmf(s)) throw new Bad("bad_dtmf");
@@ -336,12 +361,12 @@ export const TABLES = {
 	channels: {
 		file: "channels.csv",
 		columns: [
-			NUMBER(LIMITS.channels),
+			NUMBER(LIMITS.channels, ["Channel Number"]),
 			c("Name", "name", asName(LIMITS.name), undefined, ["Channel Name", "Channel"]),
 			c("Mode", "mode", asMode, (r) => MODES[r.mode], ["Channel Mode", "Channel Type", "Type"]),
 			c("RX Frequency (MHz)", "rxHz", asFreq(), (r) => mhz(r.rxHz), ["RX Frequency", "RX Freq", "Receive Frequency", "RX"]),
 			c("TX Frequency (MHz)", "txHz", asFreq(), (r) => mhz(r.txHz), ["TX Frequency", "TX Freq", "Transmit Frequency", "TX"]),
-			c("Power", "power", asWord(POWER, 0, 0, 10), (r) => powerText(r.power), ["TX Power"]),
+			c("Power", "power", asPower, (r) => powerText(r.power), ["TX Power"]),
 			// the timeout rounds up to the 15 s steps the record stores, as the editor shows it
 			c("Timeout (s)", "tot", (s) => Math.ceil(asInt(0, 3825, 0)(s) / 15) * 15, undefined, ["Timeout", "TOT"]),
 			c("Bandwidth (kHz)", "bw", (s) => {
@@ -352,13 +377,13 @@ export const TABLES = {
 			}, undefined, ["Bandwidth", "BW"]),
 			c("RX Tone", "rxTone", asTone, undefined, ["RX CTCSS/DCS", "Decode", "RX CTCSS"]),
 			c("TX Tone", "txTone", asTone, undefined, ["TX CTCSS/DCS", "Encode", "TX CTCSS"]),
-			c("Squelch", "squelch", asInt(0, 21, 0)),
+			c("Squelch", "squelch", asSquelch),
 			c("Color Code", "colorCode", asInt(0, 15, 1), undefined, ["CC", "Colour Code"]),
 			c("Timeslot", "timeslot", asInt(1, 2, 1), undefined, ["TS", "Time Slot", "Slot"]),
 			ref("TX Contact", "contact", "contacts", ["Contact"]),
-			ref("RX Group List", "rxList", "rxLists", ["Group List", "RX List"]),
+			ref("RX Group List", "rxList", "rxLists", ["Group List", "RX List", "TG List"]),
 			ref("APRS", "aprs", "aprs", ["APRS Configuration"]),
-			c("DMR ID", "dmrId", asId, (r) => r.dmrId || "", ["Channel DMR ID"]),
+			c("DMR ID", "dmrId", blankFor("none", asId), (r) => r.dmrId || "", ["Channel DMR ID"]),
 			c("RX Only", "rxOnly", asBool, (r) => yesNo(r.rxOnly)),
 			c("All Skip", "allSkip", asBool, (r) => yesNo(r.allSkip), ["Scan Skip"]),
 			c("Zone Skip", "zoneSkip", asBool, (r) => yesNo(r.zoneSkip)),
@@ -369,8 +394,8 @@ export const TABLES = {
 			c("DMO", "dmo", asBool, (r) => yesNo(r.dmo)),
 			c("Accept Invalid CRC", "acceptBadCrc", asBool, (r) => yesNo(r.acceptBadCrc)),
 			c("Roaming", "roam", asBool, (r) => yesNo(r.roam)),
-			c("Talker Alias TS1", "aliasTs1", asInt(0, 3, 0)),
-			c("Talker Alias TS2", "aliasTs2", asInt(0, 3, 0)),
+			c("Talker Alias TS1", "aliasTs1", asAlias, undefined, ["TS1_TA_Tx"]),
+			c("Talker Alias TS2", "aliasTs2", asAlias, undefined, ["TS2_TA_Tx", "TS2_TA_Tx ID"]),
 			c("Use Location", "useLocation", asBool, (r) => yesNo(r.useLocation)),
 			c("Latitude", "lat", asNum(-90, 90), (r) => coordText(r.lat)),
 			c("Longitude", "lon", asNum(-180, 180), (r) => coordText(r.lon)),
@@ -394,7 +419,7 @@ export const TABLES = {
 		file: "zones.csv",
 		columns: [
 			c("Name", "name", asName(LIMITS.name), undefined, ["Zone Name", "Zone"]),
-			{ header: "Channels", aliases: ["Members", "Channel Members"], key: "channels", get: (r, m) => refsText(r.channels, m.channels),
+			{ header: "Channels", aliases: ["Members", "Channel Members"], each: /^channel\d+$/, key: "channels", get: (r, m) => refsText(r.channels, m.channels),
 				set: (r, s, m, bad) => {
 					r.channels = findRefs(s, m.channels, LIMITS.zoneChannels, bad);
 				} },
@@ -435,7 +460,7 @@ export function exportTable(m, table) {
 
 const norm = (s) => String(s).toLowerCase().replace(/\(.*?\)/g, "").replace(/[^a-z0-9#]/g, "");
 
-// The columns a header row names: [{column, index}], plus the headers not recognized
+// The columns a header row names: [{col, index}], index an array for a column with each, plus the headers not recognized
 function mapHeader(spec, head) {
 	const found = [], unknown = [];
 	const used = new Set();
@@ -445,7 +470,14 @@ function mapHeader(spec, head) {
 		if (col) {
 			used.add(col);
 			found.push({ col, index });
-		} else if (n) unknown.push(hname.trim());
+			return;
+		}
+		const list = spec.columns.find((x) => x.each?.test(n)), have = found.find((f) => f.col === list);
+		if (list && !have) {
+			used.add(list);
+			found.push({ col: list, index: [index] });
+		} else if (Array.isArray(have?.index)) have.index.push(index);
+		else if (n) unknown.push(hname.trim());
 	});
 	return { found, unknown };
 }
@@ -501,7 +533,7 @@ export function importTable(m, text, table = detect(text)) {
 		const set = new Set(), bad = new Set();	// the columns this row gave a value, and those it gave a bad one
 		for (const { col, index } of found) {
 			try {
-				col.set(work, row[index] ?? "", m, (e) => problems.push({ row: i + 1, column: col.header, code: e.code, params: e.params }));
+				col.set(work, Array.isArray(index) ? index.map((k) => row[k] ?? "") : row[index] ?? "", m, (e) => problems.push({ row: i + 1, column: col.header, code: e.code, params: e.params }));
 				set.add(col.key);
 			} catch (e) {
 				if (!(e instanceof Bad)) throw e;
