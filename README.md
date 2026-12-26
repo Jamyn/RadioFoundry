@@ -4,3 +4,4 @@ Drives the OpenGD77 CPS through its windows to make `.g77` files from **File > N
 inspects the program itself. The files stay on the runner; the log lists the SHA-256 of every input and output.
 
 `powershell -File generate.ps1` runs it on a PC with the CPS installed.
+Add `-FirstStart` if the CPS has never been started there: the script then accepts its "at your own risk" notice for you.

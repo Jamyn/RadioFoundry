@@ -37,7 +37,7 @@ public class Tree {
 "@
 if(-not $RunName){ $RunName='g77-gen' }
 $Out=Join-Path $env:TEMP $RunName
-function StartCps{
+function StartCps([switch]$First){
   $exe='C:\Program Files (x86)\OpenGD77CPS\OpenGD77CPS.exe'
   $script:CpsProc=Start-Process $exe -WorkingDirectory (Split-Path $exe) -PassThru; $script:CpsPid=$CpsProc.Id
   $t=[DateTime]::Now.AddSeconds(40)
@@ -47,7 +47,8 @@ function StartCps{
   Log "started the CPS: '$($CpsProc.MainWindowTitle)'"
   # shown at the first start on a new PC; the person running this script agreed to it
   $notice="This software is supplied 'as is' with no warranties. You use it at your own risk to both your PC and to your DMR Radio. By pressing the Yes button you agree and understand."
-  $d=[W]::Dialogs($CpsPid) | Select-Object -First 1
+  $d=WaitDialog $(if($First){25}else{2})
+  if($First -and -not $d){ throw 'no first-start notice' }
   if($d -and ((Text $d) -replace '\s+',' ').Trim() -eq $notice){ Press $d 6; $d=WaitDialog 3 }
   if($d){ throw "unexpected dialog at start: '$($d.Text)' [$(Text $d)]" }
 }
