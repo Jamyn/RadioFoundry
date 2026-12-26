@@ -1,0 +1,21 @@
+OpenGD77CPS.exe sha256 3836EF164BAE1F128793D5BDD5E92E4B6C7620C69EAE6191FE7DD1E1773B07D3, E2026.05.26.01, on the maintainer's PC, radio type GD77/GD77S/DM1801/RD5R, locale en-US
+CSV: the ID is imported, and nothing is typed. TYPE: typed in the window; ch is a channel, id the DMR ID and callsign window, vfo VFO A.
+CSV  100000: exported '100000', channel window shows '100000', exported after closing the window '100000'
+CSV  999999: exported '999999', channel window shows '999999', exported after closing the window '999999'
+CSV  1000000: exported '1000000', channel window shows '', exported after closing the window '1000000'
+CSV  1000001: exported '1000001', channel window shows '1000001', exported after closing the window '1000001'
+CSV  1048576: exported '1048576', channel window shows '1048576', exported after closing the window '1048576'
+CSV  1100000: exported '1100000', channel window shows '1100000', exported after closing the window '1100000'
+CSV  2000000: exported '2000000', channel window shows '', exported after closing the window '2000000'
+CSV  3000000: exported '3000000', channel window shows '', exported after closing the window '3000000'
+CSV  9999999: exported '9999999', channel window shows '9999999', exported after closing the window '9999999'
+CSV  10000000: exported '10000000', channel window shows '', exported after closing the window '10000000'
+CSV  10000001: exported '10000001', channel window shows '10000001', exported after closing the window '10000001'
+CSV  12000000: exported '12000000', channel window shows '', exported after closing the window '12000000'
+TYPE ch 1000000 : typed '1000000', left '', reopened '', after Open '', CSV 'None'; file D5CF50180A2F, saved after reopening the window D5CF50180A2F, start 00E6487F6A0F
+TYPE ch 1000001 : typed '1000001', left '1000001', reopened '1000001', after Open '1000001', CSV '1000001'; file BF42F5201261, saved after reopening the window BF42F5201261, start 00E6487F6A0F
+TYPE id 1000000 : typed '1000000', left '1000000', reopened '00000001', after Open '00000001'; file 23C994FCC2F0
+TYPE id 1000001 : typed '1000001', left '1000001', reopened '1000001', after Open '1000001'; file 18D946A48D4D
+TYPE id 2000000 : typed '2000000', left '2000000', reopened '00000001', after Open '00000001'; file 4C7724982DE1
+TYPE vfo 1000000 : typed '1000000', left '', reopened '', after Open ''; file CF2BCE769DE3, saved after reopening the window CF2BCE769DE3, start 199F072DFEBD
+TYPE vfo 2000000 : typed '2000000', left '', reopened '', after Open ''; file CF2BCE769DE3, saved after reopening the window CF2BCE769DE3, start 199F072DFEBD

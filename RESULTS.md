@@ -26,12 +26,21 @@ Counted in `results.csv`, 101,500 lines. None of this comes from looking inside 
 | VFO contact 256 to 1024 | Saved as the number modulo 256, 0 being no contact |
 | VFO B's contact | The window always shows N/A when opened again. The saved files differ in the same pattern as VFO A's |
 
-## Not explained
+## DMR IDs that are whole millions
 
-- DMR ID 1000000 and 10000000 typed in a window. VFO A and B show a blank afterwards and save the same file as a cleared ID. "DMR ID and
-  callsign" shows 00000001 for both, but saves two different files. Both runners agree. A CSV import keeps both numbers in a channel and in a
-  contact, and other numbers of 7 and 8 digits work in the window. Don't take these six samples (E1-0029, E1-0030, E5-A-D-0370, E5-A-D-0371,
-  E5-B-D-0370, E5-B-D-0371) as samples of the number typed.
+The CPS's windows can't show a DMR ID that is a whole number of millions. Our typing isn't the cause: the same happens to IDs that came in by CSV
+and were never typed ([pilot_id.txt](pilot_id.txt), `pilot_id.ps1`). Tested: 1000000, 2000000, 3000000, 10000000 and 12000000. The neighbours 999999, 1000001,
+1100000, 9999999 and 10000001 are fine.
+
+| Where | What happens to a whole million |
+|---|---|
+| Channel ID imported by CSV | Kept, and exported correctly, also after its window was opened and closed. The window shows a blank |
+| Channel ID or VFO ID typed in the window | Lost when the cursor leaves the field: the channel exports `None`, and in the VFO 1000000 and 2000000 save the same file |
+| "DMR ID and callsign" | Shows 00000001 when opened again. 1000000, 2000000 and 10000000 save different files. No CSV holds this ID, so the CPS can't confirm what was saved |
+
+Six samples are affected: E1-0029, E1-0030, E5-A-D-0370, E5-A-D-0371, E5-B-D-0370 and E5-B-D-0371. Don't use them as samples of the number typed, nor
+E1-0029 and E1-0030 as samples of 1. The CSV samples of 1000000 and 10000000 (B4, D1) are good.
+Test 1000000 made on the maintainer's PC gave the same file as E1-0029.
 
 One value was misread from a window in the first copy: E5-B-F-0293, APRS, shown as blank. The second copy read APRS7, as entered, and both saved
 the same file.

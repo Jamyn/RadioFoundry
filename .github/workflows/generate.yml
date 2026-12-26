@@ -2,7 +2,7 @@ name: Generate .g77 samples
 on:
   push:
     branches: [g77-generator-test]
-    paths-ignore: ['**.md', survey.ps1, survey.txt, pilot.ps1, pilot.txt, .github/workflows/pilot.yml, .github/workflows/survey.yml]
+    paths-ignore: ['**.md', survey.ps1, survey.txt, pilot.ps1, pilot.txt, pilot_id.ps1, pilot_id.txt, .github/workflows/pilot.yml, .github/workflows/survey.yml]
 permissions:
   contents: read
 jobs:
