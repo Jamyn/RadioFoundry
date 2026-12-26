@@ -125,7 +125,7 @@ function PickFolder($d,$sub){
   Log "folder selected: $([Tree]::Name($h,$el))"; Press $d 1
 }
 function AfterMessages{ $w=5; while($m=WaitDialog $w){ Log "message: '$($m.Text)' [$(Text $m)]"; $b=@([W]::Kids($m.H) | ?{ $_.Class -eq 'Button' }); if($b.Count -ne 1){ throw "needs a decision: $($b.Text -join ',')" }; Press $m $b[0].Id; $w=1 } }
-function ExportCsv($sub){ $d=[W]::Dialogs($CpsPid) | Select-Object -First 1; if(-not $d){ Menu 'File>CSV>Export CSV'; $d=WaitDialog }; if($d.Text -ne 'Browse For Folder'){ throw "unexpected: $($d.Text)" }
+function ExportCsv($sub){ $d=[W]::Dialogs($CpsPid) | Select-Object -First 1; if(-not $d){ Menu 'File>CSV>Export CSV'; $d=WaitDialog }; if($d.Text -ne 'Browse For Folder'){ throw "unexpected instead of the export: '$($d.Text)' [$(Text $d)] buttons $(([W]::Kids($d.H) | ?{ $_.Class -eq 'Button' } | %{ $_.Text }) -join ',')" }
   PickFolder $d $sub; AfterMessages; Get-ChildItem (Join-Path $CsvRoot $sub) | %{ Log "exported $sub\$($_.Name) $($_.Length) bytes sha256 $((Get-FileHash $_.FullName).Hash)"; AddProvenance $_.FullName "$sub/$($_.Name)" } }
 function NewCodeplug{ Menu 'File>New'; $d=WaitDialog; if(-not $d -or (Text $d) -notlike 'Do you want to load a new default codeplug*'){ throw 'unexpected prompt after New' }; Press $d 1; if($m=WaitDialog 2){ throw "unexpected after New: $(Text $m)" }; $script:Steps=@('New'); $script:Inputs=@() }
 function ImportCsv($sub){

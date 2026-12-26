@@ -30,11 +30,21 @@ def align(f,rows,got):
     key=lambda r:(next(iter(r.values())) or '').strip(); pairs=[None]*len(rows); used=set()
     for a,b,n in SequenceMatcher(None,[key(r) for r in rows],[key(g) for g in got],False).get_matching_blocks():
         for k in range(n): pairs[a+k]=got[b+k]; used.add(b+k)
+    # a run of unmatched rows between two matches, as long on both sides, is the same rows under changed names
+    i=j=0
+    while i<len(rows):
+        if pairs[i] is not None: j=next(x for x,g in enumerate(got) if g is pairs[i])+1; i+=1; continue
+        n=i
+        while n<len(rows) and pairs[n] is None: n+=1
+        end=next(x for x,g in enumerate(got) if g is pairs[n]) if n<len(rows) else len(got)
+        if end-j==n-i:
+            for k in range(n-i): pairs[i+k]=got[j+k]; used.add(j+k)
+        i=n
     return pairs,[g for i,g in enumerate(got) if i not in used]
 
 def compare(manifest,entered,exported,windows={}):
     """manifest: rows of manifest.csv; entered, exported: {file: rows}. Returns the result rows."""
-    out=[]; tested={}; sample=manifest[0]['Sample'] if manifest else ''
+    out=[]; more=[]; tested={}; sample=manifest[0]['Sample'] if manifest else ''
     for m in manifest:
         if m['File'] not in entered:      # typed into a window, and read back from it
             x=windows.get((m['Sample'],m['File'],m['Row'],m['Field'],m['Entered'])); out.append(dict(m,Exported=x[0] if x else '',Result=x[1] if x else 'missing')); continue
@@ -45,6 +55,7 @@ def compare(manifest,entered,exported,windows={}):
     for f,rows in entered.items():
         got=exported.get(f,[])
         mine,extra=align(f,rows,got)
+        more+=[dict(Sample=sample,File=f,Test='-',Exported=' | '.join(v for v in g.values() if v),Result='extra row' if rows else 'default row kept') for g in extra]
         for i in range(len(rows)):
             for field,v in rows[i].items():
                 m=tested.get((f,i,field)); base=m['Baseline'] if m else ''
@@ -52,8 +63,7 @@ def compare(manifest,entered,exported,windows={}):
                 else: x=mine[i][field] or ''; r=verdict(v,x,base)
                 if m: out.append(dict(m,Exported=x,Result=r))
                 elif r not in ('same','reformatted'): out.append(dict(Sample=sample,File=f,Row=i+1,Name=next(iter(rows[i].values())),Test='-',Field=field,Entered=v,Exported=x,Result='untested cell '+r))
-        for g in extra: out.append(dict(Sample=sample,File=f,Test='-',Exported=' | '.join(v for v in g.values() if v),Result='extra row'))
-    return out
+    return out+more
 
 if __name__=='__main__':
     mpath,a,b,result=sys.argv[1:]

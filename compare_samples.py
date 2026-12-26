@@ -13,7 +13,7 @@ res=[]; done=set()
 for s in json.load(open(f'{root}/steps.json',encoding='utf-8')):
     n=s.get('compare')
     if not n: continue
-    a,b=f'{root}/in-{n}',f'{root}/{n}'; files=sorted(os.listdir(a)); done.add(n)
+    a,b=f"{root}/in-{s.get('input',n)}",f'{root}/{n}'; files=sorted(os.listdir(a)); done.add(n)
     if not os.path.isdir(b): res.append(dict(Sample=n,Result='no export')); continue
     r=compare(man.get(n,[]),{f:read(f'{a}/{f}') for f in files},{f:read(f'{b}/{f}') for f in files if os.path.exists(f'{b}/{f}')},win)
     for x in r: x['Sample']=n

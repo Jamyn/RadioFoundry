@@ -45,7 +45,7 @@ def freqs():
     for a, b in BANDS: out += [a, a + 0.00001, b - 0.00001, b]
     span = (282 - 80) + (564 - 380)
     for i in range(50):
-        x = 80 + span * i / 49 if i < 49 else 564
+        x = 80 + span * i / 49
         out.append(round(x if x <= 282 else x - 282 + 380, 5))
     return uniq(f'{v:.5f}' for v in out)
 
@@ -154,16 +154,18 @@ class Group:
 
 
     def smoke(self):
-        """Keeps one sample of each kind and two values of each field, to try the runner."""
+        """Keeps one sample of each kind and the first and last value of each field, to try the runner."""
         seen, keep = set(), []
         for s in self.steps:
             n = s['sample']; kind = n if n[0] in 'AHG' or n.startswith('C4-') else re.match(r'[A-Z]+\d*[a-z]*', n)[0] + ('type' if 'type' in n else '')
             if kind in seen or (n[0] == 'H' and 'all-but-one' in n) or re.match(r'B(6|13)?-\d-[FM]', n): continue
-            seen.add(kind); count = {}; steps = []; last = None
+            seen.add(kind); count = {}; steps = []; last = None; total = {}
+            for st in s['steps']:
+                if st[0] in ('set', 'settree') and st[-1] != 'base': k = tuple(map(str, st[1:-3])); total[k] = total.get(k, 0) + 1
             for st in s['steps']:
                 if st[0] in ('set', 'settree') and st[-1] != 'base':
                     k = tuple(map(str, st[1:-3])); count[k] = count.get(k, 0) + 1
-                    if count[k] > 2: continue
+                    if 1 < count[k] < total[k]: continue
                     last = st
                 if st[0] == 'open' and last and st[1].startswith('E'): st = ['open', last[-2]]
                 if st[0].startswith('readback') and last: st = [st[0], *last[1:-2]]
@@ -265,6 +267,9 @@ def group_C(g, tones):
     for what, make, top in (('Contacts', g.contacts, 1024), ('TG_Lists', g.tglists, 76), ('Zones', lambda n: g.zones(n, ['Ch0001']), 68), ('DTMF', g.dtmf, 63), ('APRS', g.aprs, 8)):
         for n in (0, 1, 2, top):
             s = dict(Channels=ch([1, 2]), Contacts=g.contacts(2)); s[what] = make(n); name = f'C4-{what}-{n}'; g.write(name, **s); g.imported(name)
+    # an import can't empty a list that the default codeplug fills
+    g.sample('C4-Contacts-empty', [['new'], ['button', KW, 'Clear'], ['save', 'C4-Contacts-empty'], ['export', 'C4-Contacts-empty']])
+    g.sample('C4-TG_Lists-empty', [['new'], ['treemenu', 'TG Lists', '@1', 'Delete'], ['treemenu', 'TG Lists', '@1', 'Delete'], ['save', 'C4-TG_Lists-empty'], ['export', 'C4-TG_Lists-empty']])
     refs = [1, 2, 255, 256, 257, 1023, 1024]
     rows = g.channels([g.digital(**{'Channel Name': f'RC{n:04}', 'Contact': f'C{n:04}'}) for n in refs] + [g.digital(**{'Channel Name': f'RG{n:03}', 'TG List': f'G{n:03}'}) for n in range(1, 77)])
     g.write('C5-contacts', Channels=rows, Contacts=g.contacts(1024), TG_Lists=g.tglists(76)); g.tests('C5-contacts', 'Channels.csv', rows, [(i, 'C5', 'Contact' if i < len(refs) else 'TG List', 'None') for i in range(len(rows))]); g.imported('C5-contacts')
@@ -328,7 +333,7 @@ def walk(g, name, window, cases, first, tree=None, before=()):
     for label, nth, base, values, test in cases:
         for v in values:
             n += 1; st += [['set', window, label, nth, v, f'{name}-{n:04}', test] if not tree else ['settree', *tree, label, nth, v, f'{name}-{n:04}', test]]
-        b += 1; st += [['set', window, label, nth, base, f'{name}-base{b:02}', 'base'] if not tree else ['settree', *tree, label, nth, base, f'{name}-base{b:02}', 'base'], ['same', f'{name}-base', f'{name}-base{b:02}']]
+        b += 1; st += [['set', window, label, nth, '@first', f'{name}-base{b:02}', 'base'] if not tree else ['settree', *tree, label, nth, '@first', f'{name}-base{b:02}', 'base'], ['same', f'{name}-base', f'{name}-base{b:02}']]
     st += [['open', f'{name}-{n:04}'], ['readback', window, *cases[-1][:2], cases[-1][3][-1]] if not tree else ['readbacktree', *tree, *cases[-1][:2], cases[-1][3][-1]]]
     g.sample(name, [['new'], *st])
 
@@ -337,7 +342,8 @@ def group_E(g, tones):
     i, b, l, d = 'Setting>DMR ID and callsign', 'Setting>Boot screen', 'Setting>Band limits', 'Setting>DTMF Settings'
     text = ['ABCDEFGHIJKLMNOPQRSTUVWXYZ'[:n] for n in range(1, 21)] + ['']
     walk(g, 'E1', i, [('DMR ID', 1, '1', [x for x in ids() if x != '1'], 'E1'), ('Callsign', 1, 'GD77', UNISSUED, 'E1')], 'DMR ID')
-    walk(g, 'E2', b, [('Display mode', 1, 'Text', ['Picture'], 'E2'), ('Line 1', 1, 'Radioddity', text, 'E2'), ('Line 2', 1, 'GD-77', text, 'E2'), ('Power On Password', 1, '000000', ['123456', '999999', '000001'], 'E2'), ('Power On Password Enable', 1, 'off', ['on'], 'E2')], 'Display mode')
+    walk(g, 'E2', b, [('Display mode', 1, 'Text', ['Picture'], 'E2'), ('Line 1', 1, 'Radioddity', text, 'E2'), ('Line 2', 1, 'GD-77', text, 'E2'), ('Power On Password Enable', 1, 'off', ['on'], 'E2')], 'Display mode')
+    walk(g, 'E2p', b, [('Power On Password', 1, '000000', ['123456', '999999', '000001'], 'E2')], None, before=[['fill', b, [['Power On Password Enable', 1, 'on']]]])
     walk(g, 'E3', l, [('VHF band limits [MHz]', 1, '136', ['140', '144'], 'E3'), ('VHF band limits [MHz]', 2, '174', ['150', '148'], 'E3'), ('UHF band limits [MHz]', 1, '400', ['410', '430'], 'E3'), ('UHF band limits [MHz]', 2, '470', ['450', '440'], 'E3')], 'VHF')
     walk(g, 'E4', d, [('First Digit Delay [ms]', 1, '500', ['0', '600', '1000'], 'E4'), ('First Digit Duration [ms]', 1, '100', ['0', '200', '1000'], 'E4'), ('*# Duration [ms]', 1, '100', ['0', '200', '1000'], 'E4'), ('DTMF Tail [ms]', 1, '500', ['0', '600', '1000'], 'E4'), ('DTMF Rate', 1, '5', ['1', '7', '10'], 'E4')], 'DTMF Rate')
     g.write('E6', Channels=g.channels([g.digital(**{'Channel Name': 'Ch0001'})]), APRS=g.aprs(2))
@@ -350,18 +356,18 @@ def group_E(g, tones):
 
 def vfo_cases(m, tones):
     flags = ['Scan: Zone skip', 'Scan: All skip', 'Vox', 'Rx Only', 'No Beep', 'No Eco']; pos = lambda n, skip=(): [f'#{k}' for k in range(1, n + 1) if k not in skip]; f145 = [x for x in freqs() if x != '145.00000']
-    c = [('Rx Freq [MHz]', 1, '145.00000', f145, 'E5'), ('Tx Freq [MHz]', 1, '145.00000', f145, 'E5'), ('Offset Step', 1, '#5', pos(8, [5]), 'E5'), ('TOT [s]', 1, '0', TOT[1:], 'E5'), ('APRS', 1, '#1', pos(9, [1]), 'E5')]
+    c = [('Rx Freq [MHz]', 1, '145.00000', f145, 'E5'), ('Tx Freq [MHz]', 1, '145.00000', f145, 'E5'), ('Offset Step', 1, '#5', pos(8), 'E5'), ('TOT [s]', 1, '0', TOT[1:], 'E5'), ('APRS', 1, '#1', pos(9), 'E5')]
     c += [(x, 1, 'off', ['on'], 'E5') for x in flags]
-    if m == 'A': c += [('Bandwidth [KHz]', 1, '#2', ['#1'], 'E5'), ('OpenGD77 Squelch Level', 1, '#1', pos(22, [1]), 'E5')]
-    if m == 'D': c += [('TG List', 1, '#1', ['#2', '#3', '#77'], 'E5'), ('Color Code', 1, '1', [x for x in CC if x != '1'], 'E5'), ('Contact', 1, '#1', ['#2', '#3', '#1025'], 'E5'), ('Repeater Slot', 1, '#1', ['#2'], 'E5'),
-                       ('TS1 Talker Alias Tx', 1, '#1', pos(4, [1]), 'E5'), ('TS2 Talker Alias Tx', 1, '#1', pos(4, [1]), 'E5'), ('Override master DMR ID', 1, '', ids(), 'E5'), ('Force DMO', 1, 'off', ['on'], 'E5')]
+    if m == 'A': c += [('Bandwidth [KHz]', 1, '#2', ['#1', '#2'], 'E5'), ('OpenGD77 Squelch Level', 1, '#1', pos(22), 'E5')]
+    if m == 'D': c += [('TG List', 1, '#1', ['#1', '#2', '#3', '#77'], 'E5'), ('Color Code', 1, '1', [x for x in CC if x != '1'], 'E5'), ('Contact', 1, '#1', ['#1', '#2', '#3', '#1025'], 'E5'), ('Repeater Slot', 1, '#1', ['#1', '#2'], 'E5'),
+                       ('TS1 Talker Alias Tx', 1, '#1', pos(4), 'E5'), ('TS2 Talker Alias Tx', 1, '#1', pos(4), 'E5'), ('Override master DMR ID', 1, '', ids(), 'E5'), ('Force DMO', 1, 'off', ['on'], 'E5')]
     return c
 
 
 def group_E5(g, v, m, tones, part=None):
     name = f'E5-{v}-{m}' + (f'{part}' if part else ''); w = f'Setting>VFOs>VFO {v}'
     g.write(name, Channels=g.channels([g.digital(**{'Channel Name': 'Ch0001'})]), Contacts=g.contacts(1024), TG_Lists=g.tglists(76), APRS=g.aprs(8))
-    tone = lambda f: [(f, 1, '#1', [f'#{k}' for k in range(2, 218)], 'E5')]
+    tone = lambda f: [(f, 1, '#1', [f'#{k}' for k in range(1, 218)], 'E5')]
     cases = {None: vfo_cases(m, tones), 1: vfo_cases(m, tones), 2: tone('Tx Tone [Hz]'), 3: tone('Rx Tone [Hz]')}[part]
     walk(g, name, w, cases, None, before=[['import', name], ['fill', w, [['Mode', 1, MODES[m]]]]])
 
@@ -372,7 +378,9 @@ def group_G(g, tones):
     rows = g.channels([g.row(k, dict({'Channel Name': f'{a}-{i:03}'}, **c)) for i, (k, a, c) in enumerate(t)])
     g.write('G', Channels=rows, Contacts=g.contacts(1024), TG_Lists=g.tglists(76), Zones=g.zones(68, [rows[0]['Channel Name']]), DTMF=g.dtmf(63), APRS=g.aprs(8))
     md = [None] * (len(rows) - 2) + ['FM Broadcast', 'AM']
-    for i, r in enumerate(TYPES): g.sample(f'G-{i + 1}', [['radio', r], ['new'], ['import', 'G'], ['modes', md], ['save', f'G-{i + 1}'], ['export', f'G-{i + 1}']])
+    for i, r in enumerate(TYPES):
+        g.sample(f'G-{i + 1}', [['radio', r], ['new'], ['import', 'G'], ['modes', md], ['save', f'G-{i + 1}'], ['export', f'G-{i + 1}']], compare=f'G-{i + 1}', input='G')
+        g.tests(f'G-{i + 1}', 'Channels.csv', rows, [(n, a, f, g.row(k, {})[f]) for n, (k, a, c) in enumerate(t) for f in c])
     g.sample('G', [['radio', TYPE2], ['same', 'G-1', 'G-2'], ['same', 'G-1', 'G-3']], soft=True)
 
 
@@ -389,6 +397,7 @@ class Book:
 
 
 CO = 'Contacts>Digital Contacts'; ZW, TW, ZB, AW, CW, KW = 'Setting>Zone>Zone List', 'Setting>TG Lists', 'Setting>Zone>Zone Basic', 'Setting>APRS Configuations', 'Setting>Channels', 'Setting>Contact>Digital Contacts'
+def at(items, i): return f'@{i + 1}'
 def del_channel(n): return ['toolon', 'Channels', n, 'Delete']
 def del_zone(n): return ['toolon', 'Zones', n, 'Delete']
 def del_tg(n): return ['treemenu', 'TG Lists', n, 'Delete']
@@ -408,7 +417,7 @@ def group_H(g, tones):
     case('H2-aprs-first', [ap(0)]); case('H2-aprs-middle', [ap(4)]); case('H2-aprs-last', [ap(7)]); case('H2-aprs-all-but-one', [ap(1)] * 7)
     case('H3-zone-up', [['itembutton', ZB, 1, 9, 'Up']]); case('H3-zone-down', [['itembutton', ZB, 1, 0, 'Down']]); case('H3-zone-member', [['treeitembutton', 'Zones', 'Z005', 2, 2, 'Up']]); case('H3-tg-member', [['treeitembutton', 'TG Lists', 'G005', 2, 2, 'Up']])
     tch = [['touchtree', 'Channels', 'C']]
-    case('H4-channel', [['tree', 'Channels', b.ch[4], [['Name', 1, 'C']]]], tch); case('H4-contact', [['tree', CO, b.co[4], [['Name', 1, 'K']]]]); case('H4-tg', [['tree', 'TG Lists', b.tg[4], [['Name', 1, 'L']]]]); case('H4-zone', [['tree', 'Zones', b.zo[4], [['Name', 1, 'Z']]]])
+    case('H4-channel', [['tree', 'Channels', '@5', [['Name', 1, 'C']]]], tch); case('H4-contact', [['tree', CO, b.co[4], [['Name', 1, 'K']]]]); case('H4-tg', [['tree', 'TG Lists', b.tg[4], [['Name', 1, 'L']]]]); case('H4-zone', [['tree', 'Zones', b.zo[4], [['Name', 1, 'Z']]]])
     case('H5-channel', [row(9), ['button', CW, 'Add']]); case('H5-contact', [con(9), ['button', KW, 'Add']]); case('H5-aprs', [ap(4), ['button', AW, 'Add']]); case('H5-zone', [del_zone(b.zo[9]), ['toolon', 'Zones', b.zo[0], 'Add']])
 
 
@@ -416,16 +425,16 @@ def edits(g, seed):
     rng = random.Random(seed); b = Book(g); s = []; new = 0
     while len(s) < 50:
         k = rng.choice(['ren-ch', 'ren-co', 'ren-tg', 'ren-zo', 'del-ch', 'del-co', 'del-tg', 'del-zo', 'move-zo', 'field', 'field', 'field']); new += 1
-        if k == 'ren-ch': i = rng.randrange(len(b.ch)); s.append(['tree', 'Channels', b.ch[i], [['Name', 1, f'H{new}']]]); b.ch[i] = f'H{new}'
-        elif k == 'ren-co': i = rng.randrange(len(b.co)); s.append(['tree', CO, b.co[i], [['Name', 1, f'K{new}']]]); b.co[i] = f'K{new}'
-        elif k == 'ren-tg': i = rng.randrange(len(b.tg)); s.append(['tree', 'TG Lists', b.tg[i], [['Name', 1, f'L{new}']]]); b.tg[i] = f'L{new}'
-        elif k == 'ren-zo': i = rng.randrange(len(b.zo)); s.append(['tree', 'Zones', b.zo[i], [['Name', 1, f'Y{new}']]]); b.zo[i] = f'Y{new}'
-        elif k == 'del-ch' and len(b.ch) > 8: s.append(del_channel(b.ch.pop(rng.randrange(1, len(b.ch)))))
+        if k == 'ren-ch': i = rng.randrange(len(b.ch)); s.append(['tree', 'Channels', at(b.ch, i), [['Name', 1, f'H{new}']]]); b.ch[i] = f'H{new}'
+        elif k == 'ren-co': i = rng.randrange(len(b.co)); s.append(['tree', CO, at(b.co, i), [['Name', 1, f'K{new}']]]); b.co[i] = f'K{new}'
+        elif k == 'ren-tg': i = rng.randrange(len(b.tg)); s.append(['tree', 'TG Lists', at(b.tg, i), [['Name', 1, f'L{new}']]]); b.tg[i] = f'L{new}'
+        elif k == 'ren-zo': i = rng.randrange(len(b.zo)); s.append(['tree', 'Zones', at(b.zo, i), [['Name', 1, f'Y{new}']]]); b.zo[i] = f'Y{new}'
+        elif k == 'del-ch' and len(b.ch) > 8: i = rng.randrange(1, len(b.ch)); b.ch.pop(i); s.append(del_channel(at(b.ch, i)))
         elif k == 'del-co' and len(b.co) > 8: i = rng.randrange(len(b.co)); b.co.pop(i); s.append(del_row(KW, i, 'Delete Selected'))
-        elif k == 'del-tg' and len(b.tg) > 8: s.append(del_tg(b.tg.pop(rng.randrange(len(b.tg)))))
-        elif k == 'del-zo' and len(b.zo) > 8: s.append(del_zone(b.zo.pop(rng.randrange(1, len(b.zo)))))
+        elif k == 'del-tg' and len(b.tg) > 8: i = rng.randrange(len(b.tg)); b.tg.pop(i); s.append(del_tg(at(b.tg, i)))
+        elif k == 'del-zo' and len(b.zo) > 8: i = rng.randrange(1, len(b.zo)); b.zo.pop(i); s.append(del_zone(at(b.zo, i)))
         elif k == 'move-zo': i = rng.randrange(1, len(b.zo)); b.zo[i - 1], b.zo[i] = b.zo[i], b.zo[i - 1]; s.append(['itembutton', ZB, 1, i, 'Up'])
-        elif k == 'field': s.append(['tree', 'Channels', rng.choice(b.ch), [rng.choice([['TOT [s]', 1, rng.choice(TOT)], ['Vox', 1, rng.choice(['on', 'off'])], ['Rx Freq [MHz]', 1, f'{rng.uniform(136, 174):.5f}'], ['Latitude', 1, f'{rng.uniform(-89, 89):.3f}'], ['Power Level', 1, f'#{rng.randint(1, 11)}']])]])
+        elif k == 'field': s.append(['tree', 'Channels', at(b.ch, rng.randrange(len(b.ch))), [rng.choice([['TOT [s]', 1, rng.choice(TOT)], ['Vox', 1, rng.choice(['on', 'off'])], ['Rx Freq [MHz]', 1, f'{rng.uniform(136, 174):.5f}'], ['Latitude', 1, f'{rng.uniform(-89, 89):.3f}'], ['Power Level', 1, f'#{rng.randint(1, 11)}']])]])
     return b, s
 
 
@@ -461,7 +470,7 @@ def group_F(g, tones):
     for seed in range(1, 21):
         s = random_set(g, random.Random(seed), tones); name = f'F1-{seed:02}'; g.write(name, **s); g.imported(name)
         if seed <= 3:
-            for i in (0, 2): g.sample(f'{name}-type{i + 1}', [['radio', TYPES[i]], ['new'], ['import', name], ['save', f'{name}-type{i + 1}'], ['export', f'{name}-type{i + 1}'], ['radio', TYPE2]])
+            for i in (0, 2): g.sample(f'{name}-type{i + 1}', [['radio', TYPES[i]], ['new'], ['import', name], ['save', f'{name}-type{i + 1}'], ['export', f'{name}-type{i + 1}'], ['radio', TYPE2]], compare=f'{name}-type{i + 1}', input=name)
     for seed in [*range(21, 26), *range(41, 51)]:
         rng = random.Random(seed); s = random_set(g, rng, tones); name = f"{'F2' if seed < 30 else 'F3'}-{seed}"; g.write(name, **s); md = mode_list(rng, s['Channels']); n = len(md); extra = [['modes', md]]
         if seed < 30:

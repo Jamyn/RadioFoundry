@@ -88,7 +88,7 @@ function WaitForm{ for($n=0;$n -lt 40;$n++){ $f=@([S]::Forms($CpsProc.MainWindow
 function OpenForm($m){ CloseForms; Menu $m | Out-Host; $f=WaitForm; AddStep "open $m"; $f }
 function OpenTreeItem($folder,$name){ CloseForms; $h=([W]::Kids($CpsProc.MainWindowHandle) | ?{ $_.Class -like '*SysTreeView32*' } | Select-Object -First 1).H
   $f=[Tree]::Root($h); foreach($part in $folder -split '>'){ $f=[Tree]::Kids($h,$f) | ?{ [Tree]::Name($h,$_) -eq $part } | Select-Object -First 1; if(-not $f){ throw "no tree folder $folder" }; [Tree]::Expand($h,$f); Start-Sleep -Milliseconds 300 }
-  $k=[Tree]::Kids($h,$f) | ?{ [Tree]::Name($h,$_) -like $name } | Select-Object -First 1
+  $k=if($name -match '^@(\d+)$'){ @([Tree]::Kids($h,$f))[[int]$Matches[1]-1] }else{ [Tree]::Kids($h,$f) | ?{ [Tree]::Name($h,$_) -like $name } | Select-Object -First 1 }
   if(-not $k){ throw "no '$name' in $folder; saw: $(([Tree]::Kids($h,$f) | %{ [Tree]::Name($h,$_) }) -join ', ')" }
   [Tree]::Select($h,$k); Start-Sleep -Milliseconds 200; [void][S]::OpenItem($h,$k); $f=WaitForm; AddStep "open $folder / $([Tree]::Name($h,$k))"; $f }
 function FieldOf($form,$label,$nth=1){ $h=[S]::Field($form,$label,$nth); if($h -eq [IntPtr]::Zero){ throw "no field '$label' ($nth) in '$([S]::Text($form))'" }; $h }
@@ -107,5 +107,5 @@ function PickRow($f,$row){ if(-not [S]::SelectRow($f,$row)){ throw "no row $row"
 function PickItem($f,$list,$item){ if(-not [S]::SelectItem($f,$list,$item)){ throw "no item $item" }; Start-Sleep -Milliseconds 300; AddStep "$([S]::Text($f)) / select item $item of list $list" }
 function TreeMenu($folder,$name,$item){ if(-not $env:GITHUB_ACTIONS){ throw 'the tree menu needs the real mouse; only on GitHub' }; CloseForms
   $h=([W]::Kids($CpsProc.MainWindowHandle) | ?{ $_.Class -like '*SysTreeView32*' } | Select-Object -First 1).H; $n=[Tree]::Kids($h,[Tree]::Root($h)) | ?{ [Tree]::Name($h,$_) -eq $folder }; [Tree]::Expand($h,$n); Start-Sleep -Milliseconds 300
-  $k=[Tree]::Kids($h,$n) | ?{ [Tree]::Name($h,$_) -eq $name } | Select-Object -First 1; if(-not $k){ throw "no '$name' in $folder" }; [void][S]::OpenItem($h,$k,$true); Start-Sleep -Milliseconds 900
+  $k=if($name -match '^@(\d+)$'){ @([Tree]::Kids($h,$n))[[int]$Matches[1]-1] }else{ [Tree]::Kids($h,$n) | ?{ [Tree]::Name($h,$_) -eq $name } | Select-Object -First 1 }; if(-not $k){ throw "no '$name' in $folder" }; [void][S]::OpenItem($h,$k,$true); Start-Sleep -Milliseconds 900
   if(-not [S]::ClickMenu($CpsPid,$item)){ throw "no '$item' in the menu: $([S]::MenuItems($CpsPid) -join ' | ')" }; NoPopup $item; AddStep "$folder / $name / right-click $item" }

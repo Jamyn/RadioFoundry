@@ -18,7 +18,7 @@ if __name__=='__main__':
     path,saved,exports=sys.argv[1:]; sha=lambda p:hashlib.sha256(open(p,'rb').read()).hexdigest()
     files={f:sha(f'{saved}/{f}') for f in os.listdir(saved) if f.endswith('.g77')}
     for d in os.listdir(exports):
-        if d.startswith('in'): continue   # made by make_csv.py or make_samples.py; their hash is in the Input SHA-256 column
+        if d.startswith('in') or not os.path.isdir(f'{exports}/{d}'): continue   # made by make_csv.py or make_samples.py; their hash is in the Input SHA-256 column
         files.update({f'{d}/{f}':sha(f'{exports}/{d}/{f}') for f in os.listdir(f'{exports}/{d}')})
     bad=check(list(csv.DictReader(open(path,encoding='utf-8-sig',newline=''))),files)
     print('\n'.join(bad) or f'provenance: all {len(files)} files listed, hashes match'); sys.exit(bool(bad))
