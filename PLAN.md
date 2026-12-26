@@ -8,7 +8,7 @@ about the layout must point to the samples that show it. The outcome is an impor
 anyone can make again, and with nothing in it that would stop RadioFoundry from publishing it under its MIT license.
 
 This plan is committed before the samples it describes are made. It says what will be generated, how the layout is worked out, and
-what counts as success. It can still change until the pilot in section 4 is done; then it is locked with the tag `plan-locked`.
+what counts as success. The pilot in section 4 is done, and the plan is locked with the tag `plan-locked`.
 
 ## 1. Sources
 
@@ -45,14 +45,16 @@ Longitude and Use Location. For those, the CPS itself is the source: section 4 f
 | Role | Sees | Produces |
 |---|---|---|
 | Generator | The CPS, the guide, this plan | Input CSVs, samples, hashes, log |
-| Preparer | The generator and the attested hashes | Two bundles: samples A-E for the derivation, F for the check |
-| Derivation | The A-E bundle, the guide, this plan | Analysis script, decoder and layout |
-| Check | The F bundle and the frozen decoder | Pass or fail, with every mismatch |
+| Preparer | The encrypted samples and the attested hashes | Two bundles: the open samples (A-E, G, H0-H5) for the derivation, the held-back ones (F, H6) for the check |
+| Derivation | The open bundle, the guide, this plan | Analysis script, decoder and layout |
+| Check | The held-back bundle and the frozen decoder | Pass or fail, with every mismatch |
 | Reader | The frozen layout | Import code and tests |
 
-The preparer is a script, not a person or an AI session. It makes the files again on another machine, stops unless every hash matches the
-attested list, and writes the bundles. The A-E bundle holds the samples, the CPS's CSV exports, and the manifest and results of
-section 6. The generator and anything about F are never in it.
+The preparer is a script, not a person or an AI session. Each sample is made on two GitHub runners. Both must log the same hash, and that list is
+attested. The second runner's files leave it only encrypted, with a public key whose private key is on the maintainer's PC; the open and the
+held-back samples are separate archives. The preparer decrypts them, stops unless every hash matches the attested list, and writes the
+bundles. The open bundle holds the samples, the CPS's CSV exports, and the manifest and results of section 6. The generator and anything about
+the held-back samples are never in it.
 
 The derivation runs in a container that holds only its inputs. Web access, memory and plugins are off, and only the model's own API is
 reachable. The full transcript is kept.
@@ -74,7 +76,7 @@ sections. What it showed:
 
 - All 13 windows have the same fields, choices and defaults under the three radio types.
 - APRS has settings that `APRS.csv` has no column for: Beaconing Silently. Transmit QSY can't be ticked until a Tx frequency is entered.
-- The Contacts window offers only Group Call and Private Call. The guide's AllCall is tried through the CSV.
+- The Contacts window offers only Group Call and Private Call. A contact's own window also has All Call.
 - The survey did not open a single channel's own editing window. The pilot does.
 
 The pilot has been run too ([pilot.txt](pilot.txt), GitHub Actions run 51896458348). What it showed:
@@ -101,6 +103,9 @@ The pilot has been run too ([pilot.txt](pilot.txt), GitHub Actions run 518964583
 - The CPS's wording for the columns that the guide leaves out: latitude and longitude are decimal degrees with a minus sign, Use Location is
   `Yes` or `No`, and the channel's APRS column holds the configuration's name or `None`. In `APRS.csv` the icon, icon table, ambiguity and baud
   rate are the position in the window's list, counted from 0, and the switches are `True` or `False`.
+- Frequencies are kept from 80 to 282 MHz and from 380 to 564 MHz, in FM Broadcast and AM too. Other values are moved to the nearest edge.
+- In a VFO, tones, squelch and bandwidth can only be set in Analog mode, and the DMR fields only in Digital mode. Going back to the first value
+  gives back the same file, so values can be tried one after another without New.
 
 The windows:
 
@@ -122,7 +127,7 @@ If the survey finds a field that this plan doesn't cover, it is added to section
 All data is made up. IDs, names and callsigns are invented; callsigns use forms that are not issued. Every row has a name that says
 which experiment it is.
 
-Two rules apply to every one-field experiment:
+Three rules apply to every one-field experiment:
 
 - **One change.** A row or file differs from its baseline in one field, plus two that always vary between rows: the name and the channel
   number. Those two are worked out first, from B12 and C1-C3, and their bytes are left out when the other experiments are read. There is a
@@ -132,8 +137,10 @@ Two rules apply to every one-field experiment:
 - **Two places.** Row experiments are made twice, the second time in reverse order. A real field moves with its row, and a coincidence
   doesn't.
 
-Sections B to E use the radio type MD-9600/RT-90, MD-UV380/RT-3S, DM-1701/RT-84, MD-2017/RT-82. The three types have the same fields. G covers the other types. Windows is set to en-US in every run and the setting is logged, because the guide says the CSV
-separators follow it.
+Everything except A2, G and three of the F1 samples uses the radio type MD-9600/RT-90, MD-UV380/RT-3S, DM-1701/RT-84, MD-2017/RT-82. The three
+types have the same fields. Windows is set to en-US in every run and the setting is logged, because the guide says the CSV separators follow it.
+
+Counted before the lock: about 4,300 `.g77` files per copy, 9 hours of CPS time, divided over 27 jobs that run at the same time.
 
 ### A. Controls
 
@@ -153,7 +160,7 @@ apply to that type: the export then shows whether the CPS keeps, changes or drop
 A CSV can't carry FM Broadcast or AM. Those rows are imported as Analogue, and the mode is then set in each channel's window as the last step
 before saving. They are compared with a baseline row made in the same way. Three Analogue controls show what the window itself does: untouched,
 opened and closed, and switched to FM Broadcast and back. Because the CSV can't confirm the mode, it is read back from the window after Open, and
-`results.csv` takes that value. These rows take a few seconds each, so they are divided over several jobs.
+`results.csv` takes that value.
 
 A field the guide doesn't describe (FM Broadcast, AM, APRS, latitude, longitude, use location) gets more values, not fewer: every choice of a
 list, and for a number the values in the table plus 50 spread evenly over the accepted range.
@@ -171,9 +178,8 @@ list, and for a number the values in the table plus 50 spread evenly over the ac
 | B9 | Yes/No and On/Off fields | Each alone, then every pair |
 | B10 | Latitude, longitude, use location | Zero, both signs, each decimal place, both limits |
 | B11 | Force DMO, through the window | On, off |
-| B12 | Channel name | Lengths 0-20; every printable ASCII character; some accented and non-Latin ones; leading and trailing spaces |
-
-| B13 | Pairs of different fields | Rows chosen so that every pair of choices from two different fields appears together at least once. Fields: bandwidth, timeslot, colour code, talker alias 1 and 2, squelch, power, TOT, the Yes/No and On/Off fields, and 12 tones for each of Rx and Tx (None, the lowest and highest CTCSS, three others, and three DCS codes in both polarities). Made for Digital and Analogue through the CSV, and for FM Broadcast and AM with the mode set in the window |
+| B12 | Channel name | Lengths 0-20; every printable ASCII character; some accented and non-Latin ones; leading and trailing spaces. In a file of their own, with nothing referring to them |
+| B13 | Pairs of different fields | Rows chosen so that every pair of choices from two different fields appears together at least once. Fields: bandwidth, timeslot, colour code, talker alias 1 and 2, squelch, power, TOT, the Yes/No and On/Off fields, and 12 tones for each of Rx and Tx (None, the lowest and highest CTCSS, three others, and three DCS codes in both polarities). For Digital these are the fields that a Digital channel has, for the other three modes those of an Analogue one; what the CPS does with the rest is seen in B2-B7. Made for Digital and Analogue through the CSV, and for FM Broadcast and AM with the mode set in the window |
 
 For B13 the rows are picked by a script from a fixed seed, and a test checks that no pair is missing. Pairs that the CPS doesn't keep, as the
 export shows, are listed.
@@ -214,7 +220,8 @@ These are limits of the import. Whether the file has room for more is for the de
 
 ### E. Settings that aren't in the CSVs
 
-These are typed into the CPS's windows, one field per file, starting from New.
+These are typed into the CPS's windows, one value per file. The values are tried one after another. After each field the first value is entered
+again, and that file must be the same as the one at the start; if not, the run says so and the difference is a result.
 
 | ID | Window | Values |
 |---|---|---|
@@ -222,8 +229,14 @@ These are typed into the CPS's windows, one field per file, starting from New.
 | E2 | Boot screen | Both modes; line lengths 0 to the highest accepted; password `000000`, `123456`, `999999`; its switch |
 | E3 | Band limits | Each of the 4 numbers alone, 2 values each |
 | E4 | DTMF settings | Each field alone: lowest, middle, highest accepted |
-| E5 | VFO A and VFO B | Every field alone: every choice of a list, both states of a switch, frequencies as in B1, other numbers as for channels; in all four modes |
+| E5 | VFO A and VFO B | Every field alone: every choice of a list, both states of a switch, frequencies as in B1, other numbers as for channels; in all four modes, as far as the CPS offers the field in that mode |
 | E6 | APRS configuration | Beaconing Silently on and off, with each of: no Tx frequency, a Tx frequency, Transmit QSY on |
+
+### G. Other radio types
+
+One file with all baselines and one row for each value of B2, B5, B7 and B9, and full lists as in C4, is made under each of the three radio types. Three of the F1
+codeplugs are also made under each type; they are held back with the rest of F. If G or A2 shows any difference beyond the bytes that A1 lists, sections B to E are made in full
+for that type too. Otherwise the layout is reported as the same for all three.
 
 ### H. Edited codeplugs
 
@@ -249,14 +262,8 @@ unedited codeplug goes through the same steps as a control and must come out ide
 | F2 | 5 codeplugs that also have random values in the windows of section E, and channels of all four modes, seeds 21-25 |
 | F3 | 10 codeplugs with channels of all four modes mixed and random values in every channel field, seeds 41-50 |
 
-F is made in the same run as the rest. Its hashes are published, but the files and their inputs are not given to the derivation. The seeds
-are public, so the check only means something because the derivation has no generator, no CPS and no network to make F with.
-
-### G. Other radio types
-
-One file with all baselines and one row for each value of B2, B5, B7 and B9, and full lists as in C4, is made under each of the three radio types. Three of the F1
-codeplugs are also made under each type. If G or A2 shows any difference beyond the bytes that A1 lists, sections B to E are made in full
-for that type too. Otherwise the layout is reported as the same for all three.
+F and H6 are made in the same run as the rest. Its hashes are published, but the files and their inputs are not given to the derivation. The seeds
+are public, so the check only means something because the derivation has no generator, no CPS and no network to make them with.
 
 ## 6. Manifest and results
 
@@ -298,18 +305,21 @@ Both files are published. Those for the held-back samples (F and H6) are publish
 | Input SHA-256 | One hash for each CSV set or opened file that went in. For a CSV set it is the SHA-256 of a list with a line `name hash` for each file, sorted by name |
 | Commit, Run | The generator's commit and the GitHub run |
 
-A run fails if a file has no line, has two, has a wrong hash, or has an empty cell. Test files that a reader's tests use later keep their line from
+For the held-back samples only the names and hashes are published at first; the lines with their input settings follow after the check.
+
+A run fails if a file has no line, has two, has a wrong hash, or has an empty cell. Only Input SHA-256 may be empty, for a file made from New alone. Test files that a reader's tests use later keep their line from
 this table. A test that builds its own bytes names the samples that its layout facts come from.
 
 ## 7. How samples are accepted
 
-- Each sample is made twice, on two runners. The hashes must match, except for bytes that A1 shows to change by themselves; those are
-  listed by position.
+- Each sample is made twice, on two runners. The hashes must match. If some don't, only the derivation may look at which bytes differ.
+- A1 is made once more on another day. Until then the samples count as provisional.
 - The CSV export of each sample is compared with its input (section 6). Where the CPS changed or dropped a value, the exported value is the one
   the derivation uses.
-- For section E, the script closes and reopens the window after saving and opening the file, and reads the value back.
+- For section E, the script closes and reopens the window after every value and reads it back. The last file of each series is also opened and
+  read back.
 - A popup the script doesn't know stops the run.
-- The runs are split into a few long jobs, not many short ones: each job downloads the CPS, and some runners couldn't reach its site.
+- The installer comes from the build cache, and its hash is checked in every job, because some runners couldn't reach the CPS's site.
 
 ## 8. Working out the layout
 
@@ -348,7 +358,8 @@ another version is tested afterwards, and the result is reported separately.
 
 ## 10. Safety
 
-The script may only use the menu items it needs: New, Open, Save, the CSV items, Radio type and the Setting windows. It never uses
+The script may only use the menu items it needs: New, Open, Save, the CSV items, Radio type, the Setting windows with
+their Add, Delete, Up, Down and Next buttons, and Delete in the tree's right-click menu. It never uses
 Program > Read or Write, Firmware loader, Calibration, Download callsign database or "Lookup Id for Callsign". No radio is connected.
 
 ## 11. Record
@@ -359,8 +370,8 @@ layout, check result, comparison, reader.
 Kept for each run: the commit, the run's log, `provenance.csv`, `manifest.csv` and `results.csv`, and a signed GitHub attestation for
 `provenance.csv`. Logs are saved outside GitHub too, because it deletes old ones.
 
-The `.g77` files are not published, because New puts the CPS's own default data in them.
-The preparer (section 3) makes them again and checks them against the attested hashes. Anyone else can do the same.
+The `.g77` files are not published, because New puts the CPS's own default data in them. The encrypted archives (section 3) are deleted after a
+few days. Anyone else can make the files again with the generator and check them against the attested hashes.
 
 Any departure from this plan goes in `DEVIATIONS.md` with the reason, before the result it affects is known where that is possible. This
 file isn't edited after it is locked.
