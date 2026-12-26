@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
-// CSV files exported by the OpenGD77 CPS, in the Codeplug Editor (static/js/codeplug/csv.js). Headers and values are
+// CSV files exported by the open-firmware CPS, in the Codeplug Editor (static/js/codeplug/csv.js). Headers and values are
 // those of that CPS's guide, "CSV Export and Import Features". The records are made up.
 
 import { test } from "node:test";

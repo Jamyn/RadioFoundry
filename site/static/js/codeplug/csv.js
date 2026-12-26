@@ -192,7 +192,7 @@ const CPS_MODES = new Map([["analog", "fm"], ["analogue", "fm"], ["digital", "dm
 const asMode = (s) => CPS_MODES.get(s.trim().toLowerCase()) ?? asWord(MODES, "fm")(s);
 const TYPES = Object.fromEntries(CALL_TYPES.map((k) => [k, k[0].toUpperCase() + k.slice(1)]));
 
-// The OpenGD77 CPS's other words, from its guide "CSV Export and Import Features". Read only, as CPS_MODES
+// The open-firmware CPS's other words, from its guide "CSV Export and Import Features". Read only, as CPS_MODES
 const is = (s, word) => s.trim().toLowerCase() === word;
 const asType = (s) => (is(s, "allcall") ? "all" : asWord(TYPES, "group")(s));
 // word stands for a blank cell
