@@ -1,0 +1,104 @@
+# Drives the CPS through its windows only; never reads or loads its program files.
+# UI Automation picks menu items; dialogs are handled with Win32 calls that can't block. Only touches the instance it started.
+$ErrorActionPreference='Stop'
+Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
+Add-Type @"
+using System; using System.Text; using System.Collections.Generic; using System.Runtime.InteropServices;
+public class Ctl { public IntPtr H; public int Id; public string Class; public string Text; }
+public class W {
+  public delegate bool P(IntPtr h, IntPtr l);
+  [DllImport("user32.dll")] static extern bool EnumWindows(P p, IntPtr l);
+  [DllImport("user32.dll")] static extern bool EnumChildWindows(IntPtr h, P p, IntPtr l);
+  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+  [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+  [DllImport("user32.dll")] static extern int GetDlgCtrlID(IntPtr h);
+  [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
+  [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern IntPtr SendMessageTimeout(IntPtr h, uint m, IntPtr w, StringBuilder l, uint f, uint t, out IntPtr r);
+  [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
+  static Ctl C(IntPtr h){ var c=new StringBuilder(256); GetClassName(h,c,256); var t=new StringBuilder(1024); IntPtr r; SendMessageTimeout(h,0xD,(IntPtr)1024,t,2,300,out r); return new Ctl{H=h,Id=GetDlgCtrlID(h),Class=c.ToString(),Text=t.ToString()}; }
+  public static List<Ctl> Dialogs(uint pid){ var o=new List<Ctl>(); EnumWindows((h,l)=>{ uint p; GetWindowThreadProcessId(h,out p); if(p==pid&&IsWindowVisible(h)){ var c=C(h); if(c.Class=="#32770") o.Add(c);} return true; },IntPtr.Zero); return o; }
+  public static List<Ctl> Kids(IntPtr w){ var o=new List<Ctl>(); EnumChildWindows(w,(h,l)=>{ if(IsWindowVisible(h)) o.Add(C(h)); return true; },IntPtr.Zero); return o; }
+  public static void SetText(IntPtr h,string s){ IntPtr r; SendMessageTimeout(h,0xC,IntPtr.Zero,new StringBuilder(s),2,2000,out r); }
+  public static void Command(IntPtr dlg,int id,IntPtr btn){ PostMessage(dlg,0x111,(IntPtr)id,btn); }
+}
+"@
+Add-Type -ReferencedAssemblies Accessibility @"
+using System; using System.Collections.Generic; using System.Runtime.InteropServices; using Accessibility;
+public class Tree {
+  [DllImport("user32.dll")] static extern IntPtr SendMessageTimeout(IntPtr h, uint m, IntPtr w, IntPtr l, uint f, uint t, out IntPtr r);
+  [DllImport("oleacc.dll")] static extern int AccessibleObjectFromWindow(IntPtr h, uint id, ref Guid iid, [MarshalAs(UnmanagedType.Interface)] out IAccessible o);
+  static IntPtr M(IntPtr h,uint m,long w,IntPtr l){ IntPtr r; SendMessageTimeout(h,m,(IntPtr)w,l,2,5000,out r); return r; }
+  public static IntPtr Root(IntPtr h){ return M(h,0x110A,0,IntPtr.Zero); }
+  public static void Expand(IntPtr h,IntPtr i){ M(h,0x1102,2,i); }
+  public static void Select(IntPtr h,IntPtr i){ M(h,0x110B,9,i); }
+  public static List<IntPtr> Kids(IntPtr h,IntPtr i){ var o=new List<IntPtr>(); var c=M(h,0x110A,4,i); while(c!=IntPtr.Zero && o.Count<2000){ o.Add(c); c=M(h,0x110A,1,c); } return o; }
+  public static string Name(IntPtr h,IntPtr i){ var g=new Guid("618736E0-3C3D-11CF-810C-00AA00389B71"); IAccessible a; if(AccessibleObjectFromWindow(h,0xFFFFFFFC,ref g,out a)!=0) return null; int id=(int)M(h,0x112A,i.ToInt64(),IntPtr.Zero); int id2=(int)M(h,0x112B,i.ToInt64(),IntPtr.Zero); try{ return a.get_accName(id2!=0?id2:id); }catch{ return null; } }
+}
+"@
+if(-not $RunName){ $RunName='g77-gen' }
+$Out=Join-Path $env:TEMP $RunName
+function StartCps{
+  $exe='C:\Program Files (x86)\OpenGD77CPS\OpenGD77CPS.exe'
+  $script:CpsProc=Start-Process $exe -WorkingDirectory (Split-Path $exe) -PassThru; $script:CpsPid=$CpsProc.Id
+  $t=[DateTime]::Now.AddSeconds(40)
+  do{ Start-Sleep -Milliseconds 500; $CpsProc.Refresh(); if($CpsProc.HasExited){ throw 'the CPS exited at start' } }
+  while($CpsProc.MainWindowTitle -notlike 'OpenGD77 CPS*' -and [DateTime]::Now -lt $t)
+  Start-Sleep 3; $CpsProc.Refresh()
+  Log "started the CPS: '$($CpsProc.MainWindowTitle)'"
+  $d=[W]::Dialogs($CpsPid) | Select-Object -First 1; if($d){ throw "unexpected dialog at start: '$($d.Text)' [$(Text $d)]" }
+}
+function StopCps{
+  [void]$CpsProc.CloseMainWindow(); $d=WaitDialog 5
+  if($d){ if((Text $d) -notlike 'Do you want to save the codeplug before exiting*'){ throw "unexpected: $(Text $d)" }; Press $d 7 }
+  if(-not $CpsProc.WaitForExit(5000)){ throw 'the CPS did not close' }; Log 'closed the CPS'
+}
+$Allowed='File>New','File>Save','File>CSV>Export CSV','File>CSV>Import CSV'
+function Log($m){ $l="$(Get-Date -Format 'HH:mm:ss.fff') $m"; $l; Add-Content "$Out\run.log" $l }
+function Text($d){ ([W]::Kids($d.H) | ?{ $_.Class -eq 'Static' -and $_.Text } | %{ $_.Text }) -join ' / ' }
+function WaitDialog($sec=8){ $t=[DateTime]::Now.AddSeconds($sec); while([DateTime]::Now -lt $t){ $d=[W]::Dialogs($CpsPid); if($d.Count){ Start-Sleep -Milliseconds 300; return $d[0] }; Start-Sleep -Milliseconds 100 }; $null }
+function WaitGone($d,$sec=8){ $t=[DateTime]::Now.AddSeconds($sec); while([DateTime]::Now -lt $t){ if(-not ([W]::Dialogs($CpsPid) | ?{ $_.H -eq $d.H })){ return $true }; Start-Sleep -Milliseconds 100 }; $false }
+function Press($d,$id){ $b=[W]::Kids($d.H) | ?{ $_.Class -eq 'Button' -and $_.Id -eq $id } | Select-Object -First 1; if(-not $b){ throw "no button $id in '$($d.Text)'" }; Log "press '$($b.Text)' in '$($d.Text)' [$(Text $d)]"; [W]::Command($d.H,$id,$b.H); if(-not (WaitGone $d)){ throw 'dialog did not close' } }
+function Menu($path){
+  if($Allowed -notcontains $path){ throw "menu path not allowed: $path" }
+  if([W]::Dialogs($CpsPid).Count){ throw 'a dialog is already open' }
+  $A=[System.Windows.Automation.AutomationElement]; $T=[System.Windows.Automation.TreeScope]
+  $mi=New-Object System.Windows.Automation.PropertyCondition($A::ControlTypeProperty,[System.Windows.Automation.ControlType]::MenuItem)
+  $el=$A::FromHandle($CpsProc.MainWindowHandle); $scope=$T::Descendants; $parts=$path -split '>'
+  for($i=0;$i -lt $parts.Count;$i++){ $f=$null
+    for($n=0;$n -lt 15 -and -not $f;$n++){ $f=@($el.FindAll($scope,$mi)) | ?{ $_.Current.Name -eq $parts[$i] } | Select-Object -First 1; if(-not $f){ Start-Sleep -Milliseconds 200 } }
+    if(-not $f){ throw "menu item not found: $($parts[$i])" }; $el=$f; $scope=$T::Children
+    if($i -lt $parts.Count-1){ $el.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Expand() } }
+  Log "menu $path"
+  $ps=[PowerShell]::Create(); [void]$ps.AddScript('param($e) $e.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()').AddArgument($el); [void]$ps.BeginInvoke()
+}
+function SaveG77($name){
+  $path=Join-Path $Out $name; if(Test-Path $path){ throw "exists: $path" }
+  Menu 'File>Save'; $d=WaitDialog; if(-not $d){ throw 'no Save dialog' }
+  $e=[W]::Kids($d.H) | ?{ $_.Class -eq 'Edit' } | Select-Object -First 1; if(-not $e){ throw 'no file name box' }
+  Log "suggested name '$($e.Text)'"; [W]::SetText($e.H,$path); Press $d 1
+  $m=WaitDialog 2; if($m){ Log "message: '$($m.Text)' [$(Text $m)]"; Press $m (([W]::Kids($m.H) | ?{ $_.Class -eq 'Button' })[0].Id) }
+  if(-not (Test-Path $path)){ throw "not saved: $path" }
+  Log "saved $name $((Get-Item $path).Length) bytes sha256 $((Get-FileHash $path).Hash)"
+}
+$CsvRoot=Join-Path $env:USERPROFILE $RunName
+# Pick $CsvRoot\$sub in a Browse For Folder dialog by walking its tree
+function PickFolder($d,$sub){
+  New-Item -ItemType Directory -Force (Join-Path $CsvRoot $sub) | Out-Null
+  $h=([W]::Kids($d.H) | ?{ $_.Class -eq 'SysTreeView32' } | Select-Object -First 1).H
+  $drive=$env:USERPROFILE.Substring(0,2); $el=[Tree]::Root($h)
+  foreach($s in @('This PC',"*($drive)")+($env:USERPROFILE.Substring(3) -split '\\')+@($RunName,$sub)){
+    [Tree]::Expand($h,$el); $f=$null
+    for($n=0;$n -lt 20 -and -not $f;$n++){ $k=@([Tree]::Kids($h,$el)); $names=@($k | %{ [Tree]::Name($h,$_) }); for($j=0;$j -lt $k.Count;$j++){ if($names[$j] -like $s){ $f=$k[$j]; break } }; if(-not $f){ Start-Sleep -Milliseconds 250 } }
+    if(-not $f){ throw "folder '$s' not in tree; saw: $($names -join ', ')" }
+    $el=$f }
+  [Tree]::Select($h,$el); Start-Sleep -Milliseconds 400
+  Log "folder selected: $([Tree]::Name($h,$el))"; Press $d 1
+}
+function AfterMessages{ $w=5; while($m=WaitDialog $w){ Log "message: '$($m.Text)' [$(Text $m)]"; $b=@([W]::Kids($m.H) | ?{ $_.Class -eq 'Button' }); if($b.Count -ne 1){ throw "needs a decision: $($b.Text -join ',')" }; Press $m $b[0].Id; $w=1 } }
+function ExportCsv($sub){ $d=[W]::Dialogs($CpsPid) | Select-Object -First 1; if(-not $d){ Menu 'File>CSV>Export CSV'; $d=WaitDialog }; if($d.Text -ne 'Browse For Folder'){ throw "unexpected: $($d.Text)" }
+  PickFolder $d $sub; AfterMessages; Get-ChildItem (Join-Path $CsvRoot $sub) | %{ Log "exported $sub\$($_.Name) $($_.Length) bytes sha256 $((Get-FileHash $_.FullName).Hash)" } }
+function NewCodeplug{ Menu 'File>New'; $d=WaitDialog; if(-not $d -or (Text $d) -notlike 'Do you want to load a new default codeplug*'){ throw 'unexpected prompt after New' }; Press $d 1; if($m=WaitDialog 2){ throw "unexpected after New: $(Text $m)" } }
+function ImportCsv($sub){
+  Menu 'File>CSV>Import CSV'; $d=WaitDialog; if(-not $d -or (Text $d) -notlike 'Are You sure that you want to import the CSV files*'){ throw 'unexpected prompt after Import' }
+  Press $d 1; $d=WaitDialog; if(-not $d -or $d.Text -ne 'Browse For Folder'){ throw 'no folder picker after Import' }
+  PickFolder $d $sub; AfterMessages }

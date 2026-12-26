@@ -1,0 +1,6 @@
+# .g77 sample generator (test)
+
+Drives the OpenGD77 CPS through its windows to make `.g77` files from **File > New** and made-up CSVs. It never opens, decompiles or
+inspects the program itself. The files stay on the runner; the log lists the SHA-256 of every input and output.
+
+`powershell -File generate.ps1` runs it on a PC with the CPS installed.

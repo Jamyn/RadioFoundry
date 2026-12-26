@@ -1,0 +1,37 @@
+name: Generate .g77 samples
+on:
+  push:
+    branches: [g77-generator-test]
+permissions:
+  contents: read
+jobs:
+  generate:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+      - name: Download the CPS and check its hash
+        run: |
+          $ProgressPreference='SilentlyContinue'
+          $f="$env:RUNNER_TEMP\cps.exe"
+          Invoke-WebRequest -UseBasicParsing 'https://www.opengd77.com/downloads/PC_CPS/Latest/OpenGD77CPSInstaller_E2026.05.26.01.exe' -OutFile $f
+          $h=(Get-FileHash $f).Hash; "installer sha256 $h"
+          if($h -ne '74B5D81E1076D3213CE3ECC57B112601A9502B33AE43EC1B6543447887A3CA18'){ throw 'unexpected installer' }
+      - name: Install the CPS
+        timeout-minutes: 3
+        run: |
+          $p=Start-Process "$env:RUNNER_TEMP\cps.exe" '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-' -PassThru -Wait
+          "exit $($p.ExitCode)"; if($p.ExitCode){ throw 'install failed' }
+          Get-Process OpenGD77CPS -ErrorAction SilentlyContinue | Stop-Process -Force
+      - name: Generate the samples
+        timeout-minutes: 5
+        run: ./generate.ps1
+      - name: Keep a screenshot if it failed
+        if: failure() && hashFiles('failure.png') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
+        with:
+          name: failure-screenshot
+          path: failure.png
