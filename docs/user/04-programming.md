@@ -262,7 +262,7 @@ never gives two of them the same one ([Your radio ID](07-channels-zones-vfo.md#y
 - a codeplug file (`.bin`) saved by the editor, `tools/cps_client.py read` or a TFTP read;
 - a backup from the web installer (`.zip`) that includes the radio's data flash;
 - a dump of the radio's data flash. On a radio with NAND storage a dump can't be opened: use **Read from Radio**;
-- a codeplug file (`.g77`) saved by the OpenGD77 CPS, with zones of up to 80 channels;
+- a codeplug file (`.g77`) saved by the OpenGD77 CPS, except an old one whose zones hold only 16 channels;
 - a qdmr codeplug (`.yaml`);
 - a channel list saved by CHIRP (`.csv`), or a CHIRP image (`.img`) of a radio the editor can read;
 - CSV files, one table each, or a `.zip` of them;
