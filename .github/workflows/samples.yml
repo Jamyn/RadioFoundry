@@ -49,11 +49,13 @@ jobs:
         with:
           name: public-${{ matrix.group }}-${{ matrix.copy }}
           path: public
+          overwrite: true
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
         if: always() && matrix.copy == 2 && hashFiles('encrypted/**') != ''
         with:
           name: encrypted-${{ matrix.group }}
           path: encrypted
+          overwrite: true
           retention-days: 5
   attest:
     needs: [mode, make]

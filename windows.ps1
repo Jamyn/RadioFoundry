@@ -75,7 +75,7 @@ public class S {
   [DllImport("user32.dll")] static extern bool SetCursorPos(int x,int y);
   [DllImport("user32.dll")] static extern void mouse_event(uint f,int x,int y,uint d,IntPtr e);
   // double-clicks a tree item, found by its accessible position; right: a real right click, only for GitHub's machines
-  public static bool OpenItem(IntPtr tree,IntPtr item,bool right=false){ var g=new Guid("618736E0-3C3D-11CF-810C-00AA00389B71"); IAccessible a; if(AccessibleObjectFromWindow(tree,0xFFFFFFFC,ref g,out a)!=0) return false; IntPtr id; SendMessageTimeout(tree,0x112B,item,IntPtr.Zero,2,2000,out id);
+  public static bool OpenItem(IntPtr tree,IntPtr item,bool right=false){ var g=new Guid("618736E0-3C3D-11CF-810C-00AA00389B71"); IAccessible a; if(AccessibleObjectFromWindow(tree,0xFFFFFFFC,ref g,out a)!=0) return false; IntPtr id; SendMessageTimeout(tree,0x1114,IntPtr.Zero,item,2,2000,out id); SendMessageTimeout(tree,0x112B,item,IntPtr.Zero,2,2000,out id);
     int x,y,w,z; a.accLocation(out x,out y,out w,out z,(int)id); var p=new R{L=x+w/2,T=y+z/2}; ScreenToClient(tree,ref p); IntPtr l=(IntPtr)((p.T<<16)|(p.L&0xFFFF));
     if(right){ SetCursorPos(x+w/2,y+z/2); mouse_event(8,0,0,0,IntPtr.Zero); mouse_event(16,0,0,0,IntPtr.Zero); return true; }
     PostMessage(tree,0x201,(IntPtr)1,l); PostMessage(tree,0x202,IntPtr.Zero,l); PostMessage(tree,0x203,(IntPtr)1,l); PostMessage(tree,0x202,IntPtr.Zero,l); return true; }
@@ -107,5 +107,5 @@ function PickRow($f,$row){ if(-not [S]::SelectRow($f,$row)){ throw "no row $row"
 function PickItem($f,$list,$item){ if(-not [S]::SelectItem($f,$list,$item)){ throw "no item $item" }; Start-Sleep -Milliseconds 300; AddStep "$([S]::Text($f)) / select item $item of list $list" }
 function TreeMenu($folder,$name,$item){ if(-not $env:GITHUB_ACTIONS){ throw 'the tree menu needs the real mouse; only on GitHub' }; CloseForms
   $h=([W]::Kids($CpsProc.MainWindowHandle) | ?{ $_.Class -like '*SysTreeView32*' } | Select-Object -First 1).H; $n=[Tree]::Kids($h,[Tree]::Root($h)) | ?{ [Tree]::Name($h,$_) -eq $folder }; [Tree]::Expand($h,$n); Start-Sleep -Milliseconds 300
-  $k=if($name -match '^@(\d+)$'){ @([Tree]::Kids($h,$n))[[int]$Matches[1]-1] }else{ [Tree]::Kids($h,$n) | ?{ [Tree]::Name($h,$_) -eq $name } | Select-Object -First 1 }; if(-not $k){ throw "no '$name' in $folder" }; [void][S]::OpenItem($h,$k,$true); Start-Sleep -Milliseconds 900
+  $k=if($name -match '^@(\d+)$'){ @([Tree]::Kids($h,$n))[[int]$Matches[1]-1] }else{ [Tree]::Kids($h,$n) | ?{ [Tree]::Name($h,$_) -eq $name } | Select-Object -First 1 }; if(-not $k){ throw "no '$name' in $folder" }; [void][S]::OpenItem($h,$k,$true); for($n=0;$n -lt 30 -and -not @([S]::MenuItems($CpsPid)).Count;$n++){ Start-Sleep -Milliseconds 100 }; Start-Sleep -Milliseconds 300
   if(-not [S]::ClickMenu($CpsPid,$item)){ throw "no '$item' in the menu: $([S]::MenuItems($CpsPid) -join ' | ')" }; NoPopup $item; AddStep "$folder / $name / right-click $item" }

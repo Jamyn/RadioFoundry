@@ -75,7 +75,7 @@ function StartCps([switch]$First){
 function StopCps{
   [void]$CpsProc.CloseMainWindow(); $d=WaitDialog 5
   if($d){ if((Text $d) -notlike 'Do you want to save the codeplug before exiting*'){ throw "unexpected: $(Text $d)" }; Press $d 7 }
-  if(-not $CpsProc.WaitForExit(5000)){ throw 'the CPS did not close' }; Log 'closed the CPS'
+  if(-not $CpsProc.WaitForExit(30000)){ throw 'the CPS did not close' }; Log 'closed the CPS'
 }
 $Allowed='File>New','File>Save','File>CSV>Export CSV','File>CSV>Import CSV','File>CSV>Append CSV','File>Open'
 $SettingMenus='Boot screen','DMR ID and callsign','Band limits','DTMF Settings','APRS Configuations','Contact>DTMF','Contact>Digital Contacts','TG Lists','Zone>Zone Basic','Zone>Zone List','Channels','VFOs>VFO A','VFOs>VFO B' | %{ "Setting>$_" }
@@ -83,8 +83,12 @@ $RadioTypes='GD77/GD77S/DM1801/RD5R','MD-9600/RT-90,MD-UV380/RT-3S,DM-1701/RT-84
 $Allowed+=$SettingMenus+($RadioTypes | %{ "Radio type>$_" })
 function Log($m){ $l="$(Get-Date -Format 'HH:mm:ss.fff') $m"; $l; Add-Content "$Out\run.log" $l }
 function Text($d){ ([W]::Kids($d.H) | ?{ $_.Class -eq 'Static' -and $_.Text } | %{ $_.Text }) -join ' / ' }
-function WaitDialog($sec=8){ $t=[DateTime]::Now.AddSeconds($sec); while([DateTime]::Now -lt $t){ $d=[W]::Dialogs($CpsPid); if($d.Count){ Start-Sleep -Milliseconds 300; return $d[0] }; Start-Sleep -Milliseconds 100 }; $null }
-function WaitGone($d,$sec=8){ $t=[DateTime]::Now.AddSeconds($sec); while([DateTime]::Now -lt $t){ if(-not ([W]::Dialogs($CpsPid) | ?{ $_.H -eq $d.H })){ return $true }; Start-Sleep -Milliseconds 100 }; $false }
+# a window can be there before its title and text are, so wait for the title that's due, or until nothing changes
+function WaitDialog($sec=8,$title){ $t=[DateTime]::Now.AddSeconds($sec); $was=$null
+  while([DateTime]::Now -lt $t){ $d=@([W]::Dialogs($CpsPid))[0]; if(-not $d){ $was=$null; Start-Sleep -Milliseconds 100; continue }
+    $now="$($d.H) $($d.Text) $(Text $d)"; if($now -eq $was -and (-not $title -or $d.Text -eq $title)){ return $d }; $was=$now; Start-Sleep -Milliseconds 300 }
+  @([W]::Dialogs($CpsPid))[0] }
+function WaitGone($d,$sec=20){ $t=[DateTime]::Now.AddSeconds($sec); while([DateTime]::Now -lt $t){ if(-not ([W]::Dialogs($CpsPid) | ?{ $_.H -eq $d.H })){ return $true }; Start-Sleep -Milliseconds 100 }; $false }
 function Press($d,$id){ $b=[W]::Kids($d.H) | ?{ $_.Class -eq 'Button' -and $_.Id -eq $id } | Select-Object -First 1; if(-not $b){ throw "no button $id in '$($d.Text)'" }; Log "press '$($b.Text)' in '$($d.Text)' [$(Text $d)]"; [W]::Command($d.H,$id,$b.H); if(-not (WaitGone $d)){ throw 'dialog did not close' } }
 function Menu($path){
   if($Allowed -notcontains $path){ throw "menu path not allowed: $path" }
@@ -125,18 +129,18 @@ function PickFolder($d,$sub){
   Log "folder selected: $([Tree]::Name($h,$el))"; Press $d 1
 }
 function AfterMessages{ $w=5; while($m=WaitDialog $w){ Log "message: '$($m.Text)' [$(Text $m)]"; $b=@([W]::Kids($m.H) | ?{ $_.Class -eq 'Button' }); if($b.Count -ne 1){ throw "needs a decision: $($b.Text -join ',')" }; Press $m $b[0].Id; $w=1 } }
-function ExportCsv($sub){ $d=[W]::Dialogs($CpsPid) | Select-Object -First 1; if(-not $d){ Menu 'File>CSV>Export CSV'; $d=WaitDialog }; if($d.Text -ne 'Browse For Folder'){ throw "unexpected instead of the export: '$($d.Text)' [$(Text $d)] buttons $(([W]::Kids($d.H) | ?{ $_.Class -eq 'Button' } | %{ $_.Text }) -join ',')" }
+function ExportCsv($sub){ $d=[W]::Dialogs($CpsPid) | Select-Object -First 1; if(-not $d){ Menu 'File>CSV>Export CSV'; $d=WaitDialog 15 'Browse For Folder' }; if($d.Text -ne 'Browse For Folder'){ throw "unexpected instead of the export: '$($d.Text)' [$(Text $d)] buttons $(([W]::Kids($d.H) | ?{ $_.Class -eq 'Button' } | %{ $_.Text }) -join ',')" }
   PickFolder $d $sub; AfterMessages; Get-ChildItem (Join-Path $CsvRoot $sub) | %{ Log "exported $sub\$($_.Name) $($_.Length) bytes sha256 $((Get-FileHash $_.FullName).Hash)"; AddProvenance $_.FullName "$sub/$($_.Name)" } }
 function NewCodeplug{ Menu 'File>New'; $d=WaitDialog; if(-not $d -or (Text $d) -notlike 'Do you want to load a new default codeplug*'){ throw 'unexpected prompt after New' }; Press $d 1; if($m=WaitDialog 2){ throw "unexpected after New: $(Text $m)" }; $script:Steps=@('New'); $script:Inputs=@() }
 function ImportCsv($sub){
   Menu 'File>CSV>Import CSV'; $d=WaitDialog; if(-not $d -or (Text $d) -notlike 'Are You sure that you want to import the CSV files*'){ throw 'unexpected prompt after Import' }
-  Press $d 1; $d=WaitDialog; if(-not $d -or $d.Text -ne 'Browse For Folder'){ throw 'no folder picker after Import' }
+  Press $d 1; $d=WaitDialog 15 'Browse For Folder'; if(-not $d -or $d.Text -ne 'Browse For Folder'){ throw 'no folder picker after Import' }
   PickFolder $d $sub; AfterMessages; AddStep "import $sub"; $script:Inputs+="$sub $(FolderHash (Join-Path $CsvRoot $sub))" }
-function AppendCsv($sub){ Menu 'File>CSV>Append CSV'; $d=WaitDialog; if(-not $d -or $d.Text -ne 'Browse For Folder'){ throw 'no folder picker after Append' }
+function AppendCsv($sub){ Menu 'File>CSV>Append CSV'; $d=WaitDialog 15 'Browse For Folder'; if(-not $d -or $d.Text -ne 'Browse For Folder'){ throw 'no folder picker after Append' }
   PickFolder $d $sub; AfterMessages; AddStep "append $sub"; $script:Inputs+="$sub $(FolderHash (Join-Path $CsvRoot $sub))" }
 function SetRadioType($t){ if(-not $env:GITHUB_ACTIONS){ throw 'the CPS remembers the radio type, so it is only changed on GitHub' }; Menu "Radio type>$t"; AfterMessages; ReadRadioType; if($Radio -ne $t){ throw "radio type is '$Radio', not '$t'" }; AddStep "radio type $t" }
 function ReadRadioType{ $m=@(RadioMark | ?{ $_ -like '`[x`]*' }); if($m.Count -ne 1){ throw "can't read the radio type: $(RadioMark)" }; $script:Radio=$m[0].Substring(4) }
-function OpenG77($name){ Menu 'File>Open'; $d=WaitDialog; if(-not $d){ throw 'no Open dialog' }
+function OpenG77($name){ Menu 'File>Open'; $d=WaitDialog 15 'Open'; if(-not $d){ throw 'no Open dialog' }
   if($d.Text -ne 'Open'){ throw "unexpected after Open: '$($d.Text)' [$(Text $d)]" }
   $path=Join-Path $Out $name; $e=[W]::Kids($d.H) | ?{ $_.Class -eq 'Edit' } | Select-Object -First 1; if(-not $e){ throw 'no file name box' }; [W]::TypeText($e.H,$path); Start-Sleep -Milliseconds 300
   Press $d 1; AfterMessages; $CpsProc.Refresh(); if($CpsProc.MainWindowTitle -notlike "*$name*"){ throw "not opened: '$($CpsProc.MainWindowTitle)'" }; $script:Steps=@("open $name"); $script:Inputs=@("$name $((Get-FileHash $path).Hash)"); Log "opened $name" }

@@ -50,12 +50,12 @@ try{
   $plan=Get-Content "$CsvRoot\steps.json" -Raw -Encoding UTF8 | ConvertFrom-Json
   foreach($s in $plan){ if($s.sample -notlike $Only){ continue }
     $from=0; $First.Clear(); try{ foreach($st in $s.steps){ $from++; Do-Step $st $s.sample | Out-Null }; Public "done $($s.sample)" }
-    catch{ $script:Fails++; Public "FAIL sample $($s.sample) step $from$(if(-not $Held){" ($(($s.steps[$from-1] | ConvertTo-Json -Compress -Depth 5) -replace '^(.{150}).*','$1')): $_"})"
+    catch{ $script:Fails++; Log "FAILED $($s.sample) step ${from}: $_" | Out-Null; Public "FAIL sample $($s.sample) step $from$(if(-not $Held){" ($(($s.steps[$from-1] | ConvertTo-Json -Compress -Depth 5) -replace '^(.{150}).*','$1')): $_"})"
       if(-not $Held){ [W]::Dialogs($CpsPid) | %{ Public "  open popup: '$($_.Text)' [$(Text $_)]" } }
       if($env:GITHUB_ACTIONS -and -not $Held){ Add-Type -AssemblyName System.Windows.Forms,System.Drawing; $b=[System.Windows.Forms.SystemInformation]::VirtualScreen; $i=New-Object System.Drawing.Bitmap($b.Width,$b.Height); [System.Drawing.Graphics]::FromImage($i).CopyFromScreen($b.Location,[System.Drawing.Point]::Empty,$b.Size); $i.Save("$Out\fail-$($s.sample).png") }
       if(-not $CpsProc.HasExited){ $CpsProc.Kill() }; if($Fails -ge 6){ throw 'too many failures' }; Start-Fresh } }
   StopCps | Out-Null
-}catch{ $script:Fails++; Public "FAIL: $(if($Held){'stopped early'}else{$_})" }
+}catch{ $script:Fails++; Log "FAILED: $_" | Out-Null; Public "FAIL: $(if($Held){'stopped early'}else{$_})" }
 if($CpsProc -and -not $CpsProc.HasExited){ $CpsProc.Kill() }
 $Rows | Export-Csv "$Out\windows.csv" -NoTypeInformation -Encoding UTF8
 $r=& $Python "$PSScriptRoot\compare_samples.py" $CsvRoot "$Out\windows.csv" "$Out\results.csv" $(if($Held){'quiet'}); if($LASTEXITCODE){ $script:Fails++ }; $r | %{ Public $_ }

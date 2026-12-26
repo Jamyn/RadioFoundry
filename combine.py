@@ -4,7 +4,7 @@
 import csv,os,sys
 def read(p):
     with open(p,encoding='utf-8-sig',newline='') as f: return list(csv.DictReader(f))
-root,out=sys.argv[1:]; os.makedirs(out); groups=sorted({d[len('public-'):-2] for d in os.listdir(root)}); bad=[]; joined={}; total=0
+root,out=sys.argv[1:]; os.makedirs(out); groups=sorted({d[len('public-'):-2] for d in os.listdir(root) if d.startswith('public-')}); bad=[]; joined={}; total=0
 for g in groups:
     h=[{r['File']:r['SHA-256'] for r in read(p)} if os.path.exists(p) else None for p in (f'{root}/public-{g}-{c}/hashes.csv' for c in (1,2))]
     if None in h: bad.append(f'{g}: a copy is missing'); continue
