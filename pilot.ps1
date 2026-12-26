@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 The RadioFoundry Authors
 # Tries every action the plan needs before the plan is locked. Its files are only hashed, never analysed.
-param([string]$RunName='g77-pilot',[string]$Python='python',[switch]$FirstStart,[ValidateSet('settings','files','radio','channel','aprs')][string]$Part='settings')
+param([string]$RunName='g77-pilot',[string]$Python='python',[switch]$FirstStart,[ValidateSet('settings','files','radio','channel','aprs','modes','append')][string]$Part='settings')
 . "$PSScriptRoot\driver.ps1"
 foreach($p in $Out,$CsvRoot){ if(Test-Path $p){ throw "already exists: $p" }; New-Item -ItemType Directory $p | Out-Null }
 $script:Fails=0; $Utf8=New-Object System.Text.UTF8Encoding($false)
@@ -41,6 +41,16 @@ foreach($c in $aprs){ Try-It "APRS / $($c[0]) ($($c[1]))" { $f=OpenTreeItem 'APR
   $f=OpenTreeItem 'APRS' $Item; $kept=[S]::Get((FieldOf $f $c[0] $c[1])); $ok=$set -ne $was -and $kept -eq $set; if(-not $ok){ $script:Fails++ }; Say "$(if($ok){'ok  '}else{'FAIL'}) APRS / $($c[0]) ($($c[1])): was '$was', entered '$($c[2])', shows '$set', after reopening '$kept'"; CloseForms } }
 Try-It 'APRS wording' { ExportCsv 'aprs1'; $r={ param($s) Import-Csv (Get-ChildItem "$CsvRoot\$s" -Filter 'APRS*.csv' | Select-Object -First 1).FullName | Select-Object -First 1 }; Changes 'APRS.csv after setting every field:' (& $r 'aprs0') (& $r 'aprs1')
   $f=OpenCase 'channel'; SetField $f 'APRS' 1 $Item; CloseForms; ExportCsv 'aprs2'; Changes "Channels.csv after APRS = ${Item}:" (Row 'aprs1' 'Channels.csv' 'Channel Name' 'Channel1') (Row 'aprs2' 'Channels.csv' 'Channel Name' 'Channel1') } }
+function Mode{ $f=OpenCase 'channel'; $m=[S]::Get((FieldOf $f 'Mode' 1)); CloseForms; $m }
+function ModeInput($m){ $d="input-$($m -replace ' ','')"; Copy-Item "$CsvRoot\blank" "$CsvRoot\$d" -Recurse; $p="$CsvRoot\$d\Channels.csv"; $t=[IO.File]::ReadAllText($p); $u=$t.Replace(',Digital,',",$m,"); if($u -eq $t){ throw 'channel type not found in the CSV' }; [IO.File]::WriteAllText($p,$u,$Utf8); $d }
+if($Part -eq 'modes'){
+Try-It 'modes in the file' { foreach($m in 'Analog','FM Broadcast','AM'){ $n="mode-$($m -replace ' ','').g77"; NewCodeplug; $f=OpenCase 'channel'; SetField $f 'Mode' 1 $m; CloseForms; SaveG77 $n; NewCodeplug; OpenG77 $n; $k=Mode; if($k -ne $m){ $script:Fails++ }; Say "Mode $m, after save, New and Open: $k" }
+  Say "Analog against FM Broadcast: $(Same 'mode-Analog.g77' 'mode-FMBroadcast.g77')"; Say "Analog against AM: $(Same 'mode-Analog.g77' 'mode-AM.g77')"; Say "FM Broadcast against AM: $(Same 'mode-FMBroadcast.g77' 'mode-AM.g77')" }
+Try-It 'modes from a CSV' { NewCodeplug; ExportCsv 'blank'
+  foreach($m in 'Analogue','FM Broadcast','AM'){ $d=ModeInput $m; NewCodeplug; ImportCsv $d; Say "Import with Channel Type '$m': the window shows $(Mode)" } } }
+if($Part -eq 'append'){
+Try-It 'append over a mode' { NewCodeplug; ExportCsv 'blank'; $d=ModeInput 'Analogue'
+  foreach($m in 'FM Broadcast','AM'){ NewCodeplug; $f=OpenCase 'channel'; SetField $f 'Mode' 1 $m; CloseForms; AppendCsv $d; Say "Set to $m in the window, then Append of the same channel as 'Analogue': the window shows $(Mode)" } } }
 if($Part -eq 'files'){
 Try-It 'only opening a window' { foreach($m in 'Setting>Channels','Setting>VFOs>VFO A','Setting>VFOs>VFO B','channel'){ $n='opened-'+($m -replace '[^A-Za-z]','')+'.g77'; NewCodeplug; [void](OpenCase $m); CloseForms; SaveG77 $n | Out-Null; Say "Only opening $m, against a blank codeplug: $(Same 'blank.g77' $n)" } }
 Try-It 'append' { NewCodeplug; ExportCsv 'blank'; & $Python -I "$PSScriptRoot\make_csv.py" "$CsvRoot\blank" "$CsvRoot\input1" pilot "$Out\manifest.csv"; if($LASTEXITCODE){ throw 'make_csv.py failed' }

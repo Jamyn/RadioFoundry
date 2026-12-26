@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [settings, files, radio, channel, aprs]
+        part: [settings, files, radio, channel, aprs, modes, append]
     defaults:
       run:
         shell: powershell
