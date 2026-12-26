@@ -4,7 +4,7 @@
 # start.sh <open bundle> <session folder> [--continue]: the derivation session. MODEL and EFFORT can be set; TOKEN_FILE is needed.
 # start.sh <open bundle> <session folder> --try: a few harmless commands, to see that the token and the tools work. It isn't shown the task.
 set -euo pipefail; umask 077; here=$(cd "$(dirname "$0")" && pwd); bundle=$1; s=$2; how=${3:-new}
-[ -s "${TOKEN_FILE:?set TOKEN_FILE to the file with the token of claude setup-token}" ] || { echo 'the token file is empty'; exit 1; }
+[ -s "${TOKEN_FILE:?set TOKEN_FILE, see gateway.py}" ] || { echo 'the token file is empty'; exit 1; }
 [ "$how" = --continue ] || [ ! -e "$s" ] || { echo "exists already: $s"; exit 1; }
 more=(); case $how in new) prompt=$(cat "$here/PROMPT.md");; --continue) prompt='The session was cut off. Go on from where you were; LOG.md has what you did.'; more=(--continue);;
   --try) prompt='Run these three commands and show their output, then stop: python3 --version; ls /bundle | wc -l; touch /work/try && ls -l /work/try';; *) echo "unknown: $how"; exit 1;; esac

@@ -2,6 +2,7 @@
 # Copyright (c) 2026 The RadioFoundry Authors
 # gateway.py <socket> <log folder>: the container's only way out. Passes model calls to api.anthropic.com and keeps each one.
 # The token stays on this side: whatever the container sends as its own is dropped, and the one in $TOKEN_FILE is used.
+# That is a file with the token of claude setup-token, or Claude Code's own .credentials.json: only its access token is read, again for every call, because it is renewed.
 # Web search and fetch run on Anthropic's servers, so a network block can't stop them: calls that ask for them are refused here.
 import gzip,http.client,http.server,itertools,json,os,socketserver,sys,threading,time
 HOST='api.anthropic.com'; PATHS={'/v1/messages','/v1/messages/count_tokens'}
@@ -12,6 +13,9 @@ def once(pairs):
     if len(d)!=len(pairs): raise ValueError('a key is there twice')      # another parser could read the other one
     return d
 def parse(body): return json.loads(body,object_pairs_hook=once)
+def token(text):
+    text=text.strip()
+    return json.loads(text)['claudeAiOauth']['accessToken'] if text.startswith('{') else text
 def headers(sent,token):
     h={k:v for k,v in sent if k.lower() in KEEP or k.lower().startswith(KEEP_STARTS)}
     if token: h['authorization']=f'Bearer {token}'
@@ -55,7 +59,7 @@ class H(http.server.BaseHTTPRequestHandler):
         q=parse(body); body=json.dumps(q).encode()         # what was checked is what is sent
         n=next(COUNT); name=f'{LOG}/{n:05}'
         with gzip.open(f'{name}-request.json.gz','wb') as f: f.write(body)          # headers aren't kept: they hold the token
-        c=http.client.HTTPSConnection(HOST,timeout=900); c.request('POST',self.path,body,headers(self.headers.items(),TOKEN)); r=c.getresponse()
+        c=http.client.HTTPSConnection(HOST,timeout=900); c.request('POST',self.path,body,headers(self.headers.items(),token(open(TOKEN_FILE).read()) if TOKEN_FILE else None)); r=c.getresponse()
         self.send_response(r.status)
         for k,v in r.getheaders():
             if k.lower() not in ('connection','transfer-encoding','content-length','set-cookie'): self.send_header(k,v)
@@ -69,6 +73,6 @@ class Server(socketserver.ThreadingMixIn,socketserver.UnixStreamServer):
 if __name__=='__main__':
     os.umask(0o077); SOCK,LOG=sys.argv[1:]; os.makedirs(LOG,exist_ok=True); LOCK=threading.Lock()
     COUNT=itertools.count(1+max([int(f[:5]) for f in os.listdir(LOG) if f[:5].isdigit()],default=0))
-    TOKEN=open(os.environ['TOKEN_FILE']).read().strip() if os.environ.get('TOKEN_FILE') else None
+    TOKEN_FILE=os.environ.get('TOKEN_FILE')
     if os.path.exists(SOCK): os.unlink(SOCK)
     Server(SOCK,H).serve_forever()

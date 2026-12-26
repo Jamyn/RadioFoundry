@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 The RadioFoundry Authors
 import json,unittest
-from gateway import headers,refuse
+from gateway import headers,refuse,token
 def r(path='/v1/messages?beta=true',**q): return refuse(path,json.dumps({'messages':[],**q}))
 def msg(c): return [{'role':'user','content':[c]}]
 class T(unittest.TestCase):
@@ -17,4 +17,5 @@ class T(unittest.TestCase):
     def test_headers(self):
         sent=[('Authorization','Bearer other'),('X-Api-Key','other'),('Cookie','c'),('Anthropic-Beta','b'),('Content-Type','j')]
         self.assertEqual(headers(sent,'real'),{'Anthropic-Beta':'b','Content-Type':'j','authorization':'Bearer real'}); self.assertNotIn('authorization',headers(sent,None))
+    def test_token(self): self.assertEqual(token(' abc\n'),'abc'); self.assertEqual(token('{"claudeAiOauth":{"accessToken":"abc","refreshToken":"no"}}'),'abc')
 unittest.main()
