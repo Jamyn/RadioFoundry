@@ -1,4 +1,4 @@
-Pilot results, GitHub Actions run 51894137018, commit 3879cd0
+Pilot results, GitHub Actions run 51896458348, commit 403e7d7
 
 ######## settings
 ok   Setting>Boot screen / Display mode (1): was 'Text', entered 'Picture', shows 'Picture', after reopening 'Picture'
@@ -244,3 +244,151 @@ ok   delete the first of two APRS configurations: APRS2
 ok   delete the first of two TG lists: DMR MARC
 The channel that used it: 'Brandmeister' before, 'None' after
 PASS: edit2
+
+######## rename
+Fields of a contact's own window:
+  (34,45) STATIC 'Name'
+  (145,45) EDIT 'TG 9' max length 16
+  (289,46) BUTTON 'Lookup Id for Callsign' checked=0
+  (34,74) STATIC 'Call ID'
+  (145,74) EDIT '9' max length 8
+  (31,104) STATIC 'Call Type' disabled
+  (145,104) COMBOBOX 'Group Call' 3 choices: Group Call | Private Call | All Call
+  (19,134) Window 'OpenGD77 - Channel TS override'
+  (31,166) STATIC 'Repeater Slot'
+  (148,166) COMBOBOX 'Disabled' 3 choices: Disabled | TS 1 | TS 2
+ok   a shorter contact name: T
+ok   its name in the TG list: T
+ok   every field after save, New and Open: T, 1234567, Group, 2
+All Call: the window shows ID '9990', the CSV has Parrot 9990, 9990, AllCall
+Only opening a contact, against a blank codeplug: same file
+PASS: rename
+
+######## limits
+LIMIT contacts: gave 3000, kept 1024, the first 1024 in order: True; first 'C0001', last 'C1024'
+  message: [~\g77-pilot\input-contacts Imported
+
+Codeplug now contains
+
+1024 Contacts
+2 TG Lists
+1 Channels
+1 Zones
+0 DTMF Contacts
+0 APRS
+] (OK)
+LIMIT tglists: gave 300, kept 76, the first 76 in order: True; first 'L001', last 'L076'
+  message: [~\g77-pilot\input-tglists Imported
+
+Codeplug now contains
+
+5 Contacts
+76 TG Lists
+1 Channels
+1 Zones
+0 DTMF Contacts
+0 APRS
+] (OK)
+LIMIT zones: gave 300, kept 68, the first 68 in order: True; first 'L001', last 'L068'
+  message: [~\g77-pilot\input-zones Imported
+
+Codeplug now contains
+
+5 Contacts
+2 TG Lists
+1 Channels
+68 Zones
+0 DTMF Contacts
+0 APRS
+] (OK)
+LIMIT dtmf: gave 300, kept 63, the first 63 in order: True; first 'D0001', last 'D0063'
+  message: [~\g77-pilot\input-dtmf Imported
+
+Codeplug now contains
+
+5 Contacts
+2 TG Lists
+1 Channels
+1 Zones
+63 DTMF Contacts
+0 APRS
+] (OK)
+PASS: limits
+
+######## limits2
+LIMIT aprs: gave 100, kept 8, the first 8 in order: True; first 'A001', last 'A008'
+  message: [~\g77-pilot\input-aprs Imported
+
+Codeplug now contains
+
+5 Contacts
+2 TG Lists
+1 Channels
+1 Zones
+0 DTMF Contacts
+8 APRS
+] (OK)
+LIMIT channels: gave 1100, kept 1024, the first 1024 in order: True; first 'Ch0001', last 'Ch1024'
+  message: [~\g77-pilot\input-channels Imported
+
+Codeplug now contains
+
+5 Contacts
+2 TG Lists
+1024 Channels
+1 Zones
+0 DTMF Contacts
+8 APRS
+] (OK)
+LIMIT tgmembers: gave 40, kept 32, the first 32 in order: True; first 'C0001', last 'C0032'
+  message: [~\g77-pilot\input-tgmembers Imported
+
+Codeplug now contains
+
+50 Contacts
+1 TG Lists
+1 Channels
+1 Zones
+0 DTMF Contacts
+0 APRS
+] (OK)
+LIMIT zonemembers: gave 90, kept 80, the first 80 in order: True; first 'Ch0001', last 'Ch0080'
+  message: [~\g77-pilot\input-zonemembers Imported
+
+Codeplug now contains
+
+5 Contacts
+2 TG Lists
+100 Channels
+1 Zones
+0 DTMF Contacts
+0 APRS
+] (OK)
+PASS: limits2
+
+######## leak
+LEAK aprs, then New: against a blank codeplug: same file; rows 0, blank has 0
+  then New and an import of the blank CSVs: against the same import in a fresh CPS: same file; rows 0
+LEAK dtmf, then New: against a blank codeplug: same file; rows 0, blank has 0
+  then New and an import of the blank CSVs: against the same import in a fresh CPS: same file; rows 0
+LEAK contacts, then New: against a blank codeplug: same file; rows 5, blank has 5
+  then New and an import of the blank CSVs: against the same import in a fresh CPS: same file; rows 5
+PASS: leak
+
+######## leak2
+LEAK tglists, then New: against a blank codeplug: same file; rows 2, blank has 2
+  then New and an import of the blank CSVs: against the same import in a fresh CPS: same file; rows 2
+LEAK zones, then New: against a blank codeplug: same file; rows 1, blank has 1
+  then New and an import of the blank CSVs: against the same import in a fresh CPS: same file; rows 1
+LEAK channels, then New: against a blank codeplug: same file; rows 1, blank has 1
+  then New and an import of the blank CSVs: against the same import in a fresh CPS: same file; rows 1
+1024 channels after save, New and Open: 1024, last number 1024
+PASS: leak2
+
+######## last
+Channels 1-1022: export has 1022 channels and 0 APRS configurations; Zones.csv changed
+Channels 1-1023: export has 1023 channels and 0 APRS configurations; Zones.csv changed
+Channels 1-1024: export has 1024 channels and 0 APRS configurations; Zones.csv changed
+Channels only 1023: export has 1 channels and 0 APRS configurations; Zones.csv changed
+Channels only 1024: export has 1 channels and 0 APRS configurations; Zones.csv changed
+PASS: last

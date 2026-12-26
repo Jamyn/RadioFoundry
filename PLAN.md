@@ -77,7 +77,7 @@ sections. What it showed:
 - The Contacts window offers only Group Call and Private Call. The guide's AllCall is tried through the CSV.
 - The survey did not open a single channel's own editing window. The pilot does.
 
-The pilot has been run too ([pilot.txt](pilot.txt), GitHub Actions run 51894137018). What it showed:
+The pilot has been run too ([pilot.txt](pilot.txt), GitHub Actions run 51896458348). What it showed:
 
 - Open, Append, typing into the settings windows and typing into the APRS editor work. Values are still there when the window is opened again.
 - Open followed by Save gives an identical file.
