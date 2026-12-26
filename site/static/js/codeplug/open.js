@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
 // What a codeplug file holds and the image in it: the one opener of the Codeplug Editor and the Tools page. Takes a
-// codeplug image, the USB network codeplug.bin, a dump of a radio's data flash, a radio backup bundle and the text
-// formats. A file in another layout (a stock TYT-family codeplug, docs/spec/codeplug-stock-tyt.md, or a stock DM-32UV
+// codeplug image, the USB network codeplug.bin, a dump of a radio's data flash, a radio backup bundle, the open-firmware
+// CPS's .g77 and the text formats. A file in another layout (a stock TYT-family codeplug, docs/spec/codeplug-stock-tyt.md, or a stock DM-32UV
 // one, dm32-stock-codeplug.md) is converted, or reported as foreign.
 
 import { CodeplugImage, TFTP_SIZE } from "./image.js";
@@ -16,6 +16,7 @@ import { empty, encode } from "./model.js";
 import { isChirp } from "./chirp.js";
 import { decodeText } from "./csv.js";
 import { isChirpImg } from "./chirp_img.js";
+import { g77Image } from "./g77.js";
 
 // code: the editor.err.* text; params: what the file was, for the error report (never its contents)
 export class FileError extends Error {
@@ -106,6 +107,8 @@ export async function openFile(name, bytes, { radios = null } = {}) {
 		if (at.layout === "blank" && !isEmptySave(bytes)) throw new FileError("unknown_file", fileFacts(name, bytes));
 		return fromBytes(bytes, null, at);
 	}
+	const g77 = g77Image(bytes);
+	if (g77) return { kind: "image", image: g77, board: null };
 	// shorter: a TYT MD-380 CPS file or memory image, or a dump of a small memory chip
 	if (bytes.length >= 0x40000) {
 		const at = locate(bytes);

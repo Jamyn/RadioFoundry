@@ -12,6 +12,7 @@ import { locate, codeplugPlaces, lacksPlaces, isEmptySave, savedSize } from "../
 import { TFTP_SIZE } from "../codeplug/image.js";
 import { STOCK, RDT_MD380, RDT_UV380 } from "../codeplug/stock_tyt.js";
 import { DM32_STOCK } from "../codeplug/stock_baofeng.js";
+import { g77Image } from "../codeplug/g77.js";
 
 // A conversion that can't run: code names its message in the catalog (tools.convert.err.<code>, params filled in);
 // the English message stays for tests and reports
@@ -30,6 +31,7 @@ export const FORMATS = [
 	{ id: "tyt-stock", name: "Stock TYT-family codeplug: DM-1701, RT84, MD-UV380/390, MD-380 (SPI flash dump or memory image)", detect: (b, name, layout) => b.length > 0x40000 && b.length !== RDT_UV380 && !!STOCK[layout()] },
 	{ id: "dm32-stock", name: "Stock Baofeng DM-32UV codeplug (data flash read)", detect: (b, name, layout) => layout() === DM32_STOCK },
 	{ id: "openfw-image", name: "Codeplug image in the open-firmware layout (SPI flash dump)", detect: (b, name, layout) => layout() === "openfw" || layout() === "empty" },
+	{ id: "g77", name: "Open-firmware CPS codeplug (.g77)", detect: (b) => !!g77Image(b) },
 	{ id: "tyt-rdt", name: "TYT MD-380 CPS codeplug (.rdt)", detect: (b) => b.length === RDT_MD380 },
 	{ id: "tyt-uv380-rdt", name: "TYT MD-UV380 family CPS codeplug (.rdt)", detect: (b) => b.length === RDT_UV380 },
 	{ id: "tyt-raw", name: "TYT MD-380 codeplug memory image (256 KB)", detect: (b) => b.length === 262144 },
@@ -69,13 +71,9 @@ export const CONVERTERS = [
 			return { name: `${base(name)}.bin`, data: encode(m).bytes.slice(0, CODEPLUG_SPAN) };
 		},
 	},
-	{
-		id: "rfoundry-to-yaml", from: "openfw-image", to: "yaml", status: "ready",
-		name: "RadioFoundry codeplug image to qdmr YAML",
-		async convert(bytes, name, radios) {
-			return { name: `${base(name)}.yaml`, data: await toYaml(await open(bytes, radios)) };
-		},
-	},
+	{ id: "rfoundry-to-yaml", from: "openfw-image", to: "yaml", status: "ready", name: "RadioFoundry codeplug image to qdmr YAML", convert: imageToYaml },
+	{ id: "g77-to-rfoundry", from: "g77", to: "openfw-image", status: "ready", name: "Open-firmware CPS codeplug to a RadioFoundry codeplug image", convert: g77ToImage },
+	{ id: "g77-to-yaml", from: "g77", to: "yaml", status: "ready", name: "Open-firmware CPS codeplug to qdmr YAML", convert: imageToYaml },
 ];
 
 // The file as the Codeplug Editor opens it: {kind: "image" | "converted", image, board, ...}. By its bytes alone: its
@@ -107,6 +105,14 @@ async function toYaml(f) {
 	const { exportQdmr } = await import("../codeplug/qdmr.js");
 	const { decode } = await import("../codeplug/model.js");
 	return new TextEncoder().encode(exportQdmr(decode(f.image)).text);
+}
+
+async function imageToYaml(bytes, name, radios) {
+	return { name: `${base(name)}.yaml`, data: await toYaml(await open(bytes, radios)) };
+}
+
+async function g77ToImage(bytes, name, radios) {
+	return { name: `${base(name)}.bin`, data: toImage(await open(bytes, radios)) };
 }
 
 async function stockToImage(bytes, name, radios) {

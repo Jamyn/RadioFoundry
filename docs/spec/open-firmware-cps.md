@@ -18,7 +18,7 @@ qdmr does.
 | 1, 2, 3 | Transports and framing, requests, memory areas |
 | 4 | Radio info and radio types |
 | 5, 6 | The `D` data service commands, the hotspot mode switch |
-| 7 | The codeplug image: address mapping, EEPROM map, records, DMR ID database, voice prompts, settings block |
+| 7 | The codeplug image: address mapping, EEPROM map, records, DMR ID database, voice prompts, settings block, the CPS's file |
 | 8, 9, 10 | Byte order, version differences, open questions |
 
 Conventions: "BE" is big endian and "LE" is little endian. Offsets are hexadecimal unless they are plainly decimal
@@ -693,6 +693,24 @@ the layout changes; on a mismatch the radio resets the block to defaults.
 
 The new firmware should keep its settings elsewhere, and treat bytes 0x604B..0x605F of a codeplug write as noise
 (7.1).
+
+### 7.8 The CPS's codeplug file (`.g77`)
+
+The open-firmware CPS saves a codeplug as a file of 131,072 bytes (0x20000). The records are those of 7.3, unchanged:
+
+| File address | Content |
+| --- | --- |
+| 0x00000 | The EEPROM image up to 0xB000, at its own addresses (7.2). The first 0x80 bytes, which the firmware doesn't use, start with `MD-760P` |
+| 0x0B000 | The flash codeplug: flash image 0x7B000-0x8EE60 (7.1), so a file address is the flash image address less 0x70000 |
+| 0x1EE60 | Other data, not identified. Not read |
+
+The custom data and the DMR ID database are not in the file.
+
+The addresses are confirmed on one file with 775 channels and 80-channel zones, saved by CPS V2024.12.20.01: its
+channels, contacts, zones and TG lists match the CSV files that CPS exported. The layout of a file with 16-channel
+zones is not confirmed, so the Codeplug Editor refuses one.
+
+Code: `site/static/js/codeplug/g77.js`, tests in `site/tests/g77.test.mjs`.
 
 ## 8. Byte order summary
 

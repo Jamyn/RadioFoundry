@@ -23,6 +23,7 @@ use it too. Both are plain ES modules that also run in Node. The user's view is 
 | `codeplug/yaml.js` | The YAML subset qdmr writes: block and flow maps and lists, quoted values, `!default` tags, comments. Anchors are refused |
 | `codeplug/qdmr.js` | qdmr YAML to the model and back ([qdmr-yaml.md](../spec/qdmr-yaml.md)), with notes on what each side can't hold |
 | `codeplug/detect.js`, `codeplug/stock_tyt.js` | Telling the open-firmware layout from a vendor codeplug, where a dump holds it, and converting a vendor one to the editing model ([codeplug-stock-tyt.md](../spec/codeplug-stock-tyt.md)) |
+| `codeplug/g77.js` | The open-firmware CPS's `.g77` file, rearranged into the image ([open-firmware-cps.md](../spec/open-firmware-cps.md) 7.8) |
 | `codeplug/stock_baofeng.js` | The same for a paged vendor codeplug in an HR_C7000 radio's data flash (spec in the radio's own `<id>-stock-codeplug.md`) |
 | `codeplug/channelmodes.js` | The channel-mode layer ([channel-modes.md](../spec/channel-modes.md)): channel tags, systems and their entries and secrets, radio-wide mode settings, their validation. Knows no mode: records of a kind, type, class or setting it doesn't know are kept byte for byte |
 | `codeplug/modes.js` | The registry of kinds and system types, the same rows as `core/codeplug/codeplug_modes.h` (`tools/check_modes.py`), each with its mode module and the firmware feature that runs it |
@@ -57,13 +58,14 @@ per tab for each radio, running release and new release, after the compact datab
 ## Codeplug files
 
 The editor and the Tools page take the same files, because both open them with `openFile` (`codeplug/open.js`). A file is
-told by the records in it, never by its size: a saved codeplug ends with its DMR ID database, so its size varies. The
+told by the records in it, never by its size alone: a saved codeplug ends with its DMR ID database, so its size varies. The
 editor also goes by the extension of a text file (`.csv`, `.yaml`).
 
 | File | Where the codeplug is |
 |---|---|
 | A saved codeplug (`.bin`), `codeplug.bin` | From 0, the same layout for every radio |
 | A dump of the data flash | At the radio's `codeplug.base` in `data/radios.json`. The file doesn't say which radio it came from, so `locate` (`codeplug/detect.js`) tries every base in the registry and takes the one with the most open-firmware records |
+| The open-firmware CPS's file (`.g77`) | In two parts, which `g77Image` (`codeplug/g77.js`) puts at their addresses in the image |
 | A backup bundle | At the base of the board the bundle names, in the part that holds its data flash from 0 (`spi-flash`, `c7000-data`) |
 | A dump of an SPI NAND (`nand.bin`) | Not supported: the firmware's sector map moves the sectors, and a backup bundle's part is refused. Read the radio, or save from the editor |
 
