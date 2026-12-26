@@ -206,7 +206,9 @@ These are typed into the CPS's windows, one field per file, starting from New.
 ### H. Edited codeplugs
 
 Real codeplugs have been changed many times. These start from one codeplug with 20 items in every list, and make one kind of change in the CPS's
-own windows. Each result is compared with the codeplug before the change, and with a fresh import of its own CSV export.
+own windows. The starting codeplug is itself made by an import, because an import changes the file even when nothing was edited. Each result is
+compared with the codeplug before the change, and with an import of its own CSV export in which the same windows were opened and closed. An
+unedited codeplug goes through the same steps as a control and must come out identical.
 
 | ID | Change | Question |
 |---|---|---|

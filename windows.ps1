@@ -63,6 +63,9 @@ public class S {
   public static bool SelectRow(IntPtr form,int row){ foreach(var h in All(form)) if(Grid(h)!=null) foreach(var r in Parts(Acc(h))) if(r.get_accName(0)=="Row "+row){ int x,y,w,z; Parts(r)[0].accLocation(out x,out y,out w,out z,0); ClickAt(h,x+w/2,y+z/2); return true; } return false; }
   public static bool SelectItem(IntPtr form,int nth,int item){ var ls=All(form); ls.RemoveAll(q=>Cls(q)!="LISTBOX"||!IsWindowVisible(q)); ls.Sort((p,q)=>{ R u,v; GetWindowRect(p,out u); GetWindowRect(q,out v); return u.L.CompareTo(v.L); }); if(nth<=ls.Count){ var h=ls[nth-1]; if(item>=M(h,0x18B,0,null)) return false; long top=M(h,0x18E,0,null),z=M(h,0x1A1,0,null); R r; GetWindowRect(h,out r); ClickAt(h,r.L+12,(int)(r.T+2+(item-top)*z+z/2)); return true; } return false; }
   public static List<string> Tools(IntPtr form,string press){ var o=new List<string>(); foreach(var h in All(form)) if(Text(h).StartsWith("toolStrip")) foreach(var c in Parts(Acc(h))){ string n=c.get_accName(0); o.Add(n+((Convert.ToInt32(c.get_accState(0))&1)!=0?" (disabled)":"")); if(n!=null&&n==press){ int x,y,w,z; c.accLocation(out x,out y,out w,out z,0); ClickAt(h,x+w/2,y+z/2); } } return o; }
+  // a real click on an item of the open right-click menu; only for GitHub's machines
+  public static bool ClickMenu(uint pid,string name){ bool ok=false; EnumWindows((h,l)=>{ uint p; GetWindowThreadProcessId(h,out p); if(ok||p!=pid||!IsWindowVisible(h)) return true; try{ var a=Acc(h); if(a==null||Convert.ToInt32(a.get_accRole(0))!=11) return true;
+    foreach(var c in Parts(a)) if(c.get_accName(0)==name){ int x,y,w,z; c.accLocation(out x,out y,out w,out z,0); SetCursorPos(x+w/2,y+z/2); mouse_event(2,0,0,0,IntPtr.Zero); mouse_event(4,0,0,0,IntPtr.Zero); ok=true; return true; } }catch{} return true; },IntPtr.Zero); return ok; }
   public static bool Enabled(IntPtr h){ return IsWindowEnabled(h); }
   public static string Kind(IntPtr h){ return Cls(h); }
   // v is a choice's text, or #n for the nth one, because some lists repeat a text
@@ -101,3 +104,7 @@ function PressButton($f,$name){ $b=[S]::Button($f,$name); if($b -eq [IntPtr]::Ze
 function PressTool($f,$name){ if([S]::Tools($f,'') -notcontains $name){ throw "'$name' is missing or disabled" }; [void][S]::Tools($f,$name); NoPopup $name; AddStep "$([S]::Text($f)) / press $name"; (Wins)[0] }
 function PickRow($f,$row){ if(-not [S]::SelectRow($f,$row)){ throw "no row $row" }; Start-Sleep -Milliseconds 400; AddStep "$([S]::Text($f)) / select row $row" }
 function PickItem($f,$list,$item){ if(-not [S]::SelectItem($f,$list,$item)){ throw "no item $item" }; Start-Sleep -Milliseconds 300; AddStep "$([S]::Text($f)) / select item $item of list $list" }
+function TreeMenu($folder,$name,$item){ if(-not $env:GITHUB_ACTIONS){ throw 'the tree menu needs the real mouse; only on GitHub' }; CloseForms
+  $h=([W]::Kids($CpsProc.MainWindowHandle) | ?{ $_.Class -like '*SysTreeView32*' } | Select-Object -First 1).H; $n=[Tree]::Kids($h,[Tree]::Root($h)) | ?{ [Tree]::Name($h,$_) -eq $folder }; [Tree]::Expand($h,$n); Start-Sleep -Milliseconds 300
+  $k=[Tree]::Kids($h,$n) | ?{ [Tree]::Name($h,$_) -eq $name } | Select-Object -First 1; if(-not $k){ throw "no '$name' in $folder" }; [void][S]::OpenItem($h,$k,$true); Start-Sleep -Milliseconds 900
+  if(-not [S]::ClickMenu($CpsPid,$item)){ throw "no '$item' in the menu: $([S]::MenuItems($CpsPid) -join ' | ')" }; NoPopup $item; AddStep "$folder / $name / right-click $item" }
