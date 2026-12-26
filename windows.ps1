@@ -92,7 +92,10 @@ function OpenTreeItem($folder,$name){ CloseForms; $h=([W]::Kids($CpsProc.MainWin
   if(-not $k){ throw "no '$name' in $folder; saw: $(([Tree]::Kids($h,$f) | %{ [Tree]::Name($h,$_) }) -join ', ')" }
   [Tree]::Select($h,$k); Start-Sleep -Milliseconds 200; [void][S]::OpenItem($h,$k); $f=WaitForm; AddStep "open $folder / $([Tree]::Name($h,$k))"; $f }
 function FieldOf($form,$label,$nth=1){ $h=[S]::Field($form,$label,$nth); if($h -eq [IntPtr]::Zero){ throw "no field '$label' ($nth) in '$([S]::Text($form))'" }; $h }
+function ClickIn($h){ [W]::PostL($h,0x201,[IntPtr]1,0x50005); [W]::PostL($h,0x202,[IntPtr]0,0x50005); Start-Sleep -Milliseconds 250 }
 function SetField($form,$label,$nth,$value){ $h=FieldOf $form $label $nth; if(-not [S]::Enabled($h)){ throw "'$label' is disabled" }
+  # the CPS keeps a typed DMR ID only when the cursor leaves the field
+  if($label -eq 'Override master DMR ID'){ ClickIn $h; [W]::TypeText($h,$(if($value -eq ''){ [string][char]8 }else{ $value })); ClickIn (FieldOf $form 'TOT [s]' 1); AddStep "$([S]::Text($form)) / $label = $value, then click in another field"; return }
   switch([S]::Kind($h)){ 'EDIT'{ if($value -eq ''){ [W]::TypeText($h,[string][char]8) }else{ [W]::TypeText($h,$value) } } 'COMBOBOX'{ if(-not [S]::Choose($h,$value)){ throw "no choice '$value' in '$label'" } } 'BUTTON'{ if([S]::Get($h) -ne $value){ [S]::Click($h); Start-Sleep -Milliseconds 300 } } }
   $now=[S]::Get((FieldOf $form $label $nth)); AddStep "$([S]::Text($form)) / $label$(if($nth -gt 1){" ($nth)"}) = $(if($value -like '#*'){"$now (choice $value)"}else{$now})" }
 # which radio type the menu marks as selected; opens the menu and closes it again

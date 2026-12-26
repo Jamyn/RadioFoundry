@@ -103,16 +103,15 @@ Try-It 'only opening a window' { foreach($m in 'Setting>Channels','Setting>VFOs>
 Try-It 'append' { NewCodeplug; ExportCsv 'blank'; & $Python -I "$PSScriptRoot\make_csv.py" "$CsvRoot\blank" "$CsvRoot\input1" pilot "$Out\manifest.csv"; if($LASTEXITCODE){ throw 'make_csv.py failed' }
   AppendCsv 'input1'; ExportCsv 'appended'; $n=@(Import-Csv "$CsvRoot\appended\Channels.csv").Count; if($n -ne 56){ $script:Fails++ }; Say "Append of 55 channels to 1: $n channels"; SaveG77 'appended.g77' } }
 # which values the VFO window keeps, and whether typing needs the field to be left first
-if($Part -eq 'vfo'){ Try-It 'vfo values' { NewCodeplug; ExportCsv 'blank'; & $Python -I "$PSScriptRoot\make_samples.py" "$CsvRoot\blank" "$CsvRoot\g" E5-A-D smoke; if($LASTEXITCODE){ throw 'make_samples.py failed' }
-  Copy-Item "$CsvRoot\g\in-E5-A-D" "$CsvRoot\input-vfo" -Recurse; ImportCsv 'input-vfo'; $vfo='Setting>VFOs>VFO A'
+if($Part -eq 'vfo'){ Try-It 'vfo values' { NewCodeplug; ExportCsv 'blank'; & $Python -I "$PSScriptRoot\make_samples.py" "$CsvRoot\blank" "$CsvRoot\in-all" E5-A-D smoke; if($LASTEXITCODE){ throw 'make_samples.py failed' }
+  Copy-Item "$CsvRoot\in-all\in-E5-A-D" "$CsvRoot\input-vfo" -Recurse; ImportCsv 'input-vfo'; $vfo='Setting>VFOs>VFO A'
   $f=OpenForm $vfo; SetField $f 'Mode' 1 'Digital'; CloseForms; SaveG77 'v0.g77'; $script:n=0
   function LeaveIt($f,$h,$how){ if($how -eq 'enter'){ [W]::Post($h,0x100,13); [W]::Post($h,0x102,13); [W]::Post($h,0x101,13) }elseif($how -eq 'leave'){ $o=FieldOf $f 'TOT [s]' 1; foreach($x in $o){ [W]::PostL($x,0x201,[IntPtr]1,0x50005); [W]::PostL($x,0x202,[IntPtr]0,0x50005) } }; Start-Sleep -Milliseconds 400 }
   function One($m,$label,$v,$how){ $script:n++; $f=OpenCase $m; $h=FieldOf $f $label 1; if($how -eq 'leave'){ [W]::PostL($h,0x201,[IntPtr]1,0x50005); [W]::PostL($h,0x202,[IntPtr]0,0x50005); Start-Sleep -Milliseconds 200 }
     SetField $f $label 1 $v | Out-Null; $typed=[S]::Get($h); LeaveIt $f $h $how; $after=[S]::Get($h); CloseForms; $f=OpenCase $m; $x=[S]::Get((FieldOf $f $label 1)); CloseForms; SaveG77 "v$n.g77" | Out-Null; Say "$m / $label = $v ($how): shows '$typed', then '$after', reopened '$x', $(Same 'v0.g77' "v$n.g77") as before" }
   $f=OpenForm $vfo; $d=[S]::Dump($f); CloseForms; $d | ?{ $_ -match 'COMBOBOX' } | %{ Say "  $($_.Substring(0,[Math]::Min(160,$_.Length)))" }; Say "timeout label: $(($d -match 'TOT|imeout') -join ' | ')"
-  foreach($v in '#2','#3','#500','#1023','#1024','#1025','#1'){ Try-It "contact $v" { One $vfo 'Contact' $v 'plain' } }; foreach($v in '#2','#76','#77','#1'){ Try-It "TG list $v" { One $vfo 'TG List' $v 'plain' } }
-  foreach($how in 'plain','enter','leave'){ foreach($v in '1','100','1234567','9999999','16777215'){ Try-It "ID $v $how" { One $vfo 'Override master DMR ID' $v $how } } }
-  foreach($v in '1','1234567'){ Try-It "channel ID $v" { One 'channel' 'Override master DMR ID' $v 'plain' } } } }
+  foreach($v in '#256','#257','#258'){ Try-It "contact $v" { One $vfo 'Contact' $v 'plain' } }; foreach($v in '#2','#76','#77','#1'){ Try-It "TG list $v" { One $vfo 'TG List' $v 'plain' } }
+  foreach($v in '1','1234567','16777215','99999999',''){ foreach($m in $vfo,'channel'){ Try-It "ID $v" { One $m 'Override master DMR ID' $v 'plain' } } } } }
 Try-It 'stop' { CloseForms; StopCps }; if(-not $CpsProc.HasExited){ $CpsProc.Kill() }
 & $Python -I "$PSScriptRoot\check_provenance.py" "$Out\provenance.csv" "$Out" "$CsvRoot"; if($LASTEXITCODE){ $script:Fails++ }
 Say "$(if($Fails){"FAIL: $Fails problems"}else{"PASS: $Part"})"

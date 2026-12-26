@@ -359,7 +359,7 @@ def vfo_cases(m, tones):
     c = [('Rx Freq [MHz]', 1, '145.00000', f145, 'E5'), ('Tx Freq [MHz]', 1, '145.00000', f145, 'E5'), ('Offset Step', 1, '#5', pos(8), 'E5'), ('TOT [s]', 1, '0', TOT[1:], 'E5'), ('APRS', 1, '#1', pos(9), 'E5')]
     c += [(x, 1, 'off', ['on'], 'E5') for x in flags]
     if m == 'A': c += [('Bandwidth [KHz]', 1, '#2', ['#1', '#2'], 'E5'), ('OpenGD77 Squelch Level', 1, '#1', pos(22), 'E5')]
-    if m == 'D': c += [('TG List', 1, '#1', ['#1', '#2', '#3', '#77'], 'E5'), ('Color Code', 1, '1', [x for x in CC if x != '1'], 'E5'), ('Contact', 1, '#1', ['#1', '#2', '#3', '#1025'], 'E5'), ('Repeater Slot', 1, '#1', ['#1', '#2'], 'E5'),
+    if m == 'D': c += [('TG List', 1, '#1', ['#1', '#2', '#3', '#77'], 'E5'), ('Color Code', 1, '1', [x for x in CC if x != '1'], 'E5'), ('Contact', 1, '#1', ['#1', '#2', '#3', '#255', '#256', '#257', '#258', '#500', '#1024', '#1025'], 'E5'), ('Repeater Slot', 1, '#1', ['#1', '#2'], 'E5'),
                        ('TS1 Talker Alias Tx', 1, '#1', pos(4), 'E5'), ('TS2 Talker Alias Tx', 1, '#1', pos(4), 'E5'), ('Override master DMR ID', 1, '', ids(), 'E5'), ('Force DMO', 1, 'off', ['on'], 'E5')]
     return c
 
