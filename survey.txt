@@ -1,0 +1,751 @@
+Radio type at start: GD77: DMR ID and callsign, Boot screen, Band limits, DTMF Settings, APRS, Contacts, TG Lists, Zones, Channels, VFO
+
+######## Radio type: GD77/GD77S/DM1801/RD5R
+Tree: GD77: DMR ID and callsign, Boot screen, Band limits, DTMF Settings, APRS, Contacts, TG Lists, Zones, Channels, VFO
+
+== Setting>Boot screen
+Window 'Boot screen'
+  (20,44) Window 'Boot Screen'
+  (32,76) STATIC 'Display mode'
+  (142,76) COMBOBOX 'Text' 2 choices: Picture | Text
+  (32,118) STATIC 'Line 1'
+  (142,118) EDIT 'Radioddity' max length 32767
+  (32,160) STATIC 'Line 2'
+  (142,160) EDIT 'GD-77' max length 32767
+  (20,224) BUTTON 'Power On Password Enable' checked=0
+  (16,252) STATIC 'Power On Password' disabled
+  (188,252) EDIT '000000' disabled max length 6
+
+== Setting>DMR ID and callsign
+Window 'DMR ID and callsign'
+  (18,45) STATIC 'Callsign'
+  (168,45) EDIT 'GD77' max length 8
+  (130,72) BUTTON 'Lookup Id for Callsign' checked=0
+  (21,101) STATIC 'DMR ID'
+  (168,101) EDIT '1' max length 8
+
+== Setting>Band limits
+Window 'Band limits'
+  (20,40) STATIC 'VHF band limits [MHz]'
+  (231,40) EDIT '136' max length 4
+  (314,40) EDIT '174' max length 4
+  (296,45) STATIC '-'
+  (20,78) STATIC 'UHF band limits [MHz]'
+  (231,78) EDIT '400' max length 4
+  (297,81) STATIC '-'
+  (314,78) EDIT '470' max length 4
+
+== Setting>DTMF Settings
+Window 'DTMF Settings'
+  (32,50) STATIC 'First Digit Delay [ms]'
+  (200,52) EDIT '500' max length 4
+  (32,91) STATIC 'First Digit Duration [ms]'
+  (200,93) EDIT '100' max length 4
+  (32,130) STATIC '*# Duration [ms]'
+  (200,132) EDIT '100' max length 4
+  (32,171) STATIC 'DTMF Tail [ms]'
+  (200,173) EDIT '500' max length 4
+  (32,212) STATIC 'DTMF Rate'
+  (200,215) EDIT '5' max length 2
+
+== Setting>APRS Configuations
+Window 'APRS Configurations'
+  (30,43) BUTTON 'Add' checked=0
+  (111,43) BUTTON 'Delete' checked=0
+  (192,43) BUTTON 'Clear' checked=0
+  (30,72) Window '' table: 1 rows incl. header [Top Left Header Cell ; Name ; SSID ; Via1 ; Via1 SSID ; Via2 ; Via2 SSID]
+-- after Add
+Window 'APRS'
+  (18,42) STATIC 'Name'
+  (160,42) EDIT 'APRS1' max length 8
+  (18,71) STATIC 'Tx SSID'
+  (160,71) STATIC 'GD77'
+  (298,71) STATIC '-'
+  (320,71) COMBOBOX '7' 16 choices: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15
+  (18,105) STATIC 'Via1'
+  (226,105) EDIT 'WIDE1' max length 6
+  (298,104) STATIC '-'
+  (320,104) COMBOBOX '1' 16 choices: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15
+  (18,134) STATIC 'Via2'
+  (226,134) EDIT 'WIDE2' max length 6
+  (298,133) STATIC '-'
+  (320,133) COMBOBOX '1' 16 choices: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15
+  (18,163) STATIC 'Icon'
+  (160,163) COMBOBOX 'Primary (/)' 2 choices: Primary (/) | Alternate (\)
+  (288,163) COMBOBOX '0' 94 choices: ! | " | # | $ | % | && | ' | ( | ) | * | + | , | - | . | / | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | : | ; | < | = | > | ? | @ | A | B | C | D | E | F | G | H | I | J | K | L | M | N | O | P | Q | R | S | T | U | V | W | X | Y | Z | [ | \ | ] | ^ | _ | ` | a | b | c | d | e | f | g | h | i | j | k | l | m | n | o | p | q | r | s | t | u | v | w | x | y | z | { | | | } | ~
+  (18,192) STATIC 'Comment'
+  (160,193) EDIT '' max length 24
+  (21,235) STATIC 'Position masking'
+  (261,236) COMBOBOX 'None' 8 choices: None | 0.0005 deg | 0.001 deg | 0.005 deg | 0.01 deg | 0.05 deg | 0.1 deg | 0.5 deg
+  (116,276) Window 'Fixed position'
+  (127,294) BUTTON 'Use position' checked=0
+  (130,317) STATIC 'Latitude'
+  (264,318) EDIT '0' max length 8
+  (133,346) STATIC 'Longitude'
+  (264,347) EDIT '0' max length 9
+  (57,384) STATIC 'Tx Freq [MHz]'
+  (252,385) EDIT '' max length 9
+  (102,411) BUTTON 'Transmit QSY' disabled checked=0
+  (102,434) BUTTON 'Beaconing Silently' checked=0
+  (33,456) STATIC 'Baud rate'
+  (232,457) COMBOBOX '1200 (VHF/UHF)' 2 choices: 1200 (VHF/UHF) | 300 (HF)
+Window 'APRS Configurations'
+  (30,43) BUTTON 'Add' checked=0
+  (111,43) BUTTON 'Delete' checked=0
+  (192,43) BUTTON 'Clear' checked=0
+  (30,72) Window '' table: 2 rows incl. header [Top Left Header Cell ; Name ; SSID ; Via1 ; Via1 SSID ; Via2 ; Via2 SSID] [Row 0 ; APRS1 ; 7 ; WIDE1 ; 1 ; WIDE2 ; 1]
+
+== Setting>Contact>DTMF
+Window 'DTMF Contact'
+  (134,59) BUTTON 'Add' checked=0
+  (259,59) BUTTON 'Delete' checked=0
+  (38,100) Window '' table: 1 rows incl. header [Top Left Header Cell ; Name ; Number]
+
+== Setting>Contact>Digital Contacts
+Window 'Contact'
+  (30,40) COMBOBOX 'Group Call' 2 choices: Group Call | Private Call
+  (157,39) BUTTON 'Add' checked=0
+  (242,39) BUTTON 'Delete' disabled checked=0
+  (327,39) BUTTON 'Clear' checked=0
+  (412,39) BUTTON 'Delete Selected' checked=0
+  (30,70) Window '' table: 6 rows incl. header [Top Left Header Cell ; Number ; Name ; Call ID ; Type ; Repeater Slot override] [Row 0 ; 1 ; TG 9 ; 9 ; Group Call ; None] [Row 1 ; 2 ; Parrot 9990 ; 9990 ; Private Call ; None] [Row 2 ; 3 ; OpenGD77 TG ; 98977 ; Group Call ; None]
+
+== Setting>TG Lists
+Window 'TG List'
+  (15,70) STATIC 'Name'
+  (108,70) EDIT 'Brandmeister' max length 32767
+  (18,128) Window 'Available'
+  (361,141) Window 'Member'
+  (43,153) LISTBOX '' 1 items: Parrot 9990
+  (386,166) LISTBOX '' 4 items: 001:TG 9 | 002:TG 91 TS1 | 003:TG 91 TS2 | 004:OpenGD77 TG
+  (266,255) BUTTON 'Add' checked=0
+  (606,255) BUTTON 'Up' disabled checked=0
+  (266,307) BUTTON 'Delete' checked=0
+  (606,307) BUTTON 'Down' checked=0
+
+== Setting>Zone>Zone Basic
+Window 'Zones'
+  (36,43) LISTBOX '' 1 items: Zone1
+  (219,61) BUTTON 'Up' checked=0
+  (219,101) BUTTON 'Down' checked=0
+
+== Setting>Zone>Zone List
+Window 'Zone'
+  (8,31) Window 'toolStrip1'
+  (224,94) STATIC 'Name'
+  (324,93) EDIT 'Zone1' max length 32767
+  (94,141) Window 'Available'
+  (427,141) Window 'Member'
+  (126,178) LISTBOX '' 0 items: 
+  (454,178) LISTBOX '' 1 items: 001:Channel1
+  (335,289) BUTTON 'Add' disabled checked=0
+  (684,289) BUTTON 'Up' disabled checked=0
+  (335,341) BUTTON 'Delete' disabled checked=0
+  (684,341) BUTTON 'Down' disabled checked=0
+
+== Setting>Channels
+Window 'Channels'
+  (20,41) COMBOBOX 'Analog' 4 choices: Analog | Digital | FM Broadcast | AM
+  (147,42) BUTTON 'Add' checked=0
+  (228,42) BUTTON 'Delete selected rows' checked=0
+  (20,73) Window '' table: 2 rows incl. header [Top Left Header Cell ; Number ; Name ; Ch Mode ; Rx Freq ; Tx Freq ; Color Code ; Repeater Slot ; Contact ; TG List ; Power ; Rx Tone ; Tx Tone] [Row 0 ; 1 ; Channel1 ; Digital ; 144.02500 ; 144.02500 ; 1 ; 1 ; N/A ; Brandmeister ; Master ; None ; None]
+
+== Setting>VFOs>VFO A
+Window 'VFO A'
+  (793,37) BUTTON 'Scan: Zone skip' checked=0
+  (29,57) STATIC 'Mode'
+  (84,57) COMBOBOX 'Analog' 4 choices: Analog | Digital | FM Broadcast | AM
+  (236,57) STATIC 'Rx Freq [MHz]'
+  (355,57) EDIT '145.00000' max length 9
+  (481,57) BUTTON '>>' checked=0
+  (515,57) STATIC 'Tx Freq [MHz]'
+  (642,57) EDIT '145.00000' max length 9
+  (793,56) BUTTON 'Scan: All skip' checked=0
+  (793,75) BUTTON 'Vox' checked=0
+  (29,87) STATIC 'Name'
+  (85,87) EDIT 'VFO A' disabled max length 32767
+  (236,87) STATIC 'Offset Step'
+  (355,87) COMBOBOX '12.5' 8 choices: 2.5 | 5 | 6.25 | 10 | 12.5 | 25 | 30 | 50
+  (515,87) STATIC 'TOT [s]'
+  (644,89) EDIT '∞' max length 3
+  (793,94) BUTTON 'Rx Only' checked=0
+  (793,113) BUTTON 'No Beep' checked=0
+  (793,132) BUTTON 'No Eco' checked=0
+  (32,167) Window 'Analog'
+  (419,167) Window 'Digital' disabled
+  (53,191) STATIC 'Bandwidth [KHz]'
+  (255,190) COMBOBOX '25' 2 choices: 12.5 | 25
+  (455,191) STATIC 'TG List' disabled
+  (657,191) COMBOBOX 'None' disabled 3 choices: None | Brandmeister | DMR MARC
+  (68,221) STATIC 'Tx Tone [Hz]'
+  (255,220) COMBOBOX 'None' 217 choices: None | 67.0 | 69.3 | 71.9 | 74.4 | 77.0 | 79.7 | 82.5 | 85.4 | 88.5 | 91.5 | 94.8 | 97.4 | 100.0 | 103.5 | 107.2 | 110.9 | 114.8 | 118.8 | 123.0 | 127.3 | 131.8 | 136.5 | 141.3 | 146.2 | 151.4 | 156.7 | 159.8 | 162.2 | 165.5 | 167.9 | 171.3 | 173.8 | 177.3 | 179.9 | 183.5 | 186.2 | 189.9 | 192.8 | 196.6 | 199.5 | 203.5 | 206.5 | 210.7 | 218.1 | 225.7 | 229.1 | 233.6 | 241.8 | 250.3 | 254.1 | D023N | D025N | D026N | D031N | D032N | D043N | D047N | D051N | D054N | D065N | D071N | D072N | D073N | D074N | D114N | D115N | D116N | D125N | D131N | D132N | D134N | D143N | D152N | D155N | D156N | D162N | D165N | D172N | D174N | D205N | D223N | D226N | D243N | D244N | D245N | D251N | D261N | D263N | D265N | D271N | D306N | D311N | D315N | D331N | D343N | D346N | D351N | D364N | D365N | D371N | D411N | D412N | D413N | D423N | D431N | D432N | D445N | D464N | D465N | D466N | D503N | D506N | D516N | D532N | D546N | D565N | D606N | D612N | D624N | D627N | D631N | D632N | D654N | D662N | D664N | D703N | D712N | D723N | D731N | D732N | D734N | D743N | D754N | D023I | D025I | D026I | D031I | D032I | D043I | D047I | D051I | D054I | D065I | D071I | D072I | D073I | D074I | D114I | D115I | D116I | D125I | D131I | D132I | D134I | D143I | D152I | D155I | D156I | D162I | D165I | D172I | D174I | D205I | D223I | D226I | D243I | D244I | D245I | D251I | D261I | D263I | D265I | D271I | D306I | D311I | D315I | D331I | D343I | D346I | D351I | D364I | D365I | D371I | D411I | D412I | D413I | D423I | D431I | D432I | D445I | D464I | D465I | D466I | D503I | D506I | D516I | D532I | D546I | D565I | D606I | D612I | D624I | D627I | D631I | D632I | D654I | D662I | D664I | D703I | D712I | D723I | D731I | D732I | D734I | D743I | D754I
+  (436,220) STATIC 'Color Code' disabled
+  (659,222) EDIT '1' disabled max length 2
+  (72,252) STATIC 'Rx Tone [Hz]'
+  (255,253) COMBOBOX 'None' 217 choices: None | 67.0 | 69.3 | 71.9 | 74.4 | 77.0 | 79.7 | 82.5 | 85.4 | 88.5 | 91.5 | 94.8 | 97.4 | 100.0 | 103.5 | 107.2 | 110.9 | 114.8 | 118.8 | 123.0 | 127.3 | 131.8 | 136.5 | 141.3 | 146.2 | 151.4 | 156.7 | 159.8 | 162.2 | 165.5 | 167.9 | 171.3 | 173.8 | 177.3 | 179.9 | 183.5 | 186.2 | 189.9 | 192.8 | 196.6 | 199.5 | 203.5 | 206.5 | 210.7 | 218.1 | 225.7 | 229.1 | 233.6 | 241.8 | 250.3 | 254.1 | D023N | D025N | D026N | D031N | D032N | D043N | D047N | D051N | D054N | D065N | D071N | D072N | D073N | D074N | D114N | D115N | D116N | D125N | D131N | D132N | D134N | D143N | D152N | D155N | D156N | D162N | D165N | D172N | D174N | D205N | D223N | D226N | D243N | D244N | D245N | D251N | D261N | D263N | D265N | D271N | D306N | D311N | D315N | D331N | D343N | D346N | D351N | D364N | D365N | D371N | D411N | D412N | D413N | D423N | D431N | D432N | D445N | D464N | D465N | D466N | D503N | D506N | D516N | D532N | D546N | D565N | D606N | D612N | D624N | D627N | D631N | D632N | D654N | D662N | D664N | D703N | D712N | D723N | D731N | D732N | D734N | D743N | D754N | D023I | D025I | D026I | D031I | D032I | D043I | D047I | D051I | D054I | D065I | D071I | D072I | D073I | D074I | D114I | D115I | D116I | D125I | D131I | D132I | D134I | D143I | D152I | D155I | D156I | D162I | D165I | D172I | D174I | D205I | D223I | D226I | D243I | D244I | D245I | D251I | D261I | D263I | D265I | D271I | D306I | D311I | D315I | D331I | D343I | D346I | D351I | D364I | D365I | D371I | D411I | D412I | D413I | D423I | D431I | D432I | D445I | D464I | D465I | D466I | D503I | D506I | D516I | D532I | D546I | D565I | D606I | D612I | D624I | D627I | D631I | D632I | D654I | D662I | D664I | D703I | D712I | D723I | D731I | D732I | D734I | D743I | D754I
+  (433,249) STATIC 'Contact' disabled
+  (657,249) COMBOBOX 'N/A' disabled 6 choices: N/A | TG 9 | Parrot 9990 | OpenGD77 TG | TG 91 TS1 | TG 91 TS2
+  (430,277) STATIC 'Repeater Slot' disabled
+  (657,277) COMBOBOX '1' disabled 2 choices: 1 | 2
+  (255,283) COMBOBOX 'Master' 22 choices: Master | Open | 5% | 10% | 15% | 20% | 25% | 30% | 35% | 40% | 45% | 50% | 55% | 60% | 65% | 70% | 75% | 80% | 85% | 90% | 95% | Closed
+  (69,287) STATIC 'OpenGD77 Squelch Level'
+  (424,307) STATIC 'TS1 Talker Alias Tx' disabled
+  (659,307) COMBOBOX 'Off' disabled 4 choices: Off | APRS | Text | APRS & Text
+  (424,338) STATIC 'TS2 Talker Alias Tx' disabled
+  (659,338) COMBOBOX 'Off' disabled 4 choices: Off | APRS | Text | APRS & Text
+  (427,367) STATIC 'Override master DMR ID' disabled
+  (657,368) EDIT '' disabled max length 8
+  (54,378) STATIC 'APRS'
+  (251,377) COMBOBOX 'None' 2 choices: None | APRS1
+  (427,393) STATIC 'Force DMO' disabled
+  (657,396) BUTTON '' disabled checked=0
+
+== Setting>VFOs>VFO B
+Window 'VFO B'
+  (793,37) BUTTON 'Scan: Zone skip' checked=0
+  (29,57) STATIC 'Mode'
+  (84,57) COMBOBOX 'Digital' 4 choices: Analog | Digital | FM Broadcast | AM
+  (236,57) STATIC 'Rx Freq [MHz]'
+  (355,57) EDIT '145.00000' max length 9
+  (481,57) BUTTON '>>' checked=0
+  (515,57) STATIC 'Tx Freq [MHz]'
+  (642,57) EDIT '145.00000' max length 9
+  (793,56) BUTTON 'Scan: All skip' checked=0
+  (793,75) BUTTON 'Vox' checked=0
+  (29,87) STATIC 'Name'
+  (85,87) EDIT 'VFO B' disabled max length 32767
+  (236,87) STATIC 'Offset Step'
+  (355,87) COMBOBOX '12.5' 8 choices: 2.5 | 5 | 6.25 | 10 | 12.5 | 25 | 30 | 50
+  (515,87) STATIC 'TOT [s]'
+  (644,89) EDIT '∞' max length 3
+  (793,94) BUTTON 'Rx Only' checked=0
+  (793,113) BUTTON 'No Beep' checked=0
+  (793,132) BUTTON 'No Eco' checked=0
+  (32,167) Window 'Analog' disabled
+  (419,167) Window 'Digital'
+  (53,191) STATIC 'Bandwidth [KHz]' disabled
+  (255,190) COMBOBOX '12.5' disabled 2 choices: 12.5 | 25
+  (455,191) STATIC 'TG List'
+  (657,191) COMBOBOX 'Brandmeister' 3 choices: None | Brandmeister | DMR MARC
+  (68,221) STATIC 'Tx Tone [Hz]' disabled
+  (255,220) COMBOBOX 'None' disabled 217 choices: None | 67.0 | 69.3 | 71.9 | 74.4 | 77.0 | 79.7 | 82.5 | 85.4 | 88.5 | 91.5 | 94.8 | 97.4 | 100.0 | 103.5 | 107.2 | 110.9 | 114.8 | 118.8 | 123.0 | 127.3 | 131.8 | 136.5 | 141.3 | 146.2 | 151.4 | 156.7 | 159.8 | 162.2 | 165.5 | 167.9 | 171.3 | 173.8 | 177.3 | 179.9 | 183.5 | 186.2 | 189.9 | 192.8 | 196.6 | 199.5 | 203.5 | 206.5 | 210.7 | 218.1 | 225.7 | 229.1 | 233.6 | 241.8 | 250.3 | 254.1 | D023N | D025N | D026N | D031N | D032N | D043N | D047N | D051N | D054N | D065N | D071N | D072N | D073N | D074N | D114N | D115N | D116N | D125N | D131N | D132N | D134N | D143N | D152N | D155N | D156N | D162N | D165N | D172N | D174N | D205N | D223N | D226N | D243N | D244N | D245N | D251N | D261N | D263N | D265N | D271N | D306N | D311N | D315N | D331N | D343N | D346N | D351N | D364N | D365N | D371N | D411N | D412N | D413N | D423N | D431N | D432N | D445N | D464N | D465N | D466N | D503N | D506N | D516N | D532N | D546N | D565N | D606N | D612N | D624N | D627N | D631N | D632N | D654N | D662N | D664N | D703N | D712N | D723N | D731N | D732N | D734N | D743N | D754N | D023I | D025I | D026I | D031I | D032I | D043I | D047I | D051I | D054I | D065I | D071I | D072I | D073I | D074I | D114I | D115I | D116I | D125I | D131I | D132I | D134I | D143I | D152I | D155I | D156I | D162I | D165I | D172I | D174I | D205I | D223I | D226I | D243I | D244I | D245I | D251I | D261I | D263I | D265I | D271I | D306I | D311I | D315I | D331I | D343I | D346I | D351I | D364I | D365I | D371I | D411I | D412I | D413I | D423I | D431I | D432I | D445I | D464I | D465I | D466I | D503I | D506I | D516I | D532I | D546I | D565I | D606I | D612I | D624I | D627I | D631I | D632I | D654I | D662I | D664I | D703I | D712I | D723I | D731I | D732I | D734I | D743I | D754I
+  (436,220) STATIC 'Color Code'
+  (659,222) EDIT '1' max length 2
+  (433,249) STATIC 'Contact'
+  (657,249) COMBOBOX 'N/A' 6 choices: N/A | TG 9 | Parrot 9990 | OpenGD77 TG | TG 91 TS1 | TG 91 TS2
+  (72,252) STATIC 'Rx Tone [Hz]' disabled
+  (255,253) COMBOBOX 'None' disabled 217 choices: None | 67.0 | 69.3 | 71.9 | 74.4 | 77.0 | 79.7 | 82.5 | 85.4 | 88.5 | 91.5 | 94.8 | 97.4 | 100.0 | 103.5 | 107.2 | 110.9 | 114.8 | 118.8 | 123.0 | 127.3 | 131.8 | 136.5 | 141.3 | 146.2 | 151.4 | 156.7 | 159.8 | 162.2 | 165.5 | 167.9 | 171.3 | 173.8 | 177.3 | 179.9 | 183.5 | 186.2 | 189.9 | 192.8 | 196.6 | 199.5 | 203.5 | 206.5 | 210.7 | 218.1 | 225.7 | 229.1 | 233.6 | 241.8 | 250.3 | 254.1 | D023N | D025N | D026N | D031N | D032N | D043N | D047N | D051N | D054N | D065N | D071N | D072N | D073N | D074N | D114N | D115N | D116N | D125N | D131N | D132N | D134N | D143N | D152N | D155N | D156N | D162N | D165N | D172N | D174N | D205N | D223N | D226N | D243N | D244N | D245N | D251N | D261N | D263N | D265N | D271N | D306N | D311N | D315N | D331N | D343N | D346N | D351N | D364N | D365N | D371N | D411N | D412N | D413N | D423N | D431N | D432N | D445N | D464N | D465N | D466N | D503N | D506N | D516N | D532N | D546N | D565N | D606N | D612N | D624N | D627N | D631N | D632N | D654N | D662N | D664N | D703N | D712N | D723N | D731N | D732N | D734N | D743N | D754N | D023I | D025I | D026I | D031I | D032I | D043I | D047I | D051I | D054I | D065I | D071I | D072I | D073I | D074I | D114I | D115I | D116I | D125I | D131I | D132I | D134I | D143I | D152I | D155I | D156I | D162I | D165I | D172I | D174I | D205I | D223I | D226I | D243I | D244I | D245I | D251I | D261I | D263I | D265I | D271I | D306I | D311I | D315I | D331I | D343I | D346I | D351I | D364I | D365I | D371I | D411I | D412I | D413I | D423I | D431I | D432I | D445I | D464I | D465I | D466I | D503I | D506I | D516I | D532I | D546I | D565I | D606I | D612I | D624I | D627I | D631I | D632I | D654I | D662I | D664I | D703I | D712I | D723I | D731I | D732I | D734I | D743I | D754I
+  (430,277) STATIC 'Repeater Slot'
+  (657,277) COMBOBOX '1' 2 choices: 1 | 2
+  (69,287) STATIC 'OpenGD77 Squelch Level' disabled
+  (255,283) COMBOBOX 'Master' disabled 22 choices: Master | Open | 5% | 10% | 15% | 20% | 25% | 30% | 35% | 40% | 45% | 50% | 55% | 60% | 65% | 70% | 75% | 80% | 85% | 90% | 95% | Closed
+  (424,307) STATIC 'TS1 Talker Alias Tx'
+  (659,307) COMBOBOX 'Off' 4 choices: Off | APRS | Text | APRS & Text
+  (424,338) STATIC 'TS2 Talker Alias Tx'
+  (659,338) COMBOBOX 'Off' 4 choices: Off | APRS | Text | APRS & Text
+  (427,367) STATIC 'Override master DMR ID'
+  (657,368) EDIT '' max length 8
+  (251,377) COMBOBOX 'None' 2 choices: None | APRS1
+  (54,378) STATIC 'APRS'
+  (427,393) STATIC 'Force DMO'
+  (657,396) BUTTON '' checked=0
+
+######## Radio type: MD-9600/RT-90,MD-UV380/RT-3S,DM-1701/RT-84,MD-2017/RT-82
+Tree: GD77: DMR ID and callsign, Boot screen, Band limits, DTMF Settings, APRS, Contacts, TG Lists, Zones, Channels, VFO
+
+== Setting>Boot screen
+Window 'Boot screen'
+  (20,44) Window 'Boot Screen'
+  (32,76) STATIC 'Display mode'
+  (142,76) COMBOBOX 'Text' 2 choices: Picture | Text
+  (32,118) STATIC 'Line 1'
+  (142,118) EDIT 'Radioddity' max length 32767
+  (32,160) STATIC 'Line 2'
+  (142,160) EDIT 'GD-77' max length 32767
+  (20,224) BUTTON 'Power On Password Enable' checked=0
+  (16,252) STATIC 'Power On Password' disabled
+  (188,252) EDIT '000000' disabled max length 6
+
+== Setting>DMR ID and callsign
+Window 'DMR ID and callsign'
+  (18,45) STATIC 'Callsign'
+  (168,45) EDIT 'GD77' max length 8
+  (130,72) BUTTON 'Lookup Id for Callsign' checked=0
+  (21,101) STATIC 'DMR ID'
+  (168,101) EDIT '1' max length 8
+
+== Setting>Band limits
+Window 'Band limits'
+  (20,40) STATIC 'VHF band limits [MHz]'
+  (231,40) EDIT '136' max length 4
+  (296,45) STATIC '-'
+  (314,40) EDIT '174' max length 4
+  (20,78) STATIC 'UHF band limits [MHz]'
+  (231,78) EDIT '400' max length 4
+  (297,81) STATIC '-'
+  (314,78) EDIT '470' max length 4
+
+== Setting>DTMF Settings
+Window 'DTMF Settings'
+  (32,50) STATIC 'First Digit Delay [ms]'
+  (200,52) EDIT '500' max length 4
+  (32,91) STATIC 'First Digit Duration [ms]'
+  (200,93) EDIT '100' max length 4
+  (32,130) STATIC '*# Duration [ms]'
+  (200,132) EDIT '100' max length 4
+  (32,171) STATIC 'DTMF Tail [ms]'
+  (200,173) EDIT '500' max length 4
+  (32,212) STATIC 'DTMF Rate'
+  (200,215) EDIT '5' max length 2
+
+== Setting>APRS Configuations
+Window 'APRS Configurations'
+  (30,43) BUTTON 'Add' checked=0
+  (111,43) BUTTON 'Delete' checked=0
+  (192,43) BUTTON 'Clear' checked=0
+  (30,72) Window '' table: 1 rows incl. header [Top Left Header Cell ; Name ; SSID ; Via1 ; Via1 SSID ; Via2 ; Via2 SSID]
+-- after Add
+Window 'APRS'
+  (18,42) STATIC 'Name'
+  (160,42) EDIT 'APRS1' max length 8
+  (18,71) STATIC 'Tx SSID'
+  (160,71) STATIC 'GD77'
+  (298,71) STATIC '-'
+  (320,71) COMBOBOX '7' 16 choices: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15
+  (18,105) STATIC 'Via1'
+  (226,105) EDIT 'WIDE1' max length 6
+  (298,104) STATIC '-'
+  (320,104) COMBOBOX '1' 16 choices: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15
+  (18,134) STATIC 'Via2'
+  (226,134) EDIT 'WIDE2' max length 6
+  (298,133) STATIC '-'
+  (320,133) COMBOBOX '1' 16 choices: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15
+  (18,163) STATIC 'Icon'
+  (160,163) COMBOBOX 'Primary (/)' 2 choices: Primary (/) | Alternate (\)
+  (288,163) COMBOBOX '0' 94 choices: ! | " | # | $ | % | && | ' | ( | ) | * | + | , | - | . | / | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | : | ; | < | = | > | ? | @ | A | B | C | D | E | F | G | H | I | J | K | L | M | N | O | P | Q | R | S | T | U | V | W | X | Y | Z | [ | \ | ] | ^ | _ | ` | a | b | c | d | e | f | g | h | i | j | k | l | m | n | o | p | q | r | s | t | u | v | w | x | y | z | { | | | } | ~
+  (18,192) STATIC 'Comment'
+  (160,193) EDIT '' max length 24
+  (21,235) STATIC 'Position masking'
+  (261,236) COMBOBOX 'None' 8 choices: None | 0.0005 deg | 0.001 deg | 0.005 deg | 0.01 deg | 0.05 deg | 0.1 deg | 0.5 deg
+  (116,276) Window 'Fixed position'
+  (127,294) BUTTON 'Use position' checked=0
+  (130,317) STATIC 'Latitude'
+  (264,318) EDIT '0' max length 8
+  (133,346) STATIC 'Longitude'
+  (264,347) EDIT '0' max length 9
+  (57,384) STATIC 'Tx Freq [MHz]'
+  (252,385) EDIT '' max length 9
+  (102,411) BUTTON 'Transmit QSY' disabled checked=0
+  (102,434) BUTTON 'Beaconing Silently' checked=0
+  (33,456) STATIC 'Baud rate'
+  (232,457) COMBOBOX '1200 (VHF/UHF)' 2 choices: 1200 (VHF/UHF) | 300 (HF)
+Window 'APRS Configurations'
+  (30,43) BUTTON 'Add' checked=0
+  (111,43) BUTTON 'Delete' checked=0
+  (192,43) BUTTON 'Clear' checked=0
+  (30,72) Window '' table: 2 rows incl. header [Top Left Header Cell ; Name ; SSID ; Via1 ; Via1 SSID ; Via2 ; Via2 SSID] [Row 0 ; APRS1 ; 7 ; WIDE1 ; 1 ; WIDE2 ; 1]
+
+== Setting>Contact>DTMF
+Window 'DTMF Contact'
+  (134,59) BUTTON 'Add' checked=0
+  (259,59) BUTTON 'Delete' checked=0
+  (38,100) Window '' table: 1 rows incl. header [Top Left Header Cell ; Name ; Number]
+
+== Setting>Contact>Digital Contacts
+Window 'Contact'
+  (30,40) COMBOBOX 'Group Call' 2 choices: Group Call | Private Call
+  (157,39) BUTTON 'Add' checked=0
+  (242,39) BUTTON 'Delete' disabled checked=0
+  (327,39) BUTTON 'Clear' checked=0
+  (412,39) BUTTON 'Delete Selected' checked=0
+  (30,70) Window '' table: 6 rows incl. header [Top Left Header Cell ; Number ; Name ; Call ID ; Type ; Repeater Slot override] [Row 0 ; 1 ; TG 9 ; 9 ; Group Call ; None] [Row 1 ; 2 ; Parrot 9990 ; 9990 ; Private Call ; None] [Row 2 ; 3 ; OpenGD77 TG ; 98977 ; Group Call ; None]
+
+== Setting>TG Lists
+Window 'TG List'
+  (15,70) STATIC 'Name'
+  (108,70) EDIT 'Brandmeister' max length 32767
+  (18,128) Window 'Available'
+  (361,141) Window 'Member'
+  (43,153) LISTBOX '' 1 items: Parrot 9990
+  (386,166) LISTBOX '' 4 items: 001:TG 9 | 002:TG 91 TS1 | 003:TG 91 TS2 | 004:OpenGD77 TG
+  (266,255) BUTTON 'Add' checked=0
+  (606,255) BUTTON 'Up' disabled checked=0
+  (266,307) BUTTON 'Delete' checked=0
+  (606,307) BUTTON 'Down' checked=0
+
+== Setting>Zone>Zone Basic
+Window 'Zones'
+  (36,43) LISTBOX '' 1 items: Zone1
+  (219,61) BUTTON 'Up' checked=0
+  (219,101) BUTTON 'Down' checked=0
+
+== Setting>Zone>Zone List
+Window 'Zone'
+  (8,31) Window 'toolStrip1'
+  (324,93) EDIT 'Zone1' max length 32767
+  (224,94) STATIC 'Name'
+  (94,141) Window 'Available'
+  (427,141) Window 'Member'
+  (126,178) LISTBOX '' 0 items: 
+  (454,178) LISTBOX '' 1 items: 001:Channel1
+  (335,289) BUTTON 'Add' disabled checked=0
+  (684,289) BUTTON 'Up' disabled checked=0
+  (335,341) BUTTON 'Delete' disabled checked=0
+  (684,341) BUTTON 'Down' disabled checked=0
+
+== Setting>Channels
+Window 'Channels'
+  (20,41) COMBOBOX 'Analog' 4 choices: Analog | Digital | FM Broadcast | AM
+  (147,42) BUTTON 'Add' checked=0
+  (228,42) BUTTON 'Delete selected rows' checked=0
+  (20,73) Window '' table: 2 rows incl. header [Top Left Header Cell ; Number ; Name ; Ch Mode ; Rx Freq ; Tx Freq ; Color Code ; Repeater Slot ; Contact ; TG List ; Power ; Rx Tone ; Tx Tone] [Row 0 ; 1 ; Channel1 ; Digital ; 144.02500 ; 144.02500 ; 1 ; 1 ; N/A ; Brandmeister ; Master ; None ; None]
+
+== Setting>VFOs>VFO A
+Window 'VFO A'
+  (793,37) BUTTON 'Scan: Zone skip' checked=0
+  (29,57) STATIC 'Mode'
+  (84,57) COMBOBOX 'Analog' 4 choices: Analog | Digital | FM Broadcast | AM
+  (236,57) STATIC 'Rx Freq [MHz]'
+  (355,57) EDIT '145.00000' max length 9
+  (481,57) BUTTON '>>' checked=0
+  (515,57) STATIC 'Tx Freq [MHz]'
+  (642,57) EDIT '145.00000' max length 9
+  (793,56) BUTTON 'Scan: All skip' checked=0
+  (793,75) BUTTON 'Vox' checked=0
+  (29,87) STATIC 'Name'
+  (85,87) EDIT 'VFO A' disabled max length 32767
+  (236,87) STATIC 'Offset Step'
+  (355,87) COMBOBOX '12.5' 8 choices: 2.5 | 5 | 6.25 | 10 | 12.5 | 25 | 30 | 50
+  (515,87) STATIC 'TOT [s]'
+  (644,89) EDIT '∞' max length 3
+  (793,94) BUTTON 'Rx Only' checked=0
+  (793,113) BUTTON 'No Beep' checked=0
+  (793,132) BUTTON 'No Eco' checked=0
+  (32,167) Window 'Analog'
+  (419,167) Window 'Digital' disabled
+  (53,191) STATIC 'Bandwidth [KHz]'
+  (255,190) COMBOBOX '25' 2 choices: 12.5 | 25
+  (455,191) STATIC 'TG List' disabled
+  (657,191) COMBOBOX 'None' disabled 3 choices: None | Brandmeister | DMR MARC
+  (68,221) STATIC 'Tx Tone [Hz]'
+  (255,220) COMBOBOX 'None' 217 choices: None | 67.0 | 69.3 | 71.9 | 74.4 | 77.0 | 79.7 | 82.5 | 85.4 | 88.5 | 91.5 | 94.8 | 97.4 | 100.0 | 103.5 | 107.2 | 110.9 | 114.8 | 118.8 | 123.0 | 127.3 | 131.8 | 136.5 | 141.3 | 146.2 | 151.4 | 156.7 | 159.8 | 162.2 | 165.5 | 167.9 | 171.3 | 173.8 | 177.3 | 179.9 | 183.5 | 186.2 | 189.9 | 192.8 | 196.6 | 199.5 | 203.5 | 206.5 | 210.7 | 218.1 | 225.7 | 229.1 | 233.6 | 241.8 | 250.3 | 254.1 | D023N | D025N | D026N | D031N | D032N | D043N | D047N | D051N | D054N | D065N | D071N | D072N | D073N | D074N | D114N | D115N | D116N | D125N | D131N | D132N | D134N | D143N | D152N | D155N | D156N | D162N | D165N | D172N | D174N | D205N | D223N | D226N | D243N | D244N | D245N | D251N | D261N | D263N | D265N | D271N | D306N | D311N | D315N | D331N | D343N | D346N | D351N | D364N | D365N | D371N | D411N | D412N | D413N | D423N | D431N | D432N | D445N | D464N | D465N | D466N | D503N | D506N | D516N | D532N | D546N | D565N | D606N | D612N | D624N | D627N | D631N | D632N | D654N | D662N | D664N | D703N | D712N | D723N | D731N | D732N | D734N | D743N | D754N | D023I | D025I | D026I | D031I | D032I | D043I | D047I | D051I | D054I | D065I | D071I | D072I | D073I | D074I | D114I | D115I | D116I | D125I | D131I | D132I | D134I | D143I | D152I | D155I | D156I | D162I | D165I | D172I | D174I | D205I | D223I | D226I | D243I | D244I | D245I | D251I | D261I | D263I | D265I | D271I | D306I | D311I | D315I | D331I | D343I | D346I | D351I | D364I | D365I | D371I | D411I | D412I | D413I | D423I | D431I | D432I | D445I | D464I | D465I | D466I | D503I | D506I | D516I | D532I | D546I | D565I | D606I | D612I | D624I | D627I | D631I | D632I | D654I | D662I | D664I | D703I | D712I | D723I | D731I | D732I | D734I | D743I | D754I
+  (436,220) STATIC 'Color Code' disabled
+  (659,222) EDIT '1' disabled max length 2
+  (433,249) STATIC 'Contact' disabled
+  (657,249) COMBOBOX 'N/A' disabled 6 choices: N/A | TG 9 | Parrot 9990 | OpenGD77 TG | TG 91 TS1 | TG 91 TS2
+  (72,252) STATIC 'Rx Tone [Hz]'
+  (255,253) COMBOBOX 'None' 217 choices: None | 67.0 | 69.3 | 71.9 | 74.4 | 77.0 | 79.7 | 82.5 | 85.4 | 88.5 | 91.5 | 94.8 | 97.4 | 100.0 | 103.5 | 107.2 | 110.9 | 114.8 | 118.8 | 123.0 | 127.3 | 131.8 | 136.5 | 141.3 | 146.2 | 151.4 | 156.7 | 159.8 | 162.2 | 165.5 | 167.9 | 171.3 | 173.8 | 177.3 | 179.9 | 183.5 | 186.2 | 189.9 | 192.8 | 196.6 | 199.5 | 203.5 | 206.5 | 210.7 | 218.1 | 225.7 | 229.1 | 233.6 | 241.8 | 250.3 | 254.1 | D023N | D025N | D026N | D031N | D032N | D043N | D047N | D051N | D054N | D065N | D071N | D072N | D073N | D074N | D114N | D115N | D116N | D125N | D131N | D132N | D134N | D143N | D152N | D155N | D156N | D162N | D165N | D172N | D174N | D205N | D223N | D226N | D243N | D244N | D245N | D251N | D261N | D263N | D265N | D271N | D306N | D311N | D315N | D331N | D343N | D346N | D351N | D364N | D365N | D371N | D411N | D412N | D413N | D423N | D431N | D432N | D445N | D464N | D465N | D466N | D503N | D506N | D516N | D532N | D546N | D565N | D606N | D612N | D624N | D627N | D631N | D632N | D654N | D662N | D664N | D703N | D712N | D723N | D731N | D732N | D734N | D743N | D754N | D023I | D025I | D026I | D031I | D032I | D043I | D047I | D051I | D054I | D065I | D071I | D072I | D073I | D074I | D114I | D115I | D116I | D125I | D131I | D132I | D134I | D143I | D152I | D155I | D156I | D162I | D165I | D172I | D174I | D205I | D223I | D226I | D243I | D244I | D245I | D251I | D261I | D263I | D265I | D271I | D306I | D311I | D315I | D331I | D343I | D346I | D351I | D364I | D365I | D371I | D411I | D412I | D413I | D423I | D431I | D432I | D445I | D464I | D465I | D466I | D503I | D506I | D516I | D532I | D546I | D565I | D606I | D612I | D624I | D627I | D631I | D632I | D654I | D662I | D664I | D703I | D712I | D723I | D731I | D732I | D734I | D743I | D754I
+  (430,277) STATIC 'Repeater Slot' disabled
+  (657,277) COMBOBOX '1' disabled 2 choices: 1 | 2
+  (69,287) STATIC 'OpenGD77 Squelch Level'
+  (255,283) COMBOBOX 'Master' 22 choices: Master | Open | 5% | 10% | 15% | 20% | 25% | 30% | 35% | 40% | 45% | 50% | 55% | 60% | 65% | 70% | 75% | 80% | 85% | 90% | 95% | Closed
+  (424,307) STATIC 'TS1 Talker Alias Tx' disabled
+  (659,307) COMBOBOX 'Off' disabled 4 choices: Off | APRS | Text | APRS & Text
+  (424,338) STATIC 'TS2 Talker Alias Tx' disabled
+  (659,338) COMBOBOX 'Off' disabled 4 choices: Off | APRS | Text | APRS & Text
+  (427,367) STATIC 'Override master DMR ID' disabled
+  (657,368) EDIT '' disabled max length 8
+  (251,377) COMBOBOX 'None' 2 choices: None | APRS1
+  (54,378) STATIC 'APRS'
+  (427,393) STATIC 'Force DMO' disabled
+  (657,396) BUTTON '' disabled checked=0
+
+== Setting>VFOs>VFO B
+Window 'VFO B'
+  (793,37) BUTTON 'Scan: Zone skip' checked=0
+  (29,57) STATIC 'Mode'
+  (84,57) COMBOBOX 'Digital' 4 choices: Analog | Digital | FM Broadcast | AM
+  (236,57) STATIC 'Rx Freq [MHz]'
+  (355,57) EDIT '145.00000' max length 9
+  (481,57) BUTTON '>>' checked=0
+  (515,57) STATIC 'Tx Freq [MHz]'
+  (642,57) EDIT '145.00000' max length 9
+  (793,56) BUTTON 'Scan: All skip' checked=0
+  (793,75) BUTTON 'Vox' checked=0
+  (29,87) STATIC 'Name'
+  (85,87) EDIT 'VFO B' disabled max length 32767
+  (236,87) STATIC 'Offset Step'
+  (355,87) COMBOBOX '12.5' 8 choices: 2.5 | 5 | 6.25 | 10 | 12.5 | 25 | 30 | 50
+  (515,87) STATIC 'TOT [s]'
+  (644,89) EDIT '∞' max length 3
+  (793,94) BUTTON 'Rx Only' checked=0
+  (793,113) BUTTON 'No Beep' checked=0
+  (793,132) BUTTON 'No Eco' checked=0
+  (32,167) Window 'Analog' disabled
+  (419,167) Window 'Digital'
+  (53,191) STATIC 'Bandwidth [KHz]' disabled
+  (255,190) COMBOBOX '12.5' disabled 2 choices: 12.5 | 25
+  (455,191) STATIC 'TG List'
+  (657,191) COMBOBOX 'Brandmeister' 3 choices: None | Brandmeister | DMR MARC
+  (68,221) STATIC 'Tx Tone [Hz]' disabled
+  (255,220) COMBOBOX 'None' disabled 217 choices: None | 67.0 | 69.3 | 71.9 | 74.4 | 77.0 | 79.7 | 82.5 | 85.4 | 88.5 | 91.5 | 94.8 | 97.4 | 100.0 | 103.5 | 107.2 | 110.9 | 114.8 | 118.8 | 123.0 | 127.3 | 131.8 | 136.5 | 141.3 | 146.2 | 151.4 | 156.7 | 159.8 | 162.2 | 165.5 | 167.9 | 171.3 | 173.8 | 177.3 | 179.9 | 183.5 | 186.2 | 189.9 | 192.8 | 196.6 | 199.5 | 203.5 | 206.5 | 210.7 | 218.1 | 225.7 | 229.1 | 233.6 | 241.8 | 250.3 | 254.1 | D023N | D025N | D026N | D031N | D032N | D043N | D047N | D051N | D054N | D065N | D071N | D072N | D073N | D074N | D114N | D115N | D116N | D125N | D131N | D132N | D134N | D143N | D152N | D155N | D156N | D162N | D165N | D172N | D174N | D205N | D223N | D226N | D243N | D244N | D245N | D251N | D261N | D263N | D265N | D271N | D306N | D311N | D315N | D331N | D343N | D346N | D351N | D364N | D365N | D371N | D411N | D412N | D413N | D423N | D431N | D432N | D445N | D464N | D465N | D466N | D503N | D506N | D516N | D532N | D546N | D565N | D606N | D612N | D624N | D627N | D631N | D632N | D654N | D662N | D664N | D703N | D712N | D723N | D731N | D732N | D734N | D743N | D754N | D023I | D025I | D026I | D031I | D032I | D043I | D047I | D051I | D054I | D065I | D071I | D072I | D073I | D074I | D114I | D115I | D116I | D125I | D131I | D132I | D134I | D143I | D152I | D155I | D156I | D162I | D165I | D172I | D174I | D205I | D223I | D226I | D243I | D244I | D245I | D251I | D261I | D263I | D265I | D271I | D306I | D311I | D315I | D331I | D343I | D346I | D351I | D364I | D365I | D371I | D411I | D412I | D413I | D423I | D431I | D432I | D445I | D464I | D465I | D466I | D503I | D506I | D516I | D532I | D546I | D565I | D606I | D612I | D624I | D627I | D631I | D632I | D654I | D662I | D664I | D703I | D712I | D723I | D731I | D732I | D734I | D743I | D754I
+  (436,220) STATIC 'Color Code'
+  (659,222) EDIT '1' max length 2
+  (433,249) STATIC 'Contact'
+  (657,249) COMBOBOX 'N/A' 6 choices: N/A | TG 9 | Parrot 9990 | OpenGD77 TG | TG 91 TS1 | TG 91 TS2
+  (72,252) STATIC 'Rx Tone [Hz]' disabled
+  (255,253) COMBOBOX 'None' disabled 217 choices: None | 67.0 | 69.3 | 71.9 | 74.4 | 77.0 | 79.7 | 82.5 | 85.4 | 88.5 | 91.5 | 94.8 | 97.4 | 100.0 | 103.5 | 107.2 | 110.9 | 114.8 | 118.8 | 123.0 | 127.3 | 131.8 | 136.5 | 141.3 | 146.2 | 151.4 | 156.7 | 159.8 | 162.2 | 165.5 | 167.9 | 171.3 | 173.8 | 177.3 | 179.9 | 183.5 | 186.2 | 189.9 | 192.8 | 196.6 | 199.5 | 203.5 | 206.5 | 210.7 | 218.1 | 225.7 | 229.1 | 233.6 | 241.8 | 250.3 | 254.1 | D023N | D025N | D026N | D031N | D032N | D043N | D047N | D051N | D054N | D065N | D071N | D072N | D073N | D074N | D114N | D115N | D116N | D125N | D131N | D132N | D134N | D143N | D152N | D155N | D156N | D162N | D165N | D172N | D174N | D205N | D223N | D226N | D243N | D244N | D245N | D251N | D261N | D263N | D265N | D271N | D306N | D311N | D315N | D331N | D343N | D346N | D351N | D364N | D365N | D371N | D411N | D412N | D413N | D423N | D431N | D432N | D445N | D464N | D465N | D466N | D503N | D506N | D516N | D532N | D546N | D565N | D606N | D612N | D624N | D627N | D631N | D632N | D654N | D662N | D664N | D703N | D712N | D723N | D731N | D732N | D734N | D743N | D754N | D023I | D025I | D026I | D031I | D032I | D043I | D047I | D051I | D054I | D065I | D071I | D072I | D073I | D074I | D114I | D115I | D116I | D125I | D131I | D132I | D134I | D143I | D152I | D155I | D156I | D162I | D165I | D172I | D174I | D205I | D223I | D226I | D243I | D244I | D245I | D251I | D261I | D263I | D265I | D271I | D306I | D311I | D315I | D331I | D343I | D346I | D351I | D364I | D365I | D371I | D411I | D412I | D413I | D423I | D431I | D432I | D445I | D464I | D465I | D466I | D503I | D506I | D516I | D532I | D546I | D565I | D606I | D612I | D624I | D627I | D631I | D632I | D654I | D662I | D664I | D703I | D712I | D723I | D731I | D732I | D734I | D743I | D754I
+  (430,277) STATIC 'Repeater Slot'
+  (657,277) COMBOBOX '1' 2 choices: 1 | 2
+  (255,283) COMBOBOX 'Master' disabled 22 choices: Master | Open | 5% | 10% | 15% | 20% | 25% | 30% | 35% | 40% | 45% | 50% | 55% | 60% | 65% | 70% | 75% | 80% | 85% | 90% | 95% | Closed
+  (69,287) STATIC 'OpenGD77 Squelch Level' disabled
+  (424,307) STATIC 'TS1 Talker Alias Tx'
+  (659,307) COMBOBOX 'Off' 4 choices: Off | APRS | Text | APRS & Text
+  (424,338) STATIC 'TS2 Talker Alias Tx'
+  (659,338) COMBOBOX 'Off' 4 choices: Off | APRS | Text | APRS & Text
+  (427,367) STATIC 'Override master DMR ID'
+  (657,368) EDIT '' max length 8
+  (54,378) STATIC 'APRS'
+  (251,377) COMBOBOX 'None' 2 choices: None | APRS1
+  (427,393) STATIC 'Force DMO'
+  (657,396) BUTTON '' checked=0
+
+######## Radio type: DM32/UV008
+Tree: GD77: DMR ID and callsign, Boot screen, Band limits, DTMF Settings, APRS, Contacts, TG Lists, Zones, Channels, VFO
+
+== Setting>Boot screen
+Window 'Boot screen'
+  (20,44) Window 'Boot Screen'
+  (32,76) STATIC 'Display mode'
+  (142,76) COMBOBOX 'Text' 2 choices: Picture | Text
+  (32,118) STATIC 'Line 1'
+  (142,118) EDIT 'Radioddity' max length 32767
+  (32,160) STATIC 'Line 2'
+  (142,160) EDIT 'GD-77' max length 32767
+  (20,224) BUTTON 'Power On Password Enable' checked=0
+  (16,252) STATIC 'Power On Password' disabled
+  (188,252) EDIT '000000' disabled max length 6
+
+== Setting>DMR ID and callsign
+Window 'DMR ID and callsign'
+  (18,45) STATIC 'Callsign'
+  (168,45) EDIT 'GD77' max length 8
+  (130,72) BUTTON 'Lookup Id for Callsign' checked=0
+  (21,101) STATIC 'DMR ID'
+  (168,101) EDIT '1' max length 8
+
+== Setting>Band limits
+Window 'Band limits'
+  (20,40) STATIC 'VHF band limits [MHz]'
+  (231,40) EDIT '136' max length 4
+  (296,45) STATIC '-'
+  (314,40) EDIT '174' max length 4
+  (20,78) STATIC 'UHF band limits [MHz]'
+  (231,78) EDIT '400' max length 4
+  (297,81) STATIC '-'
+  (314,78) EDIT '470' max length 4
+
+== Setting>DTMF Settings
+Window 'DTMF Settings'
+  (32,50) STATIC 'First Digit Delay [ms]'
+  (200,52) EDIT '500' max length 4
+  (32,91) STATIC 'First Digit Duration [ms]'
+  (200,93) EDIT '100' max length 4
+  (32,130) STATIC '*# Duration [ms]'
+  (200,132) EDIT '100' max length 4
+  (32,171) STATIC 'DTMF Tail [ms]'
+  (200,173) EDIT '500' max length 4
+  (32,212) STATIC 'DTMF Rate'
+  (200,215) EDIT '5' max length 2
+
+== Setting>APRS Configuations
+Window 'APRS Configurations'
+  (30,43) BUTTON 'Add' checked=0
+  (111,43) BUTTON 'Delete' checked=0
+  (192,43) BUTTON 'Clear' checked=0
+  (30,72) Window '' table: 1 rows incl. header [Top Left Header Cell ; Name ; SSID ; Via1 ; Via1 SSID ; Via2 ; Via2 SSID]
+-- after Add
+Window 'APRS'
+  (18,42) STATIC 'Name'
+  (160,42) EDIT 'APRS1' max length 8
+  (18,71) STATIC 'Tx SSID'
+  (160,71) STATIC 'GD77'
+  (298,71) STATIC '-'
+  (320,71) COMBOBOX '7' 16 choices: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15
+  (18,105) STATIC 'Via1'
+  (226,105) EDIT 'WIDE1' max length 6
+  (298,104) STATIC '-'
+  (320,104) COMBOBOX '1' 16 choices: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15
+  (298,133) STATIC '-'
+  (320,133) COMBOBOX '1' 16 choices: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15
+  (18,134) STATIC 'Via2'
+  (226,134) EDIT 'WIDE2' max length 6
+  (18,163) STATIC 'Icon'
+  (160,163) COMBOBOX 'Primary (/)' 2 choices: Primary (/) | Alternate (\)
+  (288,163) COMBOBOX '0' 94 choices: ! | " | # | $ | % | && | ' | ( | ) | * | + | , | - | . | / | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | : | ; | < | = | > | ? | @ | A | B | C | D | E | F | G | H | I | J | K | L | M | N | O | P | Q | R | S | T | U | V | W | X | Y | Z | [ | \ | ] | ^ | _ | ` | a | b | c | d | e | f | g | h | i | j | k | l | m | n | o | p | q | r | s | t | u | v | w | x | y | z | { | | | } | ~
+  (18,192) STATIC 'Comment'
+  (160,193) EDIT '' max length 24
+  (21,235) STATIC 'Position masking'
+  (261,236) COMBOBOX 'None' 8 choices: None | 0.0005 deg | 0.001 deg | 0.005 deg | 0.01 deg | 0.05 deg | 0.1 deg | 0.5 deg
+  (116,276) Window 'Fixed position'
+  (127,294) BUTTON 'Use position' checked=0
+  (130,317) STATIC 'Latitude'
+  (264,318) EDIT '0' max length 8
+  (133,346) STATIC 'Longitude'
+  (264,347) EDIT '0' max length 9
+  (57,384) STATIC 'Tx Freq [MHz]'
+  (252,385) EDIT '' max length 9
+  (102,411) BUTTON 'Transmit QSY' disabled checked=0
+  (102,434) BUTTON 'Beaconing Silently' checked=0
+  (33,456) STATIC 'Baud rate'
+  (232,457) COMBOBOX '1200 (VHF/UHF)' 2 choices: 1200 (VHF/UHF) | 300 (HF)
+Window 'APRS Configurations'
+  (30,43) BUTTON 'Add' checked=0
+  (111,43) BUTTON 'Delete' checked=0
+  (192,43) BUTTON 'Clear' checked=0
+  (30,72) Window '' table: 2 rows incl. header [Top Left Header Cell ; Name ; SSID ; Via1 ; Via1 SSID ; Via2 ; Via2 SSID] [Row 0 ; APRS1 ; 7 ; WIDE1 ; 1 ; WIDE2 ; 1]
+
+== Setting>Contact>DTMF
+Window 'DTMF Contact'
+  (134,59) BUTTON 'Add' checked=0
+  (259,59) BUTTON 'Delete' checked=0
+  (38,100) Window '' table: 1 rows incl. header [Top Left Header Cell ; Name ; Number]
+
+== Setting>Contact>Digital Contacts
+Window 'Contact'
+  (157,39) BUTTON 'Add' checked=0
+  (242,39) BUTTON 'Delete' disabled checked=0
+  (327,39) BUTTON 'Clear' checked=0
+  (412,39) BUTTON 'Delete Selected' checked=0
+  (30,40) COMBOBOX 'Group Call' 2 choices: Group Call | Private Call
+  (30,70) Window '' table: 6 rows incl. header [Top Left Header Cell ; Number ; Name ; Call ID ; Type ; Repeater Slot override] [Row 0 ; 1 ; TG 9 ; 9 ; Group Call ; None] [Row 1 ; 2 ; Parrot 9990 ; 9990 ; Private Call ; None] [Row 2 ; 3 ; OpenGD77 TG ; 98977 ; Group Call ; None]
+
+== Setting>TG Lists
+Window 'TG List'
+  (15,70) STATIC 'Name'
+  (108,70) EDIT 'Brandmeister' max length 32767
+  (18,128) Window 'Available'
+  (361,141) Window 'Member'
+  (43,153) LISTBOX '' 1 items: Parrot 9990
+  (386,166) LISTBOX '' 4 items: 001:TG 9 | 002:TG 91 TS1 | 003:TG 91 TS2 | 004:OpenGD77 TG
+  (266,255) BUTTON 'Add' checked=0
+  (606,255) BUTTON 'Up' disabled checked=0
+  (266,307) BUTTON 'Delete' checked=0
+  (606,307) BUTTON 'Down' checked=0
+
+== Setting>Zone>Zone Basic
+Window 'Zones'
+  (36,43) LISTBOX '' 1 items: Zone1
+  (219,61) BUTTON 'Up' checked=0
+  (219,101) BUTTON 'Down' checked=0
+
+== Setting>Zone>Zone List
+Window 'Zone'
+  (8,31) Window 'toolStrip1'
+  (324,93) EDIT 'Zone1' max length 32767
+  (224,94) STATIC 'Name'
+  (94,141) Window 'Available'
+  (427,141) Window 'Member'
+  (126,178) LISTBOX '' 0 items: 
+  (454,178) LISTBOX '' 1 items: 001:Channel1
+  (335,289) BUTTON 'Add' disabled checked=0
+  (684,289) BUTTON 'Up' disabled checked=0
+  (335,341) BUTTON 'Delete' disabled checked=0
+  (684,341) BUTTON 'Down' disabled checked=0
+
+== Setting>Channels
+Window 'Channels'
+  (20,41) COMBOBOX 'Analog' 4 choices: Analog | Digital | FM Broadcast | AM
+  (147,42) BUTTON 'Add' checked=0
+  (228,42) BUTTON 'Delete selected rows' checked=0
+  (20,73) Window '' table: 2 rows incl. header [Top Left Header Cell ; Number ; Name ; Ch Mode ; Rx Freq ; Tx Freq ; Color Code ; Repeater Slot ; Contact ; TG List ; Power ; Rx Tone ; Tx Tone] [Row 0 ; 1 ; Channel1 ; Digital ; 144.02500 ; 144.02500 ; 1 ; 1 ; N/A ; Brandmeister ; Master ; None ; None]
+
+== Setting>VFOs>VFO A
+Window 'VFO A'
+  (793,37) BUTTON 'Scan: Zone skip' checked=0
+  (29,57) STATIC 'Mode'
+  (84,57) COMBOBOX 'Analog' 4 choices: Analog | Digital | FM Broadcast | AM
+  (236,57) STATIC 'Rx Freq [MHz]'
+  (355,57) EDIT '145.00000' max length 9
+  (481,57) BUTTON '>>' checked=0
+  (515,57) STATIC 'Tx Freq [MHz]'
+  (642,57) EDIT '145.00000' max length 9
+  (793,56) BUTTON 'Scan: All skip' checked=0
+  (793,75) BUTTON 'Vox' checked=0
+  (29,87) STATIC 'Name'
+  (85,87) EDIT 'VFO A' disabled max length 32767
+  (236,87) STATIC 'Offset Step'
+  (355,87) COMBOBOX '12.5' 8 choices: 2.5 | 5 | 6.25 | 10 | 12.5 | 25 | 30 | 50
+  (515,87) STATIC 'TOT [s]'
+  (644,89) EDIT '∞' max length 3
+  (793,94) BUTTON 'Rx Only' checked=0
+  (793,113) BUTTON 'No Beep' checked=0
+  (793,132) BUTTON 'No Eco' checked=0
+  (32,167) Window 'Analog'
+  (419,167) Window 'Digital' disabled
+  (53,191) STATIC 'Bandwidth [KHz]'
+  (255,190) COMBOBOX '25' 2 choices: 12.5 | 25
+  (455,191) STATIC 'TG List' disabled
+  (657,191) COMBOBOX 'None' disabled 3 choices: None | Brandmeister | DMR MARC
+  (68,221) STATIC 'Tx Tone [Hz]'
+  (255,220) COMBOBOX 'None' 217 choices: None | 67.0 | 69.3 | 71.9 | 74.4 | 77.0 | 79.7 | 82.5 | 85.4 | 88.5 | 91.5 | 94.8 | 97.4 | 100.0 | 103.5 | 107.2 | 110.9 | 114.8 | 118.8 | 123.0 | 127.3 | 131.8 | 136.5 | 141.3 | 146.2 | 151.4 | 156.7 | 159.8 | 162.2 | 165.5 | 167.9 | 171.3 | 173.8 | 177.3 | 179.9 | 183.5 | 186.2 | 189.9 | 192.8 | 196.6 | 199.5 | 203.5 | 206.5 | 210.7 | 218.1 | 225.7 | 229.1 | 233.6 | 241.8 | 250.3 | 254.1 | D023N | D025N | D026N | D031N | D032N | D043N | D047N | D051N | D054N | D065N | D071N | D072N | D073N | D074N | D114N | D115N | D116N | D125N | D131N | D132N | D134N | D143N | D152N | D155N | D156N | D162N | D165N | D172N | D174N | D205N | D223N | D226N | D243N | D244N | D245N | D251N | D261N | D263N | D265N | D271N | D306N | D311N | D315N | D331N | D343N | D346N | D351N | D364N | D365N | D371N | D411N | D412N | D413N | D423N | D431N | D432N | D445N | D464N | D465N | D466N | D503N | D506N | D516N | D532N | D546N | D565N | D606N | D612N | D624N | D627N | D631N | D632N | D654N | D662N | D664N | D703N | D712N | D723N | D731N | D732N | D734N | D743N | D754N | D023I | D025I | D026I | D031I | D032I | D043I | D047I | D051I | D054I | D065I | D071I | D072I | D073I | D074I | D114I | D115I | D116I | D125I | D131I | D132I | D134I | D143I | D152I | D155I | D156I | D162I | D165I | D172I | D174I | D205I | D223I | D226I | D243I | D244I | D245I | D251I | D261I | D263I | D265I | D271I | D306I | D311I | D315I | D331I | D343I | D346I | D351I | D364I | D365I | D371I | D411I | D412I | D413I | D423I | D431I | D432I | D445I | D464I | D465I | D466I | D503I | D506I | D516I | D532I | D546I | D565I | D606I | D612I | D624I | D627I | D631I | D632I | D654I | D662I | D664I | D703I | D712I | D723I | D731I | D732I | D734I | D743I | D754I
+  (436,220) STATIC 'Color Code' disabled
+  (659,222) EDIT '1' disabled max length 2
+  (433,249) STATIC 'Contact' disabled
+  (657,249) COMBOBOX 'N/A' disabled 6 choices: N/A | TG 9 | Parrot 9990 | OpenGD77 TG | TG 91 TS1 | TG 91 TS2
+  (72,252) STATIC 'Rx Tone [Hz]'
+  (255,253) COMBOBOX 'None' 217 choices: None | 67.0 | 69.3 | 71.9 | 74.4 | 77.0 | 79.7 | 82.5 | 85.4 | 88.5 | 91.5 | 94.8 | 97.4 | 100.0 | 103.5 | 107.2 | 110.9 | 114.8 | 118.8 | 123.0 | 127.3 | 131.8 | 136.5 | 141.3 | 146.2 | 151.4 | 156.7 | 159.8 | 162.2 | 165.5 | 167.9 | 171.3 | 173.8 | 177.3 | 179.9 | 183.5 | 186.2 | 189.9 | 192.8 | 196.6 | 199.5 | 203.5 | 206.5 | 210.7 | 218.1 | 225.7 | 229.1 | 233.6 | 241.8 | 250.3 | 254.1 | D023N | D025N | D026N | D031N | D032N | D043N | D047N | D051N | D054N | D065N | D071N | D072N | D073N | D074N | D114N | D115N | D116N | D125N | D131N | D132N | D134N | D143N | D152N | D155N | D156N | D162N | D165N | D172N | D174N | D205N | D223N | D226N | D243N | D244N | D245N | D251N | D261N | D263N | D265N | D271N | D306N | D311N | D315N | D331N | D343N | D346N | D351N | D364N | D365N | D371N | D411N | D412N | D413N | D423N | D431N | D432N | D445N | D464N | D465N | D466N | D503N | D506N | D516N | D532N | D546N | D565N | D606N | D612N | D624N | D627N | D631N | D632N | D654N | D662N | D664N | D703N | D712N | D723N | D731N | D732N | D734N | D743N | D754N | D023I | D025I | D026I | D031I | D032I | D043I | D047I | D051I | D054I | D065I | D071I | D072I | D073I | D074I | D114I | D115I | D116I | D125I | D131I | D132I | D134I | D143I | D152I | D155I | D156I | D162I | D165I | D172I | D174I | D205I | D223I | D226I | D243I | D244I | D245I | D251I | D261I | D263I | D265I | D271I | D306I | D311I | D315I | D331I | D343I | D346I | D351I | D364I | D365I | D371I | D411I | D412I | D413I | D423I | D431I | D432I | D445I | D464I | D465I | D466I | D503I | D506I | D516I | D532I | D546I | D565I | D606I | D612I | D624I | D627I | D631I | D632I | D654I | D662I | D664I | D703I | D712I | D723I | D731I | D732I | D734I | D743I | D754I
+  (430,277) STATIC 'Repeater Slot' disabled
+  (657,277) COMBOBOX '1' disabled 2 choices: 1 | 2
+  (255,283) COMBOBOX 'Master' 22 choices: Master | Open | 5% | 10% | 15% | 20% | 25% | 30% | 35% | 40% | 45% | 50% | 55% | 60% | 65% | 70% | 75% | 80% | 85% | 90% | 95% | Closed
+  (69,287) STATIC 'OpenGD77 Squelch Level'
+  (424,307) STATIC 'TS1 Talker Alias Tx' disabled
+  (659,307) COMBOBOX 'Off' disabled 4 choices: Off | APRS | Text | APRS & Text
+  (424,338) STATIC 'TS2 Talker Alias Tx' disabled
+  (659,338) COMBOBOX 'Off' disabled 4 choices: Off | APRS | Text | APRS & Text
+  (427,367) STATIC 'Override master DMR ID' disabled
+  (657,368) EDIT '' disabled max length 8
+  (54,378) STATIC 'APRS'
+  (251,377) COMBOBOX 'None' 2 choices: None | APRS1
+  (427,393) STATIC 'Force DMO' disabled
+  (657,396) BUTTON '' disabled checked=0
+
+== Setting>VFOs>VFO B
+Window 'VFO B'
+  (793,37) BUTTON 'Scan: Zone skip' checked=0
+  (29,57) STATIC 'Mode'
+  (84,57) COMBOBOX 'Digital' 4 choices: Analog | Digital | FM Broadcast | AM
+  (236,57) STATIC 'Rx Freq [MHz]'
+  (355,57) EDIT '145.00000' max length 9
+  (481,57) BUTTON '>>' checked=0
+  (515,57) STATIC 'Tx Freq [MHz]'
+  (642,57) EDIT '145.00000' max length 9
+  (793,56) BUTTON 'Scan: All skip' checked=0
+  (793,75) BUTTON 'Vox' checked=0
+  (29,87) STATIC 'Name'
+  (85,87) EDIT 'VFO B' disabled max length 32767
+  (236,87) STATIC 'Offset Step'
+  (355,87) COMBOBOX '12.5' 8 choices: 2.5 | 5 | 6.25 | 10 | 12.5 | 25 | 30 | 50
+  (515,87) STATIC 'TOT [s]'
+  (644,89) EDIT '∞' max length 3
+  (793,94) BUTTON 'Rx Only' checked=0
+  (793,113) BUTTON 'No Beep' checked=0
+  (793,132) BUTTON 'No Eco' checked=0
+  (32,167) Window 'Analog' disabled
+  (419,167) Window 'Digital'
+  (53,191) STATIC 'Bandwidth [KHz]' disabled
+  (255,190) COMBOBOX '12.5' disabled 2 choices: 12.5 | 25
+  (455,191) STATIC 'TG List'
+  (657,191) COMBOBOX 'Brandmeister' 3 choices: None | Brandmeister | DMR MARC
+  (68,221) STATIC 'Tx Tone [Hz]' disabled
+  (255,220) COMBOBOX 'None' disabled 217 choices: None | 67.0 | 69.3 | 71.9 | 74.4 | 77.0 | 79.7 | 82.5 | 85.4 | 88.5 | 91.5 | 94.8 | 97.4 | 100.0 | 103.5 | 107.2 | 110.9 | 114.8 | 118.8 | 123.0 | 127.3 | 131.8 | 136.5 | 141.3 | 146.2 | 151.4 | 156.7 | 159.8 | 162.2 | 165.5 | 167.9 | 171.3 | 173.8 | 177.3 | 179.9 | 183.5 | 186.2 | 189.9 | 192.8 | 196.6 | 199.5 | 203.5 | 206.5 | 210.7 | 218.1 | 225.7 | 229.1 | 233.6 | 241.8 | 250.3 | 254.1 | D023N | D025N | D026N | D031N | D032N | D043N | D047N | D051N | D054N | D065N | D071N | D072N | D073N | D074N | D114N | D115N | D116N | D125N | D131N | D132N | D134N | D143N | D152N | D155N | D156N | D162N | D165N | D172N | D174N | D205N | D223N | D226N | D243N | D244N | D245N | D251N | D261N | D263N | D265N | D271N | D306N | D311N | D315N | D331N | D343N | D346N | D351N | D364N | D365N | D371N | D411N | D412N | D413N | D423N | D431N | D432N | D445N | D464N | D465N | D466N | D503N | D506N | D516N | D532N | D546N | D565N | D606N | D612N | D624N | D627N | D631N | D632N | D654N | D662N | D664N | D703N | D712N | D723N | D731N | D732N | D734N | D743N | D754N | D023I | D025I | D026I | D031I | D032I | D043I | D047I | D051I | D054I | D065I | D071I | D072I | D073I | D074I | D114I | D115I | D116I | D125I | D131I | D132I | D134I | D143I | D152I | D155I | D156I | D162I | D165I | D172I | D174I | D205I | D223I | D226I | D243I | D244I | D245I | D251I | D261I | D263I | D265I | D271I | D306I | D311I | D315I | D331I | D343I | D346I | D351I | D364I | D365I | D371I | D411I | D412I | D413I | D423I | D431I | D432I | D445I | D464I | D465I | D466I | D503I | D506I | D516I | D532I | D546I | D565I | D606I | D612I | D624I | D627I | D631I | D632I | D654I | D662I | D664I | D703I | D712I | D723I | D731I | D732I | D734I | D743I | D754I
+  (436,220) STATIC 'Color Code'
+  (659,222) EDIT '1' max length 2
+  (72,252) STATIC 'Rx Tone [Hz]' disabled
+  (255,253) COMBOBOX 'None' disabled 217 choices: None | 67.0 | 69.3 | 71.9 | 74.4 | 77.0 | 79.7 | 82.5 | 85.4 | 88.5 | 91.5 | 94.8 | 97.4 | 100.0 | 103.5 | 107.2 | 110.9 | 114.8 | 118.8 | 123.0 | 127.3 | 131.8 | 136.5 | 141.3 | 146.2 | 151.4 | 156.7 | 159.8 | 162.2 | 165.5 | 167.9 | 171.3 | 173.8 | 177.3 | 179.9 | 183.5 | 186.2 | 189.9 | 192.8 | 196.6 | 199.5 | 203.5 | 206.5 | 210.7 | 218.1 | 225.7 | 229.1 | 233.6 | 241.8 | 250.3 | 254.1 | D023N | D025N | D026N | D031N | D032N | D043N | D047N | D051N | D054N | D065N | D071N | D072N | D073N | D074N | D114N | D115N | D116N | D125N | D131N | D132N | D134N | D143N | D152N | D155N | D156N | D162N | D165N | D172N | D174N | D205N | D223N | D226N | D243N | D244N | D245N | D251N | D261N | D263N | D265N | D271N | D306N | D311N | D315N | D331N | D343N | D346N | D351N | D364N | D365N | D371N | D411N | D412N | D413N | D423N | D431N | D432N | D445N | D464N | D465N | D466N | D503N | D506N | D516N | D532N | D546N | D565N | D606N | D612N | D624N | D627N | D631N | D632N | D654N | D662N | D664N | D703N | D712N | D723N | D731N | D732N | D734N | D743N | D754N | D023I | D025I | D026I | D031I | D032I | D043I | D047I | D051I | D054I | D065I | D071I | D072I | D073I | D074I | D114I | D115I | D116I | D125I | D131I | D132I | D134I | D143I | D152I | D155I | D156I | D162I | D165I | D172I | D174I | D205I | D223I | D226I | D243I | D244I | D245I | D251I | D261I | D263I | D265I | D271I | D306I | D311I | D315I | D331I | D343I | D346I | D351I | D364I | D365I | D371I | D411I | D412I | D413I | D423I | D431I | D432I | D445I | D464I | D465I | D466I | D503I | D506I | D516I | D532I | D546I | D565I | D606I | D612I | D624I | D627I | D631I | D632I | D654I | D662I | D664I | D703I | D712I | D723I | D731I | D732I | D734I | D743I | D754I
+  (433,249) STATIC 'Contact'
+  (657,249) COMBOBOX 'N/A' 6 choices: N/A | TG 9 | Parrot 9990 | OpenGD77 TG | TG 91 TS1 | TG 91 TS2
+  (430,277) STATIC 'Repeater Slot'
+  (657,277) COMBOBOX '1' 2 choices: 1 | 2
+  (255,283) COMBOBOX 'Master' disabled 22 choices: Master | Open | 5% | 10% | 15% | 20% | 25% | 30% | 35% | 40% | 45% | 50% | 55% | 60% | 65% | 70% | 75% | 80% | 85% | 90% | 95% | Closed
+  (69,287) STATIC 'OpenGD77 Squelch Level' disabled
+  (424,307) STATIC 'TS1 Talker Alias Tx'
+  (659,307) COMBOBOX 'Off' 4 choices: Off | APRS | Text | APRS & Text
+  (424,338) STATIC 'TS2 Talker Alias Tx'
+  (659,338) COMBOBOX 'Off' 4 choices: Off | APRS | Text | APRS & Text
+  (427,367) STATIC 'Override master DMR ID'
+  (657,368) EDIT '' max length 8
+  (54,378) STATIC 'APRS'
+  (251,377) COMBOBOX 'None' 2 choices: None | APRS1
+  (427,393) STATIC 'Force DMO'
+  (657,396) BUTTON '' checked=0

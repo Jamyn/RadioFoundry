@@ -62,16 +62,25 @@ default values. It changes nothing except the radio type. The result is committe
 For fields that the guide doesn't cover, a discovery step sets each choice in its window, exports the CSVs, and records the CPS's own wording.
 The FM Broadcast and AM baselines come from this.
 
-A throwaway pilot then tries every action that hasn't been tested yet: Open, Append, changing the radio type, and typing into each settings
-window. Pilot files are deleted and never analysed. The plan is locked after it.
+A throwaway pilot then tries every action that hasn't been tested yet: Open, Append, changing the radio type, opening a channel's own window,
+and typing into each settings window. Pilot files are deleted and never analysed. The plan is locked after it.
 
-Seen so far, with one radio type:
+The survey has been run ([survey.txt](survey.txt), GitHub Actions run 51889540231). The order of controls on the same line can differ between
+sections. What it showed:
+
+- All 13 windows have the same fields, choices and defaults under the three radio types. Nothing on screen says which type is active, so the
+  pilot must first show that the choice takes effect, and whether New resets it.
+- APRS has settings that `APRS.csv` has no column for: Beaconing Silently. Transmit QSY can't be ticked until a Tx frequency is entered.
+- The Contacts window offers only Group Call and Private Call. The guide's AllCall is tried through the CSV.
+- The survey did not open a single channel's own editing window. The pilot does, and adds its fields to `survey.txt`.
+
+The windows:
 
 | Window | Fields | In the CSVs? |
 |---|---|---|
 | Channels | Analog, Digital, FM Broadcast and AM; the CSV columns | Yes, except Force DMO |
 | Contacts, TG lists, zones, DTMF contacts | As in the CSVs | Yes |
-| APRS configurations | A table, edited in its own window | Yes, but not in the guide |
+| APRS configurations | Name, SSID, two via paths, icon (2 tables of 94), comment, position masking (8 choices), fixed position, Tx frequency, Transmit QSY, Beaconing Silently, baud rate (2 choices) | Yes, except Beaconing Silently; not in the guide |
 | VFO A, VFO B | A channel's fields, plus Offset Step (8 choices) | No |
 | DMR ID and callsign | DMR ID, callsign | No |
 | Boot screen | Display mode, lines 1 and 2, power-on password and its switch | No |
@@ -164,6 +173,7 @@ These are typed into the CPS's windows, one field per file, starting from New.
 | E3 | Band limits | Each of the 4 numbers alone, 2 values each |
 | E4 | DTMF settings | Each field alone: lowest, middle, highest accepted |
 | E5 | VFO A and VFO B | Every field alone, 2 values; all 8 offset steps |
+| E6 | APRS configuration | Beaconing Silently on and off, with each of: no Tx frequency, a Tx frequency, Transmit QSY on |
 
 ### F. Held back
 
