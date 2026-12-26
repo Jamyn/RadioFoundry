@@ -3,6 +3,7 @@
 import copy,unittest
 from check_provenance import check
 from compare import compare
+from same_as_run import problems
 IN={'Channels.csv':[{'Channel Number':'1','Channel Name':'BASE','Tone':'None','TOT':'0'},{'Channel Number':'2','Channel Name':'T1','Tone':'67','TOT':'0'}]}
 M=[dict(Sample='s',File='Channels.csv',Row='2',Name='T1',Test='B6',Field='Tone',Baseline='None',Entered='67')]
 class T(unittest.TestCase):
@@ -37,4 +38,9 @@ class S(unittest.TestCase):
         f={'a':list('0123456789'),'b':list('xyz'),'c':list('01'),'d':list('pqrstuv')}; rows=M.pairs(f,13)
         self.assertEqual(rows,M.pairs(f,13)); self.assertLess(len(rows),100)
         for x,y in itertools.combinations(f,2): self.assertEqual({(r[x],r[y]) for r in rows},set(itertools.product(f[x],f[y])))
+class R(unittest.TestCase):
+    def test_same_as_run(self):
+        r=lambda **h:[{'File':f'{k}.g77'.replace('_','-'),'SHA-256':v} for k,v in h.items()]; old=r(A1_1='AB',A1_2='CD',A10_1='EE')
+        self.assertEqual(problems(r(A1_1='ab',A1_2='cd'),old,'A1'),[]); self.assertEqual(len(problems(r(A1_1='ab'),old,'A1')),1)
+        self.assertEqual(len(problems(r(A1_1='ab',A1_2='xx'),old,'A1')),1); self.assertEqual(len(problems([],[],'A1')),1)
 unittest.main()
