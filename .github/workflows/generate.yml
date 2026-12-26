@@ -19,6 +19,8 @@ jobs:
         shell: powershell
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+      - name: Test the comparison
+        run: python test_compare.py; exit $LASTEXITCODE
       - name: Download the CPS and check its hash
         run: |
           $ProgressPreference='SilentlyContinue'
@@ -41,6 +43,13 @@ jobs:
           Set-ItemProperty $k HideFileExt $(if('${{ matrix.extensions }}' -eq 'hidden'){1}else{0}) -Type DWord
           "HideFileExt=$((Get-ItemProperty $k).HideFileExt)"
           ./generate.ps1 -FirstStart; exit $LASTEXITCODE
+      - name: Keep the table of entered and exported values
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
+        with:
+          name: results-${{ matrix.extensions }}
+          path: |
+            manifest.csv
+            results.csv
       - name: Keep a screenshot if it failed
         if: failure() && hashFiles('failure.png') != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
