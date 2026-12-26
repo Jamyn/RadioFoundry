@@ -11,3 +11,12 @@ Written before the samples they affect were made. None of them comes from lookin
 | E5 | The DMR ID is the VFO's last test | Clearing it again doesn't give back the file from before, so later samples would carry a trace of it |
 | B4, E5 | After typing a DMR ID in a window, the script clicks in another field | The CPS doesn't keep the ID otherwise, and saves the same file as before |
 | E | The codeplug is saved before a value is read back from its window, not after | Opening a window can change the codeplug. A pilot then found no difference between the two orders in 24 cases |
+
+## After the samples, before the derivation
+
+| Section | What changed | Why |
+|---|---|---|
+| 3 | The open bundle also holds `NOTES.md` ([bundle-notes.md](bundle-notes.md)): samples whose Exported value doesn't say what was saved | Section 7 tells the derivation to use the exported value. For these samples that would be wrong. The notes come from windows, CSVs and hashes only, but were written by a session that had read the notes about the existing reader |
+| 3 | The open bundle also holds `provenance.csv`, without the held-back samples | It says which steps made each sample, which sections A, E and H need. Section 6 describes it, but section 3 doesn't name it |
+| 3 | The CSVs that our script wrote for the imports are left out | The plan gives the derivation the CPS's exports. The manifest holds what was entered |
+| 4 | One more pilot, after the samples: `pilot_id.ps1` on the maintainer's PC, with the radio type GD77 | To find out why two DMR IDs came back wrong ([RESULTS.md](RESULTS.md)). Its files were hashed and deleted |
