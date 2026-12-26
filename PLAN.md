@@ -61,7 +61,7 @@ reachable. The full transcript is kept.
 
 The generator can already do File > New, save, and import and export CSVs. Before the inputs are written, a survey run on a GitHub
 runner lists every settings window, for each of the three choices under **Radio type**: field names, choices, maximum lengths and
-default values. It changes nothing except the radio type. The result is committed as `survey.txt`, with every choice of every list written out.
+default values. It changes only the radio type, and adds one APRS configuration to see its editor. The result is committed as `survey.txt`, with every choice of every list written out.
 
 For fields that the guide doesn't cover, a discovery step sets each choice in its window, exports the CSVs, and records the CPS's own wording.
 The FM Broadcast and AM baselines come from this.
@@ -72,17 +72,30 @@ and typing into each settings window. Pilot files are deleted and never analysed
 The survey has been run ([survey.txt](survey.txt), GitHub Actions run 51889540231). The order of controls on the same line can differ between
 sections. What it showed:
 
-- All 13 windows have the same fields, choices and defaults under the three radio types. Nothing on screen says which type is active, so the
-  pilot must first show that the choice takes effect, and whether New resets it.
+- All 13 windows have the same fields, choices and defaults under the three radio types.
 - APRS has settings that `APRS.csv` has no column for: Beaconing Silently. Transmit QSY can't be ticked until a Tx frequency is entered.
 - The Contacts window offers only Group Call and Private Call. The guide's AllCall is tried through the CSV.
-- The survey did not open a single channel's own editing window. The pilot does, and adds its fields to `survey.txt`.
+- The survey did not open a single channel's own editing window. The pilot does.
+
+The pilot has been run too ([pilot.txt](pilot.txt), GitHub Actions run 51892367736). What it showed:
+
+- Open, Append, typing into the settings windows and typing into the APRS editor work. Values are still there when the window is opened again.
+- Open followed by Save gives an identical file.
+- The radio type takes effect (the CPS marks it in its menu) and is kept after New and after a restart. A blank codeplug is byte for byte the
+  same under all three types.
+- **FM Broadcast and AM exist only in the window and in the `.g77`.** The CSV export writes `Analogue` for Analog, FM Broadcast and AM. An import
+  with `FM Broadcast` or `AM` as the channel type gives an Analog channel, and so does an Append over a channel that had one of these modes. Saving
+  and opening the `.g77` keeps the mode.
+- Opening a VFO's or a channel's window and closing it changes the file.
+- The CPS's wording for the columns that the guide leaves out: latitude and longitude are decimal degrees with a minus sign, Use Location is
+  `Yes` or `No`, and the channel's APRS column holds the configuration's name or `None`. In `APRS.csv` the icon, icon table, ambiguity and baud
+  rate are the position in the window's list, counted from 0, and the switches are `True` or `False`.
 
 The windows:
 
 | Window | Fields | In the CSVs? |
 |---|---|---|
-| Channels | Analog, Digital, FM Broadcast and AM; the CSV columns | Yes, except Force DMO |
+| Channels | Analog, Digital, FM Broadcast and AM; the CSV columns | Yes, except Force DMO and the difference between Analog, FM Broadcast and AM |
 | Contacts, TG lists, zones, DTMF contacts | As in the CSVs | Yes |
 | APRS configurations | Name, SSID, two via paths, icon (2 tables of 94), comment, position masking (8 choices), fixed position, Tx frequency, Transmit QSY, Beaconing Silently, baud rate (2 choices) | Yes, except Beaconing Silently; not in the guide |
 | VFO A, VFO B | A channel's fields, plus Offset Step (8 choices) | No |
@@ -108,8 +121,7 @@ Two rules apply to every one-field experiment:
 - **Two places.** Row experiments are made twice, the second time in reverse order. A real field moves with its row, and a coincidence
   doesn't.
 
-Sections B to E use the radio type MD-9600/RT-90, MD-UV380/RT-3S, DM-1701/RT-84, MD-2017/RT-82, unless the survey shows that another type
-has more fields. G covers the other types. Windows is set to en-US in every run and the setting is logged, because the guide says the CSV
+Sections B to E use the radio type MD-9600/RT-90, MD-UV380/RT-3S, DM-1701/RT-84, MD-2017/RT-82. The three types have the same fields. G covers the other types. Windows is set to en-US in every run and the setting is logged, because the guide says the CSV
 separators follow it.
 
 ### A. Controls
@@ -126,6 +138,11 @@ separators follow it.
 
 Baselines: one Digital, one Analogue, one FM Broadcast, one AM. Every experiment below is made on all four, also where the field seems not to
 apply to that type: the export then shows whether the CPS keeps, changes or drops the value.
+
+A CSV can't carry FM Broadcast or AM. Those rows are imported as Analogue, and the mode is then set in each channel's window as the last step
+before saving. They are compared with a baseline row made in the same way. Three Analogue controls show what the window itself does: untouched,
+opened and closed, and switched to FM Broadcast and back. Because the CSV can't confirm the mode, it is read back from the window after Open, and
+`results.csv` takes that value. These rows take a few seconds each, so they are divided over several jobs.
 
 A field the guide doesn't describe (FM Broadcast, AM, APRS, latitude, longitude, use location) gets more values, not fewer: every choice of a
 list, and for a number the values in the table plus 50 spread evenly over the accepted range.
@@ -186,7 +203,7 @@ These are typed into the CPS's windows, one field per file, starting from New.
 | ID | Sample |
 |---|---|
 | F1 | 20 codeplugs with random valid values in every field that the CSVs carry, from the fixed seeds 1-20, with different numbers of channels, contacts, lists and zones |
-| F2 | 5 codeplugs that also have random values in the windows of section E, seeds 21-25 |
+| F2 | 5 codeplugs that also have random values in the windows of section E, and channels of all four modes, seeds 21-25 |
 
 F is made in the same run as the rest. Its hashes are published, but the files and their inputs are not given to the derivation. The seeds
 are public, so the check only means something because the derivation has no generator, no CPS and no network to make F with.
