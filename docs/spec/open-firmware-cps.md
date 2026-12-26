@@ -700,7 +700,7 @@ The open-firmware CPS saves a codeplug as a file of 131,072 bytes (0x20000). The
 
 | File address | Content |
 | --- | --- |
-| 0x00000 | The EEPROM image up to 0xB000, at its own addresses (7.2). The first 0x80 bytes, which the firmware doesn't use, start with `MD-760P` |
+| 0x00000 | The EEPROM image up to 0xB000, at its own addresses (7.2). The first 0x80 bytes, which the firmware doesn't use, start with `MD-760P`. The Codeplug Editor takes only a file that has it |
 | 0x0B000 | The flash codeplug: flash image 0x7B000-0x8EE60 (7.1), so a file address is the flash image address less 0x70000 |
 | 0x1EE60 | Other data, not identified. Not read |
 

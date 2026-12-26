@@ -4,8 +4,9 @@
 // are, with the flash image's codeplug moved down to follow the EEPROM image's.
 
 import { CodeplugImage, REGIONS, FL } from "./image.js";
-import { zoneLayout, ZONE_BITMAP } from "./records.js";
+import { zoneLayout } from "./records.js";
 import { classify, hasSettings } from "./detect.js";
+import { startsWith } from "../flasher/bytes.js";
 
 export const G77_SIZE = 0x20000;
 const MOVED = 0x90000;	// a flash codeplug address in the image, less its address in the file
@@ -13,7 +14,8 @@ const FLASH_CODEPLUG = FL + 0x7B000;
 
 // The codeplug image in a .g77 file, or null when the bytes aren't one
 export function g77Image(bytes) {
-	if (bytes.length !== G77_SIZE) return null;
+	// without the signature, the start of a codeplug image or a dump would pass, and lose most of its records
+	if (bytes.length !== G77_SIZE || !startsWith(bytes, "MD-760P")) return null;
 	const image = CodeplugImage.blank();
 	for (const [lo, hi] of REGIONS) {
 		if (lo >= FL && lo < FLASH_CODEPLUG) continue;	// the custom data: not in the file
@@ -23,6 +25,5 @@ export function g77Image(bytes) {
 	const b = image.bytes, { layout } = classify(b);
 	if (layout !== "openfw" && !(layout === "blank" && hasSettings(b))) return null;
 	// only files with 80-channel zones have been seen (7.8), so one with the older zones isn't guessed at
-	const zones = b.subarray(ZONE_BITMAP, ZONE_BITMAP + 9).some((x) => x);
-	return zones && zoneLayout(b) !== 80 ? null : image;
+	return zoneLayout(b) === 80 ? image : null;
 }

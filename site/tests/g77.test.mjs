@@ -88,6 +88,15 @@ test("a file of that size with something else in it is refused", async () => {
 	await refused(longer);
 });
 
+test("the start of a codeplug image is refused, never opened without most of its records", async () => {
+	const { bytes } = encode(model());
+	await refused(bytes.slice(0, 0x20000));
+	const erased = new Uint8Array(0x20000).fill(0xFF);
+	erased.set(bytes.subarray(0, 0xB000));
+	await refused(erased);
+	assert.equal(detect(erased, "x.bin"), null);
+});
+
 test("one with 16-channel zones is refused: that layout is not confirmed", async () => {
 	const f = g77(encode(model()));
 	f[0x806F] = 0xFF;
