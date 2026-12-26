@@ -26,7 +26,7 @@ Longitude and Use Location. For those, the CPS itself is the source: section 4 f
 ## 2. What we disclose
 
 - A `.g77` reader already exists on another branch of this fork. It was based on one file from a user and on RadioFoundry's spec. It is
-  not an input here, and is only compared with the result at the end (section 7).
+  not an input here, and is only compared with the result at the end (section 8).
 - The AI session that wrote this plan and the generator had read that reader and part of that spec. It must not do the derivation.
   It had also loaded notes about other radio firmware. The samples below are chosen from the CPS's windows and the public guide, not from
   the layout.
@@ -47,8 +47,8 @@ Longitude and Use Location. For those, the CPS itself is the source: section 4 f
 | Reader | The frozen layout | Import code and tests |
 
 The preparer is a script, not a person or an AI session. It makes the files again on another machine, stops unless every hash matches the
-attested list, and writes the bundles. The A-E bundle holds the samples, the CPS's CSV exports, and a manifest that says for each sample and
-row which field has which value. The generator and anything about F are never in it.
+attested list, and writes the bundles. The A-E bundle holds the samples, the CPS's CSV exports, and the manifest and results of
+section 6. The generator and anything about F are never in it.
 
 The derivation runs in a container that holds only its inputs. Web access, memory and plugins are off, and only the model's own API is
 reachable. The full transcript is kept.
@@ -181,17 +181,44 @@ One file with all baselines and one row for each value of B2, B5, B7 and B9, and
 codeplugs are also made under each type. If G or A2 shows any difference beyond the bytes that A1 lists, sections B to E are made in full
 for that type too. Otherwise the layout is reported as the same for all three.
 
-## 6. How samples are accepted
+## 6. Manifest and results
+
+`manifest.csv` has one line for every value we test. The generator writes it, and logs its hash, before the CPS imports or is given any of
+those values.
+
+| Column | Content |
+|---|---|
+| Sample, File, Row, Name | Where the value is: the sample, the CSV file and its data row, and the row's name. For a value typed into a window, File is the window's name and Row is empty |
+| Test | The ID in section 5 |
+| Field | The CSV column or the window's label |
+| Baseline, Entered | The baseline's value, and the one we entered |
+
+`results.csv` is the same table with two more columns, filled in after the CPS has run:
+
+- **Exported**: the value in the CPS's own CSV export, or read back from the window.
+- **Result**: `same`; `reformatted` (the same value written differently, such as 67 and 67.0); `changed`; `dropped` (blank, or back to the
+  baseline); `missing` (the row or column is gone).
+
+Every other cell of every CSV file is compared too. One that comes back different gets a line of its own, marked `untested cell`, so side effects
+show up. A manifest that doesn't match the input file stops the run.
+
+The `.g77` side is added in two steps, because its values can't be read before the layout is known. The analysis script first writes, for each
+line, which bytes differ from the baseline. The frozen decoder then adds what the `.g77` holds. The final table shows what we entered, what the
+CPS exported and what the `.g77` holds on one line.
+
+Both files are published. Those for the F samples are published only after the check.
+
+## 7. How samples are accepted
 
 - Each sample is made twice, on two runners. The hashes must match, except for bytes that A1 shows to change by themselves; those are
   listed by position.
-- The CSV export of each sample is compared with its input. A value that the CPS changed or refused is recorded, and the exported value is
-  the one the derivation uses.
+- The CSV export of each sample is compared with its input (section 6). Where the CPS changed or dropped a value, the exported value is the one
+  the derivation uses.
 - For section E, the script closes and reopens the window after saving and opening the file, and reads the value back.
 - A popup the script doesn't know stops the run.
 - The runs are split into a few long jobs, not many short ones: each job downloads the CPS, and some runners couldn't reach its site.
 
-## 7. Working out the layout
+## 8. Working out the layout
 
 1. The analysis script reads the samples and the manifest and prints the layout. A second run must print the same. The script holds no
    positions, record sizes or signatures. It holds only general encodings to try: integers in both byte orders, decimal digits packed in
@@ -213,7 +240,7 @@ for that type too. Otherwise the layout is reported as the same for all three.
 If the check fails, the failure stays in the record. A corrected layout is a new version, and it is checked with new held-back samples from
 seeds that haven't been used.
 
-## 8. Success
+## 9. Success
 
 - All F samples, under every radio type tested, decode with no wrong value in a field graded Shown.
 - Every field in the CSVs is Shown, or its gap is named.
@@ -223,12 +250,12 @@ seeds that haven't been used.
 Not a goal: writing `.g77` files, the DMR ID database, themes, firmware or calibration, and files from other CPS versions. A file from
 another version is tested afterwards, and the result is reported separately.
 
-## 9. Safety
+## 10. Safety
 
 The script may only use the menu items it needs: New, Open, Save, the CSV items, Radio type and the Setting windows. It never uses
 Program > Read or Write, Firmware loader, Calibration, Download callsign database or "Lookup Id for Callsign". No radio is connected.
 
-## 10. Record
+## 11. Record
 
 Commits are pushed in this order, so GitHub shows the sequence: plan, survey, locked plan, inputs and generator, hashes and log, analysis script and
 layout, check result, comparison, reader.
