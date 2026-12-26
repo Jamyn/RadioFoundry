@@ -1,4 +1,4 @@
-Pilot results, GitHub Actions run 51892367736, commit 8b71571
+Pilot results, GitHub Actions run 51894137018, commit 3879cd0
 
 ######## settings
 ok   Setting>Boot screen / Display mode (1): was 'Text', entered 'Picture', shows 'Picture', after reopening 'Picture'
@@ -38,6 +38,11 @@ Only opening Setting>Channels, against a blank codeplug: same file
 Only opening Setting>VFOs>VFO A, against a blank codeplug: different file
 Only opening Setting>VFOs>VFO B, against a blank codeplug: different file
 Only opening channel, against a blank codeplug: different file
+Only opening Setting>Contact>Digital Contacts, against a blank codeplug: same file
+Only opening Setting>TG Lists, against a blank codeplug: same file
+Only opening Setting>Zone>Zone Basic, against a blank codeplug: same file
+Only opening Setting>Zone>Zone List, against a blank codeplug: same file
+Only opening Setting>APRS Configuations, against a blank codeplug: same file
 Append of 55 channels to 1: 56 channels
 PASS: files
 
@@ -217,3 +222,25 @@ PASS: modes
 Set to FM Broadcast in the window, then Append of the same channel as 'Analogue': the window shows Analog
 Set to AM in the window, then Append of the same channel as 'Analogue': the window shows Analog
 PASS: append
+
+######## edit
+unedited against a fresh import of its own export: same file
+imported-then-edited against a fresh import of its own export: different file
+ok   delete the second of four channels: Channel1, Channel3, Channel4
+Add after deleting: numbers 1, 2, 3, 4, names Channel1, Channel2, Channel3, Channel4
+ch3 against a fresh import of its own export: different file
+ok   a shorter channel name: Ch
+Deleting the first channel leaves: Channel2
+Deleting a contact that is in a TG list: contacts Parrot 9990, OpenGD77 TG, TG 91 TS1, TG 91 TS2; first TG list starts with TG 91 TS1
+co2 against a fresh import of its own export: different file
+PASS: edit
+
+######## edit2
+ok   move and remove a member, and rename: TGL: TG 91 TS1, TG 9, OpenGD77 TG, 
+Zones after moving the third up: Zone1, Zone3, Zone2
+Zones after deleting Zone2: Zone1, Zone3
+zo3 against a fresh import of its own export: different file
+ok   delete the first of two APRS configurations: APRS2
+ok   delete the first of two TG lists: DMR MARC
+The channel that used it: 'Brandmeister' before, 'None' after
+PASS: edit2

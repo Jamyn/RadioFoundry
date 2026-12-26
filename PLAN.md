@@ -77,7 +77,7 @@ sections. What it showed:
 - The Contacts window offers only Group Call and Private Call. The guide's AllCall is tried through the CSV.
 - The survey did not open a single channel's own editing window. The pilot does.
 
-The pilot has been run too ([pilot.txt](pilot.txt), GitHub Actions run 51892367736). What it showed:
+The pilot has been run too ([pilot.txt](pilot.txt), GitHub Actions run 51894137018). What it showed:
 
 - Open, Append, typing into the settings windows and typing into the APRS editor work. Values are still there when the window is opened again.
 - Open followed by Save gives an identical file.
@@ -86,7 +86,13 @@ The pilot has been run too ([pilot.txt](pilot.txt), GitHub Actions run 518923677
 - **FM Broadcast and AM exist only in the window and in the `.g77`.** The CSV export writes `Analogue` for Analog, FM Broadcast and AM. An import
   with `FM Broadcast` or `AM` as the channel type gives an Analog channel, and so does an Append over a channel that had one of these modes. Saving
   and opening the `.g77` keeps the mode.
-- Opening a VFO's or a channel's window and closing it changes the file.
+- Opening a VFO's or a channel's window and closing it changes the file. Opening the channel table, contacts, TG lists, zones or APRS doesn't.
+- Deleting, moving, renaming and adding work in the CPS's windows. TG lists are deleted from the right-click menu of the tree, which needs the
+  real mouse and so runs only on GitHub. The first zone and the first channel can't be deleted in their own windows; the channel table does
+  delete the first channel.
+- An import changes the file even when nothing was edited, but the same import always gives the same file. After an import, a codeplug with one
+  contact deleted is not the same file as an import of its own export, while an unedited one is. So an edit leaves something that the CSVs don't
+  show. Section H looks for it.
 - The CPS's wording for the columns that the guide leaves out: latitude and longitude are decimal degrees with a minus sign, Use Location is
   `Yes` or `No`, and the channel's APRS column holds the configuration's name or `None`. In `APRS.csv` the icon, icon table, ambiguity and baud
   rate are the position in the window's list, counted from 0, and the switches are `True` or `False`.
