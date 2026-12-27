@@ -7,7 +7,7 @@ Run [51912383591](https://github.com/Jamyn/RadioFoundry/actions/runs/51912383591
   `run/attestation.jsonl` is the signature, for checking without GitHub's copy.
 - All 7,761 files in the encrypted archives were decrypted and match `hashes.csv`.
 - The held-back groups F and H6: only names and hashes until the check, their tables are in `run/held-back/` since then.
-- The layout: [layout/layout.md](layout/layout.md). The check on the held-back samples: [check/RESULT.md](check/RESULT.md).
+- The layout: [layout/layout.md](layout/layout.md). The check on the held-back samples: [check/RESULT.md](check/RESULT.md). An audit of the derivation: [AUDIT.md](AUDIT.md).
 - A1, made again on another day on two runners, gave the same 3 files: run [52030376794](https://github.com/Jamyn/RadioFoundry/actions/runs/52030376794), commit `990bd399` (PLAN.md, section 7).
 
 ## Where the CPS gave back something else
