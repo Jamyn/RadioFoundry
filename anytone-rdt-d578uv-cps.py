@@ -2,7 +2,7 @@
 # Copyright (c) 2026 The RadioFoundry Authors
 """Starts the CPS and works it through its windows. Items that read or write a radio, update firmware or talk to a phone are refused by number."""
 import ctypes, importlib, json, os, re, subprocess, sys, time
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); W = importlib.import_module('anytone-rdt-d578uv-win'); U = W.U
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); W = importlib.import_module('anytone-rdt-d578uv-win'); F = importlib.import_module('anytone-rdt-d578uv-fields'); U = W.U
 REFUSED = {27, 31, 32, 37, 42, 43, 46, 47}       # Set COM, Read From Radio, Write To Radio, APRS Information Manager, Firmware Upgrade, Boot Image, Standby pictures
 LOOK_ONLY = {43, 46, 47}                         # Boot Image, Standby pictures: may be opened to look; nothing in them is pressed
 REFUSED_NODES = {(0, 0, 10)}                     # Local Information: it opens the communication port as soon as it is clicked
@@ -105,14 +105,16 @@ class Cps:
         walk(W.send(s.tree, 0x110A, 0, 0), ()); return out
     def node(s, h):
         """clicks one item of the tree with the mouse"""
-        if next((p for p, x in s.nodes() if x == h), None) in REFUSED_NODES | {None}: raise Stop('tree item is refused')
+        path = next((p for p, x in s.nodes() if x == h), None)
+        if path in REFUSED_NODES | {None}: raise Stop('tree item is refused')
         W.send(s.tree, 0x1114, 0, h); time.sleep(0.1); height = W.send(s.tree, 0x111C); y = 0; v = W.send(s.tree, 0x110A, 5, 0)
         while v and v != h: v = W.send(s.tree, 0x110A, 6, v); y += height
         if not v: raise Stop('tree item not visible')
         x0, y0, x1, y1 = W.rect(s.tree)
-        for _ in range(3):
-            s.mouse(min(x0 + 75, x1 - 10), y0 + y + height // 2)
-            if until(lambda: W.send(s.tree, 0x110A, 9, 0) == h or s.windows(), 2): time.sleep(0.4); return
+        depth = len(path) - 1
+        for x in (30 + 19 * depth, 12 + 19 * depth, 5 + 19 * depth, 75):
+            s.mouse(min(x0 + x, x1 - 10), y0 + y + height // 2)
+            if until(lambda: W.send(s.tree, 0x110A, 9, 0) == h or s.windows(), 1): time.sleep(0.4); return
         raise Stop('tree item not selected')
     def mouse(s, x, y, double=False, right=False):
         U.SetForegroundWindow(s.main if not s.windows() else s.windows()[0]); U.SetCursorPos(x, y); time.sleep(0.05); a, b = (8, 16) if right else (2, 4)
@@ -127,9 +129,46 @@ class Cps:
         if b is None: raise Stop(f'no button {name}')
         W.post(b, 0xF5); time.sleep(0.3)
     def file(s, path):
-        """fills in the file name of an Open or Save window, and says what came next"""
-        w = until(lambda: next((x for x in s.windows() if W.cls(x) == '#32770' and any(W.U.GetDlgCtrlID(h) in (1001, 1148) and W.cls(h) == 'Edit' for h in W.kids(x))), None), 15)
-        if not w: raise Stop('no file window')
-        time.sleep(0.3); e = next(h for h in W.kids(w) if W.cls(h) == 'Edit' and U.GetDlgCtrlID(h) in (1001, 1148)); W.set_text(e, path); time.sleep(0.1)
-        W.post(next(h for h in W.kids(w) if W.cls(h) == 'Button' and U.GetDlgCtrlID(h) == 1), 0xF5); until(lambda: not U.IsWindowVisible(w), 10); time.sleep(0.5)
+        """types the file name into an Open or Save window and presses its first button"""
+        find = lambda: next(((x, h) for x in s.windows() if W.cls(x) == '#32770' for h in W.kids(x) if W.cls(h) == 'Edit' and U.GetDlgCtrlID(h) in (1001, 1148)), None)
+        r = until(find, 15)
+        if not r: raise Stop('no file window')
+        time.sleep(0.6); w, e = r
+        for _ in range(4):
+            a, b, c, d = W.rect(e); s.mouse((a + c) // 2, (b + d) // 2); time.sleep(0.15); press('ctrl', 'a'); type_text(path); time.sleep(0.25)
+            if W.text(e) == path: break
+        else: raise Stop('the file name could not be typed')
+        W.post(next(h for h in W.kids(w) if W.cls(h) == 'Button' and U.GetDlgCtrlID(h) == 1), 0xF5)
+        if not until(lambda: not U.IsWindow(w) or not U.IsWindowVisible(w), 15): raise Stop('the file window stays')
+    def box(s, text, press_button, seconds=20):
+        """waits for a message box that must hold this text, and presses one of its buttons"""
+        w = until(lambda: next((x for x in s.windows() if W.cls(x) == '#32770' and any(W.cls(h) == 'Static' and W.text(h) for h in W.kids(x))), None), seconds)
+        if not w: raise Stop(f'no message box, expected: {text}')
+        said = ' '.join(W.text(h) for h in W.kids(w) if W.cls(h) == 'Static').strip()
+        if text not in said: raise Stop(f'another message box, expected: {text}')
+        s.button(w, press_button); until(lambda: not U.IsWindow(w) or not U.IsWindowVisible(w), 5); return said
+    def said(s):
+        """dismisses every message box and gives their texts. For the survey only"""
+        out = []
+        for _ in range(6):
+            w = next((x for x in s.windows() if W.cls(x) == '#32770'), None)
+            if not w: break
+            out.append(' '.join(W.text(h) for h in W.kids(w) if W.cls(h) == 'Static').strip()); s.shut_one(w)
+        return out
+    def shut_one(s, w):
+        b = {W.text(h).replace('&', '').strip().lower(): h for h in W.kids(w) if W.cls(h) == 'Button'}
+        t = next((b[k] for k in ('no', 'cancel', 'ok') if k in b), None); W.post(t, 0xF5) if t else W.post(w, 0x10); until(lambda: not U.IsWindow(w) or not U.IsWindowVisible(w), 3)
+    def save(s, path): s.menu(5); s.file(path); s.box('Save File OK', 'OK')
+    def options(s, names):
+        """ticks exactly these boxes of Tool > Options, which are all empty at the start"""
+        where = dict(gps=(50, 63), bluetooth=(50, 95), record=(50, 127), aprs=(50, 159), aprsrx=(50, 191), am=(226, 71), handset=(226, 103))
+        s.menu(45); w = s.popup()
+        for n in names: s.at(w, *where[n])
+        s.keep('options'); s.button(w, 'OK'); until(lambda: not U.IsWindow(w) or not U.IsWindowVisible(w), 5); return s.said()
+    def picture(s, w): x, y, r, b = W.rect(w); return F.Picture(*W.grab(x, y, r - x, b - y))
+    def crop(s, w, f):
+        """the value part of a field"""
+        a, b, _, _ = W.rect(w); kind, x, y, cw, ch = f
+        if kind == 'combo': return F.Picture(*W.grab(a + x - 140, b + y - 10, 131, 20))
+        return F.Picture(*W.grab(a + x, b + y, cw, ch))
     def alive(s): return s.p.poll() is None

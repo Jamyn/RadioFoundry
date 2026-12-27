@@ -78,12 +78,14 @@ def png(w, h, rgb):
     def chunk(k, d): return struct.pack('>I', len(d)) + k + d + struct.pack('>I', zlib.crc32(k + d))
     raw = b''.join(b'\0' + rgb[y * w * 3:(y + 1) * w * 3] for y in range(h))
     return b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(raw, 6)) + chunk(b'IEND', b'')
-def shot(path, area=None):
-    """a picture of the screen, or of one part of it"""
-    x, y, r, b = area or (0, 0, U.GetSystemMetrics(0), U.GetSystemMetrics(1)); x = max(0, x); y = max(0, y); w = r - x; h = b - y
-    if w < 1 or h < 1: return
+def grab(x, y, w, h):
+    """a part of the screen as (width, height, colors)"""
     dc = U.GetDC(0); mem = G.CreateCompatibleDC(dc); bmp = G.CreateCompatibleBitmap(dc, w, h); old = G.SelectObject(mem, bmp); G.BitBlt(mem, 0, 0, w, h, dc, x, y, 0x40CC0020)
     head = struct.pack('<IiiHHIIiiII', 40, w, -h, 1, 32, 0, 0, 0, 0, 0, 0); buf = ctypes.create_string_buffer(w * h * 4); info = ctypes.create_string_buffer(head, 40 + 16)
     G.SelectObject(mem, old); G.GetDIBits(mem, bmp, 0, h, buf, info, 0); G.DeleteObject(bmp); G.DeleteDC(mem); U.ReleaseDC(0, dc)
-    raw = buf.raw; out = bytearray(w * h * 3); out[0::3] = raw[2::4]; out[1::3] = raw[1::4]; out[2::3] = raw[0::4]
-    with open(path, 'wb') as f: f.write(png(w, h, bytes(out)))
+    raw = buf.raw; out = bytearray(w * h * 3); out[0::3] = raw[2::4]; out[1::3] = raw[1::4]; out[2::3] = raw[0::4]; return w, h, bytes(out)
+def shot(path, area=None):
+    """a picture of the screen, or of one part of it"""
+    x, y, r, b = area or (0, 0, U.GetSystemMetrics(0), U.GetSystemMetrics(1)); x = max(0, x); y = max(0, y)
+    if r - x < 1 or b - y < 1: return
+    with open(path, 'wb') as f: f.write(png(*grab(x, y, r - x, b - y)))

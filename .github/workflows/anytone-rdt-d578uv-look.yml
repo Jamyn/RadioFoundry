@@ -14,8 +14,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        what: [x-keys, x-text, x-export, x-new, x-grids]
-    timeout-minutes: 20
+        what: [x-text, x-export, x-grids, s-tabs-0-2, s-tabs-2-4, s-tabs-4-5, s-tabs-5-7, s-tabs-7-9, s-tabs-9-11, s-tabs-11-13, s-tabs-13-16, s-windows-channel, s-windows-scan-roamch-offset, s-windows-alarm-gpsroam, s-windows-aprs, s-windows-radioid-contact-sms-group, s-windows-code-aes-arc4-digital, s-windows-alias-book-dtmf, s-windows-5tone-2tone, s-windows-zone-fm-roamzone-friend]
+    timeout-minutes: 25
     defaults:
       run:
         shell: powershell
@@ -24,7 +24,7 @@ jobs:
       - name: Fetch and install
         run: ./anytone-rdt-d578uv-fetch.ps1 -Build main -Work "$env:RUNNER_TEMP\get" -Out "$env:RUNNER_TEMP\view"
       - name: Look
-        timeout-minutes: 8
+        timeout-minutes: 15
         run: python -I "$env:GITHUB_WORKSPACE\anytone-rdt-d578uv-look.py" (Get-Content "$env:RUNNER_TEMP\view\machine.json" -Raw | ConvertFrom-Json).program "$env:RUNNER_TEMP\view" ${{ matrix.what }}; exit $LASTEXITCODE
       - name: Encrypt
         if: always()
