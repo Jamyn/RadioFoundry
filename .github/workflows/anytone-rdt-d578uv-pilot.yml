@@ -14,8 +14,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        what: [name, watch-0of5-all, watch-1of5-all, watch-2of5-all, watch-3of5-all, watch-4of5-all, make-held-0of36-all, make-held-3of36-all, make-held-6of36-all, make-held-9of36-all, make-held-12of36-all, make-held-15of36-all, make-held-18of36-all, make-held-21of36-all, make-held-24of36-all, make-held-27of36-all, make-held-30of36-all, make-held-33of36-all]
-    timeout-minutes: 35
+        what: [watch-0of7-all, watch-1of7-all, watch-2of7-all, watch-3of7-all, watch-4of7-all, watch-5of7-all, watch-6of7-all, make-held-0of36-all, make-held-3of36-all, make-held-12of36-all, make-held-15of36-all, make-held-23of36-all, make-held-25of36-all, make-held-27of36-all, make-held-28of36-all, make-held-30of36-all, make-held-31of36-all, make-held-33of36-all, make-held-35of36-all]
+    timeout-minutes: 60
     defaults:
       run:
         shell: powershell
@@ -24,7 +24,7 @@ jobs:
       - name: Fetch and install
         run: ./anytone-rdt-d578uv-fetch.ps1 -Build main -Work "$env:RUNNER_TEMP\get" -Out "$env:RUNNER_TEMP\view"
       - name: Try
-        timeout-minutes: 25
+        timeout-minutes: 50
         run: python -I "$env:GITHUB_WORKSPACE\anytone-rdt-d578uv-pilot.py" (Get-Content "$env:RUNNER_TEMP\view\machine.json" -Raw | ConvertFrom-Json).program "$env:RUNNER_TEMP\view" ${{ matrix.what }}; exit $LASTEXITCODE
       - name: Encrypt
         if: always()

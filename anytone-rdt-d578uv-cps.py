@@ -48,9 +48,9 @@ def key_text(t):
     """types text with the real keys of a US keyboard: some boxes don't take text that comes as Unicode"""
     guard()
     for ch in t:
-        k = SIGNS.get(ch) or (ord(ch) if ch in '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ' else None)
-        if k is None: raise Stop(f'no key for {ch!a}')
-        ks = (k if isinstance(k, tuple) else (16, k) if ch.isalpha() else (k,))
+        k = SIGNS.get(ch) or (ord(ch.upper()) if ch.isascii() and ch.isalnum() else None)
+        if k is None: raise Nothing(f'no key for {ch!a}')
+        ks = (k if isinstance(k, tuple) else (16, k) if ch.isupper() else (k,))
         for c in ks: U.keybd_event(c, 0, 0, 0)
         for c in reversed(ks): U.keybd_event(c, 0, 2, 0)
         time.sleep(0.03)
@@ -66,6 +66,17 @@ def clipboard(clear=False):
         if not h: return None
         q = W.K.GlobalLock(h); t = ctypes.wstring_at(q); W.K.GlobalUnlock(h); return t
     finally: U.CloseClipboard()
+def paste(t):
+    """puts text into the clipboard and presses Ctrl+V: for letters that no key has, in boxes that don't take Unicode"""
+    guard(); clipboard(True); raw = t.encode('utf-16-le') + b'\0\0'; W.K.GlobalAlloc.restype = W.K.GlobalLock.restype = ctypes.c_void_p; W.K.GlobalAlloc.argtypes = [ctypes.c_uint, ctypes.c_size_t]; W.K.GlobalLock.argtypes = W.K.GlobalUnlock.argtypes = [ctypes.c_void_p]; U.SetClipboardData.argtypes = [ctypes.c_uint, ctypes.c_void_p]
+    h = W.K.GlobalAlloc(2, len(raw)); ctypes.memmove(W.K.GlobalLock(h), raw, len(raw)); W.K.GlobalUnlock(h)
+    for _ in range(40):
+        if U.OpenClipboard(None): break
+        time.sleep(0.02)
+    else: raise Stop('clipboard is busy')
+    try: U.SetClipboardData(13, h)
+    finally: U.CloseClipboard()
+    press('ctrl', 'v'); time.sleep(0.1)
 def screen(w, h):
     """asks Windows for a screen of this size; tells the size it has afterwards"""
     b = ctypes.create_string_buffer(220); ctypes.memmove(ctypes.addressof(b) + 68, (220).to_bytes(2, 'little'), 2)
@@ -81,8 +92,9 @@ def until(f, seconds, step=0.1):
         r = f()
         if r or time.time() > end: return r
         time.sleep(step)
+def any_of(f, fields): return any(g[1] <= f[1] and g[2] <= f[2] and f[1] + f[3] <= g[1] + g[3] and f[2] + f[4] <= g[2] + g[4] for g in fields)
 class Cps:
-    def __init__(s, exe, out): s.exe, s.out, s.n = exe, out, 0; U.SetCaretBlinkTime(0xffffffff); os.makedirs(out, exist_ok=True); s.start()
+    def __init__(s, exe, out): s.exe, s.out, s.n, s.asked_on = exe, out, 0, []; U.SetCaretBlinkTime(0xffffffff); os.makedirs(out, exist_ok=True); s.start()
     def start(s):
         s.p = subprocess.Popen([s.exe], cwd=os.path.dirname(s.exe)); s.pid = MINE[0] = s.p.pid
         s.main = until(lambda: next((w for w in W.top(s.pid) if W.menu(w)), None), 60)
@@ -267,7 +279,7 @@ class Cps:
     def pick(s, w, f, i, of):
         """opens the list and clicks its choice i. A list opens with 8 lines of 16 pixels at most, so its height tells how many choices there are"""
         s.at(w, *f[5]); q = until(s.list, 1.5)
-        if not q: raise Stop('no list opens')
+        if not q: raise Nothing('no list opens')
         time.sleep(0.08); s.item(q, i, of)
     def item(s, q, i, of):
         """clicks choice i of an opened list"""
@@ -335,14 +347,14 @@ class Cps:
         if record: time.sleep(0.4); s.line(row)
         w = s.popup(); want = f'{title}---' if record else title
         if not w or not W.text(w).startswith(want) or (not record and W.text(w) != title): s.keep('stopped-' + name); raise Stop(f'window of {name} did not open')
-        return w
+        U.SetCursorPos(W.rect(w)[0] + 90, W.rect(w)[1] + 12); time.sleep(0.05); return w      # lists mark the line under the mouse, which looks like a field
     def labels(s, w, name):
         """the fields of an open window by their labels; name is a window or a tab of Optional Setting. A field that the table doesn't have stops the script"""
         where = T.OPTIONAL.get(name) or T.WINDOWS[name]; lines = T.LINES.get(name, []); out = {}
-        for f in F.fields(s.picture(w)):
-            t = next((c[y] for x, c in where.items() for y in c if abs(x - f[1]) <= 1 and abs(y - f[2]) <= 1), None)
-            if t: out[t] = f
-            elif not any(abs(f[1] - x) <= 2 and top - 3 <= f[2] <= top + step * (n + 1) for xs, top, step, n, _ in lines for x in xs): raise Stop(f'unknown field in {name} at {f[1:3]}')
+        known = lambda f: next((c[y] for x, c in where.items() for y in c if abs(x - f[1]) <= 1 and abs(y - f[2]) <= 1), None); found = F.fields(s.picture(w)); out = {known(f): f for f in found if known(f)}
+        for f in found:
+            if known(f) or any_of(f, out.values()): continue      # letters of a text can look like a small box inside its field
+            if not any(abs(f[1] - x) <= 2 and top - 3 <= f[2] <= top + step * (n + 1) for xs, top, step, n, _ in lines for x in xs): raise Stop(f'unknown field in {name} at {f[1:3]}')
         return out
     def field(s, w, name, label):
         """one field as it is now, looked for at its place only"""
@@ -368,25 +380,29 @@ class Cps:
                     if n not in (len(c), K.SHORTER[label]): raise Stop(f'{label} has {n} choices')
                 s.choose(w, f, c.index(value), n)
         elif f[0] == 'combo' and name == 'aes': return s.number(w, f, value)
+        elif label in ('Decode Tone', 'Encode Tone'): s.choose(w, f, int(value[1:4], 8) + 512 * (value[4] == 'I'), 1024)      # D000N to D777N, then D000I to D777I
         elif f[0] == 'combo' and isinstance(value, int): s.seek(w, f, value)
         else:
-            for way in (type_text, key_text):                # every text is read back at once
+            for way in (type_text, key_text, paste):         # every text is read back at once
                 s.at(w, f[1] + 12, f[2] + 9) if f[0] == 'combo' else s.focus(w, f)      # not by the arrow: a list of 1024 tones may open late and take the keys
-                s.clear(f[0] == 'area'); way(value); time.sleep(0.05); s.text = s.text_in(w, f)
-                if s.text or not value.strip() or s.ink(w, f): break
+                s.clear(f[0] == 'area'); before = s.look(w, f)
+                try: way(value)
+                except Nothing: continue
+                time.sleep(0.05); after = s.look(w, f); s.text = s.text_in(w, f)
+                if s.text == value or not value.strip() or not F.alike(before, after): break      # a box that can't be used now keeps what it shows
             else: raise Nothing(f'{label} takes nothing')
         press('tab'); time.sleep(0.1); return s.said()
     def count(s, w, f):
         """how many lines an opened list shows: 8 stands for 8 or more"""
         s.at(w, *f[5]); q = until(s.list, 1.5)
-        if not q: raise Stop('no list opens')
+        if not q: raise Nothing('no list opens')
         _, b, _, y = W.rect(q); time.sleep(0.08); press('esc'); time.sleep(0.1); return round((y - b - 2) / 16)
     def text_in(s, w, f):
         """the text of a box, by the clipboard"""
         s.at(w, f[1] + 12, f[2] + 9); press('ctrl', 'home') if f[0] == 'area' else press('home'); press('ctrl', 'shift', 'end') if f[0] == 'area' else press('shift', 'end'); clipboard(True); press('ctrl', 'c'); time.sleep(0.08); return clipboard()
-    def ink(s, w, f):
-        """whether there is any text in a box, more than the text cursor. Selected text is white on blue, so the selection is taken off first"""
-        press('ctrl', 'end') if f[0] == 'area' else press('end'); time.sleep(0.08); p = s.crop(w, f); return len({i for i in range(2, p.w - 2) for j in range(2, p.h - 2) if max(p.at(i, j)) < 100}) > 2
+    def look(s, w, f):
+        """how a box looks with nothing selected and the text cursor at its end"""
+        press('ctrl', 'end') if f[0] == 'area' else press('end'); time.sleep(0.08); return s.crop(w, f)
     def number(s, w, f, value):
         """the number of an AES key. The box empties itself when a number is typed, and a number in use brings up a message: the opened list is clicked, then the arrow key goes on, and the box is read"""
         n = int(value); said = []
@@ -418,13 +434,16 @@ class Cps:
         a, b, x, y = W.rect(q); n = round((y - b - 2) / 16); time.sleep(0.08); press('esc'); time.sleep(0.1)
         if n < 2: return None                               # nothing to choose: the only line is empty or held already
         if n < 8: return [int(u * n), n]
-        return [int(u * n), len(s.walk(w, f))]
+        n = len(s.walk(w, f)); return [int(u * n), n] if n > 1 else [int(u * 8), 8]      # where Home and End don't choose, one of the 8 lines that show
     def ok(s, w):
         """presses OK and waits until the window is gone; gives what the CPS says"""
         s.button(w, 'OK'); until(lambda: not U.IsWindow(w) or not U.IsWindowVisible(w) or len(s.windows()) > 1, 6); said = s.said(); until(lambda: not U.IsWindowVisible(w), 3)
         if U.IsWindow(w) and U.IsWindowVisible(w): raise Stop(f'the window stays after OK, said: {said!a}')
         return said
-    def load(s, path): s.menu(3); s.file(path); s.box('Load File OK', 'OK', 60)
+    def load(s, path):
+        s.menu(3); q = until(lambda: next((x for x in s.windows() if W.cls(x) == '#32770' and any(W.text(h) for h in W.kids(x))), None), 15); time.sleep(0.1)
+        if q and any('File has been modify' in W.text(h) for h in W.kids(q)): s.asked_on.append(s.box('File has been modify', 'No'))      # some files count as changed as soon as they are open
+        s.file(path); s.box('Load File OK', 'OK', 60)
     def exports(s, folder):
         """Export All into an empty folder"""
         os.makedirs(folder); s.menu(39); w = s.popup(); s.button(w, 'Export All(Default CSV FileName)'); s.file(folder + '\\all.LST'); s.box('Export &All', 'Yes'); s.box('Export Complete!', 'OK', 300); s.gone(w)

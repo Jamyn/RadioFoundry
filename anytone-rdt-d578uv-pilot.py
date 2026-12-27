@@ -318,14 +318,14 @@ def p_cross(c, first, other):
 WATCH = ['single-channel-Decode_Tone-a', 'single-channel-Decode_Tone-b', 'single-channel-Encode_Tone-a', 'single-channel-Encode_Tone-b', 'single-zone-A_Channel-a', 'single-zone-A_Channel-b', 'single-zone-B_Channel-a', 'single-zone-B_Channel-b', 'single-scan-Priority_Channel_1-a', 'single-scan-Priority_Channel_1-b', 'single-scan-Priority_Channel_2-a', 'single-scan-Priority_Channel_2-b',
     'single-5tone-Information_Function_Name-a', 'single-5tone-Information_Function_Name-b', 'text-5tone-Information_Function_Name-spaces', 'text-5tone-Information_Function_Name-full', 'text-5tone-Information_Function_Name-accents', 'cell-5tone-information-1', 'cell-5tone-information-2', 'cell-5tone-information-3', 'cell-5tone-information-9', 'cell-5tone-information-16', 'cell-5tone-information-two',
     'sweep-tabs-006', 'sweep-tabs-001', 'sweep-tabs-030', 'single-aes-Encryption_Id-a', 'single-aes-Encryption_Id-b', 'single-aes-Encryption_Key-a', 'single-aes-Encryption_Key-b', 'single-arc4-No-a', 'single-arc4-No-b', 'single-arc4-Encryption_ID-a', 'single-code-Encryption_Id-a', 'single-code-Encryption_Key-a', 'program-option-bluetooth-off-new', 'program-option-bluetooth-off-filled',
-    'single-gpsroam-Radius-a', 'single-gpsroam-Radius-b', 'single-digital-Call_Type-b', 'single-contact-Call_Type-b', 'program-extended-all-new', 'edit-zone-delete-3', 'program-reopened-filled', 'program-restarted-new', 'records-Channel-count-3']
+    'single-gpsroam-Radius-a', 'single-gpsroam-Radius-b', 'single-digital-Call_Type-b', 'single-contact-Call_Type-b', 'program-extended-all-new', 'edit-zone-delete-3', 'program-reopened-filled', 'program-restarted-new', 'records-Channel-count-3', 'cell-5tone-wake-up', 'single-aprs-AprsDisTime-a', 'single-aprs-AprsDisTime-b', 'single-aprs-Latitude-a', 'single-aprs-Latitude-b', 'single-aprs-North_or_South-a', 'single-contact-Call_Type-a', 'text-5tone-Information_Function_Name-cyrillic', 'single-5tone-Information_Function_Option-a', 'single-5tone-Information_Function_Option-b']
 def p_watch(c, part, few):
     """samples that failed before, or whose step was changed"""
     p_make(c, 'open', part, few, groups='ids=' + ','.join(WATCH))
 def p_make(c, what, part, few, then='none', groups='all'):
     """some samples with the sample maker itself. The files are deleted, the records, exports and pictures are kept"""
     import shutil, subprocess
-    c.close(); here = os.path.dirname(os.path.abspath(__file__)); out = D + '\\make'; r = subprocess.run([sys.executable, '-I', here + '\\anytone-rdt-d578uv-make.py', sys.argv[1], f'{c.out}\\machine.json', out, what, groups, part.replace('of', '/'), 'forward', few, then], capture_output=True, text=True, errors='replace', env={**os.environ, 'MINUTES': '20'}); say(ascii(r.stdout).replace('\\n', '\n')); say(ascii(r.stderr[-1500:]))
+    c.close(); here = os.path.dirname(os.path.abspath(__file__)); out = D + '\\make'; r = subprocess.run([sys.executable, '-I', here + '\\anytone-rdt-d578uv-make.py', sys.argv[1], f'{c.out}\\machine.json', out, what, groups, part.replace('of', '/'), 'forward', few, then], capture_output=True, text=True, errors='replace', env={**os.environ, 'MINUTES': '44'}); say(ascii(r.stdout).replace('\\n', '\n')); say(ascii(r.stderr[-1500:]))
     for d in ('records', 'pictures', 'table', 'failed', 'notes'):
         if os.path.isdir(f'{out}\\{d}'): shutil.copytree(f'{out}\\{d}', f'{c.out}/{d}', dirs_exist_ok=True)
     if r.returncode: raise C.Stop('the sample maker ended with an error')
@@ -391,7 +391,7 @@ def p_defaults(c, k):
 def main():
     exe, out, what = sys.argv[1:4]; os.makedirs(out, exist_ok=True); os.makedirs(D, exist_ok=True); sys.stdout = L.Tee(open(out + '/said.txt', 'w', encoding='utf-8')); say('screen:', C.screen(1920, 1080)); c = C.Cps(exe, out)
     def late(): say('too late: stopped by the clock'); W.shot(out + '/too-late.png'); c.p.kill(); os._exit(4)
-    clock = threading.Timer(1320, late); clock.daemon = True; clock.start()
+    clock = threading.Timer(2820, late); clock.daemon = True; clock.start()
     try: globals()['p_' + what.split('-')[0]](c, *what.split('-')[1:])
     except C.Terms as e: say('terms are shown in', e); sys.exit(3)
     except Exception: traceback.print_exc(file=sys.stdout); c.keep('failed'); sys.exit(1)

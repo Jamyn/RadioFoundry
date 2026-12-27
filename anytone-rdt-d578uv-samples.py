@@ -44,7 +44,8 @@ NEEDS = {
     'alarm': {**need(['Analog Duration of TX[s]', 'Analog Duration of RX[s]', 'Analog ENI Type Select'], ('Analog Emergency Alarm', 'Both')), **need(['Analog Emergency ID'], ('Analog Emergency Alarm', 'Both'), ('Analog ENI Type Select', 'DTMF')), **need(['Analog Emergency Channel'], ('Analog Emergency ENI Send Select', 'Assigned Channel')), **need(['Digital Emergency Channel'], ('Digital Emergency ENI Send Select', 'Assigned Channel'))},
     '5tone': {**need(['Stop Time Length[ms]'], ('Stop Code', 'B')), **need(['PTT ID Pause Time[s]'], ('Auto Reset Time[s]', '250')), **need(['BOT Standard', 'BOT Time Of Tone[ms]'], ('BOT Encode ID', '34567')), **need(['EOT Standard', 'EOT Time Of Tone[ms]'], ('EOT Encode ID', '45678')),
               **need(['Information Function Option', 'Information Decoding Response'], ('Information ID', '23456')), **need(['Information Function Name'], ('Information ID', '23456'), ('Information Function Option', 'Call All'))}, 'dtmf': need(['PTT ID Pause Time[s]'], ('Auto Reset Time[s]', '250')),
-     'scan': {**need(['Priority Channel 1'], ('Priority Channel Select', K.CHOICES['scan']['Priority Channel Select'][1])), **need(['Priority Channel 2'], ('Priority Channel Select', K.CHOICES['scan']['Priority Channel Select'][2]))},
+    'aprs': need(['Latitude', 'North or South', 'Longitude', 'East or West Hemisphere'], ('Fixed Location Beacon', 'On')),
+    'scan': {**need(['Priority Channel 1'], ('Priority Channel Select', K.CHOICES['scan']['Priority Channel Select'][1])), **need(['Priority Channel 2'], ('Priority Channel Select', K.CHOICES['scan']['Priority Channel Select'][2]))},
     'channel': {**need(['Analog APRS PTT Mode', 'Analog APRS Report Freq'], ('APRS Report Type', 'Analog')), **need(['Digital APRS PTT Mode', 'Digital APRS Report Channel'], ('APRS Report Type', 'Digital')), **need(['ARC4 Encryption Code'], ('Extend Encryption Type', 'ARC4')), **need(['DTMF ID'], ('Optional Signal', 'DTMF')), **need(['2Tone ID', '2TONE Decode'], ('Optional Signal', '2Tone')),
                 **need(['5Tone ID', 'R5toneBot', 'R5ToneEot'], ('Optional Signal', '5Tone')), **need(['PTT ID', 'Squelch Mode'], ('Optional Signal', 'DTMF')), **need(['Custom Scrambler'], ('Scrambler Set', 'customize')), **need(['Decode Tone'], ('CTCSS/DCS Decode', 'DCS')), **need(['Encode Tone'], ('CTCSS/DCS Encode', 'DCS'))},
 }
@@ -66,6 +67,7 @@ DEPENDENT = {**{('Work Mode', f'VF/MR({x})'): 'MEM, VFO' for x in 'AB'}, **{('Wo
     ('channel', 'Digital Encryption'): 'Off, 1, 2 and so on; only when Encryption Type in Optional Setting, Other is Common', ('Auto repeater', 'Auto Repeater(UHF)'): 'Off and the offset frequencies', ('Auto repeater', 'Auto Repeater(VHF)'): 'Off and the offset frequencies', **{('aprs', f'Report Channel {i}'): 'Current Channel, the channels, Channel VFO A and B' for i in range(1, 9)}}
 def two(name, label, start=None):
     """two test values of a field: neither is what a new codeplug holds, and they differ when the list is long enough"""
+    if (name, label) == ('contact', 'Call Type'): return 'All Call', 'Private Call'      # the filled baseline has an All Call, and a second one isn't taken
     if isinstance(K.CHOICES.get(name, {}).get(label), list):
         c = K.CHOICES[name][label]; d = K.DEFAULTS.get(name, {}).get(label, c[0]); rest = [x for x in c if x != d] or c; return rest[len(rest) // 3], rest[-1]
     t = V.TEXTS.get(name, {}).get(label)
@@ -117,6 +119,12 @@ BASES = {'new': [], 'filled': [['import', FILLED],      # the CPS doesn't take t
     win('dtmf', 1, ('M1', '123A'), ('M2', '456B'), ('M3', '789C')), ['cells', '2tone', [320, 44], [[x, 103 + 19 * i, v] for i in range(3) for x, v in ((97, f'{700 + i}.5'), (180, f'{1000 + i}.0'), (295, [i, 3]), (480, 'DEC ' + 'ABC'[i]))]],
     win('zone', 1, ('B Channel', [1, 3])), win('zone', 2, ('B Channel', [2, 3]))]}
 def sample(group, id, base, *steps, **more): return dict(id=f'{group}-{id}', group=group, base=base, steps=[list(s) for s in steps], field=None, needs=0, **more)
+def ready(st):
+    """a step with the 5Tone window: the number of the information record comes first, and with "Remotely Kill" or "Remotely Stun" the CPS wants a record with "Remotely Wake Up" too, which goes into record 16 or 15"""
+    if st[0] != 'window' or st[1] != '5tone': return st
+    vs = st[4]; no = [v for v in vs if v[0] == 'Information ID NO.']; rest = [v for v in vs if v not in no]; o = next((v for l, v in vs if l == 'Information Function Option'), None); n = no[0][1] if no else [0, 16]; n = n[0] if isinstance(n, list) else int(n) - 1
+    if o in ('Remotely Kill', 'Remotely Stun', [3, 7], [4, 7]): no = [['Information ID NO.', [14 if n == 15 else 15, 16]], ['Information ID', '99001'], ['Information Function Option', 'Remotely Wake Up'], ['Information ID NO.', [n, 16]]]
+    return [*st[:4], no + rest, *st[5:]]
 def soft(name, row, values, tab=''): return ['window', name, tab, row, [list(v) for v in values], 'soft']      # a field that is greyed out or not there is passed over, and the record says so
 # ---- every choice of every list
 def list_boxes():
@@ -244,6 +252,7 @@ def cell_groups():
     hk = 'hotkey'; out = []
     for j, n in enumerate((1, 2, 3, 9, 16)): out.append(sample('cell', f'5tone-information-{n}', 'new', win('5tone', 1, ('Information ID NO.', str(n)), ('Information ID', str(10001 + 1111 * n)), ('Information Function Option', K.CHOICES['5tone']['Information Function Option'][1 + j]), ('Information Function Name', f'INFO {n}'))))
     out.append(sample('cell', '5tone-information-two', 'new', *[win('5tone', 1, ('Information ID NO.', str(n)), ('Information ID', str(10001 + 1111 * n)), ('Information Function Option', 'Call All'), ('Information Function Name', f'INFO {n}')) for n in (1, 2)]))
+    out.append(sample('cell', '5tone-wake-up', 'new', win('5tone', 1, ('Information ID NO.', '16'), ('Information ID', '99001'), ('Information Function Option', 'Remotely Wake Up'))))
     key = lambda r, *cells: ['cells', hk, [661, 43], [[x, 103 + 19 * (r - 1), v] for x, v in cells]]
     for i, r in enumerate((1, 3)):
         for m in range(13): out.append(sample('cell', f'hotkey-menu-{m + 1}-{"ab"[i]}', ('new', 'filled')[i], key(r + 6 * i, (118, [1, 2]), (194, [m, 13]))))
@@ -304,7 +313,7 @@ NO_SINGLE = set(); NO_HELD_BACK = set()      # fields that no such sample can ho
 GROUPS = {'single': single, 'sweep': sweep, 'column': columns, 'records': records, 'edit': edits, 'text': texts, 'cell': cell_groups, 'pair': pairs, 'program': program}
 def samples(what):
     """every sample of a kind, in a fixed order. Those that are held back are in a file of their own"""
-    if what == 'held': return importlib.import_module('anytone-rdt-d578uv-held-back').samples()
-    out = [x for f in GROUPS.values() for x in f()]; ids = [x['id'] for x in out]
+    if what == 'held': return [dict(x, steps=[ready(st) for st in x['steps']]) for x in importlib.import_module('anytone-rdt-d578uv-held-back').samples()]
+    out = [dict(x, steps=[ready(st) for st in x['steps']]) for f in GROUPS.values() for x in f()]; ids = [x['id'] for x in out]
     if len(set(ids)) != len(ids): raise ValueError(sorted({i for i in ids if ids.count(i) > 1})[:5])
     return out

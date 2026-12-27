@@ -91,7 +91,7 @@ class Samples(unittest.TestCase):
         ids = [x['id'] for x in s.open + s.held]; s.assertEqual(len(ids), len(set(ids)))
         for x in s.open + s.held + [dict(id=b, steps=v) for b, v in s.S.BASES.items()]: s.steps(x); s.assertRegex(x['id'], r'^[A-Za-z0-9_.-]{1,120}$')
     def test_held_back_is_fixed_and_apart(s):
-        s.assertEqual(s.held, importlib.import_module('anytone-rdt-d578uv-held-back').samples()); s.assertFalse({x['group'] for x in s.held} & {x['group'] for x in s.open})
+        s.assertEqual(s.held, importlib.import_module('anytone-rdt-d578uv-samples').samples('held')); s.assertFalse({x['group'] for x in s.held} & {x['group'] for x in s.open})
     def test_every_field_and_choice(s):
         """every field changes in an open sample that changes nothing else, and in every held-back codeplug or a part of them; every choice of every list is used"""
         fields = {(t or w, l) for w, t, l in s.S.V.fields() if s.S.V.kind(w, t, l) != 'shown'}; got = {x['field'] for x in s.open if x['field']}; used = {}; held = set()
