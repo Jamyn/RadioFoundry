@@ -9,12 +9,12 @@ permissions:
   contents: read
 jobs:
   look:
-    name: look at ${{ matrix.build }}
+    name: look at ${{ matrix.what }}
     runs-on: windows-2025
     strategy:
       fail-fast: false
       matrix:
-        build: [main, second, control]
+        what: [menus-a, menus-b, tree-0-4, tree-1-4, tree-2-4, tree-3-4]
     timeout-minutes: 20
     defaults:
       run:
@@ -22,16 +22,16 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Fetch and install
-        run: ./anytone-rdt-d578uv-fetch.ps1 -Build ${{ matrix.build }} -Work "$env:RUNNER_TEMP\get" -Out "$env:RUNNER_TEMP\view"
+        run: ./anytone-rdt-d578uv-fetch.ps1 -Build main -Work "$env:RUNNER_TEMP\get" -Out "$env:RUNNER_TEMP\view"
       - name: Look
         timeout-minutes: 8
-        run: python -I "$env:GITHUB_WORKSPACE\anytone-rdt-d578uv-look.py" (Get-Content "$env:RUNNER_TEMP\view\machine.json" -Raw | ConvertFrom-Json).program "$env:RUNNER_TEMP\view"; exit $LASTEXITCODE
+        run: python -I "$env:GITHUB_WORKSPACE\anytone-rdt-d578uv-look.py" (Get-Content "$env:RUNNER_TEMP\view\machine.json" -Raw | ConvertFrom-Json).program "$env:RUNNER_TEMP\view" ${{ matrix.what }}; exit $LASTEXITCODE
       - name: Encrypt
         if: always()
         run: ./anytone-rdt-d578uv-encrypt.ps1 -From "$env:RUNNER_TEMP\view" -To encrypted/view.tar.cms
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: view-look-${{ matrix.build }}
+          name: view-look-${{ matrix.what }}
           path: encrypted
           retention-days: 5

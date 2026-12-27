@@ -1,26 +1,28 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 The RadioFoundry Authors
-"""look.py <program> <output folder>: starts the CPS and writes down its main window: menus, controls, tree and toolbar. It opens nothing. The texts go to the folder, not to the log."""
-import importlib, os, subprocess, sys, time
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); W = importlib.import_module('anytone-rdt-d578uv-win')
-TERMS = ('license', 'licence', 'agreement', 'terms of', 'disclaimer')
-def dump(process, name, out):
-    with open(f'{out}/{name}.txt', 'w', encoding='utf-8') as f:
-        for w in W.top(process):
-            for h in [w] + W.kids(w):
-                d = W.describe(h); f.write(('TOP ' if h == w else '    ') + repr({k: v for k, v in d.items()}) + '\n')
-                if any(t in d['text'].lower() for t in TERMS): print('terms are shown'); W.shot(f'{out}/terms.png'); f.flush(); sys.exit(3)
-    W.shot(f'{out}/{name}.png')
+"""look.py <program> <output folder> <what>: opens windows of the CPS one after another and writes them down. It saves nothing. Texts and pictures go to the folder, not to the log."""
+import importlib, os, sys, time, traceback
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); C = importlib.import_module('anytone-rdt-d578uv-cps')
+def menus(c, ids):
+    for i in ids:
+        c.menu(i); w = c.popup(); c.keep(f'menu-{i}'); print('menu', i, 'window' if w else 'none', 'closed' if c.shut() else 'STILL OPEN')
+def tree(c, part, parts):
+    nodes = c.nodes(); print('tree items:', len(nodes))
+    with open(f'{c.out}/nodes.txt', 'w') as f: f.writelines('.'.join(map(str, p)) + '\n' for p, _ in nodes)
+    for n, (p, h) in enumerate(nodes):
+        if n % parts != part: continue
+        name = 'node-' + '-'.join(map(str, p)); c.node(h); time.sleep(0.7); c.keep(name)
+        if c.windows(): print(name, 'opens a window', c.shut()); continue
+        c.cell(1); w = c.popup(2.5)
+        if w: c.keep(name + '-row1')
+        print(name, 'row opens a window' if w else '-', c.shut())
 def main():
-    exe, out = sys.argv[1:3]; os.makedirs(out, exist_ok=True); p = subprocess.Popen([exe], cwd=os.path.dirname(exe))
-    for i in (3, 6, 6): time.sleep(i); dump(p.pid, f'start-{i}', out)
-    print('running:', p.poll() is None, 'windows:', len(W.top(p.pid)), 'screen:', W.U.GetSystemMetrics(0), 'x', W.U.GetSystemMetrics(1))
-    for w in W.top(p.pid):
-        m = W.menu(w)
-        if m:
-            with open(f'{out}/menu.txt', 'w', encoding='utf-8') as f: f.writelines(f'{i}\t{s:#x}\t{t}\n' for i, t, s in m)
-            print('menu items:', len(m))
-    ps = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'anytone-rdt-d578uv-tree.ps1')
-    subprocess.run(['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ps, '-Process', str(p.pid), '-Out', f'{out}/tree.txt'], timeout=240)
-    p.kill()
+    exe, out, what = sys.argv[1:4]; c = C.Cps(exe, out); print('main window up')
+    try:
+        if what == 'menus-a': menus(c, (11, 29, 40, 41, 45, 44, 38, 39))
+        elif what == 'menus-b': menus(c, (68, 48, 49, 50, 51, 52, 53, 5, 3, 2))
+        elif what.startswith('tree-'): tree(c, *map(int, what.split('-')[1:]))
+    except C.Terms as e: print('terms are shown in', e); sys.exit(3)
+    except Exception: c.keep('failed'); traceback.print_exc(); sys.exit(1)
+    finally: c.close()
 if __name__ == '__main__': main()

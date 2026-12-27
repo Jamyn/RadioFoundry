@@ -1,0 +1,72 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 The RadioFoundry Authors
+"""Starts the CPS and works it through its windows. Items that read or write a radio, update firmware or talk to a phone are refused by number."""
+import ctypes, importlib, json, os, re, subprocess, sys, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); W = importlib.import_module('anytone-rdt-d578uv-win'); U = W.U
+REFUSED = {27, 31, 32, 37, 42, 43, 46, 47}       # Set COM, Read From Radio, Write To Radio, APRS Information Manager, Firmware Upgrade, Boot Image, Standby pictures
+TERMS = re.compile(r'licen[sc]e|agreement|terms of|disclaimer|\bi accept\b', re.I)
+class Stop(Exception): pass
+class Terms(Stop): pass
+def until(f, seconds, step=0.1):
+    end = time.time() + seconds
+    while True:
+        r = f()
+        if r or time.time() > end: return r
+        time.sleep(step)
+class Cps:
+    def __init__(s, exe, out):
+        s.exe, s.out, s.n = exe, out, 0; os.makedirs(out, exist_ok=True); s.p = subprocess.Popen([exe], cwd=os.path.dirname(exe)); s.pid = s.p.pid
+        s.main = until(lambda: next((w for w in W.top(s.pid) if W.menu(w)), None), 60)
+        if not s.main: raise Stop('no main window')
+        time.sleep(1); s.known = set(W.menu(s.main) and [i for i, _, _ in W.menu(s.main) if i])
+        s.tree = next(h for h in W.kids(s.main) if W.cls(h) == 'TreeView20WndClass'); s.grid = next(h for h in W.kids(s.main) if W.cls(h) == 'MSHFlexGridWndClass')
+    def close(s): s.p.kill(); s.p.wait()
+    def windows(s): return [w for w in W.top(s.pid) if w != s.main and W.cls(w) != 'ThunderRT6Main' and W.rect(w)[2] - W.rect(w)[0] > 30]
+    def items(s, w): return [W.describe(h) for h in [w] + W.kids(w)]
+    def keep(s, name, picture=True):
+        """writes down every window and takes a picture"""
+        s.n += 1; name = f'{s.n:03}-{name}'; bad = False
+        with open(f'{s.out}/{name}.txt', 'w', encoding='utf-8') as f:
+            for w in [s.main] + s.windows():
+                for d in s.items(w):
+                    top = d['h'] == w; x, y, r, b = d['rect']; extra = {k: v for k, v in d.items() if k not in ('h', 'cls', 'id', 'text', 'rect', 'style', 'parent', 'on')}
+                    if w == s.main and not top and d['cls'] not in ('ThunderRT6Frame', 'ThunderRT6TextBox'): continue
+                    f.write(f"{'== ' if top else '  '}{d['cls']} #{d['id']} {'' if d['on'] else 'off '}({x},{y},{r - x}x{b - y}) {d['text']!r} {extra or ''}\n"); bad |= bool(TERMS.search(d['text']))
+        if picture: W.shot(f'{s.out}/{name}.png')
+        if bad: raise Terms(name)
+    def menu(s, i):
+        if i in REFUSED or i not in s.known: raise Stop(f'menu item {i} is refused')
+        W.post(s.main, 0x111, i)
+    def popup(s, seconds=6, but=()):
+        r = until(lambda: next((w for w in s.windows() if w not in but), None), seconds); time.sleep(0.4); return r
+    def shut(s, limit=8):
+        """closes every window on top, with Cancel or Exit when there is such a button, and never with Yes or OK"""
+        for _ in range(limit):
+            ws = s.windows()
+            if not ws: return True
+            w = next((w for w in ws if U.IsWindowEnabled(w)), ws[0]); buttons = {W.text(h).replace('&', '').strip().lower(): h for h in W.kids(w) if 'button' in W.cls(h).lower()}
+            b = next((buttons[t] for t in ('no', 'cancel') if t in buttons), None)
+            if b is None and W.cls(w) == '#32770' and len(buttons) == 1: b = next(iter(buttons.values()))
+            if b: W.post(b, 0xF5)
+            else: W.post(w, 0x10)
+            until(lambda: not U.IsWindow(w) or not U.IsWindowVisible(w), 3)
+        return not s.windows()
+    def nodes(s):
+        """the tree as (path, handle), in order, with everything opened"""
+        out = []
+        def walk(h, path):
+            i = 0
+            while h: p = path + (i,); out.append((p, h)); c = W.send(s.tree, 0x110A, 4, h); walk(c, p) if c else None; h = W.send(s.tree, 0x110A, 1, h); i += 1
+        walk(W.send(s.tree, 0x110A, 0, 0), ()); return out
+    def node(s, h):
+        """clicks one item of the tree with the mouse"""
+        W.send(s.tree, 0x1114, 0, h); time.sleep(0.1); height = W.send(s.tree, 0x111C); y = 0; v = W.send(s.tree, 0x110A, 5, 0)
+        while v and v != h: v = W.send(s.tree, 0x110A, 6, v); y += height
+        if not v: raise Stop('tree item not visible')
+        x0, y0, x1, y1 = W.rect(s.tree); s.mouse(min(x0 + 75, x1 - 10), y0 + y + height // 2)
+    def mouse(s, x, y, double=False, right=False):
+        U.SetForegroundWindow(s.main if not s.windows() else s.windows()[0]); U.SetCursorPos(x, y); time.sleep(0.05); a, b = (8, 16) if right else (2, 4)
+        for _ in range(2 if double else 1): U.mouse_event(a, 0, 0, 0, 0); U.mouse_event(b, 0, 0, 0, 0); time.sleep(0.03)
+    def cell(s, row, x=300, double=True): x0, y0, _, _ = W.rect(s.grid); s.mouse(x, y0 + 45 + 20 * row - 20, double)
+    def key(s, *codes):
+        for c in codes: U.keybd_event(c, 0, 0, 0); U.keybd_event(c, 0, 2, 0); time.sleep(0.05)
