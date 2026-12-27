@@ -9,3 +9,4 @@ in the environment. `samples.ps1` changes the radio type, which the CPS remember
 Add `-FirstStart` if the CPS has never been started there: the script then accepts its "at your own risk" notice for you.
 
 [PLAN.md](PLAN.md) says how the samples will be used to work out the format.
+What came out: [layout/layout.md](layout/layout.md), and what was learned after it was frozen: [LATER.md](LATER.md).
