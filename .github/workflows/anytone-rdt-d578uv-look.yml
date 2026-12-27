@@ -4,7 +4,7 @@ name: AnyTone D578UV look
 on:
   push:
     branches: [evidence/anytone-rdt-d578uv]
-    paths: [anytone-rdt-d578uv-look.py, .github/workflows/anytone-rdt-d578uv-look.yml]
+    paths: [anytone-rdt-d578uv-look.py, anytone-rdt-d578uv-cps.py, anytone-rdt-d578uv-win.py, anytone-rdt-d578uv-fields.py, .github/workflows/anytone-rdt-d578uv-look.yml]
 permissions:
   contents: read
 jobs:
