@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 The RadioFoundry Authors
+name: AnyTone D578UV license trial
+on:
+  push:
+    branches: [evidence/anytone-rdt-d578uv]
+    paths: [anytone-rdt-d578uv-license-trial.ps1, .github/workflows/anytone-rdt-d578uv-license-trial.yml]
+permissions:
+  contents: read
+jobs:
+  pages:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+      - name: Test the decisions
+        run: ./anytone-rdt-d578uv-license-trial.ps1 -Test; exit $LASTEXITCODE
+      - name: Fetch the main installer and check it
+        run: |
+          $zip="$env:RUNNER_TEMP\package.zip"; $exe="$env:RUNNER_TEMP\installer\D578UV_Setup_1.21.exe"; mkdir (Split-Path $exe) | Out-Null
+          curl.exe -sSL --fail --retry 5 --retry-all-errors -m 240 -o $zip https://img.yfisher.com/tos/video-website/1519/file_01753152256796.zip; if($LASTEXITCODE){ exit 1 }
+          if((Get-FileHash $zip).Hash -ne 'cfaa3f9bf617159ee4f04431b9b28299a4f14afe765d7cfdd5798f04aac04d92'){ throw 'another package' }
+          Add-Type -AssemblyName System.IO.Compression.FileSystem; $z=[IO.Compression.ZipFile]::OpenRead($zip)
+          $e=@($z.Entries | Where-Object { $_.Name -eq 'D578UV_Setup_1.21.exe' }); if($e.Count -ne 1){ throw 'installer not found once' }
+          [IO.Compression.ZipFileExtensions]::ExtractToFile($e[0],$exe); $z.Dispose()
+          if((Get-FileHash $exe).Hash -ne 'f460e047b293711f1491aa8970c0d6c9143b53a00e223f04eb59228f417f2154'){ throw 'another installer' }; 'package and installer are the listed ones'
+      - name: Show its pages up to the license, then cancel
+        timeout-minutes: 8
+        run: ./anytone-rdt-d578uv-license-trial.ps1 -Installer "$env:RUNNER_TEMP\installer\D578UV_Setup_1.21.exe" -Out "$env:RUNNER_TEMP\pages"
+      - name: Encrypt the screenshots and texts
+        if: always()
+        run: |
+          if(-not (Test-Path "$env:RUNNER_TEMP\pages")){ 'nothing to encrypt'; exit 0 }
+          mkdir encrypted | Out-Null; tar.exe -cf "$env:RUNNER_TEMP\pages.tar" -C $env:RUNNER_TEMP pages; if($LASTEXITCODE){ exit 1 }
+          & 'C:\Program Files\Git\usr\bin\openssl.exe' cms -encrypt -binary -aes-256-cbc -outform DER -in "$env:RUNNER_TEMP\pages.tar" -out encrypted/pages.tar.cms anytone-rdt-d578uv-cert.pem; exit $LASTEXITCODE
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
+        if: always() && hashFiles('encrypted/**') != ''
+        with:
+          name: anytone-rdt-d578uv-license-trial-encrypted
+          path: encrypted
+          retention-days: 5
