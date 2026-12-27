@@ -18,6 +18,7 @@ carries files, and does none of the clean roles.
 | AnyTone parts of the web flasher and tools (`site/static/js/flasher/`, `tools/anytone_update.py`, `tools/rfoundry/`) and their tests | Code that talks to an AnyTone radio | All clean roles | Nothing |
 | Branch `fix/anytone-converter-read-all` in RadioFoundry | Extends that converter. Not opened | All clean roles | Nothing |
 | RadioFoundry's hardware pages, board files and bring-up branches for AnyTone radios | Hardware facts and firmware | All clean roles | Nothing |
+| Working notes and earlier work sessions that mention AnyTone, kept outside this repository | Mostly about firmware and documentation | All clean roles | Nothing |
 | A description of another maker's `.rdt` files | Same file extension. Not assumed to be related | Everyone here | Nothing |
 | AesApp WebCPS | A proprietary program that reads AnyTone codeplugs | Everyone here | Nothing |
 | Other programs that read AnyTone codeplugs, their source and descriptions | Not looked for | Everyone here | Nothing |
