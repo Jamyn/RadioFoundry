@@ -42,7 +42,7 @@ def windows(r):
     places = {}; places_all = set()
     for w, tab, t in V.fields():
         if V.kind(w, tab, t) != 'shown' and w not in ('device', 'friend', 'hotkey'): places.setdefault((w, tab), []).append((t, V.kind(w, tab, t)))
-    out = []
+    out = []; places = dict(sorted(places.items(), key=lambda x: x[0][0] not in ('offset', 'aes', 'arc4', 'code', 'dtmf')))      # what other windows choose from comes first
     for (w, tab), fs in places.items():
         name = tab or w; many = w in S.RECORDS
         for row in (1, 2, 3) if many else (1,):

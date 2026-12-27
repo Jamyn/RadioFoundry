@@ -67,7 +67,6 @@ DEPENDENT = {**{('Work Mode', f'VF/MR({x})'): 'MEM, VFO' for x in 'AB'}, **{('Wo
     ('channel', 'Digital Encryption'): 'Off, 1, 2 and so on; only when Encryption Type in Optional Setting, Other is Common', ('Auto repeater', 'Auto Repeater(UHF)'): 'Off and the offset frequencies', ('Auto repeater', 'Auto Repeater(VHF)'): 'Off and the offset frequencies', **{('aprs', f'Report Channel {i}'): 'Current Channel, the channels, Channel VFO A and B' for i in range(1, 9)}}
 def two(name, label, start=None):
     """two test values of a field: neither is what a new codeplug holds, and they differ when the list is long enough"""
-    if (name, label) == ('contact', 'Call Type'): return 'All Call', 'Private Call'      # the filled baseline has an All Call, and a second one isn't taken
     if isinstance(K.CHOICES.get(name, {}).get(label), list):
         c = K.CHOICES[name][label]; d = K.DEFAULTS.get(name, {}).get(label, c[0]); rest = [x for x in c if x != d] or c; return rest[len(rest) // 3], rest[-1]
     t = V.TEXTS.get(name, {}).get(label)
@@ -90,6 +89,7 @@ def single():
             elif n is None or n < 2: continue
             elif name in ('zone', 'scan'): places = [('filled', 1, [n - 1, n] if label == 'B Channel' else [1, n]), ('filled', 3, [n - 2, n - 1])]      # the third zone and scan list have one member less; zone 1 has its B channel in the middle
             else: places = [('filled', 1, [1, n]), ('filled', 3 if name in RECORDS else 1, [n - 1, n])]
+        elif (window, label) == ('contact', 'Call Type'): places = [('filled', 1, 'Private Call'), ('filled', 5, 'Group Call')]      # there has to be one group call, and there can be one All Call only, which is contact 5
         else: places = [('filled', 1, a), ('filled', 3, b)] if window in FIRST | {'gpsroam'} else [('new', 1, a), ('filled', 3 if window in RECORDS else 1, b)]
         for i, (base, row, v) in enumerate(places):
             pre = [list(x) for x in needs]
@@ -121,6 +121,7 @@ BASES = {'new': [], 'filled': [['import', FILLED],      # the CPS doesn't take t
 def sample(group, id, base, *steps, **more): return dict(id=f'{group}-{id}', group=group, base=base, steps=[list(s) for s in steps], field=None, needs=0, **more)
 def ready(st):
     """a step with the 5Tone window: the number of the information record comes first, and with "Remotely Kill" or "Remotely Stun" the CPS wants a record with "Remotely Wake Up" too, which goes into record 16 or 15"""
+    if st[0] == 'window' and st[1] == 'scan': return [*st[:4], sorted(st[4], key=lambda v: v[0] != 'Scan List Name'), *st[5:]]      # typing the name puts Priority Channel Select back to Off
     if st[0] != 'window' or st[1] != '5tone': return st
     vs = st[4]; no = [v for v in vs if v[0] == 'Information ID NO.']; rest = [v for v in vs if v not in no]; o = next((v for l, v in vs if l == 'Information Function Option'), None); n = no[0][1] if no else [0, 16]; n = n[0] if isinstance(n, list) else int(n) - 1
     if o in ('Remotely Kill', 'Remotely Stun', [3, 7], [4, 7]): no = [['Information ID NO.', [14 if n == 15 else 15, 16]], ['Information ID', '99001'], ['Information Function Option', 'Remotely Wake Up'], ['Information ID NO.', [n, 16]]]

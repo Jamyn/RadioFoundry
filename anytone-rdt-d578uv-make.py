@@ -36,32 +36,36 @@ class Maker:
     def do_import(s, data):
         d = f'{s.tmp}\\in{s.n}'; s.n += 1; os.makedirs(d); G.write(d, data); s.written.append(d); return dict(lists={k: len(v) for k, v in data.items()}, said=s.c.imports(d + '\\all.LST'))
     def do_window(s, name, tab, row, values, soft=''):
-        c = s.c; w = c.open(name, row); table = tab or name; said = []; entered = []; passed = []
+        c = s.c; w = c.open(name, row); table = tab or name; said = []; entered = []; passed = []; right = {}
         if tab: c.tab(w, tab)
         c.labels(w, table)                                    # a field that the table doesn't have stops the sample
         for label, v in values:
             if soft:
                 f = c.field(w, table, label)
-                if not f or f[0] == 'off' or (f[0] in ('check', 'text', 'area') and c.greyed(w, f)): passed.append(label); continue
+                if not f or f[0] == 'off' or (f[0] in ('check', 'text', 'area') and not label.startswith('5TONE Dec') and c.greyed(w, f) and not time.sleep(0.12) and c.greyed(w, f)): passed.append(label); continue
             if isinstance(v, dict): v = c.any(w, table, label, v['any'])
             if v is None: passed.append(label); continue
-            if soft and isinstance(v, list) and v[1] <= 8 and f[0] == 'combo':
-                n = c.count(w, f); v = [v[0] % n, n] if n < 8 else v      # the list has another length now
-            try: said += c.put(w, table, label, v)
+            try:
+                if soft and isinstance(v, list) and v[1] <= 8 and f[0] == 'combo':
+                    n = c.count(w, f); v = [v[0] % n, n] if n < 8 else v      # the list has another length now
+                said += c.put(w, table, label, v)
             except C.Crash: raise
             except C.Nothing:
                 if not soft: raise
                 passed.append(label); continue
             except C.Stop as e: raise C.Stop(f'{table}, {label} = {v!a}: {e}')
-            entered.append([label, v] + ([c.text] if c.text is not None else []))
-        looks = {}
+            entered.append([label, v] + ([c.text] if c.text is not None else [])); f = c.field(w, table, label)
+            if f: right[label] = c.crop(w, f)
+        no = record_no(values); looks = {}
+        if no is not None: said += c.put(w, '5tone', 'Information ID NO.', [no, 16])      # other settings go back to record 1
         for _ in range(2):                                    # a field with the focus looks otherwise, so each is taken twice, with the focus elsewhere
             time.sleep(0.1); C.press('tab'); time.sleep(0.1); p = c.picture(w)
             for label, *_ in entered:
                 f = c.field(w, table, label)
                 if f: looks.setdefault(label, []).append(p.crop(*f[1:5]))
         open(f'{s.out}\\pictures\\{s.now}-entered-{len(s.looks)}.png', 'wb').write(png(p)); said += c.ok(w)
-        no = record_no(values); s.texts.update({(name, tab, row, no, e[0]): e[2] for e in entered if len(e) > 2}); s.looks.append((name, tab, row, no, looks)); return dict(entered=entered, passed_over=passed, said=said)
+        changed = [l for l, q in right.items() if not any(F.alike(q, x) for x in looks.get(l, []))]      # set, but changed again by what was set after it: the value that was entered doesn't count then
+        s.texts.update({(name, tab, row, no, e[0]): e[2] for e in entered if len(e) > 2}); s.looks.append((name, tab, row, no, looks)); return dict(entered=entered, passed_over=passed, changed=changed, said=said)
     def do_cells(s, name, tab, cells):
         """cells of a table inside a window: tab is where to click first, a cell is x, y and its value"""
         c = s.c; w = c.open(name); said = []
@@ -177,9 +181,9 @@ def some(samples, few):
     return [x for xs in groups.values() for i, x in enumerate(xs) if len(xs) <= n or i in {(2 * j + 1) * len(xs) // (2 * n) for j in range(n)}]
 def notes(r):
     """what of a sample came back otherwise than it was entered, for whoever checks the samples"""
-    texts = [(e[0], e[1], e[2], kept) for s in r['steps'] if s.get('entered') for e in s['entered'] if len(e) > 2 for kept in [next((w['texts'].get(e[0]) for w in r['read_again'] if [w['window'], w['tab'], w['row']] == s['step'][1:4] and w.get('no') == record_no(s['step'][4]) and e[0] in w.get('texts', {})), None)] if not e[1] == e[2] == kept]
-    said = [s.get('said') for s in r['steps'] if s.get('said')]; other = [(w['window'], w['tab'], w['row'], w['other']) for w in r['read_again'] if w['other']]; passed = [s['passed_over'] for s in r['steps'] if s.get('passed_over')]
-    return [f'{r["id"]}\t{k}\t{ascii(v)}' for k, v in (('said', said), ('asked', r['asked']), ('text: field, typed, taken, kept', texts), ('other', other), ('import', r['import_differs'][:60]), ('passed', passed), ('like the baseline', r['like_base']), ('saved again', None if r['saved_again_same'] else 'differs')) if v]
+    texts = [(e[0], e[1], e[2], kept) for s in r['steps'] if s.get('entered') for e in {e[0]: e for e in s['entered']}.values() if len(e) > 2 for kept in [next((w['texts'].get(e[0]) for w in r['read_again'] if [w['window'], w['tab'], w['row']] == s['step'][1:4] and w.get('no') == record_no(s['step'][4]) and e[0] in w.get('texts', {})), None)] if not e[1] == e[2] == kept]
+    said = [s.get('said') for s in r['steps'] if s.get('said')]; other = [(w['window'], w['tab'], w['row'], w['other']) for w in r['read_again'] if w['other']]; passed = [(s['step'][1:4], s['passed_over']) for s in r['steps'] if s.get('passed_over')]; changed = [(s['step'][1:4], s['changed']) for s in r['steps'] if s.get('changed')]
+    return [f'{r["id"]}\t{k}\t{ascii(v)}' for k, v in (('said', said), ('asked', r['asked']), ('text: field, typed, taken, kept', texts), ('other', other), ('import', r['import_differs'][:60]), ('passed', passed), ('changed before OK', changed), ('like the baseline', r['like_base']), ('saved again', None if r['saved_again_same'] else 'differs')) if v]
 def other_build(m, then, out):
     """takes the CPS off with its own uninstaller, installs another build, opens every file with it and saves it again. Gives rows for the table"""
     m.c.close(); here = os.path.dirname(os.path.abspath(__file__)); subprocess.run([os.path.join(os.path.dirname(m.exe), 'unins000.exe'), '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART'])

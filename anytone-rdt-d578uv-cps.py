@@ -234,8 +234,11 @@ class Cps:
     def focus(s, w, f):
         """goes to a field without changing it"""
         if f[0] == 'combo':
-            s.at(w, *f[5]); q = until(s.list, 1.5); press('esc')      # a long list takes time to open, and keys must not go into it
-            if q and not until(lambda: not s.list(), 1.5): raise Stop('the list stays open')
+            s.at(w, *f[5]); until(s.list, 1.5)                  # a long list takes time to open, and keys must not go into it
+            for _ in range(5):
+                press('esc')
+                if until(lambda: not s.list(), 0.7) and not until(s.list, 0.05): break
+            else: raise Stop('the list stays open')
             time.sleep(0.05)
         elif f[0] in ('text', 'area'): s.at(w, f[1] + f[3] // 2, f[2] + min(f[4] // 2, 12))
         else: raise Stop('not a field to type in')
@@ -354,13 +357,16 @@ class Cps:
         known = lambda f: next((c[y] for x, c in where.items() for y in c if abs(x - f[1]) <= 1 and abs(y - f[2]) <= 1), None); found = F.fields(s.picture(w)); out = {known(f): f for f in found if known(f)}
         for f in found:
             if known(f) or any_of(f, out.values()): continue      # letters of a text can look like a small box inside its field
-            if not any(abs(f[1] - x) <= 2 and top - 3 <= f[2] <= top + step * (n + 1) for xs, top, step, n, _ in lines for x in xs): raise Stop(f'unknown field in {name} at {f[1:3]}')
+            if not any(min(xs) - 2 <= f[1] <= max(xs) + 90 and top - 3 <= f[2] <= top + step * (n + 1) for xs, top, step, n, _ in lines): raise Stop(f'unknown field in {name} at {f[1:3]}')
         return out
     def field(s, w, name, label):
         """one field as it is now, looked for at its place only"""
         where = T.OPTIONAL.get(name) or T.WINDOWS[name]; x, y = next((x, y) for x, c in where.items() for y, t in c.items() if t == label); a, b, r, e = W.rect(w); x0, y0 = max(x - 5, 0), max(y - 5, 0)
-        p = F.Picture(*W.grab(a + x0, b + y0, min(640, r - a - x0), min(90 if label in T.TALL else 34, e - b - y0)))
-        f = next((f for f in F.fields(p) if abs(f[1] + x0 - x) <= 1 and abs(f[2] + y0 - y) <= 1), None)
+        for _ in range(4):                                    # a box that is just being drawn doesn't look like one
+            p = F.Picture(*W.grab(a + x0, b + y0, min(640, r - a - x0), min(90 if label in T.TALL else 34, e - b - y0)))
+            f = next((f for f in F.fields(p) if abs(f[1] + x0 - x) <= 1 and abs(f[2] + y0 - y) <= 1), None)
+            if f: break
+            time.sleep(0.12)
         return f and (f[0], f[1] + x0, f[2] + y0, f[3], f[4], f[5] and (f[5][0] + x0, f[5][1] + y0))
     def put(s, w, name, label, value):
         """gives a field a value: a choice by its text (or by number, as (number, how many), in lists that depend on others), True or False a tick, a text is typed, also into the list boxes that take text. Gives what the CPS says"""
@@ -370,7 +376,7 @@ class Cps:
         if f[0] == 'check':
             x, y = f[1] + 4, f[2] + 4
             if s.ticked(w, x, y) != value: s.at(w, x, y)
-            if s.ticked(w, x, y) != value: raise Stop(f'{label} could not be ticked')
+            if s.ticked(w, x, y) != value: raise Nothing(f'{label} could not be ticked')
         elif f[0] == 'combo' and label not in T.EDITABLE:
             if isinstance(value, (tuple, list)): s.choose(w, f, *value)
             else:
