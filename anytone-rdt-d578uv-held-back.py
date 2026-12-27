@@ -34,7 +34,7 @@ def lines(r):
     for x in d['Channel']: c = tg[x[9]]; x[10], x[11] = c[3], c[1]
     return d
 def value(r, name, label, k):
-    if k == 'list': n = len(K.CHOICES[name][label]); return {'any': round(r.random(), 4)} if label in ('Busy Lock/TX Permit', 'Squelch Mode') else [r.randrange(n), n]
+    if k == 'list': n = len(K.CHOICES[name][label]); return {'any': round(r.random(), 4)} if label in ('Busy Lock/TX Permit', 'Squelch Mode', 'PTT ID Pause Time[s]') else [r.randrange(n), n]
     if k == 'text': return V.TEXTS[name][label]['random'](r)
     return r.random() < 0.5 if k == 'tick' else {'any': round(r.random(), 4)}
 def windows(r):
@@ -47,7 +47,7 @@ def windows(r):
         name = tab or w; many = w in S.RECORDS
         for row in (1, 2, 3) if many else (1,):
             got = {t: value(r, name, t, k) for t, k in fs if t not in T.EDITABLE or w == 'code'}
-            if w == 'aes': got = {'Encryption Id': str(r.randint(2 + 20 * (row - 1), 20 * row)), **got}
+            if w == 'aes': got = {'Encryption Id': str((1, r.randint(2, 6), r.randint(8, 255))[row - 1]), **got}
             if w == 'arc4': got = {'No.': str(r.randint(2 + 80 * (row - 1), 80 * row)), **got}
             if w == 'channel': got = {t: v for t, v in got.items() if t not in ('Channel Name', 'Receive Frequency', 'Transmit Frequency')}
             first = {}

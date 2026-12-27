@@ -43,6 +43,17 @@ def press(*names, times=1):
         for c in codes: U.keybd_event(c, 0, 1 if c in ext else 0, 0)
         for c in reversed(codes): U.keybd_event(c, 0, 2 | (1 if c in ext else 0), 0)
         time.sleep(0.02)
+SIGNS = {'.': 0xBE, '-': 0xBD, ',': 0xBC, ' ': 0x20, '/': 0xBF, '*': (16, 0x38), '#': (16, 0x33)}
+def key_text(t):
+    """types text with the real keys of a US keyboard: some boxes don't take text that comes as Unicode"""
+    guard()
+    for ch in t:
+        k = SIGNS.get(ch) or (ord(ch) if ch in '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ' else None)
+        if k is None: raise Stop(f'no key for {ch!a}')
+        ks = (k if isinstance(k, tuple) else (16, k) if ch.isalpha() else (k,))
+        for c in ks: U.keybd_event(c, 0, 0, 0)
+        for c in reversed(ks): U.keybd_event(c, 0, 2, 0)
+        time.sleep(0.03)
 def clipboard(clear=False):
     for _ in range(40):
         if U.OpenClipboard(None): break
@@ -334,7 +345,7 @@ class Cps:
         return f and (f[0], f[1] + x0, f[2] + y0, f[3], f[4], f[5] and (f[5][0] + x0, f[5][1] + y0))
     def put(s, w, name, label, value):
         """gives a field a value: a choice by its text (or by number, as (number, how many), in lists that depend on others), True or False a tick, a text is typed, also into the list boxes that take text. Gives what the CPS says"""
-        f = s.field(w, name, label)
+        s.text = None; f = s.field(w, name, label)
         if not f: raise Stop(f'{name} has no {label} now')
         if f[0] == 'off': raise Stop(f'{label} is greyed out')
         if f[0] == 'check':
@@ -351,7 +362,11 @@ class Cps:
                 s.choose(w, f, c.index(value), n)
         elif f[0] == 'combo' and name == 'aes': return s.number(w, f, value)
         elif f[0] == 'combo' and isinstance(value, int): s.seek(w, f, value)
-        else: s.focus(w, f); s.clear(f[0] == 'area'); type_text(value)
+        else:
+            for way in (type_text, key_text):                # every text is read back at once
+                s.focus(w, f); s.clear(f[0] == 'area'); way(value); time.sleep(0.05); s.text = s.text_in(w, f)
+                if s.text or not value.strip() or s.ink(w, f): break
+            else: raise Stop(f'{label} takes nothing')
         press('tab'); time.sleep(0.1); return s.said()
     def count(s, w, f):
         """how many lines an opened list shows: 8 stands for 8 or more"""
@@ -360,21 +375,25 @@ class Cps:
         _, b, _, y = W.rect(q); time.sleep(0.08); press('esc'); time.sleep(0.1); return round((y - b - 2) / 16)
     def text_in(s, w, f):
         """the text of a box, by the clipboard"""
-        s.at(w, f[1] + 12, f[2] + 9); press('home'); press('shift', 'end'); clipboard(True); press('ctrl', 'c'); time.sleep(0.08); return clipboard()
+        s.at(w, f[1] + 12, f[2] + 9); press('ctrl', 'home') if f[0] == 'area' else press('home'); press('ctrl', 'shift', 'end') if f[0] == 'area' else press('shift', 'end'); clipboard(True); press('ctrl', 'c'); time.sleep(0.08); return clipboard()
+    def ink(s, w, f):
+        """whether there is any text in a box, more than the text cursor"""
+        p = s.crop(w, f); return len({i for i in range(2, p.w - 2) for j in range(2, p.h - 2) if max(p.at(i, j)) < 100}) > 2
     def number(s, w, f, value):
         """the number of an AES key. The box empties itself when a number is typed, and a number in use brings up a message: the opened list is clicked, then the arrow key goes on, and the box is read"""
         n = int(value); said = []
-        for first in (min(n, 7), 6, 5, 4):
-            if first > n: continue
+        for first in [k for k in range(min(n, 7), 0, -1)]:   # a number in use brings up a message and turns into Off
             s.at(w, *f[5]); q = until(s.list, 1.5)
             if not q: raise Stop('no list opens')
             time.sleep(0.1); a, b, x, y = W.rect(q)
-            try: s.item(q, first, round((y - b - 2) / 16)); said += s.said() if s.asked() else []; break
+            try: s.item(q, first, round((y - b - 2) / 16))
             except Stop:
                 if not s.asked(): raise
-                said += s.said()                             # the number is in use: another one to start from
-        now = int((s.text_in(w, f) or '0').strip() or 0); s.focus(w, f)
-        for _ in range(abs(n - now)): press('down' if n > now else 'up'); time.sleep(0.05); said += s.said() if s.asked() else []
+            said += s.said() if s.asked() else []; now = (s.text_in(w, f) or '').strip()
+            if now.isdigit(): break
+        else: raise Stop('no free number to start from')
+        s.focus(w, f)
+        for _ in range(abs(n - int(now))): press('down' if n > int(now) else 'up'); time.sleep(0.05); said += s.said() if s.asked() else []
         got = s.text_in(w, f)
         if (got or '').strip() != str(value): raise Stop(f'the number is {got!a}')
         press('tab'); time.sleep(0.1); return said + s.said()
@@ -388,7 +407,7 @@ class Cps:
         s.at(w, *f[5]); q = until(s.list, 1.5)
         if not q: return None
         a, b, x, y = W.rect(q); n = round((y - b - 2) / 16); time.sleep(0.08); press('esc'); time.sleep(0.1)
-        if n < 1: return None
+        if n < 2: return None                               # nothing to choose: the only line is empty or held already
         if n < 8: return [int(u * n), n]
         return [int(u * n), len(s.walk(w, f))]
     def ok(s, w):

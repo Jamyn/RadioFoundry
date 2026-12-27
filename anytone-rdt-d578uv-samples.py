@@ -42,7 +42,9 @@ NEEDS = {
     'AM/FM': {**need(['FM VFO/MEM', 'FM Work Channel', 'FM Monitor'], ('AM/FM Function', 'FM')), **need(['AM VFO/MEM', 'AM Work Channel', 'AmOffset', 'Am SqLevel'], ('AM/FM Function', 'AM(A)'))},
     'Power-on': need(['Startup Zone A', 'Startup Channel A', 'Startup Zone B', 'Startup Channel B'], ('Default Startup Channel', 'On')),
     'alarm': {**need(['Analog Duration of TX[s]', 'Analog Duration of RX[s]', 'Analog ENI Type Select'], ('Analog Emergency Alarm', 'Both')), **need(['Analog Emergency ID'], ('Analog Emergency Alarm', 'Both'), ('Analog ENI Type Select', 'DTMF')), **need(['Analog Emergency Channel'], ('Analog Emergency ENI Send Select', 'Assigned Channel')), **need(['Digital Emergency Channel'], ('Digital Emergency ENI Send Select', 'Assigned Channel'))},
-    '5tone': need(['Stop Time Length[ms]'], ('Stop Code', 'B')), 'scan': {**need(['Priority Channel 1'], ('Priority Channel Select', K.CHOICES['scan']['Priority Channel Select'][1])), **need(['Priority Channel 2'], ('Priority Channel Select', K.CHOICES['scan']['Priority Channel Select'][2]))},
+    '5tone': {**need(['Stop Time Length[ms]'], ('Stop Code', 'B')), **need(['PTT ID Pause Time[s]'], ('Auto Reset Time[s]', '250')), **need(['BOT Standard', 'BOT Time Of Tone[ms]'], ('BOT Encode ID', '34567')), **need(['EOT Standard', 'EOT Time Of Tone[ms]'], ('EOT Encode ID', '45678')),
+              **need(['Information Function Option', 'Information Decoding Response', 'Information Function Name'], ('Information ID', '23456'))}, 'dtmf': need(['PTT ID Pause Time[s]'], ('Auto Reset Time[s]', '250')),
+     'scan': {**need(['Priority Channel 1'], ('Priority Channel Select', K.CHOICES['scan']['Priority Channel Select'][1])), **need(['Priority Channel 2'], ('Priority Channel Select', K.CHOICES['scan']['Priority Channel Select'][2]))},
     'channel': {**need(['Analog APRS PTT Mode', 'Analog APRS Report Freq'], ('APRS Report Type', 'Analog')), **need(['Digital APRS PTT Mode', 'Digital APRS Report Channel'], ('APRS Report Type', 'Digital')), **need(['ARC4 Encryption Code'], ('Extend Encryption Type', 'ARC4')), **need(['DTMF ID'], ('Optional Signal', 'DTMF')), **need(['2Tone ID', '2TONE Decode'], ('Optional Signal', '2Tone')),
                 **need(['5Tone ID', 'R5toneBot', 'R5ToneEot'], ('Optional Signal', '5Tone')), **need(['PTT ID', 'Squelch Mode'], ('Optional Signal', 'DTMF')), **need(['Custom Scrambler'], ('Scrambler Set', 'customize')), **need(['Decode Tone'], ('CTCSS/DCS Decode', 'DCS')), **need(['Encode Tone'], ('CTCSS/DCS Encode', 'DCS'))},
 }
@@ -137,7 +139,7 @@ def rounds(group, name, boxes, first, last, start='filled'):
         out.append(sample(group, f'{name}-{k + 1:03}', start, *[soft(w, row, a + b, tab) for (w, tab, row), (a, b) in steps.items()]))
     return out
 def sweep():
-    boxes = list_boxes(); LONG = 60; kinds = [b for b in boxes if b[4] == 'Channel Type']; out = rounds('sweep', 'channel-type', kinds, 0, 4); boxes = [b for b in boxes if b not in kinds]; plain = [b for b in boxes if not b[3]]; needy = [b for b in boxes if b[3]]
+    boxes = list_boxes(); LONG = 60; kinds = [b for b in boxes if b[4] == 'Channel Type']; out = rounds('sweep', 'channel-type', kinds, 0, 4); pauses = [b for b in boxes if b[4] == 'PTT ID Pause Time[s]']; out += rounds('sweep', 'pause', pauses, 0, max(b[5] for b in pauses)); boxes = [b for b in boxes if b not in kinds + pauses]; plain = [b for b in boxes if not b[3]]; needy = [b for b in boxes if b[3]]
     short = lambda xs, f: [b for b in xs if b[5] <= LONG and f(b)]; longest = lambda xs: max(b[5] for b in xs)
     tabs = short(plain, lambda b: b[0] == 'optional'); rest = short(plain, lambda b: b[0] != 'optional')
     for name, xs in (('tabs', tabs), ('windows', rest)): out += rounds('sweep', name, xs, 0, longest(xs))
@@ -189,6 +191,7 @@ def records():
         for n in sorted({x for x in (1, 2, 3, 8, 9, 16, 17, 33, 100, 129, 257, 1000, most - 1, most) if x <= most}): out.append(sample('records', f'{slug(kind)}-count-{n}', 'new', ['import', {kind: [line(kind, k, k) for k in range(1, n + 1)]}]))
         for n in sorted({x for x in (2, 3, 8, 9, 17, 33, 129, 1000, most) if x <= most}): out.append(sample('records', f'{slug(kind)}-place-{n}', 'new', ['import', {kind: [line(kind, 5, n)]}]))
         out.append(sample('records', f'{slug(kind)}-gaps', 'new', ['import', {kind: [line(kind, k, k) for k in (1, 2, 4, 7, 11, 16) if k <= most]}])); out.append(sample('records', f'{slug(kind)}-backwards', 'new', ['import', {kind: [line(kind, 6 - k, k) for k in range(1, 6)]}]))
+    for i, n in enumerate(('2147483647', '2147483648', '12345678901234', '98765432109876')): out.append(sample('records', f'book-number-{i + 1}', 'new', ['import', {'AnalogAddressBook': [['1', n, 'BOOK X']]}]))
     ch = [dict(no=k, name=f'CH {k}', rx=f'{430 + k / 80:.5f}', tx=f'{430 + k / 80:.5f}') for k in range(1, 401)]; ids = [('1234561', 'ID ALPHA')]; tgs = [contact(k, 100 + k, f'TG {k}') for k in range(1, 101)]
     def of(id, **k):
         d = lists(ch, tgs, ids, k.get('zones', []), k.get('scans', []), k.get('groups', [])); r = {n: v for n, v in d.items() if v}; r.update(k.get('more', {})); return sample('records', id, 'new', ['import', r])
@@ -237,12 +240,15 @@ def texts():
     return out
 # ---- tables inside windows, reached by clicks
 def cell_groups():
-    hk = 'hotkey'; key = lambda r, *cells: ['cells', hk, [661, 43], [[x, 103 + 19 * (r - 1), v] for x, v in cells]]; out = []
+    hk = 'hotkey'; out = []
+    for j, n in enumerate((1, 2, 3, 9, 16)): out.append(sample('cell', f'5tone-information-{n}', 'new', win('5tone', 1, ('Information ID NO.', str(n)), ('Information ID', str(10001 + 1111 * n)), ('Information Function Option', K.CHOICES['5tone']['Information Function Option'][1 + j]), ('Information Function Name', f'INFO {n}'))))
+    out.append(sample('cell', '5tone-information-two', 'new', *[win('5tone', 1, ('Information ID NO.', str(n)), ('Information ID', str(10001 + 1111 * n)), ('Information Function Name', f'INFO {n}')) for n in (1, 2)]))
+    key = lambda r, *cells: ['cells', hk, [661, 43], [[x, 103 + 19 * (r - 1), v] for x, v in cells]]
     for i, r in enumerate((1, 3)):
         for m in range(13): out.append(sample('cell', f'hotkey-menu-{m + 1}-{"ab"[i]}', ('new', 'filled')[i], key(r + 6 * i, (118, [1, 2]), (194, [m, 13]))))
     for x, y, t, i in ((200, 103, 'STATE X', 1), (200, 141, 'State of 3', 3)): out.append(sample('cell', f'hotkey-state-{i}', 'new', ['cells', hk, [401, 43], [[x, y, t]]]))
     for r in (1, 2, 9):
-        for x, t, v in ((97, 'first', '700.5'), (180, 'second', '1000.0'), (295, 'response', [1, 3]), (295, 'answer', [2, 3]), (480, 'name', 'DEC A')): out.append(sample('cell', f'2tone-decode-{t}-{r}', 'new', ['cells', '2tone', [320, 44], [*([[97, 103 + 19 * (r - 1), '700.5']] if x == 295 else []), [x, 103 + 19 * (r - 1), v]]]))
+        for x, t, v in ((97, 'first', '700.5'), (180, 'second', '1000.0'), (295, 'response', [1, 3]), (295, 'answer', [2, 3]), (480, 'name', 'DEC A')): out.append(sample('cell', f'2tone-decode-{t}-{r}', 'new', ['cells', '2tone', [320, 44], [*([[97, 103 + 19 * (r - 1), '700.5']] if x != 97 else []), [x, 103 + 19 * (r - 1), v]]]))
     quick = lambda r, *cells: ['cells', hk, [140, 43], [[x, 103 + 19 * (r - 1), v] for x, v in cells]]
     for r in (1, 2, 4):
         for k in range(4): out.append(sample('cell', f'quick-call-type-{k}-{r}', 'filled', quick(r, (98, [k, 4]))))

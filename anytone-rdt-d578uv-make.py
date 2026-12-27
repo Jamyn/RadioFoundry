@@ -20,6 +20,13 @@ class Maker:
         """a CPS that was just started, since New and Open leave something of the codeplug before in it. The options last"""
         if not s.usual or not s.c.alive(): s.start()
         else: s.c.restart()
+        s.do_new()                                            # Open alone doesn't clear the AM channels, not even after a new start
+    def clean(s, path, want):
+        """opens a baseline and makes sure that nothing of an earlier codeplug is in it: saved again it has to have the same SHA-256"""
+        for _ in range(3):
+            s.fresh(); s.c.load(path); q = s.tmp + '\\check.rdt'; s.c.save(q)
+            if digest(q)['sha256'] == want['sha256']: return
+        raise C.Stop('the baseline is not clean')
     def step(s, what, *a): return getattr(s, 'do_' + what.replace('-', '_'))(*a)
     # steps: each gives what it entered, and what the CPS said
     def do_import(s, data):
@@ -39,14 +46,14 @@ class Maker:
             try: said += c.put(w, table, label, v)
             except C.Crash: raise
             except C.Stop as e: raise C.Stop(f'{table}, {label} = {v!a}: {e}')
-            entered.append([label, v])
+            entered.append([label, v] + ([c.text] if c.text is not None else []))
         looks = {}
         for _ in range(2):                                    # a field with the focus looks otherwise, so each is taken twice, with the focus elsewhere
             time.sleep(0.1); C.press('tab'); time.sleep(0.1); p = c.picture(w)
-            for label, _ in entered:
+            for label, *_ in entered:
                 f = c.field(w, table, label)
                 if f: looks.setdefault(label, []).append(p.crop(*f[1:5]))
-        said += c.ok(w); s.looks.append((name, tab, row, looks)); return dict(entered=entered, passed_over=passed, said=said)
+        said += c.ok(w); s.texts.update({(name, tab, row, e[0]): e[2] for e in entered if len(e) > 2}); s.looks.append((name, tab, row, looks)); return dict(entered=entered, passed_over=passed, said=said)
     def do_cells(s, name, tab, cells):
         """cells of a table inside a window: tab is where to click first, a cell is x, y and its value"""
         c = s.c; w = c.open(name); said = []
@@ -101,18 +108,17 @@ class Maker:
     def base(s, name, steps):
         """makes a baseline once in this job; later it is only opened"""
         if name not in s.bases:
-            p = f'{s.tmp}\\{name}.rdt'; s.written, s.looks, s.tables, s.friends = [], [], [], None
+            p = f'{s.tmp}\\{name}.rdt'; s.written, s.looks, s.tables, s.friends, s.texts = [], [], [], None, {}
             s.fresh()
-            if name == 'new': s.do_new()                      # File, New with all options on: what a freshly installed CPS starts with isn't the same
-            else: s.c.load(s.bases['new'][0])
+            if name != 'new': s.c.load(s.bases['new'][0])
             log = []; s.log = log
             for st in steps: log.append([st, s.step(*st)])
             s.c.save(p); h = digest(p); s.fresh(); s.c.load(p); again = s.read_again('baseline-' + name); s.bases[name] = (p, h, log + [again])
-            if any(w['other'] for w in again if w['window'] not in ('aes', 'arc4', 'dtmf')): raise C.Stop(f'the baseline comes back otherwise: {[(w["window"], w["row"], w["other"]) for w in again if w["other"]]}')
+            if any(w['other'] for w in again if w['window'] not in ('aes', 'arc4')): raise C.Stop(f'the baseline comes back otherwise: {[(w["window"], w["row"], w["other"]) for w in again if w["other"]]}')
         return s.bases[name]
     def sample(s, x, base_steps):
         """makes one sample and reads it back; gives its record"""
-        began = time.time(); path, base, _ = s.base(x['base'], base_steps); s.written, s.looks, s.tables, s.friends = [], [], [], None; s.fresh(); s.c.load(path); r = dict(id=x['id'], base=x['base'], base_sha256=base['sha256'], steps=[])
+        began = time.time(); path, base, _ = s.base(x['base'], base_steps); s.written, s.looks, s.tables, s.friends = [], [], [], None; s.clean(path, base); r = dict(id=x['id'], base=x['base'], base_sha256=base['sha256'], steps=[])
         c = s.c; s.log = r['steps']
         for st in x['steps']: r['steps'].append(dict(step=st, **s.step(*st)))
         p = f"{s.out}\\samples\\{x['id']}.rdt"; s.c.save(p); r.update(digest(p)); r['like_base'] = r['sha256'] == base['sha256']; title = W.text(s.c.main); made = time.time()
@@ -133,7 +139,13 @@ class Maker:
                     if f and any(F.alike(c.crop(w, f), q) for q in left[label]): same[label] = True; del left[label]
                 if not left: break
                 C.press('tab'); time.sleep(0.1)
-            p = c.picture(w); open(f'{s.out}\\pictures\\{name}-{i}.png', 'wb').write(png(p)); c.shut(); out.append(dict(window=window, tab=tab, row=row, same=sorted(same), other=sorted(left)))
+            p = c.picture(w); open(f'{s.out}\\pictures\\{name}-{i}.png', 'wb').write(png(p)); kept = {}
+            for (a, b, r, label), t in s.texts.items():       # texts are also read, as text
+                if (a, b, r) == (window, tab, row):
+                    f = c.field(w, tab or window, label); kept[label] = c.text_in(w, f) if f and f[0] in ('text', 'area') and not c.greyed(w, f) else None
+                    if kept[label] == t and t: left.pop(label, None); same[label] = True
+                    elif t: same.pop(label, None); left[label] = 1
+            c.shut(); out.append(dict(window=window, tab=tab, row=row, same=sorted(same), other=sorted(left), texts=kept))
         if s.friends:
             c = s.c; w = c.open('friend'); c.at(w, 200, 69); time.sleep(0.2); q = c.crop(w, ('', 340, 52, 430, 380, None)); open(f'{s.out}\\pictures\\{name}-friends.png', 'wb').write(png(q)); same = F.alike(q, s.friends); c.shut(); out.append(dict(window='friend', tab='', row='table', same=['friends'] * same, other=['friends'] * (not same)))
         for i, (window, tab, looks) in enumerate(s.tables):
@@ -152,8 +164,9 @@ def some(samples, few):
     return [x for xs in groups.values() for i, x in enumerate(xs) if len(xs) <= n or i in {(2 * j + 1) * len(xs) // (2 * n) for j in range(n)}]
 def notes(r):
     """what of a sample came back otherwise than it was entered, for whoever checks the samples"""
+    texts = [(e[0], e[1], e[2], kept) for s in r['steps'] if s.get('entered') for e in s['entered'] if len(e) > 2 for kept in [next((w['texts'].get(e[0]) for w in r['read_again'] if [w['window'], w['tab'], w['row']] == s['step'][1:4] and e[0] in w.get('texts', {})), None)] if not e[1] == e[2] == kept]
     said = [s.get('said') for s in r['steps'] if s.get('said')]; other = [(w['window'], w['tab'], w['row'], w['other']) for w in r['read_again'] if w['other']]; passed = [s['passed_over'] for s in r['steps'] if s.get('passed_over')]
-    return [f'{r["id"]}\t{k}\t{ascii(v)}' for k, v in (('said', said), ('other', other), ('import', r['import_differs'][:60]), ('passed', passed), ('like the baseline', r['like_base']), ('saved again', None if r['saved_again_same'] else 'differs')) if v]
+    return [f'{r["id"]}\t{k}\t{ascii(v)}' for k, v in (('said', said), ('text: field, typed, taken, kept', texts), ('other', other), ('import', r['import_differs'][:60]), ('passed', passed), ('like the baseline', r['like_base']), ('saved again', None if r['saved_again_same'] else 'differs')) if v]
 def main():
     exe, machine, out, what, groups, part, order, few = sys.argv[1:9]; machine = json.load(open(machine, encoding='utf-8-sig')); P = importlib.import_module('anytone-rdt-d578uv-samples'); xs = P.samples(what); part = tuple(map(int, part.split('/')))
     if groups != 'all': xs = [x for x in xs if x['group'] in groups.split(',')]

@@ -341,14 +341,19 @@ def p_aes(c):
     c.node('AES Encryption Code'); c.keep('aes-list'); p = saved(c, 'aes'); exported(c, 'aes'); c.load(p); c.node('AES Encryption Code'); c.keep('aes-list-opened'); c.node('ARC4 Encryption Code'); c.keep('arc4-list-opened'); saved(c, 'aes-again')
 def p_odd(c):
     """fields that came back otherwise: pictures before OK, after OK and after opening the file again"""
-    c.options(L.ALL); w = c.open('dtmf')
+    c.options(L.ALL); w = c.open('dtmf'); c.put(w, 'dtmf', 'Auto Reset Time[s]', '250')
     for label, v in (('M1', '123A'), ('M2', '456B'), ('M16', '0'), ('DTMF Self ID', '321'), ('Remotely Kill', '3690'), ('PTT ID Pause Time[s]', K.CHOICES['dtmf']['PTT ID Pause Time[s]'][199])): tried(c, label.replace('/', '-'), lambda: c.put(w, 'dtmf', label, v)); c.keep('dtmf-' + label.split('[')[0].replace(' ', '-'))
     say('ok', c.ok(w)); w = c.open('dtmf'); c.keep('dtmf-again'); c.shut(); p = saved(c, 'odd-dtmf'); c.restart(); c.load(p); w = c.open('dtmf'); c.keep('dtmf-opened'); c.shut(); exported(c, 'odd-dtmf')
     start_filled(c); w = c.open('gpsroam'); tried(c, 'lat', lambda: c.put(w, 'gpsroam', 'Latitude Degree', '66')); c.keep('lat'); tried(c, 'long', lambda: c.put(w, 'gpsroam', 'Longtitude Degree', '164')); c.keep('long'); say('ok', c.ok(w)); w = c.open('gpsroam'); c.keep('lat-again'); c.shut(); saved(c, 'odd-gps'); exported(c, 'odd-gps')
+def p_book(c):
+    """which numbers the address book takes by window"""
+    c.options(L.ALL)
+    for n in ('2147483647', '2147483648', '9999999999', '98765432109876'): tried(c, 'book-' + n, lambda: filled_in(c, 'book', 1, ('Number', n), ('Name', 'BOOK X')))
 def p_state(c):
     """what New, Open and a new start leave of the codeplug before"""
     saved(c, 'installed'); c.options(L.ALL); saved(c, 'options'); new = lambda: (c.menu(2), c.box('All data will be reset', 'OK'), time.sleep(0.5)); new(); p = saved(c, 'new'); new(); saved(c, 'new-new'); c.restart(); saved(c, 'restarted'); c.load(p); saved(c, 'restarted-opened')
-    start_filled(c); q = saved(c, 'filled-again'); new(); saved(c, 'new-after-filled'); exported(c, 'new-after-filled'); c.load(p); saved(c, 'opened-after-new'); c.load(q); c.load(p); saved(c, 'opened-after-filled'); c.restart(); saved(c, 'restarted-2'); c.load(p); saved(c, 'restarted-opened-2')
+    start_filled(c); q = saved(c, 'filled-again'); new(); saved(c, 'new-after-filled'); exported(c, 'new-after-filled'); c.load(p); saved(c, 'opened-after-new'); c.load(q); c.load(p); saved(c, 'opened-after-filled'); c.restart(); saved(c, 'restarted-2'); c.load(p); saved(c, 'restarted-opened-2'); c.restart(); new(); saved(c, 'restarted-new'); c.load(p); saved(c, 'restarted-new-opened')
+    G = importlib.import_module('anytone-rdt-d578uv-lists'); d = f'{D}\\air'; os.makedirs(d); G.write(d, {'AMAir': [[str(k), f'{118 + k / 40:.4f}', '1', f'AIR {k}'] for k in range(1, 101)]}); c.imports(d + '\\all.LST'); a = saved(c, 'air'); c.restart(); new(); saved(c, 'air-restarted-new'); c.load(p); saved(c, 'air-restarted-new-opened')
 def p_friend(c):
     """the Friend List: contacts found and added, saved and opened again"""
     start_filled(c); w = c.open('friend')
