@@ -47,19 +47,18 @@ def probe(c, w, f):
     for name, t in (('digits', '1234567890' * 4), ('letters', 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnop'), ('signs', '.,-+*#/@ _;:"\'()<>&%'), ('accents', '\u00e9\u00df\u00d1\u0416\u4e2d\u0395')):
         SO_FAR[:] = [name] + out; c.focus(w, f); C.press('ctrl', 'a'); C.press('delete'); C.type_text(t); time.sleep(0.05); got = copied(); C.press('tab'); time.sleep(0.12); boxes = c.said(); c.focus(w, f); boxes += c.said(); out.append((name, got, 'left', copied(), boxes))
     C.press('ctrl', 'a'); C.press('delete'); C.type_text(first or ''); C.press('tab'); time.sleep(0.1); out.append(('end', c.said())); return out
-def survey(c, w, name, title, texts=True, again=None):
+def survey(c, w, name, title, texts=True, again=None, skip=()):
     """writes down every field of a window. again() starts the CPS anew and gives the window, when some input made the CPS close itself"""
     print('window', name)
     if title not in W.text(w): raise C.Stop(f'another window: {W.text(w)}')
     p = c.picture(w); fs = F.fields(p); open(f'{c.out}/{name}.png', 'wb').write(W.png(p.w, p.h, p.rgb))
     with open(f'{c.out}/{name}.txt', 'w', encoding='utf-8') as o:
         o.write(f'{W.text(w)!r} {W.rect(w)} {len(fs)} fields\n')
-        for n, f in enumerate(fs):
+        for n, f in sorted(enumerate(fs), key=lambda k: k[1][0] in ('text', 'area')):
             try:
-                if f[0] == 'combo':
-                    first = c.held(w, f); rows = c.walk(w, f); at = [i for i, r in enumerate(rows) if F.alike(r, first)]
-                    if at: c.choose(w, f, at[0], len(rows))
-                    o.write(f'{n} {f} choices={len(rows)} held={at}\n'); open(f'{c.out}/{name}-{n:03}.png', 'wb').write(sheet(rows))
+                if f[1:3] in skip: o.write(f'{n} {f} not stepped through\n')
+                elif f[0] == 'combo':
+                    rows = c.walk(w, f); o.write(f'{n} {f} choices={len(rows)}\n'); open(f'{c.out}/{name}-{n:03}.png', 'wb').write(sheet(rows))
                 elif f[0] in ('text', 'area') and texts: SO_FAR.clear(); o.write(f'{n} {f} {probe(c, w, f)}\n')
                 else: o.write(f'{n} {f}\n')
                 boxes = c.said()
@@ -84,7 +83,7 @@ def s_inner(c, name, *clicks):
     for n in clicks: x, y = map(int, n.split('.')); c.at(w, x, y); time.sleep(0.3); survey(c, w, f'{name}-at-{x}', PLACES[name][2], name not in LISTS, lambda: (c.restart(ALL), place(c, name), c.at(c.popup(), x, y), c.popup())[3])
 def s_analog(c, kind):
     """the channel window with another channel type: its analog half"""
-    w = place(c, 'channel'); f = [x for x in F.fields(c.picture(w)) if x[0] == 'combo'][0]; c.choose(w, f, int(kind), 4); C.press('tab'); time.sleep(0.3); survey(c, w, f'channel-type-{kind}', 'Channel Information Edit', texts=kind == '0')
+    w = place(c, 'channel'); f = [x for x in F.fields(c.picture(w)) if x[0] == 'combo'][0]; c.choose(w, f, int(kind), 4); C.press('tab'); time.sleep(0.3); survey(c, w, f'channel-type-{kind}', 'Channel Information Edit', texts=False, skip={(165, 516), (165, 540)})
 class Tee:
     def __init__(s, f): s.f, s.o = f, sys.stdout
     def write(s, t): s.f.write(t); s.f.flush(); s.o.write(t)

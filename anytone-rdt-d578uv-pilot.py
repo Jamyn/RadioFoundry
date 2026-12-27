@@ -34,6 +34,61 @@ def p_grid(c):
     saved(c, 'start'); c.node('Channel'); time.sleep(0.4); c.cell(1, double=False); time.sleep(0.3); c.keep('one-click'); x0, y0, _, _ = W.rect(c.grid)
     c.mouse(x0 + 25, y0 + 45, right=True); time.sleep(0.6); c.keep('right-click-number'); C.press('esc'); time.sleep(0.2); c.mouse(x0 + 105, y0 + 45, right=True); time.sleep(0.6); c.keep('right-click-cell'); C.press('esc')
     c.cell(2, double=False); C.press('delete'); time.sleep(0.6); c.keep('delete-key'); say('delete key says', [W.text(h) for w in c.windows() for h in W.kids(w)])
+def drop(c, w, x, y, name):
+    """opens a list box by its arrow and tells what window its list is"""
+    before = {h: W.rect(h) for h in W.top(c.pid)}; c.at(w, x, y); time.sleep(0.4); lists = [h for h in W.top(c.pid) if h not in before or before[h] != W.rect(h)]
+    say(name, 'opens', [(W.cls(h), W.rect(h)) for h in lists]); W.shot(f'{c.out}/{name}.png'); return lists
+def p_boxes(c):
+    """boxes that End and Home don't move: choosing with the mouse in the opened list"""
+    c.options(L.ALL)
+    def tries(w, name, label, n):
+        for i in list(range(n)) + [0]:
+            f = c.labels(w, name)[label]; before = c.crop(w, f); q = drop(c, w, *f[5], f'{name.replace("/", "-")}-{label.replace("/", "-")}-{i}')
+            if not q: say('no list'); C.press('esc'); continue
+            a, b, x, y = W.rect(q[-1]); C.U.SetCursorPos((a + x) // 2 - 10, b + (2 * i + 1) * (y - b) // (2 * n)); time.sleep(0.1); C.guard((a + x) // 2 - 10, b + (2 * i + 1) * (y - b) // (2 * n))
+            C.U.mouse_event(2, 0, 0, 0, 0); C.U.mouse_event(4, 0, 0, 0, 0); time.sleep(0.3); say(label, i, 'boxes', c.said(), 'changed', not F.alike(before, c.crop(w, f))); W.shot(f'{c.out}/{name.replace("/", "-")}-{label.replace("/", "-")}-{i}-after.png')
+    w = c.open('optional'); c.tab(w, 'AM/FM'); tries(w, 'AM/FM', 'AM/FM Function', 4); c.tab(w, 'Auto repeater'); tries(w, 'Auto repeater', 'Auto Repeater A', 3); c.shut()
+    w = c.open('gpsroam'); tries(w, 'gpsroam', 'OnOff', 2); tries(w, 'gpsroam', 'North or South', 2); c.shut(); w = c.open('aprs'); tries(w, 'aprs', 'North or South', 2); tries(w, 'aprs', 'East or West Hemisphere', 2); c.shut()
+    w = c.open('channel'); tries(w, 'channel', 'Channel Type', 4)
+    for label in ('CTCSS/DCS Decode', 'CTCSS/DCS Encode'): tries(w, 'channel', label, 3)
+    c.shut()
+def p_model(c):
+    """the windows that change model, band, mode and functions: what they offer, whether the file changes, and whether it lasts"""
+    say('options at the start', c.options(L.ALL)[0]); saved(c, 'options-all'); c.menu(45); c.popup(); c.keep('options-again'); c.shut(); c.restart(); say('options after a new start', c.options(())[0]); saved(c, 'options-none')
+    c.menu(11); w = c.popup()
+    for i, y in enumerate((78, 102)): drop(c, w, 398, y, f'model-list-{i}'); C.press('esc')
+    c.keep('model'); c.shut(); c.menu(40); w = c.popup(); c.keep('mode'); fs = F.fields(c.picture(w)); say('mode', fs)
+    for f in fs[:1]: c.at(w, f[1] + 4, f[2] + 4); c.keep('mode-changed')
+    c.button(w, 'OK'); say(c.said()); c.shut(); saved(c, 'mode-changed'); c.menu(41); w = c.popup(); fs = F.fields(c.picture(w)); say('extended', fs)
+    for f in fs: c.at(w, f[1] + 4, f[2] + 4)
+    c.keep('extended'); c.button(w, 'OK'); say(c.said()); c.shut(); p = saved(c, 'extended-all'); c.restart(); c.menu(40); c.popup(); c.keep('mode-new-start'); c.shut(); c.menu(41); c.popup(); c.keep('extended-new-start'); c.shut(); c.load(p)
+    c.menu(40); c.popup(); c.keep('mode-opened'); c.shut(); c.menu(41); c.popup(); c.keep('extended-opened'); c.shut(); saved(c, 'opened-again')
+    for i, t in ((50, 'zone-hide'), (51, 'talker-alias')):
+        for b in ('All Checked', 'All UNChecked'): c.menu(i); w = c.popup(); c.button(w, b); c.keep(t); c.button(w, 'Ok'); time.sleep(0.5); say(t, b, c.said()); c.shut(); saved(c, t + b.replace(' ', '-'))
+    c.menu(44); w = c.popup(); f = F.fields(c.picture(w)); say('default channel', f); c.focus(w, f[0]); C.press('ctrl', 'a'); C.type_text('PILOT DEFAULT'); C.press('tab'); c.keep('default-channel'); say(c.ok(w)); p = saved(c, 'default-channel')
+    c.cell(3); w = c.popup(); c.keep('channel-3-new'); c.shut(); c.restart(); c.menu(44); w = c.popup(); c.keep('default-new-start'); c.shut(); c.load(p); c.menu(44); w = c.popup(); c.keep('default-opened')
+def p_cells(c):
+    """grids inside windows: whether a click and typing change a cell"""
+    c.options(L.ALL); w = c.open('hotkey'); c.keep('hotkey')
+    for x in (60, 150, 240): c.at(w, x, 45); c.keep(f'hotkey-{x}'); say('hotkey tab', x, F.fields(c.picture(w)))
+    c.shut(); w = c.open('optional'); c.tab(w, 'Power-on'); c.keep('power-on')
+    f = c.labels(w, 'Power-on')['Power-on Interface']; c.choose(w, f, 1, 3); C.press('tab'); c.keep('power-on-char'); say('power-on', F.fields(c.picture(w))); c.shut()
+    for name, tabs in (('2tone', (60, 150)), ('5tone', ()), ('dtmf', ()), ('gpsroam', (60, 150)), ('aprs', ())):
+        w = c.open(name); c.keep(name)
+        for x in tabs: c.at(w, x, 45); c.keep(f'{name}-{x}'); say(name, 'tab', x, F.fields(c.picture(w)))
+        for (xs, top, step, n, what) in T.LINES.get(name, []):
+            for x in xs: c.at(w, x + 20, top + 8); C.press('ctrl', 'a'); C.type_text('123'); C.press('tab'); time.sleep(0.2); say(name, what, x, c.said())
+            c.keep(name + '-typed')
+        say(name, c.ok(w)); w = c.open(name); c.keep(name + '-again'); c.shut()
+def p_import(c, kind='all'):
+    """lists by CSV import: what I write, and what the export then holds"""
+    c.options(L.ALL); G = importlib.import_module('anytone-rdt-d578uv-lists'); d = f'{D}\\in'; os.makedirs(d); G.write(d, G.pilot()); say(c.imports(d + '\\all.LST')); c.keep('imported'); p = saved(c, 'imported'); exported(c, 'exported'); c.restart(L.ALL); c.load(p); exported(c, 'opened'); saved(c, 'again')
+    for x in G.compare(d, f'{D}\\opened'): say(*x)
+def p_others(c):
+    """the exports for other programs, and opening a .dcf file"""
+    c.options(L.ALL)
+    for i in (49, 52, 53):
+        c.menu(i); time.sleep(1.5); c.keep(f'menu-{i}'); ws = c.windows(); say(i, [(W.cls(w), W.text(w), [W.text(h) for h in W.kids(w) if 'button' in W.cls(h).lower()]) for w in ws]); c.shut()
 def main():
     exe, out, what = sys.argv[1:4]; os.makedirs(out, exist_ok=True); os.makedirs(D, exist_ok=True); sys.stdout = L.Tee(open(out + '/said.txt', 'w', encoding='utf-8')); say('screen:', C.screen(1920, 1080)); c = C.Cps(exe, out)
     def late(): say('too late: stopped by the clock'); W.shot(out + '/too-late.png'); c.p.kill(); os._exit(4)

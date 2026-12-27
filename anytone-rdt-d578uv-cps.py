@@ -223,9 +223,6 @@ class Cps:
             if F.alike(n, now): raise Stop(f'stuck at choice {len(rows)}')
             rows.append(n); now = n
         return rows
-    def held(s, w, f):
-        """the picture of the value a combo box holds, highlighted: leave the field with Tab and come back"""
-        s.focus(w, f); press('tab'); time.sleep(0.05); press('shift', 'tab'); time.sleep(0.1); return s.crop(w, f)
     def choose(s, w, f, i, of):
         """takes choice i of a list that is known to have so many"""
         if not 0 <= i < of: raise Stop('no such choice')

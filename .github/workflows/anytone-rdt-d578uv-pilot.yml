@@ -4,7 +4,7 @@ name: AnyTone D578UV pilot
 on:
   push:
     branches: [evidence/anytone-rdt-d578uv]
-    paths: [anytone-rdt-d578uv-pilot.py, .github/workflows/anytone-rdt-d578uv-pilot.yml]
+    paths: [anytone-rdt-d578uv-pilot.py, anytone-rdt-d578uv-lists.py, .github/workflows/anytone-rdt-d578uv-pilot.yml]
 permissions:
   contents: read
 jobs:
@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        what: [records, grid]
+        what: [boxes, model, cells, import, others]
     timeout-minutes: 25
     defaults:
       run:
