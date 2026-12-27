@@ -27,6 +27,9 @@ class Box(C.Cps):
             elif k == 'end': s.i = last; s.lit = True; s.byarrow = False
             elif k == 'home' and s.byarrow and s.i == last: s.here = False
             elif k == 'home': s.i = 0; s.lit = True
+    def pick(s, w, f, i, of):
+        if of != len(s.c): raise C.Stop('the list has another length')
+        s.i = i
 class Combos(unittest.TestCase):
     def test_walk_and_choose(s):
         f = ('combo', 0, 0, 20, 12, (0, 0))

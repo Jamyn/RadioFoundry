@@ -81,8 +81,8 @@ LINES = {
     'roamzone': [((14, 68), 94, 17, 23, ('available: No.', 'available: Name')), ((342, 396), 94, 17, 23, ('member: No.', 'member: Name'))],
     'group': [((22, 223), 102, 17, 15, ('available: Name', 'available: TG/DMR ID')), ((350, 551), 102, 17, 15, ('member: Name', 'member: TG/DMR ID'))],
     'friend': [((342, 396, 596, 676), 54, 17, 22, ('No.', 'Name', 'column 3', 'column 4'))],
-    '5tone': [((133, 420, 527, 647), 421, 19, 6, ('Encode ID', 'Encode Standard', 'Time Of Encode Tone[ms]', 'Name'))],
-    '2tone': [((344, 433, 522), 114, 19, 11, ('1st Tone Frequency[Hz]', '2nd Tone Frequency[Hz]', 'Name'))],
+    '5tone': [((133, 420, 527, 647), 402, 19, 7, ('Encode ID', 'Encode Standard', 'Time Of Encode Tone[ms]', 'Name'))],
+    '2tone': [((344, 433, 522), 95, 19, 12, ('1st Tone Frequency[Hz]', '2nd Tone Frequency[Hz]', 'Name'))],
     'aprs': [((678, 745, 812), 485, 24, 7, ('Receive Filter', 'Call Sign', 'SSID'))],
 }
 # where a window is opened: item of the tree, whether a line of the list is double-clicked, title. The title of a record's window ends with its number
@@ -93,3 +93,4 @@ PLACES = {'channel': ('Channel', 1, 'Channel Information Edit'), 'zone': ('Zone'
     'digital': ('Digital Contact List 1', 1, 'Digital Contact Edit'), 'friend': ('Friend List', 0, 'Friend List Edit'), 'alias': ('Talk Alias Settings', 0, 'Talk Alias Settings'), 'book': ('Analog Address Book', 1, 'Analog Address Book Edit'), '5tone': ('5Tone Setting', 0, '5Tone'),
     '2tone': ('2Tone Setting', 0, '2Tone'), 'dtmf': ('DTMF Setting', 0, 'DTMF')}
 TABS = list(OPTIONAL)
+TALL = {'Content', 'Digipeater Path', 'Enter Your Sending Text', 'GPS Template Text', 'standard (shown only)', 'found contacts'}      # text areas higher than a line

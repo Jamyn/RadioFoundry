@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        what: [records, import, moves, filled]
+        what: [import, moves, filled, cells, bands-0, bands-1]
     timeout-minutes: 25
     defaults:
       run:

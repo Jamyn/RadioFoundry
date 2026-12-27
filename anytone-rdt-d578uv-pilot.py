@@ -19,7 +19,7 @@ def one(c, name, values, row=1):
 def p_records(c):
     """one more record in every list, by window"""
     say('options', c.options(L.ALL)); saved(c, 'start')
-    one(c, 'radioid', [('Radio ID', '1234561'), ('Radio ID Name', 'PILOT ID 1')]); one(c, 'contact', [('Name', 'PILOT TG 2'), ('Call Type', 0), ('TG/DMR ID', '4660'), ('Call Alert', 1)], 2)
+    one(c, 'radioid', [('Radio ID', '1234561'), ('Radio ID Name', 'PILOT ID 1')]); one(c, 'contact', [('Name', 'PILOT TG 2'), ('Call Type', 'Private Call'), ('TG/DMR ID', '4660'), ('Call Alert', 'Ring')], 2)
     one(c, 'sms', [('Content', 'Pilot message one')]); one(c, 'code', [('Encryption Id', '1A2B'), ('Encryption Key', '3C4D')]); one(c, 'book', [('Number', '5551'), ('Name', 'PILOT BOOK')])
     one(c, 'digital', [('Name', 'PILOT PERSON'), ('TG/DMR ID', '1234567'), ('City', 'Nowhere'), ('Repeater Number', 'ZZ0ZZZ'), ('State/Prov', 'NoState'), ('Country', 'NoLand'), ('Remarks', 'none')])
     one(c, 'offset', [('Offset Frequency[MHz]', '0.60000')]); one(c, 'fm', [('Frequency[MHz]', '99.50')], 2); one(c, 'am', [('Frequency[MHz]', '120.50000'), ('Name', 'PILOT AIR')], 2)
@@ -70,20 +70,21 @@ def p_model(c):
 def p_cells(c):
     """grids inside windows: whether a click and typing change a cell"""
     c.options(L.ALL); w = c.open('hotkey'); c.keep('hotkey')
-    for x in (60, 150, 240): c.at(w, x, 45); c.keep(f'hotkey-{x}'); say('hotkey tab', x, F.fields(c.picture(w)))
+    for x in (401, 661): c.at(w, x, 43); time.sleep(0.3); c.keep(f'hotkey-{x}'); say('hotkey tab', x, F.fields(c.picture(w)))
     c.shut(); w = c.open('optional'); c.tab(w, 'Power-on'); c.keep('power-on')
     f = c.labels(w, 'Power-on')['Power-on Interface']; c.choose(w, f, 1, 3); C.press('tab'); c.keep('power-on-char'); say('power-on', F.fields(c.picture(w))); c.shut()
-    for name, tabs in (('2tone', (60, 150)), ('5tone', ()), ('dtmf', ()), ('gpsroam', (60, 150)), ('aprs', ())):
+    for name, tabs in (('2tone', ((320, 44), (110, 44))), ('5tone', ()), ('dtmf', ()), ('aprs', ()), ('gpsroam', ((298, 123), (190, 123)))):
         w = c.open(name); c.keep(name)
-        for x in tabs: c.at(w, x, 45); c.keep(f'{name}-{x}'); say(name, 'tab', x, F.fields(c.picture(w)))
+        for x, y in tabs: c.at(w, x, y); time.sleep(0.3); c.keep(f'{name}-{x}'); say(name, 'tab', x, F.fields(c.picture(w)))
         for (xs, top, step, n, what) in T.LINES.get(name, []):
-            for x in xs: c.at(w, x + 20, top + 8); C.press('ctrl', 'a'); C.type_text('123'); C.press('tab'); time.sleep(0.2); say(name, what, x, c.said())
+            for x in xs: c.at(w, x + 20, top + 8, double=name == '5tone'); time.sleep(0.2); W.shot(f'{c.out}/{name}-{x}-clicked.png'); C.press('ctrl', 'a'); C.type_text('123'); C.press('tab'); time.sleep(0.2); say(name, what, x, c.said())
             c.keep(name + '-typed')
+        if name == 'gpsroam': c.shut(); continue
         say(name, c.ok(w)); w = c.open(name); c.keep(name + '-again'); c.shut()
 def p_import(c, kind='all'):
     """lists by CSV import: what I write, and what the export then holds"""
     c.options(L.ALL); G = importlib.import_module('anytone-rdt-d578uv-lists'); d = f'{D}\\in'; os.makedirs(d); G.write(d, G.pilot()); say(c.imports(d + '\\all.LST')); c.keep('imported'); p = saved(c, 'imported'); exported(c, 'exported'); c.restart(L.ALL); c.load(p); exported(c, 'opened'); saved(c, 'again')
-    for x in G.compare(d, f'{D}\\opened'): say(*x)
+    for x in G.compare(d, f'{D}\\opened'): say(ascii(x))
 def p_others(c):
     """the exports for other programs, and opening a .dcf file"""
     c.options(L.ALL)
@@ -102,7 +103,7 @@ def p_moves(c):
 def p_filled(c):
     """windows whose choices depend on other lists or settings, on a filled codeplug"""
     start_filled(c)
-    for name in ('zone', 'scan', 'channel', 'friend', 'roamzone', 'gpsroam', 'arc4', 'code', 'aes', 'group'):
+    for name in ('zone', 'scan', 'channel', 'friend', 'roamzone', 'gpsroam', 'arc4', 'code', 'aes', 'group', 'contact', 'digital', 'am', 'fm', 'roamch', 'offset'):
         w = c.open(name); c.keep(name); fs = F.fields(c.picture(w)); say(name, fs)
         for n, f in enumerate(fs):
             if f[0] == 'combo':
@@ -114,6 +115,18 @@ def p_filled(c):
         c.tab(w, tab); c.keep(tab.replace('/', '-'))
         for label, f in c.labels(w, tab).items():
             if f[0] == 'combo' and label not in C.importlib.import_module('anytone-rdt-d578uv-choices').CHOICES.get(tab, {}): drop(c, w, *f[5], f'{tab}-{label}'.replace('/', '-').replace(' ', '-')); C.press('esc'); time.sleep(0.1)
+def p_bands(c, model):
+    """model and band: every choice, what changes in the window, and whether the file changes and keeps it"""
+    c.options(L.ALL); p0 = saved(c, 'start'); c.menu(11); w = c.popup(); fs = [f for f in F.fields(c.picture(w)) if f[0] == 'combo']; say(fs); c.choose(w, fs[0], int(model), 2); C.press('tab'); time.sleep(0.3); say(c.said()); rows = c.walk(w, fs[1]); say('bands', len(rows)); open(f'{c.out}/bands.png', 'wb').write(L.sheet(rows)); n = len(rows)
+    c.shut()
+    for i in range(n):
+        c.menu(11); w = c.popup(); c.choose(w, fs[0], int(model), 2); C.press('tab'); time.sleep(0.2); c.choose(w, fs[1], i, n); C.press('tab'); time.sleep(0.3); c.keep(f'band-{i}'); c.button(w, 'OK'); time.sleep(0.8); c.keep(f'band-{i}-ok')
+        for _ in range(4):
+            b = c.asked()
+            if not b: break
+            say(i, 'box', [W.text(h) for h in W.kids(b)]); yes = next((h for h in W.kids(b) if W.cls(h) == 'Button' and W.text(h).replace('&', '') in ('Yes', 'OK')), None); W.post(yes, 0xF5); time.sleep(0.8)
+        time.sleep(0.5); say(i, 'title', W.text(c.main), 'alive', c.alive()); c.keep(f'band-{i}-after'); p = saved(c, f'band-{i}')
+        if i % 4 == 1: c.load(p0); say('back', W.text(c.main)); c.load(p); say('again', W.text(c.main)); saved(c, f'band-{i}-again')
 def main():
     exe, out, what = sys.argv[1:4]; os.makedirs(out, exist_ok=True); os.makedirs(D, exist_ok=True); sys.stdout = L.Tee(open(out + '/said.txt', 'w', encoding='utf-8')); say('screen:', C.screen(1920, 1080)); c = C.Cps(exe, out)
     def late(): say('too late: stopped by the clock'); W.shot(out + '/too-late.png'); c.p.kill(); os._exit(4)

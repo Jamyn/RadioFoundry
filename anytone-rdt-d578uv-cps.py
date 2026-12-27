@@ -2,7 +2,7 @@
 # Copyright (c) 2026 The RadioFoundry Authors
 """Starts the CPS and works it through its windows. Items that read or write a radio, update firmware or talk to a phone are refused by number."""
 import ctypes, importlib, json, os, re, subprocess, sys, time
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); W = importlib.import_module('anytone-rdt-d578uv-win'); F = importlib.import_module('anytone-rdt-d578uv-fields'); T = importlib.import_module('anytone-rdt-d578uv-table'); U = W.U
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); W = importlib.import_module('anytone-rdt-d578uv-win'); F = importlib.import_module('anytone-rdt-d578uv-fields'); T = importlib.import_module('anytone-rdt-d578uv-table'); K = importlib.import_module('anytone-rdt-d578uv-choices'); U = W.U
 REFUSED = {27, 31, 32, 37, 42, 43, 46, 47}       # Set COM, Read From Radio, Write To Radio, APRS Information Manager, Firmware Upgrade, Boot Image, Standby pictures
 LOOK_ONLY = {43, 46, 47}                         # Boot Image, Standby pictures: may be opened to look; nothing in them is pressed
 REFUSED_NODES = {'Local Information'}             # it opens the communication port as soon as it is clicked
@@ -227,9 +227,22 @@ class Cps:
             rows.append(n); now = n
         return rows
     def choose(s, w, f, i, of):
-        """takes choice i of a list that is known to have so many"""
+        """takes choice i of a list that must have so many: a short one with the mouse in the opened list, a long one with the keyboard"""
         if not 0 <= i < of: raise Stop('no such choice')
-        s.ends(w, f); press('down', times=i); time.sleep(0.1)
+        if of > 8:
+            last, _ = s.ends(w, f); press('down', times=i); time.sleep(0.1)
+            if i == of - 1 and not F.alike(s.crop(w, f), last): raise Stop('the list has another length')
+        else: s.pick(w, f, i, of)
+    def pick(s, w, f, i, of):
+        """opens the list and clicks its choice i. A list opens with 8 lines of 16 pixels at most, so its height tells how many choices there are"""
+        s.at(w, *f[5]); q = until(s.list, 1.5)
+        if not q: raise Stop('no list opens')
+        time.sleep(0.08); a, b, x, y = W.rect(q)
+        if abs(y - b - 16 * of - 2) > 3: press('esc'); raise Stop(f'the list has {(y - b - 2) / 16} choices, not {of}')
+        U.SetCursorPos(x - 24, b + 16 * i + 9); time.sleep(0.06); guard(x - 24, b + 16 * i + 9); U.mouse_event(2, 0, 0, 0, 0); U.mouse_event(4, 0, 0, 0, 0)
+        if not until(lambda: not s.list(), 1.5): raise Stop('the list stays open')
+        time.sleep(0.08)
+    def list(s): return next((h for h in W.top(s.pid) if W.cls(h).startswith('F3 MdcPopup')), None)
     def tab(s, w, name, bt=True):
         """chooses a tab of Optional Setting. The row of the chosen tab moves to the bottom, the others follow in turn; the window opens at GPS/Ranging"""
         order = ['Work Mode'] + ['BT'] * bt + ['STE', 'AM/FM', 'Power Save', 'Key Function', 'Other', 'Digital Func', 'Power-on', 'Alert Tone', 'Display', 'GPS/Ranging', 'VFO Scan', 'Auto repeater', 'Record', 'Volume/Audio', 'Alert Tone 1']
@@ -252,16 +265,24 @@ class Cps:
             if t: out[t] = f
             elif not any(abs(f[1] - x) <= 2 and top - 3 <= f[2] <= top + step * (n + 1) for xs, top, step, n, _ in lines for x in xs): raise Stop(f'unknown field in {name} at {f[1:3]}')
         return out
+    def field(s, w, name, label):
+        """one field as it is now, looked for at its place only"""
+        where = T.OPTIONAL.get(name) or T.WINDOWS[name]; x, y = next((x, y) for x, c in where.items() for y, t in c.items() if t == label); a, b, r, e = W.rect(w); x0, y0 = max(x - 5, 0), max(y - 5, 0)
+        p = F.Picture(*W.grab(a + x0, b + y0, min(640, r - a - x0), min(90 if label in T.TALL else 34, e - b - y0)))
+        f = next((f for f in F.fields(p) if abs(f[1] + x0 - x) <= 1 and abs(f[2] + y0 - y) <= 1), None)
+        return f and (f[0], f[1] + x0, f[2] + y0, f[3], f[4], f[5] and (f[5][0] + x0, f[5][1] + y0))
     def put(s, w, name, label, value):
-        """gives a field a value: a number is a choice of its list, True or False a tick, a text is typed. Gives what the CPS says"""
-        f = s.labels(w, name).get(label)
+        """gives a field a value: a choice by its text (or by number, as (number, how many), in lists that depend on others), True or False a tick, a text is typed. Gives what the CPS says"""
+        f = s.field(w, name, label)
         if not f: raise Stop(f'{name} has no {label} now')
         if f[0] == 'off': raise Stop(f'{label} is greyed out')
         if f[0] == 'check':
             x, y = f[1] + 4, f[2] + 4
             if s.ticked(w, x, y) != value: s.at(w, x, y)
             if s.ticked(w, x, y) != value: raise Stop(f'{label} could not be ticked')
-        elif f[0] == 'combo': rows = s.walk(w, f); s.choose(w, f, value, len(rows))
+        elif f[0] == 'combo':
+            if isinstance(value, tuple): s.choose(w, f, *value)
+            else: c = K.CHOICES[name][label]; s.choose(w, f, c.index(value), len(c))
         else: s.focus(w, f); press('ctrl', 'a'); press('delete'); type_text(value)
         press('tab'); time.sleep(0.1); return s.said()
     def ok(s, w):
@@ -273,15 +294,20 @@ class Cps:
     def exports(s, folder):
         """Export All into an empty folder"""
         os.makedirs(folder); s.menu(39); w = s.popup(); s.button(w, 'Export All(Default CSV FileName)'); s.file(folder + '\\all.LST'); s.box('Export &All', 'Yes'); s.box('Export Complete!', 'OK', 300); s.gone(w)
-    def imports(s, lst):
-        """Import From File List; gives what the CPS says"""
-        s.menu(38); s.box('new version CPS', 'OK'); w = s.popup(); s.button(w, 'Import From File List'); s.file(lst); time.sleep(0.5); s.keep('import-list'); s.button(w, 'Import'); said = []
-        while not said or said[-1] != 'done':
-            b = until(lambda: next((x for x in s.windows() if W.cls(x) == '#32770'), None), 60)
-            if not b: raise Stop(f'the import says nothing more: {said}')
-            t = ' '.join(W.text(h) for h in W.kids(b) if W.cls(h) == 'Static').strip(); s.keep('import-box'); said.append(t); s.shut_one(b); time.sleep(0.5)
-            if not any(W.cls(x) == '#32770' for x in s.windows()) and not until(lambda: any(W.cls(x) == '#32770' for x in s.windows()), 4): said.append('done')
+    def imports(s, lst, seconds=300):
+        """Import From File List; gives what the CPS says before "Import Complete!\""""
+        s.menu(38); s.box('new version CPS', 'OK'); w = s.popup(); s.button(w, 'Import From File List'); s.file(lst); s.box('Import From File &List', 'Yes'); said = []; full = until(lambda: s.windows() and s.asked(), 5)
+        if not full: s.keep('import-list'); s.button(w, 'Import')
+        while True:
+            b = until(s.asked, seconds)
+            if not b: raise Stop(f'the import says nothing more: {said[-3:]}')
+            t = ' '.join(W.text(h) for h in W.kids(b) if W.cls(h) == 'Static').strip(); buttons = [W.text(h).replace('&', '') for h in W.kids(b) if W.cls(h) == 'Button']; said.append(t)
+            if len(said) < 4: s.keep('import-box')
+            if buttons != ['OK'] or len(said) > 200: raise Stop(f'the import asks: {said[-3:]} {buttons}')
+            s.shut_one(b)
+            if t == 'Import Complete!': break
         s.gone(w); return said[:-1]
+    def asked(s): return next((x for x in s.windows() if W.cls(x) == '#32770'), None)
     def gone(s, w):
         """the export and import windows close themselves, or else are closed with their button"""
         shown = lambda: U.IsWindow(w) and U.IsWindowVisible(w)
