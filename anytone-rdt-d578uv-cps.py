@@ -6,6 +6,42 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); W = importlib.im
 REFUSED = {27, 31, 32, 37, 42, 43, 46, 47}       # Set COM, Read From Radio, Write To Radio, APRS Information Manager, Firmware Upgrade, Boot Image, Standby pictures
 REFUSED_NODES = {(0, 0, 10)}                     # Local Information: it opens the communication port as soon as it is clicked
 TERMS = re.compile(r'licen[sc]e|agreement|terms of|disclaimer|\bi accept\b', re.I)
+class KI(ctypes.Structure): _fields_ = [('vk', ctypes.c_ushort), ('scan', ctypes.c_ushort), ('flags', ctypes.c_ulong), ('time', ctypes.c_ulong), ('extra', ctypes.c_size_t)]
+class IU(ctypes.Union): _fields_ = [('ki', KI), ('pad', ctypes.c_byte * 32)]
+class INPUT(ctypes.Structure): _fields_ = [('type', ctypes.c_ulong), ('u', IU)]
+VK = dict(tab=9, enter=13, esc=27, space=32, end=35, home=36, left=37, up=38, right=39, down=40, delete=46, back=8, f4=115, ctrl=17, shift=16, alt=18, pgdn=34, pgup=33)
+def type_text(t):
+    """types text as Unicode, whatever the keyboard layout"""
+    raw = t.encode('utf-16-le')
+    for i in range(0, len(raw), 2):
+        for up in (0, 2):
+            k = INPUT(type=1); k.u.ki = KI(0, raw[i] | raw[i + 1] << 8, 4 | up, 0, 0); U.SendInput(1, ctypes.byref(k), ctypes.sizeof(k))
+        time.sleep(0.004)
+def press(*names, times=1):
+    """presses keys together: press('ctrl', 'c')"""
+    codes = [VK.get(n) or ord(n.upper()) for n in names]
+    ext = {33, 34, 35, 36, 37, 38, 39, 40, 46}
+    for _ in range(times):
+        for c in codes: U.keybd_event(c, 0, 1 if c in ext else 0, 0)
+        for c in reversed(codes): U.keybd_event(c, 0, 2 | (1 if c in ext else 0), 0)
+        time.sleep(0.02)
+def clipboard(clear=False):
+    for _ in range(40):
+        if U.OpenClipboard(None): break
+        time.sleep(0.02)
+    else: raise Stop('clipboard is busy')
+    try:
+        if clear: U.EmptyClipboard(); return None
+        U.GetClipboardData.restype = ctypes.c_void_p; W.K.GlobalLock.restype = ctypes.c_void_p; W.K.GlobalLock.argtypes = W.K.GlobalUnlock.argtypes = [ctypes.c_void_p]
+        h = U.GetClipboardData(13)
+        if not h: return None
+        q = W.K.GlobalLock(h); t = ctypes.wstring_at(q); W.K.GlobalUnlock(h); return t
+    finally: U.CloseClipboard()
+def screen(w, h):
+    """asks Windows for a screen of this size; tells the size it has afterwards"""
+    b = ctypes.create_string_buffer(220); ctypes.memmove(ctypes.addressof(b) + 68, (220).to_bytes(2, 'little'), 2)
+    U.EnumDisplaySettingsW(None, -1, b); ctypes.memmove(ctypes.addressof(b) + 72, (0x180000).to_bytes(4, 'little'), 4)
+    ctypes.memmove(ctypes.addressof(b) + 172, w.to_bytes(4, 'little') + h.to_bytes(4, 'little'), 8); r = U.ChangeDisplaySettingsW(b, 0); time.sleep(1); return r, U.GetSystemMetrics(0), U.GetSystemMetrics(1)
 class Stop(Exception): pass
 class Terms(Stop): pass
 def until(f, seconds, step=0.1):
@@ -72,7 +108,16 @@ class Cps:
     def cell(s, row, x=300, double=True): x0, y0, _, _ = W.rect(s.grid); s.mouse(x, y0 + 45 + 20 * row - 20, double)
     def key(s, *codes):
         for c in codes: U.keybd_event(c, 0, 0, 0); U.keybd_event(c, 0, 2, 0); time.sleep(0.05)
-def access(w, path):
-    """writes what a window tells screen readers"""
-    ps = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'anytone-rdt-d578uv-access.ps1')
-    subprocess.run(['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ps, '-Window', str(w), '-Out', path], timeout=100)
+    def at(s, w, x, y, **k): a, b, _, _ = W.rect(w); s.mouse(a + x, b + y, **k); time.sleep(0.12)
+    def button(s, w, name):
+        """presses a real button of a window by its text"""
+        b = next((h for h in W.kids(w) if 'button' in W.cls(h).lower() and W.text(h).replace('&', '').strip().lower() == name.lower()), None)
+        if b is None: raise Stop(f'no button {name}')
+        W.post(b, 0xF5); time.sleep(0.3)
+    def file(s, path):
+        """fills in the file name of an Open or Save window, and says what came next"""
+        w = until(lambda: next((x for x in s.windows() if W.cls(x) == '#32770' and any(W.U.GetDlgCtrlID(h) in (1001, 1148) and W.cls(h) == 'Edit' for h in W.kids(x))), None), 15)
+        if not w: raise Stop('no file window')
+        time.sleep(0.3); e = next(h for h in W.kids(w) if W.cls(h) == 'Edit' and U.GetDlgCtrlID(h) in (1001, 1148)); W.set_text(e, path); time.sleep(0.1)
+        W.post(next(h for h in W.kids(w) if W.cls(h) == 'Button' and U.GetDlgCtrlID(h) == 1), 0xF5); until(lambda: not U.IsWindowVisible(w), 10); time.sleep(0.5)
+    def alive(s): return s.p.poll() is None
