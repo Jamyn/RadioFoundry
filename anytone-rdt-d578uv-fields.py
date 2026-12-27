@@ -6,7 +6,7 @@ class Picture:
     def __init__(s, w, h, rgb): s.w, s.h, s.rgb = w, h, rgb
     def at(s, x, y): i = (y * s.w + x) * 3; return s.rgb[i:i + 3]
     def crop(s, x, y, w, h): return Picture(w, h, b''.join(s.rgb[((y + j) * s.w + x) * 3:((y + j) * s.w + x + w) * 3] for j in range(h)))
-    def __eq__(s, o): return (s.w, s.h, s.rgb) == (o.w, o.h, o.rgb)
+    def __eq__(s, o): return isinstance(o, Picture) and (s.w, s.h, s.rgb) == (o.w, o.h, o.rgb)
 def read(path):
     d = open(path, 'rb').read(); i = 8; z = b''
     while i < len(d):

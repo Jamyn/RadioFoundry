@@ -225,11 +225,8 @@ class Cps:
         while len(rows) < limit:
             press('down'); n = s.settle(w, f, now)
             if n == now or n in rows[-2:]: break
-            if rows and F.lit(rows[-1]) and not F.lit(n):
-                press('down'); m = s.settle(w, f, n)
-                if m == rows[-1] or m == n: break
-                rows += [n, m]; now = m; continue
             rows.append(n); now = n
+        if len(rows) > 1 and F.lit(rows[-2]) != F.lit(rows[-1]): rows.pop(-1 if F.lit(rows[-2]) else -2)      # the same value twice, highlighted and plain
         return rows
     def choose(s, w, f, i): s.first(w, f); press('down', times=i); time.sleep(0.1)
     def tab(s, w, name, bt=True):
