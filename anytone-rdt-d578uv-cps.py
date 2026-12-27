@@ -109,7 +109,11 @@ class Cps:
         W.send(s.tree, 0x1114, 0, h); time.sleep(0.1); height = W.send(s.tree, 0x111C); y = 0; v = W.send(s.tree, 0x110A, 5, 0)
         while v and v != h: v = W.send(s.tree, 0x110A, 6, v); y += height
         if not v: raise Stop('tree item not visible')
-        x0, y0, x1, y1 = W.rect(s.tree); s.mouse(min(x0 + 75, x1 - 10), y0 + y + height // 2)
+        x0, y0, x1, y1 = W.rect(s.tree)
+        for _ in range(3):
+            s.mouse(min(x0 + 75, x1 - 10), y0 + y + height // 2)
+            if until(lambda: W.send(s.tree, 0x110A, 9, 0) == h or s.windows(), 2): time.sleep(0.4); return
+        raise Stop('tree item not selected')
     def mouse(s, x, y, double=False, right=False):
         U.SetForegroundWindow(s.main if not s.windows() else s.windows()[0]); U.SetCursorPos(x, y); time.sleep(0.05); a, b = (8, 16) if right else (2, 4)
         for _ in range(2 if double else 1): U.mouse_event(a, 0, 0, 0, 0); U.mouse_event(b, 0, 0, 0, 0); time.sleep(0.03)

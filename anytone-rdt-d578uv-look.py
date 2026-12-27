@@ -2,7 +2,7 @@
 # Copyright (c) 2026 The RadioFoundry Authors
 """look.py <program> <output folder> <what>: opens windows of the CPS one after another and writes them down. It saves nothing. Texts and pictures go to the folder, not to the log."""
 import importlib, os, sys, time, traceback
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); C = importlib.import_module('anytone-rdt-d578uv-cps')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); C = importlib.import_module('anytone-rdt-d578uv-cps'); W = C.W
 def menus(c, ids):
     for i in ids:
         c.menu(i); w = c.popup(); c.keep(f'menu-{i}'); print('menu', i, 'window' if w else 'none', 'closed' if c.shut() else 'STILL OPEN')
@@ -30,7 +30,7 @@ def x_keys(c):
         c.at(w, x, y); time.sleep(0.4); c.keep(name + '-clicked'); print([(W.cls(t), W.rect(t)) for t in C.W.top(c.pid)])
         C.press('esc'); C.press('home'); time.sleep(0.2); c.keep(name + '-home'); C.press('down', times=2); time.sleep(0.2); c.keep(name + '-down2')
         C.clipboard(True); C.press('ctrl', 'c'); time.sleep(0.2); print(name, 'copied:', C.clipboard() is not None); C.press('end'); time.sleep(0.2); c.keep(name + '-end')
-    for name, x in (('tab-1', 60), ('tab-2', 150)): c.at(w, x, 70); time.sleep(0.3); c.keep(name)
+    for name, x in (('tab-1', 60), ('tab-2', 150)): c.at(w, x, 62); time.sleep(0.3); c.keep(name)
 def x_text(c):
     """typing into a text box, copying it back, saving, opening and reading again"""
     d = os.environ['RUNNER_TEMP'] + '\\x'; os.makedirs(d, exist_ok=True)
@@ -61,10 +61,8 @@ def x_grids(c):
     """the items that did not switch the list"""
     for name, p in (('zone', (0, 0, 1)), ('fm', (0, 0, 5)), ('channel', (0, 0, 0)), ('contact', (0, 1, 1))):
         c.node(dict(c.nodes())[p]); time.sleep(0.8); c.keep(name); c.cell(1); c.popup(2); c.keep(name + '-row'); print(name, [W.text(x) for x in c.windows()]); c.shut()
-def x_screen(c):
-    print('screen', C.screen(1920, 1080)); c.keep('big'); c.node(dict(c.nodes())[(0, 0, 0)]); c.cell(1); c.popup(); c.keep('big-channel')
 def main():
-    exe, out, what = sys.argv[1:4]; c = C.Cps(exe, out); print('main window up')
+    exe, out, what = sys.argv[1:4]; print('screen:', C.screen(1920, 1080)); c = C.Cps(exe, out); print('main window up')
     try:
         if what == 'menus-a': menus(c, (11, 29, 40, 41, 45, 44, 38, 39))
         elif what == 'menus-b': menus(c, (68, 48, 49, 50, 51, 52, 53, 5, 3, 2))
