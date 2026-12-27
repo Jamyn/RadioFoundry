@@ -92,6 +92,7 @@ def single():
         elif (window, label) == ('contact', 'Call Type'): places = [('filled', 1, 'Private Call'), ('filled', 5, 'Group Call')]      # there has to be one group call, and there can be one All Call only, which is contact 5
         else: places = [('filled', 1, a), ('filled', 3, b)] if window in FIRST | {'gpsroam', 'gpsdeg'} else [('new', 1, a), ('filled', 3 if window in RECORDS else 1, b)]
         for i, (base, row, v) in enumerate(places):
+            v = {('gpsroam', 'East or West', 1): 'E', ('gpsdeg', 'East or West', 1): 'E', ('digital', 'Call Alert', 3): 'None'}.get((window, label, row), v) if base == 'filled' else v      # what the baseline has already would change nothing
             pre = [list(x) for x in needs]
             if window == 'channel':
                 if label in ANALOG:

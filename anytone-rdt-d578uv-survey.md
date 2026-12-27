@@ -89,7 +89,7 @@ Every list has its own menu: copy (Ctrl+C), cut (Ctrl+X), paste (Ctrl+V), insert
 - APRS, Latitude, North or South, Longitude, East or West: only with Fixed Location Beacon "On".
 - Long keys in Key Function and BT: greyed out and "Off" when the short key of the same button is "Alarm" or "Monitor".
 - 5Tone, Information Function Name: only when Information Function Option isn't "Squelch Off". "Remotely Kill" and "Remotely Stun" need another record with "Remotely Wake Up".
-- Scan List: typing the name puts Priority Channel Select back to "Off". GPS Roaming: choosing Longtitude Degree, or leaving Latitude Minute, puts Latitude Degree back to what it was.
+- Scan List: typing the name puts Priority Channel Select back to "Off". GPS Roaming: choosing Longtitude Degree, or leaving Latitude Minute, puts Latitude Degree back to what it was. The window has two tabs for the same place: ddd.mm.mm with degrees and minutes, and ddd.ddddd with decimal degrees, which rounds to hundredths of a minute.
 - Contact/Talk Groups: at least one group call, and one All Call at most.
 - Tool > Options: without Bluetooth, Bluetooth handset is taken off too.
 - Some values close the CPS with a run-time error: an address book number above 2147483647 typed in its window, an empty AES number, GPS Roaming confirmed without a zone, letters in the numbers of APRS.
@@ -529,6 +529,13 @@ Every list has its own menu: copy (Ctrl+C), cut (Ctrl+X), paste (Ctrl+V), insert
 - North or South: list of 2: N; S. New: N.
 - Longtitude Degree: list of 181: 0, 1 ... 180 (181 choices). New: 0.
 - Longtitude Minute: text, checked by the CPS, from 0 to 5999.
+- East or West: list of 2: E; W. New: E.
+
+### GPS Roaming, tab ddd.ddddd (window "ZONE_BARS", one for every line of the list)
+
+- Latitude Degree: text, checked by the CPS, from 0.00000 to 90.00000.
+- North or South: list of 2: N; S. New: N.
+- Longtitude Degree: text, checked by the CPS, from 0.00000 to 180.00000.
 - East or West: list of 2: E; W. New: E.
 
 ### Radio ID List (window "Radio ID Edit", one for every line of the list)

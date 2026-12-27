@@ -3,7 +3,7 @@
 """survey.py <notes> <output>: writes the survey as text from the tables that the sample maker works with, so that the two can't disagree. The notes hold what isn't in the tables."""
 import importlib, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); S = importlib.import_module('anytone-rdt-d578uv-samples'); K, T, V = S.K, S.T, S.V
-NAMES = {'fm': 'FM', 'am': 'AM Air', 'sms': 'Prefabricated SMS', 'aes': 'AES Encryption Code', 'code': 'Encryption Code', 'arc4': 'ARC4 Encryption Code'}
+NAMES = {'gpsdeg': 'GPS Roaming, tab ddd.ddddd', 'fm': 'FM', 'am': 'AM Air', 'sms': 'Prefabricated SMS', 'aes': 'AES Encryption Code', 'code': 'Encryption Code', 'arc4': 'ARC4 Encryption Code'}
 def short(c):
     """a list of choices with its even runs of numbers written as first, second ... last (how many)"""
     split = lambda t: re.fullmatch(r'(.*?)(-?\d+(?:\.\d+)?)(\D*)', t); out = []; i = 0
