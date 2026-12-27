@@ -66,7 +66,7 @@ list(1, "Groups 1 to 3", [1, 2, 3]); list(2, "Group 1 only", [1]); list(76, "Las
 dtmf(1, "All digits", "0123456789ABCD*#"); dtmf(2, "Short", "42"); dtmf(63, "Last DTMF", "*99#");
 aprs(1, "Car", 9, { via1: ["WIDE1", 1], via2: ["WIDE2", 1], icon: ">", comment: "Example", mhz: 144.39 });
 aprs(2, "House", 0, { via1: ["WIDE2", 2], icon: "-", comment: "Fixed position", mhz: 144.8, lat: 10.5, lon: -20.25, qsy: true });
-aprs(8, "Last", 15, { table: 1, icon: "&", comment: "300 baud, silent", lat: -33.5, lon: 151.25, baud300: true, silent: true });
+aprs(3, "Last", 15, { table: 1, icon: "&", comment: "300 baud, silent", lat: -33.5, lon: 151.25, baud300: true, silent: true });
 
 channel(1, "FM simplex", "Analog", 145.5, 145.5, { wide: true, tot: 180, squelch: 5, aprs: 1 });
 channel(2, "FM CTCSS", "Analog", 145.6, 145, { tot: 180, rxTone: 88.5, txTone: 123, power: 1 });
@@ -83,6 +83,6 @@ channel(21, "Air band AM", "AM", 121.85, 121.85, { tot: 60 });
 channel(22, "AM on 145 MHz", "AM", 145.55, 145.55, { tot: 60 });	// RadioFoundry has no such channel: left out
 channel(129, "Second block", "Analog", 145.575, 145.575, { tot: 60 });
 channel(1024, "Last channel", "Digital", 439.7, 432.1, { cc: 7, contact: 1024, list: 76, tot: 60 });
-zone(1, "FM", [1, 2, 3, 4, 5, 6]); zone(2, "DMR", [10, 11, 12, 13]); zone(3, "Receive only", [20, 21, 22, 5]); zone(68, "Last zone", [1024, 129, 1]);
+zone(1, "FM", [1, 2, 3, 4, 5, 6]); zone(2, "DMR", [10, 11, 12, 13]); zone(3, "Receive only", [20, 21, 22, 5]); zone(4, "Last zone", [1024, 129, 1]);
 
 writeFileSync(process.argv[2], b);
