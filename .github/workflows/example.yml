@@ -14,5 +14,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
       - uses: ./.github/actions/install-cps
+      - run: node example/make.mjs example/made.g77; exit $LASTEXITCODE
       - timeout-minutes: 8
         run: ./example/check.ps1 -FirstStart; exit $LASTEXITCODE
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
+        with:
+          name: example
+          path: ~/g77-example-files/example.g77
+          if-no-files-found: error
