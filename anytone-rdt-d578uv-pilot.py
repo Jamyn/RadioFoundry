@@ -339,6 +339,21 @@ def p_aes(c):
     start_filled(c)
     for row, n in ((1, '1'), (2, '2'), (3, '7'), (4, '8'), (5, '40'), (6, '255')): tried(c, f'aes-{row}', lambda: filled_in(c, 'aes', row, ('Encryption Id', n), ('Encryption Key', '0123456789ABCDEF' * 4)))
     c.node('AES Encryption Code'); c.keep('aes-list'); p = saved(c, 'aes'); exported(c, 'aes'); c.load(p); c.node('AES Encryption Code'); c.keep('aes-list-opened'); c.node('ARC4 Encryption Code'); c.keep('arc4-list-opened'); saved(c, 'aes-again')
+def p_odd(c):
+    """fields that came back otherwise: pictures before OK, after OK and after opening the file again"""
+    c.options(L.ALL); w = c.open('dtmf')
+    for label, v in (('M1', '123A'), ('M2', '456B'), ('M16', '0'), ('DTMF Self ID', '321'), ('Remotely Kill', '3690'), ('PTT ID Pause Time[s]', K.CHOICES['dtmf']['PTT ID Pause Time[s]'][199])): tried(c, label.replace('/', '-'), lambda: c.put(w, 'dtmf', label, v)); c.keep('dtmf-' + label.split('[')[0].replace(' ', '-'))
+    say('ok', c.ok(w)); w = c.open('dtmf'); c.keep('dtmf-again'); c.shut(); p = saved(c, 'odd-dtmf'); c.restart(); c.load(p); w = c.open('dtmf'); c.keep('dtmf-opened'); c.shut(); exported(c, 'odd-dtmf')
+    start_filled(c); w = c.open('gpsroam'); tried(c, 'lat', lambda: c.put(w, 'gpsroam', 'Latitude Degree', '66')); c.keep('lat'); tried(c, 'long', lambda: c.put(w, 'gpsroam', 'Longtitude Degree', '164')); c.keep('long'); say('ok', c.ok(w)); w = c.open('gpsroam'); c.keep('lat-again'); c.shut(); saved(c, 'odd-gps'); exported(c, 'odd-gps')
+def p_state(c):
+    """what New, Open and a new start leave of the codeplug before"""
+    saved(c, 'installed'); c.options(L.ALL); saved(c, 'options'); new = lambda: (c.menu(2), c.box('All data will be reset', 'OK'), time.sleep(0.5)); new(); p = saved(c, 'new'); new(); saved(c, 'new-new'); c.restart(); saved(c, 'restarted'); c.load(p); saved(c, 'restarted-opened')
+    start_filled(c); q = saved(c, 'filled-again'); new(); saved(c, 'new-after-filled'); exported(c, 'new-after-filled'); c.load(p); saved(c, 'opened-after-new'); c.load(q); c.load(p); saved(c, 'opened-after-filled'); c.restart(); saved(c, 'restarted-2'); c.load(p); saved(c, 'restarted-opened-2')
+def p_friend(c):
+    """the Friend List: contacts found and added, saved and opened again"""
+    start_filled(c); w = c.open('friend')
+    for n in ('1234567', '1234568'): tried(c, f'friend-{n}', lambda: c.friend(n)); c.keep(f'friend-{n}')
+    say('ok', c.ok(w)); p = saved(c, 'friend'); exported(c, 'friend'); c.load(p); w = c.open('friend'); c.keep('friend-opened'); c.at(w, 380, 61); time.sleep(0.2); c.button(w, 'Del'); say(c.said()); c.keep('friend-del'); say('ok', c.ok(w)); saved(c, 'friend-deleted')
 def p_defaults(c, k):
     """what every list box holds in a new codeplug: one step down, a picture, and a step up again. The picture is then found among those of all choices"""
     c.options(L.ALL); jobs = [('optional', t) for t in T.OPTIONAL] + [(n, '') for n in T.WINDOWS if n not in ('device', 'friend', 'hotkey')]

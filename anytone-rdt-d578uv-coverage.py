@@ -8,7 +8,7 @@ IMPORTED = [('channel', 'Channel Name'), ('channel', 'Receive Frequency'), ('cha
 TABLES = [('list of channels: every column of the import', 'Channel', None), ('list of radio IDs', 'RadioIDList', None), ('list of contacts and talk groups', 'ContactTalkGroups', None), ('members of a zone, A Channel, Zone Hide', 'Zone', None), ('members of a scan list', 'ScanList', None), ('members of a receive group', 'ReceiveGroupCallList', None),
     ('list of roaming channels', 'RoamingChannel', None), ('members of a roaming zone', 'RoamingZone', None), ('FM list', 'FM', None), ('AM Air list', 'AMAir', None), ('analog address book', 'AnalogAddressBook', None), ('prefabricated messages', 'PrefabricatedSMS', None), ('digital contact list', 'DigitalContactList', None), ('GPS Roaming lines', 'GPSRoaming', None),
     ('5Tone encode table', '5ToneEncode', None), ('2Tone encode table', '2ToneEncode', None), ('DTMF codes M1 to M16', 'DTMFEncode', None), ('Hot Key: State Information', 'HotKey_State', None), ('APRS receive filters (32 lines: on, call sign, SSID)', 'APRS', None)]
-CELLS = [('Hot Key: Analog Quick Call', 'hotkey', None), ('Hot Key: keys (Mode, Menu, Call Type, Call Object, Digi Call Type, Content)', 'hotkey', [661, 43]), ('2Tone decode table', '2tone', [320, 44])]
+CELLS = [('Hot Key: Analog Quick Call', 'hotkey', [140, 43]), ('Hot Key: keys (Mode, Menu, Call Type, Call Object, Digi Call Type, Content)', 'hotkey', [661, 43]), ('2Tone decode table', '2tone', [320, 44]), ('Friend List', 'friend', None)]
 def names(ids):
     """names in short: runs of numbers as first..last"""
     out = []; runs = {}
@@ -35,6 +35,7 @@ def held_by():
                     for n in st[1]: lists[k].setdefault(n, {})[x['id']] = 1
                     if 'Channel' in st[1]:
                         for f in IMPORTED: fields[k].setdefault(f, {})[x['id']] = 1
+                elif st[0] == 'friend': cells[k].setdefault(('friend', 'None'), {})[x['id']] = 1
                 elif st[0] == 'cells': cells[k].setdefault((st[1], str(st[2])), {})[x['id']] = 1
     return fields, lists, cells
 def line(what, a, b, most=6):

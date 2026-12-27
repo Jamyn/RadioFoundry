@@ -62,6 +62,7 @@ def screen(w, h):
     ctypes.memmove(ctypes.addressof(b) + 172, w.to_bytes(4, 'little') + h.to_bytes(4, 'little'), 8); r = U.ChangeDisplaySettingsW(b, 0); time.sleep(1); return r, U.GetSystemMetrics(0), U.GetSystemMetrics(1)
 class Stop(Exception): pass
 class Terms(Stop): pass
+class Crash(Stop): pass
 def until(f, seconds, step=0.1):
     end = time.time() + seconds
     while True:
@@ -181,6 +182,7 @@ class Cps:
             w = next((x for x in s.windows() if W.cls(x) == '#32770'), None)
             if not w: break
             out.append(' '.join(W.text(h) for h in W.kids(w) if W.cls(h) == 'Static').strip()); s.shut_one(w)
+        if any('un-time error' in t for t in out): raise Crash(' / '.join(out))      # the CPS closes itself after this
         return out
     def shut_one(s, w):
         b = {W.text(h).replace('&', '').strip().lower(): h for h in W.kids(w) if W.cls(h) == 'Button'}
@@ -214,12 +216,17 @@ class Cps:
             if not F.alike(s.crop(w, f), old): time.sleep(0.015); return s.crop(w, f)
             time.sleep(0.008)
         return old
-    def ends(s, w, f):
-        """pictures of the last and the first choice; stands on the first one then. An arrow key past an end would leave the field and change its neighbour, so none is ever pressed there"""
-        s.focus(w, f); press('end'); time.sleep(0.12); last = s.crop(w, f); press('home'); time.sleep(0.12); return last, s.crop(w, f)
+    def ends(s, w, f, same=False):
+        """pictures of the last and the first choice; stands on the first one then. An arrow key past an end would leave the field and change its neighbour, so none is ever pressed there.
+        If both look the same, a key was lost, or the list has one choice only, which is so if same is true"""
+        for _ in range(4):
+            s.focus(w, f); press('end'); time.sleep(0.12); last = s.crop(w, f); press('home'); time.sleep(0.12); first = s.crop(w, f)
+            if same or not F.alike(last, first): return last, first
+            time.sleep(0.2)
+        raise Stop('the list does not go to its ends')
     def walk(s, w, f, limit=1300):
         """pictures of every choice of a combo box, from the first to the last"""
-        last, now = s.ends(w, f); rows = [now]
+        last, now = s.ends(w, f, True); rows = [now]
         while not F.alike(now, last):
             if len(rows) >= limit: raise Stop('the last choice does not come')
             press('down'); n = s.settle(w, f, now)
@@ -230,8 +237,14 @@ class Cps:
         """takes choice i of a list that must have so many: a short one with the mouse in the opened list, a long one with the keyboard"""
         if not 0 <= i < of: raise Stop('no such choice')
         if of > 8:
-            last, _ = s.ends(w, f); press('down', times=i); time.sleep(0.1)
-            if i == of - 1 and not F.alike(s.crop(w, f), last): raise Stop('the list has another length')
+            last, now = s.ends(w, f); key, n = ('down', i) if i <= of // 2 else ('up', of - 1 - i)
+            if key == 'up':
+                press('end'); time.sleep(0.12); now = s.crop(w, f)
+                if not F.alike(now, last): raise Stop('the last choice does not come')
+            for k in range(n):                               # every step has to show
+                press(key); new = s.settle(w, f, now, 0.6)
+                if F.alike(new, now): raise Stop(f'a key was lost at step {k + 1} of {n}')
+                now = new
         else: s.pick(w, f, i, of)
     def pick(s, w, f, i, of):
         """opens the list and clicks its choice i. A list opens with 8 lines of 16 pixels at most, so its height tells how many choices there are"""
@@ -242,9 +255,13 @@ class Cps:
         """clicks choice i of an opened list"""
         a, b, x, y = W.rect(q)
         if abs(y - b - 16 * of - 2) > 3: press('esc'); raise Stop(f'the list has {(y - b - 2) / 16} choices, not {of}')
-        U.SetCursorPos(x - 24, b + 16 * i + 9); time.sleep(0.06); guard(x - 24, b + 16 * i + 9); U.mouse_event(2, 0, 0, 0, 0); U.mouse_event(4, 0, 0, 0, 0)
+        U.SetCursorPos(x - 24, b + 16 * i + 9); time.sleep(0.06); s.hover(q, i); guard(x - 24, b + 16 * i + 9); U.mouse_event(2, 0, 0, 0, 0); U.mouse_event(4, 0, 0, 0, 0)
         if not until(lambda: not s.list(), 1.5): raise Stop('the list stays open')
         time.sleep(0.08)
+    def hover(s, q, i):
+        """waits until the line under the mouse is the highlighted one, so that a click takes that one"""
+        a, b, x, y = W.rect(q)
+        if not until(lambda: F.Picture(*W.grab(a + 2, b + 16 * i + 2, x - a - 22, 14)).rgb.count(b'\x00\x78\xd4') > 200, 1, 0.02): raise Stop(f'line {i + 1} of the list is not highlighted')
     def clear(s, area=False):
         """empties a text box. Boxes that take digits only don't take Ctrl+A, but these keys work in all of them"""
         if area: press('ctrl', 'home'); press('ctrl', 'shift', 'end')
@@ -265,13 +282,27 @@ class Cps:
     def cell(s, w, x, y, value):
         """gives a cell of a table inside a window a value: text is typed, (number, how many) is a choice of the list that a double click opens"""
         s.at(w, x, y); time.sleep(0.1); s.at(w, x, y, double=True); time.sleep(0.25)
-        if isinstance(value, (tuple, list)):
+        if isinstance(value, dict) and 'contact' in value: s.contact(value['contact'])
+        elif isinstance(value, dict):                         # a list whose length depends on the codeplug: a line at this share of it
+            q = until(s.list, 1.5)
+            if not q: raise Stop('no list in the cell')
+            _, a, _, b = W.rect(q); n = round((b - a - 2) / 16); s.item(q, int(value['any'] * n), n)
+        elif isinstance(value, (tuple, list)):
             q = until(s.list, 1.5)
             if not q: raise Stop('no list in the cell')
             if value[1] > 8: press('home'); press('down', times=value[0]); press('enter'); time.sleep(0.1)
             else: s.item(q, *value)
         else: s.clear(); type_text(value)
         press('tab'); time.sleep(0.15); return s.said()
+    def friend(s, number):
+        """in the open Friend List window: looks for a DMR ID and takes the contact over"""
+        w = s.windows()[0]; s.at(w, 200, 69); s.clear(); type_text(number); time.sleep(0.1); s.button(w, 'Search'); said = s.said(); s.at(w, 80, 172); time.sleep(0.2); s.button(w, 'Add'); return said + s.said()
+    def contact(s, i):
+        """takes contact number i of the Contact Selection window, which shows them in rows of six; 0 is Off"""
+        q = until(lambda: next((x for x in s.windows() if W.text(x) == 'Contact Selection'), None), 3)
+        if not q: raise Stop('no window to choose a contact')
+        g = next(h for h in W.kids(q) if 'Grid' in W.cls(h)); a, b, _, _ = W.rect(g); time.sleep(0.2); s.mouse(a + 98 + 195 * (i % 6), b + 9 + 20 * (i // 6), double=True)
+        if not until(lambda: not U.IsWindow(q) or not U.IsWindowVisible(q), 3): raise Stop('the window to choose a contact stays')
     def list(s): return next((h for h in W.top(s.pid) if W.cls(h).startswith('F3 MdcPopup')), None)
     def tab(s, w, name, bt=True):
         """chooses a tab of Optional Setting. The row of the chosen tab moves to the bottom, the others follow in turn; the window opens at GPS/Ranging"""
@@ -332,10 +363,18 @@ class Cps:
         s.at(w, f[1] + 12, f[2] + 9); press('home'); press('shift', 'end'); clipboard(True); press('ctrl', 'c'); time.sleep(0.08); return clipboard()
     def number(s, w, f, value):
         """the number of an AES key. The box empties itself when a number is typed, and a number in use brings up a message: the opened list is clicked, then the arrow key goes on, and the box is read"""
-        n = int(value); first = min(n, 7); s.at(w, *f[5]); q = until(s.list, 1.5); said = []
-        if not q: raise Stop('no list opens')
-        press('home'); time.sleep(0.1); a, b, x, y = W.rect(q); s.item(q, first, round((y - b - 2) / 16)); said += s.said()
-        for _ in range(n - first): press('down'); time.sleep(0.03); said += s.said() if s.asked() else []
+        n = int(value); said = []
+        for first in (min(n, 7), 6, 5, 4):
+            if first > n: continue
+            s.at(w, *f[5]); q = until(s.list, 1.5)
+            if not q: raise Stop('no list opens')
+            time.sleep(0.1); a, b, x, y = W.rect(q)
+            try: s.item(q, first, round((y - b - 2) / 16)); said += s.said() if s.asked() else []; break
+            except Stop:
+                if not s.asked(): raise
+                said += s.said()                             # the number is in use: another one to start from
+        now = int((s.text_in(w, f) or '0').strip() or 0); s.focus(w, f)
+        for _ in range(abs(n - now)): press('down' if n > now else 'up'); time.sleep(0.05); said += s.said() if s.asked() else []
         got = s.text_in(w, f)
         if (got or '').strip() != str(value): raise Stop(f'the number is {got!a}')
         press('tab'); time.sleep(0.1); return said + s.said()

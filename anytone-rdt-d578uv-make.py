@@ -11,11 +11,15 @@ ALL = ('gps', 'bluetooth', 'record', 'aprs', 'aprsrx', 'am', 'handset')
 def digest(path): d = open(path, 'rb').read(); return dict(sha256=hashlib.sha256(d).hexdigest(), size=len(d))
 def png(p): return W.png(p.w, p.h, p.rgb)
 class Maker:
-    def __init__(s, exe, out): s.exe, s.out, s.tmp = exe, out, out + '\\work'; os.makedirs(s.tmp, exist_ok=True); s.bases = {}; s.c = None; s.n = 0
+    def __init__(s, exe, out): s.exe, s.out, s.tmp = exe, out, out + '\\work'; os.makedirs(s.tmp, exist_ok=True); s.bases = {}; s.c = None; s.n = 0; s.usual = False; s.log = []
     def start(s):
         """the CPS as every sample needs it: all annex options on, names not unique allowed, no extended functions"""
         if s.c: s.c.close()
         s.c = C.Cps(s.exe, s.out + '\\pictures'); s.c.options(ALL); s.mode(True); s.extended([]); s.usual = True
+    def fresh(s):
+        """a CPS that was just started, since New and Open leave something of the codeplug before in it. The options last"""
+        if not s.usual or not s.c.alive(): s.start()
+        else: s.c.restart()
     def step(s, what, *a): return getattr(s, 'do_' + what.replace('-', '_'))(*a)
     # steps: each gives what it entered, and what the CPS said
     def do_import(s, data):
@@ -30,11 +34,18 @@ class Maker:
                 if not f or f[0] == 'off' or (f[0] in ('check', 'text', 'area') and c.greyed(w, f)): passed.append(label); continue
             if isinstance(v, dict): v = c.any(w, table, label, v['any'])
             if v is None: passed.append(label); continue
-            said += c.put(w, table, label, v); entered.append([label, v])
-        time.sleep(0.1); C.press('tab'); time.sleep(0.1); looks = {}
-        for label, _ in entered:
-            f = c.field(w, table, label)
-            if f: looks[label] = c.crop(w, f)
+            if soft and isinstance(v, list) and v[1] <= 8 and f[0] == 'combo':
+                n = c.count(w, f); v = [v[0] % n, n] if n < 8 else v      # the list has another length now
+            try: said += c.put(w, table, label, v)
+            except C.Crash: raise
+            except C.Stop as e: raise C.Stop(f'{table}, {label} = {v!a}: {e}')
+            entered.append([label, v])
+        looks = {}
+        for _ in range(2):                                    # a field with the focus looks otherwise, so each is taken twice, with the focus elsewhere
+            time.sleep(0.1); C.press('tab'); time.sleep(0.1); p = c.picture(w)
+            for label, _ in entered:
+                f = c.field(w, table, label)
+                if f: looks.setdefault(label, []).append(p.crop(*f[1:5]))
         said += c.ok(w); s.looks.append((name, tab, row, looks)); return dict(entered=entered, passed_over=passed, said=said)
     def do_cells(s, name, tab, cells):
         """cells of a table inside a window: tab is where to click first, a cell is x, y and its value"""
@@ -42,6 +53,13 @@ class Maker:
         if tab: c.at(w, *tab); time.sleep(0.3)
         for x, y, v in cells: said += c.cell(w, x, y, v)
         c.at(w, *tab) if tab else None; time.sleep(0.3); looks = {(x, y): c.crop(w, ('', x - 28, y - 6, 56, 13, None)) for x, y, _ in cells}; said += c.ok(w); s.tables.append((name, tab, looks)); return dict(said=said)
+    def do_friend(s, numbers, out=()):
+        """adds these DMR IDs to the Friend List; then takes out the lines given by their place"""
+        c = s.c; w = c.open('friend'); said = []; area = ('', 340, 52, 430, 380, None)
+        for n in numbers: said += c.friend(n)
+        for i in out: c.at(w, 380, 61 + 17 * i); time.sleep(0.2); c.button(w, 'Del'); said += c.said()
+        c.at(w, 200, 69); time.sleep(0.2); looks = {'friends': c.crop(w, area)}; said += c.ok(w); s.friends = looks['friends']; return dict(said=said)
+    def do_open(s, name): s.c.load(s.bases[name][0]); return {}
     def do_last(s): s.c.load(s.between); return {}
     def do_edit(s, node, row, *keys): s.c.node(node); time.sleep(0.3); return dict(said=s.c.edit(row, *keys))
     def do_press(s, name, tab, row, *presses):
@@ -83,19 +101,23 @@ class Maker:
     def base(s, name, steps):
         """makes a baseline once in this job; later it is only opened"""
         if name not in s.bases:
-            p = f'{s.tmp}\\{name}.rdt'; s.written, s.looks, s.tables = [], [], []
-            if name == 'new': s.start()
+            p = f'{s.tmp}\\{name}.rdt'; s.written, s.looks, s.tables, s.friends = [], [], [], None
+            s.fresh()
+            if name == 'new': s.do_new()                      # File, New with all options on: what a freshly installed CPS starts with isn't the same
             else: s.c.load(s.bases['new'][0])
-            log = [[st, s.step(*st)] for st in steps]; s.c.save(p); s.bases[name] = (p, digest(p), log)
+            log = []; s.log = log
+            for st in steps: log.append([st, s.step(*st)])
+            s.c.save(p); h = digest(p); s.fresh(); s.c.load(p); again = s.read_again('baseline-' + name); s.bases[name] = (p, h, log + [again])
+            if any(w['other'] for w in again if w['window'] not in ('aes', 'arc4', 'dtmf')): raise C.Stop(f'the baseline comes back otherwise: {[(w["window"], w["row"], w["other"]) for w in again if w["other"]]}')
         return s.bases[name]
     def sample(s, x, base_steps):
         """makes one sample and reads it back; gives its record"""
-        c = s.c; began = time.time(); path, base, _ = s.base(x['base'], base_steps); s.written, s.looks, s.tables = [], [], []; s.c.load(path); r = dict(id=x['id'], base=x['base'], base_sha256=base['sha256'], steps=[])
+        began = time.time(); path, base, _ = s.base(x['base'], base_steps); s.written, s.looks, s.tables, s.friends = [], [], [], None; s.fresh(); s.c.load(path); r = dict(id=x['id'], base=x['base'], base_sha256=base['sha256'], steps=[])
+        c = s.c; s.log = r['steps']
         for st in x['steps']: r['steps'].append(dict(step=st, **s.step(*st)))
         p = f"{s.out}\\samples\\{x['id']}.rdt"; s.c.save(p); r.update(digest(p)); r['like_base'] = r['sha256'] == base['sha256']; title = W.text(s.c.main); made = time.time()
-        s.c.load(s.bases['new'][0]); s.c.load(p); again = f'{s.tmp}\\again.rdt'; s.c.save(again); r['saved_again'] = digest(again); r['saved_again_same'] = r['saved_again']['sha256'] == r['sha256']; r['title'] = [title.split('[:')[0], W.text(s.c.main).split('[:')[0]]
+        s.fresh(); s.c.load(p); again = f'{s.tmp}\\again.rdt'; s.c.save(again); r['saved_again'] = digest(again); r['saved_again_same'] = r['saved_again']['sha256'] == r['sha256']; r['title'] = [title.split('[:')[0], W.text(s.c.main).split('[:')[0]]
         e = f"{s.out}\\exports\\{x['id']}"; s.c.exports(e); r['import_differs'] = [list(map(ascii, q)) for d in s.written for q in G.compare(d, e)]; r['read_again'] = s.read_again(x['id']); r['seconds'] = [round(made - began), round(time.time() - made)]
-        if not s.usual: s.start()
         return r
     def read_again(s, name):
         """opens the windows of the steps again and tells whether each field looks as it did when it was entered"""
@@ -108,10 +130,12 @@ class Maker:
             for _ in range(2):                                # the field that has the focus looks otherwise: move on with Tab and look again
                 for label in list(left):
                     f = c.field(w, tab or window, label)
-                    if f and F.alike(c.crop(w, f), left[label]): same[label] = True; del left[label]
+                    if f and any(F.alike(c.crop(w, f), q) for q in left[label]): same[label] = True; del left[label]
                 if not left: break
                 C.press('tab'); time.sleep(0.1)
             p = c.picture(w); open(f'{s.out}\\pictures\\{name}-{i}.png', 'wb').write(png(p)); c.shut(); out.append(dict(window=window, tab=tab, row=row, same=sorted(same), other=sorted(left)))
+        if s.friends:
+            c = s.c; w = c.open('friend'); c.at(w, 200, 69); time.sleep(0.2); q = c.crop(w, ('', 340, 52, 430, 380, None)); open(f'{s.out}\\pictures\\{name}-friends.png', 'wb').write(png(q)); same = F.alike(q, s.friends); c.shut(); out.append(dict(window='friend', tab='', row='table', same=['friends'] * same, other=['friends'] * (not same)))
         for i, (window, tab, looks) in enumerate(s.tables):
             c = s.c; w = c.open(window)
             if tab: c.at(w, *tab); time.sleep(0.3)
@@ -156,7 +180,7 @@ def main():
                 break
             except C.Terms: raise
             except Exception as e:
-                t = traceback.format_exc(); open(f"{out}\\failed\\{x['id']}-{attempt}.txt", 'w', encoding='utf-8').write(t); W.shot(f"{out}\\failed\\{x['id']}-{attempt}.png"); print(x['id'], 'failed', attempt, type(e).__name__, flush=True)
+                t = traceback.format_exc(); open(f"{out}\\failed\\{x['id']}-{attempt}.txt", 'w', encoding='utf-8').write(t + '\ndone before:\n' + json.dumps(m.log, ensure_ascii=True)[-6000:]); W.shot(f"{out}\\failed\\{x['id']}-{attempt}.png"); print(x['id'], 'failed', attempt, type(e).__name__, flush=True)
                 for q in (f"{out}\\samples\\{x['id']}.rdt",):
                     if os.path.exists(q): os.remove(q)
                 shutil.rmtree(f"{out}\\exports\\{x['id']}", ignore_errors=True)

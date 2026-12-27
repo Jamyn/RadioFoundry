@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 The RadioFoundry Authors
 """Tests of the scripts that need no CPS and no Windows. The combo box here behaves like those of the CPS: an arrow key past an end leaves the box and the next one changes its neighbour."""
-import importlib, inspect, itertools, os, sys, types, unittest
+import importlib, inspect, itertools, os, random, sys, types, unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 F = importlib.import_module('anytone-rdt-d578uv-fields')
 class U:
@@ -39,6 +39,16 @@ class Combos(unittest.TestCase):
                 s.assertEqual(len(b.walk(0, f)), n, (n, held))
                 for i in {0, n // 2, n - 1}: b.choose(0, f, i, n); s.assertEqual(b.i, i, (n, held))
                 s.assertRaises(C.Stop, b.choose, 0, f, n, n); s.assertEqual((b.neighbour, b.here), (0, True))
+    def test_lost_keys(s):
+        """when keys are lost, a list box is set rightly or the script stops, but a wrong choice is never left without notice"""
+        f = ('combo', 0, 0, 20, 12, (0, 0)); r = random.Random(1); right = stopped = 0
+        for n in (9, 40, 256):
+            for _ in range(60):
+                b = Box([f'choice {i}' for i in range(n)], r.randrange(n)); C.press = lambda *a, **k: None if r.random() < 0.01 else b.press(*a, **k); i = r.randrange(n)
+                try: b.choose(0, f, i, n); s.assertEqual(b.i, i); right += 1
+                except C.Stop: stopped += 1
+                s.assertEqual(b.neighbour, 0)
+        s.assertGreater(right, 60); s.assertGreater(stopped, 5)
 class Cursor(unittest.TestCase):
     def test_alike(s):
         def p(cursor, mark=()): return F.Picture(20, 14, b''.join(b'\0\0\0' if x == cursor and y > 1 or (x, y) in mark else b'\xff\xff\xff' for y in range(14) for x in range(20)))

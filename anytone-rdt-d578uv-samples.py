@@ -137,7 +137,7 @@ def rounds(group, name, boxes, first, last, start='filled'):
         out.append(sample(group, f'{name}-{k + 1:03}', start, *[soft(w, row, a + b, tab) for (w, tab, row), (a, b) in steps.items()]))
     return out
 def sweep():
-    boxes = list_boxes(); LONG = 60; by_file = {('scan', t) for t in ('Look Back Time A[s]',)}; plain = [b for b in boxes if not b[3]]; needy = [b for b in boxes if b[3]]; out = []
+    boxes = list_boxes(); LONG = 60; kinds = [b for b in boxes if b[4] == 'Channel Type']; out = rounds('sweep', 'channel-type', kinds, 0, 4); boxes = [b for b in boxes if b not in kinds]; plain = [b for b in boxes if not b[3]]; needy = [b for b in boxes if b[3]]
     short = lambda xs, f: [b for b in xs if b[5] <= LONG and f(b)]; longest = lambda xs: max(b[5] for b in xs)
     tabs = short(plain, lambda b: b[0] == 'optional'); rest = short(plain, lambda b: b[0] != 'optional')
     for name, xs in (('tabs', tabs), ('windows', rest)): out += rounds('sweep', name, xs, 0, longest(xs))
@@ -164,8 +164,7 @@ def columns():
     out = []; mhz = lambda i: f'{400 + (i * 137 % 6400) / 80:.5f}'; base = FILLED['Channel']; free = [n for n in range(13, 4001)]
     def rows(cols, many, kind): return base + [G.channel(free[i], f'CH {i + 1}', mhz(i), mhz(i + 1), **{**kind, **{k: v for c, f in cols.items() for k, v in (member(f(i)) if c == 'Contact' else {c: f(i)}).items()}}) for i in range(many)]
     for c, vs in COLUMNS.items():
-        vs = list(vs)
-        for kind in ('D-Digital', 'A-Analog'): out.append(sample('column', f'{slug(c)}-{kind[0]}', 'new', ['import', with_channels(rows({c: lambda i, vs=vs: vs[i % len(vs)]}, min(len(vs) + 3, 1100), {'Channel Type': kind}))]))
+        for kind in ('D-Digital', 'A-Analog'): vs = ['Off', 'Different CDT', 'Channel Free'] if c.startswith('Busy') and kind[0] == 'A' else list(vs); out.append(sample('column', f'{slug(c)}-{kind[0]}', 'new', ['import', with_channels(rows({c: lambda i, vs=vs: vs[i % len(vs)]}, min(len(vs) + 3, 1100), {'Channel Type': kind}))]))
     for z in (0, 1): out.append(sample('column', f'all-{z + 1}', 'new', ['import', with_channels(rows({c: lambda i, vs=list(vs), j=j: vs[(i * (1 + 2 * z) + j) % len(vs)] for j, (c, vs) in enumerate(COLUMNS.items())}, 1100, {}))]))
     f = [f'{136 + k * 38 / 200:.5f}' for k in range(200)] + [f'{400 + k * 80 / 200:.5f}' for k in range(200)] + ['136.00000', '173.99375', '174.00000', '400.00000', '479.99375', '480.00000', '145.00625', '433.33125', '446.00625', '400.00125', '440.00250', '441.00500']
     for i, step in enumerate((1, 7)): out.append(sample('column', f'frequencies-{i + 1}', 'new', ['import', with_channels(base + [G.channel(13 + k, f'F {k + 1}', f[k], f[k * step % len(f)]) for k in range(len(f))])]))
@@ -243,8 +242,23 @@ def cell_groups():
         for m in range(13): out.append(sample('cell', f'hotkey-menu-{m + 1}-{"ab"[i]}', ('new', 'filled')[i], key(r + 6 * i, (118, [1, 2]), (194, [m, 13]))))
     for x, y, t, i in ((200, 103, 'STATE X', 1), (200, 141, 'State of 3', 3)): out.append(sample('cell', f'hotkey-state-{i}', 'new', ['cells', hk, [401, 43], [[x, y, t]]]))
     for r in (1, 2, 9):
-        for x, t, v in ((97, 'first', '700.5'), (180, 'second', '1000.0'), (295, 'response', [1, 3]), (295, 'answer', [2, 3]), (480, 'name', 'DEC A')): out.append(sample('cell', f'2tone-decode-{t}-{r}', 'new', ['cells', '2tone', [320, 44], [[x, 103 + 19 * (r - 1), v]]]))
+        for x, t, v in ((97, 'first', '700.5'), (180, 'second', '1000.0'), (295, 'response', [1, 3]), (295, 'answer', [2, 3]), (480, 'name', 'DEC A')): out.append(sample('cell', f'2tone-decode-{t}-{r}', 'new', ['cells', '2tone', [320, 44], [*([[97, 103 + 19 * (r - 1), '700.5']] if x == 295 else []), [x, 103 + 19 * (r - 1), v]]]))
+    quick = lambda r, *cells: ['cells', hk, [140, 43], [[x, 103 + 19 * (r - 1), v] for x, v in cells]]
+    for r in (1, 2, 4):
+        for k in range(4): out.append(sample('cell', f'quick-call-type-{k}-{r}', 'filled', quick(r, (98, [k, 4]))))
+        for k in (1, 2, 3):
+            for j in (1, 2, 3): out.append(sample('cell', f'quick-call-{k}-id-{j}-{r}', 'filled', quick(r, (98, [k, 4]), (174, [j, 4]))))
+    for r in (1, 3, 24):
+        call = [(118, [0, 2])]; digital = call + [(270, [2, 3])]
+        for k in range(3): out.append(sample('cell', f'hotkey-call-type-{k}-{r}', 'filled', key(r, *call, (270, [k, 3]))))
+        for k in range(1, 7): out.append(sample('cell', f'hotkey-contact-{k}-{r}', 'filled', key(r, *digital, (345, {'contact': k}))))
+        for k in range(5): out.append(sample('cell', f'hotkey-digital-type-{k}-{r}', 'filled', key(r, *digital, (345, {'contact': 2}), (420, [k, 5]))))
+        for k in (2, 4):
+            for u in (0.4, 0.99): out.append(sample('cell', f'hotkey-content-{k}-{int(u * 100)}-{r}', 'filled', key(r, *digital, (345, {'contact': 2}), (420, [k, 5]), (640, {'any': u}))))
+        out.append(sample('cell', f'hotkey-analog-object-{r}', 'filled', quick(2, (98, [1, 4]), (174, [1, 4])), key(r, *call, (270, [1, 3]), (345, {'any': 0.99}))))
     for i, (a, b) in enumerate((('A', ''), ('HELLO', ''), ('', 'WORLD'), ('ABCDEFGHIJKLMN', 'OPQRSTUVWXYZ01'), ('abc-xyz', '0123456789')), 1): out.append(sample('cell', f'power-on-text-{i}', 'new', win('optional', 1, ('Power-on Interface', 'Custom Char'), tab='Power-on'), ['press', 'optional', 'Power-on', 1, *[y for t, at in ((a, 163), (b, 180)) if t for y in ([331, at], {'type': t})]]))
+    d = [r[1] for r in FILLED['DigitalContactList']]
+    for i, (ns, gone) in enumerate((([d[0]], []), ([d[2]], []), ([d[0], d[1]], []), ([d[1], d[0]], []), (d[:3], []), (d[:3], [1]), (d[:3], [0]), ([d[0]], [0])), 1): out.append(sample('cell', f'friends-{i}', 'filled', ['friend', ns, gone]))
     return out
 # ---- settings that could affect each other: both, in both orders
 PAIRS = [('channel', '', 1, ('Channel Type', 'A-Analog'), ('Transmit Power', 'Low')), ('channel', '', 1, ('Channel Type', 'A+D TX A'), ('Color Code', '9')), ('channel', '', 1, ('Channel Type', 'D+A TX D'), ('Slot', 'Slot2')), ('channel', '', 1, ('DMR MODE', 'DCDM/Double Slot'), ('Slot', 'Slot2')), ('channel', '', 1, ('DMR MODE', 'DMO/simplex'), ('Transmit Frequency', '447.98750')),
@@ -272,7 +286,8 @@ def program():
             for b in ('All Checked', 'All UNChecked'): s(f'{x}-{slug(b)}-{base}', base, ['operation', x, b])
         s(f'plain-{base}', base); s(f'reopened-{base}', base, ['reopen']); s(f'reopened-twice-{base}', base, ['reopen'], ['reopen']); s(f'restarted-{base}', base, ['reopen'], ['restart'], ['last']); s(f'default-channel-{base}', base, ['default-channel', [['Color Code', '5'], ['Transmit Power', 'Low']]])
         for w, tab in (('channel', ''), ('optional', 'Display'), ('aprs', ''), ('alarm', ''), ('5tone', ''), ('dtmf', ''), ('2tone', ''), ('alias', '')): s(f'only-ok-{w}-{base}', base, win(w, 1, tab=tab))
-    s('new-after-filled', 'filled', ['new']); s('import-after-filled', 'filled', ['import', {'ContactTalkGroups': CONTACTS[:2]}]); s('filled-twice', 'filled', ['import', FILLED])
+    for o in ([], ['am'], ALL): s(f'new-with-options-{len(o)}', 'new', ['options', o], ['new'])
+    s('new-after-new', 'new', ['new']); s('opened-after-filled', 'filled', ['open', 'new']); s('filled-after-filled', 'filled', ['open', 'filled']); s('new-after-filled', 'filled', ['new']); s('import-after-filled', 'filled', ['import', {'ContactTalkGroups': CONTACTS[:2]}]); s('filled-twice', 'filled', ['import', FILLED])
     for m in (0, 1):
         for b in range(14): s(f'band-{b + 1:02}-model-{m + 1}', 'new', ['band', m, b])
     for b in (0, 3, 7, 13): s(f'band-{b + 1:02}-filled', 'filled', ['band', 0, b])

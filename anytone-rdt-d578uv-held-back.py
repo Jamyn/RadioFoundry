@@ -34,7 +34,7 @@ def lines(r):
     for x in d['Channel']: c = tg[x[9]]; x[10], x[11] = c[3], c[1]
     return d
 def value(r, name, label, k):
-    if k == 'list': n = len(K.CHOICES[name][label]); return [r.randrange(n), n]
+    if k == 'list': n = len(K.CHOICES[name][label]); return {'any': round(r.random(), 4)} if label in ('Busy Lock/TX Permit', 'Squelch Mode') else [r.randrange(n), n]
     if k == 'text': return V.TEXTS[name][label]['random'](r)
     return r.random() < 0.5 if k == 'tick' else {'any': round(r.random(), 4)}
 def windows(r):
@@ -64,6 +64,8 @@ def windows(r):
     return out
 def cells(r):
     out = [['cells', 'hotkey', [661, 43], [[118, 103 + 19 * i, [1, 2]], [194, 103 + 19 * i, [r.randrange(13), 13]]]] for i in sorted(r.sample(range(24), 6))]
+    out.append(['cells', 'hotkey', [140, 43], [c for i in range(4) for c in ([98, 103 + 19 * i, [r.randrange(4), 4]],)]])
+    for i in sorted(r.sample(range(24), 4)): out.append(['cells', 'hotkey', [661, 43], [[118, 103 + 19 * i, [0, 2]], [270, 103 + 19 * i, [2, 3]], [345, 103 + 19 * i, {'contact': r.randint(1, 18)}], [420, 103 + 19 * i, [r.randrange(5), 5]]]])
     out.append(['cells', '2tone', [320, 44], [c for i in range(r.randint(2, 6)) for y in (103 + 19 * i,) for c in ([97, y, f'{r.randint(3000, 30000) / 10:.1f}'], [180, y, f'{r.randint(3000, 30000) / 10:.1f}'], [295, y, [r.randrange(3), 3]], [480, y, V.word(r, 2, 7, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')])]])
     a, b = (V.word(r, 14, 14, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789') for _ in range(2)); return out + [['press', 'optional', 'Power-on', 1, [331, 163], {'type': a}, [331, 180], {'type': b}]]
 def aprs(r):
@@ -76,7 +78,7 @@ EDITS = [('Channel', 'delete'), ('Channel', 'ctrl', 'u'), ('Channel', 'ctrl', 'i
 def samples():
     out = []
     for n in range(1, 25):
-        r = random.Random(f'D578UV held back {n}'); steps = ([['band', 0, 13]] if n % 6 == 0 else []) + [['import', lines(r)], aprs(r)] + windows(r) + cells(r)
+        r = random.Random(f'D578UV held back {n}'); steps = ([['band', 0, 13]] if n % 6 == 0 else []) + [['import', lines(r)], aprs(r)] + windows(r) + cells(r); steps.append(['friend', [x[1] for x in r.sample(next(s[1] for s in steps if s[0] == 'import')['DigitalContactList'], 2)], []])
         if n % 5 == 0: steps.append(['operation', 'talker_alias', 'All Checked'])
         out.append(S.sample('random', f'{n:02}', 'new', *steps))
     for n in range(1, 13):
