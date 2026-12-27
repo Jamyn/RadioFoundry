@@ -1,0 +1,17 @@
+control.py run/a.json run/b.json run/p.json
+two plain runs equal: True
+bytes in front: 1492
+positions compared: 195 fields and marks, 28 constant runs
+constant runs: ends move by the same number: True, content of all but the first the same: True
+mismatches: 0
+txt of the two plain runs: equal (52743 bytes)
+md of the two plain runs: equal (52742 bytes)
+json of the two plain runs: equal (143561 bytes)
+
+coverage.py
+samples: 4271  bytes that differ: 58829
+differing bits inside runs called constant: 0
+differing bits called constant in constant_bits: 0
+counts of layout.json: {"that_differ": 58829, "in_a_field_or_mark": 54688, "partly_or_not_explained": 4141, "constant_outside_records": 28237, "constant_inside_records": 44002, "constant_in_a_window_field": 4}
+all of them together: 131072 of 131072 bytes
+step 5: holds

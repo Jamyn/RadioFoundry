@@ -1,0 +1,8 @@
+Kept on the maintainer's PC, not published: SHA-256 of each file, made right after the derivation ended.
+
+36f5638fd3dd783fb320c84fbcbbf7ffd69d261f3b108a292a68d3f80f59ff56  work/diffs.csv
+57b5192c8b2c7e0a602773dd90b7067ff0d6ba7d8ae4f566a17152392fc3d2af  transcript.jsonl
+30e7cb7e4232ae2c0fb1f91400f24f9af3b8997446e4fd1a66662d1782814883  setup.txt
+de8f61180dfd6b00ad02c9688d8fbe00b27cad193f4531c9e2017688bbeca57d  stderr.txt
+5a4967d038d84b65d581404bc326dd8506d7dfb1cc1dd4ae3950c61e04718c89  check-20261227T002014Z.txt
+454db426766ee631a19fde03dd15677839b15f310a0adf004f5fd683dc6991f2  calls/ (103 model calls: SHA-256 of the sorted list 'hash  name')

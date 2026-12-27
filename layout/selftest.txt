@@ -1,0 +1,29 @@
+Samples decoded: 4271 of 4271, refused: 0
+CSV files compared byte for byte: 2958, equal: 2958 (1275574 cells)
+Values of windows compared with results.csv: 11525
+Mismatches: 10
+
+Every mismatch:
+  E/E1-0029 | Setting>DMR ID and callsign | DMR ID: entered '1000000', CPS shows '00000001', decoder '1000000'
+  E/E1-0030 | Setting>DMR ID and callsign | DMR ID: entered '10000000', CPS shows '00000001', decoder '10000000'
+  E5-B-D/E5-B-D-0321 | Setting>VFOs>VFO B | Contact: entered '#2', CPS shows 'N/A', decoder 'C0001'
+  E5-B-D/E5-B-D-0322 | Setting>VFOs>VFO B | Contact: entered '#3', CPS shows 'N/A', decoder 'C0002'
+  E5-B-D/E5-B-D-0323 | Setting>VFOs>VFO B | Contact: entered '#255', CPS shows 'N/A', decoder 'C0254'
+  E5-B-D/E5-B-D-0324 | Setting>VFOs>VFO B | Contact: entered '#256', CPS shows 'N/A', decoder 'C0255'
+  E5-B-D/E5-B-D-0326 | Setting>VFOs>VFO B | Contact: entered '#258', CPS shows 'N/A', decoder 'C0001'
+  E5-B-D/E5-B-D-0327 | Setting>VFOs>VFO B | Contact: entered '#500', CPS shows 'N/A', decoder 'C0243'
+  E5-B-D/E5-B-D-0328 | Setting>VFOs>VFO B | Contact: entered '#1024', CPS shows 'N/A', decoder 'C0255'
+  E5-B-F/E5-B-F-0293 | Setting>VFOs>VFO B | APRS: entered '#8', CPS shows '', decoder 'APRS7'
+
+Warnings of the decoder: 1
+  H/H2-contact-first | Setting>VFOs>VFO B, Contact: points to record 1 of Contacts.csv, which is not in use
+
+Refusals (exit 2 and no output wanted, apart from the first):
+  unchanged                          exit 0 ok 
+  one byte short                     exit 2 ok refused: the file has 131071 bytes, not 131072 
+  one byte more                      exit 2 ok refused: the file has 131073 bytes, not 131072 
+  empty                              exit 2 ok refused: the file has 0 bytes, not 131072 
+  a constant byte changed            exit 2 ok refused: the 128 bytes from 0 are the same in all samples, but not in this file 
+  frequency with a digit above 9     exit 2 ok refused: Channels.csv record 1, Rx Frequency: not a packed decimal number 
+  a reference to an unused record    exit 2 ok refused: Channels.csv record 1, TG List: points to record 70 of TG_Lists.csv, which is not in use 
+  random bytes                       exit 2 ok refused: the 128 bytes from 0 are the same in all samples, but not in this file 

@@ -1,0 +1,7486 @@
+{
+ "about": "Layout of .g77 files, worked out by analyse.py from the samples only. Positions count from 0. Offsets count from the start of a record. bit 0 is the lowest bit of a byte.",
+ "samples": {
+  "files": 4271,
+  "SHA256SUMS": "50cc366f5720458e90d5d9ebc8e7d614da3212e58bf8eb1cf7a22fc0bd196346"
+ },
+ "file_size": 131072,
+ "lists": [
+  {
+   "file": "Channels.csv",
+   "header": [
+    "Channel Number",
+    "Channel Name",
+    "Channel Type",
+    "Rx Frequency",
+    "Tx Frequency",
+    "Bandwidth (kHz)",
+    "Colour Code",
+    "Timeslot",
+    "Contact",
+    "TG List",
+    "DMR ID",
+    "TS1_TA_Tx",
+    "TS2_TA_Tx ID",
+    "RX Tone",
+    "TX Tone",
+    "Squelch",
+    "Power",
+    "Rx Only",
+    "Zone Skip",
+    "All Skip",
+    "TOT",
+    "VOX",
+    "No Beep",
+    "No Eco",
+    "APRS",
+    "Latitude",
+    "Longitude",
+    "Use Location"
+   ],
+   "record_size": 56,
+   "blocks": [
+    {
+     "first": 1,
+     "count": 128,
+     "position": 14224
+    },
+    {
+     "first": 129,
+     "count": 128,
+     "position": 45504
+    },
+    {
+     "first": 257,
+     "count": 128,
+     "position": 52688
+    },
+    {
+     "first": 385,
+     "count": 128,
+     "position": 59872
+    },
+    {
+     "first": 513,
+     "count": 128,
+     "position": 67056
+    },
+    {
+     "first": 641,
+     "count": 128,
+     "position": 74240
+    },
+    {
+     "first": 769,
+     "count": 128,
+     "position": 81424
+    },
+    {
+     "first": 897,
+     "count": 128,
+     "position": 88608
+    }
+   ],
+   "records": 1024,
+   "found_in": "A/A3-full",
+   "number_column": "Channel Number",
+   "empty_cells_behind": 0,
+   "used_mark": {
+    "kind": "bit",
+    "bits_from": [
+     {
+      "first": 1,
+      "count": 128,
+      "position": 14208,
+      "bit": 0
+     },
+     {
+      "first": 129,
+      "count": 128,
+      "position": 45488,
+      "bit": 0
+     },
+     {
+      "first": 257,
+      "count": 128,
+      "position": 52672,
+      "bit": 0
+     },
+     {
+      "first": 385,
+      "count": 128,
+      "position": 59856,
+      "bit": 0
+     },
+     {
+      "first": 513,
+      "count": 128,
+      "position": 67040,
+      "bit": 0
+     },
+     {
+      "first": 641,
+      "count": 128,
+      "position": 74224,
+      "bit": 0
+     },
+     {
+      "first": 769,
+      "count": 128,
+      "position": 81408,
+      "bit": 0
+     },
+     {
+      "first": 897,
+      "count": 128,
+      "position": 88592,
+      "bit": 0
+     }
+    ],
+    "bit_step": 1,
+    "high_bit_first": false,
+    "used": 1,
+    "samples_compared": 468,
+    "grade": "Shown"
+   },
+   "fields": [
+    {
+     "name": "Channel Name",
+     "columns": [
+      "Channel Name"
+     ],
+     "offset": 0,
+     "position": 14224,
+     "encoding": "text",
+     "size": 16,
+     "end_marks": [
+      255
+     ],
+     "control_characters_seen": [
+      22
+     ],
+     "shown_as": [
+      {
+       "code": 44,
+       "value": "."
+      }
+     ],
+     "grade": "Partly shown",
+     "gaps": [
+      "characters outside ASCII: only a few were tried, and the CPS changes most of them"
+     ],
+     "tab": "numbers",
+     "tests": [
+      "B12"
+     ],
+     "not_kept": [
+      " -> blank (missing)",
+      "ABCDEFGHIJKLMNOPQ -> ABCDEFGHIJKLMNOP (changed)",
+      "ABCDEFGHIJKLMNOPQR -> ABCDEFGHIJKLMNOP (changed)",
+      "ABCDEFGHIJKLMNOPQRS -> ABCDEFGHIJKLMNOP (changed)",
+      "ABCDEFGHIJKLMNOPQRST -> ABCDEFGHIJKLMNOP (changed)",
+      "x,y44 -> x.y44 (changed)",
+      "é1 -> ? (changed)",
+      "ü2 -> ? (changed)",
+      "ß3 -> ? (changed)",
+      "Ж4 -> \u00164 (changed)",
+      "中5 -> \t-5 (changed)",
+      "€6 -> ? (changed)"
+     ],
+     "rows_checked": 23058,
+     "samples_checked": 493,
+     "code_page": "gb2312",
+     "code_pages_that_fit": [
+      "utf-8",
+      "euc_jp",
+      "gb2312",
+      "gbk",
+      "gb18030",
+      "big5",
+      "cp950",
+      "euc_kr",
+      "cp949"
+     ],
+     "code_pages_to_agree": [
+      "gb2312",
+      "gbk",
+      "gb18030"
+     ]
+    },
+    {
+     "name": "Channel Type",
+     "columns": [
+      "Channel Type"
+     ],
+     "offset": 24,
+     "position": 14248,
+     "encoding": "table",
+     "size": 1,
+     "mask": 3,
+     "codes": [
+      {
+       "code": 0,
+       "value": "Analogue",
+       "sample": "B-A/B-1-A-f record 1",
+       "rows": 4811
+      },
+      {
+       "code": 1,
+       "value": "Digital",
+       "sample": "A/A2-1 record 1",
+       "rows": 10429
+      },
+      {
+       "code": 2,
+       "value": "Analogue",
+       "sample": "B-F/B-1-F-f record 1",
+       "rows": 3909
+      },
+      {
+       "code": 3,
+       "value": "Analogue",
+       "sample": "B-M/B-1-M-f record 1",
+       "rows": 3909
+      }
+     ],
+     "grade": "Shown",
+     "tab": "never",
+     "tests": [],
+     "rows_checked": 23058,
+     "samples_checked": 493
+    },
+    {
+     "name": "Rx Frequency",
+     "columns": [
+      "Rx Frequency"
+     ],
+     "offset": 16,
+     "position": 14240,
+     "encoding": "bcd",
+     "size": 4,
+     "order": "little",
+     "classes": [
+      {
+       "shape": "#",
+       "raw_min": 8000000,
+       "raw_max": 56400000,
+       "scale": "1/100000",
+       "offset": "0",
+       "write": {
+        "min_digits": 1,
+        "decimals": 5,
+        "fixed_decimals": true
+       }
+      }
+     ],
+     "grade": "Shown",
+     "tab": "always",
+     "tests": [
+      "B1"
+     ],
+     "samples_one_change": {
+      "B-A/B-1-A-f": "3-124",
+      "B-A/B-1-A-r": "516-637",
+      "B-D/B-1-D-f": "3-124",
+      "B-D/B-1-D-r": "516-637",
+      "B-F/B-1-F-f": "3-124",
+      "B-F/B-1-F-r": "516-637",
+      "B-M/B-1-M-f": "3-124",
+      "B-M/B-1-M-r": "516-637"
+     },
+     "rows_checked": 23058,
+     "samples_checked": 493
+    },
+    {
+     "name": "Tx Frequency",
+     "columns": [
+      "Tx Frequency"
+     ],
+     "offset": 20,
+     "position": 14244,
+     "encoding": "bcd",
+     "size": 4,
+     "order": "little",
+     "classes": [
+      {
+       "shape": "#",
+       "raw_min": 8000000,
+       "raw_max": 56400000,
+       "scale": "1/100000",
+       "offset": "0",
+       "write": {
+        "min_digits": 1,
+        "decimals": 5,
+        "fixed_decimals": true
+       }
+      }
+     ],
+     "grade": "Shown",
+     "tab": "always",
+     "tests": [
+      "B1"
+     ],
+     "samples_one_change": {
+      "B-A/B-1-A-f": "126-247",
+      "B-A/B-1-A-r": "393-514",
+      "B-D/B-1-D-f": "126-247",
+      "B-D/B-1-D-r": "393-514",
+      "B-F/B-1-F-f": "126-247",
+      "B-F/B-1-F-r": "393-514",
+      "B-M/B-1-M-f": "126-247",
+      "B-M/B-1-M-r": "393-514"
+     },
+     "rows_checked": 23058,
+     "samples_checked": 493
+    },
+    {
+     "name": "Bandwidth (kHz)",
+     "columns": [
+      "Bandwidth (kHz)"
+     ],
+     "offset": 51,
+     "position": 14275,
+     "encoding": "table",
+     "size": 1,
+     "mask": 2,
+     "codes": [
+      {
+       "code": 0,
+       "value": "12.5",
+       "sample": "B-A/B-1-A-f record 1",
+       "rows": 10370
+      },
+      {
+       "code": 2,
+       "value": "25",
+       "sample": "B-A/B-1-A-f record 249",
+       "rows": 2259
+      }
+     ],
+     "grade": "Shown",
+     "tab": "never",
+     "blank_when": {
+      "column": "Channel Type",
+      "value": "Digital"
+     },
+     "tests": [
+      "B13",
+      "B2"
+     ],
+     "samples_one_change": {
+      "B-A/B-1-A-f": "249",
+      "B-A/B-1-A-r": "391",
+      "B-F/B-1-F-f": "249",
+      "B-F/B-1-F-r": "391",
+      "B-M/B-1-M-f": "249",
+      "B-M/B-1-M-r": "391",
+      "G/G-1": "101",
+      "G/G-2": "101",
+      "G/G-3": "101"
+     },
+     "rows_checked": 23058,
+     "samples_checked": 493
+    },
+    {
+     "name": "Colour Code",
+     "columns": [
+      "Colour Code"
+     ],
+     "offset": 44,
+     "position": 14268,
+     "encoding": "uint",
+     "size": 1,
+     "order": "little",
+     "classes": [
+      {
+       "shape": "#",
+       "raw_min": 0,
+       "raw_max": 15,
+       "scale": "1",
+       "offset": "0",
+       "write": {
+        "min_digits": 1,
+        "decimals": 0,
+        "fixed_decimals": true
+       }
+      }
+     ],
+     "grade": "Shown",
+     "tab": "never",
+     "blank_when": {
+      "column": "Channel Type",
+      "value": "Analogue"
+     },
+     "tests": [
+      "B13",
+      "B2"
+     ],
+     "samples_one_change": {
+      "B-D/B-1-D-f": "252, 254-267",
+      "B-D/B-1-D-r": "373-386, 388"
+     },
+     "rows_checked": 23058,
+     "samples_checked": 493
+    },
+    {
+     "name": "Timeslot",
+     "columns": [
+      "Timeslot"
+     ],
+     "offset": 49,
+     "position": 14273,
+     "encoding": "table",
+     "size": 1,
+     "mask": 64,
+     "codes": [
+      {
+       "code": 0,
+       "value": "1",
+       "sample": "A/A2-1 record 1",
+       "rows": 9866
+      },
+      {
+       "code": 64,
+       "value": "2",
+       "sample": "B-D/B-1-D-f record 251",
+       "rows": 563
+      }
+     ],
+     "grade": "Shown",
+     "tab": "never",
+     "blank_when": {
+      "column": "Channel Type",
+      "value": "Analogue"
+     },
+     "tests": [
+      "B13",
+      "B2"
+     ],
+     "samples_one_change": {
+      "B-D/B-1-D-f": "251",
+      "B-D/B-1-D-r": "389"
+     },
+     "rows_checked": 23058,
+     "samples_checked": 493
+    },
+    {
+     "name": "Contact",
+     "columns": [
+      "Contact"
+     ],
+     "offset": 46,
+     "position": 14270,
+     "encoding": "uint",
+     "size": 2,
+     "order": "little",
+     "ref": "Contacts.csv",
+     "classes": [
+      {
+       "shape": "None",
+       "raw": 0
+      },
+      {
+       "shape": "@ref",
+       "raw_min": 1,
+       "raw_max": 1024,
+       "scale": "1",
+       "offset": "0"
+      }
+     ],
+     "grade": "Shown",
+     "tab": "never",
+     "blank_when": {
+      "column": "Channel Type",
+      "value": "Analogue"
+     },
+     "tests": [
+      "B3",
+      "C5"
+     ],
+     "samples_one_change": {
+      "B-D/B-1-D-f": "268-270",
+      "B-D/B-1-D-r": "370-372"
+     },
+     "rows_checked": 23058,
+     "samples_checked": 493
+    },
+    {
+     "name": "TG List",
+     "columns": [
+      "TG List"
+     ],
+     "offset": 43,
+     "position": 14267,
+     "encoding": "uint",
+     "size": 1,
+     "order": "little",
+     "ref": "TG_Lists.csv",
+     "classes": [
+      {
+       "shape": "None",
+       "raw": 0
+      },
+      {
+       "shape": "@ref",
+       "raw_min": 1,
+       "raw_max": 76,
+       "scale": "1",
+       "offset": "0"
+      }
+     ],
+     "grade": "Shown",
+     "tab": "never",
+     "blank_when": {
+      "column": "Channel Type",
+      "value": "Analogue"
+     },
+     "tests": [
+      "B3",
+      "C5"
+     ],
+     "samples_one_change": {
+      "B-D/B-1-D-f": "271-273",
+      "B-D/B-1-D-r": "367-369"
+     },
+     "rows_checked": 23058,
+     "samples_checked": 493
+    },
+    {
+     "name": "DMR ID",
+     "columns": [
+      "DMR ID"
+     ],
+     "offset": 39,
+     "position": 14263,
+     "encoding": "uint",
+     "size": 3,
+     "order": "big",
+     "switch": {
+      "offset": 38,
+      "bit": 7
+     },
+     "classes": [
+      {
+       "shape": "#",
+       "raw_min": 1,
+       "raw_max": 16777215,
+       "scale": "1",
+       "offset": "0",
+       "write": {
+        "min_digits": 1,
+        "decimals": 0,
+        "fixed_decimals": true
+       }
+      },
+      {
+       "shape": "None",
+       "switch": 0
+      }
+     ],
+     "grade": "Shown",
+     "tab": "never",
+     "blank_when": {
+      "column": "Channel Type",
+      "value": "Analogue"
+     },
+     "tests": [
+      "B4"
+     ],
+     "not_kept": [
+      "99999999 -> 16113919 (changed)"
+     ],
+     "samples_one_change": {
+      "B-D/B-1-D-f": "282-315",
+      "B-D/B-1-D-r": "325-358"
+     },
+     "rows_checked": 23058,
+     "samples_checked": 493
+    },
+    {
+     "name": "TS1_TA_Tx",
+     "columns": [
+      "TS1_TA_Tx"
+     ],
+     "offset": 48,
+     "position": 14272,
+     "encoding": "table",
+     "size": 1,
+     "mask": 3,
+     "codes": [
+      {
+       "code": 0,
+       "value": "Off",
+       "sample": "A/A2-1 record 1",
+       "rows": 9533
+      },
+      {
+       "code": 1,
+       "value": "APRS",
+       "sample": "B-D/B-1-D-f record 320",
+       "rows": 306
+      },
+      {
+       "code": 2,
+       "value": "Text",
+       "sample": "B-D/B-1-D-f record 324",
+       "rows": 294
+      },
+      {
+       "code": 3,
+       "value": "APRS+Text",
+       "sample": "B-D/B-1-D-f record 328",
+       "rows": 296
+      }
+     ],
+     "grade": "Shown",
+     "tab": "never",
+     "blank_when": {
+      "column": "Channel Type",
+      "value": "Analogue"
+     },
+     "tests": [
+      "B13",
+      "B5"
+     ],
+     "samples_one_change": {
+      "B-D/B-1-D-f": "320, 324, 328",
+      "B-D/B-1-D-r": "312, 316, 320"
+     },
+     "rows_checked": 23058,
+     "samples_checked": 493
+    },
+    {
+     "name": "TS2_TA_Tx ID",
+     "columns": [
+      "TS2_TA_Tx ID"
+     ],
+     "offset": 48,
+     "position": 14272,
+     "encoding": "table",
+     "size": 1,
+     "mask": 12,
+     "codes": [
+      {
+       "code": 0,
+       "value": "Off",
+       "sample": "A/A2-1 record 1",
+       "rows": 9545
+      },
+      {
+       "code": 4,
+       "value": "APRS",
+       "sample": "B-D/B-1-D-f record 317",
+       "rows": 284
+      },
+      {
+       "code": 8,
+       "value": "Text",
+       "sample": "B-D/B-1-D-f record 318",
+       "rows": 294
+      },
+      {
+       "code": 12,
+       "value": "APRS+Text",
+       "sample": "B-D/B-1-D-f record 319",
+       "rows": 306
+      }
+     ],
+     "grade": "Shown",
+     "tab": "never",
+     "blank_when": {
+      "column": "Channel Type",
+      "value": "Analogue"
+     },
+     "tests": [
+      "B13",
+      "B5"
+     ],
+     "samples_one_change": {
+      "B-D/B-1-D-f": "317-319",
+      "B-D/B-1-D-r": "321-323"
+     },
+     "rows_checked": 23058,
+     "samples_checked": 493
+    },
+    {
+     "name": "RX Tone",
+     "columns": [
+      "RX Tone"
+     ],
+     "offset": 32,
+     "position": 14256,
+     "encoding": "bcd",
+     "size": 2,
+     "order": "little",
+     "top_bits_apart": 2,
+     "classes": [
+      {
+       "shape": "None",
+       "raw": 65535
+      },
+      {
+       "shape": "D#N",
+       "raw_min": 23,
+       "raw_max": 754,
+       "top_bits": 2,
+       "scale": "1",
+       "offset": "0",
+       "write": {
+        "min_digits": 3,
+        "decimals": 0,
+        "fixed_decimals": true
+       }
+      },
+      {
+       "shape": "D#I",
+       "raw_min": 23,
+       "raw_max": 754,
+       "top_bits": 3,
+       "scale": "1",
+       "offset": "0",
+       "write": {
+        "min_digits": 3,
+        "decimals": 0,
+        "fixed_decimals": true
+       }
+      },
+      {
+       "shape": "#",
+       "raw_min": 670,
+       "raw_max": 2541,
+       "top_bits": 0,
+       "scale": "1/10",
+       "offset": "0",
+       "write": {
+        "min_digits": 1,
+        "decimals": 1,
+        "fixed_decimals": true
+       }
+      }
+     ],
+     "grade": "Shown",
+     "tab": "never",
+     "blank_when": {
+      "column": "Channel Type",
+      "value": "Digital"
+     },
+     "tests": [
+      "B13",
+      "B6"
+     ],
+     "samples_one_change": {
+      "B-A/B6-1-A-f": "3-218",
+      "B-A/B6-1-A-r": "219-434",
+      "B-F/B6-1-F-f": "3-218",
+      "B-F/B6-1-F-r": "219-434",
+      "B-M/B6-1-M-f": "3-218",
+      "B-M/B6-1-M-r": "219-434"
+     },
+     "rows_checked": 23058,
+     "samples_checked": 493
+    },
+    {
+     "name": "TX Tone",
+     "columns": [
+      "TX Tone"
+     ],
+     "offset": 34,
+     "position": 14258,
+     "encoding": "bcd",
+     "size": 2,
+     "order": "little",
+     "top_bits_apart": 2,
+     "classes": [
+      {
+       "shape": "None",
+       "raw": 65535
+      },
+      {
+       "shape": "#",
+       "raw_min": 670,
+       "raw_max": 2541,
+       "top_bits": 0,
+       "scale": "1/10",
+       "offset": "0",
+       "write": {
+        "min_digits": 1,
+        "decimals": 1,
+        "fixed_decimals": true
+       }
+      },
+      {
+       "shape": "D#N",
+       "raw_min": 23,
+       "raw_max": 754,
+       "top_bits": 2,
+       "scale": "1",
+       "offset": "0",
+       "write": {
+        "min_digits": 3,
+        "decimals": 0,
+        "fixed_decimals": true
+       }
+      },
+      {
+       "shape": "D#I",
+       "raw_min": 23,
+       "raw_max": 754,
+       "top_bits": 3,
+       "scale": "1",
+       "offset": "0",
+       "write": {
+        "min_digits": 3,
+        "decimals": 0,
+        "fixed_decimals": true
+       }
+      }
+     ],
+     "grade": "Shown",
+     "tab": "never",
+     "blank_when": {
+      "column": "Channel Type",
+      "value": "Digital"
+     },
+     "tests": [
+      "B13",
+      "B6"
+     ],
+     "samples_one_change": {
+      "B-A/B6-1-A-f": "220-435",
+      "B-A/B6-1-A-r": "2-217",
+      "B-F/B6-1-F-f": "220-435",
+      "B-F/B6-1-F-r": "2-217",
+      "B-M/B6-1-M-f": "220-435",
+      "B-M/B6-1-M-r": "2-217"
+     },
+     "rows_checked": 23058,
+     "samples_checked": 493
+    },
+    {
+     "name": "Squelch",
+     "columns": [
+      "Squelch"
+     ],
+     "offset": 55,
+     "position": 14279,
+     "encoding": "table",
+     "size": 1,
+     "mask": 31,
+     "codes": [
+      {
+       "code": 0,
+       "value": "Disabled",
+       "sample": "B-A/B-1-A-f record 1",
+       "rows": 8144
+      },
+      {
+       "code": 1,
+       "value": "Open",
+       "sample": "B-A/B-1-A-f record 333",
+       "rows": 213
+      },
+      {
+       "code": 2,
+       "value": "5%",
+       "sample": "B-A/B-1-A-f record 334",
+       "rows": 213
+      },
+      {
+       "code": 3,
+       "value": "10%",
+       "sample": "B-A/B-1-A-f record 335",
+       "rows": 213
+      },
+      {
+       "code": 4,
+       "value": "15%",
+       "sample": "B-A/B-1-A-f record 336",
+       "rows": 213
+      },
+      {
+       "code": 5,
+       "value": "20%",
+       "sample": "B-A/B-1-A-f record 337",
+       "rows": 213
+      },
+      {
+       "code": 6,
+       "value": "25%",
+       "sample": "B-A/B-1-A-f record 338",
+       "rows": 213
+      },
+      {
+       "code": 7,
+       "value": "30%",
+       "sample": "B-A/B-1-A-f record 339",
+       "rows": 213
+      },
+      {
+       "code": 8,
+       "value": "35%",
+       "sample": "B-A/B-1-A-f record 340",
+       "rows": 213
+      },
+      {
+       "code": 9,
+       "value": "40%",
+       "sample": "B-A/B-1-A-f record 341",
+       "rows": 219
+      },
+      {
+       "code": 10,
+       "value": "45%",
+       "sample": "B-A/B-1-A-f record 342",
+       "rows": 213
+      },
+      {
+       "code": 11,
+       "value": "50%",
+       "sample": "B-A/B-1-A-f record 343",
+       "rows": 213
+      },
+      {
+       "code": 12,
+       "value": "55%",
+       "sample": "B-A/B-1-A-f record 344",
+       "rows": 213
+      },
+      {
+       "code": 13,
+       "value": "60%",
+       "sample": "B-A/B-1-A-f record 345",
+       "rows": 213
+      },
+      {
+       "code": 14,
+       "value": "65%",
+       "sample": "B-A/B-1-A-f record 346",
+       "rows": 213
+      },
+      {
+       "code": 15,
+       "value": "70%",
+       "sample": "B-A/B-1-A-f record 347",
+       "rows": 219
+      },
+      {
+       "code": 16,
+       "value": "75%",
+       "sample": "B-A/B-1-A-f record 348",
+       "rows": 213
+      },
+      {
+       "code": 17,
+       "value": "80%",
+       "sample": "B-A/B-1-A-f record 349",
+       "rows": 213
+      },
+      {
+       "code": 18,
+       "value": "85%",
+       "sample": "B-A/B-1-A-f record 350",
+       "rows": 213
+      },
+      {
+       "code": 19,
+       "value": "90%",
+       "sample": "B-A/B-1-A-f record 351",
+       "rows": 213
+      },
+      {
+       "code": 20,
+       "value": "95%",
+       "sample": "B-A/B-1-A-f record 352",
+       "rows": 213
+      },
+      {
+       "code": 21,
+       "value": "Closed",
+       "sample": "B-A/B-1-A-f record 353",
+       "rows": 213
+      }
+     ],
+     "grade": "Shown",
+     "tab": "never",
+     "blank_when": {
+      "column": "Channel Type",
+      "value": "Digital"
+     },
+     "tests": [
+      "B13",
+      "B7"
+     ],
+     "samples_one_change": {
+      "B-A/B-1-A-f": "333-353",
+      "B-A/B-1-A-r": "287-307",
+      "B-F/B-1-F-f": "333-353",
+      "B-F/B-1-F-r": "287-307",
+      "B-M/B-1-M-f": "333-353",
+      "B-M/B-1-M-r": "287-307",
+      "G/G-1": "137-157",
+      "G/G-2": "137-157",
+      "G/G-3": "137-157"
+     },
+     "rows_checked": 23058,
+     "samples_checked": 493
+    },
+    {
+     "name": "Power",
+     "columns": [
+      "Power"
+     ],
+     "offset": 25,
+     "position": 14249,
+     "encoding": "table",
+     "size": 1,
+     "mask": 15,
+     "codes": [
+      {
+       "code": 0,
+       "value": "Master",
+       "sample": "A/A2-1 record 1",
+       "rows": 17834
+      },
+      {
+       "code": 1,
+       "value": "P1",
+       "sample": "B-A/B-1-A-f record 355",
+       "rows": 554
+      },
+      {
+       "code": 2,
+       "value": "P2",
+       "sample": "B-A/B-1-A-f record 356",
+       "rows": 588
+      },
+      {
+       "code": 3,
+       "value": "P3",
+       "sample": "B-A/B-1-A-f record 357",
+       "rows": 546
+      },
+      {
+       "code": 4,
+       "value": "P4",
+       "sample": "B-A/B-1-A-f record 358",
+       "rows": 512
+      },
+      {
+       "code": 5,
+       "value": "P5",
+       "sample": "B-A/B-1-A-f record 359",
+       "rows": 520
+      },
+      {
+       "code": 6,
+       "value": "P6",
+       "sample": "B-A/B-1-A-f record 360",
+       "rows": 510
+      },
+      {
+       "code": 7,
+       "value": "P7",
+       "sample": "B-A/B-1-A-f record 361",
+       "rows": 492
+      },
+      {
+       "code": 8,
+       "value": "P8",
+       "sample": "B-A/B-1-A-f record 362",
+       "rows": 494
+      },
+      {
+       "code": 9,
+       "value": "P9",
+       "sample": "B-A/B-1-A-f record 363",
+       "rows": 496
+      },
+      {
+       "code": 10,
+       "value": "-W+",
+       "sample": "B-A/B-1-A-f record 364",
+       "rows": 512
+      }
+     ],
+     "grade": "Shown",
+     "tab": "never",
+     "tests": [
+      "B13",
+      "B7"
+     ],
+     "samples_one_change": {
+      "B-A/B-1-A-f": "355-364",
+      "B-A/B-1-A-r": "276-285",
+      "B-D/B-1-D-f": "355-364",
+      "B-D/B-1-D-r": "276-285",
+      "B-F/B-1-F-f": "355-364",
+      "B-F/B-1-F-r": "276-285",
+      "B-M/B-1-M-f": "355-364",
+      "B-M/B-1-M-r": "276-285",
+      "G/G-1": "159-168",
+      "G/G-2": "159-168",
+      "G/G-3": "159-168"
+     },
+     "rows_checked": 23058,
+     "samples_checked": 493
+    },
+    {
+     "name": "Rx Only",
+     "columns": [
+      "Rx Only"
+     ],
+     "offset": 51,
+     "position": 14275,
+     "encoding": "table",
+     "size": 1,
+     "mask": 4,
+     "codes": [
+      {
+       "code": 0,
+       "value": "No",
+       "sample": "A/A2-1 record 1",
+       "rows": 20228
+      },
+      {
+       "code": 4,
+       "value": "Yes",
+       "sample": "B-A/B-1-A-f record 399",
+       "rows": 2830
+      }
+     ],
+     "grade": "Shown",
+     "tab": "never",
+     "tests": [
+      "B13",
+      "B9"
+     ],
+     "samples_one_change": {
+      "B-A/B-1-A-f": "399",
+      "B-A/B-1-A-r": "241",
+      "B-D/B-1-D-f": "399",
+      "B-D/B-1-D-r": "241",
+      "B-F/B-1-F-f": "399",
+      "B-F/B-1-F-r": "241",
+      "B-M/B-1-M-f": "399",
+      "B-M/B-1-M-r": "241",
+      "G/G-1": "169",
+      "G/G-2": "169",
+      "G/G-3": "169"
+     },
+     "rows_checked": 23058,
+     "samples_checked": 493
+    },
+    {
+     "name": "Zone Skip",
+     "columns": [
+      "Zone Skip"
+     ],
+     "offset": 51,
+     "position": 14275,
+     "encoding": "table",
+     "size": 1,
+     "mask": 32,
+     "codes": [
+      {
+       "code": 0,
+       "value": "No",
+       "sample": "A/A2-1 record 1",
+       "rows": 20092
+      },
+      {
+       "code": 32,
+       "value": "Yes",
+       "sample": "B-A/B-1-A-f record 400",
+       "rows": 2966
+      }
+     ],
+     "grade": "Shown",
+     "tab": "never",
+     "tests": [
+      "B13",
+      "B9"
+     ],
+     "samples_one_change": {
+      "B-A/B-1-A-f": "400",
+      "B-A/B-1-A-r": "240",
+      "B-D/B-1-D-f": "400",
+      "B-D/B-1-D-r": "240",
+      "B-F/B-1-F-f": "400",
+      "B-F/B-1-F-r": "240",
+      "B-M/B-1-M-f": "400",
+      "B-M/B-1-M-r": "240",
+      "G/G-1": "170",
+      "G/G-2": "170",
+      "G/G-3": "170"
+     },
+     "rows_checked": 23058,
+     "samples_checked": 493
+    },
+    {
+     "name": "All Skip",
+     "columns": [
+      "All Skip"
+     ],
+     "offset": 51,
+     "position": 14275,
+     "encoding": "table",
+     "size": 1,
+     "mask": 16,
+     "codes": [
+      {
+       "code": 0,
+       "value": "No",
+       "sample": "A/A2-1 record 1",
+       "rows": 20224
+      },
+      {
+       "code": 16,
+       "value": "Yes",
+       "sample": "B-A/B-1-A-f record 401",
+       "rows": 2834
+      }
+     ],
+     "grade": "Shown",
+     "tab": "never",
+     "tests": [
+      "B13",
+      "B9"
+     ],
+     "samples_one_change": {
+      "B-A/B-1-A-f": "401",
+      "B-A/B-1-A-r": "239",
+      "B-D/B-1-D-f": "401",
+      "B-D/B-1-D-r": "239",
+      "B-F/B-1-F-f": "401",
+      "B-F/B-1-F-r": "239",
+      "B-M/B-1-M-f": "401",
+      "B-M/B-1-M-r": "239",
+      "G/G-1": "171",
+      "G/G-2": "171",
+      "G/G-3": "171"
+     },
+     "rows_checked": 23058,
+     "samples_checked": 493
+    },
+    {
+     "name": "TOT",
+     "columns": [
+      "TOT"
+     ],
+     "offset": 27,
+     "position": 14251,
+     "encoding": "uint",
+     "size": 1,
+     "order": "little",
+     "classes": [
+      {
+       "shape": "#",
+       "raw_min": 0,
+       "raw_max": 33,
+       "scale": "15",
+       "offset": "0",
+       "write": {
+        "min_digits": 1,
+        "decimals": 0,
+        "fixed_decimals": true
+       }
+      }
+     ],
+     "grade": "Shown",
+     "tab": "never",
+     "tests": [
+      "B13",
+      "B8"
+     ],
+     "samples_one_change": {
+      "B-A/B-1-A-f": "366-398",
+      "B-A/B-1-A-r": "242-274",
+      "B-D/B-1-D-f": "366-398",
+      "B-D/B-1-D-r": "242-274",
+      "B-F/B-1-F-f": "366-398",
+      "B-F/B-1-F-r": "242-274",
+      "B-M/B-1-M-f": "366-398",
+      "B-M/B-1-M-r": "242-274"
+     },
+     "rows_checked": 23058,
+     "samples_checked": 493
+    },
+    {
+     "name": "VOX",
+     "columns": [
+      "VOX"
+     ],
+     "offset": 51,
+     "position": 14275,
+     "encoding": "table",
+     "size": 1,
+     "mask": 64,
+     "codes": [
+      {
+       "code": 0,
+       "value": "Off",
+       "sample": "A/A2-1 record 1",
+       "rows": 20268
+      },
+      {
+       "code": 64,
+       "value": "On",
+       "sample": "B-A/B-1-A-f record 402",
+       "rows": 2790
+      }
+     ],
+     "grade": "Shown",
+     "tab": "never",
+     "tests": [
+      "B13",
+      "B9"
+     ],
+     "samples_one_change": {
+      "B-A/B-1-A-f": "402",
+      "B-A/B-1-A-r": "238",
+      "B-D/B-1-D-f": "402",
+      "B-D/B-1-D-r": "238",
+      "B-F/B-1-F-f": "402",
+      "B-F/B-1-F-r": "238",
+      "B-M/B-1-M-f": "402",
+      "B-M/B-1-M-r": "238",
+      "G/G-1": "172",
+      "G/G-2": "172",
+      "G/G-3": "172"
+     },
+     "rows_checked": 23058,
+     "samples_checked": 493
+    },
+    {
+     "name": "No Beep",
+     "columns": [
+      "No Beep"
+     ],
+     "offset": 38,
+     "position": 14262,
+     "encoding": "table",
+     "size": 1,
+     "mask": 64,
+     "codes": [
+      {
+       "code": 0,
+       "value": "No",
+       "sample": "A/A2-1 record 1",
+       "rows": 20186
+      },
+      {
+       "code": 64,
+       "value": "Yes",
+       "sample": "B-A/B-1-A-f record 403",
+       "rows": 2872
+      }
+     ],
+     "grade": "Shown",
+     "tab": "never",
+     "tests": [
+      "B13",
+      "B9"
+     ],
+     "samples_one_change": {
+      "B-A/B-1-A-f": "403",
+      "B-A/B-1-A-r": "237",
+      "B-D/B-1-D-f": "403",
+      "B-D/B-1-D-r": "237",
+      "B-F/B-1-F-f": "403",
+      "B-F/B-1-F-r": "237",
+      "B-M/B-1-M-f": "403",
+      "B-M/B-1-M-r": "237",
+      "G/G-1": "173",
+      "G/G-2": "173",
+      "G/G-3": "173"
+     },
+     "rows_checked": 23058,
+     "samples_checked": 493
+    },
+    {
+     "name": "No Eco",
+     "columns": [
+      "No Eco"
+     ],
+     "offset": 38,
+     "position": 14262,
+     "encoding": "table",
+     "size": 1,
+     "mask": 32,
+     "codes": [
+      {
+       "code": 0,
+       "value": "No",
+       "sample": "A/A2-1 record 1",
+       "rows": 20138
+      },
+      {
+       "code": 32,
+       "value": "Yes",
+       "sample": "B-A/B-1-A-f record 404",
+       "rows": 2920
+      }
+     ],
+     "grade": "Shown",
+     "tab": "never",
+     "tests": [
+      "B13",
+      "B9"
+     ],
+     "samples_one_change": {
+      "B-A/B-1-A-f": "404",
+      "B-A/B-1-A-r": "236",
+      "B-D/B-1-D-f": "404",
+      "B-D/B-1-D-r": "236",
+      "B-F/B-1-F-f": "404",
+      "B-F/B-1-F-r": "236",
+      "B-M/B-1-M-f": "404",
+      "B-M/B-1-M-r": "236",
+      "G/G-1": "174",
+      "G/G-2": "174",
+      "G/G-3": "174"
+     },
+     "rows_checked": 23058,
+     "samples_checked": 493
+    },
+    {
+     "name": "APRS",
+     "columns": [
+      "APRS"
+     ],
+     "offset": 45,
+     "position": 14269,
+     "encoding": "uint",
+     "size": 1,
+     "order": "little",
+     "ref": "APRS.csv",
+     "classes": [
+      {
+       "shape": "None",
+       "raw": 0
+      },
+      {
+       "shape": "@ref",
+       "raw_min": 1,
+       "raw_max": 8,
+       "scale": "1",
+       "offset": "0"
+      }
+     ],
+     "also_fits": [
+      "bcd, little end first, 1 byte(s) from 45"
+     ],
+     "grade": "Shown",
+     "tab": "never",
+     "tests": [
+      "B3"
+     ],
+     "samples_one_change": {
+      "B-A/B-1-A-f": "274-281",
+      "B-A/B-1-A-r": "359-366",
+      "B-D/B-1-D-f": "274-281",
+      "B-D/B-1-D-r": "359-366",
+      "B-F/B-1-F-f": "274-281",
+      "B-F/B-1-F-r": "359-366",
+      "B-M/B-1-M-f": "274-281",
+      "B-M/B-1-M-r": "359-366"
+     },
+     "rows_checked": 23058,
+     "samples_checked": 493
+    },
+    {
+     "name": "Latitude",
+     "columns": [
+      "Latitude"
+     ],
+     "offset": 26,
+     "position": 14250,
+     "encoding": "bits",
+     "limit": 900001,
+     "weights": [
+      {
+       "offset": 26,
+       "bit": 0,
+       "weight": 1
+      },
+      {
+       "offset": 26,
+       "bit": 1,
+       "weight": 2
+      },
+      {
+       "offset": 26,
+       "bit": 2,
+       "weight": 4
+      },
+      {
+       "offset": 26,
+       "bit": 3,
+       "weight": 8
+      },
+      {
+       "offset": 26,
+       "bit": 4,
+       "weight": 16
+      },
+      {
+       "offset": 26,
+       "bit": 5,
+       "weight": 32
+      },
+      {
+       "offset": 26,
+       "bit": 6,
+       "weight": 64
+      },
+      {
+       "offset": 26,
+       "bit": 7,
+       "weight": 128
+      },
+      {
+       "offset": 28,
+       "bit": 0,
+       "weight": 256
+      },
+      {
+       "offset": 28,
+       "bit": 1,
+       "weight": 512
+      },
+      {
+       "offset": 28,
+       "bit": 2,
+       "weight": 1024
+      },
+      {
+       "offset": 28,
+       "bit": 3,
+       "weight": 2048
+      },
+      {
+       "offset": 28,
+       "bit": 4,
+       "weight": 4096
+      },
+      {
+       "offset": 28,
+       "bit": 5,
+       "weight": 8192
+      },
+      {
+       "offset": 28,
+       "bit": 7,
+       "weight": 10000
+      },
+      {
+       "offset": 29,
+       "bit": 0,
+       "weight": 20000
+      },
+      {
+       "offset": 29,
+       "bit": 1,
+       "weight": 40000
+      },
+      {
+       "offset": 29,
+       "bit": 2,
+       "weight": 80000
+      },
+      {
+       "offset": 29,
+       "bit": 3,
+       "weight": 160000
+      },
+      {
+       "offset": 29,
+       "bit": 4,
+       "weight": 320000
+      },
+      {
+       "offset": 29,
+       "bit": 5,
+       "weight": 640000
+      }
+     ],
+     "unit": "1/10000",
+     "sign": {
+      "offset": 29,
+      "bit": 7
+     },
+     "write": {
+      "min_digits": 1,
+      "decimals": 4,
+      "fixed_decimals": false
+     },
+     "grade": "Shown",
+     "tab": "never",
+     "tests": [
+      "B10"
+     ],
+     "not_kept": [
+      "0.00001 -> 0 (dropped)",
+      "0.00002 -> 0 (dropped)",
+      "0.00003 -> 0 (dropped)",
+      "0.00004 -> 0 (dropped)",
+      "0.00005 -> 0 (dropped)",
+      "0.00006 -> 0 (dropped)",
+      "0.00007 -> 0 (dropped)",
+      "0.00008 -> 0 (dropped)",
+      "0.00009 -> 0 (dropped)",
+      "90.0001 -> 0 (dropped)",
+      "-90.0001 -> 0 (dropped)"
+     ],
+     "samples_one_change": {
+      "B-A/B-1-A-f": "428-473, 483-532",
+      "B-A/B-1-A-r": "108-157, 167-212",
+      "B-D/B-1-D-f": "428-473, 483-532",
+      "B-D/B-1-D-r": "108-157, 167-212",
+      "B-F/B-1-F-f": "428-435, 438-473, 483-532",
+      "B-F/B-1-F-r": "108-157, 167-202, 205-212",
+      "B-M/B-1-M-f": "428-435, 438-473, 483-532",
+      "B-M/B-1-M-r": "108-157, 167-202, 205-212"
+     },
+     "rows_checked": 23058,
+     "samples_checked": 493
+    },
+    {
+     "name": "Longitude",
+     "columns": [
+      "Longitude"
+     ],
+     "offset": 30,
+     "position": 14254,
+     "encoding": "bits",
+     "limit": 1800001,
+     "weights": [
+      {
+       "offset": 30,
+       "bit": 0,
+       "weight": 1
+      },
+      {
+       "offset": 30,
+       "bit": 1,
+       "weight": 2
+      },
+      {
+       "offset": 30,
+       "bit": 2,
+       "weight": 4
+      },
+      {
+       "offset": 30,
+       "bit": 3,
+       "weight": 8
+      },
+      {
+       "offset": 30,
+       "bit": 4,
+       "weight": 16
+      },
+      {
+       "offset": 30,
+       "bit": 5,
+       "weight": 32
+      },
+      {
+       "offset": 30,
+       "bit": 6,
+       "weight": 64
+      },
+      {
+       "offset": 30,
+       "bit": 7,
+       "weight": 128
+      },
+      {
+       "offset": 31,
+       "bit": 0,
+       "weight": 256
+      },
+      {
+       "offset": 31,
+       "bit": 1,
+       "weight": 512
+      },
+      {
+       "offset": 31,
+       "bit": 2,
+       "weight": 1024
+      },
+      {
+       "offset": 31,
+       "bit": 3,
+       "weight": 2048
+      },
+      {
+       "offset": 31,
+       "bit": 4,
+       "weight": 4096
+      },
+      {
+       "offset": 31,
+       "bit": 5,
+       "weight": 8192
+      },
+      {
+       "offset": 31,
+       "bit": 7,
+       "weight": 10000
+      },
+      {
+       "offset": 36,
+       "bit": 0,
+       "weight": 20000
+      },
+      {
+       "offset": 36,
+       "bit": 1,
+       "weight": 40000
+      },
+      {
+       "offset": 36,
+       "bit": 2,
+       "weight": 80000
+      },
+      {
+       "offset": 36,
+       "bit": 3,
+       "weight": 160000
+      },
+      {
+       "offset": 36,
+       "bit": 4,
+       "weight": 320000
+      },
+      {
+       "offset": 36,
+       "bit": 5,
+       "weight": 640000
+      },
+      {
+       "offset": 36,
+       "bit": 6,
+       "weight": 1280000
+      }
+     ],
+     "unit": "1/10000",
+     "sign": {
+      "offset": 36,
+      "bit": 7
+     },
+     "write": {
+      "min_digits": 1,
+      "decimals": 4,
+      "fixed_decimals": false
+     },
+     "grade": "Shown",
+     "tab": "never",
+     "tests": [
+      "B10"
+     ],
+     "not_kept": [
+      "0.00001 -> 0 (dropped)",
+      "0.00002 -> 0 (dropped)",
+      "0.00003 -> 0 (dropped)",
+      "0.00004 -> 0 (dropped)",
+      "0.00005 -> 0 (dropped)",
+      "0.00006 -> 0 (dropped)",
+      "0.00007 -> 0 (dropped)",
+      "0.00008 -> 0 (dropped)",
+      "0.00009 -> 0 (dropped)",
+      "180.0001 -> 0 (dropped)",
+      "-180.0001 -> 0 (dropped)"
+     ],
+     "samples_one_change": {
+      "B-A/B-1-A-f": "534-579, 589-638",
+      "B-A/B-1-A-r": "2-51, 61-106",
+      "B-D/B-1-D-f": "534-579, 589-638",
+      "B-D/B-1-D-r": "2-51, 61-106",
+      "B-F/B-1-F-f": "534-541, 544-579, 589-638",
+      "B-F/B-1-F-r": "2-51, 61-96, 99-106",
+      "B-M/B-1-M-f": "534-541, 544-579, 589-638",
+      "B-M/B-1-M-r": "2-51, 61-96, 99-106"
+     },
+     "rows_checked": 23058,
+     "samples_checked": 493
+    },
+    {
+     "name": "Use Location",
+     "columns": [
+      "Use Location"
+     ],
+     "offset": 38,
+     "position": 14262,
+     "encoding": "table",
+     "size": 1,
+     "mask": 8,
+     "codes": [
+      {
+       "code": 0,
+       "value": "No",
+       "sample": "A/A2-1 record 1",
+       "rows": 20170
+      },
+      {
+       "code": 8,
+       "value": "Yes",
+       "sample": "B-A/B-1-A-f record 405",
+       "rows": 2888
+      }
+     ],
+     "grade": "Shown",
+     "tab": "never",
+     "tests": [
+      "B13",
+      "B9"
+     ],
+     "samples_one_change": {
+      "B-A/B-1-A-f": "405",
+      "B-A/B-1-A-r": "235",
+      "B-D/B-1-D-f": "405",
+      "B-D/B-1-D-r": "235",
+      "B-F/B-1-F-f": "405",
+      "B-F/B-1-F-r": "235",
+      "B-M/B-1-M-f": "405",
+      "B-M/B-1-M-r": "235",
+      "G/G-1": "175",
+      "G/G-2": "175",
+      "G/G-3": "175"
+     },
+     "rows_checked": 23058,
+     "samples_checked": 493
+    },
+    {
+     "name": "Mode",
+     "window": "Channel window",
+     "offset": 24,
+     "position": 14248,
+     "encoding": "table",
+     "size": 1,
+     "mask": 3,
+     "codes": [
+      {
+       "code": 0,
+       "value": "Analog",
+       "sample": "B-A/B-1-A-f record 1",
+       "rows": 4811
+      },
+      {
+       "code": 1,
+       "value": "Digital",
+       "sample": "A/A2-1 record 1",
+       "rows": 10429
+      },
+      {
+       "code": 2,
+       "value": "FM Broadcast",
+       "sample": "B-F/B-1-F-f record 1",
+       "rows": 3909
+      },
+      {
+       "code": 3,
+       "value": "AM",
+       "sample": "B-M/B-1-M-f record 1",
+       "rows": 3909
+      }
+     ],
+     "grade": "Shown",
+     "rows_checked": 23058,
+     "samples_checked": 493
+    },
+    {
+     "name": "Force DMO",
+     "window": "Channel window",
+     "offset": 38,
+     "position": 14262,
+     "encoding": "table",
+     "size": 1,
+     "mask": 4,
+     "codes": [
+      {
+       "code": 0,
+       "value": "off"
+      },
+      {
+       "code": 4,
+       "value": "on"
+      }
+     ],
+     "only_in_modes": [
+      "Digital"
+     ],
+     "grade": "Partly shown",
+     "gaps": [
+      "tried in one record only (B-D/B11-D-off, B-D/B11-D-off-again, B-D/B11-D-on)"
+     ],
+     "samples": [
+      "B-D/B11-D-off",
+      "B-D/B11-D-off-again",
+      "B-D/B11-D-on"
+     ]
+    }
+   ],
+   "not_explained": [
+    {
+     "offset": 24,
+     "mask": 252,
+     "values_in_used_records": [
+      0
+     ],
+     "other_values": "refused"
+    },
+    {
+     "offset": 25,
+     "mask": 240,
+     "values_in_used_records": [
+      0
+     ],
+     "other_values": "refused"
+    },
+    {
+     "offset": 28,
+     "mask": 64,
+     "values_in_used_records": [
+      0
+     ],
+     "other_values": "refused"
+    },
+    {
+     "offset": 29,
+     "mask": 64,
+     "values_in_used_records": [
+      0
+     ],
+     "other_values": "refused"
+    },
+    {
+     "offset": 31,
+     "mask": 64,
+     "values_in_used_records": [
+      0
+     ],
+     "other_values": "refused"
+    },
+    {
+     "offset": 37,
+     "mask": 255,
+     "values_in_used_records": [
+      0
+     ],
+     "other_values": "refused"
+    },
+    {
+     "offset": 38,
+     "mask": 19,
+     "values_in_used_records": [
+      0
+     ],
+     "other_values": "refused"
+    },
+    {
+     "offset": 42,
+     "mask": 255,
+     "values_in_used_records": [
+      0,
+      1
+     ],
+     "other_values": "accepted"
+    },
+    {
+     "offset": 48,
+     "mask": 240,
+     "values_in_used_records": [
+      0
+     ],
+     "other_values": "refused"
+    },
+    {
+     "offset": 49,
+     "mask": 191,
+     "values_in_used_records": [
+      0
+     ],
+     "other_values": "refused"
+    },
+    {
+     "offset": 50,
+     "mask": 255,
+     "values_in_used_records": [
+      0
+     ],
+     "other_values": "refused"
+    },
+    {
+     "offset": 51,
+     "mask": 137,
+     "values_in_used_records": [
+      0,
+      129
+     ],
+     "other_values": "refused"
+    },
+    {
+     "offset": 52,
+     "mask": 255,
+     "values_in_used_records": [
+      0
+     ],
+     "other_values": "refused"
+    },
+    {
+     "offset": 53,
+     "mask": 255,
+     "values_in_used_records": [
+      0
+     ],
+     "other_values": "refused"
+    },
+    {
+     "offset": 54,
+     "mask": 255,
+     "values_in_used_records": [
+      0
+     ],
+     "other_values": "refused"
+    },
+    {
+     "offset": 55,
+     "mask": 224,
+     "values_in_used_records": [
+      0
+     ],
+     "other_values": "refused"
+    }
+   ]
+  },
+  {
+   "file": "Contacts.csv",
+   "header": [
+    "Contact Name",
+    "ID",
+    "ID Type",
+    "TS Override"
+   ],
+   "record_size": 24,
+   "blocks": [
+    {
+     "first": 1,
+     "count": 1024,
+     "position": 95776
+    }
+   ],
+   "records": 1024,
+   "found_in": "A/A3-full",
+   "number_column": null,
+   "empty_cells_behind": 0,
+   "used_mark": {
+    "kind": "byte",
+    "position": 95776,
+    "step": 24,
+    "unused_value": 255,
+    "samples_compared": 468,
+    "grade": "Shown"
+   },
+   "fields": [
+    {
+     "name": "Contact Name",
+     "columns": [
+      "Contact Name"
+     ],
+     "offset": 0,
+     "position": 95776,
+     "encoding": "text",
+     "size": 16,
+     "end_marks": [
+      255
+     ],
+     "control_characters_seen": [
+      22
+     ],
+     "shown_as": [
+      {
+       "code": 44,
+       "value": "."
+      }
+     ],
+     "grade": "Partly shown",
+     "gaps": [
+      "characters outside ASCII: only a few were tried, and the CPS changes most of them"
+     ],
+     "tab": "numbers",
+     "tests": [
+      "D1"
+     ],
+     "not_kept": [
+      " -> blank (missing)",
+      "ABCDEFGHIJKLMNOPQ -> ABCDEFGHIJKLMNOP (changed)",
+      "ABCDEFGHIJKLMNOPQR -> ABCDEFGHIJKLMNOP (changed)",
+      "ABCDEFGHIJKLMNOPQRS -> ABCDEFGHIJKLMNOP (changed)",
+      "ABCDEFGHIJKLMNOPQRST -> ABCDEFGHIJKLMNOP (changed)",
+      "x,y44 -> x.y44 (changed)",
+      "Ж4 -> \u00164 (changed)",
+      "中5 -> \t-5 (changed)",
+      "€6 -> ¬6 (changed)"
+     ],
+     "rows_checked": 36345,
+     "samples_checked": 493,
+     "code_page": "latin-1",
+     "code_pages_that_fit": [
+      "latin-1",
+      "cp1250",
+      "cp1252"
+     ],
+     "code_pages_to_agree": [
+      "latin-1",
+      "cp1250",
+      "cp1252"
+     ]
+    },
+    {
+     "name": "ID",
+     "columns": [
+      "ID"
+     ],
+     "offset": 16,
+     "position": 95792,
+     "encoding": "bcd",
+     "size": 4,
+     "order": "big",
+     "classes": [
+      {
+       "shape": "#",
+       "raw_min": 1,
+       "raw_max": 99999999,
+       "scale": "1",
+       "offset": "0",
+       "write": {
+        "min_digits": 1,
+        "decimals": 0,
+        "fixed_decimals": true
+       }
+      }
+     ],
+     "grade": "Partly shown",
+     "gaps": [
+      "digit 8 from the right: bit(s) 1, 2 never changed"
+     ],
+     "tab": "never",
+     "tests": [
+      "D1"
+     ],
+     "samples_one_change": {
+      "D/D1-1-f": "2-26, 28-35",
+      "D/D1-1-r": "17-24, 26-50"
+     },
+     "rows_checked": 36345,
+     "samples_checked": 493
+    },
+    {
+     "name": "ID Type",
+     "columns": [
+      "ID Type"
+     ],
+     "offset": 20,
+     "position": 95796,
+     "encoding": "table",
+     "size": 1,
+     "mask": 3,
+     "codes": [
+      {
+       "code": 0,
+       "value": "Group",
+       "sample": "A/A2-1 record 1",
+       "rows": 35980
+      },
+      {
+       "code": 1,
+       "value": "Private",
+       "sample": "A/A2-1 record 2",
+       "rows": 357
+      },
+      {
+       "code": 2,
+       "value": "AllCall",
+       "sample": "D/D1-1-f record 38",
+       "rows": 8
+      }
+     ],
+     "grade": "Shown",
+     "tab": "never",
+     "tests": [
+      "D1"
+     ],
+     "samples_one_change": {
+      "D/D1-1-f": "37-38, 45, 48",
+      "D/D1-1-r": "4, 7, 14-15"
+     },
+     "rows_checked": 36345,
+     "samples_checked": 493
+    },
+    {
+     "name": "TS Override",
+     "columns": [
+      "TS Override"
+     ],
+     "offset": 23,
+     "position": 95799,
+     "encoding": "table",
+     "size": 1,
+     "mask": 3,
+     "codes": [
+      {
+       "code": 0,
+       "value": "1",
+       "sample": "A/A2-1 record 4",
+       "rows": 357
+      },
+      {
+       "code": 1,
+       "value": "Disabled",
+       "sample": "A/A2-1 record 1",
+       "rows": 35631
+      },
+      {
+       "code": 2,
+       "value": "2",
+       "sample": "A/A2-1 record 5",
+       "rows": 357
+      }
+     ],
+     "grade": "Shown",
+     "tab": "never",
+     "tests": [
+      "D1"
+     ],
+     "samples_one_change": {
+      "D/D1-1-f": "40-41, 43-44",
+      "D/D1-1-r": "8-9, 11-12"
+     },
+     "rows_checked": 36345,
+     "samples_checked": 493
+    }
+   ],
+   "not_explained": [
+    {
+     "offset": 20,
+     "mask": 252,
+     "values_in_used_records": [
+      0
+     ],
+     "other_values": "refused"
+    },
+    {
+     "offset": 21,
+     "mask": 255,
+     "values_in_used_records": [
+      0,
+      1
+     ],
+     "other_values": "accepted"
+    },
+    {
+     "offset": 22,
+     "mask": 255,
+     "values_in_used_records": [
+      0
+     ],
+     "other_values": "accepted"
+    },
+    {
+     "offset": 23,
+     "mask": 252,
+     "values_in_used_records": [
+      0
+     ],
+     "other_values": "refused"
+    }
+   ]
+  },
+  {
+   "file": "TG_Lists.csv",
+   "header": [
+    "TG List Name",
+    "Contact1",
+    "Contact2",
+    "Contact3",
+    "Contact4",
+    "Contact5",
+    "Contact6",
+    "Contact7",
+    "Contact8",
+    "Contact9",
+    "Contact10",
+    "Contact11",
+    "Contact12",
+    "Contact13",
+    "Contact14",
+    "Contact15",
+    "Contact16",
+    "Contact17",
+    "Contact18",
+    "Contact19",
+    "Contact20",
+    "Contact21",
+    "Contact22",
+    "Contact23",
+    "Contact24",
+    "Contact25",
+    "Contact26",
+    "Contact27",
+    "Contact28",
+    "Contact29",
+    "Contact30",
+    "Contact31",
+    "Contact32"
+   ],
+   "record_size": 80,
+   "blocks": [
+    {
+     "first": 1,
+     "count": 76,
+     "position": 120480
+    }
+   ],
+   "records": 76,
+   "found_in": "A/A3-full",
+   "number_column": null,
+   "empty_cells_behind": 0,
+   "used_mark": {
+    "kind": "byte",
+    "position": 120352,
+    "step": 1,
+    "unused_value": 0,
+    "members": {
+     "value": "1 * mark -1",
+     "factor": 1,
+     "offset": -1,
+     "seen": "0-32"
+    },
+    "samples_compared": 468,
+    "grade": "Shown"
+   },
+   "fields": [
+    {
+     "name": "TG List Name",
+     "columns": [
+      "TG List Name"
+     ],
+     "offset": 0,
+     "position": 120480,
+     "encoding": "text",
+     "size": 16,
+     "end_marks": [
+      0,
+      255
+     ],
+     "control_characters_seen": [
+      22
+     ],
+     "shown_as": [
+      {
+       "code": 44,
+       "value": "."
+      }
+     ],
+     "grade": "Partly shown",
+     "gaps": [
+      "characters outside ASCII: only a few were tried, and the CPS changes most of them"
+     ],
+     "tab": "numbers",
+     "tests": [
+      "D2"
+     ],
+     "not_kept": [
+      " -> blank (missing)",
+      "ABCDEFGHIJKLMNOPQ -> ABCDEFGHIJKLMNOP (changed)",
+      "ABCDEFGHIJKLMNOPQR -> ABCDEFGHIJKLMNOP (changed)",
+      "ABCDEFGHIJKLMNOPQRS -> ABCDEFGHIJKLMNOP (changed)",
+      "ABCDEFGHIJKLMNOPQRST -> ABCDEFGHIJKLMNOP (changed)",
+      "x,y44 -> x.y44 (changed)",
+      "Ж4 -> \u00164 (changed)",
+      "中5 -> \t-5 (changed)",
+      "€6 -> ¬6 (changed)"
+     ],
+     "rows_checked": 4674,
+     "samples_checked": 493,
+     "code_page": "latin-1",
+     "code_pages_that_fit": [
+      "latin-1",
+      "cp1250",
+      "cp1252"
+     ],
+     "code_pages_to_agree": [
+      "latin-1",
+      "cp1250",
+      "cp1252"
+     ]
+    },
+    {
+     "name": "Contact1-32",
+     "columns": [
+      "Contact1",
+      "Contact2",
+      "Contact3",
+      "Contact4",
+      "Contact5",
+      "Contact6",
+      "Contact7",
+      "Contact8",
+      "Contact9",
+      "Contact10",
+      "Contact11",
+      "Contact12",
+      "Contact13",
+      "Contact14",
+      "Contact15",
+      "Contact16",
+      "Contact17",
+      "Contact18",
+      "Contact19",
+      "Contact20",
+      "Contact21",
+      "Contact22",
+      "Contact23",
+      "Contact24",
+      "Contact25",
+      "Contact26",
+      "Contact27",
+      "Contact28",
+      "Contact29",
+      "Contact30",
+      "Contact31",
+      "Contact32"
+     ],
+     "offset": 16,
+     "position": 120496,
+     "encoding": "array",
+     "size": 2,
+     "order": "little",
+     "step": 2,
+     "count": 32,
+     "empty": 0,
+     "ref": "Contacts.csv",
+     "raw_max": 1024,
+     "grade": "Shown",
+     "tab": "never",
+     "tests": [],
+     "rows_checked": 4674,
+     "samples_checked": 493
+    }
+   ],
+   "not_explained": []
+  },
+  {
+   "file": "Zones.csv",
+   "header": [
+    "Zone Name",
+    "Channel1",
+    "Channel2",
+    "Channel3",
+    "Channel4",
+    "Channel5",
+    "Channel6",
+    "Channel7",
+    "Channel8",
+    "Channel9",
+    "Channel10",
+    "Channel11",
+    "Channel12",
+    "Channel13",
+    "Channel14",
+    "Channel15",
+    "Channel16",
+    "Channel17",
+    "Channel18",
+    "Channel19",
+    "Channel20",
+    "Channel21",
+    "Channel22",
+    "Channel23",
+    "Channel24",
+    "Channel25",
+    "Channel26",
+    "Channel27",
+    "Channel28",
+    "Channel29",
+    "Channel30",
+    "Channel31",
+    "Channel32",
+    "Channel33",
+    "Channel34",
+    "Channel35",
+    "Channel36",
+    "Channel37",
+    "Channel38",
+    "Channel39",
+    "Channel40",
+    "Channel41",
+    "Channel42",
+    "Channel43",
+    "Channel44",
+    "Channel45",
+    "Channel46",
+    "Channel47",
+    "Channel48",
+    "Channel49",
+    "Channel50",
+    "Channel51",
+    "Channel52",
+    "Channel53",
+    "Channel54",
+    "Channel55",
+    "Channel56",
+    "Channel57",
+    "Channel58",
+    "Channel59",
+    "Channel60",
+    "Channel61",
+    "Channel62",
+    "Channel63",
+    "Channel64",
+    "Channel65",
+    "Channel66",
+    "Channel67",
+    "Channel68",
+    "Channel69",
+    "Channel70",
+    "Channel71",
+    "Channel72",
+    "Channel73",
+    "Channel74",
+    "Channel75",
+    "Channel76",
+    "Channel77",
+    "Channel78",
+    "Channel79",
+    "Channel80"
+   ],
+   "record_size": 176,
+   "blocks": [
+    {
+     "first": 1,
+     "count": 68,
+     "position": 32816
+    }
+   ],
+   "records": 68,
+   "found_in": "A/A3-full",
+   "number_column": null,
+   "empty_cells_behind": 0,
+   "used_mark": {
+    "kind": "bit",
+    "bits_from": [
+     {
+      "first": 1,
+      "count": 68,
+      "position": 32784,
+      "bit": 0
+     }
+    ],
+    "bit_step": 1,
+    "high_bit_first": false,
+    "used": 1,
+    "samples_compared": 468,
+    "grade": "Partly shown",
+    "gaps": [
+     "record(s) 1 in use in every sample with an export"
+    ]
+   },
+   "fields": [
+    {
+     "name": "Zone Name",
+     "columns": [
+      "Zone Name"
+     ],
+     "offset": 0,
+     "position": 32816,
+     "encoding": "text",
+     "size": 16,
+     "end_marks": [
+      255
+     ],
+     "control_characters_seen": [
+      22
+     ],
+     "shown_as": [
+      {
+       "code": 44,
+       "value": "."
+      }
+     ],
+     "grade": "Partly shown",
+     "gaps": [
+      "characters outside ASCII: only a few were tried, and the CPS changes most of them"
+     ],
+     "tab": "numbers",
+     "tests": [
+      "D3"
+     ],
+     "not_kept": [
+      " -> blank (missing)",
+      "ABCDEFGHIJKLMNOPQ -> ABCDEFGHIJKLMNOP (changed)",
+      "ABCDEFGHIJKLMNOPQR -> ABCDEFGHIJKLMNOP (changed)",
+      "ABCDEFGHIJKLMNOPQRS -> ABCDEFGHIJKLMNOP (changed)",
+      "ABCDEFGHIJKLMNOPQRST -> ABCDEFGHIJKLMNOP (changed)",
+      "x,y44 -> x.y44 (changed)",
+      "Ж4 -> \u00164 (changed)",
+      "中5 -> \t-5 (changed)",
+      "€6 -> ¬6 (changed)"
+     ],
+     "rows_checked": 2329,
+     "samples_checked": 493,
+     "code_page": "latin-1",
+     "code_pages_that_fit": [
+      "latin-1",
+      "cp1250",
+      "cp1252"
+     ],
+     "code_pages_to_agree": [
+      "latin-1",
+      "cp1250",
+      "cp1252"
+     ]
+    },
+    {
+     "name": "Channel1-80",
+     "columns": [
+      "Channel1",
+      "Channel2",
+      "Channel3",
+      "Channel4",
+      "Channel5",
+      "Channel6",
+      "Channel7",
+      "Channel8",
+      "Channel9",
+      "Channel10",
+      "Channel11",
+      "Channel12",
+      "Channel13",
+      "Channel14",
+      "Channel15",
+      "Channel16",
+      "Channel17",
+      "Channel18",
+      "Channel19",
+      "Channel20",
+      "Channel21",
+      "Channel22",
+      "Channel23",
+      "Channel24",
+      "Channel25",
+      "Channel26",
+      "Channel27",
+      "Channel28",
+      "Channel29",
+      "Channel30",
+      "Channel31",
+      "Channel32",
+      "Channel33",
+      "Channel34",
+      "Channel35",
+      "Channel36",
+      "Channel37",
+      "Channel38",
+      "Channel39",
+      "Channel40",
+      "Channel41",
+      "Channel42",
+      "Channel43",
+      "Channel44",
+      "Channel45",
+      "Channel46",
+      "Channel47",
+      "Channel48",
+      "Channel49",
+      "Channel50",
+      "Channel51",
+      "Channel52",
+      "Channel53",
+      "Channel54",
+      "Channel55",
+      "Channel56",
+      "Channel57",
+      "Channel58",
+      "Channel59",
+      "Channel60",
+      "Channel61",
+      "Channel62",
+      "Channel63",
+      "Channel64",
+      "Channel65",
+      "Channel66",
+      "Channel67",
+      "Channel68",
+      "Channel69",
+      "Channel70",
+      "Channel71",
+      "Channel72",
+      "Channel73",
+      "Channel74",
+      "Channel75",
+      "Channel76",
+      "Channel77",
+      "Channel78",
+      "Channel79",
+      "Channel80"
+     ],
+     "offset": 16,
+     "position": 32832,
+     "encoding": "array",
+     "size": 2,
+     "order": "little",
+     "step": 2,
+     "count": 80,
+     "empty": 0,
+     "ref": "Channels.csv",
+     "raw_max": 1024,
+     "grade": "Shown",
+     "tab": "never",
+     "tests": [],
+     "rows_checked": 2329,
+     "samples_checked": 493
+    }
+   ],
+   "not_explained": []
+  },
+  {
+   "file": "DTMF.csv",
+   "header": [
+    "Contact Name",
+    "Code"
+   ],
+   "record_size": 32,
+   "blocks": [
+    {
+     "first": 1,
+     "count": 63,
+     "position": 12168
+    }
+   ],
+   "records": 63,
+   "found_in": "A/A3-full",
+   "number_column": null,
+   "empty_cells_behind": 0,
+   "used_mark": {
+    "kind": "byte",
+    "position": 12168,
+    "step": 32,
+    "unused_value": 255,
+    "samples_compared": 468,
+    "grade": "Shown"
+   },
+   "fields": [
+    {
+     "name": "Contact Name",
+     "columns": [
+      "Contact Name"
+     ],
+     "offset": 0,
+     "position": 12168,
+     "encoding": "text",
+     "size": 16,
+     "end_marks": [
+      255
+     ],
+     "control_characters_seen": [
+      22
+     ],
+     "shown_as": [
+      {
+       "code": 44,
+       "value": "."
+      }
+     ],
+     "grade": "Partly shown",
+     "gaps": [
+      "characters outside ASCII: only a few were tried, and the CPS changes most of them"
+     ],
+     "tab": "numbers",
+     "tests": [
+      "D4"
+     ],
+     "not_kept": [
+      " -> blank (missing)",
+      "ABCDEFGHIJKLMNOPQ -> ABCDEFGHIJKLMNOP (changed)",
+      "ABCDEFGHIJKLMNOPQR -> ABCDEFGHIJKLMNOP (changed)",
+      "ABCDEFGHIJKLMNOPQRS -> ABCDEFGHIJKLMNOP (changed)",
+      "ABCDEFGHIJKLMNOPQRST -> ABCDEFGHIJKLMNOP (changed)",
+      "x,y44 -> x.y44 (changed)",
+      "Ж4 -> \u00164 (changed)",
+      "中5 -> \t-5 (changed)",
+      "€6 -> ¬6 (changed)"
+     ],
+     "rows_checked": 2062,
+     "samples_checked": 493,
+     "code_page": "latin-1",
+     "code_pages_that_fit": [
+      "latin-1",
+      "cp1250",
+      "cp1252"
+     ],
+     "code_pages_to_agree": [
+      "latin-1",
+      "cp1250",
+      "cp1252"
+     ]
+    },
+    {
+     "name": "Code",
+     "columns": [
+      "Code"
+     ],
+     "offset": 16,
+     "position": 12184,
+     "encoding": "text",
+     "size": 16,
+     "end_marks": [
+      255
+     ],
+     "characters": [
+      {
+       "code": 0,
+       "value": "0"
+      },
+      {
+       "code": 1,
+       "value": "1"
+      },
+      {
+       "code": 2,
+       "value": "2"
+      },
+      {
+       "code": 3,
+       "value": "3"
+      },
+      {
+       "code": 4,
+       "value": "4"
+      },
+      {
+       "code": 5,
+       "value": "5"
+      },
+      {
+       "code": 6,
+       "value": "6"
+      },
+      {
+       "code": 7,
+       "value": "7"
+      },
+      {
+       "code": 8,
+       "value": "8"
+      },
+      {
+       "code": 9,
+       "value": "9"
+      },
+      {
+       "code": 10,
+       "value": "A"
+      },
+      {
+       "code": 11,
+       "value": "B"
+      },
+      {
+       "code": 12,
+       "value": "C"
+      },
+      {
+       "code": 13,
+       "value": "D"
+      },
+      {
+       "code": 14,
+       "value": "*"
+      },
+      {
+       "code": 15,
+       "value": "#"
+      }
+     ],
+     "grade": "Shown",
+     "tab": "numbers",
+     "tests": [
+      "D4"
+     ],
+     "not_kept": [
+      "1234567890ABCD*#1 -> 1234567890ABCD*# (changed)",
+      "1234567890ABCD*#12 -> 1234567890ABCD*# (changed)",
+      "1234567890ABCD*#123 -> 1234567890ABCD*# (changed)",
+      "1234567890ABCD*#1234 -> 1234567890ABCD*# (changed)"
+     ],
+     "samples_one_change": {
+      "D/D4-1-f": "1-31, 37",
+      "D/D4-1-r": "1, 7-37"
+     },
+     "rows_checked": 2062,
+     "samples_checked": 493
+    }
+   ],
+   "not_explained": []
+  },
+  {
+   "file": "APRS.csv",
+   "header": [
+    "APRS config Name",
+    "SSID",
+    "Via1",
+    "Via1 SSID",
+    "Via2",
+    "Via2 SSID",
+    "Icon table",
+    "Icon",
+    "Comment text",
+    "Ambiguity",
+    "Use position",
+    "Latitude",
+    "Longitude",
+    "TX Frequency",
+    "Transmit QSY",
+    "Baud rate setting"
+   ],
+   "record_size": 64,
+   "blocks": [
+    {
+     "first": 1,
+     "count": 8,
+     "position": 5512
+    }
+   ],
+   "records": 8,
+   "found_in": "A/A3-full",
+   "number_column": null,
+   "empty_cells_behind": 1,
+   "used_mark": {
+    "kind": "byte",
+    "position": 5512,
+    "step": 64,
+    "unused_value": 255,
+    "samples_compared": 468,
+    "grade": "Shown"
+   },
+   "fields": [
+    {
+     "name": "APRS config Name",
+     "columns": [
+      "APRS config Name"
+     ],
+     "offset": 0,
+     "position": 5512,
+     "encoding": "text",
+     "size": 8,
+     "end_marks": [
+      255
+     ],
+     "grade": "Partly shown",
+     "gaps": [
+      "characters outside ASCII: only a few were tried, and the CPS changes most of them"
+     ],
+     "tab": "never",
+     "tests": [
+      "D5"
+     ],
+     "not_kept": [
+      " -> blank (missing)",
+      "ABCDEFGHIJKLMNOPQR -> ABCDEFGH (changed)",
+      "ABCDEFGHIJKLMNOPQRS -> ABCDEFGH (changed)",
+      "ABCDEFGHIJKLMNOPQRST -> ABCDEFGH (changed)",
+      "ABCDEFGHI -> ABCDEFGH (changed)",
+      "ABCDEFGHIJ -> ABCDEFGH (changed)",
+      "ABCDEFGHIJK -> ABCDEFGH (changed)",
+      "ß3 -> ?3 (changed)",
+      "x,y44 -> x (changed)",
+      "ABCDEFGHIJKLMNOPQ -> ABCDEFGH (changed)",
+      "ABCDEFGHIJKLMNOP -> ABCDEFGH (changed)",
+      "ABCDEFGHIJKLMNO -> ABCDEFGH (changed)",
+      "ABCDEFGHIJKL -> ABCDEFGH (changed)",
+      "ABCDEFGHIJKLM -> ABCDEFGH (changed)",
+      "ABCDEFGHIJKLMN -> ABCDEFGH (changed)"
+     ],
+     "rows_checked": 3335,
+     "samples_checked": 493,
+     "code_page": "gb2312",
+     "code_page_extra": [
+      {
+       "code": 128,
+       "value": "€"
+      }
+     ],
+     "code_pages_that_fit": [
+      "gb2312",
+      "gbk",
+      "gb18030"
+     ],
+     "code_pages_to_agree": [
+      "gb2312",
+      "gbk",
+      "gb18030"
+     ]
+    },
+    {
+     "name": "SSID",
+     "columns": [
+      "SSID"
+     ],
+     "offset": 8,
+     "position": 5520,
+     "encoding": "uint",
+     "size": 1,
+     "order": "little",
+     "classes": [
+      {
+       "shape": "#",
+       "raw_min": 0,
+       "raw_max": 15,
+       "scale": "1",
+       "offset": "0",
+       "write": {
+        "min_digits": 1,
+        "decimals": 0,
+        "fixed_decimals": true
+       }
+      }
+     ],
+     "grade": "Shown",
+     "tab": "never",
+     "tests": [
+      "D5"
+     ],
+     "samples_one_change": {
+      "D5-1/D5-022-f": "2-7",
+      "D5-1/D5-141-r": "2-3, 5-7",
+      "D5-2/D5-023-f": "3-7",
+      "D5-2/D5-142-r": "2-5",
+      "D5-3/D5-021-f": "7",
+      "D5-3/D5-024-f": "2-4",
+      "D5-3/D5-140-r": "2-7"
+     },
+     "rows_checked": 3335,
+     "samples_checked": 493
+    },
+    {
+     "name": "Via1",
+     "columns": [
+      "Via1"
+     ],
+     "offset": 15,
+     "position": 5527,
+     "encoding": "text",
+     "size": 6,
+     "end_marks": [
+      0
+     ],
+     "grade": "Partly shown",
+     "gaps": [
+      "characters outside ASCII: only a few were tried, and the CPS changes most of them"
+     ],
+     "tab": "never",
+     "tests": [
+      "D5"
+     ],
+     "not_kept": [
+      "ABCDEFG -> ABCDEF (changed)",
+      "ABCDEFGH -> ABCDEF (changed)",
+      "x,y44 -> x (changed)",
+      "ß3 -> ?3 (changed)"
+     ],
+     "samples_one_change": {
+      "D5-1/D5-025-f": "1-4, 8",
+      "D5-1/D5-028-f": "2-7",
+      "D5-1/D5-031-f": "2-7",
+      "D5-1/D5-034-f": "2-7",
+      "D5-1/D5-037-f": "2-7",
+      "D5-1/D5-040-f": "2-7",
+      "D5-1/D5-043-f": "2-3",
+      "D5-1/D5-123-r": "2-7",
+      "D5-1/D5-126-r": "2-7",
+      "D5-1/D5-129-r": "2-7",
+      "D5-1/D5-132-r": "2-7",
+      "D5-1/D5-135-r": "2-7",
+      "D5-1/D5-138-r": "1-4, 8",
+      "D5-2/D5-026-f": "2-7",
+      "D5-2/D5-029-f": "2-7",
+      "D5-2/D5-032-f": "2-7",
+      "D5-2/D5-035-f": "2-7",
+      "D5-2/D5-038-f": "2-7",
+      "D5-2/D5-041-f": "2-7",
+      "D5-2/D5-121-r": "3-7",
+      "D5-2/D5-124-r": "2-7",
+      "D5-2/D5-127-r": "2-7",
+      "D5-2/D5-130-r": "2-7",
+      "D5-2/D5-133-r": "2-7",
+      "D5-2/D5-136-r": "2-7",
+      "D5-2/D5-139-r": "2-7",
+      "D5-3/D5-024-f": "5-7",
+      "D5-3/D5-027-f": "2-7",
+      "D5-3/D5-030-f": "2-7",
+      "D5-3/D5-033-f": "2-7",
+      "D5-3/D5-036-f": "2-7",
+      "D5-3/D5-039-f": "2-7",
+      "D5-3/D5-042-f": "2-7",
+      "D5-3/D5-122-r": "2-7",
+      "D5-3/D5-125-r": "2-7",
+      "D5-3/D5-128-r": "2-7",
+      "D5-3/D5-131-r": "2-7",
+      "D5-3/D5-134-r": "2-7",
+      "D5-3/D5-137-r": "2-7"
+     },
+     "rows_checked": 3335,
+     "samples_checked": 493,
+     "code_page": "gb2312",
+     "code_page_extra": [
+      {
+       "code": 128,
+       "value": "€"
+      }
+     ],
+     "code_pages_that_fit": [
+      "gb2312",
+      "gbk",
+      "gb18030"
+     ],
+     "code_pages_to_agree": [
+      "gb2312",
+      "gbk",
+      "gb18030"
+     ]
+    },
+    {
+     "name": "Via2",
+     "columns": [
+      "Via2"
+     ],
+     "offset": 22,
+     "position": 5534,
+     "encoding": "text",
+     "size": 6,
+     "end_marks": [
+      0
+     ],
+     "grade": "Partly shown",
+     "gaps": [
+      "characters outside ASCII: only a few were tried, and the CPS changes most of them"
+     ],
+     "tab": "never",
+     "tests": [
+      "D5"
+     ],
+     "not_kept": [
+      "x,y44 -> x (changed)",
+      "ABCDEFGH -> ABCDEF (changed)",
+      "ABCDEFG -> ABCDEF (changed)",
+      "ß3 -> ?3 (changed)"
+     ],
+     "samples_one_change": {
+      "D5-1/D5-046-f": "2-7",
+      "D5-1/D5-049-f": "2-7",
+      "D5-1/D5-052-f": "2-7",
+      "D5-1/D5-055-f": "2-7",
+      "D5-1/D5-058-f": "2-7",
+      "D5-1/D5-061-f": "2-7",
+      "D5-1/D5-064-f": "2-6",
+      "D5-1/D5-099-r": "6-7",
+      "D5-1/D5-102-r": "2-7",
+      "D5-1/D5-105-r": "2-7",
+      "D5-1/D5-108-r": "2-7",
+      "D5-1/D5-111-r": "2-7",
+      "D5-1/D5-114-r": "2-7",
+      "D5-1/D5-117-r": "1, 5-8",
+      "D5-2/D5-047-f": "1, 5-8",
+      "D5-2/D5-050-f": "2-7",
+      "D5-2/D5-053-f": "2-7",
+      "D5-2/D5-056-f": "2-7",
+      "D5-2/D5-059-f": "2-7",
+      "D5-2/D5-062-f": "2-7",
+      "D5-2/D5-100-r": "2-7",
+      "D5-2/D5-103-r": "2-7",
+      "D5-2/D5-106-r": "2-7",
+      "D5-2/D5-109-r": "2-7",
+      "D5-2/D5-112-r": "2-7",
+      "D5-2/D5-115-r": "2-7",
+      "D5-2/D5-118-r": "2-4",
+      "D5-3/D5-048-f": "2-7",
+      "D5-3/D5-051-f": "2-7",
+      "D5-3/D5-054-f": "2-7",
+      "D5-3/D5-057-f": "2-7",
+      "D5-3/D5-060-f": "2-7",
+      "D5-3/D5-063-f": "2-7",
+      "D5-3/D5-101-r": "2-7",
+      "D5-3/D5-104-r": "2-7",
+      "D5-3/D5-107-r": "2-7",
+      "D5-3/D5-110-r": "2-7",
+      "D5-3/D5-113-r": "2-7",
+      "D5-3/D5-116-r": "2-7"
+     },
+     "rows_checked": 3335,
+     "samples_checked": 493,
+     "code_page": "gb2312",
+     "code_page_extra": [
+      {
+       "code": 128,
+       "value": "€"
+      }
+     ],
+     "code_pages_that_fit": [
+      "gb2312",
+      "gbk",
+      "gb18030"
+     ],
+     "code_pages_to_agree": [
+      "gb2312",
+      "gbk",
+      "gb18030"
+     ]
+    },
+    {
+     "name": "Via1 SSID",
+     "columns": [
+      "Via1 SSID"
+     ],
+     "offset": 21,
+     "position": 5533,
+     "encoding": "uint",
+     "size": 1,
+     "order": "little",
+     "classes": [
+      {
+       "shape": "#",
+       "raw_min": 0,
+       "raw_max": 15,
+       "scale": "1",
+       "offset": "0",
+       "write": {
+        "min_digits": 1,
+        "decimals": 0,
+        "fixed_decimals": true
+       }
+      }
+     ],
+     "grade": "Shown",
+     "tab": "never",
+     "tests": [
+      "D5"
+     ],
+     "samples_one_change": {
+      "D5-1/D5-043-f": "4, 6-7",
+      "D5-1/D5-120-r": "2-6",
+      "D5-2/D5-044-f": "2-7",
+      "D5-2/D5-118-r": "5-7",
+      "D5-2/D5-121-r": "2",
+      "D5-3/D5-045-f": "2-7",
+      "D5-3/D5-119-r": "2-7"
+     },
+     "rows_checked": 3335,
+     "samples_checked": 493
+    },
+    {
+     "name": "Via2 SSID",
+     "columns": [
+      "Via2 SSID"
+     ],
+     "offset": 28,
+     "position": 5540,
+     "encoding": "uint",
+     "size": 1,
+     "order": "little",
+     "classes": [
+      {
+       "shape": "#",
+       "raw_min": 0,
+       "raw_max": 15,
+       "scale": "1",
+       "offset": "0",
+       "write": {
+        "min_digits": 1,
+        "decimals": 0,
+        "fixed_decimals": true
+       }
+      }
+     ],
+     "grade": "Shown",
+     "tab": "never",
+     "tests": [
+      "D5"
+     ],
+     "samples_one_change": {
+      "D5-1/D5-064-f": "7",
+      "D5-1/D5-067-f": "2-4",
+      "D5-1/D5-099-r": "2-3, 5",
+      "D5-2/D5-065-f": "3-7",
+      "D5-2/D5-097-r": "2-7",
+      "D5-3/D5-066-f": "2-7",
+      "D5-3/D5-098-r": "2-7"
+     },
+     "rows_checked": 3335,
+     "samples_checked": 493
+    },
+    {
+     "name": "Icon table",
+     "columns": [
+      "Icon table"
+     ],
+     "offset": 29,
+     "position": 5541,
+     "encoding": "table",
+     "size": 1,
+     "mask": 1,
+     "codes": [
+      {
+       "code": 0,
+       "value": "0",
+       "sample": "A/A3-full record 1",
+       "rows": 3333
+      },
+      {
+       "code": 1,
+       "value": "1",
+       "sample": "D5-1/D5-067-f record 6",
+       "rows": 2
+      }
+     ],
+     "grade": "Partly shown",
+     "gaps": [
+      "changed in one record only",
+      "1 in one record only"
+     ],
+     "tab": "never",
+     "tests": [
+      "D5"
+     ],
+     "samples_one_change": {
+      "D5-1/D5-067-f": "6",
+      "D5-1/D5-096-r": "6"
+     },
+     "rows_checked": 3335,
+     "samples_checked": 493
+    },
+    {
+     "name": "Icon",
+     "columns": [
+      "Icon"
+     ],
+     "offset": 30,
+     "position": 5542,
+     "encoding": "uint",
+     "size": 1,
+     "order": "little",
+     "classes": [
+      {
+       "shape": "#",
+       "raw_min": 0,
+       "raw_max": 93,
+       "scale": "1",
+       "offset": "0",
+       "write": {
+        "min_digits": 1,
+        "decimals": 0,
+        "fixed_decimals": true
+       }
+      }
+     ],
+     "grade": "Shown",
+     "tab": "never",
+     "tests": [
+      "D5"
+     ],
+     "samples_one_change": {
+      "D5-1/D5-067-f": "7",
+      "D5-1/D5-070-f": "2-3, 5-7",
+      "D5-1/D5-073-f": "2-7",
+      "D5-1/D5-076-f": "2-7",
+      "D5-1/D5-079-f": "2-7",
+      "D5-1/D5-081-r": "2-7",
+      "D5-1/D5-082-f": "2-7",
+      "D5-1/D5-084-r": "2-7",
+      "D5-1/D5-087-r": "2-7",
+      "D5-1/D5-090-r": "2-7",
+      "D5-1/D5-093-r": "2-7",
+      "D5-1/D5-096-r": "2-5",
+      "D5-2/D5-068-f": "2-7",
+      "D5-2/D5-071-f": "2-7",
+      "D5-2/D5-074-f": "2-7",
+      "D5-2/D5-077-f": "2-7",
+      "D5-2/D5-080-f": "2-7",
+      "D5-2/D5-082-r": "2-7",
+      "D5-2/D5-083-f": "2-4",
+      "D5-2/D5-085-r": "2-7",
+      "D5-2/D5-088-r": "2-7",
+      "D5-2/D5-091-r": "2-7",
+      "D5-2/D5-094-r": "3-7",
+      "D5-3/D5-069-f": "2-7",
+      "D5-3/D5-072-f": "2-7",
+      "D5-3/D5-075-f": "2-7",
+      "D5-3/D5-078-f": "2-7",
+      "D5-3/D5-081-f": "2-7",
+      "D5-3/D5-083-r": "2-7",
+      "D5-3/D5-086-r": "2-7",
+      "D5-3/D5-089-r": "2-7",
+      "D5-3/D5-092-r": "2-7",
+      "D5-3/D5-095-r": "2-7"
+     },
+     "rows_checked": 3335,
+     "samples_checked": 493
+    },
+    {
+     "name": "Comment text",
+     "columns": [
+      "Comment text"
+     ],
+     "offset": 31,
+     "position": 5543,
+     "encoding": "text",
+     "size": 24,
+     "end_marks": [
+      0
+     ],
+     "grade": "Partly shown",
+     "gaps": [
+      "characters outside ASCII: only a few were tried, and the CPS changes most of them"
+     ],
+     "tab": "never",
+     "tests": [
+      "D5"
+     ],
+     "not_kept": [
+      "ß3 -> ?3 (changed)",
+      "ABCDEFGHIJKLMNOPQRSTUVWXYZ -> ABCDEFGHIJKLMNOPQRSTUVWX (changed)",
+      "ABCDEFGHIJKLMNOPQRSTUVWXY -> ABCDEFGHIJKLMNOPQRSTUVWX (changed)",
+      "x,y44 -> x (changed)"
+     ],
+     "samples_one_change": {
+      "D5-1/D5-060-r": "2-7",
+      "D5-1/D5-063-r": "2-7",
+      "D5-1/D5-066-r": "2-7",
+      "D5-1/D5-069-r": "2-7",
+      "D5-1/D5-072-r": "2-7",
+      "D5-1/D5-075-r": "2-7",
+      "D5-1/D5-078-r": "2-7",
+      "D5-1/D5-085-f": "2-7",
+      "D5-1/D5-088-f": "2-7",
+      "D5-1/D5-091-f": "2-7",
+      "D5-1/D5-094-f": "2-7",
+      "D5-1/D5-097-f": "2-7",
+      "D5-1/D5-100-f": "2-7",
+      "D5-1/D5-103-f": "2-7",
+      "D5-2/D5-061-r": "2-7",
+      "D5-2/D5-064-r": "2-7",
+      "D5-2/D5-067-r": "2-7",
+      "D5-2/D5-070-r": "2-7",
+      "D5-2/D5-073-r": "2-7",
+      "D5-2/D5-076-r": "1-4, 8",
+      "D5-2/D5-079-r": "2-7",
+      "D5-2/D5-083-f": "6-7",
+      "D5-2/D5-086-f": "2-7",
+      "D5-2/D5-089-f": "2-7",
+      "D5-2/D5-092-f": "2-7",
+      "D5-2/D5-095-f": "2-7",
+      "D5-2/D5-098-f": "2-7",
+      "D5-2/D5-101-f": "2-7",
+      "D5-2/D5-104-f": "2-7",
+      "D5-3/D5-059-r": "3-7",
+      "D5-3/D5-062-r": "2-7",
+      "D5-3/D5-065-r": "2-7",
+      "D5-3/D5-068-r": "2-7",
+      "D5-3/D5-071-r": "2-7",
+      "D5-3/D5-074-r": "2-7",
+      "D5-3/D5-077-r": "2-7",
+      "D5-3/D5-080-r": "2-6",
+      "D5-3/D5-084-f": "2-7",
+      "D5-3/D5-087-f": "1-4, 8",
+      "D5-3/D5-090-f": "2-7",
+      "D5-3/D5-093-f": "2-7",
+      "D5-3/D5-096-f": "2-7",
+      "D5-3/D5-099-f": "2-7",
+      "D5-3/D5-102-f": "2-7",
+      "D5-3/D5-105-f": "2-3"
+     },
+     "rows_checked": 3335,
+     "samples_checked": 493,
+     "code_page": "gb2312",
+     "code_page_extra": [
+      {
+       "code": 128,
+       "value": "€"
+      }
+     ],
+     "code_pages_that_fit": [
+      "gb2312",
+      "gbk",
+      "gb18030"
+     ],
+     "code_pages_to_agree": [
+      "gb2312",
+      "gbk",
+      "gb18030"
+     ]
+    },
+    {
+     "name": "Ambiguity",
+     "columns": [
+      "Ambiguity"
+     ],
+     "offset": 61,
+     "position": 5573,
+     "encoding": "bits",
+     "limit": 7,
+     "weights": [
+      {
+       "offset": 61,
+       "bit": 5,
+       "weight": 1
+      },
+      {
+       "offset": 61,
+       "bit": 6,
+       "weight": 2
+      },
+      {
+       "offset": 61,
+       "bit": 7,
+       "weight": 4
+      }
+     ],
+     "unit": "1",
+     "write": {
+      "min_digits": 1,
+      "decimals": 0,
+      "fixed_decimals": true
+     },
+     "grade": "Shown",
+     "tab": "never",
+     "tests": [
+      "D5"
+     ],
+     "samples_one_change": {
+      "D5-1/D5-057-r": "7",
+      "D5-1/D5-106-f": "2-5",
+      "D5-2/D5-058-r": "2-7",
+      "D5-3/D5-105-f": "5-7"
+     },
+     "rows_checked": 3335,
+     "samples_checked": 493
+    },
+    {
+     "name": "Use position",
+     "columns": [
+      "Use position"
+     ],
+     "offset": 61,
+     "position": 5573,
+     "encoding": "table",
+     "size": 1,
+     "mask": 2,
+     "codes": [
+      {
+       "code": 0,
+       "value": "False",
+       "sample": "A/A3-full record 1",
+       "rows": 3333
+      },
+      {
+       "code": 2,
+       "value": "True",
+       "sample": "D5-1/D5-057-r record 6",
+       "rows": 2
+      }
+     ],
+     "grade": "Partly shown",
+     "gaps": [
+      "changed in one record only",
+      "True in one record only"
+     ],
+     "tab": "never",
+     "tests": [
+      "D5"
+     ],
+     "samples_one_change": {
+      "D5-1/D5-057-r": "6",
+      "D5-1/D5-106-f": "6"
+     },
+     "rows_checked": 3335,
+     "samples_checked": 493
+    },
+    {
+     "name": "Latitude",
+     "columns": [
+      "Latitude"
+     ],
+     "offset": 9,
+     "position": 5521,
+     "encoding": "bits",
+     "limit": 900000,
+     "weights": [
+      {
+       "offset": 9,
+       "bit": 0,
+       "weight": 1
+      },
+      {
+       "offset": 9,
+       "bit": 1,
+       "weight": 2
+      },
+      {
+       "offset": 9,
+       "bit": 2,
+       "weight": 4
+      },
+      {
+       "offset": 9,
+       "bit": 3,
+       "weight": 8
+      },
+      {
+       "offset": 9,
+       "bit": 4,
+       "weight": 16
+      },
+      {
+       "offset": 9,
+       "bit": 5,
+       "weight": 32
+      },
+      {
+       "offset": 9,
+       "bit": 6,
+       "weight": 64
+      },
+      {
+       "offset": 9,
+       "bit": 7,
+       "weight": 128
+      },
+      {
+       "offset": 10,
+       "bit": 0,
+       "weight": 256
+      },
+      {
+       "offset": 10,
+       "bit": 1,
+       "weight": 512
+      },
+      {
+       "offset": 10,
+       "bit": 2,
+       "weight": 1024
+      },
+      {
+       "offset": 10,
+       "bit": 3,
+       "weight": 2048
+      },
+      {
+       "offset": 10,
+       "bit": 4,
+       "weight": 4096
+      },
+      {
+       "offset": 10,
+       "bit": 5,
+       "weight": 8192
+      },
+      {
+       "offset": 10,
+       "bit": 7,
+       "weight": 10000
+      },
+      {
+       "offset": 11,
+       "bit": 0,
+       "weight": 20000
+      },
+      {
+       "offset": 11,
+       "bit": 1,
+       "weight": 40000
+      },
+      {
+       "offset": 11,
+       "bit": 2,
+       "weight": 80000
+      },
+      {
+       "offset": 11,
+       "bit": 3,
+       "weight": 160000
+      },
+      {
+       "offset": 11,
+       "bit": 4,
+       "weight": 320000
+      },
+      {
+       "offset": 11,
+       "bit": 5,
+       "weight": 640000
+      }
+     ],
+     "unit": "1/10000",
+     "sign": {
+      "offset": 11,
+      "bit": 7
+     },
+     "write": {
+      "min_digits": 1,
+      "decimals": 4,
+      "fixed_decimals": false
+     },
+     "grade": "Shown",
+     "tab": "never",
+     "tests": [
+      "D5"
+     ],
+     "not_kept": [
+      "0.00002 -> 0 (dropped)",
+      "0.00003 -> 0 (dropped)",
+      "0.00004 -> 0 (dropped)",
+      "0.00005 -> 0 (dropped)",
+      "0.00006 -> 0 (dropped)",
+      "0.00007 -> 0 (dropped)",
+      "0.00009 -> 0 (dropped)",
+      "0.00008 -> 0 (dropped)",
+      "0.00001 -> 0 (dropped)",
+      "-90.0001 -> -90 (changed)",
+      "90.0001 -> 90 (changed)"
+     ],
+     "samples_one_change": {
+      "D5-1/D5-039-r": "7",
+      "D5-1/D5-042-r": "2-7",
+      "D5-1/D5-045-r": "2-7",
+      "D5-1/D5-048-r": "2",
+      "D5-1/D5-051-r": "2-7",
+      "D5-1/D5-054-r": "2-7",
+      "D5-1/D5-057-r": "2-3",
+      "D5-1/D5-109-f": "2-7",
+      "D5-1/D5-112-f": "2-7",
+      "D5-1/D5-118-f": "2-7",
+      "D5-1/D5-121-f": "2-7",
+      "D5-1/D5-124-f": "2-5",
+      "D5-2/D5-040-r": "2-7",
+      "D5-2/D5-043-r": "2-7",
+      "D5-2/D5-046-r": "2-7",
+      "D5-2/D5-049-r": "6-7",
+      "D5-2/D5-052-r": "2-7",
+      "D5-2/D5-055-r": "2-7",
+      "D5-2/D5-107-f": "3-7",
+      "D5-2/D5-110-f": "2-7",
+      "D5-2/D5-113-f": "2-7",
+      "D5-2/D5-116-f": "4-7",
+      "D5-2/D5-119-f": "2-7",
+      "D5-2/D5-122-f": "2-7",
+      "D5-3/D5-041-r": "2-7",
+      "D5-3/D5-044-r": "2-7",
+      "D5-3/D5-047-r": "2-7",
+      "D5-3/D5-050-r": "2-7",
+      "D5-3/D5-053-r": "2-7",
+      "D5-3/D5-056-r": "2-7",
+      "D5-3/D5-108-f": "2-7",
+      "D5-3/D5-111-f": "2-7",
+      "D5-3/D5-114-f": "2-6",
+      "D5-3/D5-117-f": "2-7",
+      "D5-3/D5-120-f": "2-7",
+      "D5-3/D5-123-f": "2-7"
+     },
+     "rows_checked": 3335,
+     "samples_checked": 493
+    },
+    {
+     "name": "Longitude",
+     "columns": [
+      "Longitude"
+     ],
+     "offset": 12,
+     "position": 5524,
+     "encoding": "bits",
+     "limit": 1800000,
+     "weights": [
+      {
+       "offset": 12,
+       "bit": 0,
+       "weight": 1
+      },
+      {
+       "offset": 12,
+       "bit": 1,
+       "weight": 2
+      },
+      {
+       "offset": 12,
+       "bit": 2,
+       "weight": 4
+      },
+      {
+       "offset": 12,
+       "bit": 3,
+       "weight": 8
+      },
+      {
+       "offset": 12,
+       "bit": 4,
+       "weight": 16
+      },
+      {
+       "offset": 12,
+       "bit": 5,
+       "weight": 32
+      },
+      {
+       "offset": 12,
+       "bit": 6,
+       "weight": 64
+      },
+      {
+       "offset": 12,
+       "bit": 7,
+       "weight": 128
+      },
+      {
+       "offset": 13,
+       "bit": 0,
+       "weight": 256
+      },
+      {
+       "offset": 13,
+       "bit": 1,
+       "weight": 512
+      },
+      {
+       "offset": 13,
+       "bit": 2,
+       "weight": 1024
+      },
+      {
+       "offset": 13,
+       "bit": 3,
+       "weight": 2048
+      },
+      {
+       "offset": 13,
+       "bit": 4,
+       "weight": 4096
+      },
+      {
+       "offset": 13,
+       "bit": 5,
+       "weight": 8192
+      },
+      {
+       "offset": 13,
+       "bit": 7,
+       "weight": 10000
+      },
+      {
+       "offset": 14,
+       "bit": 0,
+       "weight": 20000
+      },
+      {
+       "offset": 14,
+       "bit": 1,
+       "weight": 40000
+      },
+      {
+       "offset": 14,
+       "bit": 2,
+       "weight": 80000
+      },
+      {
+       "offset": 14,
+       "bit": 3,
+       "weight": 160000
+      },
+      {
+       "offset": 14,
+       "bit": 4,
+       "weight": 320000
+      },
+      {
+       "offset": 14,
+       "bit": 5,
+       "weight": 640000
+      },
+      {
+       "offset": 14,
+       "bit": 6,
+       "weight": 1280000
+      }
+     ],
+     "unit": "1/10000",
+     "sign": {
+      "offset": 14,
+      "bit": 7
+     },
+     "write": {
+      "min_digits": 1,
+      "decimals": 4,
+      "fixed_decimals": false
+     },
+     "grade": "Shown",
+     "tab": "never",
+     "tests": [
+      "D5"
+     ],
+     "not_kept": [
+      "0.00004 -> 0 (dropped)",
+      "0.00005 -> 0 (dropped)",
+      "0.00006 -> 0 (dropped)",
+      "0.00007 -> 0 (dropped)",
+      "0.00008 -> 0 (dropped)",
+      "0.00009 -> 0 (dropped)",
+      "0.00003 -> 0 (dropped)",
+      "0.00002 -> 0 (dropped)",
+      "0.00001 -> 0 (dropped)",
+      "180.0001 -> 180 (changed)",
+      "-180.0001 -> -180 (changed)"
+     ],
+     "samples_one_change": {
+      "D5-1/D5-024-r": "2-7",
+      "D5-1/D5-027-r": "2-7",
+      "D5-1/D5-030-r": "2-4",
+      "D5-1/D5-033-r": "2-7",
+      "D5-1/D5-036-r": "2-7",
+      "D5-1/D5-039-r": "2-5",
+      "D5-1/D5-124-f": "7",
+      "D5-1/D5-127-f": "2-7",
+      "D5-1/D5-130-f": "2-7",
+      "D5-1/D5-136-f": "2-7",
+      "D5-1/D5-139-f": "2-7",
+      "D5-1/D5-142-f": "2-3",
+      "D5-2/D5-022-r": "3-7",
+      "D5-2/D5-025-r": "2-7",
+      "D5-2/D5-028-r": "2-7",
+      "D5-2/D5-034-r": "2-7",
+      "D5-2/D5-037-r": "2-7",
+      "D5-2/D5-125-f": "2-7",
+      "D5-2/D5-128-f": "2-7",
+      "D5-2/D5-131-f": "2-7",
+      "D5-2/D5-134-f": "2-7",
+      "D5-2/D5-137-f": "2-7",
+      "D5-2/D5-140-f": "2-7",
+      "D5-3/D5-023-r": "2-7",
+      "D5-3/D5-026-r": "2-7",
+      "D5-3/D5-029-r": "2-7",
+      "D5-3/D5-032-r": "2-7",
+      "D5-3/D5-035-r": "2-7",
+      "D5-3/D5-038-r": "2-7",
+      "D5-3/D5-126-f": "2-7",
+      "D5-3/D5-129-f": "2-7",
+      "D5-3/D5-132-f": "2-4",
+      "D5-3/D5-135-f": "2-7",
+      "D5-3/D5-138-f": "2-7",
+      "D5-3/D5-141-f": "2-7"
+     },
+     "rows_checked": 3335,
+     "samples_checked": 493
+    },
+    {
+     "name": "TX Frequency",
+     "columns": [
+      "TX Frequency"
+     ],
+     "offset": 55,
+     "position": 5567,
+     "encoding": "uint",
+     "size": 4,
+     "order": "little",
+     "classes": [
+      {
+       "shape": "",
+       "raw": 0
+      },
+      {
+       "shape": "#",
+       "raw_min": 8000000,
+       "raw_max": 56400000,
+       "scale": "1/100000",
+       "offset": "0",
+       "write": {
+        "min_digits": 1,
+        "decimals": 5,
+        "fixed_decimals": true
+       }
+      }
+     ],
+     "grade": "Shown",
+     "tab": "never",
+     "tests": [
+      "D5"
+     ],
+     "samples_one_change": {
+      "D5-1/D5-003-r": "2-7",
+      "D5-1/D5-006-r": "2-7",
+      "D5-1/D5-009-r": "2-7",
+      "D5-1/D5-012-r": "2-7",
+      "D5-1/D5-015-r": "2-7",
+      "D5-1/D5-018-r": "2-7",
+      "D5-1/D5-021-r": "2-7",
+      "D5-1/D5-142-f": "4-7",
+      "D5-1/D5-145-f": "2-7",
+      "D5-1/D5-148-f": "2-7",
+      "D5-1/D5-151-f": "2-7",
+      "D5-1/D5-154-f": "2-7",
+      "D5-1/D5-157-f": "2-7",
+      "D5-1/D5-160-f": "2-7",
+      "D5-1/D5-163-f": "3",
+      "D5-2/D5-001-r": "3, 6-7",
+      "D5-2/D5-004-r": "2-7",
+      "D5-2/D5-007-r": "2-7",
+      "D5-2/D5-010-r": "2-7",
+      "D5-2/D5-013-r": "2-7",
+      "D5-2/D5-016-r": "2-7",
+      "D5-2/D5-019-r": "2-7",
+      "D5-2/D5-022-r": "2",
+      "D5-2/D5-143-f": "2-7",
+      "D5-2/D5-146-f": "2-7",
+      "D5-2/D5-149-f": "2-7",
+      "D5-2/D5-152-f": "2-7",
+      "D5-2/D5-155-f": "2-7",
+      "D5-2/D5-158-f": "2-7",
+      "D5-2/D5-161-f": "2-7",
+      "D5-3/D5-002-r": "2-7",
+      "D5-3/D5-005-r": "2-7",
+      "D5-3/D5-008-r": "2-7",
+      "D5-3/D5-011-r": "2-7",
+      "D5-3/D5-014-r": "2-7",
+      "D5-3/D5-017-r": "2-7",
+      "D5-3/D5-020-r": "2-7",
+      "D5-3/D5-144-f": "2-7",
+      "D5-3/D5-147-f": "2-7",
+      "D5-3/D5-150-f": "2-7",
+      "D5-3/D5-153-f": "2-7",
+      "D5-3/D5-156-f": "2-7",
+      "D5-3/D5-159-f": "2-7",
+      "D5-3/D5-162-f": "2-6"
+     },
+     "rows_checked": 3335,
+     "samples_checked": 493
+    },
+    {
+     "name": "Transmit QSY",
+     "columns": [
+      "Transmit QSY"
+     ],
+     "offset": 61,
+     "position": 5573,
+     "encoding": "table",
+     "size": 1,
+     "mask": 4,
+     "codes": [
+      {
+       "code": 0,
+       "value": "False",
+       "sample": "A/A3-full record 1",
+       "rows": 3333
+      },
+      {
+       "code": 4,
+       "value": "True",
+       "sample": "D5-1/D5-163-f record 4",
+       "rows": 2
+      }
+     ],
+     "grade": "Shown",
+     "tab": "never",
+     "tests": [
+      "D5"
+     ],
+     "rows_checked": 3335,
+     "samples_checked": 493
+    },
+    {
+     "name": "Baud rate setting",
+     "columns": [
+      "Baud rate setting"
+     ],
+     "offset": 61,
+     "position": 5573,
+     "encoding": "table",
+     "size": 1,
+     "mask": 1,
+     "codes": [
+      {
+       "code": 0,
+       "value": "0",
+       "sample": "A/A3-full record 1",
+       "rows": 3333
+      },
+      {
+       "code": 1,
+       "value": "1",
+       "sample": "D5-1/D5-163-f record 2",
+       "rows": 2
+      }
+     ],
+     "grade": "Shown",
+     "tab": "never",
+     "tests": [
+      "D5"
+     ],
+     "samples_one_change": {
+      "D5-1/D5-163-f": "2",
+      "D5-2/D5-001-r": "4"
+     },
+     "rows_checked": 3335,
+     "samples_checked": 493
+    },
+    {
+     "name": "Beaconing Silently",
+     "window": "APRS>",
+     "offset": 61,
+     "position": 5573,
+     "encoding": "table",
+     "size": 1,
+     "mask": 8,
+     "codes": [
+      {
+       "code": 0,
+       "value": "off"
+      },
+      {
+       "code": 8,
+       "value": "on"
+      }
+     ],
+     "grade": "Partly shown",
+     "gaps": [
+      "tried in one record only (E/E6-1-on, E/E6-2-off, E/E6-3-on, E/E6-4-off, E/E6-5-on, E/E6-6-off)"
+     ],
+     "samples": [
+      "E/E6-1-on",
+      "E/E6-2-off",
+      "E/E6-3-on",
+      "E/E6-4-off",
+      "E/E6-5-on",
+      "E/E6-6-off"
+     ]
+    }
+   ],
+   "not_explained": [
+    {
+     "offset": 10,
+     "mask": 64,
+     "values_in_used_records": [
+      0
+     ],
+     "other_values": "refused"
+    },
+    {
+     "offset": 11,
+     "mask": 64,
+     "values_in_used_records": [
+      0
+     ],
+     "other_values": "refused"
+    },
+    {
+     "offset": 13,
+     "mask": 64,
+     "values_in_used_records": [
+      0
+     ],
+     "other_values": "refused"
+    },
+    {
+     "offset": 29,
+     "mask": 254,
+     "values_in_used_records": [
+      0
+     ],
+     "other_values": "refused"
+    },
+    {
+     "offset": 59,
+     "mask": 255,
+     "values_in_used_records": [
+      0
+     ],
+     "other_values": "refused"
+    },
+    {
+     "offset": 60,
+     "mask": 255,
+     "values_in_used_records": [
+      0
+     ],
+     "other_values": "refused"
+    },
+    {
+     "offset": 61,
+     "mask": 16,
+     "values_in_used_records": [
+      0
+     ],
+     "other_values": "refused"
+    },
+    {
+     "offset": 62,
+     "mask": 255,
+     "values_in_used_records": [
+      83
+     ],
+     "other_values": "accepted"
+    },
+    {
+     "offset": 63,
+     "mask": 255,
+     "values_in_used_records": [
+      65
+     ],
+     "other_values": "accepted"
+    }
+   ]
+  }
+ ],
+ "windows": [
+  {
+   "window": "Setting>DMR ID and callsign",
+   "name": "DMR ID",
+   "position": 232,
+   "encoding": "bcd",
+   "size": 4,
+   "order": "big",
+   "classes": [
+    {
+     "shape": "#",
+     "raw_min": 1,
+     "raw_max": 99999999,
+     "scale": "1",
+     "offset": "0",
+     "write": {
+      "min_digits": 1,
+      "decimals": 0,
+      "fixed_decimals": true
+     }
+    }
+   ],
+   "grade": "Partly shown",
+   "gaps": [
+    "digit 8 from the right: bit(s) 1, 2 never changed"
+   ],
+   "tests": [
+    "E1"
+   ],
+   "not_kept": [
+    "1000000 -> 00000001 (changed)",
+    "10000000 -> 00000001 (changed)"
+   ],
+   "samples": "E/E1-0001 ... E/E1-0033 (31 files)",
+   "samples_checked": 41
+  },
+  {
+   "window": "Setting>DMR ID and callsign",
+   "name": "Callsign",
+   "position": 224,
+   "encoding": "text",
+   "size": 8,
+   "end_marks": [
+    255
+   ],
+   "grade": "Partly shown",
+   "gaps": [
+    "characters tried: 037DGSTX"
+   ],
+   "tests": [
+    "E1"
+   ],
+   "samples": "E/E1-0034 ... E/E1-0041 (8 files)",
+   "samples_checked": 41
+  },
+  {
+   "window": "Setting>Boot screen",
+   "name": "Display mode",
+   "position": 29976,
+   "encoding": "table",
+   "size": 1,
+   "mask": 1,
+   "codes": [
+    {
+     "code": 0,
+     "value": "Picture",
+     "sample": "E/E2-0001"
+    },
+    {
+     "code": 1,
+     "value": "Text",
+     "sample": "E/E2-0002"
+    }
+   ],
+   "grade": "Shown",
+   "tests": [
+    "E2"
+   ],
+   "samples": [
+    "E/E2-0001"
+   ],
+   "samples_checked": 48
+  },
+  {
+   "window": "Setting>Boot screen",
+   "name": "Line 1",
+   "position": 30016,
+   "encoding": "text",
+   "size": 16,
+   "end_marks": [
+    255
+   ],
+   "grade": "Partly shown",
+   "gaps": [
+    "characters tried: ABCDEFGHIJKLMNOPRadioty"
+   ],
+   "tests": [
+    "E2"
+   ],
+   "not_kept": [
+    "ABCDEFGHIJKLMNOPQ -> ABCDEFGHIJKLMNOP (changed)",
+    "ABCDEFGHIJKLMNOPQR -> ABCDEFGHIJKLMNOP (changed)",
+    "ABCDEFGHIJKLMNOPQRS -> ABCDEFGHIJKLMNOP (changed)",
+    "ABCDEFGHIJKLMNOPQRST -> ABCDEFGHIJKLMNOP (changed)"
+   ],
+   "samples": "E/E2-0002 ... E/E2-0022 (21 files)",
+   "samples_checked": 48
+  },
+  {
+   "window": "Setting>Boot screen",
+   "name": "Line 2",
+   "position": 30032,
+   "encoding": "text",
+   "size": 16,
+   "end_marks": [
+    255
+   ],
+   "grade": "Partly shown",
+   "gaps": [
+    "characters tried: -7ABCDEFGHIJKLMNOP"
+   ],
+   "tests": [
+    "E2"
+   ],
+   "not_kept": [
+    "ABCDEFGHIJKLMNOPQ -> ABCDEFGHIJKLMNOP (changed)",
+    "ABCDEFGHIJKLMNOPQR -> ABCDEFGHIJKLMNOP (changed)",
+    "ABCDEFGHIJKLMNOPQRS -> ABCDEFGHIJKLMNOP (changed)",
+    "ABCDEFGHIJKLMNOPQRST -> ABCDEFGHIJKLMNOP (changed)"
+   ],
+   "samples": "E/E2-0023 ... E/E2-0043 (21 files)",
+   "samples_checked": 48
+  },
+  {
+   "window": "Setting>Boot screen",
+   "name": "Power On Password Enable",
+   "position": 29977,
+   "encoding": "table",
+   "size": 1,
+   "mask": 1,
+   "codes": [
+    {
+     "code": 0,
+     "value": "off",
+     "sample": "E/E2-0001"
+    },
+    {
+     "code": 1,
+     "value": "on",
+     "sample": "E/E2-0044"
+    }
+   ],
+   "grade": "Shown",
+   "tests": [
+    "E2"
+   ],
+   "samples": [
+    "E/E2-0044"
+   ],
+   "samples_checked": 48
+  },
+  {
+   "window": "Setting>Boot screen",
+   "name": "Power On Password",
+   "position": 29980,
+   "encoding": "bcd",
+   "size": 3,
+   "order": "big",
+   "classes": [
+    {
+     "shape": "#",
+     "raw_min": 0,
+     "raw_max": 999999,
+     "scale": "1",
+     "offset": "0",
+     "write": {
+      "min_digits": 6,
+      "decimals": 0,
+      "fixed_decimals": true
+     }
+    }
+   ],
+   "grade": "Partly shown",
+   "gaps": [
+    "digit 2 from the right: bit(s) 1 never changed",
+    "digit 3 from the right: bit(s) 1 never changed",
+    "digit 4 from the right: bit(s) 2 never changed",
+    "digit 5 from the right: bit(s) 2 never changed",
+    "digit 6 from the right: bit(s) 1, 2 never changed"
+   ],
+   "tests": [
+    "E2"
+   ],
+   "samples": [
+    "E/E2p-0001",
+    "E/E2p-0002",
+    "E/E2p-0003"
+   ],
+   "samples_checked": 4
+  },
+  {
+   "window": "Setting>Band limits",
+   "name": "VHF band limits [MHz]",
+   "position": 132,
+   "encoding": "bcd",
+   "size": 2,
+   "order": "little",
+   "classes": [
+    {
+     "shape": "#",
+     "raw_min": 136,
+     "raw_max": 144,
+     "scale": "1",
+     "offset": "0",
+     "write": {
+      "min_digits": 1,
+      "decimals": 0,
+      "fixed_decimals": true
+     }
+    }
+   ],
+   "grade": "Partly shown",
+   "gaps": [
+    "digit 1 from the right: bit(s) 0 never changed",
+    "digit 3 from the right: bit(s) 0 never changed"
+   ],
+   "tests": [
+    "E3"
+   ],
+   "samples": [
+    "E/E3-0001",
+    "E/E3-0002"
+   ],
+   "samples_checked": 12
+  },
+  {
+   "window": "Setting>Band limits",
+   "name": "VHF band limits [MHz] (2)",
+   "position": 134,
+   "encoding": "bcd",
+   "size": 2,
+   "order": "little",
+   "classes": [
+    {
+     "shape": "#",
+     "raw_min": 148,
+     "raw_max": 174,
+     "scale": "1",
+     "offset": "0",
+     "write": {
+      "min_digits": 1,
+      "decimals": 0,
+      "fixed_decimals": true
+     }
+    }
+   ],
+   "fits_but_overlaps": [
+    "bcd, big end first, 2 byte(s) from 133"
+   ],
+   "grade": "Partly shown",
+   "gaps": [
+    "digit 1 from the right: bit(s) 0, 1 never changed",
+    "digit 2 from the right: bit(s) 2 never changed",
+    "digit 3 from the right: bit(s) 0 never changed"
+   ],
+   "tests": [
+    "E3"
+   ],
+   "samples": [
+    "E/E3-0003",
+    "E/E3-0004"
+   ],
+   "samples_checked": 12
+  },
+  {
+   "window": "Setting>Band limits",
+   "name": "UHF band limits [MHz]",
+   "position": 128,
+   "encoding": "bcd",
+   "size": 2,
+   "order": "little",
+   "classes": [
+    {
+     "shape": "#",
+     "raw_min": 400,
+     "raw_max": 430,
+     "scale": "1",
+     "offset": "0",
+     "write": {
+      "min_digits": 1,
+      "decimals": 0,
+      "fixed_decimals": true
+     }
+    }
+   ],
+   "grade": "Partly shown",
+   "gaps": [
+    "digit 3 from the right: bit(s) 2 never changed"
+   ],
+   "tests": [
+    "E3"
+   ],
+   "samples": [
+    "E/E3-0005",
+    "E/E3-0006"
+   ],
+   "samples_checked": 12
+  },
+  {
+   "window": "Setting>Band limits",
+   "name": "UHF band limits [MHz] (2)",
+   "position": 130,
+   "encoding": "bcd",
+   "size": 2,
+   "order": "little",
+   "classes": [
+    {
+     "shape": "#",
+     "raw_min": 440,
+     "raw_max": 470,
+     "scale": "1",
+     "offset": "0",
+     "write": {
+      "min_digits": 1,
+      "decimals": 0,
+      "fixed_decimals": true
+     }
+    }
+   ],
+   "fits_but_overlaps": [
+    "bcd, big end first, 2 byte(s) from 129"
+   ],
+   "grade": "Partly shown",
+   "gaps": [
+    "digit 2 from the right: bit(s) 2 never changed",
+    "digit 3 from the right: bit(s) 2 never changed"
+   ],
+   "tests": [
+    "E3"
+   ],
+   "samples": [
+    "E/E3-0007",
+    "E/E3-0008"
+   ],
+   "samples_checked": 12
+  },
+  {
+   "window": "Setting>DTMF Settings",
+   "name": "First Digit Delay [ms]",
+   "position": 5234,
+   "encoding": "uint",
+   "size": 1,
+   "order": "little",
+   "classes": [
+    {
+     "shape": "#",
+     "raw_min": 1,
+     "raw_max": 10,
+     "scale": "100",
+     "offset": "0",
+     "write": {
+      "min_digits": 1,
+      "decimals": 0,
+      "fixed_decimals": true
+     }
+    }
+   ],
+   "grade": "Partly shown",
+   "gaps": [
+    "4 of the 10 values between the lowest and the highest were tried"
+   ],
+   "tests": [
+    "E4"
+   ],
+   "not_kept": [
+    "0 -> 100 (changed)"
+   ],
+   "samples": [
+    "E/E4-0001",
+    "E/E4-0002",
+    "E/E4-0003"
+   ],
+   "samples_checked": 20
+  },
+  {
+   "window": "Setting>DTMF Settings",
+   "name": "First Digit Duration [ms]",
+   "position": 5235,
+   "encoding": "uint",
+   "size": 1,
+   "order": "little",
+   "classes": [
+    {
+     "shape": "#",
+     "raw_min": 0,
+     "raw_max": 10,
+     "scale": "100",
+     "offset": "0",
+     "write": {
+      "min_digits": 1,
+      "decimals": 0,
+      "fixed_decimals": true
+     }
+    }
+   ],
+   "grade": "Partly shown",
+   "gaps": [
+    "the number: bit(s) 2 never changed",
+    "4 of the 11 values between the lowest and the highest were tried"
+   ],
+   "tests": [
+    "E4"
+   ],
+   "samples": [
+    "E/E4-0004",
+    "E/E4-0005",
+    "E/E4-0006"
+   ],
+   "samples_checked": 20
+  },
+  {
+   "window": "Setting>DTMF Settings",
+   "name": "*# Duration [ms]",
+   "position": 5236,
+   "encoding": "uint",
+   "size": 1,
+   "order": "little",
+   "classes": [
+    {
+     "shape": "#",
+     "raw_min": 0,
+     "raw_max": 10,
+     "scale": "100",
+     "offset": "0",
+     "write": {
+      "min_digits": 1,
+      "decimals": 0,
+      "fixed_decimals": true
+     }
+    }
+   ],
+   "grade": "Partly shown",
+   "gaps": [
+    "the number: bit(s) 2 never changed",
+    "4 of the 11 values between the lowest and the highest were tried"
+   ],
+   "tests": [
+    "E4"
+   ],
+   "samples": [
+    "E/E4-0007",
+    "E/E4-0008",
+    "E/E4-0009"
+   ],
+   "samples_checked": 20
+  },
+  {
+   "window": "Setting>DTMF Settings",
+   "name": "DTMF Tail [ms]",
+   "position": 5238,
+   "encoding": "uint",
+   "size": 1,
+   "order": "little",
+   "classes": [
+    {
+     "shape": "#",
+     "raw_min": 0,
+     "raw_max": 10,
+     "scale": "100",
+     "offset": "0",
+     "write": {
+      "min_digits": 1,
+      "decimals": 0,
+      "fixed_decimals": true
+     }
+    }
+   ],
+   "grade": "Partly shown",
+   "gaps": [
+    "4 of the 11 values between the lowest and the highest were tried"
+   ],
+   "tests": [
+    "E4"
+   ],
+   "samples": [
+    "E/E4-0010",
+    "E/E4-0011",
+    "E/E4-0012"
+   ],
+   "samples_checked": 20
+  },
+  {
+   "window": "Setting>DTMF Settings",
+   "name": "DTMF Rate",
+   "position": 5237,
+   "encoding": "uint",
+   "size": 1,
+   "order": "little",
+   "classes": [
+    {
+     "shape": "#",
+     "raw_min": 1,
+     "raw_max": 10,
+     "scale": "1",
+     "offset": "0",
+     "write": {
+      "min_digits": 1,
+      "decimals": 0,
+      "fixed_decimals": true
+     }
+    }
+   ],
+   "grade": "Partly shown",
+   "gaps": [
+    "4 of the 10 values between the lowest and the highest were tried"
+   ],
+   "tests": [
+    "E4"
+   ],
+   "samples": [
+    "E/E4-0013",
+    "E/E4-0014",
+    "E/E4-0015"
+   ],
+   "samples_checked": 20
+  },
+  {
+   "window": "Setting>VFOs>VFO A",
+   "name": "Rx Freq [MHz]",
+   "position": 30112,
+   "encoding": "bcd",
+   "size": 4,
+   "order": "little",
+   "classes": [
+    {
+     "shape": "#",
+     "raw_min": 8000000,
+     "raw_max": 56400000,
+     "scale": "1/100000",
+     "offset": "0",
+     "write": {
+      "min_digits": 1,
+      "decimals": 5,
+      "fixed_decimals": true
+     }
+    }
+   ],
+   "grade": "Shown",
+   "tests": [
+    "E5"
+   ],
+   "samples": "E5-A-A1/E5-A-A1-0001 ... E5-A-M/E5-A-M-0122 (488 files)",
+   "samples_checked": 1352
+  },
+  {
+   "window": "Setting>VFOs>VFO A",
+   "name": "Tx Freq [MHz]",
+   "position": 30116,
+   "encoding": "bcd",
+   "size": 4,
+   "order": "little",
+   "classes": [
+    {
+     "shape": "#",
+     "raw_min": 8000000,
+     "raw_max": 56400000,
+     "scale": "1/100000",
+     "offset": "0",
+     "write": {
+      "min_digits": 1,
+      "decimals": 5,
+      "fixed_decimals": true
+     }
+    }
+   ],
+   "grade": "Shown",
+   "tests": [
+    "E5"
+   ],
+   "samples": "E5-A-A1/E5-A-A1-0123 ... E5-A-M/E5-A-M-0244 (488 files)",
+   "samples_checked": 1352
+  },
+  {
+   "window": "Setting>VFOs>VFO A",
+   "name": "Offset Step",
+   "position": 30150,
+   "encoding": "table",
+   "size": 1,
+   "mask": 112,
+   "codes": [
+    {
+     "code": 0,
+     "value": "2.5",
+     "sample": "E5-A-A1/E5-A-A1-0245"
+    },
+    {
+     "code": 16,
+     "value": "5",
+     "sample": "E5-A-A1/E5-A-A1-0246"
+    },
+    {
+     "code": 32,
+     "value": "6.25",
+     "sample": "E5-A-A1/E5-A-A1-0247"
+    },
+    {
+     "code": 48,
+     "value": "10",
+     "sample": "E5-A-A1/E5-A-A1-0248"
+    },
+    {
+     "code": 64,
+     "value": "12.5",
+     "sample": "E5-A-A1/E5-A-A1-0001"
+    },
+    {
+     "code": 80,
+     "value": "25",
+     "sample": "E5-A-A1/E5-A-A1-0250"
+    },
+    {
+     "code": 96,
+     "value": "30",
+     "sample": "E5-A-A1/E5-A-A1-0251"
+    },
+    {
+     "code": 112,
+     "value": "50",
+     "sample": "E5-A-A1/E5-A-A1-0252"
+    }
+   ],
+   "grade": "Shown",
+   "tests": [
+    "E5"
+   ],
+   "samples": "E5-A-A1/E5-A-A1-0245 ... E5-A-M/E5-A-M-0252 (32 files)",
+   "samples_checked": 1352
+  },
+  {
+   "window": "Setting>VFOs>VFO A",
+   "name": "TOT [s]",
+   "position": 30123,
+   "encoding": "table",
+   "size": 1,
+   "mask": 63,
+   "codes": [
+    {
+     "code": 0,
+     "value": "∞",
+     "sample": "E5-A-A1/E5-A-A1-0001"
+    },
+    {
+     "code": 1,
+     "value": "15",
+     "sample": "E5-A-A1/E5-A-A1-0253"
+    },
+    {
+     "code": 2,
+     "value": "30",
+     "sample": "E5-A-A1/E5-A-A1-0254"
+    },
+    {
+     "code": 3,
+     "value": "45",
+     "sample": "E5-A-A1/E5-A-A1-0255"
+    },
+    {
+     "code": 4,
+     "value": "60",
+     "sample": "E5-A-A1/E5-A-A1-0256"
+    },
+    {
+     "code": 5,
+     "value": "75",
+     "sample": "E5-A-A1/E5-A-A1-0257"
+    },
+    {
+     "code": 6,
+     "value": "90",
+     "sample": "E5-A-A1/E5-A-A1-0258"
+    },
+    {
+     "code": 7,
+     "value": "105",
+     "sample": "E5-A-A1/E5-A-A1-0259"
+    },
+    {
+     "code": 8,
+     "value": "120",
+     "sample": "E5-A-A1/E5-A-A1-0260"
+    },
+    {
+     "code": 9,
+     "value": "135",
+     "sample": "E5-A-A1/E5-A-A1-0261"
+    },
+    {
+     "code": 10,
+     "value": "150",
+     "sample": "E5-A-A1/E5-A-A1-0262"
+    },
+    {
+     "code": 11,
+     "value": "165",
+     "sample": "E5-A-A1/E5-A-A1-0263"
+    },
+    {
+     "code": 12,
+     "value": "180",
+     "sample": "E5-A-A1/E5-A-A1-0264"
+    },
+    {
+     "code": 13,
+     "value": "195",
+     "sample": "E5-A-A1/E5-A-A1-0265"
+    },
+    {
+     "code": 14,
+     "value": "210",
+     "sample": "E5-A-A1/E5-A-A1-0266"
+    },
+    {
+     "code": 15,
+     "value": "225",
+     "sample": "E5-A-A1/E5-A-A1-0267"
+    },
+    {
+     "code": 16,
+     "value": "240",
+     "sample": "E5-A-A1/E5-A-A1-0268"
+    },
+    {
+     "code": 17,
+     "value": "255",
+     "sample": "E5-A-A1/E5-A-A1-0269"
+    },
+    {
+     "code": 18,
+     "value": "270",
+     "sample": "E5-A-A1/E5-A-A1-0270"
+    },
+    {
+     "code": 19,
+     "value": "285",
+     "sample": "E5-A-A1/E5-A-A1-0271"
+    },
+    {
+     "code": 20,
+     "value": "300",
+     "sample": "E5-A-A1/E5-A-A1-0272"
+    },
+    {
+     "code": 21,
+     "value": "315",
+     "sample": "E5-A-A1/E5-A-A1-0273"
+    },
+    {
+     "code": 22,
+     "value": "330",
+     "sample": "E5-A-A1/E5-A-A1-0274"
+    },
+    {
+     "code": 23,
+     "value": "345",
+     "sample": "E5-A-A1/E5-A-A1-0275"
+    },
+    {
+     "code": 24,
+     "value": "360",
+     "sample": "E5-A-A1/E5-A-A1-0276"
+    },
+    {
+     "code": 25,
+     "value": "375",
+     "sample": "E5-A-A1/E5-A-A1-0277"
+    },
+    {
+     "code": 26,
+     "value": "390",
+     "sample": "E5-A-A1/E5-A-A1-0278"
+    },
+    {
+     "code": 27,
+     "value": "405",
+     "sample": "E5-A-A1/E5-A-A1-0279"
+    },
+    {
+     "code": 28,
+     "value": "420",
+     "sample": "E5-A-A1/E5-A-A1-0280"
+    },
+    {
+     "code": 29,
+     "value": "435",
+     "sample": "E5-A-A1/E5-A-A1-0281"
+    },
+    {
+     "code": 30,
+     "value": "450",
+     "sample": "E5-A-A1/E5-A-A1-0282"
+    },
+    {
+     "code": 31,
+     "value": "465",
+     "sample": "E5-A-A1/E5-A-A1-0283"
+    },
+    {
+     "code": 32,
+     "value": "480",
+     "sample": "E5-A-A1/E5-A-A1-0284"
+    },
+    {
+     "code": 33,
+     "value": "495",
+     "sample": "E5-A-A1/E5-A-A1-0285"
+    }
+   ],
+   "grade": "Shown",
+   "tests": [
+    "E5"
+   ],
+   "samples": "E5-A-A1/E5-A-A1-0253 ... E5-A-M/E5-A-M-0285 (132 files)",
+   "samples_checked": 1352
+  },
+  {
+   "window": "Setting>VFOs>VFO A",
+   "name": "APRS",
+   "position": 30141,
+   "encoding": "uint",
+   "size": 1,
+   "order": "little",
+   "ref": "APRS.csv",
+   "classes": [
+    {
+     "shape": "None",
+     "raw": 0
+    },
+    {
+     "shape": "@ref",
+     "raw_min": 1,
+     "raw_max": 8,
+     "scale": "1",
+     "offset": "0"
+    }
+   ],
+   "also_fits": [
+    "bcd, little end first, 1 byte(s) from 30141"
+   ],
+   "grade": "Shown",
+   "tests": [
+    "E5"
+   ],
+   "samples": "E5-A-A1/E5-A-A1-0286 ... E5-A-M/E5-A-M-0294 (36 files)",
+   "samples_checked": 1352
+  },
+  {
+   "window": "Setting>VFOs>VFO A",
+   "name": "Scan: Zone skip",
+   "position": 30147,
+   "encoding": "table",
+   "size": 1,
+   "mask": 32,
+   "codes": [
+    {
+     "code": 0,
+     "value": "off",
+     "sample": "E5-A-A1/E5-A-A1-0001"
+    },
+    {
+     "code": 32,
+     "value": "on",
+     "sample": "E5-A-A1/E5-A-A1-0295"
+    }
+   ],
+   "grade": "Shown",
+   "tests": [
+    "E5"
+   ],
+   "samples": "E5-A-A1/E5-A-A1-0295 ... E5-A-M/E5-A-M-0295 (4 files)",
+   "samples_checked": 1352
+  },
+  {
+   "window": "Setting>VFOs>VFO A",
+   "name": "Scan: All skip",
+   "position": 30147,
+   "encoding": "table",
+   "size": 1,
+   "mask": 16,
+   "codes": [
+    {
+     "code": 0,
+     "value": "off",
+     "sample": "E5-A-A1/E5-A-A1-0001"
+    },
+    {
+     "code": 16,
+     "value": "on",
+     "sample": "E5-A-A1/E5-A-A1-0296"
+    }
+   ],
+   "grade": "Shown",
+   "tests": [
+    "E5"
+   ],
+   "samples": "E5-A-A1/E5-A-A1-0296 ... E5-A-M/E5-A-M-0296 (4 files)",
+   "samples_checked": 1352
+  },
+  {
+   "window": "Setting>VFOs>VFO A",
+   "name": "Vox",
+   "position": 30147,
+   "encoding": "table",
+   "size": 1,
+   "mask": 64,
+   "codes": [
+    {
+     "code": 0,
+     "value": "off",
+     "sample": "E5-A-A1/E5-A-A1-0001"
+    },
+    {
+     "code": 64,
+     "value": "on",
+     "sample": "E5-A-A1/E5-A-A1-0297"
+    }
+   ],
+   "grade": "Shown",
+   "tests": [
+    "E5"
+   ],
+   "samples": "E5-A-A1/E5-A-A1-0297 ... E5-A-M/E5-A-M-0297 (4 files)",
+   "samples_checked": 1352
+  },
+  {
+   "window": "Setting>VFOs>VFO A",
+   "name": "Rx Only",
+   "position": 30147,
+   "encoding": "table",
+   "size": 1,
+   "mask": 4,
+   "codes": [
+    {
+     "code": 0,
+     "value": "off",
+     "sample": "E5-A-A1/E5-A-A1-0001"
+    },
+    {
+     "code": 4,
+     "value": "on",
+     "sample": "E5-A-A1/E5-A-A1-0298"
+    }
+   ],
+   "grade": "Shown",
+   "tests": [
+    "E5"
+   ],
+   "samples": "E5-A-A1/E5-A-A1-0298 ... E5-A-M/E5-A-M-0298 (4 files)",
+   "samples_checked": 1352
+  },
+  {
+   "window": "Setting>VFOs>VFO A",
+   "name": "No Beep",
+   "position": 30134,
+   "encoding": "table",
+   "size": 1,
+   "mask": 64,
+   "codes": [
+    {
+     "code": 0,
+     "value": "off",
+     "sample": "E5-A-A1/E5-A-A1-0001"
+    },
+    {
+     "code": 64,
+     "value": "on",
+     "sample": "E5-A-A1/E5-A-A1-0299"
+    }
+   ],
+   "grade": "Shown",
+   "tests": [
+    "E5"
+   ],
+   "samples": "E5-A-A1/E5-A-A1-0299 ... E5-A-M/E5-A-M-0299 (4 files)",
+   "samples_checked": 1352
+  },
+  {
+   "window": "Setting>VFOs>VFO A",
+   "name": "No Eco",
+   "position": 30134,
+   "encoding": "table",
+   "size": 1,
+   "mask": 32,
+   "codes": [
+    {
+     "code": 0,
+     "value": "off",
+     "sample": "E5-A-A1/E5-A-A1-0001"
+    },
+    {
+     "code": 32,
+     "value": "on",
+     "sample": "E5-A-A1/E5-A-A1-0300"
+    }
+   ],
+   "grade": "Shown",
+   "tests": [
+    "E5"
+   ],
+   "samples": "E5-A-A1/E5-A-A1-0300 ... E5-A-M/E5-A-M-0300 (4 files)",
+   "samples_checked": 1352
+  },
+  {
+   "window": "Setting>VFOs>VFO A",
+   "name": "Bandwidth [KHz]",
+   "position": 30147,
+   "encoding": "table",
+   "size": 1,
+   "mask": 2,
+   "codes": [
+    {
+     "code": 0,
+     "value": "12.5",
+     "sample": "E5-A-A1/E5-A-A1-0301"
+    },
+    {
+     "code": 2,
+     "value": "25",
+     "sample": "E5-A-A1/E5-A-A1-0001"
+    }
+   ],
+   "grade": "Shown",
+   "only_in_modes": [
+    "Analog"
+   ],
+   "tests": [
+    "E5"
+   ],
+   "samples": [
+    "E5-A-A1/E5-A-A1-0301",
+    "E5-A-A1/E5-A-A1-0302"
+   ],
+   "samples_checked": 337
+  },
+  {
+   "window": "Setting>VFOs>VFO A",
+   "name": "OpenGD77 Squelch Level",
+   "position": 30151,
+   "encoding": "table",
+   "size": 1,
+   "mask": 31,
+   "codes": [
+    {
+     "code": 0,
+     "value": "Master",
+     "sample": "E5-A-A1/E5-A-A1-0001"
+    },
+    {
+     "code": 1,
+     "value": "Open",
+     "sample": "E5-A-A1/E5-A-A1-0304"
+    },
+    {
+     "code": 2,
+     "value": "5%",
+     "sample": "E5-A-A1/E5-A-A1-0305"
+    },
+    {
+     "code": 3,
+     "value": "10%",
+     "sample": "E5-A-A1/E5-A-A1-0306"
+    },
+    {
+     "code": 4,
+     "value": "15%",
+     "sample": "E5-A-A1/E5-A-A1-0307"
+    },
+    {
+     "code": 5,
+     "value": "20%",
+     "sample": "E5-A-A1/E5-A-A1-0308"
+    },
+    {
+     "code": 6,
+     "value": "25%",
+     "sample": "E5-A-A1/E5-A-A1-0309"
+    },
+    {
+     "code": 7,
+     "value": "30%",
+     "sample": "E5-A-A1/E5-A-A1-0310"
+    },
+    {
+     "code": 8,
+     "value": "35%",
+     "sample": "E5-A-A1/E5-A-A1-0311"
+    },
+    {
+     "code": 9,
+     "value": "40%",
+     "sample": "E5-A-A1/E5-A-A1-0312"
+    },
+    {
+     "code": 10,
+     "value": "45%",
+     "sample": "E5-A-A1/E5-A-A1-0313"
+    },
+    {
+     "code": 11,
+     "value": "50%",
+     "sample": "E5-A-A1/E5-A-A1-0314"
+    },
+    {
+     "code": 12,
+     "value": "55%",
+     "sample": "E5-A-A1/E5-A-A1-0315"
+    },
+    {
+     "code": 13,
+     "value": "60%",
+     "sample": "E5-A-A1/E5-A-A1-0316"
+    },
+    {
+     "code": 14,
+     "value": "65%",
+     "sample": "E5-A-A1/E5-A-A1-0317"
+    },
+    {
+     "code": 15,
+     "value": "70%",
+     "sample": "E5-A-A1/E5-A-A1-0318"
+    },
+    {
+     "code": 16,
+     "value": "75%",
+     "sample": "E5-A-A1/E5-A-A1-0319"
+    },
+    {
+     "code": 17,
+     "value": "80%",
+     "sample": "E5-A-A1/E5-A-A1-0320"
+    },
+    {
+     "code": 18,
+     "value": "85%",
+     "sample": "E5-A-A1/E5-A-A1-0321"
+    },
+    {
+     "code": 19,
+     "value": "90%",
+     "sample": "E5-A-A1/E5-A-A1-0322"
+    },
+    {
+     "code": 20,
+     "value": "95%",
+     "sample": "E5-A-A1/E5-A-A1-0323"
+    },
+    {
+     "code": 21,
+     "value": "Closed",
+     "sample": "E5-A-A1/E5-A-A1-0324"
+    }
+   ],
+   "grade": "Shown",
+   "only_in_modes": [
+    "Analog"
+   ],
+   "tests": [
+    "E5"
+   ],
+   "samples": "E5-A-A1/E5-A-A1-0303 ... E5-A-A1/E5-A-A1-0324 (22 files)",
+   "samples_checked": 337
+  },
+  {
+   "window": "Setting>VFOs>VFO A",
+   "name": "Tx Tone [Hz]",
+   "position": 30130,
+   "encoding": "bcd",
+   "size": 2,
+   "order": "little",
+   "top_bits_apart": 2,
+   "classes": [
+    {
+     "shape": "None",
+     "raw": 65535
+    },
+    {
+     "shape": "#",
+     "raw_min": 670,
+     "raw_max": 2541,
+     "top_bits": 0,
+     "scale": "1/10",
+     "offset": "0",
+     "write": {
+      "min_digits": 1,
+      "decimals": 1,
+      "fixed_decimals": true
+     }
+    },
+    {
+     "shape": "D#N",
+     "raw_min": 23,
+     "raw_max": 754,
+     "top_bits": 2,
+     "scale": "1",
+     "offset": "0",
+     "write": {
+      "min_digits": 3,
+      "decimals": 0,
+      "fixed_decimals": true
+     }
+    },
+    {
+     "shape": "D#I",
+     "raw_min": 23,
+     "raw_max": 754,
+     "top_bits": 3,
+     "scale": "1",
+     "offset": "0",
+     "write": {
+      "min_digits": 3,
+      "decimals": 0,
+      "fixed_decimals": true
+     }
+    }
+   ],
+   "grade": "Shown",
+   "only_in_modes": [
+    "Analog"
+   ],
+   "tests": [
+    "E5"
+   ],
+   "samples": "E5-A-A2/E5-A-A2-0001 ... E5-A-A2/E5-A-A2-0217 (217 files)",
+   "samples_checked": 218
+  },
+  {
+   "window": "Setting>VFOs>VFO A",
+   "name": "Rx Tone [Hz]",
+   "position": 30128,
+   "encoding": "bcd",
+   "size": 2,
+   "order": "little",
+   "top_bits_apart": 2,
+   "classes": [
+    {
+     "shape": "None",
+     "raw": 65535
+    },
+    {
+     "shape": "#",
+     "raw_min": 670,
+     "raw_max": 2541,
+     "top_bits": 0,
+     "scale": "1/10",
+     "offset": "0",
+     "write": {
+      "min_digits": 1,
+      "decimals": 1,
+      "fixed_decimals": true
+     }
+    },
+    {
+     "shape": "D#N",
+     "raw_min": 23,
+     "raw_max": 754,
+     "top_bits": 2,
+     "scale": "1",
+     "offset": "0",
+     "write": {
+      "min_digits": 3,
+      "decimals": 0,
+      "fixed_decimals": true
+     }
+    },
+    {
+     "shape": "D#I",
+     "raw_min": 23,
+     "raw_max": 754,
+     "top_bits": 3,
+     "scale": "1",
+     "offset": "0",
+     "write": {
+      "min_digits": 3,
+      "decimals": 0,
+      "fixed_decimals": true
+     }
+    }
+   ],
+   "grade": "Shown",
+   "only_in_modes": [
+    "Analog"
+   ],
+   "tests": [
+    "E5"
+   ],
+   "samples": "E5-A-A3/E5-A-A3-0001 ... E5-A-A3/E5-A-A3-0217 (217 files)",
+   "samples_checked": 218
+  },
+  {
+   "window": "Setting>VFOs>VFO A",
+   "name": "TG List",
+   "position": 30139,
+   "encoding": "uint",
+   "size": 1,
+   "order": "little",
+   "ref": "TG_Lists.csv",
+   "classes": [
+    {
+     "shape": "None",
+     "raw": 0
+    },
+    {
+     "shape": "@ref",
+     "raw_min": 1,
+     "raw_max": 76,
+     "scale": "1",
+     "offset": "0"
+    }
+   ],
+   "grade": "Partly shown",
+   "gaps": [
+    "the number: bit(s) 4, 5 never changed"
+   ],
+   "only_in_modes": [
+    "Digital"
+   ],
+   "tests": [
+    "E5"
+   ],
+   "samples": "E5-A-D/E5-A-D-0301 ... E5-A-D/E5-A-D-0304 (4 files)",
+   "samples_checked": 393
+  },
+  {
+   "window": "Setting>VFOs>VFO A",
+   "name": "Color Code",
+   "position": 30140,
+   "encoding": "uint",
+   "size": 1,
+   "order": "little",
+   "classes": [
+    {
+     "shape": "#",
+     "raw_min": 0,
+     "raw_max": 15,
+     "scale": "1",
+     "offset": "0",
+     "write": {
+      "min_digits": 1,
+      "decimals": 0,
+      "fixed_decimals": true
+     }
+    }
+   ],
+   "grade": "Shown",
+   "only_in_modes": [
+    "Digital"
+   ],
+   "tests": [
+    "E5"
+   ],
+   "samples": "E5-A-D/E5-A-D-0305 ... E5-A-D/E5-A-D-0319 (15 files)",
+   "samples_checked": 393
+  },
+  {
+   "window": "Setting>VFOs>VFO A",
+   "name": "Contact",
+   "position": 30142,
+   "encoding": "uint",
+   "size": 1,
+   "order": "little",
+   "ref": "Contacts.csv",
+   "classes": [
+    {
+     "shape": "N/A",
+     "raw": 0
+    },
+    {
+     "shape": "@ref",
+     "raw_min": 1,
+     "raw_max": 255,
+     "scale": "1",
+     "offset": "0"
+    }
+   ],
+   "grade": "Shown",
+   "only_in_modes": [
+    "Digital"
+   ],
+   "tests": [
+    "E5"
+   ],
+   "above_the_range": "a choice above 255 is stored without its higher bits",
+   "not_kept": [
+    "#1024 -> C0255 (changed)",
+    "#1025 -> N/A (changed)",
+    "#257 -> N/A (changed)",
+    "#258 -> C0001 (changed)",
+    "#500 -> C0243 (changed)"
+   ],
+   "samples": "E5-A-D/E5-A-D-0320 ... E5-A-D/E5-A-D-0329 (10 files)",
+   "samples_checked": 393
+  },
+  {
+   "window": "Setting>VFOs>VFO A",
+   "name": "Repeater Slot",
+   "position": 30145,
+   "encoding": "table",
+   "size": 1,
+   "mask": 64,
+   "codes": [
+    {
+     "code": 0,
+     "value": "1",
+     "sample": "E5-A-D/E5-A-D-0001"
+    },
+    {
+     "code": 64,
+     "value": "2",
+     "sample": "E5-A-D/E5-A-D-0331"
+    }
+   ],
+   "grade": "Shown",
+   "only_in_modes": [
+    "Digital"
+   ],
+   "tests": [
+    "E5"
+   ],
+   "samples": [
+    "E5-A-D/E5-A-D-0330",
+    "E5-A-D/E5-A-D-0331"
+   ],
+   "samples_checked": 393
+  },
+  {
+   "window": "Setting>VFOs>VFO A",
+   "name": "TS1 Talker Alias Tx",
+   "position": 30144,
+   "encoding": "table",
+   "size": 1,
+   "mask": 3,
+   "codes": [
+    {
+     "code": 0,
+     "value": "Off",
+     "sample": "E5-A-D/E5-A-D-0001"
+    },
+    {
+     "code": 1,
+     "value": "APRS",
+     "sample": "E5-A-D/E5-A-D-0333"
+    },
+    {
+     "code": 2,
+     "value": "Text",
+     "sample": "E5-A-D/E5-A-D-0334"
+    },
+    {
+     "code": 3,
+     "value": "APRS & Text",
+     "sample": "E5-A-D/E5-A-D-0335"
+    }
+   ],
+   "grade": "Shown",
+   "only_in_modes": [
+    "Digital"
+   ],
+   "tests": [
+    "E5"
+   ],
+   "samples": "E5-A-D/E5-A-D-0332 ... E5-A-D/E5-A-D-0335 (4 files)",
+   "samples_checked": 393
+  },
+  {
+   "window": "Setting>VFOs>VFO A",
+   "name": "TS2 Talker Alias Tx",
+   "position": 30144,
+   "encoding": "table",
+   "size": 1,
+   "mask": 12,
+   "codes": [
+    {
+     "code": 0,
+     "value": "Off",
+     "sample": "E5-A-D/E5-A-D-0001"
+    },
+    {
+     "code": 4,
+     "value": "APRS",
+     "sample": "E5-A-D/E5-A-D-0337"
+    },
+    {
+     "code": 8,
+     "value": "Text",
+     "sample": "E5-A-D/E5-A-D-0338"
+    },
+    {
+     "code": 12,
+     "value": "APRS & Text",
+     "sample": "E5-A-D/E5-A-D-0339"
+    }
+   ],
+   "grade": "Shown",
+   "only_in_modes": [
+    "Digital"
+   ],
+   "tests": [
+    "E5"
+   ],
+   "samples": "E5-A-D/E5-A-D-0336 ... E5-A-D/E5-A-D-0339 (4 files)",
+   "samples_checked": 393
+  },
+  {
+   "window": "Setting>VFOs>VFO A",
+   "name": "Force DMO",
+   "position": 30134,
+   "encoding": "table",
+   "size": 1,
+   "mask": 4,
+   "codes": [
+    {
+     "code": 0,
+     "value": "off",
+     "sample": "E5-A-D/E5-A-D-0001"
+    },
+    {
+     "code": 4,
+     "value": "on",
+     "sample": "E5-A-D/E5-A-D-0340"
+    }
+   ],
+   "grade": "Shown",
+   "only_in_modes": [
+    "Digital"
+   ],
+   "tests": [
+    "E5"
+   ],
+   "samples": [
+    "E5-A-D/E5-A-D-0340"
+   ],
+   "samples_checked": 393
+  },
+  {
+   "window": "Setting>VFOs>VFO A",
+   "name": "Override master DMR ID",
+   "position": 30135,
+   "encoding": "uint",
+   "size": 3,
+   "order": "big",
+   "switch": {
+    "position": 30134,
+    "bit": 7
+   },
+   "classes": [
+    {
+     "shape": "#",
+     "raw_min": 1,
+     "raw_max": 16777215,
+     "scale": "1",
+     "offset": "0",
+     "write": {
+      "min_digits": 1,
+      "decimals": 0,
+      "fixed_decimals": true
+     }
+    },
+    {
+     "shape": "",
+     "switch": 0
+    }
+   ],
+   "grade": "Shown",
+   "only_in_modes": [
+    "Digital"
+   ],
+   "tests": [
+    "E5"
+   ],
+   "not_kept": [
+    "1000000 -> blank (changed)",
+    "10000000 -> blank (changed)",
+    "99999999 -> 16777215 (changed)"
+   ],
+   "samples": "E5-A-D/E5-A-D-0341 ... E5-A-D/E5-A-D-0374 (34 files)",
+   "samples_checked": 393
+  },
+  {
+   "window": "Setting>VFOs>VFO B",
+   "name": "Rx Freq [MHz]",
+   "position": 30168,
+   "encoding": "bcd",
+   "size": 4,
+   "order": "little",
+   "classes": [
+    {
+     "shape": "#",
+     "raw_min": 8000000,
+     "raw_max": 56400000,
+     "scale": "1/100000",
+     "offset": "0",
+     "write": {
+      "min_digits": 1,
+      "decimals": 5,
+      "fixed_decimals": true
+     }
+    }
+   ],
+   "grade": "Shown",
+   "tests": [
+    "E5"
+   ],
+   "samples": "E5-B-A1/E5-B-A1-0001 ... E5-B-M/E5-B-M-0122 (488 files)",
+   "samples_checked": 1352
+  },
+  {
+   "window": "Setting>VFOs>VFO B",
+   "name": "Tx Freq [MHz]",
+   "position": 30172,
+   "encoding": "bcd",
+   "size": 4,
+   "order": "little",
+   "classes": [
+    {
+     "shape": "#",
+     "raw_min": 8000000,
+     "raw_max": 56400000,
+     "scale": "1/100000",
+     "offset": "0",
+     "write": {
+      "min_digits": 1,
+      "decimals": 5,
+      "fixed_decimals": true
+     }
+    }
+   ],
+   "grade": "Shown",
+   "tests": [
+    "E5"
+   ],
+   "samples": "E5-B-A1/E5-B-A1-0123 ... E5-B-M/E5-B-M-0244 (488 files)",
+   "samples_checked": 1352
+  },
+  {
+   "window": "Setting>VFOs>VFO B",
+   "name": "Offset Step",
+   "position": 30206,
+   "encoding": "table",
+   "size": 1,
+   "mask": 112,
+   "codes": [
+    {
+     "code": 0,
+     "value": "2.5",
+     "sample": "E5-B-A1/E5-B-A1-0245"
+    },
+    {
+     "code": 16,
+     "value": "5",
+     "sample": "E5-B-A1/E5-B-A1-0246"
+    },
+    {
+     "code": 32,
+     "value": "6.25",
+     "sample": "E5-B-A1/E5-B-A1-0247"
+    },
+    {
+     "code": 48,
+     "value": "10",
+     "sample": "E5-B-A1/E5-B-A1-0248"
+    },
+    {
+     "code": 64,
+     "value": "12.5",
+     "sample": "E5-B-A1/E5-B-A1-0001"
+    },
+    {
+     "code": 80,
+     "value": "25",
+     "sample": "E5-B-A1/E5-B-A1-0250"
+    },
+    {
+     "code": 96,
+     "value": "30",
+     "sample": "E5-B-A1/E5-B-A1-0251"
+    },
+    {
+     "code": 112,
+     "value": "50",
+     "sample": "E5-B-A1/E5-B-A1-0252"
+    }
+   ],
+   "grade": "Shown",
+   "tests": [
+    "E5"
+   ],
+   "samples": "E5-B-A1/E5-B-A1-0245 ... E5-B-M/E5-B-M-0252 (32 files)",
+   "samples_checked": 1352
+  },
+  {
+   "window": "Setting>VFOs>VFO B",
+   "name": "TOT [s]",
+   "position": 30179,
+   "encoding": "table",
+   "size": 1,
+   "mask": 63,
+   "codes": [
+    {
+     "code": 0,
+     "value": "∞",
+     "sample": "E5-B-A1/E5-B-A1-0001"
+    },
+    {
+     "code": 1,
+     "value": "15",
+     "sample": "E5-B-A1/E5-B-A1-0253"
+    },
+    {
+     "code": 2,
+     "value": "30",
+     "sample": "E5-B-A1/E5-B-A1-0254"
+    },
+    {
+     "code": 3,
+     "value": "45",
+     "sample": "E5-B-A1/E5-B-A1-0255"
+    },
+    {
+     "code": 4,
+     "value": "60",
+     "sample": "E5-B-A1/E5-B-A1-0256"
+    },
+    {
+     "code": 5,
+     "value": "75",
+     "sample": "E5-B-A1/E5-B-A1-0257"
+    },
+    {
+     "code": 6,
+     "value": "90",
+     "sample": "E5-B-A1/E5-B-A1-0258"
+    },
+    {
+     "code": 7,
+     "value": "105",
+     "sample": "E5-B-A1/E5-B-A1-0259"
+    },
+    {
+     "code": 8,
+     "value": "120",
+     "sample": "E5-B-A1/E5-B-A1-0260"
+    },
+    {
+     "code": 9,
+     "value": "135",
+     "sample": "E5-B-A1/E5-B-A1-0261"
+    },
+    {
+     "code": 10,
+     "value": "150",
+     "sample": "E5-B-A1/E5-B-A1-0262"
+    },
+    {
+     "code": 11,
+     "value": "165",
+     "sample": "E5-B-A1/E5-B-A1-0263"
+    },
+    {
+     "code": 12,
+     "value": "180",
+     "sample": "E5-B-A1/E5-B-A1-0264"
+    },
+    {
+     "code": 13,
+     "value": "195",
+     "sample": "E5-B-A1/E5-B-A1-0265"
+    },
+    {
+     "code": 14,
+     "value": "210",
+     "sample": "E5-B-A1/E5-B-A1-0266"
+    },
+    {
+     "code": 15,
+     "value": "225",
+     "sample": "E5-B-A1/E5-B-A1-0267"
+    },
+    {
+     "code": 16,
+     "value": "240",
+     "sample": "E5-B-A1/E5-B-A1-0268"
+    },
+    {
+     "code": 17,
+     "value": "255",
+     "sample": "E5-B-A1/E5-B-A1-0269"
+    },
+    {
+     "code": 18,
+     "value": "270",
+     "sample": "E5-B-A1/E5-B-A1-0270"
+    },
+    {
+     "code": 19,
+     "value": "285",
+     "sample": "E5-B-A1/E5-B-A1-0271"
+    },
+    {
+     "code": 20,
+     "value": "300",
+     "sample": "E5-B-A1/E5-B-A1-0272"
+    },
+    {
+     "code": 21,
+     "value": "315",
+     "sample": "E5-B-A1/E5-B-A1-0273"
+    },
+    {
+     "code": 22,
+     "value": "330",
+     "sample": "E5-B-A1/E5-B-A1-0274"
+    },
+    {
+     "code": 23,
+     "value": "345",
+     "sample": "E5-B-A1/E5-B-A1-0275"
+    },
+    {
+     "code": 24,
+     "value": "360",
+     "sample": "E5-B-A1/E5-B-A1-0276"
+    },
+    {
+     "code": 25,
+     "value": "375",
+     "sample": "E5-B-A1/E5-B-A1-0277"
+    },
+    {
+     "code": 26,
+     "value": "390",
+     "sample": "E5-B-A1/E5-B-A1-0278"
+    },
+    {
+     "code": 27,
+     "value": "405",
+     "sample": "E5-B-A1/E5-B-A1-0279"
+    },
+    {
+     "code": 28,
+     "value": "420",
+     "sample": "E5-B-A1/E5-B-A1-0280"
+    },
+    {
+     "code": 29,
+     "value": "435",
+     "sample": "E5-B-A1/E5-B-A1-0281"
+    },
+    {
+     "code": 30,
+     "value": "450",
+     "sample": "E5-B-A1/E5-B-A1-0282"
+    },
+    {
+     "code": 31,
+     "value": "465",
+     "sample": "E5-B-A1/E5-B-A1-0283"
+    },
+    {
+     "code": 32,
+     "value": "480",
+     "sample": "E5-B-A1/E5-B-A1-0284"
+    },
+    {
+     "code": 33,
+     "value": "495",
+     "sample": "E5-B-A1/E5-B-A1-0285"
+    }
+   ],
+   "grade": "Shown",
+   "tests": [
+    "E5"
+   ],
+   "samples": "E5-B-A1/E5-B-A1-0253 ... E5-B-M/E5-B-M-0285 (132 files)",
+   "samples_checked": 1352
+  },
+  {
+   "window": "Setting>VFOs>VFO B",
+   "name": "APRS",
+   "position": 30197,
+   "encoding": "uint",
+   "size": 1,
+   "order": "little",
+   "ref": "APRS.csv",
+   "classes": [
+    {
+     "shape": "None",
+     "raw": 0
+    },
+    {
+     "shape": "@ref",
+     "raw_min": 1,
+     "raw_max": 8,
+     "scale": "1",
+     "offset": "0"
+    }
+   ],
+   "also_fits": [
+    "bcd, little end first, 1 byte(s) from 30197"
+   ],
+   "grade": "Shown",
+   "tests": [
+    "E5"
+   ],
+   "not_kept": [
+    "#8 -> blank (changed)"
+   ],
+   "samples": "E5-B-A1/E5-B-A1-0286 ... E5-B-M/E5-B-M-0294 (35 files)",
+   "samples_checked": 1351
+  },
+  {
+   "window": "Setting>VFOs>VFO B",
+   "name": "Scan: Zone skip",
+   "position": 30203,
+   "encoding": "table",
+   "size": 1,
+   "mask": 32,
+   "codes": [
+    {
+     "code": 0,
+     "value": "off",
+     "sample": "E5-B-A1/E5-B-A1-0001"
+    },
+    {
+     "code": 32,
+     "value": "on",
+     "sample": "E5-B-A1/E5-B-A1-0295"
+    }
+   ],
+   "grade": "Shown",
+   "tests": [
+    "E5"
+   ],
+   "samples": "E5-B-A1/E5-B-A1-0295 ... E5-B-M/E5-B-M-0295 (4 files)",
+   "samples_checked": 1352
+  },
+  {
+   "window": "Setting>VFOs>VFO B",
+   "name": "Scan: All skip",
+   "position": 30203,
+   "encoding": "table",
+   "size": 1,
+   "mask": 16,
+   "codes": [
+    {
+     "code": 0,
+     "value": "off",
+     "sample": "E5-B-A1/E5-B-A1-0001"
+    },
+    {
+     "code": 16,
+     "value": "on",
+     "sample": "E5-B-A1/E5-B-A1-0296"
+    }
+   ],
+   "grade": "Shown",
+   "tests": [
+    "E5"
+   ],
+   "samples": "E5-B-A1/E5-B-A1-0296 ... E5-B-M/E5-B-M-0296 (4 files)",
+   "samples_checked": 1352
+  },
+  {
+   "window": "Setting>VFOs>VFO B",
+   "name": "Vox",
+   "position": 30203,
+   "encoding": "table",
+   "size": 1,
+   "mask": 64,
+   "codes": [
+    {
+     "code": 0,
+     "value": "off",
+     "sample": "E5-B-A1/E5-B-A1-0001"
+    },
+    {
+     "code": 64,
+     "value": "on",
+     "sample": "E5-B-A1/E5-B-A1-0297"
+    }
+   ],
+   "grade": "Shown",
+   "tests": [
+    "E5"
+   ],
+   "samples": "E5-B-A1/E5-B-A1-0297 ... E5-B-M/E5-B-M-0297 (4 files)",
+   "samples_checked": 1352
+  },
+  {
+   "window": "Setting>VFOs>VFO B",
+   "name": "Rx Only",
+   "position": 30203,
+   "encoding": "table",
+   "size": 1,
+   "mask": 4,
+   "codes": [
+    {
+     "code": 0,
+     "value": "off",
+     "sample": "E5-B-A1/E5-B-A1-0001"
+    },
+    {
+     "code": 4,
+     "value": "on",
+     "sample": "E5-B-A1/E5-B-A1-0298"
+    }
+   ],
+   "grade": "Shown",
+   "tests": [
+    "E5"
+   ],
+   "samples": "E5-B-A1/E5-B-A1-0298 ... E5-B-M/E5-B-M-0298 (4 files)",
+   "samples_checked": 1352
+  },
+  {
+   "window": "Setting>VFOs>VFO B",
+   "name": "No Beep",
+   "position": 30190,
+   "encoding": "table",
+   "size": 1,
+   "mask": 64,
+   "codes": [
+    {
+     "code": 0,
+     "value": "off",
+     "sample": "E5-B-A1/E5-B-A1-0001"
+    },
+    {
+     "code": 64,
+     "value": "on",
+     "sample": "E5-B-A1/E5-B-A1-0299"
+    }
+   ],
+   "grade": "Shown",
+   "tests": [
+    "E5"
+   ],
+   "samples": "E5-B-A1/E5-B-A1-0299 ... E5-B-M/E5-B-M-0299 (4 files)",
+   "samples_checked": 1352
+  },
+  {
+   "window": "Setting>VFOs>VFO B",
+   "name": "No Eco",
+   "position": 30190,
+   "encoding": "table",
+   "size": 1,
+   "mask": 32,
+   "codes": [
+    {
+     "code": 0,
+     "value": "off",
+     "sample": "E5-B-A1/E5-B-A1-0001"
+    },
+    {
+     "code": 32,
+     "value": "on",
+     "sample": "E5-B-A1/E5-B-A1-0300"
+    }
+   ],
+   "grade": "Shown",
+   "tests": [
+    "E5"
+   ],
+   "samples": "E5-B-A1/E5-B-A1-0300 ... E5-B-M/E5-B-M-0300 (4 files)",
+   "samples_checked": 1352
+  },
+  {
+   "window": "Setting>VFOs>VFO B",
+   "name": "Bandwidth [KHz]",
+   "position": 30203,
+   "encoding": "table",
+   "size": 1,
+   "mask": 2,
+   "codes": [
+    {
+     "code": 0,
+     "value": "12.5",
+     "sample": "E5-B-A1/E5-B-A1-0001"
+    },
+    {
+     "code": 2,
+     "value": "25",
+     "sample": "E5-B-A1/E5-B-A1-0302"
+    }
+   ],
+   "grade": "Shown",
+   "only_in_modes": [
+    "Analog"
+   ],
+   "tests": [
+    "E5"
+   ],
+   "samples": [
+    "E5-B-A1/E5-B-A1-0301",
+    "E5-B-A1/E5-B-A1-0302"
+   ],
+   "samples_checked": 337
+  },
+  {
+   "window": "Setting>VFOs>VFO B",
+   "name": "OpenGD77 Squelch Level",
+   "position": 30207,
+   "encoding": "table",
+   "size": 1,
+   "mask": 31,
+   "codes": [
+    {
+     "code": 0,
+     "value": "Master",
+     "sample": "E5-B-A1/E5-B-A1-0001"
+    },
+    {
+     "code": 1,
+     "value": "Open",
+     "sample": "E5-B-A1/E5-B-A1-0304"
+    },
+    {
+     "code": 2,
+     "value": "5%",
+     "sample": "E5-B-A1/E5-B-A1-0305"
+    },
+    {
+     "code": 3,
+     "value": "10%",
+     "sample": "E5-B-A1/E5-B-A1-0306"
+    },
+    {
+     "code": 4,
+     "value": "15%",
+     "sample": "E5-B-A1/E5-B-A1-0307"
+    },
+    {
+     "code": 5,
+     "value": "20%",
+     "sample": "E5-B-A1/E5-B-A1-0308"
+    },
+    {
+     "code": 6,
+     "value": "25%",
+     "sample": "E5-B-A1/E5-B-A1-0309"
+    },
+    {
+     "code": 7,
+     "value": "30%",
+     "sample": "E5-B-A1/E5-B-A1-0310"
+    },
+    {
+     "code": 8,
+     "value": "35%",
+     "sample": "E5-B-A1/E5-B-A1-0311"
+    },
+    {
+     "code": 9,
+     "value": "40%",
+     "sample": "E5-B-A1/E5-B-A1-0312"
+    },
+    {
+     "code": 10,
+     "value": "45%",
+     "sample": "E5-B-A1/E5-B-A1-0313"
+    },
+    {
+     "code": 11,
+     "value": "50%",
+     "sample": "E5-B-A1/E5-B-A1-0314"
+    },
+    {
+     "code": 12,
+     "value": "55%",
+     "sample": "E5-B-A1/E5-B-A1-0315"
+    },
+    {
+     "code": 13,
+     "value": "60%",
+     "sample": "E5-B-A1/E5-B-A1-0316"
+    },
+    {
+     "code": 14,
+     "value": "65%",
+     "sample": "E5-B-A1/E5-B-A1-0317"
+    },
+    {
+     "code": 15,
+     "value": "70%",
+     "sample": "E5-B-A1/E5-B-A1-0318"
+    },
+    {
+     "code": 16,
+     "value": "75%",
+     "sample": "E5-B-A1/E5-B-A1-0319"
+    },
+    {
+     "code": 17,
+     "value": "80%",
+     "sample": "E5-B-A1/E5-B-A1-0320"
+    },
+    {
+     "code": 18,
+     "value": "85%",
+     "sample": "E5-B-A1/E5-B-A1-0321"
+    },
+    {
+     "code": 19,
+     "value": "90%",
+     "sample": "E5-B-A1/E5-B-A1-0322"
+    },
+    {
+     "code": 20,
+     "value": "95%",
+     "sample": "E5-B-A1/E5-B-A1-0323"
+    },
+    {
+     "code": 21,
+     "value": "Closed",
+     "sample": "E5-B-A1/E5-B-A1-0324"
+    }
+   ],
+   "grade": "Shown",
+   "only_in_modes": [
+    "Analog"
+   ],
+   "tests": [
+    "E5"
+   ],
+   "samples": "E5-B-A1/E5-B-A1-0303 ... E5-B-A1/E5-B-A1-0324 (22 files)",
+   "samples_checked": 337
+  },
+  {
+   "window": "Setting>VFOs>VFO B",
+   "name": "Tx Tone [Hz]",
+   "position": 30186,
+   "encoding": "bcd",
+   "size": 2,
+   "order": "little",
+   "top_bits_apart": 2,
+   "classes": [
+    {
+     "shape": "None",
+     "raw": 65535
+    },
+    {
+     "shape": "#",
+     "raw_min": 670,
+     "raw_max": 2541,
+     "top_bits": 0,
+     "scale": "1/10",
+     "offset": "0",
+     "write": {
+      "min_digits": 1,
+      "decimals": 1,
+      "fixed_decimals": true
+     }
+    },
+    {
+     "shape": "D#N",
+     "raw_min": 23,
+     "raw_max": 754,
+     "top_bits": 2,
+     "scale": "1",
+     "offset": "0",
+     "write": {
+      "min_digits": 3,
+      "decimals": 0,
+      "fixed_decimals": true
+     }
+    },
+    {
+     "shape": "D#I",
+     "raw_min": 23,
+     "raw_max": 754,
+     "top_bits": 3,
+     "scale": "1",
+     "offset": "0",
+     "write": {
+      "min_digits": 3,
+      "decimals": 0,
+      "fixed_decimals": true
+     }
+    }
+   ],
+   "grade": "Shown",
+   "only_in_modes": [
+    "Analog"
+   ],
+   "tests": [
+    "E5"
+   ],
+   "samples": "E5-B-A2/E5-B-A2-0001 ... E5-B-A2/E5-B-A2-0217 (217 files)",
+   "samples_checked": 218
+  },
+  {
+   "window": "Setting>VFOs>VFO B",
+   "name": "Rx Tone [Hz]",
+   "position": 30184,
+   "encoding": "bcd",
+   "size": 2,
+   "order": "little",
+   "top_bits_apart": 2,
+   "classes": [
+    {
+     "shape": "None",
+     "raw": 65535
+    },
+    {
+     "shape": "#",
+     "raw_min": 670,
+     "raw_max": 2541,
+     "top_bits": 0,
+     "scale": "1/10",
+     "offset": "0",
+     "write": {
+      "min_digits": 1,
+      "decimals": 1,
+      "fixed_decimals": true
+     }
+    },
+    {
+     "shape": "D#N",
+     "raw_min": 23,
+     "raw_max": 754,
+     "top_bits": 2,
+     "scale": "1",
+     "offset": "0",
+     "write": {
+      "min_digits": 3,
+      "decimals": 0,
+      "fixed_decimals": true
+     }
+    },
+    {
+     "shape": "D#I",
+     "raw_min": 23,
+     "raw_max": 754,
+     "top_bits": 3,
+     "scale": "1",
+     "offset": "0",
+     "write": {
+      "min_digits": 3,
+      "decimals": 0,
+      "fixed_decimals": true
+     }
+    }
+   ],
+   "grade": "Shown",
+   "only_in_modes": [
+    "Analog"
+   ],
+   "tests": [
+    "E5"
+   ],
+   "samples": "E5-B-A3/E5-B-A3-0001 ... E5-B-A3/E5-B-A3-0217 (217 files)",
+   "samples_checked": 218
+  },
+  {
+   "window": "Setting>VFOs>VFO B",
+   "name": "TG List",
+   "position": 30195,
+   "encoding": "uint",
+   "size": 1,
+   "order": "little",
+   "ref": "TG_Lists.csv",
+   "classes": [
+    {
+     "shape": "None",
+     "raw": 0
+    },
+    {
+     "shape": "@ref",
+     "raw_min": 1,
+     "raw_max": 76,
+     "scale": "1",
+     "offset": "0"
+    }
+   ],
+   "grade": "Partly shown",
+   "gaps": [
+    "the number: bit(s) 4, 5 never changed"
+   ],
+   "only_in_modes": [
+    "Digital"
+   ],
+   "tests": [
+    "E5"
+   ],
+   "samples": "E5-B-D/E5-B-D-0301 ... E5-B-D/E5-B-D-0304 (4 files)",
+   "samples_checked": 393
+  },
+  {
+   "window": "Setting>VFOs>VFO B",
+   "name": "Color Code",
+   "position": 30196,
+   "encoding": "uint",
+   "size": 1,
+   "order": "little",
+   "classes": [
+    {
+     "shape": "#",
+     "raw_min": 0,
+     "raw_max": 15,
+     "scale": "1",
+     "offset": "0",
+     "write": {
+      "min_digits": 1,
+      "decimals": 0,
+      "fixed_decimals": true
+     }
+    }
+   ],
+   "grade": "Shown",
+   "only_in_modes": [
+    "Digital"
+   ],
+   "tests": [
+    "E5"
+   ],
+   "samples": "E5-B-D/E5-B-D-0305 ... E5-B-D/E5-B-D-0319 (15 files)",
+   "samples_checked": 393
+  },
+  {
+   "window": "Setting>VFOs>VFO B",
+   "name": "Contact",
+   "position": 30198,
+   "encoding": "uint",
+   "size": 1,
+   "order": "little",
+   "ref": "Contacts.csv",
+   "classes": [
+    {
+     "shape": "N/A",
+     "raw": 0
+    },
+    {
+     "shape": "@ref",
+     "raw_min": 1,
+     "raw_max": 255,
+     "scale": "1",
+     "offset": "0"
+    }
+   ],
+   "note": "the window always shows 'N/A'; the position in the list that was chosen is used instead",
+   "grade": "Partly shown",
+   "gaps": [
+    "the window always shows 'N/A'; the position in the list that was chosen is used instead"
+   ],
+   "only_in_modes": [
+    "Digital"
+   ],
+   "tests": [
+    "E5"
+   ],
+   "above_the_range": "a choice above 255 is stored without its higher bits",
+   "not_kept": [
+    "#1024 -> N/A (changed)",
+    "#1025 -> N/A (changed)",
+    "#2 -> N/A (changed)",
+    "#255 -> N/A (changed)",
+    "#256 -> N/A (changed)",
+    "#257 -> N/A (changed)",
+    "#258 -> N/A (changed)",
+    "#3 -> N/A (changed)",
+    "#500 -> N/A (changed)"
+   ],
+   "samples": "E5-B-D/E5-B-D-0320 ... E5-B-D/E5-B-D-0329 (10 files)",
+   "samples_checked": 393
+  },
+  {
+   "window": "Setting>VFOs>VFO B",
+   "name": "Repeater Slot",
+   "position": 30201,
+   "encoding": "table",
+   "size": 1,
+   "mask": 64,
+   "codes": [
+    {
+     "code": 0,
+     "value": "1",
+     "sample": "E5-B-D/E5-B-D-0001"
+    },
+    {
+     "code": 64,
+     "value": "2",
+     "sample": "E5-B-D/E5-B-D-0331"
+    }
+   ],
+   "grade": "Shown",
+   "only_in_modes": [
+    "Digital"
+   ],
+   "tests": [
+    "E5"
+   ],
+   "samples": [
+    "E5-B-D/E5-B-D-0330",
+    "E5-B-D/E5-B-D-0331"
+   ],
+   "samples_checked": 393
+  },
+  {
+   "window": "Setting>VFOs>VFO B",
+   "name": "TS1 Talker Alias Tx",
+   "position": 30200,
+   "encoding": "table",
+   "size": 1,
+   "mask": 3,
+   "codes": [
+    {
+     "code": 0,
+     "value": "Off",
+     "sample": "E5-B-D/E5-B-D-0001"
+    },
+    {
+     "code": 1,
+     "value": "APRS",
+     "sample": "E5-B-D/E5-B-D-0333"
+    },
+    {
+     "code": 2,
+     "value": "Text",
+     "sample": "E5-B-D/E5-B-D-0334"
+    },
+    {
+     "code": 3,
+     "value": "APRS & Text",
+     "sample": "E5-B-D/E5-B-D-0335"
+    }
+   ],
+   "grade": "Shown",
+   "only_in_modes": [
+    "Digital"
+   ],
+   "tests": [
+    "E5"
+   ],
+   "samples": "E5-B-D/E5-B-D-0332 ... E5-B-D/E5-B-D-0335 (4 files)",
+   "samples_checked": 393
+  },
+  {
+   "window": "Setting>VFOs>VFO B",
+   "name": "TS2 Talker Alias Tx",
+   "position": 30200,
+   "encoding": "table",
+   "size": 1,
+   "mask": 12,
+   "codes": [
+    {
+     "code": 0,
+     "value": "Off",
+     "sample": "E5-B-D/E5-B-D-0001"
+    },
+    {
+     "code": 4,
+     "value": "APRS",
+     "sample": "E5-B-D/E5-B-D-0337"
+    },
+    {
+     "code": 8,
+     "value": "Text",
+     "sample": "E5-B-D/E5-B-D-0338"
+    },
+    {
+     "code": 12,
+     "value": "APRS & Text",
+     "sample": "E5-B-D/E5-B-D-0339"
+    }
+   ],
+   "grade": "Shown",
+   "only_in_modes": [
+    "Digital"
+   ],
+   "tests": [
+    "E5"
+   ],
+   "samples": "E5-B-D/E5-B-D-0336 ... E5-B-D/E5-B-D-0339 (4 files)",
+   "samples_checked": 393
+  },
+  {
+   "window": "Setting>VFOs>VFO B",
+   "name": "Force DMO",
+   "position": 30190,
+   "encoding": "table",
+   "size": 1,
+   "mask": 4,
+   "codes": [
+    {
+     "code": 0,
+     "value": "off",
+     "sample": "E5-B-D/E5-B-D-0001"
+    },
+    {
+     "code": 4,
+     "value": "on",
+     "sample": "E5-B-D/E5-B-D-0340"
+    }
+   ],
+   "grade": "Shown",
+   "only_in_modes": [
+    "Digital"
+   ],
+   "tests": [
+    "E5"
+   ],
+   "samples": [
+    "E5-B-D/E5-B-D-0340"
+   ],
+   "samples_checked": 393
+  },
+  {
+   "window": "Setting>VFOs>VFO B",
+   "name": "Override master DMR ID",
+   "position": 30191,
+   "encoding": "uint",
+   "size": 3,
+   "order": "big",
+   "switch": {
+    "position": 30190,
+    "bit": 7
+   },
+   "classes": [
+    {
+     "shape": "#",
+     "raw_min": 1,
+     "raw_max": 16777215,
+     "scale": "1",
+     "offset": "0",
+     "write": {
+      "min_digits": 1,
+      "decimals": 0,
+      "fixed_decimals": true
+     }
+    },
+    {
+     "shape": "",
+     "switch": 0
+    }
+   ],
+   "grade": "Shown",
+   "only_in_modes": [
+    "Digital"
+   ],
+   "tests": [
+    "E5"
+   ],
+   "not_kept": [
+    "1000000 -> blank (changed)",
+    "10000000 -> blank (changed)",
+    "99999999 -> 16777215 (changed)"
+   ],
+   "samples": "E5-B-D/E5-B-D-0341 ... E5-B-D/E5-B-D-0374 (34 files)",
+   "samples_checked": 393
+  },
+  {
+   "window": "Setting>VFOs>VFO A",
+   "name": "Mode",
+   "position": 30120,
+   "encoding": "table",
+   "size": 1,
+   "mask": 3,
+   "codes": [
+    {
+     "code": 0,
+     "value": "Analog",
+     "sample": "E5-A-A1/E5-A-A1-0001"
+    },
+    {
+     "code": 1,
+     "value": "Digital",
+     "sample": "E5-A-D/E5-A-D-0001"
+    },
+    {
+     "code": 2,
+     "value": "FM Broadcast",
+     "sample": "E5-A-F/E5-A-F-0001"
+    },
+    {
+     "code": 3,
+     "value": "AM",
+     "sample": "E5-A-M/E5-A-M-0001"
+    }
+   ],
+   "note": "the values come from the input settings in provenance.csv",
+   "grade": "Shown",
+   "tests": [
+    "E5"
+   ],
+   "samples": "E5-A-A1/E5-A-A1-0001 ... E5-A-M/E5-A-M-base11 (1788 files)",
+   "samples_checked": 1788
+  },
+  {
+   "window": "Setting>VFOs>VFO B",
+   "name": "Mode",
+   "position": 30176,
+   "encoding": "table",
+   "size": 1,
+   "mask": 3,
+   "codes": [
+    {
+     "code": 0,
+     "value": "Analog",
+     "sample": "E5-B-A1/E5-B-A1-0001"
+    },
+    {
+     "code": 1,
+     "value": "Digital",
+     "sample": "E5-B-D/E5-B-D-0001"
+    },
+    {
+     "code": 2,
+     "value": "FM Broadcast",
+     "sample": "E5-B-F/E5-B-F-0001"
+    },
+    {
+     "code": 3,
+     "value": "AM",
+     "sample": "E5-B-M/E5-B-M-0001"
+    }
+   ],
+   "note": "the values come from the input settings in provenance.csv",
+   "grade": "Shown",
+   "tests": [
+    "E5"
+   ],
+   "samples": "E5-B-A1/E5-B-A1-0001 ... E5-B-M/E5-B-M-base11 (1788 files)",
+   "samples_checked": 1788
+  }
+ ],
+ "tab_before_numbers": {
+  "lowest_seen": -5,
+  "highest_seen": 1234567890,
+  "with_decimals_seen": false
+ },
+ "unknown": [
+  {
+   "list": "Channels.csv",
+   "offset": 42,
+   "position": 14266,
+   "bits_that_change": 1,
+   "values_in_used_records": [
+    0,
+    1
+   ],
+   "usual": 0,
+   "other_values_in": "140 samples, records 1; such as A/A1-1",
+   "grade": "Unknown"
+  },
+  {
+   "list": "Channels.csv",
+   "offset": 51,
+   "position": 14275,
+   "bits_that_change": 129,
+   "values_in_used_records": [
+    0,
+    129
+   ],
+   "usual": 0,
+   "other_values_in": "140 samples, records 1; such as A/A1-1",
+   "grade": "Unknown"
+  },
+  {
+   "list": "Contacts.csv",
+   "offset": 20,
+   "position": 95796,
+   "bits_that_change": 252,
+   "values_in_used_records": [
+    0
+   ],
+   "usual": 0,
+   "other_values_in": "records that are not in use",
+   "grade": "Unknown"
+  },
+  {
+   "list": "Contacts.csv",
+   "offset": 21,
+   "position": 95797,
+   "bits_that_change": 254,
+   "values_in_used_records": [
+    0,
+    1
+   ],
+   "usual": 1,
+   "other_values_in": "4247 samples, records 2-4; such as A/A1-1",
+   "grade": "Unknown"
+  },
+  {
+   "list": "Contacts.csv",
+   "offset": 22,
+   "position": 95798,
+   "bits_that_change": 255,
+   "values_in_used_records": [
+    0
+   ],
+   "usual": 0,
+   "other_values_in": "records that are not in use",
+   "grade": "Unknown"
+  },
+  {
+   "list": "Contacts.csv",
+   "offset": 23,
+   "position": 95799,
+   "bits_that_change": 252,
+   "values_in_used_records": [
+    0
+   ],
+   "usual": 0,
+   "other_values_in": "records that are not in use",
+   "grade": "Unknown"
+  },
+  {
+   "list": "APRS.csv",
+   "offset": 62,
+   "position": 5574,
+   "bits_that_change": 83,
+   "values_in_used_records": [
+    83
+   ],
+   "usual": 83,
+   "other_values_in": "records that are not in use",
+   "grade": "Unknown"
+  },
+  {
+   "list": "APRS.csv",
+   "offset": 63,
+   "position": 5575,
+   "bits_that_change": 65,
+   "values_in_used_records": [
+    65
+   ],
+   "usual": 65,
+   "other_values_in": "records that are not in use",
+   "grade": "Unknown"
+  },
+  {
+   "list": null,
+   "position": 30124,
+   "size": 1,
+   "bits_that_change": [
+    5
+   ],
+   "differs_in": "1794 samples, such as E5-A-A1/E5-A-A1-0001",
+   "grade": "Unknown"
+  },
+  {
+   "list": null,
+   "position": 30126,
+   "size": 1,
+   "bits_that_change": [
+    80
+   ],
+   "differs_in": "1794 samples, such as E5-A-A1/E5-A-A1-0001",
+   "grade": "Unknown"
+  },
+  {
+   "list": null,
+   "position": 30138,
+   "size": 1,
+   "bits_that_change": [
+    1
+   ],
+   "differs_in": "1794 samples, such as E5-A-A1/E5-A-A1-0001",
+   "grade": "Unknown"
+  },
+  {
+   "list": null,
+   "position": 30144,
+   "size": 2,
+   "bits_that_change": [
+    32,
+    8
+   ],
+   "differs_in": "1794 samples, such as E5-A-A1/E5-A-A1-0001",
+   "grade": "Unknown"
+  },
+  {
+   "list": null,
+   "position": 30147,
+   "size": 3,
+   "bits_that_change": [
+    129,
+    232,
+    3
+   ],
+   "differs_in": "1794 samples, such as E5-A-A1/E5-A-A1-0001",
+   "grade": "Unknown"
+  },
+  {
+   "list": null,
+   "position": 30180,
+   "size": 1,
+   "bits_that_change": [
+    5
+   ],
+   "differs_in": "1794 samples, such as E5-B-A1/E5-B-A1-0001",
+   "grade": "Unknown"
+  },
+  {
+   "list": null,
+   "position": 30182,
+   "size": 1,
+   "bits_that_change": [
+    80
+   ],
+   "differs_in": "1794 samples, such as E5-B-A1/E5-B-A1-0001",
+   "grade": "Unknown"
+  },
+  {
+   "list": null,
+   "position": 30194,
+   "size": 1,
+   "bits_that_change": [
+    1
+   ],
+   "differs_in": "1794 samples, such as E5-B-A1/E5-B-A1-0001",
+   "grade": "Unknown"
+  },
+  {
+   "list": null,
+   "position": 30200,
+   "size": 2,
+   "bits_that_change": [
+    32,
+    8
+   ],
+   "differs_in": "1794 samples, such as E5-B-A1/E5-B-A1-0001",
+   "grade": "Unknown"
+  },
+  {
+   "list": null,
+   "position": 30203,
+   "size": 3,
+   "bits_that_change": [
+    129,
+    232,
+    3
+   ],
+   "differs_in": "1794 samples, such as E5-B-A1/E5-B-A1-0001",
+   "grade": "Unknown"
+  }
+ ],
+ "constant": [
+  {
+   "position": 0,
+   "size": 128,
+   "sha256": "f338f5e0ca15ba9d3a0ca042a113dba73202ec90239fb86c6602ea710c1eb321"
+  },
+  {
+   "position": 136,
+   "size": 88,
+   "sha256": "2028d0539861f19d24101619477095ee162b0b4ffcf528ffded0e553b201459f"
+  },
+  {
+   "position": 236,
+   "size": 4998,
+   "sha256": "787ae158ff3dad9bcb0808fdfa7e6eddc51630aaba5e7cb9403ed157e5328f0d"
+  },
+  {
+   "position": 5239,
+   "size": 273,
+   "sha256": "7eca6cc5da465fb58095b3bc3a53a5e90d151b70bc2b9084b0c4ad9e1c85b274"
+  },
+  {
+   "position": 6024,
+   "size": 6144,
+   "sha256": "a988edb283595f1b49e388c4ef756a6d2104307592133b7cd9b6cdbffc5ca3f5"
+  },
+  {
+   "position": 14184,
+   "size": 24,
+   "sha256": "44a5f7891570e5631e8c91c85186e6633f4ab5364f644040b2a00126a07985b6"
+  },
+  {
+   "position": 21392,
+   "size": 8584,
+   "sha256": "1c268900358d6b31ecafb3e6b4a4d2ffb851360178b7af33a552f54c03fbac2b"
+  },
+  {
+   "position": 29978,
+   "size": 2,
+   "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+  },
+  {
+   "position": 29983,
+   "size": 33,
+   "sha256": "81f238c38538e1aecbae921620e139f38d632aff9d0b4ed9cbb9c688cbf397cd"
+  },
+  {
+   "position": 30048,
+   "size": 64,
+   "sha256": "e0c448cb897f75db9a35072560d3db143bf5d77af68b41f0fccef335055efa8e"
+  },
+  {
+   "position": 30121,
+   "size": 2,
+   "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+  },
+  {
+   "position": 30125,
+   "size": 1,
+   "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+  },
+  {
+   "position": 30127,
+   "size": 1,
+   "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+  },
+  {
+   "position": 30132,
+   "size": 2,
+   "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+  },
+  {
+   "position": 30143,
+   "size": 1,
+   "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+  },
+  {
+   "position": 30146,
+   "size": 1,
+   "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+  },
+  {
+   "position": 30152,
+   "size": 16,
+   "sha256": "d7d77bf6cf9a94fea0a8dd6469eb12a177496236316486466795cdbdb9631972"
+  },
+  {
+   "position": 30177,
+   "size": 2,
+   "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+  },
+  {
+   "position": 30181,
+   "size": 1,
+   "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+  },
+  {
+   "position": 30183,
+   "size": 1,
+   "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+  },
+  {
+   "position": 30188,
+   "size": 2,
+   "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+  },
+  {
+   "position": 30199,
+   "size": 1,
+   "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+  },
+  {
+   "position": 30202,
+   "size": 1,
+   "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+  },
+  {
+   "position": 30208,
+   "size": 2576,
+   "sha256": "269f52ff1b246a6b45bb78101815763cb8cb05c06ebe54678c24fc0b2fd459cd"
+  },
+  {
+   "position": 32793,
+   "size": 23,
+   "sha256": "015275e61fa0d0751c1d9f45541c7804c895404455470710ade3786f282f2da0"
+  },
+  {
+   "position": 44784,
+   "size": 704,
+   "sha256": "85b23b5c64862b2d5ae8e98b970c2cdfcb95e3051a64d894b282791fe487337a"
+  },
+  {
+   "position": 120428,
+   "size": 52,
+   "sha256": "7955cb2de90dd9efc6df9fdbf5f5d10c114f4135a9a6b52db1003be749e32f7a"
+  },
+  {
+   "position": 126560,
+   "size": 4512,
+   "sha256": "61a2e8094f0ea05ed4290c3f3a4d19b8092d180fb16572dfab335c2eb3ae2a4a"
+  }
+ ],
+ "constant_bits": [
+  {
+   "position": 29976,
+   "mask": 254,
+   "value": 0
+  },
+  {
+   "position": 29977,
+   "mask": 254,
+   "value": 0
+  },
+  {
+   "position": 30120,
+   "mask": 252,
+   "value": 0
+  },
+  {
+   "position": 30123,
+   "mask": 192,
+   "value": 0
+  },
+  {
+   "position": 30124,
+   "mask": 250,
+   "value": 0
+  },
+  {
+   "position": 30126,
+   "mask": 175,
+   "value": 0
+  },
+  {
+   "position": 30134,
+   "mask": 27,
+   "value": 0
+  },
+  {
+   "position": 30138,
+   "mask": 254,
+   "value": 0
+  },
+  {
+   "position": 30144,
+   "mask": 208,
+   "value": 0
+  },
+  {
+   "position": 30145,
+   "mask": 183,
+   "value": 166
+  },
+  {
+   "position": 30147,
+   "mask": 8,
+   "value": 0
+  },
+  {
+   "position": 30148,
+   "mask": 23,
+   "value": 0
+  },
+  {
+   "position": 30149,
+   "mask": 252,
+   "value": 0
+  },
+  {
+   "position": 30150,
+   "mask": 143,
+   "value": 0
+  },
+  {
+   "position": 30151,
+   "mask": 224,
+   "value": 0
+  },
+  {
+   "position": 30176,
+   "mask": 252,
+   "value": 0
+  },
+  {
+   "position": 30179,
+   "mask": 192,
+   "value": 0
+  },
+  {
+   "position": 30180,
+   "mask": 250,
+   "value": 0
+  },
+  {
+   "position": 30182,
+   "mask": 175,
+   "value": 0
+  },
+  {
+   "position": 30190,
+   "mask": 27,
+   "value": 0
+  },
+  {
+   "position": 30194,
+   "mask": 254,
+   "value": 0
+  },
+  {
+   "position": 30200,
+   "mask": 208,
+   "value": 0
+  },
+  {
+   "position": 30201,
+   "mask": 183,
+   "value": 166
+  },
+  {
+   "position": 30203,
+   "mask": 8,
+   "value": 0
+  },
+  {
+   "position": 30204,
+   "mask": 23,
+   "value": 0
+  },
+  {
+   "position": 30205,
+   "mask": 252,
+   "value": 0
+  },
+  {
+   "position": 30206,
+   "mask": 143,
+   "value": 0
+  },
+  {
+   "position": 30207,
+   "mask": 224,
+   "value": 0
+  },
+  {
+   "position": 32792,
+   "mask": 240,
+   "value": 0
+  }
+ ],
+ "bytes": {
+  "that_differ": 58829,
+  "in_a_field_or_mark": 54688,
+  "partly_or_not_explained": 4141,
+  "constant_outside_records": 28237,
+  "constant_inside_records": 44002,
+  "constant_in_a_window_field": 4
+ }
+}

@@ -23,3 +23,11 @@ Written before the samples they affect were made. None of them comes from lookin
 | 3 | The container is made with bubblewrap ([derive/box.sh](derive/box.sh)), from the PC's own system programs, not from an image | No Docker on the PC. `check_box.sh` tests it before every start |
 | 3 | Model calls go through [derive/gateway.py](derive/gateway.py), which keeps each one, holds the token outside the container, and refuses web search, web fetch, MCP servers and files by link | Those run on the model provider's servers, so closing the network doesn't stop them |
 | 3 | The task ([derive/PROMPT.md](derive/PROMPT.md)) was written by the session that made the bundle, which had read the notes about the existing reader | It holds the plan's steps and the names of the files to write, and says nothing about the format |
+
+## After the derivation, before the check
+
+| Section | What changed | Why |
+|---|---|---|
+| 8, step 6 | The derivation's files were committed by another session, unchanged, to [layout/](layout/) | The container has no git repository. That session had read the notes about the existing reader. `layout/DONE.md` holds the hashes that the derivation wrote itself |
+| 3 | The transcript and the model calls are kept but not published; their hashes are in [layout/KEPT.txt](layout/KEPT.txt) | They hold parts of the samples, and with them the CPS's default data |
+| 11 | GitHub also signs the hashes of the frozen files (`freeze.yml`) | It shows from outside the PC that they existed before the check |
