@@ -1,0 +1,24 @@
+name: APRS form
+on:
+  push:
+    branches: [g77-aprs-test]
+permissions:
+  contents: read
+jobs:
+  aprs:
+    runs-on: windows-2025
+    timeout-minutes: 14
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          repository: RadioFoundry/RadioFoundry
+          ref: 9fe59ad116608a1d228940b40e59c36aca177866
+          path: rf
+          sparse-checkout: site
+      - uses: ./.github/actions/install-cps
+      - timeout-minutes: 8
+        run: ./aprs_form.ps1 -FirstStart -Records rf/site/static/js/codeplug/records.js; exit $LASTEXITCODE

@@ -1,0 +1,4 @@
+[{"name":"HOME","ssid":7,"path1":"WIDE1-1","path2":"WIDE2-1","table":0,"icon":29,"comment":"FIRST","lat":51.5074,"lon":-0.1278,"mhz":"144.80000"},
+ {"name":"SOUTH","ssid":9,"path1":"WIDE2-2","path2":"","table":1,"icon":5,"comment":"SECOND","lat":-33.8688,"lon":151.2093,"mhz":"144.39000"},
+ {"name":"UHF","ssid":0,"path1":"WIDE1-1","path2":"","table":0,"icon":15,"comment":"","lat":10.25,"lon":20.5,"mhz":"432.50000"},
+ {"name":"NOFREQ","ssid":1,"path1":"","path2":"","table":0,"icon":4,"comment":"","lat":0,"lon":0,"mhz":""}]
