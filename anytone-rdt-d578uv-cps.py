@@ -145,10 +145,10 @@ class Cps:
     def mouse(s, x, y, double=False, right=False):
         U.SetForegroundWindow(s.main if not s.windows() else s.windows()[0]); U.SetCursorPos(x, y); time.sleep(0.05); a, b = (8, 16) if right else (2, 4); guard(x, y)
         for _ in range(2 if double else 1): U.mouse_event(a, 0, 0, 0, 0); U.mouse_event(b, 0, 0, 0, 0); time.sleep(0.03)
-    def cell(s, row, x=300, double=True): x0, y0, _, _ = W.rect(s.grid); s.mouse(x, y0 + 45 + 20 * row - 20, double)
+    def line(s, row, x=300, double=True): x0, y0, _, _ = W.rect(s.grid); s.mouse(x, y0 + 45 + 20 * row - 20, double)
     def edit(s, row, *keys):
         """selects a line of the list and presses keys of its own menu: delete, ctrl+c copy, x cut, v paste, i insert, u move up, d move down"""
-        s.cell(row, double=False); time.sleep(0.2); press(*keys); time.sleep(0.4); return s.said()
+        s.line(row, double=False); time.sleep(0.2); press(*keys); time.sleep(0.4); return s.said()
     def at(s, w, x, y, **k): a, b, _, _ = W.rect(w); s.mouse(a + x, b + y, **k); time.sleep(0.12)
     def button(s, w, name):
         """presses a real button of a window by its text"""
@@ -237,11 +237,41 @@ class Cps:
         """opens the list and clicks its choice i. A list opens with 8 lines of 16 pixels at most, so its height tells how many choices there are"""
         s.at(w, *f[5]); q = until(s.list, 1.5)
         if not q: raise Stop('no list opens')
-        time.sleep(0.08); a, b, x, y = W.rect(q)
+        time.sleep(0.08); s.item(q, i, of)
+    def item(s, q, i, of):
+        """clicks choice i of an opened list"""
+        a, b, x, y = W.rect(q)
         if abs(y - b - 16 * of - 2) > 3: press('esc'); raise Stop(f'the list has {(y - b - 2) / 16} choices, not {of}')
         U.SetCursorPos(x - 24, b + 16 * i + 9); time.sleep(0.06); guard(x - 24, b + 16 * i + 9); U.mouse_event(2, 0, 0, 0, 0); U.mouse_event(4, 0, 0, 0, 0)
         if not until(lambda: not s.list(), 1.5): raise Stop('the list stays open')
         time.sleep(0.08)
+    def clear(s, area=False):
+        """empties a text box. Boxes that take digits only don't take Ctrl+A, but these keys work in all of them"""
+        if area: press('ctrl', 'home'); press('ctrl', 'shift', 'end')
+        else: press('home'); press('shift', 'end')
+        press('delete')
+    def seek(s, w, f, i):
+        """takes choice i of a list box that also takes text, where Home and End don't choose: up until nothing moves, then i times down. The one key too many leaves the field, so it is entered again"""
+        s.focus(w, f); now = s.crop(w, f)
+        for _ in range(1300):
+            press('up'); n = s.settle(w, f, now, 0.4)
+            if F.alike(n, now): break
+            now = n
+        s.focus(w, f); time.sleep(0.05); now = s.crop(w, f)
+        for k in range(i):
+            press('down'); n = s.settle(w, f, now, 0.6)
+            if F.alike(n, now) and k: raise Stop(f'the list ends at choice {k}')
+            now = n
+    def cell(s, w, x, y, value):
+        """gives a cell of a table inside a window a value: text is typed, (number, how many) is a choice of the list that a double click opens"""
+        s.at(w, x, y); time.sleep(0.1); s.at(w, x, y, double=True); time.sleep(0.25)
+        if isinstance(value, (tuple, list)):
+            q = until(s.list, 1.5)
+            if not q: raise Stop('no list in the cell')
+            if value[1] > 8: press('home'); press('down', times=value[0]); press('enter'); time.sleep(0.1)
+            else: s.item(q, *value)
+        else: s.clear(); type_text(value)
+        press('tab'); time.sleep(0.15); return s.said()
     def list(s): return next((h for h in W.top(s.pid) if W.cls(h).startswith('F3 MdcPopup')), None)
     def tab(s, w, name, bt=True):
         """chooses a tab of Optional Setting. The row of the chosen tab moves to the bottom, the others follow in turn; the window opens at GPS/Ranging"""
@@ -253,7 +283,7 @@ class Cps:
     def open(s, name, row=1):
         """opens a window by its name in the table, for a record by its line in the list"""
         node, record, title = T.PLACES[name]; s.node(node)
-        if record: time.sleep(0.4); s.cell(row)
+        if record: time.sleep(0.4); s.line(row)
         w = s.popup(); want = f'{title}---' if record else title
         if not w or not W.text(w).startswith(want) or (not record and W.text(w) != title): s.keep('stopped-' + name); raise Stop(f'window of {name} did not open')
         return w
@@ -281,9 +311,10 @@ class Cps:
             if s.ticked(w, x, y) != value: s.at(w, x, y)
             if s.ticked(w, x, y) != value: raise Stop(f'{label} could not be ticked')
         elif f[0] == 'combo' and label not in T.EDITABLE:
-            if isinstance(value, tuple): s.choose(w, f, *value)
+            if isinstance(value, (tuple, list)): s.choose(w, f, *value)
             else: c = K.CHOICES[name][label]; s.choose(w, f, c.index(value), len(c))
-        else: s.focus(w, f); press('ctrl', 'a'); press('delete'); type_text(value)
+        elif f[0] == 'combo': s.seek(w, f, value)
+        else: s.focus(w, f); s.clear(f[0] == 'area'); type_text(value)
         press('tab'); time.sleep(0.1); return s.said()
     def ok(s, w):
         """presses OK and waits until the window is gone; gives what the CPS says"""

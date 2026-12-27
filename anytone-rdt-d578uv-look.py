@@ -15,7 +15,7 @@ def export(path, to):
     d = open(path, 'rb').read(); clean = bytes(b if b in (9, 10, 12, 13) or b > 31 and b != 127 else 63 for b in d); n = sum(a != b for a, b in zip(d, clean)); open(to, 'wb').write(clean)
     if n: print('not text in', os.path.basename(path) + ':', n, 'bytes')
 def folder(): d = os.environ['RUNNER_TEMP'] + '\\x'; os.makedirs(d, exist_ok=True); return d
-def channel(c, row=1): c.node('Channel'); c.cell(row); return c.popup()
+def channel(c, row=1): c.node('Channel'); c.line(row); return c.popup()
 def x_text(c):
     """typing into a text box, copying it back, saving, opening and reading again"""
     d = folder(); c.save(d + '\\a.rdt'); print('a:', digest(d + '\\a.rdt')); c.save(d + '\\a2.rdt'); print('a2:', digest(d + '\\a2.rdt'))

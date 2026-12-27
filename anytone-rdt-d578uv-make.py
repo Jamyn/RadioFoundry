@@ -1,0 +1,131 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 The RadioFoundry Authors
+"""make.py <program> <machine.json> <folder> <open|held> <groups, or all> <part>/<parts> <forward|backward>
+
+Makes samples with the CPS. Each sample starts from a baseline file that is opened first, then its steps are done in the windows or by the CPS's import, and it is saved.
+Then the baseline is opened, the sample is opened again, saved a second time, exported, and the windows of its steps are read again. A .rdt file is only ever hashed, counted and compared as a whole.
+A window or message that isn't expected ends the sample: it is noted as failed, the CPS is started anew and the next sample follows."""
+import hashlib, importlib, json, os, shutil, sys, threading, time, traceback
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); C = importlib.import_module('anytone-rdt-d578uv-cps'); W = C.W; F = C.F; T = C.T; K = C.K; G = importlib.import_module('anytone-rdt-d578uv-lists')
+ALL = ('gps', 'bluetooth', 'record', 'aprs', 'aprsrx', 'am', 'handset')
+def digest(path): d = open(path, 'rb').read(); return dict(sha256=hashlib.sha256(d).hexdigest(), size=len(d))
+def png(p): return W.png(p.w, p.h, p.rgb)
+class Maker:
+    def __init__(s, exe, out): s.exe, s.out, s.tmp = exe, out, out + '\\work'; os.makedirs(s.tmp, exist_ok=True); s.bases = {}; s.c = None; s.n = 0
+    def start(s):
+        """the CPS as every sample needs it: all annex options on, names not unique allowed, no extended functions"""
+        if s.c: s.c.close()
+        s.c = C.Cps(s.exe, s.out + '\\pictures'); s.c.options(ALL); s.mode(True); s.extended([]); s.usual = True
+    def step(s, what, *a): return getattr(s, 'do_' + what.replace('-', '_'))(*a)
+    # steps: each gives what it entered, and what the CPS said
+    def do_import(s, data):
+        d = f'{s.tmp}\\in{s.n}'; s.n += 1; os.makedirs(d); G.write(d, data); s.written.append(d); return dict(lists={k: len(v) for k, v in data.items()}, said=s.c.imports(d + '\\all.LST'))
+    def do_window(s, name, tab, row, values):
+        c = s.c; w = c.open(name, row); table = tab or name; said = []; entered = []
+        if tab: c.tab(w, tab)
+        c.labels(w, table)                                    # a field that the table doesn't have stops the sample
+        for label, v in values: said += c.put(w, table, label, v); entered.append([label, v])
+        time.sleep(0.1); C.press('tab'); time.sleep(0.1); looks = {label: c.crop(w, c.field(w, table, label)) for label, _ in values if c.field(w, table, label)}
+        said += c.ok(w); s.looks.append((name, tab, row, looks)); return dict(entered=entered, said=said)
+    def do_edit(s, node, row, *keys): s.c.node(node); time.sleep(0.3); return dict(said=s.c.edit(row, *keys))
+    def do_press(s, name, tab, row, *presses):
+        """buttons and lines inside a window: 'text' presses a button, [x, y] clicks there, {'type': text} types"""
+        c = s.c; w = c.open(name, row); said = []
+        if tab: c.tab(w, tab)
+        for p in presses:
+            if isinstance(p, str): c.button(w, p)
+            elif isinstance(p, dict):
+                for x in p['type']: C.type_text(x); time.sleep(0.12)
+            else: c.at(w, *p)
+            time.sleep(0.2); said += c.said()
+        return dict(said=said + c.ok(w))
+    def do_band(s, model, band):
+        c = s.c; c.menu(11); w = c.popup(); f = [x for x in F.fields(c.picture(w)) if x[0] == 'combo'][:2]; c.choose(w, f[0], model, 2); C.press('tab'); time.sleep(0.1); c.choose(w, f[1], band, 14); C.press('tab'); time.sleep(0.2); c.button(w, 'OK')
+        said = c.box('Frequency data will be cleared.', 'OK'); time.sleep(0.8); return dict(said=[said] + c.said(), title=W.text(c.main))
+    def do_operation(s, item, button):
+        c = s.c; c.menu(dict(zone_hide=50, talker_alias=51)[item]); w = c.popup(); c.button(w, button); c.button(w, 'Ok'); time.sleep(0.5); said = c.said(); c.shut(); return dict(said=said)
+    def do_options(s, names): s.usual = False; return dict(before=s.c.options(names)[0])
+    def mode(s, on):
+        c = s.c; c.menu(40); w = c.popup(); f = F.fields(c.picture(w))[0]
+        if c.ticked(w, f[1] + 4, f[2] + 4) != on: c.at(w, f[1] + 4, f[2] + 4)
+        c.button(w, 'OK'); time.sleep(0.3); said = c.said(); c.shut(); return said
+    def do_mode(s, on): s.usual = False; return dict(said=s.mode(on))
+    def extended(s, on):
+        c = s.c; c.menu(41); w = c.popup()
+        for i, f in enumerate(F.fields(c.picture(w))):
+            if c.ticked(w, f[1] + 4, f[2] + 4) != (i in on): c.at(w, f[1] + 4, f[2] + 4)
+        c.button(w, 'OK'); time.sleep(0.3); said = c.said(); c.shut(); return said
+    def do_extended(s, on): s.usual = False; return dict(said=s.extended(on))
+    def do_default_channel(s, values):
+        c = s.c; s.usual = False; c.menu(44); w = c.popup(); said = []
+        for label, v in values: said += c.put(w, 'channel', label, v)
+        return dict(said=said + c.ok(w))
+    def do_new(s): s.c.menu(2); return dict(said=[s.c.box('All data will be reset', 'OK')])
+    def do_restart(s): s.c.restart(); return {}
+    def do_reopen(s): p = f'{s.tmp}\\between{s.n}.rdt'; s.n += 1; s.c.save(p); s.c.load(p); return {}
+    # samples
+    def base(s, name, steps):
+        """makes a baseline once in this job; later it is only opened"""
+        if name not in s.bases:
+            p = f'{s.tmp}\\{name}.rdt'; s.written, s.looks = [], []
+            if name == 'new': s.start()
+            else: s.c.load(s.bases['new'][0])
+            log = [[st, s.step(*st)] for st in steps]; s.c.save(p); s.bases[name] = (p, digest(p), log)
+        return s.bases[name]
+    def sample(s, x, base_steps):
+        """makes one sample and reads it back; gives its record"""
+        c = s.c; began = time.time(); path, base, _ = s.base(x['base'], base_steps); s.written, s.looks = [], []; s.c.load(path); r = dict(id=x['id'], base=x['base'], base_sha256=base['sha256'], steps=[])
+        for st in x['steps']: r['steps'].append(dict(step=st, **s.step(*st)))
+        p = f"{s.out}\\samples\\{x['id']}.rdt"; s.c.save(p); r.update(digest(p)); r['like_base'] = r['sha256'] == base['sha256']; title = W.text(s.c.main); made = time.time()
+        s.c.load(s.bases['new'][0]); s.c.load(p); again = f'{s.tmp}\\again.rdt'; s.c.save(again); r['saved_again'] = digest(again); r['saved_again_same'] = r['saved_again']['sha256'] == r['sha256']; r['title'] = [title.split('[:')[0], W.text(s.c.main).split('[:')[0]]
+        e = f"{s.out}\\exports\\{x['id']}"; s.c.exports(e); r['import_differs'] = [list(map(ascii, q)) for d in s.written for q in G.compare(d, e)]; r['read_again'] = s.read_again(x['id']); r['seconds'] = [round(made - began), round(time.time() - made)]
+        if not s.usual: s.start()
+        return r
+    def read_again(s, name):
+        """opens the windows of the steps again and tells whether each field looks as it did when it was entered"""
+        out = []; done = {}
+        for window, tab, row, looks in s.looks: done.setdefault((window, tab, row), {}).update(looks)
+        for i, ((window, tab, row), looks) in enumerate(done.items()):
+            c = s.c; w = c.open(window, row)
+            if tab: c.tab(w, tab)
+            time.sleep(0.1); left = dict(looks); same = {}
+            for _ in range(2):                                # the field that has the focus looks otherwise: move on with Tab and look again
+                for label in list(left):
+                    f = c.field(w, tab or window, label)
+                    if f and F.alike(c.crop(w, f), left[label]): same[label] = True; del left[label]
+                if not left: break
+                C.press('tab'); time.sleep(0.1)
+            p = c.picture(w); open(f'{s.out}\\pictures\\{name}-{i}.png', 'wb').write(png(p)); c.shut(); out.append(dict(window=window, tab=tab, row=row, same=sorted(same), other=sorted(left)))
+        return out
+def share(samples, part, backward):
+    """the samples of one job. The second runner takes them in the opposite order and cut elsewhere, so that what a sample left behind in the CPS can't hide"""
+    i, n = part; xs = samples[::-1] if backward else samples; return xs[i::n]
+def main():
+    exe, machine, out, what, groups, part, order = sys.argv[1:8]; machine = json.load(open(machine, encoding='utf-8-sig')); P = importlib.import_module('anytone-rdt-d578uv-samples'); xs = P.samples(what); part = tuple(map(int, part.split('/')))
+    if groups != 'all': xs = [x for x in xs if x['group'] in groups.split(',')]
+    xs = share(xs, part, order == 'backward')
+    for d in ('samples', 'exports', 'pictures', 'records'): os.makedirs(f'{out}\\{d}', exist_ok=True)
+    print('screen', C.screen(1920, 1080), 'samples', len(xs), flush=True); m = Maker(exe, out); bad = 0; rows = []
+    def save(x, r): json.dump(r, open(f"{out}\\records\\{x['id']}.json", 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
+    limit = threading.Timer(float(os.environ.get('MINUTES', '110')) * 60, lambda: (print('stopped by the clock', flush=True), m.c.p.kill(), os._exit(4))); limit.daemon = True; limit.start()
+    for x in xs:
+        for attempt in (1, 2):
+            try:
+                for b in ('new', 'filled') if x['base'] == 'filled' else ('new',): m.base(b, P.BASES[b])
+                r = m.sample(x, P.BASES[x['base']]); r['attempt'] = attempt; save(x, r); rows.append([x['id'], x['group'], r['sha256'], r['size'], r['base'], attempt]); print(x['id'], r['sha256'], *((r['size'], r['seconds']) if what == 'open' else ()), flush=True); break
+            except C.Terms: raise
+            except Exception as e:
+                t = traceback.format_exc(); open(f"{out}\\pictures\\failed-{x['id']}-{attempt}.txt", 'w', encoding='utf-8').write(t); W.shot(f"{out}\\pictures\\failed-{x['id']}-{attempt}.png"); print(x['id'], 'failed', attempt, type(e).__name__, str(e)[:150] if what == 'open' else '', flush=True); m.start()
+                for q in (f"{out}\\samples\\{x['id']}.rdt",):
+                    if os.path.exists(q): os.remove(q)
+                shutil.rmtree(f"{out}\\exports\\{x['id']}", ignore_errors=True)
+                if attempt == 2: bad += 1; rows.append([x['id'], x['group'], 'failed', '', x['base'], attempt])
+    for b, (p, h, log) in m.bases.items(): rows.append([f'baseline-{b}', 'baseline', h['sha256'], h['size'], b, 1]); json.dump(dict(id=f'baseline-{b}', steps=log, **h), open(f'{out}\\records\\baseline-{b}.json', 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
+    m.c.close()
+    head = ['sample', 'group', 'sha256', 'size', 'baseline', 'attempt', 'build', 'program_sha256', 'installer_sha256', 'windows', 'code_page', 'locale', 'commit', 'run', 'order']
+    tail = [machine.get(k, '') for k in ('build', 'program_sha256', 'installer_sha256', 'windows', 'code_page', 'locale')] + [os.environ.get('GITHUB_SHA', ''), os.environ.get('GITHUB_RUN_ID', ''), order]
+    os.makedirs(f'{out}\\table', exist_ok=True); show = (lambda r: [r[0], r[2]]) if what == 'held' else (lambda r: r)
+    with open(f'{out}\\table\\{what}.tsv', 'w', encoding='utf-8', newline='\n') as f:
+        for r in [head] + [q + tail for q in rows]: f.write('\t'.join(map(str, show(r))) + '\n')
+    print('made', len(rows) - bad, 'failed', bad); sys.exit(1 if bad else 0)
+if __name__ == '__main__': main()

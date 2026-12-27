@@ -31,9 +31,9 @@ def p_records(c):
     p = saved(c, 'records'); exported(c, 'records'); c.load(p); exported(c, 'records-opened'); saved(c, 'records-again')
 def p_grid(c):
     """what the lists offer: right click, Delete key, menus"""
-    saved(c, 'start'); c.node('Channel'); time.sleep(0.4); c.cell(1, double=False); time.sleep(0.3); c.keep('one-click'); x0, y0, _, _ = W.rect(c.grid)
+    saved(c, 'start'); c.node('Channel'); time.sleep(0.4); c.line(1, double=False); time.sleep(0.3); c.keep('one-click'); x0, y0, _, _ = W.rect(c.grid)
     c.mouse(x0 + 25, y0 + 45, right=True); time.sleep(0.6); c.keep('right-click-number'); C.press('esc'); time.sleep(0.2); c.mouse(x0 + 105, y0 + 45, right=True); time.sleep(0.6); c.keep('right-click-cell'); C.press('esc')
-    c.cell(2, double=False); C.press('delete'); time.sleep(0.6); c.keep('delete-key'); say('delete key says', [W.text(h) for w in c.windows() for h in W.kids(w)])
+    c.line(2, double=False); C.press('delete'); time.sleep(0.6); c.keep('delete-key'); say('delete key says', [W.text(h) for w in c.windows() for h in W.kids(w)])
 def drop(c, w, x, y, name):
     """opens a list box by its arrow and tells what window its list is"""
     before = {h: W.rect(h) for h in W.top(c.pid)}; c.at(w, x, y); time.sleep(0.4); lists = [h for h in W.top(c.pid) if h not in before or before[h] != W.rect(h)]
@@ -66,7 +66,7 @@ def p_model(c):
     for i, t in ((50, 'zone-hide'), (51, 'talker-alias')):
         for b in ('All Checked', 'All UNChecked'): c.menu(i); w = c.popup(); c.button(w, b); c.keep(t); c.button(w, 'Ok'); time.sleep(0.5); say(t, b, c.said()); c.shut(); saved(c, t + b.replace(' ', '-'))
     c.menu(44); w = c.popup(); f = F.fields(c.picture(w)); say('default channel', f); c.focus(w, f[0]); C.press('ctrl', 'a'); C.type_text('PILOT DEFAULT'); C.press('tab'); c.keep('default-channel'); say(c.ok(w)); p = saved(c, 'default-channel')
-    c.cell(3); w = c.popup(); c.keep('channel-3-new'); c.shut(); c.restart(); c.menu(44); w = c.popup(); c.keep('default-new-start'); c.shut(); c.load(p); c.menu(44); w = c.popup(); c.keep('default-opened')
+    c.line(3); w = c.popup(); c.keep('channel-3-new'); c.shut(); c.restart(); c.menu(44); w = c.popup(); c.keep('default-new-start'); c.shut(); c.load(p); c.menu(44); w = c.popup(); c.keep('default-opened')
 def p_cells(c):
     """grids inside windows: whether a click and typing change a cell"""
     c.options(L.ALL); w = c.open('hotkey'); c.keep('hotkey')
@@ -134,7 +134,7 @@ def lists(c, w, name, prefix, skip=()):
         t = f'{prefix}-{label}'.replace('/', '-').replace(' ', '-'); q = drop(c, w, *f[5], t); C.press('esc'); time.sleep(0.15)
         if q and W.rect(q[-1])[3] - W.rect(q[-1])[1] >= 130:
             rows = c.walk(w, f); open(f'{c.out}/{t}-all.png', 'wb').write(L.sheet(rows)); say(t, len(rows), 'choices')
-def tones(c, w, label, first):
+def tones_down(c, w, label, first):
     """every choice of a tone list, from this one on, downwards"""
     c.put(w, 'channel', label, first); f = c.field(w, 'channel', label); c.focus(w, f); time.sleep(0.1); C.press('esc'); now = c.crop(w, f); rows = [now]
     while len(rows) < 1200:
@@ -146,7 +146,7 @@ def p_analog(c):
     """the analog half of the channel window, on a filled codeplug"""
     start_filled(c); w = c.open('channel', 2); c.put(w, 'channel', 'Channel Type', 'A-Analog')
     for t, first in (('CTCSS', '62.5'), ('DCS', 'D000N')):
-        c.put(w, 'channel', 'CTCSS/DCS Decode', t); rows = tones(c, w, 'Decode Tone', first); open(f'{c.out}/decode-{t}.png', 'wb').write(L.sheet(rows)); say('decode', t, len(rows)); c.keep('decode-' + t)
+        c.put(w, 'channel', 'CTCSS/DCS Decode', t); rows = tones_down(c, w, 'Decode Tone', first); open(f'{c.out}/decode-{t}.png', 'wb').write(L.sheet(rows)); say('decode', t, len(rows)); c.keep('decode-' + t)
     c.shut(); w = c.open('channel', 2); fs = c.labels(w, 'channel')
     for label in ('Squelch Mode', 'Optional Signal', 'PTT ID', 'Scrambler Set', 'Channel Type'):
         for v in ([5, 16] if label == 'Scrambler Set' else range(4)):
@@ -219,6 +219,48 @@ def p_depends(c, k):
                     seen.add(label); t = f'{name}-{row}-{n}-{label}'.replace('/', '-').replace(' ', '-'); q = drop(c, w, *f[5], t); C.press('esc'); time.sleep(0.15)
                     if q and W.rect(q[-1])[3] - W.rect(q[-1])[1] >= 130 and label not in T.EDITABLE: rows = c.walk(w, f); open(f'{c.out}/{t}-all.png', 'wb').write(L.sheet(rows)); say(t, len(rows), 'choices')
         c.shut()
+def p_tones(c):
+    """every choice of the two tone lists: up to the first, then down to the last"""
+    start_filled(c); w = c.open('channel', 2)
+    for label in ('Decode Tone', 'Encode Tone'):
+        f = c.field(w, 'channel', label)
+        if not f: say(label, 'is not there'); continue
+        c.seek(w, f, 0); now = c.crop(w, f); rows = [now]
+        while len(rows) < 1300:
+            C.press('down'); n = c.settle(w, f, now, 0.4)
+            if F.alike(n, now): break
+            rows.append(n); now = n
+        open(f'{c.out}/{label}.png', 'wb').write(L.sheet(rows)); say(label, len(rows)); c.shut(); w = c.open('channel', 2)
+def p_codes(c):
+    """encryption codes, offsets and receive groups by window, and their export"""
+    start_filled(c)
+    for name, number, key, long in (('aes', 'Encryption Id', 'Encryption Key', 64), ('arc4', 'No.', 'Encryption ID', 10)):
+        for row, n, t in ((1, 0, '0123456789ABCDEF' * 4), (2, 6, 'FEDCBA9876543210' * 4), (3, 7, '12AB'), (4, 254, 'A' * 64)):
+            w = c.open(name, row); said = c.put(w, name, number, n) if n else []; said += c.put(w, name, key, t[:long]); c.keep(f'{name}-{row}'); say(name, row, n, said, 'ok says', c.ok(w))
+        c.keep(f'{name}-list')
+    for row, v in ((1, '7.60000'), (2, '0.60000'), (3, '1.23456')): w = c.open('offset', row); say('offset', c.put(w, 'offset', 'Offset Frequency[MHz]', v), c.ok(w))
+    w = c.open('zone'); c.put(w, 'zone', 'B Channel', (1, 2)); say('zone', c.ok(w)); w = c.open('group'); c.keep('group-before'); c.button(w, '>>'); c.keep('group'); say('group', c.ok(w))
+    w = c.open('scan'); c.put(w, 'scan', 'Priority Channel Select', K.CHOICES['scan']['Priority Channel Select'][3]); c.put(w, 'scan', 'Priority Channel 1', (2, 4)); c.put(w, 'scan', 'Priority Channel 2', (3, 4)); c.put(w, 'scan', 'Revert Channel', 'Last Used'); c.put(w, 'scan', 'Dwell Time[s]', '4.9'); say('scan', c.ok(w))
+    w = c.open('code'); c.put(w, 'code', 'Encryption Id', 'BEEF'); c.put(w, 'code', 'Encryption Key', 'C0DE'); c.keep('code'); say('code', c.ok(w))
+    for row in (1, 2, 3): w = c.open('contact', row); c.keep(f'contact-{row}'); c.shut()
+    p = saved(c, 'codes'); exported(c, 'codes'); c.load(p); exported(c, 'codes-opened')
+def p_cells2(c):
+    """the Hot Key table with a key that calls, and quick calls"""
+    start_filled(c); w = c.open('hotkey');
+    def opens(name, x, y):
+        c.at(w, x, y); time.sleep(0.1); c.at(w, x, y, double=True); time.sleep(0.4); q = c.list(); W.shot(f'{c.out}/{name}.png'); say(name, W.rect(q) if q else None); C.press('esc') if q else None; time.sleep(0.15); return q
+    opens('quick-type', 98, 103)
+    for i in range(4):
+        c.at(w, 98, 103); c.at(w, 98, 103, double=True); time.sleep(0.3); q = c.list()
+        if not q: say('no list'); break
+        n = round((W.rect(q)[3] - W.rect(q)[1] - 2) / 16); say('types', n)
+        if i >= n: C.press('esc'); break
+        c.item(q, i, n); time.sleep(0.2); opens(f'quick-id-{i}', 174, 103)
+    c.at(w, 661, 43); time.sleep(0.3); say('call', c.cell(w, 118, 103, (0, 2))); c.keep('call')
+    for i, x in enumerate((194, 270, 345, 420, 495, 640)): opens(f'call-{i}', x, 103)
+    c.cell(w, 270, 103, (1, 2)); c.keep('call-digital')
+    for i, x in enumerate((345, 420, 495, 640)): opens(f'digital-{i}', x, 103)
+    c.keep('end'); say(c.ok(w)); saved(c, 'cells2'); exported(c, 'cells2')
 def main():
     exe, out, what = sys.argv[1:4]; os.makedirs(out, exist_ok=True); os.makedirs(D, exist_ok=True); sys.stdout = L.Tee(open(out + '/said.txt', 'w', encoding='utf-8')); say('screen:', C.screen(1920, 1080)); c = C.Cps(exe, out)
     def late(): say('too late: stopped by the clock'); W.shot(out + '/too-late.png'); c.p.kill(); os._exit(4)
