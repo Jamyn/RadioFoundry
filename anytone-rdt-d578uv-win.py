@@ -15,7 +15,7 @@ _f(U, 'GetWindowRect', T.BOOL, T.HWND, ctypes.POINTER(T.RECT)); _f(U, 'GetClient
 _f(U, 'GetWindow', T.HWND, T.HWND, T.UINT); _f(U, 'GetWindowLongW', T.LONG, T.HWND, ctypes.c_int); _f(U, 'GetWindowThreadProcessId', T.DWORD, T.HWND, ctypes.POINTER(T.DWORD))
 _f(U, 'GetMenu', T.HMENU, T.HWND); _f(U, 'GetSubMenu', T.HMENU, T.HMENU, ctypes.c_int); _f(U, 'GetMenuItemCount', ctypes.c_int, T.HMENU); _f(U, 'GetMenuItemID', T.UINT, T.HMENU, ctypes.c_int)
 _f(U, 'GetMenuStringW', ctypes.c_int, T.HMENU, T.UINT, T.LPWSTR, ctypes.c_int, T.UINT); _f(U, 'GetMenuState', T.UINT, T.HMENU, T.UINT, T.UINT)
-_f(U, 'GetDC', T.HDC, T.HWND); _f(U, 'ReleaseDC', ctypes.c_int, T.HWND, T.HDC); _f(U, 'GetForegroundWindow', T.HWND)
+_f(U, 'GetDC', T.HDC, T.HWND); _f(U, 'ReleaseDC', ctypes.c_int, T.HWND, T.HDC); _f(U, 'GetForegroundWindow', T.HWND); _f(U, 'WindowFromPoint', T.HWND, T.POINT)
 _f(G, 'CreateCompatibleDC', T.HDC, T.HDC); _f(G, 'CreateCompatibleBitmap', T.HBITMAP, T.HDC, ctypes.c_int, ctypes.c_int); _f(G, 'SelectObject', T.HGDIOBJ, T.HDC, T.HGDIOBJ)
 _f(G, 'BitBlt', T.BOOL, T.HDC, *[ctypes.c_int]*4, T.HDC, ctypes.c_int, ctypes.c_int, T.DWORD); _f(G, 'DeleteObject', T.BOOL, T.HGDIOBJ); _f(G, 'DeleteDC', T.BOOL, T.HDC)
 _f(G, 'GetDIBits', ctypes.c_int, T.HDC, T.HBITMAP, T.UINT, T.UINT, ctypes.c_void_p, ctypes.c_void_p, T.UINT)

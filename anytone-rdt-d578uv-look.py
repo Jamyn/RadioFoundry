@@ -31,7 +31,7 @@ def x_export(c):
     for f in os.listdir(d):
         if f.lower().endswith(('.csv', '.lst')): export(d + '\\' + f, f'{c.out}/export-{f}.txt')
     c.menu(38); c.box('new version CPS', 'OK'); c.popup(); c.keep('import')
-TABS = [(x, 50) for x in (82, 169, 256, 343, 430, 519, 606, 697)] + [(x, 70) for x in (70, 157, 247, 332, 421, 507, 596, 685)]
+TABS = ['Work Mode', 'BT', 'STE', 'AM/FM', 'Power Save', 'Key Function', 'Other', 'Digital Func', 'Power-on', 'Alert Tone', 'Display', 'GPS/Ranging', 'VFO Scan', 'Auto repeater', 'Record', 'Volume/Audio', 'Alert Tone 1']
 ALL = ('gps', 'bluetooth', 'record', 'aprs', 'aprsrx', 'am', 'handset')
 def sheet(rows, columns_of=40):
     """pictures of equal size below each other, in columns"""
@@ -47,6 +47,7 @@ def probe(c, w, f):
         c.focus(w, f); C.press('ctrl', 'a'); C.press('delete'); C.type_text(t); time.sleep(0.05); got = copied(); C.press('tab'); time.sleep(0.12); boxes = c.said(); c.focus(w, f); boxes += c.said(); out.append((name, got, 'left', copied(), boxes))
     C.press('ctrl', 'a'); C.press('delete'); C.type_text(first or ''); C.press('tab'); time.sleep(0.1); out.append(('end', c.said())); return out
 def survey(c, w, name, title, texts=True):
+    print('window', name)
     if title not in W.text(w): raise C.Stop(f'another window: {W.text(w)}')
     p = c.picture(w); fs = F.fields(p); open(f'{c.out}/{name}.png', 'wb').write(W.png(p.w, p.h, p.rgb))
     with open(f'{c.out}/{name}.txt', 'w', encoding='utf-8') as o:
@@ -76,7 +77,11 @@ def s_windows(c, *names):
     for name in names: survey(c, place(c, name), name, PLACES[name][2], texts=name not in LISTS); c.shut()
 def s_tabs(c, a, b):
     w = place(c, 'optional')
-    for i in range(int(a), int(b)): c.at(w, *TABS[i]); time.sleep(0.3); survey(c, w, f'tab-{i:02}', 'Optional Setting')
+    for i in range(int(a), int(b)): c.tab(w, TABS[i]); survey(c, w, f'tab-{i:02}', 'Optional Setting')
+def s_inner(c, name, *clicks):
+    """a window with tabs of its own: the other tabs, by the place of their labels"""
+    w = place(c, name)
+    for n in clicks: x, y = map(int, n.split('.')); c.at(w, x, y); time.sleep(0.3); survey(c, w, f'{name}-at-{x}', PLACES[name][2], texts=name not in LISTS)
 def s_analog(c, kind):
     """the channel window with another channel type: its analog half"""
     w = place(c, 'channel'); f = [x for x in F.fields(c.picture(w)) if x[0] == 'combo'][0]; c.choose(w, f, int(kind)); C.press('tab'); time.sleep(0.3); survey(c, w, f'channel-type-{kind}', 'Channel Information Edit', texts=kind == '0')

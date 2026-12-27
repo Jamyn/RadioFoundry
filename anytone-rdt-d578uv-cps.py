@@ -21,9 +21,15 @@ class KI(ctypes.Structure): _fields_ = [('vk', ctypes.c_ushort), ('scan', ctypes
 class IU(ctypes.Union): _fields_ = [('ki', KI), ('pad', ctypes.c_byte * 32)]
 class INPUT(ctypes.Structure): _fields_ = [('type', ctypes.c_ulong), ('u', IU)]
 VK = dict(tab=9, enter=13, esc=27, space=32, end=35, home=36, left=37, up=38, right=39, down=40, delete=46, back=8, f4=115, ctrl=17, shift=16, alt=18, pgdn=34, pgup=33)
+MINE = [None]                                    # the process that input may go to
+def guard(x=None, y=None):
+    """no click and no key may reach another program"""
+    h = U.GetForegroundWindow() if x is None else U.WindowFromPoint(W.T.POINT(x, y))
+    if x is None and (not h or W.pid(h) != MINE[0]): h = until(lambda: (lambda g: g if g and W.pid(g) == MINE[0] else None)(U.GetForegroundWindow()), 1.5)
+    if not h or W.pid(h) != MINE[0]: raise Stop('input would go to another program')
 def type_text(t):
     """types text as Unicode, whatever the keyboard layout"""
-    raw = t.encode('utf-16-le')
+    guard(); raw = t.encode('utf-16-le')
     for i in range(0, len(raw), 2):
         for up in (0, 2):
             k = INPUT(type=1); k.u.ki = KI(0, raw[i] | raw[i + 1] << 8, 4 | up, 0, 0); U.SendInput(1, ctypes.byref(k), ctypes.sizeof(k))
@@ -32,6 +38,7 @@ def press(*names, times=1):
     """presses keys together: press('ctrl', 'c')"""
     codes = [VK.get(n) or ord(n.upper()) for n in names]
     ext = {33, 34, 35, 36, 37, 38, 39, 40, 46}
+    guard()
     for _ in range(times):
         for c in codes: U.keybd_event(c, 0, 1 if c in ext else 0, 0)
         for c in reversed(codes): U.keybd_event(c, 0, 2 | (1 if c in ext else 0), 0)
@@ -63,7 +70,7 @@ def until(f, seconds, step=0.1):
         time.sleep(step)
 class Cps:
     def __init__(s, exe, out):
-        s.exe, s.out, s.n = exe, out, 0; os.makedirs(out, exist_ok=True); s.refused = None; s.p = subprocess.Popen([exe], cwd=os.path.dirname(exe)); s.pid = s.p.pid
+        s.exe, s.out, s.n = exe, out, 0; os.makedirs(out, exist_ok=True); s.refused = None; s.p = subprocess.Popen([exe], cwd=os.path.dirname(exe)); s.pid = MINE[0] = s.p.pid
         s.main = until(lambda: next((w for w in W.top(s.pid) if W.menu(w)), None), 60)
         if not s.main: raise Stop('no main window')
         time.sleep(1); s.known = set(W.menu(s.main) and [i for i, _, _ in W.menu(s.main) if i])
@@ -132,11 +139,9 @@ class Cps:
             if until(lambda: W.send(s.tree, 0x110A, 9, 0) == h or s.windows(), 1): time.sleep(0.4); return
         raise Stop('tree item not selected')
     def mouse(s, x, y, double=False, right=False):
-        U.SetForegroundWindow(s.main if not s.windows() else s.windows()[0]); U.SetCursorPos(x, y); time.sleep(0.05); a, b = (8, 16) if right else (2, 4)
+        U.SetForegroundWindow(s.main if not s.windows() else s.windows()[0]); U.SetCursorPos(x, y); time.sleep(0.05); a, b = (8, 16) if right else (2, 4); guard(x, y)
         for _ in range(2 if double else 1): U.mouse_event(a, 0, 0, 0, 0); U.mouse_event(b, 0, 0, 0, 0); time.sleep(0.03)
     def cell(s, row, x=300, double=True): x0, y0, _, _ = W.rect(s.grid); s.mouse(x, y0 + 45 + 20 * row - 20, double)
-    def key(s, *codes):
-        for c in codes: U.keybd_event(c, 0, 0, 0); U.keybd_event(c, 0, 2, 0); time.sleep(0.05)
     def at(s, w, x, y, **k): a, b, _, _ = W.rect(w); s.mouse(a + x, b + y, **k); time.sleep(0.12)
     def button(s, w, name):
         """presses a real button of a window by its text"""
@@ -207,4 +212,11 @@ class Cps:
             rows.append(n); now = n
         return rows
     def choose(s, w, f, i): s.focus(w, f); press('home'); time.sleep(0.04); press('down', times=i); time.sleep(0.1)
+    def tab(s, w, name, bt=True):
+        """chooses a tab of Optional Setting. The row of the chosen tab moves to the bottom, the others follow in turn; the window opens at GPS/Ranging"""
+        order = ['Work Mode'] + ['BT'] * bt + ['STE', 'AM/FM', 'Power Save', 'Key Function', 'Other', 'Digital Func', 'Power-on', 'Alert Tone', 'Display', 'GPS/Ranging', 'VFO Scan', 'Auto repeater', 'Record', 'Volume/Audio', 'Alert Tone 1']
+        rows = [order[i:i + 8] for i in range(0, len(order), 8)]; n = len(rows); find = lambda t: next((r, k.index(t)) for r, k in enumerate(rows) if t in k)
+        if getattr(s, 'tabs_of', None) != w: s.tabs_of, s.tab_row = w, find('GPS/Ranging')[0]
+        r, i = find(name); up = (r - s.tab_row) % n; bottom = 93 if n == 3 else 73
+        s.at(w, 72 + 87 * i + 10 * up, bottom - 20 * up); s.tab_row = r; time.sleep(0.25)
     def alive(s): return s.p.poll() is None
