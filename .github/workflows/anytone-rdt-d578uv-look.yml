@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 The RadioFoundry Authors
+name: AnyTone D578UV look
+on:
+  push:
+    branches: [evidence/anytone-rdt-d578uv]
+    paths: [anytone-rdt-d578uv-look.py, .github/workflows/anytone-rdt-d578uv-look.yml]
+permissions:
+  contents: read
+jobs:
+  look:
+    name: look at ${{ matrix.build }}
+    runs-on: windows-2025
+    strategy:
+      fail-fast: false
+      matrix:
+        build: [main, second, control]
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Fetch and install
+        run: ./anytone-rdt-d578uv-fetch.ps1 -Build ${{ matrix.build }} -Work "$env:RUNNER_TEMP\get" -Out "$env:RUNNER_TEMP\view"
+      - name: Look
+        timeout-minutes: 8
+        run: python -I "$env:GITHUB_WORKSPACE\anytone-rdt-d578uv-look.py" (Get-Content "$env:RUNNER_TEMP\view\machine.json" -Raw | ConvertFrom-Json).program "$env:RUNNER_TEMP\view"; exit $LASTEXITCODE
+      - name: Encrypt
+        if: always()
+        run: ./anytone-rdt-d578uv-encrypt.ps1 -From "$env:RUNNER_TEMP\view" -To encrypted/view.tar.cms
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: view-look-${{ matrix.build }}
+          path: encrypted
+          retention-days: 5
