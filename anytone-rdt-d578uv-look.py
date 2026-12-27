@@ -40,24 +40,31 @@ def sheet(rows, columns_of=40):
         for y in range(h): lines.append(b'\xff\0\0'.join(k[r].rgb[y * w * 3:(y + 1) * w * 3] if r < len(k) else blank for k in cols))
     return W.png(len(lines[0]) // 3, len(lines), b''.join(lines))
 def copied(): C.press('ctrl', 'a'); C.clipboard(True); C.press('ctrl', 'c'); time.sleep(0.07); return C.clipboard()
+SO_FAR = []
 def probe(c, w, f):
     """what a text box keeps of long, wrong and foreign input, in the box and after leaving it"""
     out = []; c.focus(w, f); time.sleep(0.1); first = copied(); out.append(('start', first))
     for name, t in (('digits', '1234567890' * 4), ('letters', 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnop'), ('signs', '.,-+*#/@ _;:"\'()<>&%'), ('accents', '\u00e9\u00df\u00d1\u0416\u4e2d\u0395')):
-        c.focus(w, f); C.press('ctrl', 'a'); C.press('delete'); C.type_text(t); time.sleep(0.05); got = copied(); C.press('tab'); time.sleep(0.12); boxes = c.said(); c.focus(w, f); boxes += c.said(); out.append((name, got, 'left', copied(), boxes))
+        SO_FAR[:] = [name] + out; c.focus(w, f); C.press('ctrl', 'a'); C.press('delete'); C.type_text(t); time.sleep(0.05); got = copied(); C.press('tab'); time.sleep(0.12); boxes = c.said(); c.focus(w, f); boxes += c.said(); out.append((name, got, 'left', copied(), boxes))
     C.press('ctrl', 'a'); C.press('delete'); C.type_text(first or ''); C.press('tab'); time.sleep(0.1); out.append(('end', c.said())); return out
-def survey(c, w, name, title, texts=True):
+def survey(c, w, name, title, texts=True, again=None):
+    """writes down every field of a window. again() starts the CPS anew and gives the window, when some input made the CPS close itself"""
     print('window', name)
     if title not in W.text(w): raise C.Stop(f'another window: {W.text(w)}')
     p = c.picture(w); fs = F.fields(p); open(f'{c.out}/{name}.png', 'wb').write(W.png(p.w, p.h, p.rgb))
     with open(f'{c.out}/{name}.txt', 'w', encoding='utf-8') as o:
         o.write(f'{W.text(w)!r} {W.rect(w)} {len(fs)} fields\n')
         for n, f in enumerate(fs):
-            if f[0] == 'combo': rows = c.walk(w, f); o.write(f'{n} {f} choices={len(rows)}\n'); open(f'{c.out}/{name}-{n:03}.png', 'wb').write(sheet(rows))
-            elif f[0] in ('text', 'area') and texts: o.write(f'{n} {f} {probe(c, w, f)}\n')
-            else: o.write(f'{n} {f}\n')
-            boxes = c.said()
-            if boxes: o.write(f'    said: {boxes}\n')
+            try:
+                if f[0] == 'combo': rows = c.walk(w, f); o.write(f'{n} {f} choices={len(rows)}\n'); open(f'{c.out}/{name}-{n:03}.png', 'wb').write(sheet(rows))
+                elif f[0] in ('text', 'area') and texts: SO_FAR.clear(); o.write(f'{n} {f} {probe(c, w, f)}\n')
+                else: o.write(f'{n} {f}\n')
+                boxes = c.said()
+                if boxes: o.write(f'    said: {boxes}\n')
+            except C.Stop as e:
+                time.sleep(1)
+                if c.alive() or not again: raise
+                o.write(f'{n} {f} the CPS closed itself; before that: {SO_FAR}\n'); print('the CPS closed itself at field', n, 'exit code', c.p.poll()); w = again()
             o.flush()
     print('surveyed', name, len(fs), 'fields')
 PLACES = {'channel': ('Channel', 1, 'Channel Information Edit'), 'zone': ('Zone', 1, 'Zone Edit'), 'scan': ('Scan List', 1, 'Scan Edit'), 'roamch': ('Roaming Channel', 1, 'Roaming Channel Edit'), 'roamzone': ('Roaming Zone', 1, 'Roaming Zone Edit'),
@@ -74,14 +81,14 @@ def place(c, name):
     return w
 LISTS = {'friend', 'scan', 'group', 'zone', 'roamzone', 'hotkey'}       # their text-like fields are lines of a list
 def s_windows(c, *names):
-    for name in names: survey(c, place(c, name), name, PLACES[name][2], texts=name not in LISTS); c.shut()
+    for name in names: survey(c, place(c, name), name, PLACES[name][2], name not in LISTS, lambda: (c.restart(ALL), place(c, name))[1]); c.shut()
 def s_tabs(c, a, b):
     w = place(c, 'optional')
     for i in range(int(a), int(b)): c.tab(w, TABS[i]); survey(c, w, f'tab-{i:02}', 'Optional Setting')
 def s_inner(c, name, *clicks):
     """a window with tabs of its own: the other tabs, by the place of their labels"""
     w = place(c, name)
-    for n in clicks: x, y = map(int, n.split('.')); c.at(w, x, y); time.sleep(0.3); survey(c, w, f'{name}-at-{x}', PLACES[name][2], texts=name not in LISTS)
+    for n in clicks: x, y = map(int, n.split('.')); c.at(w, x, y); time.sleep(0.3); survey(c, w, f'{name}-at-{x}', PLACES[name][2], name not in LISTS, lambda: (c.restart(ALL), place(c, name), c.at(c.popup(), x, y), c.popup())[3])
 def s_analog(c, kind):
     """the channel window with another channel type: its analog half"""
     w = place(c, 'channel'); f = [x for x in F.fields(c.picture(w)) if x[0] == 'combo'][0]; c.choose(w, f, int(kind)); C.press('tab'); time.sleep(0.3); survey(c, w, f'channel-type-{kind}', 'Channel Information Edit', texts=kind == '0')

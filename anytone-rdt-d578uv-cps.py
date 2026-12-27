@@ -69,13 +69,17 @@ def until(f, seconds, step=0.1):
         if r or time.time() > end: return r
         time.sleep(step)
 class Cps:
-    def __init__(s, exe, out):
-        s.exe, s.out, s.n = exe, out, 0; os.makedirs(out, exist_ok=True); s.refused = None; s.p = subprocess.Popen([exe], cwd=os.path.dirname(exe)); s.pid = MINE[0] = s.p.pid
+    def __init__(s, exe, out): s.exe, s.out, s.n = exe, out, 0; os.makedirs(out, exist_ok=True); s.start()
+    def start(s):
+        s.p = subprocess.Popen([s.exe], cwd=os.path.dirname(s.exe)); s.pid = MINE[0] = s.p.pid
         s.main = until(lambda: next((w for w in W.top(s.pid) if W.menu(w)), None), 60)
         if not s.main: raise Stop('no main window')
-        time.sleep(1); s.known = set(W.menu(s.main) and [i for i, _, _ in W.menu(s.main) if i])
+        time.sleep(1); s.known = {i for i, _, _ in W.menu(s.main) if i}; s.tabs_of = None
         s.tree = next(h for h in W.kids(s.main) if W.cls(h) == 'TreeView20WndClass'); s.grid = next(h for h in W.kids(s.main) if W.cls(h) == 'MSHFlexGridWndClass')
         nodes = dict(s.nodes()); s.refused = s.label(nodes[named(nodes)['Local Information']])
+    def restart(s, options=()):
+        s.close(); s.start()
+        if options: s.options(options)
     def close(s): s.p.kill(); s.p.wait()
     def windows(s): return [w for w in W.top(s.pid) if w != s.main and W.cls(w) != 'ThunderRT6Main' and W.rect(w)[2] - W.rect(w)[0] > 30]
     def items(s, w): return [W.describe(h) for h in [w] + W.kids(w)]
@@ -179,12 +183,20 @@ class Cps:
         b = {W.text(h).replace('&', '').strip().lower(): h for h in W.kids(w) if W.cls(h) == 'Button'}
         t = next((b[k] for k in ('no', 'cancel', 'ok') if k in b), None); W.post(t, 0xF5) if t else W.post(w, 0x10); until(lambda: not U.IsWindow(w) or not U.IsWindowVisible(w), 3)
     def save(s, path): s.menu(5); s.file(path); s.box('Save File OK', 'OK')
+    def ticked(s, w, x, y):
+        """whether the check box around this point has its mark"""
+        a, b, _, _ = W.rect(w); p = F.Picture(*W.grab(a + x - 4, b + y - 4, 9, 9)); return sum(p.at(i, j)[0] < 100 for i in range(9) for j in range(9)) >= 6
     def options(s, names):
-        """ticks exactly these boxes of Tool > Options, which are all empty at the start"""
+        """makes exactly these boxes of Tool > Options ticked; tells which were ticked before"""
         where = dict(gps=(50, 63), bluetooth=(50, 95), record=(50, 127), aprs=(50, 159), aprsrx=(50, 191), am=(226, 71), handset=(226, 103))
         s.menu(45); w = s.popup()
-        for n in names: s.at(w, *where[n])
-        s.keep('options'); s.button(w, 'OK'); until(lambda: not U.IsWindow(w) or not U.IsWindowVisible(w), 5); return s.said()
+        before = [n for n in where if s.ticked(w, *where[n])]
+        for n in where:
+            if s.ticked(w, *where[n]) != (n in names): s.at(w, *where[n])
+        after = [n for n in where if s.ticked(w, *where[n])]
+        s.keep('options')
+        if set(after) != set(names): raise Stop(f'options are {after}')
+        s.button(w, 'OK'); until(lambda: not U.IsWindow(w) or not U.IsWindowVisible(w), 5); return before, s.said()
     def picture(s, w): x, y, r, b = W.rect(w); return F.Picture(*W.grab(x, y, r - x, b - y))
     def crop(s, w, f): a, b, _, _ = W.rect(w); _, x, y, cw, ch, _ = f; return F.Picture(*W.grab(a + x, b + y, cw, ch))
     def focus(s, w, f):
@@ -199,9 +211,17 @@ class Cps:
             if s.crop(w, f) != old: time.sleep(0.015); return s.crop(w, f)
             time.sleep(0.008)
         return old
+    def first(s, w, f):
+        """goes to the first choice. Home does nothing when the last one is chosen, so go up a little first, and repeat until nothing moves"""
+        s.focus(w, f); before = None
+        for _ in range(8):
+            press('up', times=2); press('home'); time.sleep(0.12); now = s.crop(w, f)
+            if now == before: return now
+            before = now
+        return now
     def walk(s, w, f, limit=1300):
         """pictures of every choice of a combo box. At the end of a list the CPS keeps the value; the highlight may go on and off"""
-        s.focus(w, f); press('down'); press('home'); time.sleep(0.15); now = s.crop(w, f); rows = [now]
+        now = s.first(w, f); rows = [now]
         while len(rows) < limit:
             press('down'); n = s.settle(w, f, now)
             if n == now or n in rows[-2:]: break
@@ -211,7 +231,7 @@ class Cps:
                 rows += [n, m]; now = m; continue
             rows.append(n); now = n
         return rows
-    def choose(s, w, f, i): s.focus(w, f); press('home'); time.sleep(0.04); press('down', times=i); time.sleep(0.1)
+    def choose(s, w, f, i): s.first(w, f); press('down', times=i); time.sleep(0.1)
     def tab(s, w, name, bt=True):
         """chooses a tab of Optional Setting. The row of the chosen tab moves to the bottom, the others follow in turn; the window opens at GPS/Ranging"""
         order = ['Work Mode'] + ['BT'] * bt + ['STE', 'AM/FM', 'Power Save', 'Key Function', 'Other', 'Digital Func', 'Power-on', 'Alert Tone', 'Display', 'GPS/Ranging', 'VFO Scan', 'Auto repeater', 'Record', 'Volume/Audio', 'Alert Tone 1']
