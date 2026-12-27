@@ -21,7 +21,7 @@ jobs:
           sparse-checkout: site
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
         with:
-          ref: 6c6276eb93c13f433dc7e8e3587861740b2bd65c
+          ref: ceddd8276ed1a681a09214536b566a1a08e804cb
           path: new
           sparse-checkout: site
       - uses: ./.github/actions/install-cps
