@@ -280,6 +280,19 @@ class Cps:
                 if F.alike(new, now): raise Stop(f'a key was lost at step {k + 1} of {n}')
                 now = new
         else: s.pick(w, f, i, of)
+    def tone(s, w, f, value):
+        """a DCS code. Home and End don't choose in this list, so the box is read, the arrow key goes the way that is left, and the box is read again until it says the right code"""
+        place = lambda t: int(t[1:4], 8) + 512 * (t[4] == 'I') if t and re.fullmatch('D[0-7]{3}[NI]', t) else None; got = []
+        for _ in range(8):                                  # D000N to D777N, then D000I to D777I
+            t = (s.text_in(w, f) or '').strip(); got.append(t)
+            if t == value: return
+            if place(t) is None: time.sleep(0.4); continue   # the list is just coming up
+            s.focus(w, f); now = s.crop(w, f); n = place(value) - place(t)
+            for _ in range(abs(n)):
+                press('down' if n > 0 else 'up'); new = s.settle(w, f, now, 0.4)
+                if F.alike(new, now): break                  # a lost key: read again where it stands
+                now = new
+        raise Stop(f'the code does not come, read: {got}')
     def pick(s, w, f, i, of):
         """opens the list and clicks its choice i. A list opens with 8 lines of 16 pixels at most, so its height tells how many choices there are"""
         s.at(w, *f[5]); q = until(s.list, 1.5)
@@ -387,7 +400,7 @@ class Cps:
                     if n not in (len(c), K.SHORTER[label]): raise Stop(f'{label} has {n} choices')
                 s.choose(w, f, c.index(value), n)
         elif f[0] == 'combo' and name == 'aes': return s.number(w, f, value)
-        elif label in ('Decode Tone', 'Encode Tone'): s.choose(w, f, int(value[1:4], 8) + 512 * (value[4] == 'I'), 1024)      # D000N to D777N, then D000I to D777I
+        elif label in ('Decode Tone', 'Encode Tone'): s.tone(w, f, value)
         elif f[0] == 'combo' and isinstance(value, int): s.seek(w, f, value)
         else:
             for way in (type_text, key_text, paste):         # every text is read back at once

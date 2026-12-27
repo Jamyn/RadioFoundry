@@ -158,7 +158,8 @@ def rounds(group, name, boxes, first, last, start='filled'):
         out.append(sample(group, f'{name}-{k + 1:03}', start, *[soft(w, row, a + b, tab) for (w, tab, row), (a, b) in steps.items()]))
     return out
 def sweep():
-    boxes = list_boxes(); LONG = 60; kinds = [b for b in boxes if b[4] == 'Channel Type']; out = rounds('sweep', 'channel-type', kinds, 0, 4); pauses = [b for b in boxes if b[4] == 'PTT ID Pause Time[s]']; out += rounds('sweep', 'pause', pauses, 0, max(b[5] for b in pauses)); boxes = [b for b in boxes if b not in kinds + pauses]; plain = [b for b in boxes if not b[3]]; needy = [b for b in boxes if b[3]]
+    boxes = list_boxes(); LONG = 60; kinds = [b for b in boxes if b[4] == 'Channel Type']; out = rounds('sweep', 'channel-type', kinds, 0, 4); crypt = [b for b in boxes if b[4] == 'Extend Encryption Type']; out += rounds('sweep', 'encryption-type', crypt, 0, 2); kinds = kinds + crypt;      # in step with the keys it would always grey out the same ones
+    pauses = [b for b in boxes if b[4] == 'PTT ID Pause Time[s]']; out += rounds('sweep', 'pause', pauses, 0, max(b[5] for b in pauses)); boxes = [b for b in boxes if b not in kinds + pauses]; plain = [b for b in boxes if not b[3]]; needy = [b for b in boxes if b[3]]
     short = lambda xs, f: [b for b in xs if b[5] <= LONG and f(b)]; longest = lambda xs: max(b[5] for b in xs)
     tabs = short(plain, lambda b: b[0] == 'optional'); rest = short(plain, lambda b: b[0] != 'optional')
     for name, xs in (('tabs', tabs), ('windows', rest)): out += rounds('sweep', name, xs, 0, longest(xs))
