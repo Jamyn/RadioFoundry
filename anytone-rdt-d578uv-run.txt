@@ -1,0 +1,4 @@
+# What the workflow "AnyTone D578UV samples" makes when this file changes. See anytone-rdt-d578uv-jobs.py.
+# kind  groups  of each group  jobs  build  build that opens the files afterwards
+open all 3 4 main none
+held all 2 2 main none
