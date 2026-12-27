@@ -2,7 +2,7 @@
 # Copyright (c) 2026 The RadioFoundry Authors
 """pilot.py <program> <output folder> <what>: tries the actions that the plan needs. Its files are not samples: it prints their hash and size and deletes them."""
 import importlib, os, sys, threading, time, traceback
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); L = importlib.import_module('anytone-rdt-d578uv-look'); C = L.C; W = L.W; F = L.F; T = C.T
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); L = importlib.import_module('anytone-rdt-d578uv-look'); C = L.C; W = L.W; F = L.F; T = C.T; K = C.K
 D = os.environ.get('RUNNER_TEMP', '.') + '\\pilot'
 def say(*a): print(*a, flush=True)
 def saved(c, name): p = f'{D}\\{name}.rdt'; c.save(p); say(name, L.digest(p)); return p
@@ -127,6 +127,62 @@ def p_bands(c, model):
             say(i, 'box', [W.text(h) for h in W.kids(b)]); yes = next((h for h in W.kids(b) if W.cls(h) == 'Button' and W.text(h).replace('&', '') in ('Yes', 'OK')), None); W.post(yes, 0xF5); time.sleep(0.8)
         time.sleep(0.5); say(i, 'title', W.text(c.main), 'alive', c.alive()); c.keep(f'band-{i}-after'); p = saved(c, f'band-{i}')
         if i % 4 == 1: c.load(p0); say('back', W.text(c.main)); c.load(p); say('again', W.text(c.main)); saved(c, f'band-{i}-again')
+def lists(c, w, name, prefix, skip=()):
+    """a picture of every opened list of a window, and all choices of the lists with more than 8 lines"""
+    for label, f in c.labels(w, name).items():
+        if f[0] != 'combo' or label in skip: continue
+        t = f'{prefix}-{label}'.replace('/', '-').replace(' ', '-'); q = drop(c, w, *f[5], t); C.press('esc'); time.sleep(0.15)
+        if q and W.rect(q[-1])[3] - W.rect(q[-1])[1] >= 130:
+            rows = c.walk(w, f); open(f'{c.out}/{t}-all.png', 'wb').write(L.sheet(rows)); say(t, len(rows), 'choices')
+def p_analog(c):
+    """the analog half of the channel window, on a filled codeplug"""
+    start_filled(c); LEAVE = ('Channel Type', 'CTCSS/DCS Decode', 'CTCSS/DCS Encode')
+    w = c.open('channel', 2); c.put(w, 'channel', 'Channel Type', 'A-Analog'); c.keep('analog'); lists(c, w, 'channel', 'analog', LEAVE)
+    for t in ('CTCSS', 'DCS'):
+        c.put(w, 'channel', 'CTCSS/DCS Decode', t); c.keep('decode-' + t); f = c.field(w, 'channel', 'Decode Tone'); rows = c.walk(w, f); open(f'{c.out}/decode-{t}.png', 'wb').write(L.sheet(rows)); say('decode', t, len(rows))
+        c.put(w, 'channel', 'CTCSS/DCS Encode', t); f = c.field(w, 'channel', 'Encode Tone'); rows = c.walk(w, f); open(f'{c.out}/encode-{t}.png', 'wb').write(L.sheet(rows)); say('encode', t, len(rows)); c.keep('both-' + t)
+    lists(c, w, 'channel', 'tones', LEAVE); c.keep('end'); fs = c.labels(w, 'channel')
+    for label in ('Squelch Mode', 'Optional Signal', 'PTT ID', 'Scrambler Set'):
+        f = c.field(w, 'channel', label); q = drop(c, w, *f[5], 'x'); n = (W.rect(q[-1])[3] - W.rect(q[-1])[1] - 2) // 16; C.press('esc'); time.sleep(0.1)
+        for i in range(min(n, 8)):
+            try: c.pick(w, c.field(w, 'channel', label), i, n); C.press('tab'); time.sleep(0.2); c.keep(f'{label.replace(" ", "-")}-{i}'); say(label, i, 'now greyed', [k for k, v in c.labels(w, 'channel').items() if v[0] == 'off'], c.said())
+            except C.Stop as e: say(label, i, e); break
+    c.keep('last'); say('ok says', c.ok(w)); saved(c, 'analog'); exported(c, 'analog-export')
+def p_window2(c):
+    """lists and tables that the import didn't take, by window; then how the CPS exports them"""
+    start_filled(c); exported(c, 'before'); w = c.open('scan'); c.put(w, 'scan', 'Priority Channel Select', K.CHOICES['scan']['Priority Channel Select'][3]); c.put(w, 'scan', 'Priority Channel 1', (2, 4)); c.put(w, 'scan', 'Priority Channel 2', (3, 4))
+    for label, v in (('Look Back Time A[s]', '2.2'), ('Look Back Time B[s]', '3.3'), ('Dropout Delay Time[s]', '0.7'), ('Dwell Time[s]', '4.9'), ('Digi Group Hold Times', '30min'), ('Digi Pri Hold Times', '4s'), ('Revert Channel', 'Last Used')): c.put(w, 'scan', label, v)
+    c.keep('scan'); say('scan', c.ok(w))
+    for name in ('aes', 'arc4'):
+        w = c.open(name); f = F.fields(c.picture(w)); rows = c.walk(w, f[0]); say(name, len(rows)); open(f'{c.out}/{name}-numbers.png', 'wb').write(L.sheet(rows)); c.choose(w, f[0], 4, len(rows)); C.press('tab'); time.sleep(0.2); f = F.fields(c.picture(w)); out = []
+        for t in ('0123456789ABCDEF' * 5, 'XYZ-123', '12AB'): c.focus(w, f[1]); C.press('ctrl', 'a'); C.press('delete'); C.type_text(t); out.append((t, L.copied())); C.press('tab'); out.append(c.said()); c.keep(f'{name}-key')
+        c.focus(w, f[1]); C.press('ctrl', 'a'); C.press('delete'); C.type_text('0123456789ABCDEF' * 4); C.press('tab'); say(name, out, 'ok says', c.ok(w)); c.keep(f'{name}-list')
+    w = c.open('offset'); c.focus(w, F.fields(c.picture(w))[0]); C.press('ctrl', 'a'); C.type_text('7.60000'); C.press('tab'); say('offset', c.ok(w)); w = c.open('offset', 2); c.focus(w, F.fields(c.picture(w))[0]); C.press('ctrl', 'a'); C.type_text('0.6'); C.press('tab'); say('offset', c.ok(w))
+    w = c.open('zone'); c.put(w, 'zone', 'B Channel', (1, 2)); say('zone', c.ok(w)); w = c.open('contact', 3); c.keep('contact-3'); c.shut(); w = c.open('group')
+    c.button(w, '>>'); c.keep('group'); say('group', c.ok(w)); saved(c, 'windows'); exported(c, 'windows')
+def p_hotkey(c):
+    """the tables of the Hot Key window, of 2Tone Decode and of the power-on text: what a click on a cell opens"""
+    start_filled(c); w = c.open('hotkey')
+    def cell(name, x, y, double=False):
+        c.at(w, x, y, double=double); time.sleep(0.3); W.shot(f'{c.out}/{name}.png'); f = [f for f in F.fields(c.picture(w)) if f[0] == 'combo']; say(name, 'lists', f)
+        if f:
+            q = drop(c, w, *f[0][5], name + '-list'); C.press('esc'); time.sleep(0.1)
+            if q:
+                rows = c.walk(w, f[0]); say(name, len(rows), 'choices'); open(f'{c.out}/{name}-all.png', 'wb').write(L.sheet(rows)); C.press('tab'); time.sleep(0.2)
+    cell('quick-type', 98, 103); cell('quick-id', 174, 103); c.keep('quick')
+    c.at(w, 401, 43); time.sleep(0.3); c.at(w, 200, 103); C.type_text('A' * 50); time.sleep(0.2); C.press('tab'); c.keep('state'); say(c.said()); c.at(w, 661, 43); time.sleep(0.3)
+    for i, x in enumerate((118, 194, 270, 345, 420, 495, 640)): cell(f'key-{i}', x, 103)
+    c.keep('keys'); cell('mode-call', 118, 122)
+    for i, x in enumerate((194, 270, 345, 420, 495, 640)): cell(f'call-{i}', x, 122)
+    c.keep('keys-end'); say(c.ok(w)); w = c.open('2tone'); c.at(w, 320, 44); time.sleep(0.3); c.keep('decode')
+    for i, x in enumerate((97, 180, 295, 480)): cell(f'decode-{i}', x, 103); C.type_text(('700.5', '1000.0', 'x', 'DEC A')[i]); time.sleep(0.2)
+    C.press('tab'); c.keep('decode-typed'); say(c.said(), c.ok(w)); w = c.open('2tone'); c.at(w, 320, 44); time.sleep(0.3); c.keep('decode-again'); c.shut(); w = c.open('optional'); c.tab(w, 'Power-on')
+    f = c.labels(w, 'Power-on')['Power-on Interface']; c.choose(w, f, 1, 3); c.at(w, 331, 163); C.type_text('PILOT'); time.sleep(0.2); c.keep('power'); C.press('home'); C.press('shift', 'end'); C.type_text('ZZ'); c.keep('power-2'); c.shut(); saved(c, 'hotkey'); exported(c, 'hotkey')
+def p_modelkept(c):
+    """whether the CPS keeps the model D578UVII, in the window and in the file"""
+    c.options(L.ALL); c.menu(11); w = c.popup(); fs = [f for f in F.fields(c.picture(w)) if f[0] == 'combo']; c.choose(w, fs[0], 1, 2); C.press('tab'); c.choose(w, fs[1], 6, 14); C.press('tab'); c.button(w, 'OK'); c.box('Frequency data will be cleared.', 'OK'); time.sleep(0.6); say(c.said()); p = saved(c, 'model-ii')
+    c.menu(11); c.popup(); c.keep('model-after-ok'); c.shut(); c.restart(); c.menu(11); c.popup(); c.keep('model-new-start'); c.shut(); c.load(p); c.menu(11); c.popup(); c.keep('model-opened'); c.shut(); w = c.open('device'); c.keep('device'); fs = F.fields(c.picture(w)); say('device', fs)
+    c.shut(); w = c.open('optional'); c.tab(w, 'Other'); c.put(w, 'Other', 'Encryption Type', 'Common'); say(c.ok(w)); w = c.open('channel'); c.keep('common-encryption'); lists(c, w, 'channel', 'common', ('CTCSS/DCS Decode', 'CTCSS/DCS Encode')); c.shut()
 def main():
     exe, out, what = sys.argv[1:4]; os.makedirs(out, exist_ok=True); os.makedirs(D, exist_ok=True); sys.stdout = L.Tee(open(out + '/said.txt', 'w', encoding='utf-8')); say('screen:', C.screen(1920, 1080)); c = C.Cps(exe, out)
     def late(): say('too late: stopped by the clock'); W.shot(out + '/too-late.png'); c.p.kill(); os._exit(4)
