@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 F = importlib.import_module('anytone-rdt-d578uv-fields')
 class U:
     def __getattr__(s, n): return lambda *a: 0
-fake = types.ModuleType('anytone-rdt-d578uv-win'); fake.U = U(); fake.K = U(); fake.pid = lambda h: 0; sys.modules['anytone-rdt-d578uv-win'] = fake
+fake = types.ModuleType('anytone-rdt-d578uv-win'); fake.U = U(); fake.T = U(); fake.K = U(); fake.pid = lambda h: 0; sys.modules['anytone-rdt-d578uv-win'] = fake
 C = importlib.import_module('anytone-rdt-d578uv-cps')
 C.time = types.SimpleNamespace(sleep=lambda s: None, time=lambda n=itertools.count(): next(n) / 100)
 class Box(C.Cps):

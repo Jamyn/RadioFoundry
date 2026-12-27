@@ -70,18 +70,8 @@ def survey(c, w, name, title, texts=True, again=None):
                 o.write(f'{n} {f} the CPS closed itself; before that: {SO_FAR}\n'); print('the CPS closed itself at field', n, 'exit code', c.p.poll()); w = again()
             o.flush()
     C.press('tab'); time.sleep(0.2); q = c.picture(w); open(f'{c.out}/{name}-end.png', 'wb').write(W.png(q.w, q.h, q.rgb)); print('surveyed', name, len(fs), 'fields')
-PLACES = {'channel': ('Channel', 1, 'Channel Information Edit'), 'zone': ('Zone', 1, 'Zone Edit'), 'scan': ('Scan List', 1, 'Scan Edit'), 'roamch': ('Roaming Channel', 1, 'Roaming Channel Edit'), 'roamzone': ('Roaming Zone', 1, 'Roaming Zone Edit'),
-    'am': ('AM Air', 1, 'AM Channel Edit'), 'fm': ('FM', 1, 'FM Channel Edit'), 'offset': ('Auto Repeater Offset Frequencys', 1, 'Auto Repeater Offset Frequency'), 'device': ('Device Information', 0, 'Device Information'), 'optional': ('Optional Setting', 0, 'Optional Setting'),
-    'alarm': ('Alarm Setting', 0, 'Emergency Information'), 'hotkey': ('Hot Key', 0, 'Hot Key Set'), 'aprs': ('APRS', 0, 'APRS'), 'gpsroam': ('GPS Roaming', 1, 'ZONE_BARS'), 'radioid': ('Radio ID List', 1, 'Radio ID Edit'), 'contact': ('Contact/Talk Groups', 1, 'Contact/Talk Groups Edit'),
-    'sms': ('Prefabricated SMS', 1, 'Prefabricated SMS Edit'), 'group': ('Receive Group Call List', 1, 'Receive Group Call List Edit'), 'code': ('Encryption Code', 1, 'Encryption Code'), 'aes': ('AES Encryption Code', 1, 'Encryption Code'), 'arc4': ('ARC4 Encryption Code', 1, 'ARC4 Encryption Code'),
-    'digital': ('Digital Contact List 1', 1, 'Digital Contact Edit'), 'friend': ('Friend List', 0, 'Friend List Edit'), 'alias': ('Talk Alias Settings', 0, 'Talk Alias Settings'), 'book': ('Analog Address Book', 1, 'Analog Address Book Edit'), '5tone': ('5Tone Setting', 0, '5Tone'),
-    '2tone': ('2Tone Setting', 0, '2Tone'), 'dtmf': ('DTMF Setting', 0, 'DTMF')}
-def place(c, name):
-    node, row, title = PLACES[name]; c.node(node)
-    if row: time.sleep(0.4); c.cell(row)
-    w = c.popup()
-    if not w or title not in W.text(w): c.keep('stopped-' + name); raise C.Stop(f'window of {name} did not open')
-    return w
+T = C.T; PLACES = T.PLACES
+place = C.Cps.open
 LISTS = {'friend', 'scan', 'group', 'zone', 'roamzone', 'hotkey'}       # their text-like fields are lines of a list
 def s_windows(c, *names):
     for name in names: survey(c, place(c, name), name, PLACES[name][2], name not in LISTS, lambda: (c.restart(ALL), place(c, name))[1]); c.shut()

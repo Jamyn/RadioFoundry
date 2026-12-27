@@ -2,7 +2,7 @@
 # Copyright (c) 2026 The RadioFoundry Authors
 """Starts the CPS and works it through its windows. Items that read or write a radio, update firmware or talk to a phone are refused by number."""
 import ctypes, importlib, json, os, re, subprocess, sys, time
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); W = importlib.import_module('anytone-rdt-d578uv-win'); F = importlib.import_module('anytone-rdt-d578uv-fields'); U = W.U
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); W = importlib.import_module('anytone-rdt-d578uv-win'); F = importlib.import_module('anytone-rdt-d578uv-fields'); T = importlib.import_module('anytone-rdt-d578uv-table'); U = W.U
 REFUSED = {27, 31, 32, 37, 42, 43, 46, 47}       # Set COM, Read From Radio, Write To Radio, APRS Information Manager, Firmware Upgrade, Boot Image, Standby pictures
 LOOK_ONLY = {43, 46, 47}                         # Boot Image, Standby pictures: may be opened to look; nothing in them is pressed
 REFUSED_NODES = {'Local Information'}             # it opens the communication port as soon as it is clicked
@@ -237,4 +237,49 @@ class Cps:
         if getattr(s, 'tabs_of', None) != w: s.tabs_of, s.tab_row = w, find('GPS/Ranging')[0]
         r, i = find(name); up = (r - s.tab_row) % n; bottom = 93 if n == 3 else 73
         s.at(w, 72 + 87 * i + 10 * up, bottom - 20 * up); s.tab_row = r; time.sleep(0.25)
+    def open(s, name, row=1):
+        """opens a window by its name in the table, for a record by its line in the list"""
+        node, record, title = T.PLACES[name]; s.node(node)
+        if record: time.sleep(0.4); s.cell(row)
+        w = s.popup(); want = f'{title}---' if record else title
+        if not w or not W.text(w).startswith(want) or (not record and W.text(w) != title): s.keep('stopped-' + name); raise Stop(f'window of {name} did not open')
+        return w
+    def labels(s, w, name):
+        """the fields of an open window by their labels; name is a window or a tab of Optional Setting. A field that the table doesn't have stops the script"""
+        where = T.OPTIONAL.get(name) or T.WINDOWS[name]; lines = T.LINES.get(name, []); out = {}
+        for f in F.fields(s.picture(w)):
+            t = next((c[y] for x, c in where.items() for y in c if abs(x - f[1]) <= 1 and abs(y - f[2]) <= 1), None)
+            if t: out[t] = f
+            elif not any(abs(f[1] - x) <= 2 and top - 3 <= f[2] <= top + step * (n + 1) for xs, top, step, n, _ in lines for x in xs): raise Stop(f'unknown field in {name} at {f[1:3]}')
+        return out
+    def put(s, w, name, label, value):
+        """gives a field a value: a number is a choice of its list, True or False a tick, a text is typed. Gives what the CPS says"""
+        f = s.labels(w, name).get(label)
+        if not f: raise Stop(f'{name} has no {label} now')
+        if f[0] == 'off': raise Stop(f'{label} is greyed out')
+        if f[0] == 'check':
+            x, y = f[1] + 4, f[2] + 4
+            if s.ticked(w, x, y) != value: s.at(w, x, y)
+            if s.ticked(w, x, y) != value: raise Stop(f'{label} could not be ticked')
+        elif f[0] == 'combo': rows = s.walk(w, f); s.choose(w, f, value, len(rows))
+        else: s.focus(w, f); press('ctrl', 'a'); press('delete'); type_text(value)
+        press('tab'); time.sleep(0.1); return s.said()
+    def ok(s, w):
+        """presses OK and waits until the window is gone; gives what the CPS says"""
+        s.button(w, 'OK'); until(lambda: not U.IsWindow(w) or not U.IsWindowVisible(w) or len(s.windows()) > 1, 6); said = s.said(); until(lambda: not U.IsWindowVisible(w), 3)
+        if U.IsWindow(w) and U.IsWindowVisible(w): raise Stop('the window stays after OK')
+        return said
+    def load(s, path): s.menu(3); s.file(path); s.box('Load File OK', 'OK', 60)
+    def exports(s, folder):
+        """Export All into an empty folder"""
+        os.makedirs(folder); s.menu(39); w = s.popup(); s.button(w, 'Export All(Default CSV FileName)'); s.file(folder + '\\all.LST'); s.box('Export &All', 'Yes'); s.box('Export Complete!', 'OK', 300); s.button(w, 'Close'); until(lambda: not s.windows(), 5)
+    def imports(s, lst):
+        """Import From File List; gives what the CPS says"""
+        s.menu(38); s.box('new version CPS', 'OK'); w = s.popup(); s.button(w, 'Import From File List'); s.file(lst); time.sleep(0.5); s.keep('import-list'); s.button(w, 'Import'); said = []
+        while not said or said[-1] != 'done':
+            b = until(lambda: next((x for x in s.windows() if W.cls(x) == '#32770'), None), 60)
+            if not b: raise Stop(f'the import says nothing more: {said}')
+            t = ' '.join(W.text(h) for h in W.kids(b) if W.cls(h) == 'Static').strip(); s.keep('import-box'); said.append(t); s.shut_one(b); time.sleep(0.5)
+            if not any(W.cls(x) == '#32770' for x in s.windows()) and not until(lambda: any(W.cls(x) == '#32770' for x in s.windows()), 4): said.append('done')
+        s.button(w, 'Close'); until(lambda: not s.windows(), 5); return said[:-1]
     def alive(s): return s.p.poll() is None

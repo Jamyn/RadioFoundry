@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 The RadioFoundry Authors
+name: AnyTone D578UV pilot
+on:
+  push:
+    branches: [evidence/anytone-rdt-d578uv]
+    paths: [anytone-rdt-d578uv-pilot.py, .github/workflows/anytone-rdt-d578uv-pilot.yml]
+permissions:
+  contents: read
+jobs:
+  pilot:
+    name: pilot ${{ matrix.what }}
+    runs-on: windows-2025
+    strategy:
+      fail-fast: false
+      matrix:
+        what: [records, grid]
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Fetch and install
+        run: ./anytone-rdt-d578uv-fetch.ps1 -Build main -Work "$env:RUNNER_TEMP\get" -Out "$env:RUNNER_TEMP\view"
+      - name: Try
+        timeout-minutes: 15
+        run: python -I "$env:GITHUB_WORKSPACE\anytone-rdt-d578uv-pilot.py" (Get-Content "$env:RUNNER_TEMP\view\machine.json" -Raw | ConvertFrom-Json).program "$env:RUNNER_TEMP\view" ${{ matrix.what }}; exit $LASTEXITCODE
+      - name: Encrypt
+        if: always()
+        run: ./anytone-rdt-d578uv-encrypt.ps1 -From "$env:RUNNER_TEMP\view" -To encrypted/view.tar.cms
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: view-pilot-${{ matrix.what }}
+          path: encrypted
+          retention-days: 5
