@@ -115,7 +115,7 @@ def main():
                 r = m.sample(x, P.BASES[x['base']]); r['attempt'] = attempt; save(x, r); rows.append([x['id'], x['group'], r['sha256'], r['size'], r['base'], attempt]); print(x['id'], r['sha256'], *((r['size'], r['seconds']) if what == 'open' else ()), flush=True); break
             except C.Terms: raise
             except Exception as e:
-                t = traceback.format_exc(); open(f"{out}\\pictures\\failed-{x['id']}-{attempt}.txt", 'w', encoding='utf-8').write(t); W.shot(f"{out}\\pictures\\failed-{x['id']}-{attempt}.png"); print(x['id'], 'failed', attempt, type(e).__name__, str(e)[:150] if what == 'open' else '', flush=True); m.start()
+                t = traceback.format_exc(); open(f"{out}\\pictures\\failed-{x['id']}-{attempt}.txt", 'w', encoding='utf-8').write(t); W.shot(f"{out}\\pictures\\failed-{x['id']}-{attempt}.png"); print(x['id'], 'failed', attempt, type(e).__name__, flush=True); m.start()
                 for q in (f"{out}\\samples\\{x['id']}.rdt",):
                     if os.path.exists(q): os.remove(q)
                 shutil.rmtree(f"{out}\\exports\\{x['id']}", ignore_errors=True)
@@ -123,7 +123,7 @@ def main():
     for b, (p, h, log) in m.bases.items(): rows.append([f'baseline-{b}', 'baseline', h['sha256'], h['size'], b, 1]); json.dump(dict(id=f'baseline-{b}', steps=log, **h), open(f'{out}\\records\\baseline-{b}.json', 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
     m.c.close()
     head = ['sample', 'group', 'sha256', 'size', 'baseline', 'attempt', 'build', 'program_sha256', 'installer_sha256', 'windows', 'code_page', 'locale', 'commit', 'run', 'order']
-    tail = [machine.get(k, '') for k in ('build', 'program_sha256', 'installer_sha256', 'windows', 'code_page', 'locale')] + [os.environ.get('GITHUB_SHA', ''), os.environ.get('GITHUB_RUN_ID', ''), order]
+    tail = [machine.get(k, '') for k in ('build', 'program_sha256', 'installer', 'windows', 'ansi_code_page', 'system_locale')] + [os.environ.get('GITHUB_SHA', ''), os.environ.get('GITHUB_RUN_ID', ''), order]
     os.makedirs(f'{out}\\table', exist_ok=True); show = (lambda r: [r[0], r[2]]) if what == 'held' else (lambda r: r)
     with open(f'{out}\\table\\{what}.tsv', 'w', encoding='utf-8', newline='\n') as f:
         for r in [head] + [q + tail for q in rows]: f.write('\t'.join(map(str, show(r))) + '\n')

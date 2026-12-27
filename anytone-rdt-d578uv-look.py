@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 The RadioFoundry Authors
 """look.py <program> <output folder> <what>: opens windows of the CPS one after another and writes them down. It saves nothing. Texts and pictures go to the folder, not to the log."""
-import importlib, os, sys, threading, time, traceback
+import re, importlib, os, sys, threading, time, traceback
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); C = importlib.import_module('anytone-rdt-d578uv-cps'); W = C.W; F = C.F
 import hashlib
 def digest(path): d = open(path, 'rb').read(); return f'{len(d)} bytes, SHA-256 {hashlib.sha256(d).hexdigest()}'
@@ -85,8 +85,13 @@ def s_analog(c, kind):
     """the channel window with another channel type: its analog half"""
     w = place(c, 'channel'); f = [x for x in F.fields(c.picture(w)) if x[0] == 'combo'][0]; c.choose(w, f, int(kind), 4); C.press('tab'); time.sleep(0.3); survey(c, w, f'channel-type-{kind}', 'Channel Information Edit', texts=False, skip={(165, 516), (165, 540)})
 class Tee:
-    def __init__(s, f): s.f, s.o = f, sys.stdout
-    def write(s, t): s.f.write(t); s.f.flush(); s.o.write(t)
+    """what is printed goes to a file of the encrypted view. The log is public: it gets lines with a hash that this script made, and nothing that the CPS said or exported"""
+    HASH = re.compile(r'^[\w .:-]+ \d+ bytes, SHA-256 [0-9a-f]{64}$')
+    def __init__(s, f): s.f, s.o, s.rest = f, sys.stdout, ''
+    def write(s, t):
+        s.f.write(t); s.f.flush(); s.rest += t; *lines, s.rest = s.rest.split('\n')
+        for x in lines:
+            if s.HASH.match(x): s.o.write(x + '\n')
     def flush(s): s.o.flush()
 def main():
     exe, out, what = sys.argv[1:4]; os.makedirs(out, exist_ok=True); sys.stdout = Tee(open(out + '/said.txt', 'w', encoding='utf-8')); print('screen:', C.screen(1920, 1080)); c = C.Cps(exe, out)

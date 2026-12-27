@@ -302,7 +302,7 @@ class Cps:
         f = next((f for f in F.fields(p) if abs(f[1] + x0 - x) <= 1 and abs(f[2] + y0 - y) <= 1), None)
         return f and (f[0], f[1] + x0, f[2] + y0, f[3], f[4], f[5] and (f[5][0] + x0, f[5][1] + y0))
     def put(s, w, name, label, value):
-        """gives a field a value: a choice by its text (or by number, as (number, how many), in lists that depend on others), True or False a tick, a text is typed. Gives what the CPS says"""
+        """gives a field a value: a choice by its text (or by number, as (number, how many), in lists that depend on others), True or False a tick, a text is typed, also into the list boxes that take text. Gives what the CPS says"""
         f = s.field(w, name, label)
         if not f: raise Stop(f'{name} has no {label} now')
         if f[0] == 'off': raise Stop(f'{label} is greyed out')
@@ -313,7 +313,7 @@ class Cps:
         elif f[0] == 'combo' and label not in T.EDITABLE:
             if isinstance(value, (tuple, list)): s.choose(w, f, *value)
             else: c = K.CHOICES[name][label]; s.choose(w, f, c.index(value), len(c))
-        elif f[0] == 'combo': s.seek(w, f, value)
+        elif f[0] == 'combo' and isinstance(value, int): s.seek(w, f, value)
         else: s.focus(w, f); s.clear(f[0] == 'area'); type_text(value)
         press('tab'); time.sleep(0.1); return s.said()
     def ok(s, w):

@@ -14,8 +14,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        what: [defaults-0, defaults-1, defaults-2, defaults-3]
-    timeout-minutes: 25
+        what: [codes, cells2, long, many-0, many-1, many-2, many-3-4-5-6-7, many-8-9-10-11-12, cross-main-second, cross-main-control, make-single-0of60, make-single-17of60, make-single-31of60, make-single-48of60]
+    timeout-minutes: 35
     defaults:
       run:
         shell: powershell
@@ -24,7 +24,7 @@ jobs:
       - name: Fetch and install
         run: ./anytone-rdt-d578uv-fetch.ps1 -Build main -Work "$env:RUNNER_TEMP\get" -Out "$env:RUNNER_TEMP\view"
       - name: Try
-        timeout-minutes: 15
+        timeout-minutes: 25
         run: python -I "$env:GITHUB_WORKSPACE\anytone-rdt-d578uv-pilot.py" (Get-Content "$env:RUNNER_TEMP\view\machine.json" -Raw | ConvertFrom-Json).program "$env:RUNNER_TEMP\view" ${{ matrix.what }}; exit $LASTEXITCODE
       - name: Encrypt
         if: always()

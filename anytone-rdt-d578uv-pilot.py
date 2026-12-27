@@ -90,8 +90,8 @@ def p_others(c):
     c.options(L.ALL)
     for i in (49, 52, 53):
         c.menu(i); time.sleep(1.5); c.keep(f'menu-{i}'); ws = c.windows(); say(i, [(W.cls(w), W.text(w), [W.text(h) for h in W.kids(w) if 'button' in W.cls(h).lower()]) for w in ws]); c.shut()
-def start_filled(c):
-    c.options(L.ALL); G = importlib.import_module('anytone-rdt-d578uv-lists'); d = f'{D}\\in'; os.makedirs(d); G.write(d, G.pilot()); say(c.imports(d + '\\all.LST')); return saved(c, 'filled')
+def start_filled(c, name='in'):
+    c.options(L.ALL); G = importlib.import_module('anytone-rdt-d578uv-lists'); d = f'{D}\\{name}'; os.makedirs(d); G.write(d, G.pilot()); say(c.imports(d + '\\all.LST')); return saved(c, 'filled')
 def p_moves(c):
     """delete, copy, cut, paste, insert, move up and down in the lists, by the keys of their own menu"""
     p = start_filled(c)
@@ -231,36 +231,96 @@ def p_tones(c):
             if F.alike(n, now): break
             rows.append(n); now = n
         open(f'{c.out}/{label}.png', 'wb').write(L.sheet(rows)); say(label, len(rows)); c.shut(); w = c.open('channel', 2)
+def tried(c, name, f):
+    """one step of a pilot: a failure is written down and the next step follows"""
+    try: r = f(); say(name, 'done', r if r is not None else ''); return r
+    except C.Terms: raise
+    except Exception as e:
+        say(name, 'FAILED', type(e).__name__, ascii(str(e))); W.shot(f'{c.out}/failed-{name}.png')
+        if not c.alive() or not c.shut(): say('new start'); c.restart(L.ALL)
+def filled_in(c, name, row, *values):
+    """a window with these values, and what the CPS says"""
+    w = c.open(name, row); said = []
+    for label, v in values: said += c.put(w, name, label, v)
+    c.keep(f'{name}-{row}'); return said + c.ok(w)
 def p_codes(c):
-    """encryption codes, offsets and receive groups by window, and their export"""
+    """encryption codes, offsets, receive groups and scan lists by window, their export, and whether the CPS takes its own export back"""
     start_filled(c)
     for name, number, key, long in (('aes', 'Encryption Id', 'Encryption Key', 64), ('arc4', 'No.', 'Encryption ID', 10)):
-        for row, n, t in ((1, 0, '0123456789ABCDEF' * 4), (2, 6, 'FEDCBA9876543210' * 4), (3, 7, '12AB'), (4, 254, 'A' * 64)):
-            w = c.open(name, row); said = c.put(w, name, number, n) if n else []; said += c.put(w, name, key, t[:long]); c.keep(f'{name}-{row}'); say(name, row, n, said, 'ok says', c.ok(w))
+        for row, n, t in ((1, None, '0123456789ABCDEF' * 4), (2, '7', 'FEDCBA9876543210' * 4), (3, '255', '12AB'), (4, '7', 'A' * 64)): tried(c, f'{name}-{row}', lambda: filled_in(c, name, row, *([(number, n)] if n else []), (key, t[:long])))
         c.keep(f'{name}-list')
-    for row, v in ((1, '7.60000'), (2, '0.60000'), (3, '1.23456')): w = c.open('offset', row); say('offset', c.put(w, 'offset', 'Offset Frequency[MHz]', v), c.ok(w))
-    w = c.open('zone'); c.put(w, 'zone', 'B Channel', (1, 2)); say('zone', c.ok(w)); w = c.open('group'); c.keep('group-before'); c.button(w, '>>'); c.keep('group'); say('group', c.ok(w))
-    w = c.open('scan'); c.put(w, 'scan', 'Priority Channel Select', K.CHOICES['scan']['Priority Channel Select'][3]); c.put(w, 'scan', 'Priority Channel 1', (2, 4)); c.put(w, 'scan', 'Priority Channel 2', (3, 4)); c.put(w, 'scan', 'Revert Channel', 'Last Used'); c.put(w, 'scan', 'Dwell Time[s]', '4.9'); say('scan', c.ok(w))
-    w = c.open('code'); c.put(w, 'code', 'Encryption Id', 'BEEF'); c.put(w, 'code', 'Encryption Key', 'C0DE'); c.keep('code'); say('code', c.ok(w))
-    for row in (1, 2, 3): w = c.open('contact', row); c.keep(f'contact-{row}'); c.shut()
-    p = saved(c, 'codes'); exported(c, 'codes'); c.load(p); exported(c, 'codes-opened')
+    for row, v in ((1, '7.60000'), (2, '0.60000'), (3, '1.23456')): tried(c, f'offset-{row}', lambda: filled_in(c, 'offset', row, ('Offset Frequency[MHz]', v)))
+    tried(c, 'zone', lambda: filled_in(c, 'zone', 1, ('B Channel', (1, 2))))
+    tried(c, 'scan', lambda: filled_in(c, 'scan', 1, ('Priority Channel Select', K.CHOICES['scan']['Priority Channel Select'][3]), ('Priority Channel 1', (2, 4)), ('Priority Channel 2', (3, 4)), ('Revert Channel', 'Last Used'), ('Dwell Time[s]', '4.9')))
+    tried(c, 'code', lambda: filled_in(c, 'code', 1, ('Encryption Id', 'BEEF'), ('Encryption Key', 'C0DE')))
+    def group(): w = c.open('group'); c.keep('group-before'); c.button(w, '>>'); c.keep('group'); return c.ok(w)
+    tried(c, 'group', group); p = saved(c, 'codes'); exported(c, 'codes'); c.load(p); exported(c, 'codes-opened'); G = importlib.import_module('anytone-rdt-d578uv-lists')
+    c.menu(2); c.box('All data will be reset', 'OK'); time.sleep(0.5); tried(c, 'own export', lambda: c.imports(f'{D}\\codes\\all.LST')); saved(c, 'own'); exported(c, 'own')
+    for x in G.compare(f'{D}\\codes', f'{D}\\own'): say(ascii(x))
 def p_cells2(c):
     """the Hot Key table with a key that calls, and quick calls"""
-    start_filled(c); w = c.open('hotkey');
+    start_filled(c); w = [c.open('hotkey')]
     def opens(name, x, y):
-        c.at(w, x, y); time.sleep(0.1); c.at(w, x, y, double=True); time.sleep(0.4); q = c.list(); W.shot(f'{c.out}/{name}.png'); say(name, W.rect(q) if q else None); C.press('esc') if q else None; time.sleep(0.15); return q
-    opens('quick-type', 98, 103)
-    for i in range(4):
-        c.at(w, 98, 103); c.at(w, 98, 103, double=True); time.sleep(0.3); q = c.list()
-        if not q: say('no list'); break
-        n = round((W.rect(q)[3] - W.rect(q)[1] - 2) / 16); say('types', n)
-        if i >= n: C.press('esc'); break
-        c.item(q, i, n); time.sleep(0.2); opens(f'quick-id-{i}', 174, 103)
-    c.at(w, 661, 43); time.sleep(0.3); say('call', c.cell(w, 118, 103, (0, 2))); c.keep('call')
-    for i, x in enumerate((194, 270, 345, 420, 495, 640)): opens(f'call-{i}', x, 103)
-    c.cell(w, 270, 103, (1, 2)); c.keep('call-digital')
-    for i, x in enumerate((345, 420, 495, 640)): opens(f'digital-{i}', x, 103)
-    c.keep('end'); say(c.ok(w)); saved(c, 'cells2'); exported(c, 'cells2')
+        c.at(w[0], x, y); time.sleep(0.1); c.at(w[0], x, y, double=True); time.sleep(0.4); q = c.list(); W.shot(f'{c.out}/{name}.png'); r = W.rect(q) if q else None; C.press('esc') if q else None; time.sleep(0.15); return r and (r[3] - r[1] - 2) / 16
+    def again(tab=None): w[0] = c.open('hotkey'); c.at(w[0], *tab) if tab else None; time.sleep(0.3)
+    for i in range(3): tried(c, f'quick-type-{i}', lambda: c.cell(w[0], 98, 103, (i, 3))) if i else None; tried(c, f'quick-id-{i}', lambda: opens(f'quick-id-{i}', 174, 103)); again() if not c.windows() else None
+    if not c.windows(): again()
+    c.at(w[0], 661, 43); time.sleep(0.3); tried(c, 'mode', lambda: c.cell(w[0], 118, 103, (0, 2)))
+    for k in range(3):
+        if not c.windows(): again((661, 43)); c.cell(w[0], 118, 103, (0, 2))
+        tried(c, f'type-{k}', lambda: c.cell(w[0], 270, 103, (k, 3))); c.keep(f'type-{k}')
+        for i, x in enumerate((345, 420, 495, 640)): tried(c, f'type-{k}-cell-{i}', lambda: opens(f'type-{k}-cell-{i}', x, 103))
+    if not c.windows(): again((661, 43))
+    c.keep('end'); say(c.ok(w[0])); saved(c, 'cells2'); exported(c, 'cells2')
+LONG = [('alarm', 1, [], 'Analog Alarm Time[s]'), ('alarm', 1, [('Analog Emergency Alarm', 'Both')], 'Analog Duration of TX[s]'), ('alarm', 1, [('Analog Emergency Alarm', 'Both')], 'Analog Duration of RX[s]'), ('alarm', 1, [('Analog Emergency Alarm', 'Both'), ('Analog ENI Type Select', 'DTMF')], 'Analog Emergency ID'), ('5tone', 1, [('Stop Code', 'B')], 'Stop Time Length[ms]'),
+    ('channel', 2, [('Scrambler Set', 'customize')], 'Custom Scrambler'), ('channel', 2, [('Optional Signal', '2Tone')], '2TONE Decode'), ('channel', 2, [('Optional Signal', 'DTMF')], 'Squelch Mode'), ('channel', 1, [], 'AES Digital Encryption'), ('channel', 1, [('Extend Encryption Type', 'ARC4')], 'ARC4 Encryption Code'), ('channel', 1, [], 'Digital Encryption')]
+def p_long(c):
+    """the choices of the lists that weren't counted yet; with keys, offsets and the Common encryption type set"""
+    start_filled(c)
+    for name, key, t in (('aes', 'Encryption Key', '0123456789ABCDEF' * 4), ('arc4', 'Encryption ID', '0123456789'), ('offset', 'Offset Frequency[MHz]', '0.60000')): tried(c, name, lambda: filled_in(c, name, 1, (key, t)))
+    def one_list(name, row, before, label):
+        w = c.open(name, row)
+        for a, v in before: c.put(w, name, a, v)
+        f = c.field(w, name, label); t = f'{name}-{label}'.replace('/', '-').replace(' ', '-'); drop(c, w, *f[5], t); C.press('esc'); time.sleep(0.15); rows = c.walk(w, f); open(f'{c.out}/{t}-all.png', 'wb').write(L.sheet(rows)); c.shut(); return len(rows)
+    for x in LONG: tried(c, f'{x[0]}-{x[3]}'.replace(' ', '-'), lambda: one_list(*x))
+    def repeater():
+        w = c.open('optional'); c.tab(w, 'Auto repeater')
+        for label in ('Auto Repeater(UHF)', 'Auto Repeater(VHF)'): f = c.field(w, 'Auto repeater', label); drop(c, w, *f[5], label); C.press('esc'); say(label, len(c.walk(w, f)))
+        c.shut()
+    def common(): w = c.open('optional'); c.tab(w, 'Other'); c.put(w, 'Other', 'Encryption Type', 'Common'); return c.ok(w)
+    tried(c, 'repeater', repeater); tried(c, 'common', common); tried(c, 'channel-Digital-Encryption-common', lambda: one_list('channel', 1, [], 'Digital Encryption'))
+def counted(kind, n):
+    """n made up lines of a list, more than the CPS may hold"""
+    G = importlib.import_module('anytone-rdt-d578uv-lists'); i = range(1, n + 1); f = lambda k: f'{400 + k % 6400 / 80:.5f}'
+    lines = {'Channel': lambda k: G.channel(k, f'CH {k}', f(k), f(k)), 'RadioIDList': lambda k: [k, 1000000 + k, f'ID {k}', ''], 'ContactTalkGroups': lambda k: [k, k, f'TG {k}', 'Group Call', 'None'], 'AnalogAddressBook': lambda k: [k, 5000 + k, f'BOOK {k}'], 'PrefabricatedSMS': lambda k: [k, f'Message {k}'], 'FM': lambda k: [k, f'{88 + k % 400 / 20:.3f}', 'Add'],
+        '5ToneEncode': lambda k: [k, 10000 + k, 'ZVEI1', '70', f'F{k}'], '2ToneEncode': lambda k: [k, f'{600 + k}.0', '700.0', f'T{k}'], 'DTMFEncode': lambda k: [k, 100 + k], 'HotKey_State': lambda k: [k, f'STATE {k}'], 'DigitalContactList': lambda k: [k, 2000000 + k, f'ZZ0ZZ{k % 10}', f'PERSON {k}', 'Nowhere', 'NoState', 'NoLand', '', 'Private Call', 'None'],
+        'RoamingChannel': lambda k: [k, f(k), f(k), '1', 'Slot1', f'ROAM {k}'], 'AMAir': lambda k: [k, f'{118 + k % 700 / 40:.4f}', '1', f'AIR {k}']}
+    return [list(map(str, lines[kind](k))) for k in i]
+MANY = [('Channel', 4001), ('ContactTalkGroups', 10001), ('DigitalContactList', 20001), ('RadioIDList', 260), ('AnalogAddressBook', 300), ('PrefabricatedSMS', 110), ('FM', 110), ('5ToneEncode', 110), ('2ToneEncode', 30), ('DTMFEncode', 20), ('HotKey_State', 40), ('RoamingChannel', 260), ('AMAir', 260)]
+def p_many(c, *which):
+    """more records than a list may hold, by import: how many the CPS keeps, and how long it takes"""
+    G = importlib.import_module('anytone-rdt-d578uv-lists'); c.options(L.ALL)
+    for j in map(int, which):
+        kind, n = MANY[j]
+        def one_kind():
+            d = f'{D}\\many{j}'; os.makedirs(d); G.write(d, {kind: counted(kind, n)}); t = time.time(); said = c.imports(d + '\\all.LST', 900); a = time.time(); saved(c, f'many-{kind}'); b = time.time(); c.exports(f'{D}\\many{j}-out'); rows = G.read(f'{D}\\many{j}-out\\{kind}.CSV')
+            say(kind, 'written', n, 'exported', len(rows) - 1, 'last', ascii(rows[-1][:4]), 'said', said[:2], len(said), 'seconds', round(a - t), round(b - a), round(time.time() - b)); return len(G.compare(d, f'{D}\\many{j}-out'))
+        tried(c, f'many-{kind}', one_kind); c.menu(2); c.box('All data will be reset', 'OK'); time.sleep(0.5)
+def p_cross(c, first, other):
+    """codeplugs of one build, opened, saved and exported by another build in the same job"""
+    import json, subprocess
+    here = os.path.dirname(os.path.abspath(__file__)); start_filled(c); a = saved(c, 'main-filled'); exported(c, 'main-filled'); c.menu(2); c.box('All data will be reset', 'OK'); time.sleep(0.5); b = saved(c, 'main-new'); c.close()
+    r = subprocess.run(['powershell', '-NoProfile', '-File', here + '\\anytone-rdt-d578uv-fetch.ps1', '-Build', other, '-Work', D + '\\get-other', '-Out', f'{c.out}\\other'], capture_output=True, text=True); say('install', r.returncode, ascii(r.stdout[-300:]), ascii(r.stderr[-300:]))
+    m = json.load(open(f'{c.out}\\other\\machine.json', encoding='utf-8-sig')); say(m['build'], m['program'], m['program_sha256']); c.exe = m['program']; c.start(); c.options(L.ALL); saved(c, 'other-new'); start_filled(c, 'in-other'); saved(c, 'other-filled'); exported(c, 'other-filled')
+    for name, p in (('filled', a), ('new', b)): tried(c, f'open-{name}', lambda: (c.load(p), c.keep(f'opened-{name}'), saved(c, f'other-again-{name}'), exported(c, f'other-again-{name}'))[-1]); say(name, 'opened file unchanged', L.digest(p))
+    for w in ('channel', 'optional', 'aprs'): tried(c, f'window-{w}', lambda: (c.labels(c.open(w), 'GPS/Ranging' if w == 'optional' else w), c.keep('window-' + w), c.shut())[1])
+def p_make(c, group, part):
+    """a few samples with the sample maker itself. The files are deleted, the records and pictures are kept"""
+    import json, shutil, subprocess
+    c.close(); here = os.path.dirname(os.path.abspath(__file__)); out = D + '\\make'; r = subprocess.run([sys.executable, '-I', here + '\\anytone-rdt-d578uv-make.py', sys.argv[1], f'{c.out}\\machine.json', out, 'open', group, part.replace('of', '/'), 'forward'], capture_output=True, text=True, errors='replace', env={**os.environ, 'MINUTES': '12'}); say(ascii(r.stdout).replace('\\n', '\n')); say(ascii(r.stderr[-1500:]))
+    for d in ('records', 'pictures', 'table'):
+        if os.path.isdir(f'{out}\\{d}'): shutil.copytree(f'{out}\\{d}', f'{c.out}/{d}', dirs_exist_ok=True)
+    c.start()
 def p_defaults(c, k):
     """what every list box holds in a new codeplug: one step down, a picture, and a step up again. The picture is then found among those of all choices"""
     c.options(L.ALL); jobs = [('optional', t) for t in T.OPTIONAL] + [(n, '') for n in T.WINDOWS if n not in ('device', 'friend', 'hotkey')]
@@ -277,7 +337,7 @@ def p_defaults(c, k):
 def main():
     exe, out, what = sys.argv[1:4]; os.makedirs(out, exist_ok=True); os.makedirs(D, exist_ok=True); sys.stdout = L.Tee(open(out + '/said.txt', 'w', encoding='utf-8')); say('screen:', C.screen(1920, 1080)); c = C.Cps(exe, out)
     def late(): say('too late: stopped by the clock'); W.shot(out + '/too-late.png'); c.p.kill(); os._exit(4)
-    clock = threading.Timer(600, late); clock.daemon = True; clock.start()
+    clock = threading.Timer(1320, late); clock.daemon = True; clock.start()
     try: globals()['p_' + what.split('-')[0]](c, *what.split('-')[1:])
     except C.Terms as e: say('terms are shown in', e); sys.exit(3)
     except Exception: traceback.print_exc(file=sys.stdout); c.keep('failed'); sys.exit(1)
