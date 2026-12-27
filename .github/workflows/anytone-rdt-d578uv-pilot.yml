@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        what: [watch-0of7-all, watch-1of7-all, watch-2of7-all, watch-3of7-all, watch-4of7-all, watch-5of7-all, watch-6of7-all, make-held-0of36-all, make-held-12of36-all, make-held-23of36-all, make-held-3of36-all, make-held-6of36-all, make-held-9of36-all, make-held-18of36-all, make-held-21of36-all, make-held-24of36-all, make-held-26of36-all, make-held-29of36-all, make-held-34of36-all]
+        what: [watch-0of7-all, watch-1of7-all, watch-2of7-all, watch-3of7-all, watch-4of7-all, watch-5of7-all, watch-6of7-all, make-held-0of36-all, make-held-12of36-all, make-held-23of36-all, make-held-26of36-all, make-held-2of36-all, make-held-5of36-all, make-held-8of36-all, sweep-0of6, sweep-1of6, sweep-2of6, sweep-3of6, sweep-4of6, sweep-5of6]
     timeout-minutes: 60
     defaults:
       run:

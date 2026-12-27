@@ -63,8 +63,9 @@ class Maker:
             for label, *_ in entered:
                 f = c.field(w, table, label)
                 if f: looks.setdefault(label, []).append(p.crop(*f[1:5]))
-        open(f'{s.out}\\pictures\\{s.now}-entered-{len(s.looks)}.png', 'wb').write(png(p)); said += c.ok(w)
         changed = [l for l, q in right.items() if not any(F.alike(q, x) for x in looks.get(l, []))]      # set, but changed again by what was set after it: the value that was entered doesn't count then
+        typed = {e[0]: e[2] for e in entered if len(e) > 2 and e[2]}; changed = [l for l in changed if not (l in typed and (f := c.field(w, table, l)) and c.text_in(w, f) == typed[l])]      # a text may only look otherwise because it is selected
+        open(f'{s.out}\\pictures\\{s.now}-entered-{len(s.looks)}.png', 'wb').write(png(p)); said += c.ok(w)
         s.texts.update({(name, tab, row, no, e[0]): e[2] for e in entered if len(e) > 2}); s.looks.append((name, tab, row, no, looks)); return dict(entered=entered, passed_over=passed, changed=changed, said=said)
     def do_cells(s, name, tab, cells):
         """cells of a table inside a window: tab is where to click first, a cell is x, y and its value"""

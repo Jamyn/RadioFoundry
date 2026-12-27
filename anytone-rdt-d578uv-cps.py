@@ -235,8 +235,8 @@ class Cps:
         """goes to a field without changing it"""
         if f[0] == 'combo':
             s.at(w, *f[5]); until(s.list, 1.5)                  # a long list takes time to open, and keys must not go into it
-            for _ in range(5):
-                press('esc')
+            for i in range(6):
+                press('esc') if i < 2 else s.at(w, *f[5])       # Esc doesn't close it when the focus is elsewhere, but its arrow does
                 if until(lambda: not s.list(), 0.7) and not until(s.list, 0.05): break
             else: raise Stop('the list stays open')
             time.sleep(0.05)
@@ -439,8 +439,8 @@ class Cps:
         if not q: return None
         a, b, x, y = W.rect(q); n = round((y - b - 2) / 16); time.sleep(0.08); press('esc'); time.sleep(0.1)
         if n < 2: return None                               # nothing to choose: the only line is empty or held already
-        if n < 8: return [int(u * n), n]
-        n = len(s.walk(w, f)); return [int(u * n), n] if n > 1 else [int(u * 8), 8]      # where Home and End don't choose, one of the 8 lines that show
+        if n < 8 or (name, label) == ('gpsroam', 'Zone'): return [int(u * n), n]      # Home and End only move the text cursor in the list of zones, so one of the 8 lines that show is taken
+        n = len(s.walk(w, f)); return [int(u * n), n]
     def ok(s, w):
         """presses OK and waits until the window is gone; gives what the CPS says"""
         s.button(w, 'OK'); until(lambda: not U.IsWindow(w) or not U.IsWindowVisible(w) or len(s.windows()) > 1, 6); said = s.said(); until(lambda: not U.IsWindowVisible(w), 3)

@@ -122,9 +122,11 @@ def sample(group, id, base, *steps, **more): return dict(id=f'{group}-{id}', gro
 def ready(st):
     """a step with the 5Tone window: the number of the information record comes first, and with "Remotely Kill" or "Remotely Stun" the CPS wants a record with "Remotely Wake Up" too, which goes into record 16 or 15"""
     if st[0] == 'window' and st[1] == 'scan': return [*st[:4], sorted(st[4], key=lambda v: v[0] != 'Scan List Name'), *st[5:]]      # typing the name puts Priority Channel Select back to Off
+    if st[0] == 'window' and st[1] == 'gpsroam': return [*st[:4], sorted(st[4], key=lambda v: v[0] == 'Latitude Degree'), *st[5:]]      # choosing Longtitude Degree puts Latitude Degree back to what it was
     if st[0] != 'window' or st[1] != '5tone': return st
     vs = st[4]; no = [v for v in vs if v[0] == 'Information ID NO.']; rest = [v for v in vs if v not in no]; o = next((v for l, v in vs if l == 'Information Function Option'), None); n = no[0][1] if no else [0, 16]; n = n[0] if isinstance(n, list) else int(n) - 1
     if o in ('Remotely Kill', 'Remotely Stun', [3, 7], [4, 7]): no = [['Information ID NO.', [14 if n == 15 else 15, 16]], ['Information ID', '99001'], ['Information Function Option', 'Remotely Wake Up'], ['Information ID NO.', [n, 16]]]
+    order = ['Information ID', 'Information Function Option', 'Information Decoding Response', 'Information Function Name']; rest.sort(key=lambda v: order.index(v[0]) if v[0] in order else 9)
     return [*st[:4], no + rest, *st[5:]]
 def soft(name, row, values, tab=''): return ['window', name, tab, row, [list(v) for v in values], 'soft']      # a field that is greyed out or not there is passed over, and the record says so
 # ---- every choice of every list
@@ -153,6 +155,20 @@ def sweep():
     short = lambda xs, f: [b for b in xs if b[5] <= LONG and f(b)]; longest = lambda xs: max(b[5] for b in xs)
     tabs = short(plain, lambda b: b[0] == 'optional'); rest = short(plain, lambda b: b[0] != 'optional')
     for name, xs in (('tabs', tabs), ('windows', rest)): out += rounds('sweep', name, xs, 0, longest(xs))
+    lost = {}                                               # a short key that the long keys don't have, such as Alarm or Monitor, can make the CPS grey out its long key: those choices of the long keys come again
+    for x in out:
+        for _, w, tab, row, vs, *_ in x['steps']:
+            if tab in ('Key Function', 'BT'):
+                got = dict(map(tuple, vs)); c = K.CHOICES[tab]
+                for l, v in got.items():
+                    for m in ([m for m in got if m == l.replace('Short', 'Long') or l.startswith('Handset') and m[:16] in ('Handset Long Key', ) and m[-2:] == l[-2:]] if 'Short Key' in l else []):
+                        if c[l][v[0]] not in c[m]: lost.setdefault((tab, l, m), []).append(got[m])
+    for k in range(max(map(len, lost.values()))):
+        steps = {}
+        for (tab, l, m), vs in lost.items():
+            s = steps.setdefault(tab, ({}, {})); s[0][l] = [0, len(K.CHOICES[tab][l])]
+            if k < len(vs): s[1][m] = vs[k]
+        out.append(sample('sweep', f'keys-{k + 1:02}', 'filled', *[win('optional', 1, *a.items(), *b.items(), tab=tab) for tab, (a, b) in steps.items()]))
     long = [b for b in boxes if b[5] > LONG]; most = longest(b for b in long if b[5] <= 256); out += rounds('sweep', 'long', [b for b in long if b[5] <= 256], 0, most)
     big = [b for b in long if b[5] > 256]; out += rounds('sweep', 'longest', big, 0, longest(big))
     groups = {}                                             # lists that need another setting: one row of samples for each set of settings, as some of them exclude each other

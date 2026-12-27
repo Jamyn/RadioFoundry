@@ -80,7 +80,7 @@ EDITS = [('Channel', 'delete'), ('Channel', 'ctrl', 'u'), ('Channel', 'ctrl', 'i
 def samples():
     out = []
     for n in range(1, 25):
-        r = random.Random(f'D578UV held back {n}'); steps = ([['band', 0, 13]] if n % 6 == 0 else []) + [['import', lines(r)], aprs(r)] + windows(r) + cells(r); steps.append(['friend', [x[1] for x in r.sample(next(s[1] for s in steps if s[0] == 'import')['DigitalContactList'], 2)], []])
+        r = random.Random(f'D578UV held back {n}'); steps = ([['band', 0, 13]] if n % 6 == 0 else []) + [['import', lines(r)], aprs(r)] + windows(r) + cells(r); steps.append(['friend', [x[1] for x in r.sample(next(s[1] for s in steps if s[0] == 'import')['DigitalContactList'][3:], 1)], []])
         if n % 5 == 0: steps.append(['operation', 'talker_alias', 'All Checked'])
         out.append(S.sample('random', f'{n:02}', 'new', *steps))
     for n in range(1, 13):
