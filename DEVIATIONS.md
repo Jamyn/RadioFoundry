@@ -37,3 +37,10 @@ Written before the samples they affect were made. None of them comes from lookin
 | Section | What changed | Why |
 |---|---|---|
 | 8, step 7 | The check program was corrected after its first run on the held-back samples, and run again | It looked up channel modes under the wrong channel. [check/RESULT.md](check/RESULT.md) has the evidence, which doesn't come from the decoder. The first output is kept |
+
+## The reader
+
+| Section | What changed | Why |
+|---|---|---|
+| 3 | The new reader was written by a fresh AI session from [layout/](layout/), the open samples, the bundle's notes, the guide and [pilot.txt](pilot.txt), in a current checkout of the repository | The plan names only the layout. The samples were used to test the reader, and `pilot.txt` shows which icon the CPS's numbers mean. The checkout holds RadioFoundry's spec of its own codeplug, which the output side needs. The session reports that it took no `.g77` position or encoding from it |
+| 3 | A tool on the PC showed that session a few lines from the session that ran the check: that the layout and the older reader agree on nearly everything, that the samples back the layout where they differ, and that a user's file differs from the samples in four areas | Not intended, and reported by the session itself. The lines held no position, encoding or value. All but the APRS part of the reader was written before |
