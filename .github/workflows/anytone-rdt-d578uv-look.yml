@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        what: [x-keys, x-text, x-export, x-new, x-grids, x-screen]
+        what: [x-pictures]
     timeout-minutes: 20
     defaults:
       run:

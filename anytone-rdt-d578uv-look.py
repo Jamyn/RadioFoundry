@@ -50,6 +50,11 @@ def x_export(c):
     for f in files(t): print('new file:', os.path.basename(f), os.path.getsize(f))
     for f in files(t):
         if f.lower().endswith(('.csv', '.lst', '.txt')): open(f'{c.out}/export-{os.path.basename(f)}.txt', 'wb').write(open(f, 'rb').read())
+def x_pictures(c):
+    """looks at the picture windows, one after another, and stops at the first that does not close with its close box"""
+    for i in sorted(C.LOOK_ONLY):
+        ok = c.look_only(i); print('look only', i, 'closed' if ok else 'NOT CLOSED, stopping'); c.keep(f'after-{i}')
+        if not ok: break
 def x_new(c):
     c.menu(2); time.sleep(3); print('alive', c.alive(), 'same window', U_ok(c), [(W.cls(t), W.rect(t)) for t in W.top(c.pid)]); W.shot(c.out + '/new.png')
 def x_grids(c):

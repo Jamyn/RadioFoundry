@@ -4,6 +4,7 @@
 import ctypes, importlib, json, os, re, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); W = importlib.import_module('anytone-rdt-d578uv-win'); U = W.U
 REFUSED = {27, 31, 32, 37, 42, 43, 46, 47}       # Set COM, Read From Radio, Write To Radio, APRS Information Manager, Firmware Upgrade, Boot Image, Standby pictures
+LOOK_ONLY = {43, 46, 47}                         # Boot Image, Standby pictures: may be opened to look; nothing in them is pressed
 REFUSED_NODES = {(0, 0, 10)}                     # Local Information: it opens the communication port as soon as it is clicked
 TERMS = re.compile(r'licen[sc]e|agreement|terms of|disclaimer|\bi accept\b', re.I)
 class KI(ctypes.Structure): _fields_ = [('vk', ctypes.c_ushort), ('scan', ctypes.c_ushort), ('flags', ctypes.c_ulong), ('time', ctypes.c_ulong), ('extra', ctypes.c_size_t)]
@@ -74,6 +75,13 @@ class Cps:
     def menu(s, i):
         if i in REFUSED or i not in s.known: raise Stop(f'menu item {i} is refused')
         W.post(s.main, 0x111, i)
+    def look_only(s, i):
+        """opens a picture window, writes it down, and closes it with its own close box. True only if that worked and nothing else came up"""
+        if i not in LOOK_ONLY: raise Stop(f'menu item {i} is not for looking')
+        if s.windows(): raise Stop('another window is open')
+        W.post(s.main, 0x111, i); w = s.popup(); s.keep(f'look-{i}')
+        if not w or len(s.windows()) != 1 or W.cls(w) == '#32770': return False
+        _, y0, x1, _ = W.rect(w); s.mouse(x1 - 22, y0 + 15); return bool(until(lambda: not s.windows(), 5))
     def popup(s, seconds=6, but=()):
         r = until(lambda: next((w for w in s.windows() if w not in but), None), seconds); time.sleep(0.4); return r
     def shut(s, limit=8):
