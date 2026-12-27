@@ -92,7 +92,6 @@ def until(f, seconds, step=0.1):
         r = f()
         if r or time.time() > end: return r
         time.sleep(step)
-NEXT = {'Latitude Degree': ('shift', 'tab')}                # leaving the minutes, which come next, puts the degrees back to what they were, so from there the focus goes the other way
 def any_of(f, fields): return any(g[1] <= f[1] and g[2] <= f[2] and f[1] + f[3] <= g[1] + g[3] and f[2] + f[4] <= g[2] + g[4] for g in fields)
 class Cps:
     def __init__(s, exe, out): s.exe, s.out, s.n, s.asked_on = exe, out, 0, []; U.SetCaretBlinkTime(0xffffffff); os.makedirs(out, exist_ok=True); s.start()
@@ -281,18 +280,17 @@ class Cps:
                 now = new
         else: s.pick(w, f, i, of)
     def tone(s, w, f, value):
-        """a DCS code. Home and End don't choose in this list, so the box is read, the arrow key goes the way that is left, and the box is read again until it says the right code"""
-        place = lambda t: int(t[1:4], 8) + 512 * (t[4] == 'I') if t and re.fullmatch('D[0-7]{3}[NI]', t) else None; got = []
-        for _ in range(8):                                  # D000N to D777N, then D000I to D777I
-            t = (s.text_in(w, f) or '').strip(); got.append(t)
-            if t == value: return
-            if place(t) is None: time.sleep(0.4); continue   # the list is just coming up
-            s.focus(w, f); now = s.crop(w, f); n = place(value) - place(t)
-            for _ in range(abs(n)):
-                press('down' if n > 0 else 'up'); new = s.settle(w, f, now, 0.4)
-                if F.alike(new, now): break                  # a lost key: read again where it stands
-                now = new
-        raise Stop(f'the code does not come, read: {got}')
+        """a DCS code, D000N to D777N, then D000I to D777I. The list may jump back to the code that the channel had, a moment after it came up, so its ends have to look the same twice before the way is counted. The box can't be read by the clipboard; make.py compares the code with the export"""
+        for left in range(4, 0, -1):
+            try:
+                for _ in range(6):
+                    a = s.ends(w, f); time.sleep(0.5); b = s.ends(w, f)
+                    if F.alike(a[0], b[0]) and F.alike(a[1], b[1]): return s.choose(w, f, int(value[1:4], 8) + 512 * (value[4] == 'I'), 1024)
+                raise Stop('the ends of the list change')
+            except Crash: raise
+            except Stop:
+                if left == 1: raise
+                time.sleep(0.5)
     def pick(s, w, f, i, of):
         """opens the list and clicks its choice i. A list opens with 8 lines of 16 pixels at most, so its height tells how many choices there are"""
         s.at(w, *f[5]); q = until(s.list, 1.5)
@@ -364,6 +362,7 @@ class Cps:
         if record: time.sleep(0.4); s.line(row)
         w = s.popup(); want = f'{title}---' if record else title
         if not w or not W.text(w).startswith(want) or (not record and W.text(w) != title): s.keep('stopped-' + name); raise Stop(f'window of {name} did not open')
+        if name == 'gpsdeg': s.at(w, 298, 123); time.sleep(0.3)      # its second tab, with the place in decimal degrees
         U.SetCursorPos(W.rect(w)[0] + 90, W.rect(w)[1] + 12); time.sleep(0.05); return w      # lists mark the line under the mouse, which looks like a field
     def labels(s, w, name):
         """the fields of an open window by their labels; name is a window or a tab of Optional Setting. A field that the table doesn't have stops the script"""
@@ -411,7 +410,9 @@ class Cps:
                 time.sleep(0.05); after = s.look(w, f); s.text = s.text_in(w, f)
                 if s.text == value or not value.strip() or not F.alike(before, after): break      # a box that can't be used now keeps what it shows
             else: raise Nothing(f'{label} takes nothing')
-        press(*NEXT.get(label, ('tab',))); time.sleep(0.1); return s.said()
+        if (name, label) == ('gpsroam', 'Latitude Degree'): s.focus(w, s.field(w, name, 'Radius'))      # leaving the minutes, which come next, puts the degrees back to what they were, so the focus must not go there
+        else: press('tab')
+        time.sleep(0.1); return s.said()
     def count(s, w, f):
         """how many lines an opened list shows: 8 stands for 8 or more"""
         s.at(w, *f[5]); q = until(s.list, 1.5)

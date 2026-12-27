@@ -45,7 +45,7 @@ def windows(r):
     out = []; places = dict(sorted(places.items(), key=lambda x: x[0][0] not in ('offset', 'aes', 'arc4', 'code', 'dtmf')))      # what other windows choose from comes first
     for (w, tab), fs in places.items():
         name = tab or w; many = w in S.RECORDS
-        for row in (1, 2, 3) if many else (1,):
+        for row in (4, 5, 6) if w == 'gpsdeg' else (1, 2, 3) if many else (1,):
             got = {t: value(r, name, t, k) for t, k in fs if t not in T.EDITABLE or w == 'code'}
             if w == 'aes': got = {'Encryption Id': str((1, r.randint(2, 6), r.randint(8, 255))[row - 1]), **got}
             if w == 'arc4': got = {'No.': str(r.randint(2 + 80 * (row - 1), 80 * row)), **got}

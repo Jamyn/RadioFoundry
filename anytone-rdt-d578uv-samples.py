@@ -90,7 +90,7 @@ def single():
             elif name in ('zone', 'scan'): places = [('filled', 1, [n - 1, n] if label == 'B Channel' else [1, n]), ('filled', 3, [n - 2, n - 1])]      # the third zone and scan list have one member less; zone 1 has its B channel in the middle
             else: places = [('filled', 1, [1, n]), ('filled', 3 if name in RECORDS else 1, [n - 1, n])]
         elif (window, label) == ('contact', 'Call Type'): places = [('filled', 1, 'Private Call'), ('filled', 5, 'Group Call')]      # there has to be one group call, and there can be one All Call only, which is contact 5
-        else: places = [('filled', 1, a), ('filled', 3, b)] if window in FIRST | {'gpsroam'} else [('new', 1, a), ('filled', 3 if window in RECORDS else 1, b)]
+        else: places = [('filled', 1, a), ('filled', 3, b)] if window in FIRST | {'gpsroam', 'gpsdeg'} else [('new', 1, a), ('filled', 3 if window in RECORDS else 1, b)]
         for i, (base, row, v) in enumerate(places):
             pre = [list(x) for x in needs]
             if window == 'channel':
@@ -146,7 +146,7 @@ def list_boxes():
         elif k == 'other' and (name, t) in counts: n = counts[(name, t)]
         elif k == 'other' and isinstance(K.CHOICES.get(name, {}).get(t), int): n = K.CHOICES[name][t]
         else: continue
-        if n > 1: out.append((w, tab, 2 if w == 'channel' and t in ANALOG else 1, needs, t, n))
+        if n > 1: out.append((w, tab, 2 if w == 'gpsdeg' or w == 'channel' and t in ANALOG else 1, needs, t, n))
     return out
 def rounds(group, name, boxes, first, last, start='filled'):
     """sample k gives every list its choice number k, moved on by another amount for every list, so that no two lists go in step"""
@@ -259,7 +259,7 @@ def text_fields(): return [(w, tab, t, V.TEXTS[tab or w][t]) for w, tab, t in V.
 def texts():
     out = []; filled = {'sms', 'book'}
     for w, tab, t, v in text_fields():
-        name = tab or w; needs = NEEDS.get(name, {}).get(t, []); base = 'filled' if w in FIRST | {'gpsroam'} else 'new'
+        name = tab or w; needs = NEEDS.get(name, {}).get(t, []); base = 'filled' if w in FIRST | {'gpsroam', 'gpsdeg'} else 'new'
         if v.get('free'):
             m = v['most']; full = ''.join(chr(65 + i % 26) if i % 3 else str(i % 10) for i in range(m))
             for i, x in (('one', 'Q'), ('full', full), ('less', full[:-1]), ('accents', (ACCENTS * 8)[:min(m, 15)]), ('cyrillic', OTHER['cyrillic']), ('mixed', 'A' + OTHER['greek'] + 'B' + OTHER['chinese']), ('signs', ' ,;"|\'<&>'[:m]), ('spaces', ' A B '[:m]), ('empty', '')): out.append(sample('text', f'{slug(name)}-{slug(t)}-{i}', base, win(w, 1, *needs, (t, x), tab=tab)))

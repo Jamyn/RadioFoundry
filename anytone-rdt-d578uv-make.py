@@ -59,12 +59,12 @@ class Maker:
         no = record_no(values); looks = {}
         if no is not None: said += c.put(w, '5tone', 'Information ID NO.', [no, 16])      # other settings go back to record 1
         for _ in range(2):                                    # a field with the focus looks otherwise, so each is taken twice, with the focus elsewhere
-            time.sleep(0.1); C.press(*C.NEXT.get(entered[-1][0] if entered else '', ('tab',))); time.sleep(0.1); p = c.picture(w)
+            time.sleep(0.1); C.press('tab'); time.sleep(0.1); p = c.picture(w)
             for label, *_ in entered:
                 f = c.field(w, table, label)
                 if f: looks.setdefault(label, []).append(p.crop(*f[1:5]))
         changed = [l for l, q in right.items() if not any(F.alike(q, x) for x in looks.get(l, []))]      # set, but changed again by what was set after it: the value that was entered doesn't count then
-        typed = {e[0]: e[2] for e in entered if len(e) > 2 and e[2]}; changed = [l for l in changed if not (l in typed and (f := c.field(w, table, l)) and c.text_in(w, f) == typed[l])]      # a text may only look otherwise because it is selected
+        typed = {e[0]: e[2] for e in entered if len(e) > 2 and e[2]}; changed = [l for l in changed if not (l in typed and name != 'gpsroam' and (f := c.field(w, table, l)) and c.text_in(w, f) == typed[l])]      # a text may only look otherwise because it is selected
         open(f'{s.out}\\pictures\\{s.now}-entered-{len(s.looks)}.png', 'wb').write(png(p)); said += c.ok(w)
         s.texts.update({(name, tab, row, no, e[0]): e[2] for e in entered if len(e) > 2}); s.looks.append((name, tab, row, no, looks)); return dict(entered=entered, passed_over=passed, changed=changed, said=said)
     def do_cells(s, name, tab, cells):
@@ -140,8 +140,19 @@ class Maker:
         for st in x['steps']: r['steps'].append(dict(step=st, **s.step(*st)))
         p = f"{s.out}\\samples\\{x['id']}.rdt"; s.c.save(p); r.update(digest(p)); r['like_base'] = r['sha256'] == base['sha256']; title = W.text(s.c.main); made = time.time()
         s.fresh(); s.c.load(p); again = f'{s.tmp}\\again.rdt'; s.c.save(again); r['saved_again'] = digest(again); r['saved_again_same'] = r['saved_again']['sha256'] == r['sha256']; r['title'] = [title.split('[:')[0], W.text(s.c.main).split('[:')[0]]
-        e = f"{s.out}\\exports\\{x['id']}"; s.c.exports(e); r['asked'] = list(s.c.asked_on); r['import_differs'] = [list(map(ascii, q)) for d in s.written for q in G.compare(d, e)]; r['read_again'] = s.read_again(x['id']); r['seconds'] = [round(made - began), round(time.time() - made)]
+        e = f"{s.out}\\exports\\{x['id']}"; s.c.exports(e); r['asked'] = list(s.c.asked_on); r['import_differs'] = [list(map(ascii, q)) for d in s.written for q in G.compare(d, e)]; s.tones(x['steps'], e); r['read_again'] = s.read_again(x['id']); r['seconds'] = [round(made - began), round(time.time() - made)]
         return r
+    def tones(s, steps, e):
+        """the last DCS codes that were chosen in channel windows have to be those of the export, unless the channel has none now or was moved"""
+        want = {}
+        for what, *a in steps:
+            if what in ('import', 'edit', 'new', 'open', 'last', 'default-channel'): want = {}
+            elif what == 'window' and a[0] == 'channel': want.update({(str(a[2]), l): v for l, v in a[3] if l in ('Decode Tone', 'Encode Tone')})
+        if not want: return
+        rows = G.read(e + '\\Channel.CSV'); head = rows[0]; got = {r[0]: r for r in rows[1:]}
+        for (no, l), v in want.items():
+            t = got[no][head.index('CTCSS/DCS ' + l[:6])]
+            if t.startswith('D') and t != v: raise C.Stop(f'{l} of channel {no}: {t} in the export, not {v}')
     def read_again(s, name):
         """opens the windows of the steps again and tells whether each field looks as it did when it was entered"""
         out = []; done = {}

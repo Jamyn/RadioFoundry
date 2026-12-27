@@ -45,7 +45,7 @@ def main():
     fields, lists, cells = held_by(); o = ['| Field | Open samples | Held-back samples |', '|---|---|---|']; none = []
     for w, tab, l in V.fields():
         if V.kind(w, tab, l) == 'shown': continue
-        a, b = (f.get((tab or w, l), {}) for f in fields); what = f'{tab or T.PLACES[w][0]}: {l}'.replace('|', '/')
+        a, b = (f.get((tab or w, l), {}) for f in fields); what = f'{tab or T.PLACES[w][0]}{", tab ddd.ddddd" * (w == "gpsdeg")}: {l}'.replace('|', '/')
         o.append(line(what, a, b))
         if not a or not b: none.append(what)
     for what, a, b in [(what, *(d.get(n, {}) for d in lists)) for what, n, _ in TABLES] + [(what, *(d.get((w, str(tab)), {}) for d in cells)) for what, w, tab in CELLS]:
