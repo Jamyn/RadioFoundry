@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        what: [window2, hotkey, modelkept, analog]
+        what: [window2, hotkey, analog]
     timeout-minutes: 25
     defaults:
       run:

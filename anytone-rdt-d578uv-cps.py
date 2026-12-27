@@ -280,7 +280,7 @@ class Cps:
             x, y = f[1] + 4, f[2] + 4
             if s.ticked(w, x, y) != value: s.at(w, x, y)
             if s.ticked(w, x, y) != value: raise Stop(f'{label} could not be ticked')
-        elif f[0] == 'combo':
+        elif f[0] == 'combo' and label not in T.EDITABLE:
             if isinstance(value, tuple): s.choose(w, f, *value)
             else: c = K.CHOICES[name][label]; s.choose(w, f, c.index(value), len(c))
         else: s.focus(w, f); press('ctrl', 'a'); press('delete'); type_text(value)

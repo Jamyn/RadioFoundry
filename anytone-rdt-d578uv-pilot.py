@@ -134,29 +134,44 @@ def lists(c, w, name, prefix, skip=()):
         t = f'{prefix}-{label}'.replace('/', '-').replace(' ', '-'); q = drop(c, w, *f[5], t); C.press('esc'); time.sleep(0.15)
         if q and W.rect(q[-1])[3] - W.rect(q[-1])[1] >= 130:
             rows = c.walk(w, f); open(f'{c.out}/{t}-all.png', 'wb').write(L.sheet(rows)); say(t, len(rows), 'choices')
+def tones(c, w, label, first):
+    """every choice of a tone list, from this one on, downwards"""
+    c.put(w, 'channel', label, first); f = c.field(w, 'channel', label); c.focus(w, f); time.sleep(0.1); C.press('esc'); now = c.crop(w, f); rows = [now]
+    while len(rows) < 1200:
+        C.press('down'); n = c.settle(w, f, now, 0.4)
+        if F.alike(n, now): break
+        rows.append(n); now = n
+    return rows
 def p_analog(c):
     """the analog half of the channel window, on a filled codeplug"""
-    start_filled(c); LEAVE = ('Channel Type', 'CTCSS/DCS Decode', 'CTCSS/DCS Encode')
-    w = c.open('channel', 2); c.put(w, 'channel', 'Channel Type', 'A-Analog'); c.keep('analog'); lists(c, w, 'channel', 'analog', LEAVE)
-    for t in ('CTCSS', 'DCS'):
-        c.put(w, 'channel', 'CTCSS/DCS Decode', t); c.keep('decode-' + t); f = c.field(w, 'channel', 'Decode Tone'); rows = c.walk(w, f); open(f'{c.out}/decode-{t}.png', 'wb').write(L.sheet(rows)); say('decode', t, len(rows))
-        c.put(w, 'channel', 'CTCSS/DCS Encode', t); f = c.field(w, 'channel', 'Encode Tone'); rows = c.walk(w, f); open(f'{c.out}/encode-{t}.png', 'wb').write(L.sheet(rows)); say('encode', t, len(rows)); c.keep('both-' + t)
-    lists(c, w, 'channel', 'tones', LEAVE); c.keep('end'); fs = c.labels(w, 'channel')
-    for label in ('Squelch Mode', 'Optional Signal', 'PTT ID', 'Scrambler Set'):
-        f = c.field(w, 'channel', label); q = drop(c, w, *f[5], 'x'); n = (W.rect(q[-1])[3] - W.rect(q[-1])[1] - 2) // 16; C.press('esc'); time.sleep(0.1)
-        for i in range(min(n, 8)):
-            try: c.pick(w, c.field(w, 'channel', label), i, n); C.press('tab'); time.sleep(0.2); c.keep(f'{label.replace(" ", "-")}-{i}'); say(label, i, 'now greyed', [k for k, v in c.labels(w, 'channel').items() if v[0] == 'off'], c.said())
-            except C.Stop as e: say(label, i, e); break
-    c.keep('last'); say('ok says', c.ok(w)); saved(c, 'analog'); exported(c, 'analog-export')
+    start_filled(c); w = c.open('channel', 2); c.put(w, 'channel', 'Channel Type', 'A-Analog')
+    for t, first in (('CTCSS', '62.5'), ('DCS', 'D000N')):
+        c.put(w, 'channel', 'CTCSS/DCS Decode', t); rows = tones(c, w, 'Decode Tone', first); open(f'{c.out}/decode-{t}.png', 'wb').write(L.sheet(rows)); say('decode', t, len(rows)); c.keep('decode-' + t)
+    c.shut(); w = c.open('channel', 2); fs = c.labels(w, 'channel')
+    for label in ('Squelch Mode', 'Optional Signal', 'PTT ID', 'Scrambler Set', 'Channel Type'):
+        for v in ([5, 16] if label == 'Scrambler Set' else range(4)):
+            try:
+                f = c.field(w, 'channel', label)
+                if label == 'Scrambler Set': rows = c.walk(w, f); open(f'{c.out}/scrambler.png', 'wb').write(L.sheet(rows)); say('scrambler', len(rows)); c.choose(w, f, min(v, len(rows) - 1), len(rows))
+                else: q = drop(c, w, *f[5], 'x'); n = (W.rect(q[-1])[3] - W.rect(q[-1])[1] - 2) // 16; C.press('esc'); time.sleep(0.1); c.pick(w, c.field(w, 'channel', label), v, n)
+                C.press('tab'); time.sleep(0.2); c.keep(f'{label.replace(" ", "-")}-{v}'); say(label, v, 'now greyed', [k for k, x in c.labels(w, 'channel').items() if x[0] == 'off'], c.said())
+            except C.Stop as e: say(label, v, e); C.press('esc'); break
+    c.shut(); w = c.open('channel', 2); c.put(w, 'channel', 'Optional Signal', '5Tone'); lists(c, w, 'channel', 'five', ('Channel Type', 'CTCSS/DCS Decode', 'CTCSS/DCS Encode', 'Decode Tone', 'Encode Tone'))
+    for label, v in (('Decode Tone', '100.0'), ('Encode Tone', 'D131I'), ('Custom CTCSS', '123.4'), ('Compander', True), ('Reverse', True)): say(label, c.put(w, 'channel', label, v))
+    c.keep('last'); say('ok says', c.ok(w)); saved(c, 'analog'); exported(c, 'analog-export'); w = c.open('channel', 2); c.keep('last-again')
 def p_window2(c):
     """lists and tables that the import didn't take, by window; then how the CPS exports them"""
     start_filled(c); exported(c, 'before'); w = c.open('scan'); c.put(w, 'scan', 'Priority Channel Select', K.CHOICES['scan']['Priority Channel Select'][3]); c.put(w, 'scan', 'Priority Channel 1', (2, 4)); c.put(w, 'scan', 'Priority Channel 2', (3, 4))
     for label, v in (('Look Back Time A[s]', '2.2'), ('Look Back Time B[s]', '3.3'), ('Dropout Delay Time[s]', '0.7'), ('Dwell Time[s]', '4.9'), ('Digi Group Hold Times', '30min'), ('Digi Pri Hold Times', '4s'), ('Revert Channel', 'Last Used')): c.put(w, 'scan', label, v)
     c.keep('scan'); say('scan', c.ok(w))
     for name in ('aes', 'arc4'):
-        w = c.open(name); f = F.fields(c.picture(w)); rows = c.walk(w, f[0]); say(name, len(rows)); open(f'{c.out}/{name}-numbers.png', 'wb').write(L.sheet(rows)); c.choose(w, f[0], 4, len(rows)); C.press('tab'); time.sleep(0.2); f = F.fields(c.picture(w)); out = []
-        for t in ('0123456789ABCDEF' * 5, 'XYZ-123', '12AB'): c.focus(w, f[1]); C.press('ctrl', 'a'); C.press('delete'); C.type_text(t); out.append((t, L.copied())); C.press('tab'); out.append(c.said()); c.keep(f'{name}-key')
-        c.focus(w, f[1]); C.press('ctrl', 'a'); C.press('delete'); C.type_text('0123456789ABCDEF' * 4); C.press('tab'); say(name, out, 'ok says', c.ok(w)); c.keep(f'{name}-list')
+        key = {'aes': 'Encryption Key', 'arc4': 'Encryption ID'}[name]; number = {'aes': 'Encryption Id', 'arc4': 'No.'}[name]
+        for row, n in ((1, '5'), (2, '255'), (3, '256'), (4, '999')):
+            w = c.open(name, row); out = [c.put(w, name, number, n)]
+            for t in ('XYZ-123', '12AB', '0123456789ABCDEF' * 5):
+                out.append(c.put(w, name, key, t)); c.focus(w, c.field(w, name, key)); out.append((t, L.copied())); C.press('tab'); time.sleep(0.1); out.append(c.said())
+            c.keep(f'{name}-{row}'); say(name, row, n, out, 'ok says', c.ok(w))
+        c.keep(f'{name}-list')
     w = c.open('offset'); c.focus(w, F.fields(c.picture(w))[0]); C.press('ctrl', 'a'); C.type_text('7.60000'); C.press('tab'); say('offset', c.ok(w)); w = c.open('offset', 2); c.focus(w, F.fields(c.picture(w))[0]); C.press('ctrl', 'a'); C.type_text('0.6'); C.press('tab'); say('offset', c.ok(w))
     w = c.open('zone'); c.put(w, 'zone', 'B Channel', (1, 2)); say('zone', c.ok(w)); w = c.open('contact', 3); c.keep('contact-3'); c.shut(); w = c.open('group')
     c.button(w, '>>'); c.keep('group'); say('group', c.ok(w)); saved(c, 'windows'); exported(c, 'windows')
@@ -164,7 +179,7 @@ def p_hotkey(c):
     """the tables of the Hot Key window, of 2Tone Decode and of the power-on text: what a click on a cell opens"""
     start_filled(c); w = c.open('hotkey')
     def cell(name, x, y, double=False):
-        c.at(w, x, y, double=double); time.sleep(0.3); W.shot(f'{c.out}/{name}.png'); f = [f for f in F.fields(c.picture(w)) if f[0] == 'combo']; say(name, 'lists', f)
+        c.at(w, x, y); time.sleep(0.1); c.at(w, x, y, double=True); time.sleep(0.4); W.shot(f'{c.out}/{name}.png'); f = [f for f in F.fields(c.picture(w)) if f[0] == 'combo']; say(name, 'lists', f)
         if f:
             q = drop(c, w, *f[0][5], name + '-list'); C.press('esc'); time.sleep(0.1)
             if q:
@@ -174,10 +189,10 @@ def p_hotkey(c):
     for i, x in enumerate((118, 194, 270, 345, 420, 495, 640)): cell(f'key-{i}', x, 103)
     c.keep('keys'); cell('mode-call', 118, 122)
     for i, x in enumerate((194, 270, 345, 420, 495, 640)): cell(f'call-{i}', x, 122)
-    c.keep('keys-end'); say(c.ok(w)); w = c.open('2tone'); c.at(w, 320, 44); time.sleep(0.3); c.keep('decode')
-    for i, x in enumerate((97, 180, 295, 480)): cell(f'decode-{i}', x, 103); C.type_text(('700.5', '1000.0', 'x', 'DEC A')[i]); time.sleep(0.2)
+    c.keep('keys-end'); c.at(w, 118, 122, double=True); time.sleep(0.2); C.press('down'); time.sleep(0.3); c.keep('keys-down'); C.type_text('C'); time.sleep(0.3); c.keep('keys-typed'); say(c.ok(w)); w = c.open('2tone'); c.at(w, 320, 44); time.sleep(0.3); c.keep('decode')
+    for i, x in enumerate((97, 180, 295, 480)): cell(f'decode-{i}', x, 103); C.press('ctrl', 'a'); C.type_text(('700.5', '1000.0', 'x', 'DEC A')[i]); time.sleep(0.2)
     C.press('tab'); c.keep('decode-typed'); say(c.said(), c.ok(w)); w = c.open('2tone'); c.at(w, 320, 44); time.sleep(0.3); c.keep('decode-again'); c.shut(); w = c.open('optional'); c.tab(w, 'Power-on')
-    f = c.labels(w, 'Power-on')['Power-on Interface']; c.choose(w, f, 1, 3); c.at(w, 331, 163); C.type_text('PILOT'); time.sleep(0.2); c.keep('power'); C.press('home'); C.press('shift', 'end'); C.type_text('ZZ'); c.keep('power-2'); c.shut(); saved(c, 'hotkey'); exported(c, 'hotkey')
+    f = c.labels(w, 'Power-on')['Power-on Interface']; c.choose(w, f, 1, 3); c.at(w, 331, 163); [(C.type_text(x), time.sleep(0.25)) for x in 'PILOT TEXT LONG']; c.keep('power'); c.at(w, 331, 180); [(C.type_text(x), time.sleep(0.25)) for x in 'SECOND']; c.keep('power-2'); c.shut(); saved(c, 'hotkey'); exported(c, 'hotkey')
 def p_modelkept(c):
     """whether the CPS keeps the model D578UVII, in the window and in the file"""
     c.options(L.ALL); c.menu(11); w = c.popup(); fs = [f for f in F.fields(c.picture(w)) if f[0] == 'combo']; c.choose(w, fs[0], 1, 2); C.press('tab'); c.choose(w, fs[1], 6, 14); C.press('tab'); c.button(w, 'OK'); c.box('Frequency data will be cleared.', 'OK'); time.sleep(0.6); say(c.said()); p = saved(c, 'model-ii')

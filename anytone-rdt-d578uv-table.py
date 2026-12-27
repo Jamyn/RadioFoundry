@@ -93,4 +93,5 @@ PLACES = {'channel': ('Channel', 1, 'Channel Information Edit'), 'zone': ('Zone'
     'digital': ('Digital Contact List 1', 1, 'Digital Contact Edit'), 'friend': ('Friend List', 0, 'Friend List Edit'), 'alias': ('Talk Alias Settings', 0, 'Talk Alias Settings'), 'book': ('Analog Address Book', 1, 'Analog Address Book Edit'), '5tone': ('5Tone Setting', 0, '5Tone'),
     '2tone': ('2Tone Setting', 0, '2Tone'), 'dtmf': ('DTMF Setting', 0, 'DTMF')}
 TABS = list(OPTIONAL)
+EDITABLE = {'Decode Tone', 'Encode Tone', 'Encryption Id', 'No.'}      # list boxes that take typed text; End and Home only move the text cursor in them
 TALL = {'Content', 'Digipeater Path', 'Enter Your Sending Text', 'GPS Template Text', 'standard (shown only)', 'found contacts'}      # text areas higher than a line
