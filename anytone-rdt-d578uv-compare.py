@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 The RadioFoundry Authors
+"""compare.py <folder with the tables of all jobs> <output folder>: puts the tables of the two runners side by side. A sample is accepted only if both made it with the same SHA-256.
+Tables of samples that are held back hold only names and hashes. Ends with an error if a sample failed, is missing on one runner or differs, also from the table of an earlier run that is on the branch."""
+import csv, os, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+def rows(path):
+    with open(path, encoding='utf-8', newline='') as f: r = list(csv.reader(f, delimiter='\t', quoting=csv.QUOTE_NONE))
+    return [dict(zip(r[0], x)) for x in r[1:]]
+def join(tables):
+    """tables: (order, rows). Gives {sample: {order: row}}; the baselines, which every job makes, must be the same in all jobs"""
+    out = {}
+    for order, rs in tables:
+        for r in rs:
+            old = out.setdefault(r['sample'], {}).get(order)
+            if old and old['sha256'] != r['sha256']: r = {**r, 'sha256': 'differs between jobs'}
+            out[r['sample']][order] = r
+    return out
+def verdict(two):
+    a, b = (two.get(o, {}).get('sha256') for o in ('forward', 'backward'))
+    return 'missing' if not a or not b else 'failed' if 'failed' in (a, b) else 'same' if a == b and len(a) == 64 else 'differs'
+def main():
+    found, out = sys.argv[1:3]; os.makedirs(out, exist_ok=True); sets = {}; bad = 0
+    for d in sorted(os.listdir(found)):                       # public-<kind>-<build>-...-<order>
+        _, kind, build, *_, order = d.split('-')
+        for f in sorted(os.listdir(f'{found}/{d}')):
+            if f.endswith('.tsv'): sets.setdefault((kind, build), []).append((order, rows(f'{found}/{d}/{f}')))
+    for (kind, build), tables in sets.items():
+        all = join(tables); held = kind == 'held'; head = ['sample', 'sha256', 'result'] if held else ['sample', 'group', 'sha256', 'size', 'baseline', 'result', 'other_sha256', 'attempts', 'saved_again', 'build', 'program_sha256', 'installer_sha256', 'windows', 'code_page', 'locale', 'commit', 'run']; count = {}
+        file = f'anytone-rdt-d578uv-hashes-{"held-back" if held else kind}-{build}.tsv'; before = {r['sample']: r['sha256'] for r in rows(f'{HERE}/{file}')} if os.path.exists(f'{HERE}/{file}') else {}; again = [n for n in all if n in before]
+        if again: other_day = [n for n in again if (all[n].get('forward') or all[n]['backward'])['sha256'] != before[n]]; bad += len(other_day); print(kind, build, 'made before:', len(again), 'now with another hash:', other_day)
+        with open(f'{out}/{file}', 'w', encoding='utf-8', newline='\n') as f:
+            f.write('\t'.join(head) + '\n')
+            for name in sorted(all):
+                two = all[name]; v = verdict(two); count[v] = count.get(v, 0) + 1; r = two.get('forward') or two['backward']; other = two.get('backward', {}); bad += v != 'same'
+                more = dict(result=v, other_sha256='' if v == 'same' else other.get('sha256', ''), attempts='/'.join(two.get(o, {}).get('attempt', '-') for o in ('forward', 'backward')))
+                f.write('\t'.join({**r, **more}.get(h, '') for h in head) + '\n')
+        print(kind, build, count)
+    if not sets: raise SystemExit('no tables')
+    sys.exit(1 if bad else 0)
+if __name__ == '__main__': main()

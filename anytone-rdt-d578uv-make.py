@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 The RadioFoundry Authors
-"""make.py <program> <machine.json> <folder> <open|held> <groups, or all> <part>/<parts> <forward|backward>
+"""make.py <program> <machine.json> <folder> <open|held> <groups, or all> <part>/<parts> <forward|backward> <all, or how many of each group>
 
 Makes samples with the CPS. Each sample starts from a baseline file that is opened first, then its steps are done in the windows or by the CPS's import, and it is saved.
 Then the baseline is opened, the sample is opened again, saved a second time, exported, and the windows of its steps are read again. A .rdt file is only ever hashed, counted and compared as a whole.
@@ -20,13 +20,29 @@ class Maker:
     # steps: each gives what it entered, and what the CPS said
     def do_import(s, data):
         d = f'{s.tmp}\\in{s.n}'; s.n += 1; os.makedirs(d); G.write(d, data); s.written.append(d); return dict(lists={k: len(v) for k, v in data.items()}, said=s.c.imports(d + '\\all.LST'))
-    def do_window(s, name, tab, row, values):
-        c = s.c; w = c.open(name, row); table = tab or name; said = []; entered = []
+    def do_window(s, name, tab, row, values, soft=''):
+        c = s.c; w = c.open(name, row); table = tab or name; said = []; entered = []; passed = []
         if tab: c.tab(w, tab)
         c.labels(w, table)                                    # a field that the table doesn't have stops the sample
-        for label, v in values: said += c.put(w, table, label, v); entered.append([label, v])
-        time.sleep(0.1); C.press('tab'); time.sleep(0.1); looks = {label: c.crop(w, c.field(w, table, label)) for label, _ in values if c.field(w, table, label)}
-        said += c.ok(w); s.looks.append((name, tab, row, looks)); return dict(entered=entered, said=said)
+        for label, v in values:
+            if soft:
+                f = c.field(w, table, label)
+                if not f or f[0] == 'off' or (f[0] in ('check', 'text', 'area') and c.greyed(w, f)): passed.append(label); continue
+            if isinstance(v, dict): v = c.any(w, table, label, v['any'])
+            if v is None: passed.append(label); continue
+            said += c.put(w, table, label, v); entered.append([label, v])
+        time.sleep(0.1); C.press('tab'); time.sleep(0.1); looks = {}
+        for label, _ in entered:
+            f = c.field(w, table, label)
+            if f: looks[label] = c.crop(w, f)
+        said += c.ok(w); s.looks.append((name, tab, row, looks)); return dict(entered=entered, passed_over=passed, said=said)
+    def do_cells(s, name, tab, cells):
+        """cells of a table inside a window: tab is where to click first, a cell is x, y and its value"""
+        c = s.c; w = c.open(name); said = []
+        if tab: c.at(w, *tab); time.sleep(0.3)
+        for x, y, v in cells: said += c.cell(w, x, y, v)
+        c.at(w, *tab) if tab else None; time.sleep(0.3); looks = {(x, y): c.crop(w, ('', x - 28, y - 6, 56, 13, None)) for x, y, _ in cells}; said += c.ok(w); s.tables.append((name, tab, looks)); return dict(said=said)
+    def do_last(s): s.c.load(s.between); return {}
     def do_edit(s, node, row, *keys): s.c.node(node); time.sleep(0.3); return dict(said=s.c.edit(row, *keys))
     def do_press(s, name, tab, row, *presses):
         """buttons and lines inside a window: 'text' presses a button, [x, y] clicks there, {'type': text} types"""
@@ -62,19 +78,19 @@ class Maker:
         return dict(said=said + c.ok(w))
     def do_new(s): s.c.menu(2); return dict(said=[s.c.box('All data will be reset', 'OK')])
     def do_restart(s): s.c.restart(); return {}
-    def do_reopen(s): p = f'{s.tmp}\\between{s.n}.rdt'; s.n += 1; s.c.save(p); s.c.load(p); return {}
+    def do_reopen(s): s.between = p = f'{s.tmp}\\between{s.n}.rdt'; s.n += 1; s.c.save(p); s.c.load(p); return {}
     # samples
     def base(s, name, steps):
         """makes a baseline once in this job; later it is only opened"""
         if name not in s.bases:
-            p = f'{s.tmp}\\{name}.rdt'; s.written, s.looks = [], []
+            p = f'{s.tmp}\\{name}.rdt'; s.written, s.looks, s.tables = [], [], []
             if name == 'new': s.start()
             else: s.c.load(s.bases['new'][0])
             log = [[st, s.step(*st)] for st in steps]; s.c.save(p); s.bases[name] = (p, digest(p), log)
         return s.bases[name]
     def sample(s, x, base_steps):
         """makes one sample and reads it back; gives its record"""
-        c = s.c; began = time.time(); path, base, _ = s.base(x['base'], base_steps); s.written, s.looks = [], []; s.c.load(path); r = dict(id=x['id'], base=x['base'], base_sha256=base['sha256'], steps=[])
+        c = s.c; began = time.time(); path, base, _ = s.base(x['base'], base_steps); s.written, s.looks, s.tables = [], [], []; s.c.load(path); r = dict(id=x['id'], base=x['base'], base_sha256=base['sha256'], steps=[])
         for st in x['steps']: r['steps'].append(dict(step=st, **s.step(*st)))
         p = f"{s.out}\\samples\\{x['id']}.rdt"; s.c.save(p); r.update(digest(p)); r['like_base'] = r['sha256'] == base['sha256']; title = W.text(s.c.main); made = time.time()
         s.c.load(s.bases['new'][0]); s.c.load(p); again = f'{s.tmp}\\again.rdt'; s.c.save(again); r['saved_again'] = digest(again); r['saved_again_same'] = r['saved_again']['sha256'] == r['sha256']; r['title'] = [title.split('[:')[0], W.text(s.c.main).split('[:')[0]]
@@ -96,36 +112,57 @@ class Maker:
                 if not left: break
                 C.press('tab'); time.sleep(0.1)
             p = c.picture(w); open(f'{s.out}\\pictures\\{name}-{i}.png', 'wb').write(png(p)); c.shut(); out.append(dict(window=window, tab=tab, row=row, same=sorted(same), other=sorted(left)))
+        for i, (window, tab, looks) in enumerate(s.tables):
+            c = s.c; w = c.open(window)
+            if tab: c.at(w, *tab); time.sleep(0.3)
+            same = [k for k, p in looks.items() if F.alike(c.crop(w, ('', k[0] - 28, k[1] - 6, 56, 13, None)), p)]; p = c.picture(w); open(f'{s.out}\\pictures\\{name}-table-{i}.png', 'wb').write(png(p)); c.shut(); out.append(dict(window=window, tab=tab, row='table', same=same, other=[k for k in looks if k not in same]))
         return out
 def share(samples, part, backward):
     """the samples of one job. The second runner takes them in the opposite order and cut elsewhere, so that what a sample left behind in the CPS can't hide"""
     i, n = part; xs = samples[::-1] if backward else samples; return xs[i::n]
+def some(samples, few):
+    """so many samples of each group, spread evenly over it"""
+    if few == 'all': return samples
+    groups = {}; n = int(few)
+    for x in samples: groups.setdefault(x['group'], []).append(x)
+    return [x for xs in groups.values() for i, x in enumerate(xs) if len(xs) <= n or i in {(2 * j + 1) * len(xs) // (2 * n) for j in range(n)}]
+def notes(r):
+    """what of a sample came back otherwise than it was entered, for whoever checks the samples"""
+    said = [s.get('said') for s in r['steps'] if s.get('said')]; other = [(w['window'], w['tab'], w['row'], w['other']) for w in r['read_again'] if w['other']]; passed = [s['passed_over'] for s in r['steps'] if s.get('passed_over')]
+    return [f'{r["id"]}\t{k}\t{ascii(v)}' for k, v in (('said', said), ('other', other), ('import', r['import_differs'][:60]), ('passed', passed), ('like the baseline', r['like_base']), ('saved again', None if r['saved_again_same'] else 'differs')) if v]
 def main():
-    exe, machine, out, what, groups, part, order = sys.argv[1:8]; machine = json.load(open(machine, encoding='utf-8-sig')); P = importlib.import_module('anytone-rdt-d578uv-samples'); xs = P.samples(what); part = tuple(map(int, part.split('/')))
+    exe, machine, out, what, groups, part, order, few = sys.argv[1:9]; machine = json.load(open(machine, encoding='utf-8-sig')); P = importlib.import_module('anytone-rdt-d578uv-samples'); xs = P.samples(what); part = tuple(map(int, part.split('/')))
     if groups != 'all': xs = [x for x in xs if x['group'] in groups.split(',')]
-    xs = share(xs, part, order == 'backward')
-    for d in ('samples', 'exports', 'pictures', 'records'): os.makedirs(f'{out}\\{d}', exist_ok=True)
-    print('screen', C.screen(1920, 1080), 'samples', len(xs), flush=True); m = Maker(exe, out); bad = 0; rows = []
+    xs = share(some(xs, few), part, order == 'backward')
+    for d in ('samples', 'exports', 'pictures', 'records', 'table', 'failed', 'notes'): os.makedirs(f'{out}\\{d}', exist_ok=True)
+    print('screen', C.screen(1920, 1080), 'samples', len(xs), flush=True); m = Maker(exe, out); bad = 0; rows = []; began = time.time(); note = open(f'{out}\\notes\\notes.txt', 'w', encoding='utf-8')
+    head = ['sample', 'group', 'sha256', 'size', 'baseline', 'attempt', 'saved_again', 'build', 'program_sha256', 'installer_sha256', 'windows', 'image', 'code_page', 'locale', 'commit', 'run', 'order']
+    tail = [machine.get(k, '') for k in ('build', 'program_sha256', 'installer', 'windows', 'image', 'ansi_code_page', 'system_locale')] + [os.environ.get('GITHUB_SHA', ''), os.environ.get('GITHUB_RUN_ID', ''), order]; show = (lambda r: [r[0], r[2]]) if what == 'held' else (lambda r: r)
+    def table():
+        base = []
+        for b, (p, h, log) in m.bases.items(): base.append([f'baseline-{b}', 'baseline', h['sha256'], h['size'], b, 1, '']); json.dump(dict(id=f'baseline-{b}', steps=log, **h), open(f'{out}\\records\\baseline-{b}.json', 'w', encoding='utf-8'), indent=1, ensure_ascii=False); shutil.copy(p, f'{out}\\samples\\baseline-{b}.rdt')
+        with open(f'{out}\\table\\{what}.tsv', 'w', encoding='utf-8', newline='\n') as f:
+            for r in [head] + [q + tail for q in rows + base]: f.write('\t'.join(map(str, show(r))) + '\n')
     def save(x, r): json.dump(r, open(f"{out}\\records\\{x['id']}.json", 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
-    limit = threading.Timer(float(os.environ.get('MINUTES', '110')) * 60, lambda: (print('stopped by the clock', flush=True), m.c.p.kill(), os._exit(4))); limit.daemon = True; limit.start()
+    def late(): print('stopped by the clock', flush=True); m.c.p.kill(); table(); os._exit(4)
+    limit = threading.Timer(float(os.environ.get('MINUTES', '110')) * 60, late); limit.daemon = True; limit.start()
     for x in xs:
         for attempt in (1, 2):
             try:
+                if not m.c: m.start()
                 for b in ('new', 'filled') if x['base'] == 'filled' else ('new',): m.base(b, P.BASES[b])
-                r = m.sample(x, P.BASES[x['base']]); r['attempt'] = attempt; save(x, r); rows.append([x['id'], x['group'], r['sha256'], r['size'], r['base'], attempt]); print(x['id'], r['sha256'], *((r['size'], r['seconds']) if what == 'open' else ()), flush=True); break
+                r = m.sample(x, P.BASES[x['base']]); r['attempt'] = attempt; save(x, r); rows.append([x['id'], x['group'], r['sha256'], r['size'], r['base'], attempt, 'same' if r['saved_again_same'] else 'differs']); print(x['id'], r['sha256'], *((r['size'], r['seconds']) if what == 'open' else (r['seconds'],)), flush=True)
+                if what == 'open': note.write(''.join(n + '\n' for n in notes(r))); note.flush()
+                break
             except C.Terms: raise
             except Exception as e:
-                t = traceback.format_exc(); open(f"{out}\\pictures\\failed-{x['id']}-{attempt}.txt", 'w', encoding='utf-8').write(t); W.shot(f"{out}\\pictures\\failed-{x['id']}-{attempt}.png"); print(x['id'], 'failed', attempt, type(e).__name__, flush=True); m.start()
+                t = traceback.format_exc(); open(f"{out}\\failed\\{x['id']}-{attempt}.txt", 'w', encoding='utf-8').write(t); W.shot(f"{out}\\failed\\{x['id']}-{attempt}.png"); print(x['id'], 'failed', attempt, type(e).__name__, flush=True)
                 for q in (f"{out}\\samples\\{x['id']}.rdt",):
                     if os.path.exists(q): os.remove(q)
                 shutil.rmtree(f"{out}\\exports\\{x['id']}", ignore_errors=True)
-                if attempt == 2: bad += 1; rows.append([x['id'], x['group'], 'failed', '', x['base'], attempt])
-    for b, (p, h, log) in m.bases.items(): rows.append([f'baseline-{b}', 'baseline', h['sha256'], h['size'], b, 1]); json.dump(dict(id=f'baseline-{b}', steps=log, **h), open(f'{out}\\records\\baseline-{b}.json', 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
-    m.c.close()
-    head = ['sample', 'group', 'sha256', 'size', 'baseline', 'attempt', 'build', 'program_sha256', 'installer_sha256', 'windows', 'code_page', 'locale', 'commit', 'run', 'order']
-    tail = [machine.get(k, '') for k in ('build', 'program_sha256', 'installer', 'windows', 'ansi_code_page', 'system_locale')] + [os.environ.get('GITHUB_SHA', ''), os.environ.get('GITHUB_RUN_ID', ''), order]
-    os.makedirs(f'{out}\\table', exist_ok=True); show = (lambda r: [r[0], r[2]]) if what == 'held' else (lambda r: r)
-    with open(f'{out}\\table\\{what}.tsv', 'w', encoding='utf-8', newline='\n') as f:
-        for r in [head] + [q + tail for q in rows]: f.write('\t'.join(map(str, show(r))) + '\n')
-    print('made', len(rows) - bad, 'failed', bad); sys.exit(1 if bad else 0)
+                try: m.start()
+                except C.Terms: raise
+                except Exception: m.c = None
+                if attempt == 2: bad += 1; rows.append([x['id'], x['group'], 'failed', '', x['base'], attempt, ''])
+    m.c.close() if m.c else None; note.close(); table(); print('made', len(rows) - bad, 'failed', bad, 'minutes', round((time.time() - began) / 60, 1)); sys.exit(1 if bad else 0)
 if __name__ == '__main__': main()

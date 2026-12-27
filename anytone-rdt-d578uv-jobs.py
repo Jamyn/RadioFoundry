@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 The RadioFoundry Authors
+"""jobs.py <request file>: turns the request for a run into the list of its jobs, as JSON for the workflow. Every line of the request is a set of samples:
+kind (open or held), groups (all, or names with commas), how many of each group (all or a number), jobs, build. Every set is made twice, on two runners, in opposite order."""
+import json, sys
+def jobs(text):
+    out = []
+    for line in text.splitlines():
+        if not line.strip() or line.startswith('#'): continue
+        kind, groups, few, n, build = line.split()
+        if kind not in ('open', 'held') or build not in ('main', 'second', 'control') or not (few == 'all' or few.isdigit()): raise ValueError(line)
+        for i in range(int(n)):
+            for order in ('forward', 'backward'):
+                name = f'{kind}-{build}-{groups.replace(",", "_")}-{i + 1}of{n}-{order}'
+                out.append(dict(name=name, kind=kind, groups=groups, few=few, part=f'{i}/{n}', order=order, build=build, samples='samples-held-back-' + name if kind == 'held' else 'samples-' + name))
+    if len({j['name'] for j in out}) != len(out) or not 0 < len(out) <= 250: raise ValueError(f'{len(out)} jobs')
+    return out
+if __name__ == '__main__': print('matrix=' + json.dumps(dict(include=jobs(open(sys.argv[1], encoding='utf-8').read()))))

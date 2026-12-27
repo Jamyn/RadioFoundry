@@ -308,19 +308,37 @@ def p_many(c, *which):
         tried(c, f'many-{kind}', one_kind); c.menu(2); c.box('All data will be reset', 'OK'); time.sleep(0.5)
 def p_cross(c, first, other):
     """codeplugs of one build, opened, saved and exported by another build in the same job"""
-    import json, subprocess
-    here = os.path.dirname(os.path.abspath(__file__)); start_filled(c); a = saved(c, 'main-filled'); exported(c, 'main-filled'); c.menu(2); c.box('All data will be reset', 'OK'); time.sleep(0.5); b = saved(c, 'main-new'); c.close()
+    import json, shutil, subprocess
+    here = os.path.dirname(os.path.abspath(__file__)); start_filled(c); a = saved(c, 'main-filled'); exported(c, 'main-filled'); c.menu(2); c.box('All data will be reset', 'OK'); time.sleep(0.5); saved(c, 'new-after-filled'); c.restart(L.ALL); b = saved(c, 'main-new'); c.close()
+    folder = os.path.dirname(c.exe); subprocess.run([folder + '\\unins000.exe', '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART']); say('uninstalled', C.until(lambda: not os.path.exists(c.exe), 90, 0.5)); time.sleep(3); shutil.rmtree('C:\\Anytone', ignore_errors=True)
     r = subprocess.run(['powershell', '-NoProfile', '-File', here + '\\anytone-rdt-d578uv-fetch.ps1', '-Build', other, '-Work', D + '\\get-other', '-Out', f'{c.out}\\other'], capture_output=True, text=True); say('install', r.returncode, ascii(r.stdout[-300:]), ascii(r.stderr[-300:]))
     m = json.load(open(f'{c.out}\\other\\machine.json', encoding='utf-8-sig')); say(m['build'], m['program'], m['program_sha256']); c.exe = m['program']; c.start(); c.options(L.ALL); saved(c, 'other-new'); start_filled(c, 'in-other'); saved(c, 'other-filled'); exported(c, 'other-filled')
     for name, p in (('filled', a), ('new', b)): tried(c, f'open-{name}', lambda: (c.load(p), c.keep(f'opened-{name}'), saved(c, f'other-again-{name}'), exported(c, f'other-again-{name}'))[-1]); say(name, 'opened file unchanged', L.digest(p))
     for w in ('channel', 'optional', 'aprs'): tried(c, f'window-{w}', lambda: (c.labels(c.open(w), 'GPS/Ranging' if w == 'optional' else w), c.keep('window-' + w), c.shut())[1])
-def p_make(c, group, part):
-    """a few samples with the sample maker itself. The files are deleted, the records and pictures are kept"""
-    import json, shutil, subprocess
-    c.close(); here = os.path.dirname(os.path.abspath(__file__)); out = D + '\\make'; r = subprocess.run([sys.executable, '-I', here + '\\anytone-rdt-d578uv-make.py', sys.argv[1], f'{c.out}\\machine.json', out, 'open', group, part.replace('of', '/'), 'forward'], capture_output=True, text=True, errors='replace', env={**os.environ, 'MINUTES': '12'}); say(ascii(r.stdout).replace('\\n', '\n')); say(ascii(r.stderr[-1500:]))
-    for d in ('records', 'pictures', 'table'):
+def p_make(c, what, part, few):
+    """some samples with the sample maker itself. The files are deleted, the records, exports and pictures are kept"""
+    import shutil, subprocess
+    c.close(); here = os.path.dirname(os.path.abspath(__file__)); out = D + '\\make'; r = subprocess.run([sys.executable, '-I', here + '\\anytone-rdt-d578uv-make.py', sys.argv[1], f'{c.out}\\machine.json', out, what, 'all', part.replace('of', '/'), 'forward', few], capture_output=True, text=True, errors='replace', env={**os.environ, 'MINUTES': '20'}); say(ascii(r.stdout).replace('\\n', '\n')); say(ascii(r.stderr[-1500:]))
+    for d in ('records', 'pictures', 'table', 'failed', 'notes'):
         if os.path.isdir(f'{out}\\{d}'): shutil.copytree(f'{out}\\{d}', f'{c.out}/{d}', dirs_exist_ok=True)
     c.start()
+def p_picker(c):
+    """quick calls, and the window in which the contact of a hot key is chosen"""
+    start_filled(c); w = c.open('hotkey'); c.at(w, 140, 43); time.sleep(0.3); c.keep('quick')
+    def opens(name, x, y):
+        c.at(w, x, y); time.sleep(0.1); c.at(w, x, y, double=True); time.sleep(0.4); q = c.list(); W.shot(f'{c.out}/{name}.png'); r = W.rect(q) if q else None; return r and (r[3] - r[1] - 2) / 16
+    n = tried(c, 'quick-type', lambda: opens('quick-type', 98, 103)); C.press('esc')
+    for i in range(int(n or 0)): tried(c, f'quick-{i}', lambda: c.cell(w, 98, 103, (i, int(n)))); tried(c, f'quick-id-{i}', lambda: opens(f'quick-id-{i}', 174, 103)); C.press('esc'); time.sleep(0.2)
+    if not c.windows(): w = c.open('hotkey')
+    c.at(w, 661, 43); time.sleep(0.3); c.cell(w, 118, 103, (0, 2)); c.cell(w, 270, 103, (2, 3)); c.at(w, 345, 103); time.sleep(0.1); c.at(w, 345, 103, double=True); q = c.popup(3, (w,)); c.keep('picker')
+    if q: a, b, x, y = W.rect(q); say('picker', W.text(q), W.rect(q), [(W.cls(h), W.rect(h)) for h in W.kids(q)]); g = next(h for h in W.kids(q) if 'Grid' in W.cls(h)); gx, gy, _, _ = W.rect(g); c.mouse(gx + 680, gy + 9, double=True); time.sleep(0.6); c.keep('picked'); say('open', [W.text(h) for h in c.windows()])
+    for i, x in enumerate((420, 495, 640)): tried(c, f'digital-{i}', lambda: opens(f'digital-{i}', x, 103)); C.press('esc'); time.sleep(0.2)
+    c.keep('end'); say(c.ok(w)); p = saved(c, 'picker'); exported(c, 'picker'); c.load(p); w = c.open('hotkey'); c.keep('again'); c.at(w, 140, 43); c.keep('again-quick'); c.shut()
+def p_aes(c):
+    """AES keys and their numbers, and what is left of them after opening the file again"""
+    start_filled(c)
+    for row, n in ((1, '1'), (2, '2'), (3, '7'), (4, '8'), (5, '40'), (6, '255')): tried(c, f'aes-{row}', lambda: filled_in(c, 'aes', row, ('Encryption Id', n), ('Encryption Key', '0123456789ABCDEF' * 4)))
+    c.node('AES Encryption Code'); c.keep('aes-list'); p = saved(c, 'aes'); exported(c, 'aes'); c.load(p); c.node('AES Encryption Code'); c.keep('aes-list-opened'); c.node('ARC4 Encryption Code'); c.keep('arc4-list-opened'); saved(c, 'aes-again')
 def p_defaults(c, k):
     """what every list box holds in a new codeplug: one step down, a picture, and a step up again. The picture is then found among those of all choices"""
     c.options(L.ALL); jobs = [('optional', t) for t in T.OPTIONAL] + [(n, '') for n in T.WINDOWS if n not in ('device', 'friend', 'hotkey')]

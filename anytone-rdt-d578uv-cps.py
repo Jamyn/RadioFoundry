@@ -312,10 +312,46 @@ class Cps:
             if s.ticked(w, x, y) != value: raise Stop(f'{label} could not be ticked')
         elif f[0] == 'combo' and label not in T.EDITABLE:
             if isinstance(value, (tuple, list)): s.choose(w, f, *value)
-            else: c = K.CHOICES[name][label]; s.choose(w, f, c.index(value), len(c))
+            else:
+                c = K.CHOICES[name][label]; n = len(c)
+                if label in K.SHORTER:
+                    n = s.count(w, f)
+                    if n not in (len(c), K.SHORTER[label]): raise Stop(f'{label} has {n} choices')
+                s.choose(w, f, c.index(value), n)
+        elif f[0] == 'combo' and name == 'aes': return s.number(w, f, value)
         elif f[0] == 'combo' and isinstance(value, int): s.seek(w, f, value)
         else: s.focus(w, f); s.clear(f[0] == 'area'); type_text(value)
         press('tab'); time.sleep(0.1); return s.said()
+    def count(s, w, f):
+        """how many lines an opened list shows: 8 stands for 8 or more"""
+        s.at(w, *f[5]); q = until(s.list, 1.5)
+        if not q: raise Stop('no list opens')
+        _, b, _, y = W.rect(q); time.sleep(0.08); press('esc'); time.sleep(0.1); return round((y - b - 2) / 16)
+    def text_in(s, w, f):
+        """the text of a box, by the clipboard"""
+        s.at(w, f[1] + 12, f[2] + 9); press('home'); press('shift', 'end'); clipboard(True); press('ctrl', 'c'); time.sleep(0.08); return clipboard()
+    def number(s, w, f, value):
+        """the number of an AES key. The box empties itself when a number is typed, and a number in use brings up a message: the opened list is clicked, then the arrow key goes on, and the box is read"""
+        n = int(value); first = min(n, 7); s.at(w, *f[5]); q = until(s.list, 1.5); said = []
+        if not q: raise Stop('no list opens')
+        press('home'); time.sleep(0.1); a, b, x, y = W.rect(q); s.item(q, first, round((y - b - 2) / 16)); said += s.said()
+        for _ in range(n - first): press('down'); time.sleep(0.03); said += s.said() if s.asked() else []
+        got = s.text_in(w, f)
+        if (got or '').strip() != str(value): raise Stop(f'the number is {got!a}')
+        press('tab'); time.sleep(0.1); return said + s.said()
+    def greyed(s, w, f):
+        """whether a tick or a text box can't be used now: the label right of a tick, or the text in a box, is grey then. An empty box can't tell"""
+        a, b, _, _ = W.rect(w); p = F.Picture(*W.grab(a + f[1] + 14, b + f[2] - 2, 40, 13)) if f[0] == 'check' else s.crop(w, f); return F.grey(p)
+    def any(s, w, name, label, u):
+        """a choice of a list whose length depends on the codeplug, at u of the way through the lines that show: (number, how many), or None if there is nothing to choose"""
+        f = s.field(w, name, label)
+        if not f or f[0] != 'combo': return None
+        s.at(w, *f[5]); q = until(s.list, 1.5)
+        if not q: return None
+        a, b, x, y = W.rect(q); n = round((y - b - 2) / 16); time.sleep(0.08); press('esc'); time.sleep(0.1)
+        if n < 1: return None
+        if n < 8: return [int(u * n), n]
+        return [int(u * n), len(s.walk(w, f))]
     def ok(s, w):
         """presses OK and waits until the window is gone; gives what the CPS says"""
         s.button(w, 'OK'); until(lambda: not U.IsWindow(w) or not U.IsWindowVisible(w) or len(s.windows()) > 1, 6); said = s.said(); until(lambda: not U.IsWindowVisible(w), 3)

@@ -71,5 +71,8 @@ def alike(a, b):
 def lit(p):
     """whether the value is highlighted. A highlighted and a plain value are smoothed differently, so compare only like with like"""
     return p.rgb.count(b'\x00\x78\xd4') > 12
+def grey(p):
+    """whether the darkest thing in it is grey, as the text of what can't be used is"""
+    return 100 <= min(max(p.at(i, j)) for i in range(p.w) for j in range(p.h)) <= 180
 if __name__ == '__main__':
     for f in fields(read(sys.argv[1]).crop(*map(int, sys.argv[2].split(',')))): print(*f)

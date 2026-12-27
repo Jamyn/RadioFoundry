@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); T = importlib.im
 PLAIN = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 abcdefghijklmnopqrstuvwxyz-+*/#.'
 def word(r, low, high, letters=PLAIN):
     n = r.randint(low, high); return ''.join(r.choice(letters) for _ in range(n)).strip().ljust(low, 'X') if letters is PLAIN else ''.join(r.choice(letters) for _ in range(n))
-def text(n, a, b): return dict(a=a, b=b, random=lambda r: word(r, 1, n), most=n)
+def text(n, a, b): return dict(a=a, b=b, random=lambda r: word(r, 1, n), most=n, free=True)      # free: takes any letters
 def digits(n, a, b, letters='0123456789', low=1): return dict(a=a, b=b, random=lambda r: word(r, low, n, letters), most=n)
 def number(low, high, a, b, step=1, form='{}'): return dict(a=a, b=b, random=lambda r: form.format(r.randrange(low, high + 1, step)), low=form.format(low), high=form.format(high))
 def mhz(low, high, a, b, step=625): return dict(a=a, b=b, random=lambda r: f'{r.randrange(low * 100000, high * 100000, step) / 100000:.5f}', low=f'{low:.5f}', high=f'{high:.5f}')

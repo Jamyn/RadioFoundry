@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 The RadioFoundry Authors
 """Tests of the scripts that need no CPS and no Windows. The combo box here behaves like those of the CPS: an arrow key past an end leaves the box and the next one changes its neighbour."""
-import importlib, itertools, os, sys, types, unittest
+import importlib, inspect, itertools, os, sys, types, unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 F = importlib.import_module('anytone-rdt-d578uv-fields')
 class U:
@@ -54,4 +54,51 @@ class Refused(unittest.TestCase):
         for i in (27, 31, 32, 37, 42, 43, 46, 47, 99): s.assertRaises(C.Stop, b.menu, i)
 class Pictures(unittest.TestCase):
     def test_not_equal_to_nothing(s): s.assertFalse(F.Picture(1, 1, b'abc') == None); s.assertTrue(F.Picture(1, 1, b'abc') == F.Picture(1, 1, b'abc'))
+class Samples(unittest.TestCase):
+    """every sample can be carried out as far as that can be told without the CPS"""
+    @classmethod
+    def setUpClass(k): k.S = importlib.import_module('anytone-rdt-d578uv-samples'); k.M = importlib.import_module('anytone-rdt-d578uv-make'); k.open, k.held = k.S.samples('open'), k.S.samples('held')
+    def value(s, name, label, v, where):
+        T, K, V = s.S.T, s.S.K, s.S.V; known = {t for c in (T.OPTIONAL.get(name) or T.WINDOWS[name]).values() for t in c.values()}; s.assertIn(label, known, where)
+        if isinstance(v, dict): s.assertTrue(0 <= v['any'] < 1.001, where); return
+        if isinstance(v, list): s.assertTrue(len(v) == 2 and 0 <= v[0] < v[1], (where, label, v)); return
+        c = K.CHOICES.get(name, {}).get(label)
+        if isinstance(v, bool): s.assertIn(label, V.TICKS, where)
+        elif label in T.EDITABLE and name != 'code': s.assertRegex(v, r'^(D[0-7]{3}[NI]|\d+(\.\d)?)$', where)
+        elif isinstance(c, list): s.assertIn(v, c, (where, label))
+        else: s.assertIsInstance(v, str, (where, label)); s.assertNotEqual(V.kind('optional' if name in T.OPTIONAL else name, name if name in T.OPTIONAL else '', label), 'tick', (where, label, v))
+    def steps(s, x):
+        for st in x['steps']:
+            f = getattr(s.M.Maker, 'do_' + st[0].replace('-', '_')); inspect.signature(f).bind(None, *st[1:])
+            if st[0] == 'window':
+                s.assertTrue(st[1] in s.S.T.PLACES and (st[1] != 'optional' or st[2] in s.S.T.OPTIONAL), x['id'])
+                for label, v in st[4]: s.value(st[2] or st[1], label, v, x['id'])
+            elif st[0] == 'import':
+                for n, rows in st[1].items():
+                    s.assertTrue(all(len(r) == len(s.S.G.HEAD[n]) and all(isinstance(q, str) for q in r) for r in rows), (x['id'], n)); ''.join(q for r in rows for q in r).encode('cp1252')
+            elif st[0] == 'edit': s.assertIn(st[1], C.COMMON + C.DIGITAL + C.ANALOG + ['AM Air', 'Digital Contact List 1']); s.assertNotIn(st[1], C.REFUSED_NODES)
+    def test_all(s):
+        ids = [x['id'] for x in s.open + s.held]; s.assertEqual(len(ids), len(set(ids)))
+        for x in s.open + s.held + [dict(id=b, steps=v) for b, v in s.S.BASES.items()]: s.steps(x); s.assertRegex(x['id'], r'^[A-Za-z0-9_.-]{1,120}$')
+    def test_held_back_is_fixed_and_apart(s):
+        s.assertEqual(s.held, importlib.import_module('anytone-rdt-d578uv-held-back').samples()); s.assertFalse({x['group'] for x in s.held} & {x['group'] for x in s.open})
+    def test_every_field_and_choice(s):
+        """every field changes in an open sample that changes nothing else, and in every held-back codeplug or a part of them; every choice of every list is used"""
+        fields = {(t or w, l) for w, t, l in s.S.V.fields() if s.S.V.kind(w, t, l) != 'shown'}; got = {x['field'] for x in s.open if x['field']}; used = {}; held = set()
+        for x in s.open + s.held:
+            for st in x['steps']:
+                if st[0] == 'import' and 'Channel' in st[1] and x['group'] in ('random', 'edited'): held.update(('channel', l) for l in ('Channel Name', 'Receive Frequency', 'Transmit Frequency'))
+                if st[0] != 'window': continue
+                for l, v in st[4]:
+                    if x['group'] in ('random', 'edited'): held.add((st[2] or st[1], l))
+                    elif isinstance(v, list): used.setdefault((st[2] or st[1], l), set()).add(v[0])
+        missing = sorted(fields - got); s.assertLessEqual(set(missing), s.S.NO_SINGLE, missing); s.assertLessEqual(fields - held, s.S.NO_HELD_BACK, sorted(fields - held))
+        for w, tab, row, needs, t, n in s.S.list_boxes(): s.assertEqual(used[(tab or w, t)], set(range(n)), (w, tab, t))
+    def test_shares(s):
+        for back in (False, True): s.assertEqual(sorted(x['id'] for i in range(7) for x in s.M.share(s.open, (i, 7), back)), sorted(x['id'] for x in s.open))
+    def test_no_real_callsigns(s):
+        """callsigns are of forms that aren't issued: with Q or ZZ in front"""
+        for x in s.open + s.held:
+            for st in x['steps']:
+                if st[0] == 'import': s.assertTrue(all(r[2][:1] in 'QZ' for r in st[1].get('DigitalContactList', [])), x['id'])
 if __name__ == '__main__': unittest.main()
