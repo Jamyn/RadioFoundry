@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 The RadioFoundry Authors
-"""make.py <program> <machine.json> <folder> <open|held> <groups, or all> <part>/<parts> <forward|backward> <all, or how many of each group> <none, or the build that opens the files afterwards>
+"""make.py <program> <machine.json> <folder> <open|held> <groups, or all, or ids= and names of samples> <part>/<parts> <forward|backward> <all, or how many of each group> <none, or the build that opens the files afterwards>
 
 Makes samples with the CPS. Each sample starts from a baseline file that is opened first, then its steps are done in the windows or by the CPS's import, and it is saved.
 Then the baseline is opened, the sample is opened again, saved a second time, exported, and the windows of its steps are read again. A .rdt file is only ever hashed, counted and compared as a whole.
@@ -8,6 +8,7 @@ A window or message that isn't expected ends the sample: it is noted as failed, 
 import hashlib, importlib, json, os, shutil, subprocess, sys, threading, time, traceback
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); C = importlib.import_module('anytone-rdt-d578uv-cps'); W = C.W; F = C.F; T = C.T; K = C.K; G = importlib.import_module('anytone-rdt-d578uv-lists')
 ALL = ('gps', 'bluetooth', 'record', 'aprs', 'aprsrx', 'am', 'handset')
+KEYS = {('aes', 'Encryption Key'), ('arc4', 'Encryption ID'), ('code', 'Encryption Key')}      # their windows open with an empty box, so they can't be read again
 def digest(path): d = open(path, 'rb').read(); return dict(sha256=hashlib.sha256(d).hexdigest(), size=len(d))
 def png(p): return W.png(p.w, p.h, p.rgb)
 class Maker:
@@ -45,6 +46,9 @@ class Maker:
                 n = c.count(w, f); v = [v[0] % n, n] if n < 8 else v      # the list has another length now
             try: said += c.put(w, table, label, v)
             except C.Crash: raise
+            except C.Nothing:
+                if not soft: raise
+                passed.append(label); continue
             except C.Stop as e: raise C.Stop(f'{table}, {label} = {v!a}: {e}')
             entered.append([label, v] + ([c.text] if c.text is not None else []))
         looks = {}
@@ -101,7 +105,10 @@ class Maker:
         c = s.c; s.usual = False; c.menu(44); w = c.popup(); said = []
         for label, v in values: said += c.put(w, 'channel', label, v)
         return dict(said=said + c.ok(w))
-    def do_new(s): s.c.menu(2); return dict(said=[s.c.box('All data will be reset', 'OK')])
+    def do_new(s):
+        """File, New. A CPS that was just started has the last file open; some files count as changed as soon as they are open, then it asks first whether to save them"""
+        c = s.c; c.menu(2); w = C.until(lambda: next((x for x in c.windows() if W.cls(x) == '#32770' and any('Current Content have been changed' in W.text(h) for h in W.kids(x))), None), 0.6); said = [c.box('Current Content have been changed', 'No')] if w else []
+        return dict(said=said + [c.box('All data will be reset', 'OK')])
     def do_restart(s): s.c.restart(); return {}
     def do_reopen(s): s.between = p = f'{s.tmp}\\between{s.n}.rdt'; s.n += 1; s.c.save(p); s.c.load(p); return {}
     # samples
@@ -113,8 +120,9 @@ class Maker:
             if name != 'new': s.c.load(s.bases['new'][0])
             log = []; s.log = log
             for st in steps: log.append([st, s.step(*st)])
-            s.c.save(p); h = digest(p); s.fresh(); s.c.load(p); again = s.read_again('baseline-' + name); s.bases[name] = (p, h, log + [again])
-            if any(w['other'] for w in again if w['window'] not in ('aes', 'arc4')): raise C.Stop(f'the baseline comes back otherwise: {[(w["window"], w["row"], w["other"]) for w in again if w["other"]]}')
+            s.c.save(p); h = digest(p); s.fresh(); s.c.load(p); again = s.read_again('baseline-' + name); bad = [(w['window'], w['row'], l) for w in again for l in w['other'] if (w['window'], l) not in KEYS]
+            if bad: raise C.Stop(f'the baseline comes back otherwise: {bad}')
+            s.bases[name] = (p, h, log + [again])
         return s.bases[name]
     def sample(s, x, base_steps):
         """makes one sample and reads it back; gives its record"""
@@ -142,9 +150,9 @@ class Maker:
             p = c.picture(w); open(f'{s.out}\\pictures\\{name}-{i}.png', 'wb').write(png(p)); kept = {}
             for (a, b, r, label), t in s.texts.items():       # texts are also read, as text
                 if (a, b, r) == (window, tab, row):
-                    f = c.field(w, tab or window, label); kept[label] = c.text_in(w, f) if f and f[0] in ('text', 'area') and not c.greyed(w, f) else None
+                    f = c.field(w, tab or window, label); kept[label] = c.text_in(w, f) if f and f[0] in ('text', 'area', 'combo') and not c.greyed(w, f) else None
                     if kept[label] == t and t: left.pop(label, None); same[label] = True
-                    elif t: same.pop(label, None); left[label] = 1
+                    elif t and kept[label] is not None: same.pop(label, None); left[label] = 1      # without a text that can be copied the picture decides
             c.shut(); out.append(dict(window=window, tab=tab, row=row, same=sorted(same), other=sorted(left), texts=kept))
         if s.friends:
             c = s.c; w = c.open('friend'); c.at(w, 200, 69); time.sleep(0.2); q = c.crop(w, ('', 340, 52, 430, 380, None)); open(f'{s.out}\\pictures\\{name}-friends.png', 'wb').write(png(q)); same = F.alike(q, s.friends); c.shut(); out.append(dict(window='friend', tab='', row='table', same=['friends'] * same, other=['friends'] * (not same)))
@@ -185,7 +193,8 @@ def other_build(m, then, out):
     return rows, machine
 def main():
     exe, machine, out, what, groups, part, order, few, then = sys.argv[1:10]; machine = json.load(open(machine, encoding='utf-8-sig')); P = importlib.import_module('anytone-rdt-d578uv-samples'); xs = P.samples(what); part = tuple(map(int, part.split('/')))
-    if groups != 'all': xs = [x for x in xs if x['group'] in groups.split(',')]
+    if groups.startswith('ids='): xs = [x for x in xs if x['id'] in groups[4:].split(',')]
+    elif groups != 'all': xs = [x for x in xs if x['group'] in groups.split(',')]
     xs = share(some(xs, few), part, order == 'backward')
     for d in ('samples', 'exports', 'pictures', 'records', 'table', 'failed', 'notes'): os.makedirs(f'{out}\\{d}', exist_ok=True)
     print('screen', C.screen(1920, 1080), 'samples', len(xs), flush=True); m = Maker(exe, out); bad = 0; rows = []; began = time.time(); note = open(f'{out}\\notes\\notes.txt', 'w', encoding='utf-8')

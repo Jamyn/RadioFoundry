@@ -111,4 +111,16 @@ class Samples(unittest.TestCase):
         for x in s.open + s.held:
             for st in x['steps']:
                 if st[0] == 'import': s.assertTrue(all(r[2][:1] in 'QZ' for r in st[1].get('DigitalContactList', [])), x['id'])
+    def test_steps_that_the_cps_refuses(s):
+        """lines that aren't in view, a second All Call in a list of the held-back samples, a function name that can't be typed"""
+        P = importlib.import_module('anytone-rdt-d578uv-samples')
+        for x in P.samples('open') + P.samples('held'):
+            calls = {}
+            for st in x['steps']:
+                if st[0] == 'edit': s.assertTrue(1 <= st[2] <= 41, x['id'])
+                if st[0] != 'window': continue
+                v = dict(map(tuple, ((a, str(b)) for a, b in st[4])))
+                if 'Information Function Name' in v and v['Information Function Name'] != '': s.assertNotIn(v.get('Information Function Option', 'Squelch Off'), ('Squelch Off', '[0, 7]'), x['id'])
+                if st[1] in ('contact', 'digital') and v.get('Call Type') in ('All Call', '[2, 3]'): calls[st[1]] = calls.get(st[1], 0) + 1
+            if x['group'] in ('random', 'edited'): s.assertTrue(all(n < 2 for n in calls.values()), x['id'])
 if __name__ == '__main__': unittest.main()

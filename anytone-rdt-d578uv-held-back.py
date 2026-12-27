@@ -39,7 +39,7 @@ def value(r, name, label, k):
     return r.random() < 0.5 if k == 'tick' else {'any': round(r.random(), 4)}
 def windows(r):
     """a random value for every field of every window. Settings that others need come first, and half of the time they get the value that the others need"""
-    places = {}
+    places = {}; places_all = set()
     for w, tab, t in V.fields():
         if V.kind(w, tab, t) != 'shown' and w not in ('device', 'friend', 'hotkey'): places.setdefault((w, tab), []).append((t, V.kind(w, tab, t)))
     out = []
@@ -55,6 +55,8 @@ def windows(r):
                 for t, v in needs:
                     if r.random() < 0.5 and t not in first: first[t] = v
             if w == 'channel' and row == 2: first['Channel Type'] = 'A-Analog'
+            if w == '5tone' and (first if 'Information Function Option' in first else got).get('Information Function Option') in ('Squelch Off', [0, 7]): got.pop('Information Function Name')      # there is no name then
+            if w in ('contact', 'digital') and got['Call Type'] == [2, 3]: got['Call Type'] = [2, 3] if (w, 'all') not in places_all else [r.randrange(2), 3]; places_all.add((w, 'all'))      # only one All Call in a list
             head = {t for needs in S.NEEDS.get(name, {}).values() for t, _ in needs} | ({'Channel Type'} if w == 'channel' else set())
             order = [t for t in got if t in head] + [t for t in got if t not in head]; order.sort(key=lambda t: t != 'Channel Type')
             if r.random() < 0.5 or w == 'channel' and row == 2:
@@ -84,6 +86,6 @@ def samples():
     for n in range(1, 13):
         r = random.Random(f'D578UV edited {n}'); steps = [['import', lines(r)], aprs(r)] + r.sample(windows(r), 12)
         for node, *keys in r.sample(EDITS, 8): steps.append(['edit', node, r.randint(1, 5), *keys])
-        node = r.choice(('Channel', 'Contact/Talk Groups', 'Roaming Channel')); steps += [['edit', node, 1, 'ctrl', 'c'], ['edit', node, 300 if node == 'Channel' else 160, 'ctrl', 'v'], ['reopen'], S.soft('channel', 1, [('Channel Name', V.word(r, 3, 16)), ('Color Code', str(r.randint(0, 15)))])]
+        node = r.choice(('Channel', 'Contact/Talk Groups', 'Roaming Channel')); steps += [['edit', node, 1, 'ctrl', 'c'], ['edit', node, 40, 'ctrl', 'v'], ['reopen'], S.soft('channel', 1, [('Channel Name', V.word(r, 3, 16)), ('Color Code', str(r.randint(0, 15)))])]
         out.append(S.sample('edited', f'{n:02}', 'new', *steps))
     return out

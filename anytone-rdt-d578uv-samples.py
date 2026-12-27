@@ -43,7 +43,7 @@ NEEDS = {
     'Power-on': need(['Startup Zone A', 'Startup Channel A', 'Startup Zone B', 'Startup Channel B'], ('Default Startup Channel', 'On')),
     'alarm': {**need(['Analog Duration of TX[s]', 'Analog Duration of RX[s]', 'Analog ENI Type Select'], ('Analog Emergency Alarm', 'Both')), **need(['Analog Emergency ID'], ('Analog Emergency Alarm', 'Both'), ('Analog ENI Type Select', 'DTMF')), **need(['Analog Emergency Channel'], ('Analog Emergency ENI Send Select', 'Assigned Channel')), **need(['Digital Emergency Channel'], ('Digital Emergency ENI Send Select', 'Assigned Channel'))},
     '5tone': {**need(['Stop Time Length[ms]'], ('Stop Code', 'B')), **need(['PTT ID Pause Time[s]'], ('Auto Reset Time[s]', '250')), **need(['BOT Standard', 'BOT Time Of Tone[ms]'], ('BOT Encode ID', '34567')), **need(['EOT Standard', 'EOT Time Of Tone[ms]'], ('EOT Encode ID', '45678')),
-              **need(['Information Function Option', 'Information Decoding Response', 'Information Function Name'], ('Information ID', '23456'))}, 'dtmf': need(['PTT ID Pause Time[s]'], ('Auto Reset Time[s]', '250')),
+              **need(['Information Function Option', 'Information Decoding Response'], ('Information ID', '23456')), **need(['Information Function Name'], ('Information ID', '23456'), ('Information Function Option', 'Call All'))}, 'dtmf': need(['PTT ID Pause Time[s]'], ('Auto Reset Time[s]', '250')),
      'scan': {**need(['Priority Channel 1'], ('Priority Channel Select', K.CHOICES['scan']['Priority Channel Select'][1])), **need(['Priority Channel 2'], ('Priority Channel Select', K.CHOICES['scan']['Priority Channel Select'][2]))},
     'channel': {**need(['Analog APRS PTT Mode', 'Analog APRS Report Freq'], ('APRS Report Type', 'Analog')), **need(['Digital APRS PTT Mode', 'Digital APRS Report Channel'], ('APRS Report Type', 'Digital')), **need(['ARC4 Encryption Code'], ('Extend Encryption Type', 'ARC4')), **need(['DTMF ID'], ('Optional Signal', 'DTMF')), **need(['2Tone ID', '2TONE Decode'], ('Optional Signal', '2Tone')),
                 **need(['5Tone ID', 'R5toneBot', 'R5ToneEot'], ('Optional Signal', '5Tone')), **need(['PTT ID', 'Squelch Mode'], ('Optional Signal', 'DTMF')), **need(['Custom Scrambler'], ('Scrambler Set', 'customize')), **need(['Decode Tone'], ('CTCSS/DCS Decode', 'DCS')), **need(['Encode Tone'], ('CTCSS/DCS Encode', 'DCS'))},
@@ -86,6 +86,7 @@ def single():
             if label == 'Digital Encryption': continue
             if label in ('Decode Tone', 'Encode Tone'): places = [('new', 1, 'D131N'), ('filled', 5, 'D754I')]
             elif n is None or n < 2: continue
+            elif name in ('zone', 'scan'): places = [('filled', 1, [n - 1, n] if label == 'B Channel' else [1, n]), ('filled', 3, [n - 2, n - 1])]      # the third zone and scan list have one member less; zone 1 has its B channel in the middle
             else: places = [('filled', 1, [1, n]), ('filled', 3 if name in RECORDS else 1, [n - 1, n])]
         else: places = [('filled', 1, a), ('filled', 3, b)] if window in FIRST | {'gpsroam'} else [('new', 1, a), ('filled', 3 if window in RECORDS else 1, b)]
         for i, (base, row, v) in enumerate(places):
@@ -242,7 +243,7 @@ def texts():
 def cell_groups():
     hk = 'hotkey'; out = []
     for j, n in enumerate((1, 2, 3, 9, 16)): out.append(sample('cell', f'5tone-information-{n}', 'new', win('5tone', 1, ('Information ID NO.', str(n)), ('Information ID', str(10001 + 1111 * n)), ('Information Function Option', K.CHOICES['5tone']['Information Function Option'][1 + j]), ('Information Function Name', f'INFO {n}'))))
-    out.append(sample('cell', '5tone-information-two', 'new', *[win('5tone', 1, ('Information ID NO.', str(n)), ('Information ID', str(10001 + 1111 * n)), ('Information Function Name', f'INFO {n}')) for n in (1, 2)]))
+    out.append(sample('cell', '5tone-information-two', 'new', *[win('5tone', 1, ('Information ID NO.', str(n)), ('Information ID', str(10001 + 1111 * n)), ('Information Function Option', 'Call All'), ('Information Function Name', f'INFO {n}')) for n in (1, 2)]))
     key = lambda r, *cells: ['cells', hk, [661, 43], [[x, 103 + 19 * (r - 1), v] for x, v in cells]]
     for i, r in enumerate((1, 3)):
         for m in range(13): out.append(sample('cell', f'hotkey-menu-{m + 1}-{"ab"[i]}', ('new', 'filled')[i], key(r + 6 * i, (118, [1, 2]), (194, [m, 13]))))

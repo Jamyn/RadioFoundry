@@ -73,6 +73,7 @@ def screen(w, h):
     ctypes.memmove(ctypes.addressof(b) + 172, w.to_bytes(4, 'little') + h.to_bytes(4, 'little'), 8); r = U.ChangeDisplaySettingsW(b, 0); time.sleep(1); return r, U.GetSystemMetrics(0), U.GetSystemMetrics(1)
 class Stop(Exception): pass
 class Terms(Stop): pass
+class Nothing(Stop): pass                                  # a text box that can't be used now
 class Crash(Stop): pass
 def until(f, seconds, step=0.1):
     end = time.time() + seconds
@@ -157,7 +158,10 @@ class Cps:
     def mouse(s, x, y, double=False, right=False):
         U.SetForegroundWindow(s.main if not s.windows() else s.windows()[0]); U.SetCursorPos(x, y); time.sleep(0.05); a, b = (8, 16) if right else (2, 4); guard(x, y)
         for _ in range(2 if double else 1): U.mouse_event(a, 0, 0, 0, 0); U.mouse_event(b, 0, 0, 0, 0); time.sleep(0.03)
-    def line(s, row, x=300, double=True): x0, y0, _, _ = W.rect(s.grid); s.mouse(x, y0 + 45 + 20 * row - 20, double)
+    def line(s, row, x=300, double=True):
+        x0, y0, _, y1 = W.rect(s.grid)
+        if y0 + 45 + 20 * row - 10 > y1: raise Stop(f'line {row} is not in view')
+        s.mouse(x, y0 + 45 + 20 * row - 20, double)
     def edit(s, row, *keys):
         """selects a line of the list and presses keys of its own menu: delete, ctrl+c copy, x cut, v paste, i insert, u move up, d move down"""
         s.line(row, double=False); time.sleep(0.2); press(*keys); time.sleep(0.4); return s.said()
@@ -184,7 +188,7 @@ class Cps:
         w = until(lambda: next((x for x in s.windows() if W.cls(x) == '#32770' and any(W.cls(h) == 'Static' and W.text(h) for h in W.kids(x))), None), seconds)
         if not w: raise Stop(f'no message box, expected: {text}')
         said = ' '.join(W.text(h) for h in W.kids(w) if W.cls(h) == 'Static').strip()
-        if text not in said: raise Stop(f'another message box, expected: {text}')
+        if text not in said: raise Stop(f'another message box, expected: {text}, not {said!a}')
         s.button(w, press_button); until(lambda: not U.IsWindow(w) or not U.IsWindowVisible(w), 5); return said
     def said(s):
         """dismisses every message box and gives their texts. For the survey only"""
@@ -367,9 +371,10 @@ class Cps:
         elif f[0] == 'combo' and isinstance(value, int): s.seek(w, f, value)
         else:
             for way in (type_text, key_text):                # every text is read back at once
-                s.focus(w, f); s.clear(f[0] == 'area'); way(value); time.sleep(0.05); s.text = s.text_in(w, f)
+                s.at(w, f[1] + 12, f[2] + 9) if f[0] == 'combo' else s.focus(w, f)      # not by the arrow: a list of 1024 tones may open late and take the keys
+                s.clear(f[0] == 'area'); way(value); time.sleep(0.05); s.text = s.text_in(w, f)
                 if s.text or not value.strip() or s.ink(w, f): break
-            else: raise Stop(f'{label} takes nothing')
+            else: raise Nothing(f'{label} takes nothing')
         press('tab'); time.sleep(0.1); return s.said()
     def count(s, w, f):
         """how many lines an opened list shows: 8 stands for 8 or more"""
@@ -417,7 +422,7 @@ class Cps:
     def ok(s, w):
         """presses OK and waits until the window is gone; gives what the CPS says"""
         s.button(w, 'OK'); until(lambda: not U.IsWindow(w) or not U.IsWindowVisible(w) or len(s.windows()) > 1, 6); said = s.said(); until(lambda: not U.IsWindowVisible(w), 3)
-        if U.IsWindow(w) and U.IsWindowVisible(w): raise Stop('the window stays after OK')
+        if U.IsWindow(w) and U.IsWindowVisible(w): raise Stop(f'the window stays after OK, said: {said!a}')
         return said
     def load(s, path): s.menu(3); s.file(path); s.box('Load File OK', 'OK', 60)
     def exports(s, folder):
