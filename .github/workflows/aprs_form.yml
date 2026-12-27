@@ -19,6 +19,11 @@ jobs:
           ref: 9fe59ad116608a1d228940b40e59c36aca177866
           path: rf
           sparse-checkout: site
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          ref: 6c6276eb93c13f433dc7e8e3587861740b2bd65c
+          path: new
+          sparse-checkout: site
       - uses: ./.github/actions/install-cps
       - timeout-minutes: 8
-        run: ./aprs_form.ps1 -FirstStart -Records rf/site/static/js/codeplug/records.js; exit $LASTEXITCODE
+        run: ./aprs_form.ps1 -FirstStart -Records rf/site/static/js/codeplug/records.js -NewRecords new/site/static/js/codeplug/records.js; exit $LASTEXITCODE
