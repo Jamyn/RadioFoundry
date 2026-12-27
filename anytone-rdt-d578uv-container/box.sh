@@ -3,7 +3,7 @@
 # Copyright (c) 2026 The RadioFoundry Authors
 # box.sh <role> <bundle> <session folder> <command...>: runs a command in the container of one clean role.
 # In it: the commands of the packages in tools.txt, libraries, Claude Code, the role's bundle (read only) as /bundle, an empty /work and, for the planner,
-# /relay. No network: port 8080 leads to gateway.py, which adds the model token from the file in $TOKEN_FILE. The container only has a placeholder.
+# /relay. Claude Code's own sandbox is off: this container does its work, and that one makes /relay read only. No network: port 8080 leads to gateway.py, which adds the model token from the file in $TOKEN_FILE. The container only has a placeholder.
 set -euo pipefail; export LC_ALL=C
 here=$(cd "$(dirname "$0")" && pwd); role=$1; bundle=$(realpath "$2"); mkdir -p "$3"; s=$(realpath "$3"); shift 3
 [ "$(cat "$bundle/ROLE")" = "$role" ] || { echo "not the bundle of $role: $bundle"; exit 1; }
@@ -19,7 +19,7 @@ for _ in $(seq 50); do [ -S "$run/gw.sock" ] && break; sleep 0.1; done
 relay=(); [ "$role" != planner ] || relay=(--bind "$s/in.git" /relay/in.git --ro-bind "$s/out.git" /relay/out.git)
 vars=(--clearenv --setenv PATH /usr/bin --setenv HOME /config --setenv CLAUDE_CONFIG_DIR /config --setenv LANG C.UTF-8 --setenv TERM "${TERM:-dumb}" \
   --setenv ANTHROPIC_BASE_URL http://127.0.0.1:8080 --setenv CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC 1 --setenv CLAUDE_CODE_DISABLE_AUTO_MEMORY 1 --setenv ENABLE_CLAUDEAI_MCP_SERVERS false \
-  --setenv ENABLE_TOOL_SEARCH false --setenv DISABLE_AUTOUPDATER 1 --setenv CLAUDE_CODE_SUBPROCESS_ENV_SCRUB 1 --setenv CLAUDE_CODE_OAUTH_TOKEN sk-ant-oat01-placeholder \
+  --setenv ENABLE_TOOL_SEARCH false --setenv DISABLE_AUTOUPDATER 1 --setenv CLAUDE_CODE_SUBPROCESS_ENV_SCRUB 0 --setenv CLAUDE_CODE_OAUTH_TOKEN sk-ant-oat01-placeholder \
   --setenv BASH_DEFAULT_TIMEOUT_MS 600000 --setenv BASH_MAX_TIMEOUT_MS 10800000)
 lib=(); for d in /usr/lib/cargo/bin/coreutils /usr/lib/x86_64-linux-gnu /usr/lib/python3.14 /usr/lib/git-core /usr/lib/locale /usr/lib/file /usr/share/git-core /usr/share/misc /usr/share/file /usr/share/poppler /usr/share/zoneinfo /usr/share/terminfo; do [ ! -e $d ] || lib+=(--ro-bind $d $d); done
 env -i /usr/bin/bwrap "${vars[@]}" --unshare-all --die-with-parent --new-session --hostname box \

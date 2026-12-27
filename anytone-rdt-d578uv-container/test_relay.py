@@ -45,6 +45,11 @@ class T(unittest.TestCase):
         s.assertIsNone(relay.workflow(GOOD))
         for a,b in (('contents: read','contents: write'),('windows-2025','self-hosted'),('    timeout-minutes: 5\n',''),('actions/checkout','other/thing'),('3d3c42e5aac5ba805825da76410c181273ba90b1','v7'),('  push:','  pull_request_target:'),('    paths: [anytone-rdt-d578uv-x.ps1]\n',''),('steps:','env: {A: "${{ secrets.X }}"}\n    steps:'),('steps:','env: {A: "${{ s\\u0065crets.X }}"}\n    steps:'),('steps:','env: {A: "${{ SECRETS.X }}"}\n    steps:'),('github.sha','github.token'),('github.sha',"github['token']"),('github.sha','toJSON(github)'),('github.sha','inputs.x'),('echo ${{ matrix.group }}','!!binary JHt7IHNlY3JldHMuWCB9fQ=='),('contents: read','&a contents: read'),('runs-on: windows-2025','runs-on: self-hosted\n    runs-on: windows-2025'),('timeout-minutes: 5','timeout-minutes: 2026-01-01'),('    steps:','    permissions: {packages: write}\n    steps:')):
             with s.subTest(b): s.assertIsNotNone(relay.workflow(GOOD.replace(a,b)))
+    def test_keys_that_look_like_booleans(s):
+        job='    runs-on: {}\n    timeout-minutes: 5\n    steps:\n      - run: echo\n'; bad=job.format('self-hosted'); ok=job.format('windows-2025')
+        s.assertIsNone(relay.workflow(GOOD+'  yes:\n'+ok+'  on:\n'+ok))
+        for t in ('  yes:\n'+bad+'  on:\n'+ok,'  on:\n'+ok+'  yes:\n'+bad,'  true:\n'+ok,'  1:\n'+ok,'  ~:\n'+ok):
+            with s.subTest(t[:9]): s.assertIsNotNone(relay.workflow(GOOD+t))
     def test_view(s):
         subprocess.run(['openssl','req','-x509','-newkey','rsa:2048','-nodes','-subj','/CN=t','-keyout',s.r+'/k','-out',s.r+'/c'],check=True,capture_output=True)
         def pack(files):

@@ -30,4 +30,3 @@ curl
 socat
 poppler-utils
 ncurses-bin
-bubblewrap

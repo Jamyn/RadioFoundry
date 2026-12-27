@@ -11,7 +11,7 @@ env -u TOKEN_FILE "$here/box.sh" "$role" "$bundle" "$s" bash -s "$role" < "$here
 more=(); log="$s/transcript.jsonl"; case $how in
   new) [ ! -e "$log" ] || { echo "has run already: $s"; exit 1; }; prompt=$(cat "$bundle/TASK.md");;
   --continue) prompt='The session was cut off. Go on from where you were; your log in /work has what you did.'; more=(--continue);;
-  --try) prompt='Run these commands and show their output, then stop: python3 --version; ls /bundle | wc -l; touch /work/try && rm /work/try && echo written'; log="$s/try.jsonl"; more=(--no-session-persistence);;
+  --try) prompt='Run these commands and show their output, then stop: python3 --version; ls /bundle | wc -l; touch /work/try && rm /work/try && echo written; [ ! -e /relay ] || { [ -w /relay/in.git/refs ] && echo relay; }'; log="$s/try.jsonl"; more=(--no-session-persistence);;
   *) echo "unknown: $how"; exit 1;; esac
 "$here/box.sh" "$role" "$bundle" "$s" /app/claude -p "$prompt" "${more[@]}" --model "${MODEL:-claude-opus-5-6}" --effort "${EFFORT:-high}" --safe-mode --setting-sources '' --strict-mcp-config --disable-slash-commands \
   --tools 'Bash,Read,Write,Edit,Glob,Grep' --allowedTools 'Bash,Read,Write,Edit,Glob,Grep' --permission-mode dontAsk --output-format stream-json --verbose < /dev/null >> "$log" 2>> "$s/stderr.txt"

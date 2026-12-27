@@ -23,18 +23,26 @@ def strings(x):
         for v in x: yield from strings(v)
     elif isinstance(x,str): yield x
     elif not (x is None or isinstance(x,(bool,int,float))): raise ValueError('type')
+def loader():
+    """reads plain values as GitHub does (YAML 1.2): only true and false are booleans, so on, yes and no stay text, and there are no dates"""
+    import yaml
+    class L(yaml.SafeLoader): pass
+    L.yaml_implicit_resolvers={}
+    for tag,rx,first in (('bool',r'true|True|TRUE|false|False|FALSE','tTfF'),('null',r'~|null|Null|NULL|','~nN'),('int',r'[-+]?[0-9]+|0o[0-7]+|0x[0-9a-fA-F]+','-+0123456789'),('float',r'[-+]?(\.[0-9]+|[0-9]+(\.[0-9]*)?)([eE][-+]?[0-9]+)?','-+0123456789.')):
+        L.add_implicit_resolver('tag:yaml.org,2002:'+tag,re.compile(f'^(?:{rx})$'),list(first)+([''] if tag=='null' else []))
+    return L
 def simple(text):
     """only plain YAML: no tags, anchors, aliases, second documents or keys given twice, which GitHub could read in another way"""
     import yaml
     def walk(n):
         if isinstance(n,yaml.MappingNode):
             k=[a.value for a,_ in n.value]
-            if any(not isinstance(a,yaml.ScalarNode) for a,_ in n.value) or len(k)!=len(set(k)) or '<<' in k: return False
+            if any(not isinstance(a,yaml.ScalarNode) or a.tag!='tag:yaml.org,2002:str' for a,_ in n.value) or len(k)!=len(set(k)) or '<<' in k: return False
             return all(walk(b) for _,b in n.value)
         return all(map(walk,n.value)) if isinstance(n,yaml.SequenceNode) else True
     for e in yaml.parse(text):
         if isinstance(e,yaml.AliasEvent) or getattr(e,'anchor',None) or getattr(e,'tag',None): return False
-    return walk(yaml.compose(text))
+    return walk(yaml.compose(text,Loader=loader()))
 def plain(name,d):
     """why a file isn't the text or picture that its name says, or None. Exports may be in any code page, so only control bytes are refused"""
     if len(d)>SIZE: return f'{name} is over {SIZE} bytes'
@@ -53,10 +61,10 @@ def workflow(text):
     if re.search('secrets',text,re.I): return 'secrets'
     try:
         if not simple(text): return 'only plain YAML: no tags, anchors, aliases or keys given twice'
-        w=yaml.safe_load(text); list(strings(w))
+        w=yaml.load(text,Loader=loader()); list(strings(w))
     except (yaml.YAMLError,ValueError,AttributeError): return 'not plain YAML'
     if not isinstance(w,dict): return 'not a workflow'
-    on=w.get('on',w.get(True))
+    on=w.get('on')
     if not isinstance(on,dict) or set(on)!={'push'} or (on['push'] or {}).get('branches')!=[BRANCH] or not on['push'].get('paths'): return f'it must start only on push, to {BRANCH}, with a list of paths'
     for x in strings(w):                     # the parsed text, so that no escape hides anything
         if re.search(r'secrets|github\s*\.\s*token|github\s*\[|GITHUB_TOKEN|toJSON',x,re.I): return 'secrets or the token'
@@ -67,7 +75,7 @@ def workflow(text):
     for n,j in (w.get('jobs') or {}).items():
         if any(k!='contents' and k not in('id-token','attestations') or (k=='contents' and v!='read') for k,v in (j.get('permissions') or {}).items()): return f'permissions of {n}'
         if j.get('runs-on') not in ('windows-2025','ubuntu-24.04'): return f'runs-on of {n}'
-        if 'timeout-minutes' not in j: return f'{n} has no timeout-minutes'
+        if type(j.get('timeout-minutes')) is not int or not 0<j['timeout-minutes']<=360: return f'{n} has no timeout-minutes from 1 to 360'
         for s in j.get('steps') or [{'uses':'none'}]:
             u=s.get('uses')
             if u and u not in ACTIONS: return f'action {u}'
