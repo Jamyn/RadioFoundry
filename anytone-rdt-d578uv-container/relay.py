@@ -6,12 +6,33 @@
 # out.git: the planner can only read it. Branch "output" gets one commit per pushed commit: <commit>/state.txt, and for each run its log, its steps and
 # its artifacts. An artifact "view-*" is an encrypted tar that is opened and passed on; "public-*" is passed on as it is. "samples-*" stays encrypted and goes to the
 # samples folder; the planner gets only its name, size and SHA-256. A view with a file that isn't text or a picture is held back whole, so no codeplug gets through.
-import io,json,os,pathlib,re,shutil,subprocess,sys,tarfile,tempfile,time,zipfile
+import hashlib,io,json,os,pathlib,re,shutil,subprocess,sys,tarfile,tempfile,time,zipfile
 BRANCH='evidence/anytone-rdt-d578uv'; REPO='Jamyn/RadioFoundry'
 PATHS=re.compile(r'(anytone-rdt-d578uv[A-Za-z0-9._-]*(/[A-Za-z0-9._ /-]+)?|\.github/workflows/anytone-rdt-d578uv[a-z0-9-]*\.yml)')
 KEPT=re.compile(r'anytone-rdt-d578uv-(sources|known-material|license)\.md|anytone-rdt-d578uv-cert\.pem|anytone-rdt-d578uv-container/.*')
 TEXT={'.md','.txt','.csv','.tsv','.json','.ps1','.py','.sh','.yml','.pem',''}; VIEW={'.txt','.csv','.tsv','.json','.log','.md','.png'}
 WORDS=re.compile(rb'PRIVATE KEY|/home/|C:\\Users\\(?!runneradmin)|sk-ant|ghp_|gho_|github_pat_|\bClaude\b|claude\.ai|Co-Authored-By',re.I)
+ACTIONS={'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1','actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9',
+    'actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333','actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8'}
+EXPRESSION=re.compile(r"(matrix|needs|steps|runner|env|strategy)\.[A-Za-z0-9_.-]+|github\.(sha|run_id|run_number|run_attempt|ref_name|job)|fromJSON\(needs\.[A-Za-z0-9_.-]+\)")
+SIZE=30_000_000
+def strings(x):
+    if isinstance(x,dict):
+        for k,v in x.items(): yield from strings(k); yield from strings(v)
+    elif isinstance(x,list):
+        for v in x: yield from strings(v)
+    elif isinstance(x,str): yield x
+def plain(name,d):
+    """why a file isn't the text or picture that its name says, or None. Exports may be in any code page, so only control bytes are refused"""
+    if len(d)>SIZE: return f'{name} is over {SIZE} bytes'
+    if not name.lower().endswith('.png'): return f'{name} is not text' if re.search(rb'[\x00-\x08\x0b\x0e-\x1f\x7f]',d) else None
+    if not d.startswith(b'\x89PNG\r\n\x1a\n'): return f'{name} is not a picture'
+    i=8
+    while i+12<=len(d):
+        n=int.from_bytes(d[i:i+4],'big'); kind=d[i+4:i+8]; i+=n+12
+        if kind not in (b'IHDR',b'PLTE',b'IDAT',b'IEND',b'sRGB',b'gAMA',b'pHYs',b'tRNS'): return f'{name} holds more than a picture'
+        if kind==b'IEND': break
+    return None if i==len(d) and kind==b'IEND' and n==0 else f'{name} holds more than a picture'
 def git(*a,cwd=None,**k): return subprocess.run(['git','-c','core.hooksPath=/dev/null',*a],cwd=cwd,check=True,capture_output=True,**k).stdout
 def workflow(text):
     """why a workflow isn't allowed, or None"""
@@ -21,7 +42,11 @@ def workflow(text):
     if not isinstance(w,dict): return 'not a workflow'
     on=w.get('on',w.get(True))
     if not isinstance(on,dict) or set(on)!={'push'} or (on['push'] or {}).get('branches')!=[BRANCH] or not on['push'].get('paths'): return f'it must start only on push, to {BRANCH}, with a list of paths'
-    if 'secrets' in text: return 'secrets'
+    for x in strings(w):                     # the parsed text, so that no escape hides anything
+        if re.search(r'secrets|github\s*\.\s*token|github\s*\[|GITHUB_TOKEN|toJSON',x,re.I): return 'secrets or the token'
+        for e in re.findall(r'\$\{\{(.*?)\}\}',x,re.S):
+            if not EXPRESSION.fullmatch(e.strip()): return f'expression {e.strip()[:60]}'
+        if x.count('${{')!=len(re.findall(r'\$\{\{.*?\}\}',x,re.S)): return 'an open expression'
     if w.get('permissions')!={'contents':'read'}: return 'top permissions must be contents: read'
     for n,j in (w.get('jobs') or {}).items():
         if any(k!='contents' and k not in('id-token','attestations') or (k=='contents' and v!='read') for k,v in (j.get('permissions') or {}).items()): return f'permissions of {n}'
@@ -29,7 +54,8 @@ def workflow(text):
         if 'timeout-minutes' not in j: return f'{n} has no timeout-minutes'
         for s in j.get('steps') or [{'uses':'none'}]:
             u=s.get('uses')
-            if u and not re.fullmatch(r'actions/[a-z-]+@[0-9a-f]{40}|\./\.github/.*',u): return f'action {u}'
+            if u and u not in ACTIONS: return f'action {u}'
+        if 'uses' in j: return f'{n} calls another workflow'
     return None
 def refuse(repo,old,new):
     """why the commits old..new aren't carried, or None"""
@@ -65,7 +91,8 @@ def view(data,key,to):
             if not m.isfile() or pathlib.PurePosixPath(m.name).suffix.lower() not in VIEW: return f'holds {m.name}: only text and pictures are passed on'
         for m in files:
             d=t.extractfile(m).read()
-            if m.name.lower().endswith('.png')!=d.startswith(b'\x89PNG\r\n'): return f'{m.name} is not what its name says'
+            why=plain(m.name,d)
+            if why: return why
         t.extractall(to,filter='data')
     return None
 class Relay:
@@ -93,13 +120,16 @@ class Relay:
             z=zipfile.ZipFile(io.BytesIO(s.gh('api',f"repos/{REPO}/actions/artifacts/{a['id']}/zip")))
             for f in z.infolist():
                 b=z.read(f); base=pathlib.PurePosixPath(f.filename).name
-                import hashlib; h=hashlib.sha256(b).hexdigest()
+                h=hashlib.sha256(b).hexdigest()
                 if n.startswith('samples-'):
                     k=pathlib.Path(s.samples,i,n); k.mkdir(parents=True,exist_ok=True); (k/base).write_bytes(b); notes.append(f'{n}/{base}: kept, {len(b)} bytes, SHA-256 {h}')
                 elif n.startswith('view-'):
                     to.mkdir(exist_ok=True); why=view(b,s.key,to); notes.append(f'{n}/{base}: '+(f'held back, {why}' if why else f'passed on, SHA-256 {h}'))
                 elif f.is_dir(): pass
-                elif pathlib.PurePosixPath(base).suffix.lower() in VIEW and not base.lower().endswith('.png'): p=to/f.filename; assert '..' not in f.filename; p.parent.mkdir(parents=True,exist_ok=True); p.write_bytes(b); notes.append(f'{n}/{f.filename}: passed on, SHA-256 {h}')
+                elif pathlib.PurePosixPath(base).suffix.lower() in VIEW and not base.lower().endswith('.png'): 
+                    p=(to/f.filename).resolve(); why='path' if not p.is_relative_to(to.resolve()) else plain(base,b)
+                    if not why: p.parent.mkdir(parents=True,exist_ok=True); p.write_bytes(b)
+                    notes.append(f'{n}/{f.filename}: '+(f'held back, {why}' if why else f'passed on, SHA-256 {h}'))
                 else: notes.append(f'{n}/{f.filename}: held back, only text is allowed in a public artifact')
         (d/'artifacts.txt').write_text('\n'.join(notes or ['none'])+'\n')
     def carry(s,old,new):

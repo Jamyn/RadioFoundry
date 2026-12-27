@@ -33,7 +33,7 @@ if($env:GITHUB_ACTIONS -ne 'true'){ throw 'This runs on GitHub only.' }
 New-Item -ItemType Directory -Force $Out | Out-Null; $script:n=0
 . "$PSScriptRoot\anytone-rdt-d578uv-windows.ps1"
 $before=@([W]::Top())
-$old=@{}; Get-ChildItem 'C:\Anytone' -Recurse -File -ErrorAction SilentlyContinue | ForEach-Object { $old[$_.FullName]=1 }
+if(Test-Path 'C:\Anytone'){ throw 'C:\Anytone is there already' }      # Get-ChildItem -Recurse on a missing folder would search the whole drive
 $p=if($How -eq 'silent'){ Start-Process $Installer -PassThru -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-',('/LOG="'+$Out+'\setup.log"') } else { Start-Process $Installer -PassThru }
 $last=''; $quiet=[DateTime]::Now; $end='timeout'; $limit=[DateTime]::Now.AddMinutes(4)
 while([DateTime]::Now -lt $limit){
@@ -49,11 +49,12 @@ while([DateTime]::Now -lt $limit){
 }
 "installer: $end"
 if($end -notmatch '^exit code'){ exit 0 }
-$menu=@("$env:ProgramData\Microsoft\Windows\Start Menu","$env:APPDATA\Microsoft\Windows\Start Menu","$env:PUBLIC\Desktop","$env:USERPROFILE\Desktop")
+$menu=@(@("$env:ProgramData\Microsoft\Windows\Start Menu","$env:APPDATA\Microsoft\Windows\Start Menu","$env:PUBLIC\Desktop","$env:USERPROFILE\Desktop") | Where-Object { Test-Path $_ })
+if(-not (Test-Path 'C:\Anytone')){ 'nothing in C:\Anytone'; exit 0 }
 $sh=New-Object -ComObject WScript.Shell
 $links=@(Get-ChildItem $menu -Recurse -Filter *.lnk -ErrorAction SilentlyContinue | ForEach-Object { $l=$sh.CreateShortcut($_.FullName); [pscustomobject]@{Link=$_.FullName;Target=$l.TargetPath;Dir=$l.WorkingDirectory} } | Where-Object { $_.Target -like 'C:\Anytone\*' })
 $links | Format-List | Out-String -Width 300 | Set-Content -Encoding UTF8 "$Out\links.txt"
-Get-ChildItem 'C:\Anytone' -Recurse -File | Where-Object { -not $old[$_.FullName] } | ForEach-Object { "$($_.Length)`t$($_.FullName)" } | Set-Content -Encoding UTF8 "$Out\installed.txt"
+Get-ChildItem 'C:\Anytone' -Recurse -File | ForEach-Object { "$($_.Length)`t$($_.FullName)" } | Set-Content -Encoding UTF8 "$Out\installed.txt"
 $prog=@($links | Where-Object { $_.Target -like '*.exe' -and $_.Target -notmatch 'unins' } | Sort-Object Target -Unique); "programs with a shortcut: $($prog.Count)"
 if(-not $prog.Count){ exit 0 }
 $exe=$prog[0].Target; "program SHA-256: $((Get-FileHash $exe).Hash.ToLower())"

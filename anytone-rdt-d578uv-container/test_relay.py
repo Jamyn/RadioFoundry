@@ -14,7 +14,10 @@ jobs:
     runs-on: windows-2025
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@'''+'a'*40+'\n'
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - run: echo ${{ matrix.group }} ${{ github.sha }}
+'''
+PNG=b'\x89PNG\r\n\x1a\n'+b'\0\0\0\1IHDR1\0\0\0\0'+b'\0\0\0\0IEND\0\0\0\0'
 class T(unittest.TestCase):
     def setUp(s):
         s.t=tempfile.TemporaryDirectory(); s.r=s.t.name; relay.git('init','-q','-b','m',s.r); s.old=s.add({'anytone-rdt-d578uv-sources.md':b'x'})
@@ -40,7 +43,7 @@ class T(unittest.TestCase):
     def test_history(s): a=s.add({'anytone-rdt-d578uv-a.txt':b'a'}); relay.git('reset','-q','--hard',s.old,cwd=s.r); b=s.add({'anytone-rdt-d578uv-b.txt':b'b'}); s.assertIn('history',relay.refuse(s.r,a,b))
     def test_workflow(s):
         s.assertIsNone(relay.workflow(GOOD))
-        for a,b in (('contents: read','contents: write'),('windows-2025','self-hosted'),('    timeout-minutes: 5\n',''),('actions/checkout','other/thing'),('a'*40,'v4'),('  push:','  pull_request_target:'),('    paths: [anytone-rdt-d578uv-x.ps1]\n',''),('steps:','env: {A: "${{ secrets.X }}"}\n    steps:'),('    steps:','    permissions: {packages: write}\n    steps:')):
+        for a,b in (('contents: read','contents: write'),('windows-2025','self-hosted'),('    timeout-minutes: 5\n',''),('actions/checkout','other/thing'),('3d3c42e5aac5ba805825da76410c181273ba90b1','v7'),('  push:','  pull_request_target:'),('    paths: [anytone-rdt-d578uv-x.ps1]\n',''),('steps:','env: {A: "${{ secrets.X }}"}\n    steps:'),('steps:','env: {A: "${{ s\\u0065crets.X }}"}\n    steps:'),('steps:','env: {A: "${{ SECRETS.X }}"}\n    steps:'),('github.sha','github.token'),('github.sha',"github['token']"),('github.sha','toJSON(github)'),('github.sha','inputs.x'),('    steps:','    permissions: {packages: write}\n    steps:')):
             with s.subTest(b): s.assertIsNotNone(relay.workflow(GOOD.replace(a,b)))
     def test_view(s):
         subprocess.run(['openssl','req','-x509','-newkey','rsa:2048','-nodes','-subj','/CN=t','-keyout',s.r+'/k','-out',s.r+'/c'],check=True,capture_output=True)
@@ -49,7 +52,8 @@ class T(unittest.TestCase):
             with tarfile.open(fileobj=b,mode='w') as t:
                 for n,d in files.items(): i=tarfile.TarInfo(n); i.size=len(d); t.addfile(i,io.BytesIO(d))
             return subprocess.run(['openssl','cms','-encrypt','-binary','-aes-256-cbc','-outform','DER',s.r+'/c'],input=b.getvalue(),check=True,capture_output=True).stdout
-        to=s.r+'/to'; os.mkdir(to); s.assertIsNone(relay.view(pack({'v/a.txt':b'a','v/b.png':b'\x89PNG\r\n..'}),s.r+'/k',to)); s.assertEqual(sorted(os.listdir(to+'/v')),['a.txt','b.png'])
+        to=s.r+'/to'; os.mkdir(to); s.assertIsNone(relay.view(pack({'v/a.txt':b'a','v/b.png':PNG,'v/c.csv':b'caf\xe9\r\n'}),s.r+'/k',to)); s.assertEqual(sorted(os.listdir(to+'/v')),['a.txt','b.png','c.csv'])
         to=s.r+'/no'; os.mkdir(to); s.assertIn('x.rdt',relay.view(pack({'v/a.txt':b'a','v/x.rdt':b'r'}),s.r+'/k',to)); s.assertEqual(os.listdir(to),[])
-        s.assertIn('name says',relay.view(pack({'v/x.png':b'codeplug'}),s.r+'/k',to)); s.assertEqual(os.listdir(to),[])
+        for n,d in (('x.png',b'codeplug'),('x.png',PNG+b'more'),('x.png',PNG[:-12]+b'\0\0\0\1abCd1\0\0\0\0'+PNG[-12:]),('x.txt',b'a\0b'),('x.csv',b'\x01\x02')):
+            with s.subTest(n=n,d=d[:12]): s.assertIsNotNone(relay.view(pack({'v/a.txt':b'a','v/'+n:d}),s.r+'/k',to)); s.assertEqual(os.listdir(to),[])
 unittest.main()

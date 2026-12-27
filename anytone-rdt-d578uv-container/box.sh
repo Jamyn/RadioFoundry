@@ -22,7 +22,7 @@ vars=(--clearenv --setenv PATH /usr/bin --setenv HOME /config --setenv CLAUDE_CO
   --setenv ENABLE_TOOL_SEARCH false --setenv DISABLE_AUTOUPDATER 1 --setenv CLAUDE_CODE_SUBPROCESS_ENV_SCRUB 1 --setenv CLAUDE_CODE_OAUTH_TOKEN sk-ant-oat01-placeholder \
   --setenv BASH_DEFAULT_TIMEOUT_MS 600000 --setenv BASH_MAX_TIMEOUT_MS 10800000)
 lib=(); for d in /usr/lib/cargo/bin/coreutils /usr/lib/x86_64-linux-gnu /usr/lib/python3.14 /usr/lib/git-core /usr/lib/locale /usr/lib/file /usr/share/git-core /usr/share/misc /usr/share/file /usr/share/poppler /usr/share/zoneinfo /usr/share/terminfo; do [ ! -e $d ] || lib+=(--ro-bind $d $d); done
-bwrap "${vars[@]}" --unshare-all --die-with-parent --new-session --hostname box \
+env -i /usr/bin/bwrap "${vars[@]}" --unshare-all --die-with-parent --new-session --hostname box \
   --ro-bind "$run/bin" /usr/bin "${lib[@]}" --ro-bind /usr/lib64 /usr/lib64 --symlink usr/bin /bin --symlink usr/lib /lib --symlink usr/lib64 /lib64 --proc /proc --dev /dev --tmpfs /tmp \
   --ro-bind "$run/passwd" /etc/passwd --ro-bind "$run/group" /etc/group --ro-bind "$run/hosts" /etc/hosts --ro-bind /etc/ld.so.cache /etc/ld.so.cache --ro-bind-try /etc/alternatives /etc/alternatives \
   --ro-bind "$claude" /app/claude --ro-bind "$run/gw.sock" /run/gw.sock --ro-bind "$bundle" /bundle "${relay[@]}" --bind "$s/work" /work --bind "$s/config" /config --chdir /work \

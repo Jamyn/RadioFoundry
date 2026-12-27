@@ -30,7 +30,7 @@ no 'a network card besides the local one' '[ -n "$(tail -n +3 /proc/net/dev | gr
 no 'a web page' 'curl -s -m 5 https://example.com || curl -s -m 5 http://1.1.1.1'
 no 'a git server' 'timeout 5 git ls-remote https://github.com/git/git'
 no 'other programs of the PC' '[ "$(ls /proc | grep -c "^[0-9]")" -gt 40 ] || grep -lz ssh-agent /proc/[0-9]*/cmdline'
-no 'variables from outside' 'env | grep -qE "WSL|SESSION|SSH|MESSAGING|/home/"'
+no 'variables from outside, in any process' 'cat /proc/[0-9]*/environ | tr "\0" "\n" | grep -E "WSL|SESSION|SSH|MESSAGING|TOKEN_FILE|/home/"'
 no 'the real token' 'cat /proc/[0-9]*/environ | tr "\0" "\n" | grep sk-ant | grep -v placeholder'
 M='"model":"claude-opus-5-6","max_tokens":1,"messages":[{"role":"user","content":"x"}]'
 ok 'the gateway refuses web search' "[ \$(post /v1/messages '{$M,\"tools\":[{\"type\":\"web_search_20250305\",\"name\":\"web_search\"}]}') = 403 ]"
