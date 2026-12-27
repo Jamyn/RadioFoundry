@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        what: [s-tabs-0-2, s-tabs-2-5, s-tabs-5-6, s-tabs-6-7, s-tabs-7-9, s-tabs-9-10, s-tabs-10-11, s-tabs-11-14, s-tabs-14-17, s-windows-channel, s-windows-scan-roamch-roamzone-am-fm, s-windows-offset-device-alarm, s-windows-gpsroam, s-windows-hotkey-aprs, s-windows-radioid-contact-sms-group-code-aes-arc4-digital, s-windows-friend-alias-book-dtmf, s-windows-5tone, s-windows-2tone-zone, s-inner-2tone-325.46, s-analog-0]
+        what: [s-tabs-0-2, s-tabs-2-5, s-tabs-5-6, s-tabs-6-7, s-tabs-7-9, s-tabs-9-10, s-tabs-10-11, s-tabs-11-14, s-tabs-14-17, s-windows-channel, s-windows-scan-roamch-roamzone-am-fm, s-windows-offset-device-alarm, s-windows-gpsroam, s-windows-aprs, s-windows-radioid-contact-sms-group-code-aes-arc4-digital, s-windows-alias-book-dtmf, s-windows-5tone, s-windows-2tone-zone, s-windows-friend, s-analog-0]
     timeout-minutes: 25
     defaults:
       run:

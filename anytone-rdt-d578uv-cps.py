@@ -69,7 +69,7 @@ def until(f, seconds, step=0.1):
         if r or time.time() > end: return r
         time.sleep(step)
 class Cps:
-    def __init__(s, exe, out): s.exe, s.out, s.n = exe, out, 0; os.makedirs(out, exist_ok=True); s.start()
+    def __init__(s, exe, out): s.exe, s.out, s.n = exe, out, 0; U.SetCaretBlinkTime(0xffffffff); os.makedirs(out, exist_ok=True); s.start()
     def start(s):
         s.p = subprocess.Popen([s.exe], cwd=os.path.dirname(s.exe)); s.pid = MINE[0] = s.p.pid
         s.main = until(lambda: next((w for w in W.top(s.pid) if W.menu(w)), None), 60)
@@ -208,27 +208,28 @@ class Cps:
         """the field's picture once it is no longer the old one, or the old one after a while"""
         end = time.time() + seconds
         while time.time() < end:
-            if s.crop(w, f) != old: time.sleep(0.015); return s.crop(w, f)
+            if not F.alike(s.crop(w, f), old): time.sleep(0.015); return s.crop(w, f)
             time.sleep(0.008)
         return old
-    def first(s, w, f):
-        """goes to the first choice. Home does nothing when the last one is chosen, so go up a little first, and repeat until nothing moves"""
-        s.focus(w, f); before = None
-        for _ in range(8):
-            press('up', times=2); press('home'); time.sleep(0.12); now = s.crop(w, f)
-            if now == before: return now
-            before = now
-        return now
+    def ends(s, w, f):
+        """pictures of the last and the first choice; stands on the first one then. An arrow key past an end would leave the field and change its neighbour, so none is ever pressed there"""
+        s.focus(w, f); press('end'); time.sleep(0.12); last = s.crop(w, f); press('home'); time.sleep(0.12); return last, s.crop(w, f)
     def walk(s, w, f, limit=1300):
-        """pictures of every choice of a combo box. At the end of a list the CPS keeps the value; the highlight may go on and off"""
-        now = s.first(w, f); rows = [now]
-        while len(rows) < limit:
+        """pictures of every choice of a combo box, from the first to the last"""
+        last, now = s.ends(w, f); rows = [now]
+        while not F.alike(now, last):
+            if len(rows) >= limit: raise Stop('the last choice does not come')
             press('down'); n = s.settle(w, f, now)
-            if n == now or n in rows[-2:]: break
+            if F.alike(n, now): raise Stop(f'stuck at choice {len(rows)}')
             rows.append(n); now = n
-        if len(rows) > 1 and F.lit(rows[-2]) != F.lit(rows[-1]): rows.pop(-1 if F.lit(rows[-2]) else -2)      # the same value twice, highlighted and plain
         return rows
-    def choose(s, w, f, i): s.first(w, f); press('down', times=i); time.sleep(0.1)
+    def held(s, w, f):
+        """the picture of the value a combo box holds, highlighted: leave the field with Tab and come back"""
+        s.focus(w, f); press('tab'); time.sleep(0.05); press('shift', 'tab'); time.sleep(0.1); return s.crop(w, f)
+    def choose(s, w, f, i, of):
+        """takes choice i of a list that is known to have so many"""
+        if not 0 <= i < of: raise Stop('no such choice')
+        s.ends(w, f); press('down', times=i); time.sleep(0.1)
     def tab(s, w, name, bt=True):
         """chooses a tab of Optional Setting. The row of the chosen tab moves to the bottom, the others follow in turn; the window opens at GPS/Ranging"""
         order = ['Work Mode'] + ['BT'] * bt + ['STE', 'AM/FM', 'Power Save', 'Key Function', 'Other', 'Digital Func', 'Power-on', 'Alert Tone', 'Display', 'GPS/Ranging', 'VFO Scan', 'Auto repeater', 'Record', 'Volume/Audio', 'Alert Tone 1']

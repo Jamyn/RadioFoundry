@@ -56,7 +56,10 @@ def survey(c, w, name, title, texts=True, again=None):
         o.write(f'{W.text(w)!r} {W.rect(w)} {len(fs)} fields\n')
         for n, f in enumerate(fs):
             try:
-                if f[0] == 'combo': rows = c.walk(w, f); o.write(f'{n} {f} choices={len(rows)}\n'); open(f'{c.out}/{name}-{n:03}.png', 'wb').write(sheet(rows))
+                if f[0] == 'combo':
+                    first = c.held(w, f); rows = c.walk(w, f); at = [i for i, r in enumerate(rows) if F.alike(r, first)]
+                    if at: c.choose(w, f, at[0], len(rows))
+                    o.write(f'{n} {f} choices={len(rows)} held={at}\n'); open(f'{c.out}/{name}-{n:03}.png', 'wb').write(sheet(rows))
                 elif f[0] in ('text', 'area') and texts: SO_FAR.clear(); o.write(f'{n} {f} {probe(c, w, f)}\n')
                 else: o.write(f'{n} {f}\n')
                 boxes = c.said()
@@ -66,7 +69,7 @@ def survey(c, w, name, title, texts=True, again=None):
                 if c.alive() or not again: raise
                 o.write(f'{n} {f} the CPS closed itself; before that: {SO_FAR}\n'); print('the CPS closed itself at field', n, 'exit code', c.p.poll()); w = again()
             o.flush()
-    print('surveyed', name, len(fs), 'fields')
+    C.press('tab'); time.sleep(0.2); q = c.picture(w); open(f'{c.out}/{name}-end.png', 'wb').write(W.png(q.w, q.h, q.rgb)); print('surveyed', name, len(fs), 'fields')
 PLACES = {'channel': ('Channel', 1, 'Channel Information Edit'), 'zone': ('Zone', 1, 'Zone Edit'), 'scan': ('Scan List', 1, 'Scan Edit'), 'roamch': ('Roaming Channel', 1, 'Roaming Channel Edit'), 'roamzone': ('Roaming Zone', 1, 'Roaming Zone Edit'),
     'am': ('AM Air', 1, 'AM Channel Edit'), 'fm': ('FM', 1, 'FM Channel Edit'), 'offset': ('Auto Repeater Offset Frequencys', 1, 'Auto Repeater Offset Frequency'), 'device': ('Device Information', 0, 'Device Information'), 'optional': ('Optional Setting', 0, 'Optional Setting'),
     'alarm': ('Alarm Setting', 0, 'Emergency Information'), 'hotkey': ('Hot Key', 0, 'Hot Key Set'), 'aprs': ('APRS', 0, 'APRS'), 'gpsroam': ('GPS Roaming', 1, 'ZONE_BARS'), 'radioid': ('Radio ID List', 1, 'Radio ID Edit'), 'contact': ('Contact/Talk Groups', 1, 'Contact/Talk Groups Edit'),
@@ -91,7 +94,7 @@ def s_inner(c, name, *clicks):
     for n in clicks: x, y = map(int, n.split('.')); c.at(w, x, y); time.sleep(0.3); survey(c, w, f'{name}-at-{x}', PLACES[name][2], name not in LISTS, lambda: (c.restart(ALL), place(c, name), c.at(c.popup(), x, y), c.popup())[3])
 def s_analog(c, kind):
     """the channel window with another channel type: its analog half"""
-    w = place(c, 'channel'); f = [x for x in F.fields(c.picture(w)) if x[0] == 'combo'][0]; c.choose(w, f, int(kind)); C.press('tab'); time.sleep(0.3); survey(c, w, f'channel-type-{kind}', 'Channel Information Edit', texts=kind == '0')
+    w = place(c, 'channel'); f = [x for x in F.fields(c.picture(w)) if x[0] == 'combo'][0]; c.choose(w, f, int(kind), 4); C.press('tab'); time.sleep(0.3); survey(c, w, f'channel-type-{kind}', 'Channel Information Edit', texts=kind == '0')
 class Tee:
     def __init__(s, f): s.f, s.o = f, sys.stdout
     def write(s, t): s.f.write(t); s.f.flush(); s.o.write(t)

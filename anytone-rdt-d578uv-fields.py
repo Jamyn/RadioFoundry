@@ -57,6 +57,17 @@ def fields(p):
         elif w >= 20 and h >= 12: out.append(('text' if h < 30 else 'area', x, y, w, h, None))
     left = [a for a, k in arrows if k == 'combo' and not any(f[5] == a for f in out)]
     return sorted(out + [('combo', a[0] - 60, a[1] - 9, 49, 19, a) for a in left], key=lambda f: ((f[2] + f[4] // 2) // 8, f[1]))
+def alike(a, b):
+    """the same picture, but for the text cursor, a thin upright line"""
+    if a == b: return True
+    if (a.w, a.h) != (b.w, b.h): return False
+    cols = {}
+    for y in range(a.h):
+        i = y * a.w * 3; p, q = a.rgb[i:i + a.w * 3], b.rgb[i:i + a.w * 3]
+        if p != q:
+            for x in range(a.w):
+                if p[x * 3:x * 3 + 3] != q[x * 3:x * 3 + 3]: cols[x] = cols.get(x, 0) + 1
+    return len(cols) <= 2 and all(n >= min(10, a.h) for n in cols.values())
 def lit(p):
     """whether the value is highlighted. A highlighted and a plain value are smoothed differently, so compare only like with like"""
     return p.rgb.count(b'\x00\x78\xd4') > 12
