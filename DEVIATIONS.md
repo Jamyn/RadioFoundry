@@ -31,3 +31,9 @@ Written before the samples they affect were made. None of them comes from lookin
 | 8, step 6 | The derivation's files were committed by another session, unchanged, to [layout/](layout/) | The container has no git repository. That session had read the notes about the existing reader. `layout/DONE.md` holds the hashes that the derivation wrote itself |
 | 3 | The transcript and the model calls are kept but not published; their hashes are in [layout/KEPT.txt](layout/KEPT.txt) | They hold parts of the samples, and with them the CPS's default data |
 | 11 | GitHub also signs the hashes of the frozen files (`freeze.yml`) | It shows from outside the PC that they existed before the check |
+
+## After the check
+
+| Section | What changed | Why |
+|---|---|---|
+| 8, step 7 | The check program was corrected after its first run on the held-back samples, and run again | It looked up channel modes under the wrong channel. [check/RESULT.md](check/RESULT.md) has the evidence, which doesn't come from the decoder. The first output is kept |

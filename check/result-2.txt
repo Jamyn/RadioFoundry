@@ -1,0 +1,1033 @@
+Sun Dec 27 01:30:30 AM UTC 2026
+check.py: 48d3bbd9931333e32016c9c5c7c8f5738da423a8d84085166f178203737b3b37
+Decoder 71f11531d35df0e923d21d564d786380df84f5257c20192dd0c84fe12ee49a05
+Bundle: a93fd3e149c6a33876ed462449e4d551576b8b56e412fef1cf3b2bee6d7f7aea of SHA256SUMS, 343 hashes right
+samples                                    46
+decoded                                    46
+refused                                    0
+without CSV files                          0
+csv                                        276
+csv equal                                  241
+cells                                      349771
+cells that differ only by a tab in front   448
+window values                              1593
+window values equal                        1593
+window values not offered                  5
+edits, seen in the CSV files               138
+notes on equal files                       0
+  Channel window                           1498
+  Setting>Boot screen                      20
+  Setting>DMR ID and callsign              10
+  Setting>DTMF Settings                    5
+  Setting>VFOs>VFO A                       30
+  Setting>VFOs>VFO B                       30
+F: 41 decoded, 211 of 246 CSV files equal, 1593 of 1593 window values equal
+H6: 5 decoded, 30 of 30 CSV files equal, 0 of 0 window values equal
+Folders without a .g77: F/blank, H6/blank
+
+Differences: 449
+  F/F1-02-type1 | Zones.csv | line 3, Channel17: CPS '\t1', decoder '1'
+  F/F1-02-type3 | Zones.csv | line 3, Channel17: CPS '\t1', decoder '1'
+  F/F1-02 | Zones.csv | line 3, Channel17: CPS '\t1', decoder '1'
+  F/F1-04 | Channels.csv | line 195, Contact: CPS '\t9', decoder '9'
+  F/F1-04 | Channels.csv | line 274, Contact: CPS '\t9', decoder '9'
+  F/F1-04 | TG_Lists.csv | line 2, Contact12: CPS '\t3', decoder '3'
+  F/F1-05 | Channels.csv | line 97, TG List: CPS '\t648', decoder '648'
+  F/F1-05 | Channels.csv | line 156, TG List: CPS '\t5', decoder '5'
+  F/F1-05 | Channels.csv | line 160, Contact: CPS '\t17', decoder '17'
+  F/F1-05 | Channels.csv | line 195, TG List: CPS '\t648', decoder '648'
+  F/F1-05 | Channels.csv | line 210, TG List: CPS '\t5', decoder '5'
+  F/F1-05 | Channels.csv | line 219, TG List: CPS '\t5', decoder '5'
+  F/F1-05 | Channels.csv | line 236, TG List: CPS '\t648', decoder '648'
+  F/F1-05 | Channels.csv | line 297, TG List: CPS '\t5', decoder '5'
+  F/F1-05 | Channels.csv | line 327, TG List: CPS '\t7', decoder '7'
+  F/F1-05 | TG_Lists.csv | line 6, Contact10: CPS '\t17', decoder '17'
+  F/F1-05 | TG_Lists.csv | line 17, Contact10: CPS '\t7', decoder '7'
+  F/F1-05 | TG_Lists.csv | line 17, Contact17: CPS '\t17', decoder '17'
+  F/F1-05 | TG_Lists.csv | line 18, Contact18: CPS '\t7', decoder '7'
+  F/F1-05 | TG_Lists.csv | line 33, Contact15: CPS '\t17', decoder '17'
+  F/F1-05 | TG_Lists.csv | line 43, Contact2: CPS '\t7', decoder '7'
+  F/F1-05 | TG_Lists.csv | line 46, Contact12: CPS '\t7', decoder '7'
+  F/F1-05 | TG_Lists.csv | line 52, Contact14: CPS '\t7', decoder '7'
+  F/F1-05 | TG_Lists.csv | line 72, Contact4: CPS '\t7', decoder '7'
+  F/F1-05 | TG_Lists.csv | line 76, Contact2: CPS '\t17', decoder '17'
+  F/F1-05 | Zones.csv | line 3, Channel20: CPS '\t9', decoder '9'
+  F/F1-05 | Zones.csv | line 8, Channel40: CPS '\t1', decoder '1'
+  F/F1-05 | Zones.csv | line 15, Channel1: CPS '\t9', decoder '9'
+  F/F1-05 | Zones.csv | line 17, Channel50: CPS '\t9', decoder '9'
+  F/F1-05 | Zones.csv | line 18, Channel4: CPS '\t9', decoder '9'
+  F/F1-05 | Zones.csv | line 19, Channel7: CPS '\t1', decoder '1'
+  F/F1-05 | Zones.csv | line 21, Channel31: CPS '\t1', decoder '1'
+  F/F1-05 | Zones.csv | line 22, Channel18: CPS '\t1', decoder '1'
+  F/F1-05 | Zones.csv | line 26, Channel73: CPS '\t9', decoder '9'
+  F/F1-05 | Zones.csv | line 32, Channel44: CPS '\t1', decoder '1'
+  F/F1-05 | Zones.csv | line 34, Channel18: CPS '\t9', decoder '9'
+  F/F1-05 | Zones.csv | line 34, Channel78: CPS '\t1', decoder '1'
+  F/F1-05 | Zones.csv | line 35, Channel10: CPS '\t9', decoder '9'
+  F/F1-05 | Zones.csv | line 36, Channel25: CPS '\t9', decoder '9'
+  F/F1-05 | Zones.csv | line 38, Channel6: CPS '\t1', decoder '1'
+  F/F1-05 | Zones.csv | line 39, Channel22: CPS '\t9', decoder '9'
+  F/F1-05 | Zones.csv | line 40, Channel32: CPS '\t1', decoder '1'
+  F/F1-05 | Zones.csv | line 41, Channel32: CPS '\t1', decoder '1'
+  F/F1-06 | Zones.csv | line 3, Channel21: CPS '\t6', decoder '6'
+  F/F1-06 | Zones.csv | line 3, Channel41: CPS '\t8', decoder '8'
+  F/F1-06 | Zones.csv | line 5, Channel19: CPS '\t6', decoder '6'
+  F/F1-06 | Zones.csv | line 6, Channel31: CPS '\t6', decoder '6'
+  F/F1-06 | Zones.csv | line 6, Channel47: CPS '\t2', decoder '2'
+  F/F1-06 | Zones.csv | line 6, Channel61: CPS '\t5', decoder '5'
+  F/F1-06 | Zones.csv | line 6, Channel79: CPS '\t8', decoder '8'
+  F/F1-06 | Zones.csv | line 7, Channel4: CPS '\t8', decoder '8'
+  F/F1-06 | Zones.csv | line 8, Channel35: CPS '\t6', decoder '6'
+  F/F1-06 | Zones.csv | line 10, Channel10: CPS '\t8', decoder '8'
+  F/F1-06 | Zones.csv | line 10, Channel35: CPS '\t2', decoder '2'
+  F/F1-06 | Zones.csv | line 10, Channel45: CPS '\t6', decoder '6'
+  F/F1-06 | Zones.csv | line 15, Channel11: CPS '\t5', decoder '5'
+  F/F1-06 | Zones.csv | line 15, Channel54: CPS '\t6', decoder '6'
+  F/F1-06 | Zones.csv | line 16, Channel35: CPS '\t6', decoder '6'
+  F/F1-06 | Zones.csv | line 16, Channel41: CPS '\t5', decoder '5'
+  F/F1-06 | Zones.csv | line 18, Channel29: CPS '\t6', decoder '6'
+  F/F1-06 | Zones.csv | line 18, Channel50: CPS '\t2', decoder '2'
+  F/F1-06 | Zones.csv | line 20, Channel7: CPS '\t2', decoder '2'
+  F/F1-06 | Zones.csv | line 20, Channel33: CPS '\t6', decoder '6'
+  F/F1-06 | Zones.csv | line 24, Channel25: CPS '\t6', decoder '6'
+  F/F1-06 | Zones.csv | line 26, Channel13: CPS '\t6', decoder '6'
+  F/F1-06 | Zones.csv | line 26, Channel60: CPS '\t2', decoder '2'
+  F/F1-06 | Zones.csv | line 29, Channel2: CPS '\t8', decoder '8'
+  F/F1-06 | Zones.csv | line 29, Channel47: CPS '\t6', decoder '6'
+  F/F1-06 | Zones.csv | line 29, Channel77: CPS '\t2', decoder '2'
+  F/F1-06 | Zones.csv | line 30, Channel39: CPS '\t6', decoder '6'
+  F/F1-06 | Zones.csv | line 32, Channel12: CPS '\t6', decoder '6'
+  F/F1-06 | Zones.csv | line 32, Channel21: CPS '\t8', decoder '8'
+  F/F1-06 | Zones.csv | line 35, Channel26: CPS '\t8', decoder '8'
+  F/F1-06 | Zones.csv | line 36, Channel29: CPS '\t8', decoder '8'
+  F/F1-06 | Zones.csv | line 36, Channel51: CPS '\t2', decoder '2'
+  F/F1-06 | Zones.csv | line 37, Channel2: CPS '\t2', decoder '2'
+  F/F1-06 | Zones.csv | line 37, Channel12: CPS '\t5', decoder '5'
+  F/F1-06 | Zones.csv | line 38, Channel19: CPS '\t6', decoder '6'
+  F/F1-06 | Zones.csv | line 39, Channel39: CPS '\t5', decoder '5'
+  F/F1-06 | Zones.csv | line 41, Channel2: CPS '\t5', decoder '5'
+  F/F1-06 | Zones.csv | line 41, Channel23: CPS '\t6', decoder '6'
+  F/F1-06 | Zones.csv | line 45, Channel25: CPS '\t2', decoder '2'
+  F/F1-06 | Zones.csv | line 46, Channel14: CPS '\t5', decoder '5'
+  F/F1-06 | Zones.csv | line 46, Channel48: CPS '\t6', decoder '6'
+  F/F1-06 | Zones.csv | line 47, Channel61: CPS '\t8', decoder '8'
+  F/F1-06 | Zones.csv | line 49, Channel25: CPS '\t5', decoder '5'
+  F/F1-06 | Zones.csv | line 51, Channel5: CPS '\t2', decoder '2'
+  F/F1-06 | Zones.csv | line 51, Channel28: CPS '\t6', decoder '6'
+  F/F1-06 | Zones.csv | line 56, Channel1: CPS '\t6', decoder '6'
+  F/F1-06 | Zones.csv | line 56, Channel16: CPS '\t2', decoder '2'
+  F/F1-06 | Zones.csv | line 56, Channel42: CPS '\t8', decoder '8'
+  F/F1-06 | Zones.csv | line 57, Channel4: CPS '\t5', decoder '5'
+  F/F1-06 | Zones.csv | line 58, Channel37: CPS '\t5', decoder '5'
+  F/F1-06 | Zones.csv | line 58, Channel48: CPS '\t6', decoder '6'
+  F/F1-06 | Zones.csv | line 59, Channel28: CPS '\t5', decoder '5'
+  F/F1-06 | Zones.csv | line 62, Channel18: CPS '\t2', decoder '2'
+  F/F1-06 | Zones.csv | line 62, Channel33: CPS '\t8', decoder '8'
+  F/F1-06 | Zones.csv | line 62, Channel38: CPS '\t6', decoder '6'
+  F/F1-06 | Zones.csv | line 63, Channel44: CPS '\t2', decoder '2'
+  F/F1-06 | Zones.csv | line 65, Channel17: CPS '\t6', decoder '6'
+  F/F1-06 | Zones.csv | line 68, Channel16: CPS '\t2', decoder '2'
+  F/F1-06 | Zones.csv | line 68, Channel28: CPS '\t8', decoder '8'
+  F/F1-06 | Zones.csv | line 68, Channel45: CPS '\t5', decoder '5'
+  F/F1-06 | Zones.csv | line 68, Channel64: CPS '\t6', decoder '6'
+  F/F1-06 | Zones.csv | line 69, Channel28: CPS '\t6', decoder '6'
+  F/F1-06 | Zones.csv | line 69, Channel30: CPS '\t5', decoder '5'
+  F/F1-09 | Channels.csv | line 34, TG List: CPS '\t5', decoder '5'
+  F/F1-09 | Channels.csv | line 178, TG List: CPS '\t2', decoder '2'
+  F/F1-09 | Channels.csv | line 182, Contact: CPS '\t3', decoder '3'
+  F/F1-09 | Channels.csv | line 189, Channel Name: CPS '\t.8', decoder '.8'
+  F/F1-09 | Channels.csv | line 242, TG List: CPS '\t5', decoder '5'
+  F/F1-09 | Channels.csv | line 262, TG List: CPS '\t2', decoder '2'
+  F/F1-09 | Channels.csv | line 360, Contact: CPS '\t7', decoder '7'
+  F/F1-09 | TG_Lists.csv | line 2, Contact29: CPS '\t3', decoder '3'
+  F/F1-09 | TG_Lists.csv | line 3, Contact11: CPS '\t19', decoder '19'
+  F/F1-09 | TG_Lists.csv | line 7, Contact22: CPS '\t3', decoder '3'
+  F/F1-09 | TG_Lists.csv | line 12, Contact1: CPS '\t0', decoder '0'
+  F/F1-09 | TG_Lists.csv | line 17, Contact28: CPS '\t7', decoder '7'
+  F/F1-09 | TG_Lists.csv | line 18, Contact1: CPS '\t0', decoder '0'
+  F/F1-09 | TG_Lists.csv | line 21, Contact6: CPS '\t7', decoder '7'
+  F/F1-09 | TG_Lists.csv | line 24, Contact11: CPS '\t0', decoder '0'
+  F/F1-09 | TG_Lists.csv | line 25, Contact17: CPS '\t0', decoder '0'
+  F/F1-09 | TG_Lists.csv | line 26, Contact2: CPS '\t19', decoder '19'
+  F/F1-09 | TG_Lists.csv | line 28, Contact1: CPS '\t7', decoder '7'
+  F/F1-09 | TG_Lists.csv | line 40, Contact1: CPS '\t7', decoder '7'
+  F/F1-09 | TG_Lists.csv | line 42, Contact14: CPS '\t3', decoder '3'
+  F/F1-09 | TG_Lists.csv | line 43, Contact11: CPS '\t0', decoder '0'
+  F/F1-09 | TG_Lists.csv | line 52, Contact19: CPS '\t19', decoder '19'
+  F/F1-09 | TG_Lists.csv | line 53, Contact8: CPS '\t7', decoder '7'
+  F/F1-09 | TG_Lists.csv | line 56, Contact15: CPS '\t19', decoder '19'
+  F/F1-09 | TG_Lists.csv | line 57, Contact14: CPS '\t19', decoder '19'
+  F/F1-09 | TG_Lists.csv | line 57, Contact25: CPS '\t7', decoder '7'
+  F/F1-09 | TG_Lists.csv | line 59, Contact13: CPS '\t0', decoder '0'
+  F/F1-09 | TG_Lists.csv | line 77, Contact16: CPS '\t0', decoder '0'
+  F/F1-09 | Zones.csv | line 3, Channel17: CPS '\t6', decoder '6'
+  F/F1-09 | Zones.csv | line 14, Channel3: CPS '\t6', decoder '6'
+  F/F1-09 | Zones.csv | line 21, Channel13: CPS '\t6', decoder '6'
+  F/F1-09 | Zones.csv | line 21, Channel25: CPS '\t.8', decoder '.8'
+  F/F1-09 | Zones.csv | line 25, Channel38: CPS '\t.8', decoder '.8'
+  F/F1-09 | Zones.csv | line 28, Channel21: CPS '\t6', decoder '6'
+  F/F1-09 | Zones.csv | line 34, Channel14: CPS '\t.8', decoder '.8'
+  F/F1-09 | Zones.csv | line 39, Channel20: CPS '\t6', decoder '6'
+  F/F1-09 | Zones.csv | line 39, Channel28: CPS '\t.8', decoder '.8'
+  F/F1-09 | Zones.csv | line 40, Channel18: CPS '\t6', decoder '6'
+  F/F1-09 | Zones.csv | line 42, Channel9: CPS '\t.8', decoder '.8'
+  F/F1-09 | Zones.csv | line 42, Channel10: CPS '\t6', decoder '6'
+  F/F1-09 | Zones.csv | line 47, Channel23: CPS '\t.8', decoder '.8'
+  F/F1-09 | Zones.csv | line 53, Channel35: CPS '\t6', decoder '6'
+  F/F1-09 | Zones.csv | line 59, Channel44: CPS '\t.8', decoder '.8'
+  F/F1-09 | Zones.csv | line 64, Channel33: CPS '\t.8', decoder '.8'
+  F/F1-09 | Zones.csv | line 66, Channel45: CPS '\t.8', decoder '.8'
+  F/F1-12 | TG_Lists.csv | line 8, Contact7: CPS '\t1', decoder '1'
+  F/F1-12 | TG_Lists.csv | line 12, Contact7: CPS '\t6', decoder '6'
+  F/F1-12 | TG_Lists.csv | line 14, Contact2: CPS '\t1', decoder '1'
+  F/F1-12 | TG_Lists.csv | line 26, Contact3: CPS '\t6', decoder '6'
+  F/F1-12 | TG_Lists.csv | line 29, Contact1: CPS '\t2', decoder '2'
+  F/F1-12 | TG_Lists.csv | line 31, TG List Name: CPS '\t0.', decoder '0.'
+  F/F1-12 | TG_Lists.csv | line 34, Contact11: CPS '\t2', decoder '2'
+  F/F1-12 | TG_Lists.csv | line 39, Contact2: CPS '\t1', decoder '1'
+  F/F1-12 | TG_Lists.csv | line 57, Contact5: CPS '\t1', decoder '1'
+  F/F1-12 | TG_Lists.csv | line 59, Contact3: CPS '\t1', decoder '1'
+  F/F1-12 | TG_Lists.csv | line 68, Contact9: CPS '\t2', decoder '2'
+  F/F1-12 | TG_Lists.csv | line 72, Contact18: CPS '\t6', decoder '6'
+  F/F1-12 | TG_Lists.csv | line 73, Contact12: CPS '\t6', decoder '6'
+  F/F1-12 | TG_Lists.csv | line 76, Contact17: CPS '\t2', decoder '2'
+  F/F1-13 | Contacts.csv | line 12, Contact Name: CPS '\t2E4', decoder '2E4'
+  F/F1-13 | TG_Lists.csv | line 3, Contact3: CPS '\t2E4', decoder '2E4'
+  F/F1-13 | TG_Lists.csv | line 9, Contact17: CPS '\t2E4', decoder '2E4'
+  F/F1-13 | TG_Lists.csv | line 12, Contact2: CPS '\t1', decoder '1'
+  F/F1-16 | Channels.csv | line 248, Contact: CPS '\t4', decoder '4'
+  F/F1-17 | Channels.csv | line 264, Contact: CPS '\t51', decoder '51'
+  F/F1-17 | Channels.csv | line 320, Contact: CPS '\t7', decoder '7'
+  F/F1-17 | Zones.csv | line 6, Channel3: CPS '\t281', decoder '281'
+  F/F1-17 | Zones.csv | line 12, Channel35: CPS '\t2', decoder '2'
+  F/F1-17 | Zones.csv | line 15, Channel8: CPS '\t281', decoder '281'
+  F/F1-17 | Zones.csv | line 26, Channel65: CPS '\t2', decoder '2'
+  F/F1-17 | Zones.csv | line 35, Channel6: CPS '\t281', decoder '281'
+  F/F1-17 | Zones.csv | line 44, Channel12: CPS '\t6', decoder '6'
+  F/F1-17 | Zones.csv | line 49, Channel34: CPS '\t6', decoder '6'
+  F/F1-17 | Zones.csv | line 53, Channel3: CPS '\t2', decoder '2'
+  F/F1-17 | Zones.csv | line 55, Channel18: CPS '\t2', decoder '2'
+  F/F1-17 | Zones.csv | line 61, Channel12: CPS '\t2', decoder '2'
+  F/F1-17 | Zones.csv | line 61, Channel26: CPS '\t281', decoder '281'
+  F/F1-17 | Zones.csv | line 63, Channel27: CPS '\t281', decoder '281'
+  F/F1-18 | APRS.csv | line 6, TX Frequency: CPS '560.00000', decoder '560.89625'
+  F/F1-18 | Zones.csv | line 3, Channel31: CPS '\t2', decoder '2'
+  F/F1-18 | Zones.csv | line 3, Channel68: CPS '\t3', decoder '3'
+  F/F1-18 | Zones.csv | line 4, Channel19: CPS '\t2', decoder '2'
+  F/F1-18 | Zones.csv | line 4, Channel40: CPS '\t3', decoder '3'
+  F/F1-18 | Zones.csv | line 6, Channel13: CPS '\t2', decoder '2'
+  F/F1-18 | Zones.csv | line 6, Channel30: CPS '\t3', decoder '3'
+  F/F1-18 | Zones.csv | line 7, Channel22: CPS '\t3', decoder '3'
+  F/F1-18 | Zones.csv | line 8, Channel4: CPS '\t3', decoder '3'
+  F/F1-18 | Zones.csv | line 9, Channel30: CPS '\t3', decoder '3'
+  F/F1-18 | Zones.csv | line 9, Channel42: CPS '\t2', decoder '2'
+  F/F1-18 | Zones.csv | line 10, Channel49: CPS '\t2', decoder '2'
+  F/F1-18 | Zones.csv | line 10, Channel65: CPS '\t3', decoder '3'
+  F/F1-18 | Zones.csv | line 13, Channel16: CPS '\t2', decoder '2'
+  F/F1-18 | Zones.csv | line 18, Channel3: CPS '\t3', decoder '3'
+  F/F1-18 | Zones.csv | line 19, Zone Name: CPS '\t.46', decoder '.46'
+  F/F1-18 | Zones.csv | line 19, Channel17: CPS '\t2', decoder '2'
+  F/F1-18 | Zones.csv | line 19, Channel63: CPS '\t3', decoder '3'
+  F/F1-18 | Zones.csv | line 20, Channel22: CPS '\t2', decoder '2'
+  F/F1-18 | Zones.csv | line 20, Channel28: CPS '\t3', decoder '3'
+  F/F1-18 | Zones.csv | line 21, Channel8: CPS '\t2', decoder '2'
+  F/F1-18 | Zones.csv | line 21, Channel42: CPS '\t3', decoder '3'
+  F/F1-18 | Zones.csv | line 22, Channel17: CPS '\t2', decoder '2'
+  F/F1-18 | Zones.csv | line 23, Channel2: CPS '\t2', decoder '2'
+  F/F1-18 | Zones.csv | line 23, Channel13: CPS '\t3', decoder '3'
+  F/F1-19 | Channels.csv | line 50, TG List: CPS '\t2', decoder '2'
+  F/F1-19 | Channels.csv | line 82, TG List: CPS '\t2', decoder '2'
+  F/F1-19 | Channels.csv | line 93, TG List: CPS '\t2', decoder '2'
+  F/F1-19 | Channels.csv | line 114, TG List: CPS '\t6', decoder '6'
+  F/F1-19 | Channels.csv | line 169, TG List: CPS '\t2', decoder '2'
+  F/F1-19 | Channels.csv | line 241, Channel Name: CPS '\t.5', decoder '.5'
+  F/F1-19 | Channels.csv | line 272, TG List: CPS '\t2', decoder '2'
+  F/F1-19 | Channels.csv | line 397, TG List: CPS '\t6', decoder '6'
+  F/F2-21 | Channels.csv | line 141, TG List: CPS '\t6', decoder '6'
+  F/F2-21 | Channels.csv | line 207, TG List: CPS '\t6', decoder '6'
+  F/F2-21 | Channels.csv | line 300, TG List: CPS '\t6', decoder '6'
+  F/F2-21 | Channels.csv | line 333, TG List: CPS '\t6', decoder '6'
+  F/F2-21 | Channels.csv | line 358, TG List: CPS '\t6', decoder '6'
+  F/F2-21 | TG_Lists.csv | line 8, Contact10: CPS '\t8', decoder '8'
+  F/F2-21 | TG_Lists.csv | line 12, Contact13: CPS '\t6', decoder '6'
+  F/F2-21 | TG_Lists.csv | line 13, Contact24: CPS '\t4', decoder '4'
+  F/F2-21 | TG_Lists.csv | line 19, Contact2: CPS '\t1', decoder '1'
+  F/F2-21 | TG_Lists.csv | line 20, Contact1: CPS '\t2', decoder '2'
+  F/F2-21 | TG_Lists.csv | line 20, Contact11: CPS '\t8', decoder '8'
+  F/F2-21 | TG_Lists.csv | line 21, Contact13: CPS '\t4', decoder '4'
+  F/F2-21 | TG_Lists.csv | line 26, Contact4: CPS '\t5', decoder '5'
+  F/F2-21 | TG_Lists.csv | line 26, Contact15: CPS '\t8', decoder '8'
+  F/F2-21 | TG_Lists.csv | line 30, Contact30: CPS '\t4', decoder '4'
+  F/F2-21 | TG_Lists.csv | line 31, Contact19: CPS '\t8', decoder '8'
+  F/F2-21 | TG_Lists.csv | line 34, Contact7: CPS '\t4', decoder '4'
+  F/F2-21 | TG_Lists.csv | line 35, Contact19: CPS '\t2', decoder '2'
+  F/F2-21 | TG_Lists.csv | line 37, Contact3: CPS '\t8', decoder '8'
+  F/F2-21 | TG_Lists.csv | line 41, Contact9: CPS '\t6', decoder '6'
+  F/F2-21 | TG_Lists.csv | line 45, Contact1: CPS '\t5', decoder '5'
+  F/F2-21 | TG_Lists.csv | line 45, Contact8: CPS '\t1', decoder '1'
+  F/F2-21 | TG_Lists.csv | line 47, Contact14: CPS '\t5', decoder '5'
+  F/F2-21 | TG_Lists.csv | line 48, Contact13: CPS '\t8', decoder '8'
+  F/F2-21 | TG_Lists.csv | line 50, Contact2: CPS '\t8', decoder '8'
+  F/F2-21 | TG_Lists.csv | line 50, Contact9: CPS '\t4', decoder '4'
+  F/F2-21 | TG_Lists.csv | line 54, Contact5: CPS '\t6', decoder '6'
+  F/F2-21 | TG_Lists.csv | line 55, Contact9: CPS '\t4', decoder '4'
+  F/F2-21 | TG_Lists.csv | line 56, Contact5: CPS '\t2', decoder '2'
+  F/F2-21 | TG_Lists.csv | line 62, Contact3: CPS '\t1', decoder '1'
+  F/F2-21 | TG_Lists.csv | line 62, Contact14: CPS '\t2', decoder '2'
+  F/F2-21 | TG_Lists.csv | line 71, Contact3: CPS '\t5', decoder '5'
+  F/F2-21 | TG_Lists.csv | line 76, Contact10: CPS '\t5', decoder '5'
+  F/F2-21 | TG_Lists.csv | line 76, Contact16: CPS '\t1', decoder '1'
+  F/F2-21 | Zones.csv | line 6, Channel29: CPS '\t19', decoder '19'
+  F/F2-21 | Zones.csv | line 7, Channel23: CPS '\t6', decoder '6'
+  F/F2-21 | Zones.csv | line 10, Channel24: CPS '\t19', decoder '19'
+  F/F2-21 | Zones.csv | line 15, Channel17: CPS '\t6', decoder '6'
+  F/F2-21 | Zones.csv | line 18, Channel23: CPS '\t6', decoder '6'
+  F/F2-21 | Zones.csv | line 18, Channel66: CPS '\t7', decoder '7'
+  F/F2-21 | Zones.csv | line 19, Channel14: CPS '\t19', decoder '19'
+  F/F2-21 | Zones.csv | line 20, Channel16: CPS '\t19', decoder '19'
+  F/F2-21 | Zones.csv | line 22, Channel19: CPS '\t6', decoder '6'
+  F/F2-21 | Zones.csv | line 23, Channel15: CPS '\t6', decoder '6'
+  F/F2-21 | Zones.csv | line 23, Channel23: CPS '\t7', decoder '7'
+  F/F2-21 | Zones.csv | line 26, Channel36: CPS '\t7', decoder '7'
+  F/F2-21 | Zones.csv | line 29, Channel1: CPS '\t7', decoder '7'
+  F/F2-21 | Zones.csv | line 31, Channel2: CPS '\t7', decoder '7'
+  F/F2-21 | Zones.csv | line 34, Channel14: CPS '\t7', decoder '7'
+  F/F2-21 | Zones.csv | line 39, Channel61: CPS '\t19', decoder '19'
+  F/F2-21 | Zones.csv | line 43, Channel44: CPS '\t19', decoder '19'
+  F/F2-21 | Zones.csv | line 48, Channel2: CPS '\t7', decoder '7'
+  F/F2-21 | Zones.csv | line 49, Channel52: CPS '\t6', decoder '6'
+  F/F2-21 | Zones.csv | line 51, Channel25: CPS '\t19', decoder '19'
+  F/F2-21 | Zones.csv | line 62, Channel32: CPS '\t6', decoder '6'
+  F/F2-21 | Zones.csv | line 62, Channel34: CPS '\t19', decoder '19'
+  F/F2-21 | Zones.csv | line 68, Channel18: CPS '\t6', decoder '6'
+  F/F2-22 | TG_Lists.csv | line 2, Contact1: CPS '\t5', decoder '5'
+  F/F2-22 | TG_Lists.csv | line 3, Contact2: CPS '\t5', decoder '5'
+  F/F2-25 | Zones.csv | line 2, Channel3: CPS '\t2', decoder '2'
+  F/F3-41 | TG_Lists.csv | line 7, Contact24: CPS '\t9', decoder '9'
+  F/F3-41 | TG_Lists.csv | line 32, Contact16: CPS '\t9', decoder '9'
+  F/F3-41 | TG_Lists.csv | line 38, Contact13: CPS '\t7', decoder '7'
+  F/F3-41 | TG_Lists.csv | line 39, Contact3: CPS '\t0', decoder '0'
+  F/F3-41 | TG_Lists.csv | line 43, Contact8: CPS '\t7', decoder '7'
+  F/F3-41 | TG_Lists.csv | line 45, Contact3: CPS '\t0', decoder '0'
+  F/F3-41 | TG_Lists.csv | line 48, Contact4: CPS '\t7', decoder '7'
+  F/F3-41 | TG_Lists.csv | line 63, Contact1: CPS '\t0', decoder '0'
+  F/F3-41 | TG_Lists.csv | line 67, Contact25: CPS '\t0', decoder '0'
+  F/F3-41 | TG_Lists.csv | line 77, Contact23: CPS '\t9', decoder '9'
+  F/F3-41 | Zones.csv | line 2, Channel7: CPS '\t89', decoder '89'
+  F/F3-41 | Zones.csv | line 2, Channel19: CPS '\t02', decoder '02'
+  F/F3-41 | Zones.csv | line 2, Channel22: CPS '\t3', decoder '3'
+  F/F3-41 | Zones.csv | line 3, Channel46: CPS '\t9', decoder '9'
+  F/F3-41 | Zones.csv | line 3, Channel58: CPS '\t7', decoder '7'
+  F/F3-41 | Zones.csv | line 4, Channel17: CPS '\t2', decoder '2'
+  F/F3-41 | Zones.csv | line 5, Channel2: CPS '\t02', decoder '02'
+  F/F3-41 | Zones.csv | line 6, Channel10: CPS '\t19', decoder '19'
+  F/F3-41 | Zones.csv | line 9, Channel5: CPS '\t9', decoder '9'
+  F/F3-41 | Zones.csv | line 9, Channel29: CPS '\t6', decoder '6'
+  F/F3-41 | Zones.csv | line 10, Channel48: CPS '\t8', decoder '8'
+  F/F3-41 | Zones.csv | line 10, Channel49: CPS '\t6', decoder '6'
+  F/F3-41 | Zones.csv | line 14, Channel38: CPS '\t2', decoder '2'
+  F/F3-41 | Zones.csv | line 15, Channel5: CPS '\t19', decoder '19'
+  F/F3-41 | Zones.csv | line 15, Channel20: CPS '\t9', decoder '9'
+  F/F3-41 | Zones.csv | line 16, Channel21: CPS '\t3', decoder '3'
+  F/F3-41 | Zones.csv | line 17, Channel24: CPS '\t19', decoder '19'
+  F/F3-41 | Zones.csv | line 17, Channel37: CPS '\t7', decoder '7'
+  F/F3-41 | Zones.csv | line 19, Channel23: CPS '\t7', decoder '7'
+  F/F3-41 | Zones.csv | line 19, Channel26: CPS '\t2', decoder '2'
+  F/F3-41 | Zones.csv | line 19, Channel44: CPS '\t02', decoder '02'
+  F/F3-41 | Zones.csv | line 20, Channel32: CPS '\t89', decoder '89'
+  F/F3-41 | Zones.csv | line 20, Channel38: CPS '\t3', decoder '3'
+  F/F3-41 | Zones.csv | line 21, Channel39: CPS '\t8', decoder '8'
+  F/F3-41 | Zones.csv | line 23, Channel27: CPS '\t2', decoder '2'
+  F/F3-41 | Zones.csv | line 23, Channel61: CPS '\t19', decoder '19'
+  F/F3-41 | Zones.csv | line 26, Channel72: CPS '\t6', decoder '6'
+  F/F3-43 | Zones.csv | line 2, Channel39: CPS '\t0', decoder '0'
+  F/F3-43 | Zones.csv | line 3, Channel57: CPS '\t0', decoder '0'
+  F/F3-43 | Zones.csv | line 4, Channel38: CPS '\t0', decoder '0'
+  F/F3-43 | Zones.csv | line 5, Channel25: CPS '\t0', decoder '0'
+  F/F3-43 | Zones.csv | line 11, Channel1: CPS '\t2', decoder '2'
+  F/F3-43 | Zones.csv | line 13, Channel59: CPS '\t0', decoder '0'
+  F/F3-43 | Zones.csv | line 14, Channel12: CPS '\t2', decoder '2'
+  F/F3-43 | Zones.csv | line 14, Channel34: CPS '\t0', decoder '0'
+  F/F3-43 | Zones.csv | line 15, Channel17: CPS '\t0', decoder '0'
+  F/F3-43 | Zones.csv | line 19, Channel6: CPS '\t2', decoder '2'
+  F/F3-43 | Zones.csv | line 21, Channel58: CPS '\t2', decoder '2'
+  F/F3-43 | Zones.csv | line 24, Channel48: CPS '\t0', decoder '0'
+  F/F3-43 | Zones.csv | line 25, Channel42: CPS '\t0', decoder '0'
+  F/F3-43 | Zones.csv | line 25, Channel59: CPS '\t2', decoder '2'
+  F/F3-43 | Zones.csv | line 26, Channel3: CPS '\t2', decoder '2'
+  F/F3-43 | Zones.csv | line 27, Channel18: CPS '\t0', decoder '0'
+  F/F3-43 | Zones.csv | line 27, Channel29: CPS '\t2', decoder '2'
+  F/F3-43 | Zones.csv | line 28, Channel17: CPS '\t0', decoder '0'
+  F/F3-43 | Zones.csv | line 28, Channel72: CPS '\t2', decoder '2'
+  F/F3-43 | Zones.csv | line 29, Channel5: CPS '\t0', decoder '0'
+  F/F3-45 | Channels.csv | line 7, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 20, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 29, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 33, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 44, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 51, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 52, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 54, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 59, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 66, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 83, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 85, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 86, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 92, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 97, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 101, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 102, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 107, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 108, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 113, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 115, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 116, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 117, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 121, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 124, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 134, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 135, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 141, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 146, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 147, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 154, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 156, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 159, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 160, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 164, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 165, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 170, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 182, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 184, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 190, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 191, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 192, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 196, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 201, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 203, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 204, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 206, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 212, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 213, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 214, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 219, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 224, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 229, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 234, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 235, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 237, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 242, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 255, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 259, TG List: CPS '\t4', decoder '4'
+  F/F3-45 | Channels.csv | line 265, TG List: CPS '\t4', decoder '4'
+  F/F3-46 | TG_Lists.csv | line 8, Contact8: CPS '\t3', decoder '3'
+  F/F3-46 | TG_Lists.csv | line 10, Contact28: CPS '\t91', decoder '91'
+  F/F3-46 | TG_Lists.csv | line 10, Contact29: CPS '\t0', decoder '0'
+  F/F3-46 | TG_Lists.csv | line 12, Contact23: CPS '\t3', decoder '3'
+  F/F3-46 | TG_Lists.csv | line 18, Contact6: CPS '\t3', decoder '3'
+  F/F3-46 | TG_Lists.csv | line 31, Contact5: CPS '\t0', decoder '0'
+  F/F3-46 | TG_Lists.csv | line 39, Contact9: CPS '\t91', decoder '91'
+  F/F3-46 | TG_Lists.csv | line 49, Contact15: CPS '\t91', decoder '91'
+  F/F3-46 | TG_Lists.csv | line 54, Contact4: CPS '\t3', decoder '3'
+  F/F3-46 | TG_Lists.csv | line 58, Contact27: CPS '\t91', decoder '91'
+  F/F3-46 | TG_Lists.csv | line 64, Contact6: CPS '\t91', decoder '91'
+  F/F3-46 | TG_Lists.csv | line 65, Contact11: CPS '\t0', decoder '0'
+  F/F3-46 | TG_Lists.csv | line 68, Contact5: CPS '\t91', decoder '91'
+  F/F3-46 | TG_Lists.csv | line 73, Contact4: CPS '\t0', decoder '0'
+  F/F3-48 | TG_Lists.csv | line 16, Contact1: CPS '\t0', decoder '0'
+  F/F3-48 | TG_Lists.csv | line 22, Contact25: CPS '\t0', decoder '0'
+  F/F3-48 | TG_Lists.csv | line 24, Contact18: CPS '\t0', decoder '0'
+  F/F3-48 | TG_Lists.csv | line 58, Contact6: CPS '\t0', decoder '0'
+  F/F3-50 | Channels.csv | line 26, Contact: CPS '\t3', decoder '3'
+  F/F3-50 | Channels.csv | line 294, Contact: CPS '\t4', decoder '4'
+  F/F3-50 | Channels.csv | line 365, Contact: CPS '\t88', decoder '88'
+  F/F3-50 | Channels.csv | line 398, Contact: CPS '\t88', decoder '88'
+  F/F3-50 | TG_Lists.csv | line 2, Contact5: CPS '\t88', decoder '88'
+  F/F3-50 | Zones.csv | line 2, Channel33: CPS '\t95', decoder '95'
+  F/F3-50 | Zones.csv | line 3, Channel37: CPS '\t8', decoder '8'
+  F/F3-50 | Zones.csv | line 5, Channel30: CPS '\t-4', decoder '-4'
+  F/F3-50 | Zones.csv | line 7, Channel2: CPS '\t95', decoder '95'
+  F/F3-50 | Zones.csv | line 8, Channel3: CPS '\t8', decoder '8'
+  F/F3-50 | Zones.csv | line 9, Channel15: CPS '\t95', decoder '95'
+  F/F3-50 | Zones.csv | line 18, Channel23: CPS '\t8', decoder '8'
+  F/F3-50 | Zones.csv | line 20, Channel41: CPS '\t-4', decoder '-4'
+  F/F3-50 | Zones.csv | line 21, Channel70: CPS '\t-4', decoder '-4'
+  F/F3-50 | Zones.csv | line 23, Channel9: CPS '\t-4', decoder '-4'
+  F/F3-50 | Zones.csv | line 26, Channel2: CPS '\t8', decoder '8'
+  F/F3-50 | Zones.csv | line 26, Channel38: CPS '\t95', decoder '95'
+  F/F3-50 | Zones.csv | line 30, Channel49: CPS '\t8', decoder '8'
+  F/F3-50 | Zones.csv | line 36, Channel5: CPS '\t-4', decoder '-4'
+  F/F3-50 | Zones.csv | line 40, Channel13: CPS '\t8', decoder '8'
+  F/F3-50 | Zones.csv | line 40, Channel28: CPS '\t-4', decoder '-4'
+  F/F3-50 | Zones.csv | line 40, Channel34: CPS '\t95', decoder '95'
+  F/F3-50 | Zones.csv | line 42, Channel13: CPS '\t-4', decoder '-4'
+  F/F3-50 | Zones.csv | line 43, Channel45: CPS '\t8', decoder '8'
+  F/F3-50 | Zones.csv | line 43, Channel55: CPS '\t95', decoder '95'
+  F/F3-50 | Zones.csv | line 44, Channel9: CPS '\t95', decoder '95'
+  F/F3-50 | Zones.csv | line 44, Channel20: CPS '\t8', decoder '8'
+  F/F3-50 | Zones.csv | line 52, Channel35: CPS '\t-4', decoder '-4'
+  F/F3-50 | Zones.csv | line 52, Channel36: CPS '\t95', decoder '95'
+  F/F3-50 | Zones.csv | line 53, Channel21: CPS '\t8', decoder '8'
+  F/F3-50 | Zones.csv | line 54, Channel18: CPS '\t95', decoder '95'
+  F/F3-50 | Zones.csv | line 54, Channel28: CPS '\t8', decoder '8'
+  F/F3-50 | Zones.csv | line 58, Channel5: CPS '\t8', decoder '8'
+  F/F3-50 | Zones.csv | line 58, Channel12: CPS '\t95', decoder '95'
+  F/F3-50 | Zones.csv | line 61, Channel36: CPS '\t8', decoder '8'
+  F/F3-50 | Zones.csv | line 65, Channel10: CPS '\t8', decoder '8'
+  F/F3-50 | Zones.csv | line 68, Channel63: CPS '\t95', decoder '95'
+
+Warnings of the decoder: 551
+  F/F1-02-type1 | Zones.csv record 2, Channel1-80: the name '1' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-02-type3 | Zones.csv record 2, Channel1-80: the name '1' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-02 | Zones.csv record 2, Channel1-80: the name '1' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-03-type1 | Zones.csv record 26, Zone Name: whether the CPS puts a tab in front of '-9' is not known
+  F/F1-03-type3 | Zones.csv record 26, Zone Name: whether the CPS puts a tab in front of '-9' is not known
+  F/F1-03 | Zones.csv record 26, Zone Name: whether the CPS puts a tab in front of '-9' is not known
+  F/F1-04 | Channels.csv record 676, Contact: the name '9' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-04 | Channels.csv record 939, Contact: the name '9' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-04 | TG_Lists.csv record 1, Contact1-32: the name '3' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-05 | Channels.csv record 335, TG List: the name '648' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-05 | Channels.csv record 509, TG List: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-05 | Channels.csv record 516, Contact: the name '17' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-05 | Channels.csv record 629, TG List: the name '648' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-05 | Channels.csv record 673, TG List: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-05 | Channels.csv record 693, TG List: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-05 | Channels.csv record 728, TG List: the name '648' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-05 | Channels.csv record 891, TG List: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-05 | Channels.csv record 981, TG List: the name '7' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-05 | TG_Lists.csv record 5, Contact1-32: the name '17' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-05 | TG_Lists.csv record 16, Contact1-32: the name '7' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-05 | TG_Lists.csv record 16, Contact1-32: the name '17' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-05 | TG_Lists.csv record 17, Contact1-32: the name '7' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-05 | TG_Lists.csv record 32, Contact1-32: the name '17' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-05 | TG_Lists.csv record 42, Contact1-32: the name '7' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-05 | TG_Lists.csv record 45, Contact1-32: the name '7' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-05 | TG_Lists.csv record 51, Contact1-32: the name '7' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-05 | TG_Lists.csv record 71, Contact1-32: the name '7' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-05 | TG_Lists.csv record 75, Contact1-32: the name '17' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-05 | Zones.csv record 2, Channel1-80: the name '9' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-05 | Zones.csv record 7, Channel1-80: the name '1' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-05 | Zones.csv record 14, Channel1-80: the name '9' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-05 | Zones.csv record 16, Channel1-80: the name '9' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-05 | Zones.csv record 17, Channel1-80: the name '9' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-05 | Zones.csv record 18, Channel1-80: the name '1' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-05 | Zones.csv record 20, Channel1-80: the name '1' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-05 | Zones.csv record 21, Channel1-80: the name '1' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-05 | Zones.csv record 25, Channel1-80: the name '9' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-05 | Zones.csv record 31, Channel1-80: the name '1' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-05 | Zones.csv record 33, Channel1-80: the name '9' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-05 | Zones.csv record 33, Channel1-80: the name '1' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-05 | Zones.csv record 34, Channel1-80: the name '9' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-05 | Zones.csv record 35, Channel1-80: the name '9' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-05 | Zones.csv record 37, Channel1-80: the name '1' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-05 | Zones.csv record 38, Channel1-80: the name '9' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-05 | Zones.csv record 39, Channel1-80: the name '1' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-05 | Zones.csv record 40, Channel1-80: the name '1' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-05 | Setting>VFOs>VFO B, Contact: the name '7' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 2, Channel1-80: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 2, Channel1-80: the name '8' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 4, Channel1-80: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 5, Channel1-80: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 5, Channel1-80: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 5, Channel1-80: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 5, Channel1-80: the name '8' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 6, Channel1-80: the name '8' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 7, Channel1-80: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 9, Channel1-80: the name '8' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 9, Channel1-80: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 9, Channel1-80: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 14, Channel1-80: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 14, Channel1-80: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 15, Channel1-80: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 15, Channel1-80: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 17, Channel1-80: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 17, Channel1-80: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 19, Channel1-80: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 19, Channel1-80: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 23, Channel1-80: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 25, Channel1-80: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 25, Channel1-80: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 28, Channel1-80: the name '8' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 28, Channel1-80: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 28, Channel1-80: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 29, Channel1-80: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 31, Channel1-80: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 31, Channel1-80: the name '8' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 34, Channel1-80: the name '8' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 35, Channel1-80: the name '8' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 35, Channel1-80: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 36, Channel1-80: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 36, Channel1-80: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 37, Channel1-80: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 38, Channel1-80: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 40, Channel1-80: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 40, Channel1-80: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 44, Channel1-80: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 45, Channel1-80: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 45, Channel1-80: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 46, Channel1-80: the name '8' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 48, Channel1-80: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 50, Channel1-80: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 50, Channel1-80: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 55, Channel1-80: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 55, Channel1-80: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 55, Channel1-80: the name '8' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 56, Channel1-80: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 57, Channel1-80: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 57, Channel1-80: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 58, Channel1-80: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 61, Channel1-80: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 61, Channel1-80: the name '8' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 61, Channel1-80: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 62, Channel1-80: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 64, Channel1-80: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 67, Channel1-80: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 67, Channel1-80: the name '8' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 67, Channel1-80: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 67, Channel1-80: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 68, Channel1-80: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-06 | Zones.csv record 68, Channel1-80: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-09 | Channels.csv record 80, TG List: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-09 | Channels.csv record 444, TG List: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-09 | Channels.csv record 453, Contact: the name '3' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-09 | Channels.csv record 469, Channel Name: whether the CPS puts a tab in front of '.8' is not known
+  F/F1-09 | Channels.csv record 582, TG List: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-09 | Channels.csv record 626, TG List: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-09 | Channels.csv record 911, Contact: the name '7' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-09 | TG_Lists.csv record 1, Contact1-32: the name '3' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-09 | TG_Lists.csv record 2, Contact1-32: the name '19' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-09 | TG_Lists.csv record 6, Contact1-32: the name '3' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-09 | TG_Lists.csv record 11, Contact1-32: the name '0' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-09 | TG_Lists.csv record 16, Contact1-32: the name '7' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-09 | TG_Lists.csv record 17, Contact1-32: the name '0' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-09 | TG_Lists.csv record 20, Contact1-32: the name '7' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-09 | TG_Lists.csv record 23, Contact1-32: the name '0' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-09 | TG_Lists.csv record 24, Contact1-32: the name '0' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-09 | TG_Lists.csv record 25, Contact1-32: the name '19' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-09 | TG_Lists.csv record 27, Contact1-32: the name '7' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-09 | TG_Lists.csv record 39, Contact1-32: the name '7' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-09 | TG_Lists.csv record 41, Contact1-32: the name '3' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-09 | TG_Lists.csv record 42, Contact1-32: the name '0' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-09 | TG_Lists.csv record 51, Contact1-32: the name '19' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-09 | TG_Lists.csv record 52, Contact1-32: the name '7' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-09 | TG_Lists.csv record 55, Contact1-32: the name '19' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-09 | TG_Lists.csv record 56, Contact1-32: the name '19' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-09 | TG_Lists.csv record 56, Contact1-32: the name '7' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-09 | TG_Lists.csv record 58, Contact1-32: the name '0' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-09 | TG_Lists.csv record 76, Contact1-32: the name '0' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-09 | Zones.csv record 2, Channel1-80: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-09 | Zones.csv record 13, Channel1-80: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-09 | Zones.csv record 20, Channel1-80: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-09 | Zones.csv record 20, Channel1-80: the name '.8' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-09 | Zones.csv record 24, Channel1-80: the name '.8' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-09 | Zones.csv record 27, Channel1-80: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-09 | Zones.csv record 33, Channel1-80: the name '.8' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-09 | Zones.csv record 38, Channel1-80: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-09 | Zones.csv record 38, Channel1-80: the name '.8' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-09 | Zones.csv record 39, Channel1-80: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-09 | Zones.csv record 41, Channel1-80: the name '.8' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-09 | Zones.csv record 41, Channel1-80: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-09 | Zones.csv record 46, Channel1-80: the name '.8' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-09 | Zones.csv record 52, Channel1-80: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-09 | Zones.csv record 58, Channel1-80: the name '.8' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-09 | Zones.csv record 63, Channel1-80: the name '.8' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-09 | Zones.csv record 65, Channel1-80: the name '.8' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-12 | TG_Lists.csv record 7, Contact1-32: the name '1' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-12 | TG_Lists.csv record 11, Contact1-32: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-12 | TG_Lists.csv record 13, Contact1-32: the name '1' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-12 | TG_Lists.csv record 25, Contact1-32: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-12 | TG_Lists.csv record 28, Contact1-32: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-12 | TG_Lists.csv record 30, TG List Name: whether the CPS puts a tab in front of '0.' is not known
+  F/F1-12 | TG_Lists.csv record 33, Contact1-32: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-12 | TG_Lists.csv record 38, Contact1-32: the name '1' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-12 | TG_Lists.csv record 56, Contact1-32: the name '1' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-12 | TG_Lists.csv record 58, Contact1-32: the name '1' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-12 | TG_Lists.csv record 67, Contact1-32: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-12 | TG_Lists.csv record 71, Contact1-32: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-12 | TG_Lists.csv record 72, Contact1-32: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-12 | TG_Lists.csv record 75, Contact1-32: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-13 | Contacts.csv record 11, Contact Name: whether the CPS puts a tab in front of '2E4' is not known
+  F/F1-13 | TG_Lists.csv record 2, Contact1-32: the name '2E4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-13 | TG_Lists.csv record 8, Contact1-32: the name '2E4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-13 | TG_Lists.csv record 11, Contact1-32: the name '1' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-16 | Channels.csv record 635, Contact: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-17 | Channels.csv record 671, Contact: the name '51' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-17 | Channels.csv record 805, Contact: the name '7' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-17 | Zones.csv record 5, Channel1-80: the name '281' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-17 | Zones.csv record 11, Channel1-80: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-17 | Zones.csv record 14, Channel1-80: the name '281' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-17 | Zones.csv record 25, Channel1-80: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-17 | Zones.csv record 34, Channel1-80: the name '281' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-17 | Zones.csv record 43, Channel1-80: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-17 | Zones.csv record 48, Channel1-80: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-17 | Zones.csv record 52, Channel1-80: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-17 | Zones.csv record 54, Channel1-80: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-17 | Zones.csv record 60, Channel1-80: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-17 | Zones.csv record 60, Channel1-80: the name '281' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-17 | Zones.csv record 62, Channel1-80: the name '281' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-18 | Zones.csv record 2, Channel1-80: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-18 | Zones.csv record 2, Channel1-80: the name '3' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-18 | Zones.csv record 3, Channel1-80: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-18 | Zones.csv record 3, Channel1-80: the name '3' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-18 | Zones.csv record 5, Channel1-80: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-18 | Zones.csv record 5, Channel1-80: the name '3' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-18 | Zones.csv record 6, Channel1-80: the name '3' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-18 | Zones.csv record 7, Channel1-80: the name '3' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-18 | Zones.csv record 8, Channel1-80: the name '3' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-18 | Zones.csv record 8, Channel1-80: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-18 | Zones.csv record 9, Channel1-80: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-18 | Zones.csv record 9, Channel1-80: the name '3' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-18 | Zones.csv record 12, Channel1-80: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-18 | Zones.csv record 17, Channel1-80: the name '3' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-18 | Zones.csv record 18, Zone Name: whether the CPS puts a tab in front of '.46' is not known
+  F/F1-18 | Zones.csv record 18, Channel1-80: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-18 | Zones.csv record 18, Channel1-80: the name '3' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-18 | Zones.csv record 19, Channel1-80: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-18 | Zones.csv record 19, Channel1-80: the name '3' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-18 | Zones.csv record 20, Channel1-80: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-18 | Zones.csv record 20, Channel1-80: the name '3' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-18 | Zones.csv record 21, Channel1-80: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-18 | Zones.csv record 22, Channel1-80: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-18 | Zones.csv record 22, Channel1-80: the name '3' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-19 | Channels.csv record 137, TG List: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-19 | Channels.csv record 215, TG List: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-19 | Channels.csv record 239, TG List: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-19 | Channels.csv record 302, TG List: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-19 | Channels.csv record 444, TG List: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-19 | Channels.csv record 614, Channel Name: whether the CPS puts a tab in front of '.5' is not known
+  F/F1-19 | Channels.csv record 687, TG List: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F1-19 | Channels.csv record 1011, TG List: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | Channels.csv record 347, TG List: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | Channels.csv record 498, TG List: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | Channels.csv record 760, TG List: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | Channels.csv record 857, TG List: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | Channels.csv record 928, TG List: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | TG_Lists.csv record 7, Contact1-32: the name '8' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | TG_Lists.csv record 11, Contact1-32: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | TG_Lists.csv record 12, Contact1-32: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | TG_Lists.csv record 18, Contact1-32: the name '1' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | TG_Lists.csv record 19, Contact1-32: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | TG_Lists.csv record 19, Contact1-32: the name '8' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | TG_Lists.csv record 20, Contact1-32: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | TG_Lists.csv record 25, Contact1-32: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | TG_Lists.csv record 25, Contact1-32: the name '8' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | TG_Lists.csv record 29, Contact1-32: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | TG_Lists.csv record 30, Contact1-32: the name '8' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | TG_Lists.csv record 33, Contact1-32: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | TG_Lists.csv record 34, Contact1-32: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | TG_Lists.csv record 36, Contact1-32: the name '8' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | TG_Lists.csv record 40, Contact1-32: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | TG_Lists.csv record 44, Contact1-32: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | TG_Lists.csv record 44, Contact1-32: the name '1' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | TG_Lists.csv record 46, Contact1-32: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | TG_Lists.csv record 47, Contact1-32: the name '8' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | TG_Lists.csv record 49, Contact1-32: the name '8' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | TG_Lists.csv record 49, Contact1-32: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | TG_Lists.csv record 53, Contact1-32: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | TG_Lists.csv record 54, Contact1-32: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | TG_Lists.csv record 55, Contact1-32: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | TG_Lists.csv record 61, Contact1-32: the name '1' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | TG_Lists.csv record 61, Contact1-32: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | TG_Lists.csv record 70, Contact1-32: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | TG_Lists.csv record 75, Contact1-32: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | TG_Lists.csv record 75, Contact1-32: the name '1' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | Zones.csv record 5, Channel1-80: the name '19' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | Zones.csv record 6, Channel1-80: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | Zones.csv record 9, Channel1-80: the name '19' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | Zones.csv record 14, Channel1-80: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | Zones.csv record 17, Channel1-80: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | Zones.csv record 17, Channel1-80: the name '7' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | Zones.csv record 18, Channel1-80: the name '19' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | Zones.csv record 19, Channel1-80: the name '19' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | Zones.csv record 21, Channel1-80: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | Zones.csv record 22, Channel1-80: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | Zones.csv record 22, Channel1-80: the name '7' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | Zones.csv record 25, Channel1-80: the name '7' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | Zones.csv record 28, Channel1-80: the name '7' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | Zones.csv record 30, Channel1-80: the name '7' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | Zones.csv record 33, Channel1-80: the name '7' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | Zones.csv record 38, Channel1-80: the name '19' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | Zones.csv record 42, Channel1-80: the name '19' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | Zones.csv record 47, Channel1-80: the name '7' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | Zones.csv record 48, Channel1-80: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | Zones.csv record 50, Channel1-80: the name '19' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | Zones.csv record 61, Channel1-80: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | Zones.csv record 61, Channel1-80: the name '19' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-21 | Zones.csv record 67, Channel1-80: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-22 | TG_Lists.csv record 1, Contact1-32: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-22 | TG_Lists.csv record 2, Contact1-32: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F2-25 | Zones.csv record 1, Channel1-80: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 11, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 24, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 32, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 42, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 45, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 46, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 57, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 70, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 76, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 77, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 87, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 98, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 101, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 136, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 171, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 186, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 208, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 224, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 248, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 253, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 261, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 282, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 302, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 307, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 316, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 323, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 326, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 354, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 355, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 357, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 380, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 451, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 480, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 502, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 511, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 525, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 530, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 538, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 543, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 555, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 570, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 575, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 582, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 638, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 658, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 676, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 681, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 691, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 718, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 723, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 758, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 765, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 774, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 805, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 845, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 850, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 884, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 890, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 893, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 928, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 945, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 970, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 976, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 1006, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Channels.csv record 1024, APRS: the name '5' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | TG_Lists.csv record 6, Contact1-32: the name '9' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | TG_Lists.csv record 31, Contact1-32: the name '9' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | TG_Lists.csv record 37, Contact1-32: the name '7' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | TG_Lists.csv record 38, Contact1-32: the name '0' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | TG_Lists.csv record 42, Contact1-32: the name '7' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | TG_Lists.csv record 44, Contact1-32: the name '0' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | TG_Lists.csv record 47, Contact1-32: the name '7' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | TG_Lists.csv record 62, Contact1-32: the name '0' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | TG_Lists.csv record 66, Contact1-32: the name '0' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | TG_Lists.csv record 76, Contact1-32: the name '9' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Zones.csv record 1, Channel1-80: the name '89' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Zones.csv record 1, Channel1-80: the name '02' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Zones.csv record 1, Channel1-80: the name '3' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Zones.csv record 2, Channel1-80: the name '9' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Zones.csv record 2, Channel1-80: the name '7' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Zones.csv record 3, Channel1-80: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Zones.csv record 4, Channel1-80: the name '02' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Zones.csv record 5, Channel1-80: the name '19' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Zones.csv record 8, Channel1-80: the name '9' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Zones.csv record 8, Channel1-80: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Zones.csv record 9, Channel1-80: the name '8' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Zones.csv record 9, Channel1-80: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Zones.csv record 13, Channel1-80: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Zones.csv record 14, Channel1-80: the name '19' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Zones.csv record 14, Channel1-80: the name '9' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Zones.csv record 15, Channel1-80: the name '3' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Zones.csv record 16, Channel1-80: the name '19' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Zones.csv record 16, Channel1-80: the name '7' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Zones.csv record 18, Channel1-80: the name '7' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Zones.csv record 18, Channel1-80: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Zones.csv record 18, Channel1-80: the name '02' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Zones.csv record 19, Channel1-80: the name '89' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Zones.csv record 19, Channel1-80: the name '3' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Zones.csv record 20, Channel1-80: the name '8' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Zones.csv record 22, Channel1-80: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Zones.csv record 22, Channel1-80: the name '19' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-41 | Zones.csv record 25, Channel1-80: the name '6' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-43 | Zones.csv record 1, Channel1-80: the name '0' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-43 | Zones.csv record 2, Channel1-80: the name '0' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-43 | Zones.csv record 3, Channel1-80: the name '0' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-43 | Zones.csv record 4, Channel1-80: the name '0' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-43 | Zones.csv record 10, Channel1-80: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-43 | Zones.csv record 12, Channel1-80: the name '0' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-43 | Zones.csv record 13, Channel1-80: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-43 | Zones.csv record 13, Channel1-80: the name '0' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-43 | Zones.csv record 14, Channel1-80: the name '0' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-43 | Zones.csv record 18, Channel1-80: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-43 | Zones.csv record 20, Channel1-80: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-43 | Zones.csv record 23, Channel1-80: the name '0' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-43 | Zones.csv record 24, Channel1-80: the name '0' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-43 | Zones.csv record 24, Channel1-80: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-43 | Zones.csv record 25, Channel1-80: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-43 | Zones.csv record 26, Channel1-80: the name '0' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-43 | Zones.csv record 26, Channel1-80: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-43 | Zones.csv record 27, Channel1-80: the name '0' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-43 | Zones.csv record 27, Channel1-80: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-43 | Zones.csv record 28, Channel1-80: the name '0' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 28, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 39, APRS: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 58, APRS: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 73, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 86, APRS: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 102, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 109, APRS: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 113, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 125, APRS: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 136, APRS: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 148, APRS: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 150, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 172, APRS: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 180, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 183, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 195, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 201, APRS: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 212, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 212, APRS: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 221, APRS: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 243, APRS: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 246, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 263, APRS: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 296, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 304, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 305, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 334, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 349, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 363, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 364, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 391, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 391, APRS: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 402, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 422, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 425, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 431, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 443, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 457, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 464, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 501, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 505, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 553, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 554, APRS: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 562, APRS: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 564, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 569, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 594, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 597, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 604, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 604, APRS: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 614, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 618, APRS: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 624, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 630, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 650, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 650, APRS: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 654, APRS: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 682, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 689, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 715, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 717, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 723, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 739, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 747, APRS: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 750, APRS: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 760, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 769, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 771, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 776, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 784, APRS: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 787, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 800, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 801, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 834, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 852, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 865, APRS: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 879, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 879, APRS: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 885, APRS: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 894, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 900, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 907, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 924, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 925, APRS: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 963, APRS: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 966, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 979, APRS: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 983, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 983, APRS: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 1013, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 1013, APRS: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Channels.csv record 1024, APRS: the name '2' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-45 | Setting>VFOs>VFO B, TG List: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-46 | TG_Lists.csv record 7, Contact1-32: the name '3' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-46 | TG_Lists.csv record 9, Contact1-32: the name '91' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-46 | TG_Lists.csv record 9, Contact1-32: the name '0' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-46 | TG_Lists.csv record 11, Contact1-32: the name '3' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-46 | TG_Lists.csv record 17, Contact1-32: the name '3' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-46 | TG_Lists.csv record 30, Contact1-32: the name '0' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-46 | TG_Lists.csv record 38, Contact1-32: the name '91' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-46 | TG_Lists.csv record 48, Contact1-32: the name '91' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-46 | TG_Lists.csv record 53, Contact1-32: the name '3' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-46 | TG_Lists.csv record 57, Contact1-32: the name '91' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-46 | TG_Lists.csv record 63, Contact1-32: the name '91' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-46 | TG_Lists.csv record 64, Contact1-32: the name '0' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-46 | TG_Lists.csv record 67, Contact1-32: the name '91' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-46 | TG_Lists.csv record 72, Contact1-32: the name '0' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-48 | TG_Lists.csv record 15, Contact1-32: the name '0' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-48 | TG_Lists.csv record 21, Contact1-32: the name '0' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-48 | TG_Lists.csv record 23, Contact1-32: the name '0' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-48 | TG_Lists.csv record 57, Contact1-32: the name '0' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-50 | Channels.csv record 59, Contact: the name '3' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-50 | Channels.csv record 743, Contact: the name '4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-50 | Channels.csv record 939, Contact: the name '88' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-50 | Channels.csv record 1019, Contact: the name '88' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-50 | TG_Lists.csv record 1, Contact1-32: the name '88' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-50 | Zones.csv record 1, Channel1-80: the name '95' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-50 | Zones.csv record 2, Channel1-80: the name '8' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-50 | Zones.csv record 4, Channel1-80: the name '-4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-50 | Zones.csv record 6, Channel1-80: the name '95' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-50 | Zones.csv record 7, Channel1-80: the name '8' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-50 | Zones.csv record 8, Channel1-80: the name '95' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-50 | Zones.csv record 17, Channel1-80: the name '8' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-50 | Zones.csv record 19, Channel1-80: the name '-4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-50 | Zones.csv record 20, Channel1-80: the name '-4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-50 | Zones.csv record 22, Channel1-80: the name '-4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-50 | Zones.csv record 25, Channel1-80: the name '8' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-50 | Zones.csv record 25, Channel1-80: the name '95' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-50 | Zones.csv record 29, Channel1-80: the name '8' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-50 | Zones.csv record 35, Channel1-80: the name '-4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-50 | Zones.csv record 39, Channel1-80: the name '8' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-50 | Zones.csv record 39, Channel1-80: the name '-4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-50 | Zones.csv record 39, Channel1-80: the name '95' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-50 | Zones.csv record 41, Channel1-80: the name '-4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-50 | Zones.csv record 42, Channel1-80: the name '8' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-50 | Zones.csv record 42, Channel1-80: the name '95' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-50 | Zones.csv record 43, Channel1-80: the name '95' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-50 | Zones.csv record 43, Channel1-80: the name '8' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-50 | Zones.csv record 51, Channel1-80: the name '-4' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-50 | Zones.csv record 51, Channel1-80: the name '95' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-50 | Zones.csv record 52, Channel1-80: the name '8' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-50 | Zones.csv record 53, Channel1-80: the name '95' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-50 | Zones.csv record 53, Channel1-80: the name '8' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-50 | Zones.csv record 57, Channel1-80: the name '8' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-50 | Zones.csv record 57, Channel1-80: the name '95' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-50 | Zones.csv record 60, Channel1-80: the name '8' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-50 | Zones.csv record 64, Channel1-80: the name '8' is a number; whether the CPS puts a tab in front of it here is not known
+  F/F3-50 | Zones.csv record 67, Channel1-80: the name '95' is a number; whether the CPS puts a tab in front of it here is not known
+  H6/H6-35 | Setting>VFOs>VFO B, Contact: points to record 1 of Contacts.csv, which is not in use
+
+NOT PASSED
+exit 1

@@ -1,0 +1,40 @@
+Decoder 71f11531d35df0e923d21d564d786380df84f5257c20192dd0c84fe12ee49a05
+Bundle: 50cc366f5720458e90d5d9ebc8e7d614da3212e58bf8eb1cf7a22fc0bd196346 of SHA256SUMS, 7433 hashes right
+samples                                    4271
+decoded                                    4271
+refused                                    0
+without CSV files                          3778
+csv                                        2958
+csv equal                                  2958
+cells                                      1275574
+cells that differ only by a tab in front   0
+window values                              11515
+window values equal                        11505
+window values not offered                  0
+edits, seen in the CSV files               10
+notes on equal files                       134
+  Channel window                           7812
+  Setting>Band limits                      12
+  Setting>Boot screen                      52
+  Setting>DMR ID and callsign              43
+  Setting>DTMF Settings                    20
+  Setting>VFOs>VFO A                       1788
+  Setting>VFOs>VFO B                       1788
+Folders without a .g77: A/blank, B-A/blank, B-D/blank, B-F/B12-F-f-names1, B-F/B12-F-f-names2, B-F/B12-F-r-names3, B-F/B12-F-r-names4, B-F/blank, B-M/B12-M-f-names1, B-M/B12-M-f-names2, B-M/B12-M-r-names3, B-M/B12-M-r-names4, B-M/blank, C/blank, D/blank, D5-1/blank, D5-2/blank, D5-3/blank, E/blank, E5-A-A1/blank, E5-A-A2/blank, E5-A-A3/blank, E5-A-D/blank, E5-A-F/blank, E5-A-M/blank, E5-B-A1/blank, E5-B-A2/blank, E5-B-A3/blank, E5-B-D/blank, E5-B-F/blank, E5-B-M/blank, G/blank, H/blank
+
+Differences: 10
+  E/E1-0029 | Setting>DMR ID and callsign | DMR ID: CPS shows '00000001', decoder '1000000'
+  E/E1-0030 | Setting>DMR ID and callsign | DMR ID: CPS shows '00000001', decoder '10000000'
+  E5-B-D/E5-B-D-0321 | Setting>VFOs>VFO B | Contact: CPS shows 'N/A', decoder 'C0001'
+  E5-B-D/E5-B-D-0322 | Setting>VFOs>VFO B | Contact: CPS shows 'N/A', decoder 'C0002'
+  E5-B-D/E5-B-D-0323 | Setting>VFOs>VFO B | Contact: CPS shows 'N/A', decoder 'C0254'
+  E5-B-D/E5-B-D-0324 | Setting>VFOs>VFO B | Contact: CPS shows 'N/A', decoder 'C0255'
+  E5-B-D/E5-B-D-0326 | Setting>VFOs>VFO B | Contact: CPS shows 'N/A', decoder 'C0001'
+  E5-B-D/E5-B-D-0327 | Setting>VFOs>VFO B | Contact: CPS shows 'N/A', decoder 'C0243'
+  E5-B-D/E5-B-D-0328 | Setting>VFOs>VFO B | Contact: CPS shows 'N/A', decoder 'C0255'
+  E5-B-F/E5-B-F-0293 | Setting>VFOs>VFO B | APRS: CPS shows '', decoder 'APRS7'
+
+Warnings of the decoder: 1
+  H/H2-contact-first | Setting>VFOs>VFO B, Contact: points to record 1 of Contacts.csv, which is not in use
+
+NOT PASSED

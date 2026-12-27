@@ -63,6 +63,10 @@ def one(path):
     if names and names != SIX:
         raise ValueError('%s has other CSV files: %s' % (n, names))  # sys.exit would hang the pool
     count['without CSV files'] += not names
+    numbers = []  # the channel numbers in the order of the CPS's own list
+    if names:
+        with open(os.path.join(ROOT, n, 'Channels.csv'), encoding='utf-8', newline='') as f:
+            numbers = [x.split(',')[0] for x in f.read().split('\r\n')[1:] if x]
     for name in names:
         with open(os.path.join(ROOT, n, name), encoding='utf-8', newline='') as f:
             want = f.read()
@@ -79,8 +83,12 @@ def one(path):
             x, y = x.split(','), y.split(',')
             if len(x) != len(y):
                 bad.append((name, 'line %d: CPS %d cells, decoder %d' % (i + 1, len(x), len(y))))
+            count['cells that differ only by a tab in front'] += sum(u != v and u.lstrip('\t') == v.lstrip('\t') for u, v in zip(x, y))
             bad += [(name, 'line %d, %s: CPS %r, decoder %r' % (i + 1, head[j] if j < len(head) else j, u, v))
                     for j, (u, v) in enumerate(zip(x, y)) if u != v]
+    # Row is the place in the CPS's list. Only when the CPS left out a row without a name is it the channel's number (samples.ps1, EachChannel)
+    rows = [int(row) for window, row, _ in WINDOWS.get(n, {}) if window == 'Channel window']
+    by_place = numbers and max(rows, default=0) <= len(numbers)
     for (window, row, field), (shown, result) in WINDOWS.get(n, {}).items():
         if result == 'not offered':
             count['window values not offered'] += 1
@@ -90,7 +98,9 @@ def one(path):
             count['edits, seen in the CSV files'] += 1
         else:
             w = windows.get(window, {})
-            got = (w.get(row, {}) if window == 'Channel window' else w).get(field)
+            if window == 'Channel window':
+                w = w.get(numbers[int(row) - 1] if by_place else row, {})
+            got = w.get(field)
             count['window values'] += 1
             count['  ' + window] += 1
             if got == shown:
@@ -122,11 +132,11 @@ def main():
     bad = [(n,) + b for n, _, bs, _ in res for b in bs]
     without = [d for d in sorted(glob.glob(ROOT + '/*/*/')) if not os.path.exists(d.rstrip('/') + '.g77')]
     print('Decoder %s\nBundle: %s of SHA256SUMS, %d hashes right' % (FROZEN, sha(ROOT + '/SHA256SUMS'), len(sums)))
-    for k in ('samples', 'decoded', 'refused', 'without CSV files', 'csv', 'csv equal', 'cells', 'window values', 'window values equal',
+    for k in ('samples', 'decoded', 'refused', 'without CSV files', 'csv', 'csv equal', 'cells', 'cells that differ only by a tab in front', 'window values', 'window values equal',
               'window values not offered', 'edits, seen in the CSV files', 'notes on equal files'):
-        print('%-32s %d' % (k, total[k]))
+        print('%-42s %d' % (k, total[k]))
     for k in sorted(k for k in total if k.startswith('  ')):
-        print('%-32s %d' % (k, total[k]))
+        print('%-42s %d' % (k, total[k]))
     if len(groups) < 5:
         for g, c in sorted(groups.items()):
             print('%s: %d decoded, %d of %d CSV files equal, %d of %d window values equal' % (
