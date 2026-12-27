@@ -19,17 +19,18 @@ def read(path):
     return Picture(w, h, b''.join(r[y * q + 1:(y + 1) * q] for y in range(h)))
 WHITE = b'\xff\xff\xff'; BLACK = b'\0\0\0'
 def dark(p): return p[0] == p[1] == p[2] and 0x60 <= p[0] <= 0xa0
-def combos(p):
-    """(x, y, on) of the arrow of every combo box"""
+def combos(p, ink=BLACK):
+    """(x, y) of the arrow of every combo box drawn in this ink"""
     out = []
     for y in range(4, p.h - 8):
-        row = p.rgb[y * p.w * 3:(y + 1) * p.w * 3]; x = -1
+        row = p.rgb[y * p.w * 3:(y + 1) * p.w * 3]; i = -1
         while True:
-            i = row.find(BLACK * 7, (x + 1) * 3 if x >= 0 else 0)
+            i = row.find(ink * 7, i + 1)
             if i < 0: break
-            x = (i + 2) // 3
             if i % 3: continue
-            if all(p.at(x + k + j, y + k) == BLACK for k in range(4) for j in range(7 - 2 * k)) and p.at(x, y + 1) != BLACK and p.at(x + 6, y + 1) != BLACK and p.at(x + 3, y + 4) != BLACK and x + 7 < p.w and p.at(x + 7, y) != BLACK and p.at(x - 1, y) != BLACK: out.append((x + 3, y + 1))
+            x = i // 3
+            if x < 2 or x + 8 > p.w: continue
+            if all(p.at(x + k + j, y + k) == ink for k in range(4) for j in range(7 - 2 * k)) and all(p.at(*q) != ink for q in ((x, y + 1), (x + 6, y + 1), (x + 3, y + 4), (x + 7, y), (x - 1, y))): out.append((x + 3, y + 1))
     return out
 def boxes(p):
     """(x, y, w, h) of every sunken white area"""
@@ -47,10 +48,17 @@ def boxes(p):
             else: x += 1
     return out
 def fields(p):
-    c = combos(p); out = [('combo', x, y, 0, 0) for x, y in c]
+    """(kind, x, y, w, h, arrow) of every field, from top to bottom. Kinds: combo, off (a combo box that can't be used now), check, text, area"""
+    out = []; arrows = [(a, 'combo') for a in combos(p)] + [(a, 'off') for g in (0xa0, 0x80, 0x6d) for a in combos(p, bytes((g,) * 3))]
     for x, y, w, h in boxes(p):
-        if 8 <= w <= 13 and 8 <= h <= 13: out.append(('check', x + w // 2, y + h // 2, w, h))
-        elif w >= 20 and 12 <= h and not any(x <= a + 12 and a - 14 <= x + w and y <= b <= y + h for a, b in c): out.append(('text' if h < 30 else 'area', x, y, w, h))
-    return sorted(out, key=lambda f: (f[2] // 6, f[1]))
+        a = next(((q, k) for q, k in arrows if y <= q[1] <= y + h and -2 <= q[0] - (x + w) <= 16), None)
+        if a: out.append((a[1], x, y, w, h, a[0]))
+        elif 8 <= w <= 13 and 8 <= h <= 13: out.append(('check', x, y, w, h, None))
+        elif w >= 20 and h >= 12: out.append(('text' if h < 30 else 'area', x, y, w, h, None))
+    left = [a for a, k in arrows if k == 'combo' and not any(f[5] == a for f in out)]
+    return sorted(out + [('combo', a[0] - 60, a[1] - 9, 49, 19, a) for a in left], key=lambda f: ((f[2] + f[4] // 2) // 8, f[1]))
+def lit(p):
+    """whether the value is highlighted. A highlighted and a plain value are smoothed differently, so compare only like with like"""
+    return p.rgb.count(b'\x00\x78\xd4') > 12
 if __name__ == '__main__':
     for f in fields(read(sys.argv[1]).crop(*map(int, sys.argv[2].split(',')))): print(*f)

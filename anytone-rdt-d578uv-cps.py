@@ -5,7 +5,17 @@ import ctypes, importlib, json, os, re, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); W = importlib.import_module('anytone-rdt-d578uv-win'); F = importlib.import_module('anytone-rdt-d578uv-fields'); U = W.U
 REFUSED = {27, 31, 32, 37, 42, 43, 46, 47}       # Set COM, Read From Radio, Write To Radio, APRS Information Manager, Firmware Upgrade, Boot Image, Standby pictures
 LOOK_ONLY = {43, 46, 47}                         # Boot Image, Standby pictures: may be opened to look; nothing in them is pressed
-REFUSED_NODES = {(0, 0, 10)}                     # Local Information: it opens the communication port as soon as it is clicked
+REFUSED_NODES = {'Local Information'}             # it opens the communication port as soon as it is clicked
+COMMON = ['Channel', 'Zone', 'Scan List', 'Roaming Channel', 'Roaming Zone', 'FM', 'Auto Repeater Offset Frequencys', 'Device Information', 'Optional Setting', 'Alarm Setting', 'Local Information', 'Hot Key', 'APRS', 'GPS Roaming']
+DIGITAL = ['Radio ID List', 'Contact/Talk Groups', 'Prefabricated SMS', 'Receive Group Call List', 'Encryption Code', 'AES Encryption Code', 'ARC4 Encryption Code', 'Digital Contact List', 'Friend List', 'Talk Alias Settings']
+ANALOG = ['Analog Address Book', '5Tone Setting', '2Tone Setting', 'DTMF Setting']
+def named(paths):
+    """the names of the tree items, by their places. Only trees that were seen are known: with 14 items under Common Setting, or 15 when the AM option adds AM Air"""
+    kids = lambda p: sum(len(q) == len(p) + 1 and q[:len(p)] == p for q in paths); n = kids((0, 0))
+    if n not in (14, 15) or kids((0,)) != 3 or kids((0, 1)) != 10 or kids((0, 2)) != 4 or kids((0, 1, 7)) != 25: raise Stop('another tree')
+    common = COMMON[:5] + ['AM Air'] * (n == 15) + COMMON[5:]
+    out = {(0, 0, i): t for i, t in enumerate(common)} | {(0, 1, i): t for i, t in enumerate(DIGITAL)} | {(0, 2, i): t for i, t in enumerate(ANALOG)} | {(0, 1, 7, i): f'Digital Contact List {i + 1}' for i in range(25)}
+    return {t: p for p, t in out.items()}
 TERMS = re.compile(r'licen[sc]e|agreement|terms of|disclaimer|\bi accept\b', re.I)
 class KI(ctypes.Structure): _fields_ = [('vk', ctypes.c_ushort), ('scan', ctypes.c_ushort), ('flags', ctypes.c_ulong), ('time', ctypes.c_ulong), ('extra', ctypes.c_size_t)]
 class IU(ctypes.Union): _fields_ = [('ki', KI), ('pad', ctypes.c_byte * 32)]
@@ -53,11 +63,12 @@ def until(f, seconds, step=0.1):
         time.sleep(step)
 class Cps:
     def __init__(s, exe, out):
-        s.exe, s.out, s.n = exe, out, 0; os.makedirs(out, exist_ok=True); s.p = subprocess.Popen([exe], cwd=os.path.dirname(exe)); s.pid = s.p.pid
+        s.exe, s.out, s.n = exe, out, 0; os.makedirs(out, exist_ok=True); s.refused = None; s.p = subprocess.Popen([exe], cwd=os.path.dirname(exe)); s.pid = s.p.pid
         s.main = until(lambda: next((w for w in W.top(s.pid) if W.menu(w)), None), 60)
         if not s.main: raise Stop('no main window')
         time.sleep(1); s.known = set(W.menu(s.main) and [i for i, _, _ in W.menu(s.main) if i])
         s.tree = next(h for h in W.kids(s.main) if W.cls(h) == 'TreeView20WndClass'); s.grid = next(h for h in W.kids(s.main) if W.cls(h) == 'MSHFlexGridWndClass')
+        nodes = dict(s.nodes()); s.refused = s.label(nodes[named(nodes)['Local Information']])
     def close(s): s.p.kill(); s.p.wait()
     def windows(s): return [w for w in W.top(s.pid) if w != s.main and W.cls(w) != 'ThunderRT6Main' and W.rect(w)[2] - W.rect(w)[0] > 30]
     def items(s, w): return [W.describe(h) for h in [w] + W.kids(w)]
@@ -103,17 +114,21 @@ class Cps:
             i = 0
             while h: p = path + (i,); out.append((p, h)); c = W.send(s.tree, 0x110A, 4, h); walk(c, p) if c else None; h = W.send(s.tree, 0x110A, 1, h); i += 1
         walk(W.send(s.tree, 0x110A, 0, 0), ()); return out
-    def node(s, h):
-        """clicks one item of the tree with the mouse"""
-        path = next((p for p, x in s.nodes() if x == h), None)
-        if path in REFUSED_NODES | {None}: raise Stop('tree item is refused')
-        W.send(s.tree, 0x1114, 0, h); time.sleep(0.1); height = W.send(s.tree, 0x111C); y = 0; v = W.send(s.tree, 0x110A, 5, 0)
+    def row(s, h):
+        """scrolls an item of the tree into view; gives the middle of its line on the screen"""
+        W.send(s.tree, 0x1114, 0, h); W.send(s.tree, 0x114, 6, 0); time.sleep(0.1); height = W.send(s.tree, 0x111C); y = 0; v = W.send(s.tree, 0x110A, 5, 0)
         while v and v != h: v = W.send(s.tree, 0x110A, 6, v); y += height
         if not v: raise Stop('tree item not visible')
-        x0, y0, x1, y1 = W.rect(s.tree)
-        depth = len(path) - 1
-        for x in (30 + 19 * depth, 12 + 19 * depth, 5 + 19 * depth, 75):
-            s.mouse(min(x0 + x, x1 - 10), y0 + y + height // 2)
+        return W.rect(s.tree)[1] + y + height // 2, height
+    def label(s, h): y, height = s.row(h); return F.Picture(*W.grab(W.rect(s.tree)[0] + 40, y - height // 2 + 1, 130, height - 2))
+    def node(s, name):
+        """clicks one item of the tree, known by its name. The refused item is also known by how it looks, taken at the start when no option was set"""
+        nodes = dict(s.nodes()); path = named(nodes)[name]; h = nodes[path]
+        if name in REFUSED_NODES or s.label(h) == s.refused: raise Stop('tree item is refused')
+        y, _ = s.row(h); x0, _, x1, _ = W.rect(s.tree); depth = len(path) - 1
+        if W.send(s.tree, 0x110A, 9, 0) == h: time.sleep(0.1)
+        for x in (30 + 19 * depth, 12 + 19 * depth, 5 + 19 * depth):
+            s.mouse(min(x0 + x, x1 - 10), y)
             if until(lambda: W.send(s.tree, 0x110A, 9, 0) == h or s.windows(), 1): time.sleep(0.4); return
         raise Stop('tree item not selected')
     def mouse(s, x, y, double=False, right=False):
@@ -166,9 +181,30 @@ class Cps:
         for n in names: s.at(w, *where[n])
         s.keep('options'); s.button(w, 'OK'); until(lambda: not U.IsWindow(w) or not U.IsWindowVisible(w), 5); return s.said()
     def picture(s, w): x, y, r, b = W.rect(w); return F.Picture(*W.grab(x, y, r - x, b - y))
-    def crop(s, w, f):
-        """the value part of a field"""
-        a, b, _, _ = W.rect(w); kind, x, y, cw, ch = f
-        if kind == 'combo': return F.Picture(*W.grab(a + x - 140, b + y - 10, 131, 20))
-        return F.Picture(*W.grab(a + x, b + y, cw, ch))
+    def crop(s, w, f): a, b, _, _ = W.rect(w); _, x, y, cw, ch, _ = f; return F.Picture(*W.grab(a + x, b + y, cw, ch))
+    def focus(s, w, f):
+        """goes to a field without changing it"""
+        if f[0] == 'combo': s.at(w, *f[5]); time.sleep(0.1); press('esc'); time.sleep(0.05)
+        elif f[0] in ('text', 'area'): s.at(w, f[1] + f[3] // 2, f[2] + min(f[4] // 2, 12))
+        else: raise Stop('not a field to type in')
+    def settle(s, w, f, old, seconds=0.25):
+        """the field's picture once it is no longer the old one, or the old one after a while"""
+        end = time.time() + seconds
+        while time.time() < end:
+            if s.crop(w, f) != old: time.sleep(0.015); return s.crop(w, f)
+            time.sleep(0.008)
+        return old
+    def walk(s, w, f, limit=1300):
+        """pictures of every choice of a combo box. At the end of a list the CPS keeps the value; the highlight may go on and off"""
+        s.focus(w, f); press('down'); press('home'); time.sleep(0.15); now = s.crop(w, f); rows = [now]
+        while len(rows) < limit:
+            press('down'); n = s.settle(w, f, now)
+            if n == now or n in rows[-2:]: break
+            if rows and F.lit(rows[-1]) and not F.lit(n):
+                press('down'); m = s.settle(w, f, n)
+                if m == rows[-1] or m == n: break
+                rows += [n, m]; now = m; continue
+            rows.append(n); now = n
+        return rows
+    def choose(s, w, f, i): s.focus(w, f); press('home'); time.sleep(0.04); press('down', times=i); time.sleep(0.1)
     def alive(s): return s.p.poll() is None
