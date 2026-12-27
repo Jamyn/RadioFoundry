@@ -337,9 +337,22 @@ def program():
     return out
 NO_SINGLE = set(); NO_HELD_BACK = set()      # fields that no such sample can hold; the plan gives the reasons
 GROUPS = {'single': single, 'sweep': sweep, 'column': columns, 'records': records, 'edit': edits, 'text': texts, 'cell': cell_groups, 'pair': pairs, 'program': program}
+def corrected():
+    """samples that the CPS didn't let through as they were planned, by their names, with the steps that it takes; and samples that were added. See anytone-rdt-d578uv-deviations.md"""
+    both = ('Priority Channel Select', SELECT[3]); eni = 'Emergency ENI Send Select'; tone = [('CTCSS/DCS Decode', 'CTCSS'), ('Optional Signal', 'DTMF')]; analog = [('Channel Type', 'A-Analog')]
+    new = {'single-scan-Revert_Channel-b': [win('scan', 3, both, ('Revert Channel', 'Priority Channel Select2 + TalkBack'))], 'single-book-Name-b': [win('book', 2, ('Name', 'Book name of 15'))],
+        'single-channel-Squelch_Mode-a': [win('channel', 1, *analog, *tone, ('Squelch Mode', 'Optional Signal'))], 'single-channel-Squelch_Mode-b': [win('channel', 5, *tone, ('Squelch Mode', 'CTC/DCS|Optional Signal'))]}
+    for x, row, i in (('a', 1, 1), ('b', 3, 2)): new[f'single-channel-ARC4_Encryption_Code-{x}'] = [win('channel', row, ('Extend Encryption Type', 'ARC4'), ('ARC4 Encryption Code', [i, 3]))]
+    for kind, n in (('Analog', 3), ('Digital', 4)):
+        for x, i in (('a', 1), ('b', n - 1)): new[f'single-alarm-{kind}_Emergency_Channel-{x}'] = [win('alarm', 1, (f'{kind} {eni}', 'Assigned Channel'), (f'{kind} Emergency Channel', [i, n]))]
+    more = [sample('single', 'channel-Squelch_Mode-needed-a', 'new', win('channel', 1, *analog, *tone)), sample('single', 'channel-Squelch_Mode-needed-b', 'filled', win('channel', 5, *tone))]
+    more += [sample('sweep', f'revert-channel-{i + 1}', 'filled', win('scan', 1, ('Revert Channel', v))) for i, v in enumerate(K.CHOICES['scan']['Revert Channel']) if v not in ('Selected', 'Priority Channel Select2')]
+    return new, more + [sample('sweep', f'contact-private-alert-{i + 1}', 'filled', win('contact', 4, ('Call Alert', [i, 3]))) for i in (0, 2)]
 def samples(what):
     """every sample of a kind, in a fixed order. Those that are held back are in a file of their own"""
     if what == 'held': return [dict(x, steps=[ready(st) for st in x['steps']]) for x in importlib.import_module('anytone-rdt-d578uv-held-back').samples()]
     out = [dict(x, steps=[ready(st) for st in x['steps']]) for f in GROUPS.values() for x in f()]; ids = [x['id'] for x in out]
+    new, more = corrected(); out = [dict(x, steps=[ready(st) for st in new[x['id']]]) if x['id'] in new else x for x in out] + more; ids += [x['id'] for x in more]      # the added ones come last, so that the others keep their places
+    if set(new) - set(ids): raise ValueError('a corrected sample that is not there')
     if len(set(ids)) != len(ids): raise ValueError(sorted({i for i in ids if ids.count(i) > 1})[:5])
     return out

@@ -59,6 +59,20 @@ class Tree(unittest.TestCase):
         s.assertEqual(C.named(s.tree(14))['Local Information'], (0, 0, 10)); s.assertEqual(C.named(s.tree(15))['Local Information'], (0, 0, 11)); s.assertEqual(C.named(s.tree(15))['Optional Setting'], (0, 0, 9))
         for n in (13, 16): s.assertRaises(C.Stop, C.named, s.tree(n))
 class Refused(unittest.TestCase):
+    def test_gone(s):
+        """a window whose button has no text at first, as the CPS is at work; one that goes by itself; one without a button"""
+        c = Box(['a'], 0); keep = {k: getattr(C, k) for k in ('U', 'W')}; tick = [0]; pressed = []
+        def world(goes, named): tick[0] = 0; pressed.clear(); c.p = types.SimpleNamespace(poll=lambda: None); C.U = types.SimpleNamespace(IsWindow=lambda w: here(goes), IsWindowVisible=lambda w: 1); c.windows = lambda: [1] if here(goes) else []; c.button = lambda w, t: button(named)
+        def here(goes): tick[0] += 1; return not pressed and (goes is None or tick[0] < goes)
+        def button(named):
+            if named is None or tick[0] < named: raise C.Stop('no button Close')
+            pressed.append(1)
+        C.W = types.SimpleNamespace(send=lambda *a, **k: 0, NoAnswer=TimeoutError); c.main = 0
+        try:
+            world(None, 600); c.gone(1); s.assertEqual(pressed, [1]); world(3, None); c.gone(1); s.assertEqual(pressed, []); world(700, None); c.gone(1); s.assertEqual(pressed, []); world(None, None)
+            with s.assertRaises(C.Stop): c.gone(1)
+        finally:
+            for k, v in keep.items(): setattr(C, k, v)
     def test_menu(s):
         b = Box(['x'], 0); b.known = set(range(2, 70)); b.main = 1
         for i in (27, 31, 32, 37, 42, 43, 46, 47, 99): s.assertRaises(C.Stop, b.menu, i)
@@ -103,7 +117,34 @@ class Samples(unittest.TestCase):
                     if x['group'] in ('random', 'edited'): held.add((st[2] or st[1], l))
                     elif isinstance(v, list): used.setdefault((st[2] or st[1], l), set()).add(v[0])
         missing = sorted(fields - got); s.assertLessEqual(set(missing), s.S.NO_SINGLE, missing); s.assertLessEqual(fields - held, s.S.NO_HELD_BACK, sorted(fields - held))
-        for w, tab, row, needs, t, n in s.S.list_boxes(): s.assertEqual(used[(tab or w, t)], set(range(n)), (w, tab, t))
+        for w, tab, row, needs, t, n in s.S.list_boxes(): s.assertLessEqual(set(range(n)), used[(tab or w, t)], (w, tab, t))      # a list can be longer than was thought
+    def test_corrected(s):
+        """a correction leaves every other sample as it was made in the run of commit 030ebb3, and all samples that are held back"""
+        import hashlib, json
+        P = importlib.import_module('anytone-rdt-d578uv-samples'); new, more = P.corrected(); names = {x['id'] for x in more}; h = lambda xs: hashlib.sha256(json.dumps(xs).encode()).hexdigest(); s.assertTrue(all(x['id'] in names for x in s.open[-len(more):]))
+        s.assertEqual(h([x for x in s.open if x['id'] not in names | set(new)]), 'bd977929cef2b98adda9c9c7e5fc2442b2f4092afb7cfedf93e0cab0eb0f96fe'); s.assertEqual(h(s.held), '216073c1b0cf5692823faf92e347bbc1dc3ed8ee77e65007fcda0e4f72492197')
+    def test_jobs(s):
+        J = importlib.import_module('anytone-rdt-d578uv-jobs'); a = J.jobs('open all all 2 main none\nheld all 6 1 second none'); s.assertEqual(len(a), 6); b = J.jobs('open ids=x-1,y-2 all 1 main none forward\nopen ids=x-1,y-2 all 1 main second'); s.assertEqual([j['name'] for j in b], ['open-main-again-1of1-forward', 'open-main_second-named-1of1-forward', 'open-main_second-named-1of1-backward'])
+        for bad in ('open all all 1 main none forward', 'open ids=x all 1 main none sideways', 'open all all 1 other none'):
+            with s.assertRaises(ValueError): J.jobs(bad)
+    def test_compare(s):
+        import contextlib, io, tempfile
+        Q = importlib.import_module('anytone-rdt-d578uv-compare'); a, b = 'a' * 64, 'b' * 64
+        def run(*tables):
+            with tempfile.TemporaryDirectory() as d:
+                for name, rs in tables:
+                    os.makedirs(f'{d}/in/{name}')
+                    with open(f'{d}/in/{name}/open.tsv', 'w') as f: f.write('sample\tsha256\trun\tattempt\n' + ''.join(f'{x}\t{y}\t{name[-1]}\t1\n' for x, y in rs))
+                sys.argv = ['', d + '/in', d + '/out']
+                with contextlib.redirect_stdout(io.StringIO()), s.assertRaises(SystemExit) as e: Q.main()
+                return e.exception.code, {r['sample']: r['result'] for r in Q.rows(f'{d}/out/anytone-rdt-d578uv-hashes-open-test.tsv')}
+        old = sys.argv
+        try:
+            s.assertEqual(run(('public-open-test-all-forward', [('x', a)]), ('public-open-test-all-backward', [('x', a)])), (0, {'x': 'same'})); s.assertEqual(run(('public-open-test-all-forward', [('x', a)]), ('public-open-test-all-backward', [('x', b)])), (1, {'x': 'differs'}))
+            s.assertEqual(run(('public-open-test-all-forward', [('x', a)])), (1, {'x': 'missing'})); s.assertEqual(run(('public-open-test-again-forward', [('x', a)])), (0, {'x': 'one runner'})); s.assertEqual(run(('public-open-test-again-forward', [('x', 'failed')])), (1, {'x': 'missing'}))
+            two = (('public-open-test-all-forward', [('x', 'failed')]), ('public-open-test-all-backward', [('x', a)])); s.assertEqual(run(*two), (1, {'x': 'failed'})); s.assertEqual(run(*two, ('public-open-test-again-forward', [('x', a)])), (0, {'x': 'same'})); s.assertEqual(run(*two, ('public-open-test-again-forward', [('x', b)])), (1, {'x': 'differs'}))
+            s.assertEqual(run(('public-open-test-all-forward', [('x', a)]), ('public-open-test-named-forward', [('x', b)]), ('public-open-test-all-backward', [('x', a)]))[0], 1)
+        finally: sys.argv = old
     def test_shares(s):
         for back in (False, True): s.assertEqual(sorted(x['id'] for i in range(7) for x in s.M.share(s.open, (i, 7), back)), sorted(x['id'] for x in s.open))
     def test_no_real_callsigns(s):

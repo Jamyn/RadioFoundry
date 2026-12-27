@@ -121,7 +121,7 @@ class Cps:
         if bad: raise Terms(name)
     def menu(s, i):
         if i in REFUSED or i not in s.known: raise Stop(f'menu item {i} is refused')
-        W.post(s.main, 0x111, i)
+        s.free(); W.post(s.main, 0x111, i)
     def look_only(s, i):
         """opens a picture window, writes it down, and closes it with its own close box. True only if that worked and nothing else came up"""
         if i not in LOOK_ONLY: raise Stop(f'menu item {i} is not for looking')
@@ -214,7 +214,7 @@ class Cps:
     def shut_one(s, w):
         b = {W.text(h).replace('&', '').strip().lower(): h for h in W.kids(w) if W.cls(h) == 'Button'}
         t = next((b[k] for k in ('no', 'cancel', 'ok') if k in b), None); W.post(t, 0xF5) if t else W.post(w, 0x10); until(lambda: not U.IsWindow(w) or not U.IsWindowVisible(w), 3)
-    def save(s, path): s.menu(5); s.file(path); s.box('Save File OK', 'OK')
+    def save(s, path): s.menu(5); s.file(path); s.box('Save File OK', 'OK', 300)
     def ticked(s, w, x, y):
         """whether the check box around this point has its mark"""
         a, b, _, _ = W.rect(w); p = F.Picture(*W.grab(a + x - 4, b + y - 4, 9, 9)); return sum(p.at(i, j)[0] < 100 for i in range(9) for j in range(9)) >= 6
@@ -397,6 +397,7 @@ class Cps:
                 if label in K.SHORTER:
                     n = s.count(w, f)
                     if n not in (len(c), K.SHORTER[label]): raise Stop(f'{label} has {n} choices')
+                    if n < len(c) and c.index(value): raise Stop(f'{label} has {n} choices only')      # the second one depends on other settings then
                 s.choose(w, f, c.index(value), n)
         elif f[0] == 'combo' and name == 'aes': return s.number(w, f, value)
         elif label in ('Decode Tone', 'Encode Tone'): s.tone(w, f, value)
@@ -464,7 +465,7 @@ class Cps:
     def load(s, path):
         s.menu(3); q = until(lambda: next((x for x in s.windows() if W.cls(x) == '#32770' and any(W.text(h) for h in W.kids(x))), None), 15); time.sleep(0.1)
         if q and any('File has been modify' in W.text(h) for h in W.kids(q)): s.asked_on.append(s.box('File has been modify', 'No'))      # some files count as changed as soon as they are open
-        s.file(path); s.box('Load File OK', 'OK', 60)
+        s.file(path); s.box('Load File OK', 'OK', 300)
     def exports(s, folder):
         """Export All into an empty folder"""
         os.makedirs(folder); s.menu(39); w = s.popup(); s.button(w, 'Export All(Default CSV FileName)'); s.file(folder + '\\all.LST'); s.box('Export &All', 'Yes'); s.box('Export Complete!', 'OK', 300); s.gone(w)
@@ -485,6 +486,19 @@ class Cps:
     def gone(s, w):
         """the export and import windows close themselves, or else are closed with their button"""
         shown = lambda: U.IsWindow(w) and U.IsWindowVisible(w)
-        if until(lambda: not shown(), 2) is not True: s.button(w, 'Close')
-        if not until(lambda: not s.windows(), 5): raise Stop('a window stays open')
+        if until(lambda: not shown(), 2) is not True:
+            def close():                                     # while the CPS works through thousands of channels its windows give no text, so the button isn't found at once
+                if not shown(): return True
+                try: s.button(w, 'Close'); return True
+                except Stop: return False
+            if not until(close, 300, 0.5): raise Stop('the window has no button Close')
+        if not until(lambda: not s.windows(), 300): raise Stop('a window stays open')
+        s.free()
+    def free(s, seconds=300):
+        """waits until the CPS answers again: it doesn't while it is at work"""
+        def answers():
+            if not s.alive(): raise Stop('the CPS is gone')
+            try: W.send(s.main, 0, ms=1000); return True
+            except W.NoAnswer: return False
+        if not until(answers, seconds): raise Stop('the CPS does not answer')
     def alive(s): return s.p.poll() is None

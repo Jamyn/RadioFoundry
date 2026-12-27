@@ -1,17 +1,18 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 The RadioFoundry Authors
 """jobs.py <request file>: turns the request for a run into the list of its jobs, as JSON for the workflow. Every line of the request is a set of samples:
-kind (open or held), groups (all, or names with commas), how many of each group (all or a number), jobs, build, and the build that opens the files afterwards, or none. Every set is made twice, on two runners, in opposite order."""
+kind (open or held), groups (all, or names with commas, or ids= and names of samples), how many of each group (all or a number), jobs, build, and the build that opens the files afterwards, or none. Every set is made twice, on two runners, in opposite order; a seventh word, forward or backward, asks for that one only, for samples that the other runner has made in an earlier run."""
 import json, sys
 def jobs(text):
     out = []
     for line in text.splitlines():
         if not line.strip() or line.startswith('#'): continue
-        kind, groups, few, n, build, then = line.split()
+        kind, groups, few, n, build, then, *one = line.split(); named = groups.startswith('ids=')
         if kind not in ('open', 'held') or build not in ('main', 'second', 'control') or then not in ('none', 'second', 'control') or not (few == 'all' or few.isdigit()): raise ValueError(line)
+        if one and (one not in (['forward'], ['backward']) or not named): raise ValueError(line)
         for i in range(int(n)):
-            for order in ('forward', 'backward'):
-                name = f'{kind}-{build}{"" if then == "none" else "_" + then}-{groups.replace(",", "_")}-{i + 1}of{n}-{order}'
+            for order in one or ('forward', 'backward'):
+                name = f'{kind}-{build}{"" if then == "none" else "_" + then}-{"again" if one else "named" if named else groups.replace(",", "_")}-{i + 1}of{n}-{order}'
                 out.append(dict(name=name, kind=kind, groups=groups, few=few, part=f'{i}/{n}', order=order, build=build, then=then, samples='samples-held-back-' + name if kind == 'held' else 'samples-' + name))
     if len({j['name'] for j in out}) != len(out) or not 0 < len(out) <= 250: raise ValueError(f'{len(out)} jobs')
     return out

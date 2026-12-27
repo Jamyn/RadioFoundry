@@ -13,18 +13,22 @@ def join(tables):
     for order, rs in tables:
         for r in rs:
             old = out.setdefault(r['sample'], {}).get(order)
-            if old and old['sha256'] != r['sha256']: r = {**r, 'sha256': 'differs between jobs'}
+            if old and 'failed' in (old['sha256'], r['sha256']): r = old if r['sha256'] == 'failed' else r      # made in a later run, or by another job
+            elif old and old['sha256'] != r['sha256']: r = {**r, 'sha256': 'differs between jobs'}
             out[r['sample']][order] = r
     return out
-def verdict(two):
+def verdict(two, once=False):
+    """once: only one runner was asked for, since the other one has made the sample in an earlier run"""
     a, b = (two.get(o, {}).get('sha256') for o in ('forward', 'backward'))
-    return 'missing' if not a or not b else 'failed' if 'failed' in (a, b) else 'same' if a == b and len(a) == 64 else 'differs'
+    return 'one runner' if once and (a or b) and not (a and b) and 'failed' not in (a, b) else 'missing' if not a or not b else 'failed' if 'failed' in (a, b) else 'same' if a == b and len(a) == 64 else 'differs'
 def main():
-    found, out = sys.argv[1:3]; os.makedirs(out, exist_ok=True); sets = {}; bad = 0
+    found, out = sys.argv[1:3]; os.makedirs(out, exist_ok=True); sets = {}; once = set(); bad = 0
     for d in sorted(os.listdir(found)):                       # public-<kind>-<build>-...-<order>
         _, kind, build, *_, order = d.split('-')
         for f in sorted(os.listdir(f'{found}/{d}')):
-            if f.endswith('.tsv'): sets.setdefault((kind, build), []).append((order, rows(f'{found}/{d}/{f}')))
+            if f.endswith('.tsv'):
+                rs = rows(f'{found}/{d}/{f}'); sets.setdefault((kind, build), []).append((order, rs))
+                if '-again-' in d: once |= {(kind, build, r['sample']) for r in rs}
     for (kind, build), tables in sets.items():
         all = join(tables); held = kind == 'held'; head = ['sample', 'sha256', 'result'] if held else ['sample', 'group', 'sha256', 'size', 'baseline', 'result', 'other_sha256', 'attempts', 'saved_again', 'build', 'program_sha256', 'installer_sha256', 'windows', 'code_page', 'locale', 'commit', 'run']; count = {}
         file = f'anytone-rdt-d578uv-hashes-{"held-back" if held else kind}-{build}.tsv'; before = {r['sample']: r['sha256'] for r in rows(f'{HERE}/{file}')} if os.path.exists(f'{HERE}/{file}') else {}; again = [n for n in all if n in before]
@@ -32,8 +36,8 @@ def main():
         with open(f'{out}/{file}', 'w', encoding='utf-8', newline='\n') as f:
             f.write('\t'.join(head) + '\n')
             for name in sorted(all):
-                two = all[name]; v = verdict(two); count[v] = count.get(v, 0) + 1; r = two.get('forward') or two['backward']; other = two.get('backward', {}); bad += v != 'same'
-                more = dict(result=v, other_sha256='' if v == 'same' else other.get('sha256', ''), attempts='/'.join(two.get(o, {}).get('attempt', '-') for o in ('forward', 'backward')))
+                two = all[name]; v = verdict(two, (kind, build, name) in once); count[v] = count.get(v, 0) + 1; r = two.get('forward') or two['backward']; other = two.get('backward', {}); bad += v not in ('same', 'one runner')
+                more = dict(result=v, other_sha256='' if v == 'same' else other.get('sha256', ''), **({k: r[k] + '/' + other[k] for k in ('commit', 'run') if k in r and other and r[k] != other.get(k)}), attempts='/'.join(two.get(o, {}).get('attempt', '-') for o in ('forward', 'backward')))
                 f.write('\t'.join({**r, **more}.get(h, '') for h in head) + '\n')
         print(kind, build, count)
     if not sets: raise SystemExit('no tables')

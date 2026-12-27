@@ -1,10 +1,6 @@
 # What the workflow "AnyTone D578UV samples" makes when this file changes. See anytone-rdt-d578uv-jobs.py.
-# kind  groups  of each group  jobs  build  build that opens the files afterwards
-open all all 40 main none
-held all all 8 main none
-open single,pair,program all 7 second none
-open pair,program all 2 control none
-held all 6 3 second none
-held all 6 3 control none
-open pair,records,text,column all 5 main second
-open pair,records,text,column all 5 main control
+# Only what run 52133985495 couldn't make: the corrected samples and the added ones on both runners, and two large lists of channels on the runner that failed. See anytone-rdt-d578uv-deviations.md.
+# kind  groups  of each group  jobs  build  build that opens the files afterwards  the only order
+open ids=single-scan-Revert_Channel-b,single-book-Name-b,single-channel-Squelch_Mode-a,single-channel-Squelch_Mode-b,single-channel-ARC4_Encryption_Code-a,single-channel-ARC4_Encryption_Code-b,single-alarm-Analog_Emergency_Channel-a,single-alarm-Analog_Emergency_Channel-b,single-alarm-Digital_Emergency_Channel-a,single-alarm-Digital_Emergency_Channel-b,single-channel-Squelch_Mode-needed-a,single-channel-Squelch_Mode-needed-b,sweep-revert-channel-2,sweep-revert-channel-3,sweep-revert-channel-5,sweep-revert-channel-6,sweep-revert-channel-7,sweep-revert-channel-8,sweep-contact-private-alert-1,sweep-contact-private-alert-3 all 1 main none
+open ids=single-scan-Revert_Channel-b,single-book-Name-b,single-channel-Squelch_Mode-a,single-channel-Squelch_Mode-b,single-channel-ARC4_Encryption_Code-a,single-channel-ARC4_Encryption_Code-b,single-alarm-Analog_Emergency_Channel-a,single-alarm-Analog_Emergency_Channel-b,single-alarm-Digital_Emergency_Channel-a,single-alarm-Digital_Emergency_Channel-b,single-channel-Squelch_Mode-needed-a,single-channel-Squelch_Mode-needed-b all 1 second none
+open ids=records-Channel-count-3999,records-Channel-count-4000 all 1 main none forward
