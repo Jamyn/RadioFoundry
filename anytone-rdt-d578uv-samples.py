@@ -108,7 +108,7 @@ def win(name, row, *values, tab=''): return ['window', name, tab, row, [list(v) 
 SELECT = K.CHOICES['scan']['Priority Channel Select']
 BASES = {'new': [], 'filled': [['import', FILLED],      # the CPS doesn't take these lists from a CSV file, so they are filled in by window
     *[win('offset', i, ('Offset Frequency[MHz]', v)) for i, v in enumerate(('0.60000', '5.00000', '7.60000'), 1)],
-    win('aes', 1, ('Encryption Key', '0123456789ABCDEF' * 4)), win('aes', 2, ('Encryption Id', '2'), ('Encryption Key', 'FEDCBA9876543210' * 4)), win('aes', 3, ('Encryption Id', '3'), ('Encryption Key', '00112233445566778899AABBCCDDEEFF' * 2)),
+    win('aes', 1, ('Encryption Id', '1'), ('Encryption Key', '0123456789ABCDEF' * 4)), win('aes', 2, ('Encryption Id', '2'), ('Encryption Key', 'FEDCBA9876543210' * 4)), win('aes', 3, ('Encryption Id', '3'), ('Encryption Key', '00112233445566778899AABBCCDDEEFF' * 2)),
     win('arc4', 1, ('Encryption ID', '0123456789')), win('arc4', 2, ('No.', '7'), ('Encryption ID', 'FEDCBA9876')), win('arc4', 3, ('No.', '12'), ('Encryption ID', '1122334455')),
     *[win('code', i, ('Encryption Id', a), ('Encryption Key', b)) for i, (a, b) in enumerate((('1A2B', '3C4D'), ('5E6F', '7081'), ('92A3', 'B4C5')), 1)],
     win('scan', 1, ('Priority Channel Select', SELECT[3]), ('Priority Channel 1', [2, 5]), ('Priority Channel 2', [3, 5]), ('Look Back Time A[s]', '2.2'), ('Look Back Time B[s]', '3.3'), ('Dropout Delay Time[s]', '0.7'), ('Dwell Time[s]', '4.9')),
@@ -287,7 +287,7 @@ def program():
     out = []; s = lambda id, base, *steps: out.append(sample('program', id, base, *steps))
     for base in ('new', 'filled'):
         s(f'options-none-{base}', base, ['options', []]); s(f'mode-unique-{base}', base, ['mode', False]); s(f'extended-all-{base}', base, ['extended', [0, 1, 2, 3, 4]])
-        for o in ALL: s(f'option-{o}-off-{base}', base, ['options', [x for x in ALL if x != o]])
+        for o in ALL: s(f'option-{o}-off-{base}', base, ['options', [x for x in ALL if x != o and (o, x) != ('bluetooth', 'handset')]])       # without Bluetooth the CPS takes the handset off too
         for x in ('zone_hide', 'talker_alias'):
             for b in ('All Checked', 'All UNChecked'): s(f'{x}-{slug(b)}-{base}', base, ['operation', x, b])
         s(f'plain-{base}', base); s(f'reopened-{base}', base, ['reopen']); s(f'reopened-twice-{base}', base, ['reopen'], ['reopen']); s(f'restarted-{base}', base, ['reopen'], ['restart'], ['last']); s(f'default-channel-{base}', base, ['default-channel', [['Color Code', '5'], ['Transmit Power', 'Low']]])

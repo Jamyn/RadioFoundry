@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 The RadioFoundry Authors
 """compare.py <folder with the tables of all jobs> <output folder>: puts the tables of the two runners side by side. A sample is accepted only if both made it with the same SHA-256.
-Tables of samples that are held back hold only names and hashes. Ends with an error if a sample failed, is missing on one runner or differs, also from the table of an earlier run that is on the branch."""
+Tables of samples that are held back hold only names and hashes. Ends with an error if a sample failed, is missing on one runner or differs, also from the table of an earlier run that is on the branch, or from the same sample made by the main build in other jobs. Whether another build makes the same file is only told."""
 import csv, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 def rows(path):
@@ -37,5 +37,11 @@ def main():
                 f.write('\t'.join({**r, **more}.get(h, '') for h in head) + '\n')
         print(kind, build, count)
     if not sets: raise SystemExit('no tables')
+    made = {k: {n: (r.get('forward') or r['backward'])['sha256'] for n, r in join(v).items()} for k, v in sets.items()}
+    for kind in ('open', 'held'):
+        main = made.get((kind, 'main'), {}) or {r['sample']: r['sha256'] for f in [f'{HERE}/anytone-rdt-d578uv-hashes-{"held-back" if kind == "held" else kind}-main.tsv'] if os.path.exists(f) for r in rows(f)}
+        for (k, build), own in made.items():                  # the same samples made in other jobs or by another build: is the file the same as that of the main build?
+            both = [n for n in own if n in main] if k == kind and build != 'main' else []
+            if both: other = [n for n in both if own[n] != main[n]]; print(kind, build, 'and main:', len(both), 'samples in both, not the same:', len(other), other[:40]); bad += len(other) if build.startswith('main') else 0
     sys.exit(1 if bad else 0)
 if __name__ == '__main__': main()

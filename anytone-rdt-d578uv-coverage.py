@@ -7,7 +7,7 @@ IMPORTED = [('channel', 'Channel Name'), ('channel', 'Receive Frequency'), ('cha
 # columns of the lists that the CPS imports, and tables that aren't fields of a window: what, list or table, columns
 TABLES = [('list of channels: every column of the import', 'Channel', None), ('list of radio IDs', 'RadioIDList', None), ('list of contacts and talk groups', 'ContactTalkGroups', None), ('members of a zone, A Channel, Zone Hide', 'Zone', None), ('members of a scan list', 'ScanList', None), ('members of a receive group', 'ReceiveGroupCallList', None),
     ('list of roaming channels', 'RoamingChannel', None), ('members of a roaming zone', 'RoamingZone', None), ('FM list', 'FM', None), ('AM Air list', 'AMAir', None), ('analog address book', 'AnalogAddressBook', None), ('prefabricated messages', 'PrefabricatedSMS', None), ('digital contact list', 'DigitalContactList', None), ('GPS Roaming lines', 'GPSRoaming', None),
-    ('5Tone encode table', '5ToneEncode', None), ('2Tone encode table', '2ToneEncode', None), ('DTMF codes M1 to M16', 'DTMFEncode', None), ('Hot Key: State Information', 'HotKey_State', None), ('APRS receive filters (32 lines: on, call sign, SSID)', 'APRS', None)]
+    ('5Tone encode table', '5ToneEncode', None), ('2Tone encode table', '2ToneEncode', None), ('Hot Key: State Information', 'HotKey_State', None), ('APRS receive filters (32 lines: on, call sign, SSID)', 'APRS', None)]
 CELLS = [('Hot Key: Analog Quick Call', 'hotkey', [140, 43]), ('Hot Key: keys (Mode, Menu, Call Type, Call Object, Digi Call Type, Content)', 'hotkey', [661, 43]), ('2Tone decode table', '2tone', [320, 44]), ('Friend List', 'friend', None)]
 def names(ids):
     """names in short: runs of numbers as first..last"""
@@ -48,7 +48,8 @@ def main():
         a, b = (f.get((tab or w, l), {}) for f in fields); what = f'{tab or T.PLACES[w][0]}: {l}'.replace('|', '/')
         o.append(line(what, a, b))
         if not a or not b: none.append(what)
-    for what, n, _ in TABLES: o.append(line(what, lists[0].get(n, {}), lists[1].get(n, {})))
-    for what, w, tab in CELLS: o.append(line(what, cells[0].get((w, str(tab)), {}), cells[1].get((w, str(tab)), {})))
+    for what, a, b in [(what, *(d.get(n, {}) for d in lists)) for what, n, _ in TABLES] + [(what, *(d.get((w, str(tab)), {}) for d in cells)) for what, w, tab in CELLS]:
+        o.append(line(what, a, b))
+        if not a or not b: none.append(what)
     print('\n'.join(o)); print(len(o) - 2, 'lines; not in both:', none, file=sys.stderr)
 if __name__ == '__main__': main()

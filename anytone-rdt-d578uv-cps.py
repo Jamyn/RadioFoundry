@@ -217,7 +217,10 @@ class Cps:
     def crop(s, w, f): a, b, _, _ = W.rect(w); _, x, y, cw, ch, _ = f; return F.Picture(*W.grab(a + x, b + y, cw, ch))
     def focus(s, w, f):
         """goes to a field without changing it"""
-        if f[0] == 'combo': s.at(w, *f[5]); time.sleep(0.1); press('esc'); time.sleep(0.05)
+        if f[0] == 'combo':
+            s.at(w, *f[5]); q = until(s.list, 1.5); press('esc')      # a long list takes time to open, and keys must not go into it
+            if q and not until(lambda: not s.list(), 1.5): raise Stop('the list stays open')
+            time.sleep(0.05)
         elif f[0] in ('text', 'area'): s.at(w, f[1] + f[3] // 2, f[2] + min(f[4] // 2, 12))
         else: raise Stop('not a field to type in')
     def settle(s, w, f, old, seconds=0.25):
@@ -377,11 +380,12 @@ class Cps:
         """the text of a box, by the clipboard"""
         s.at(w, f[1] + 12, f[2] + 9); press('ctrl', 'home') if f[0] == 'area' else press('home'); press('ctrl', 'shift', 'end') if f[0] == 'area' else press('shift', 'end'); clipboard(True); press('ctrl', 'c'); time.sleep(0.08); return clipboard()
     def ink(s, w, f):
-        """whether there is any text in a box, more than the text cursor"""
-        p = s.crop(w, f); return len({i for i in range(2, p.w - 2) for j in range(2, p.h - 2) if max(p.at(i, j)) < 100}) > 2
+        """whether there is any text in a box, more than the text cursor. Selected text is white on blue, so the selection is taken off first"""
+        press('ctrl', 'end') if f[0] == 'area' else press('end'); time.sleep(0.08); p = s.crop(w, f); return len({i for i in range(2, p.w - 2) for j in range(2, p.h - 2) if max(p.at(i, j)) < 100}) > 2
     def number(s, w, f, value):
         """the number of an AES key. The box empties itself when a number is typed, and a number in use brings up a message: the opened list is clicked, then the arrow key goes on, and the box is read"""
         n = int(value); said = []
+        if (s.text_in(w, f) or '').strip() == str(n): return said      # it is there already, and choosing it again counts as a repeat
         for first in [k for k in range(min(n, 7), 0, -1)]:   # a number in use brings up a message and turns into Off
             s.at(w, *f[5]); q = until(s.list, 1.5)
             if not q: raise Stop('no list opens')

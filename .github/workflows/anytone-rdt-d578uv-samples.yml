@@ -40,7 +40,7 @@ jobs:
         run: ./anytone-rdt-d578uv-fetch.ps1 -Build ${{ matrix.build }} -Work "$env:RUNNER_TEMP\get" -Out "$env:RUNNER_TEMP\view"
       - name: Make the samples
         timeout-minutes: 160
-        run: python -I "$env:GITHUB_WORKSPACE\anytone-rdt-d578uv-make.py" (Get-Content "$env:RUNNER_TEMP\view\machine.json" -Raw | ConvertFrom-Json).program "$env:RUNNER_TEMP\view\machine.json" "$env:RUNNER_TEMP\made" ${{ matrix.kind }} ${{ matrix.groups }} ${{ matrix.part }} ${{ matrix.order }} ${{ matrix.few }}; exit $LASTEXITCODE
+        run: python -I "$env:GITHUB_WORKSPACE\anytone-rdt-d578uv-make.py" (Get-Content "$env:RUNNER_TEMP\view\machine.json" -Raw | ConvertFrom-Json).program "$env:RUNNER_TEMP\view\machine.json" "$env:RUNNER_TEMP\made" ${{ matrix.kind }} ${{ matrix.groups }} ${{ matrix.part }} ${{ matrix.order }} ${{ matrix.few }} ${{ matrix.then }}; exit $LASTEXITCODE
       - name: Sort and encrypt
         if: always()
         run: |

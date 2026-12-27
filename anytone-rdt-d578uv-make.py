@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 The RadioFoundry Authors
-"""make.py <program> <machine.json> <folder> <open|held> <groups, or all> <part>/<parts> <forward|backward> <all, or how many of each group>
+"""make.py <program> <machine.json> <folder> <open|held> <groups, or all> <part>/<parts> <forward|backward> <all, or how many of each group> <none, or the build that opens the files afterwards>
 
 Makes samples with the CPS. Each sample starts from a baseline file that is opened first, then its steps are done in the windows or by the CPS's import, and it is saved.
 Then the baseline is opened, the sample is opened again, saved a second time, exported, and the windows of its steps are read again. A .rdt file is only ever hashed, counted and compared as a whole.
 A window or message that isn't expected ends the sample: it is noted as failed, the CPS is started anew and the next sample follows."""
-import hashlib, importlib, json, os, shutil, sys, threading, time, traceback
+import hashlib, importlib, json, os, shutil, subprocess, sys, threading, time, traceback
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); C = importlib.import_module('anytone-rdt-d578uv-cps'); W = C.W; F = C.F; T = C.T; K = C.K; G = importlib.import_module('anytone-rdt-d578uv-lists')
 ALL = ('gps', 'bluetooth', 'record', 'aprs', 'aprsrx', 'am', 'handset')
 def digest(path): d = open(path, 'rb').read(); return dict(sha256=hashlib.sha256(d).hexdigest(), size=len(d))
@@ -167,8 +167,24 @@ def notes(r):
     texts = [(e[0], e[1], e[2], kept) for s in r['steps'] if s.get('entered') for e in s['entered'] if len(e) > 2 for kept in [next((w['texts'].get(e[0]) for w in r['read_again'] if [w['window'], w['tab'], w['row']] == s['step'][1:4] and e[0] in w.get('texts', {})), None)] if not e[1] == e[2] == kept]
     said = [s.get('said') for s in r['steps'] if s.get('said')]; other = [(w['window'], w['tab'], w['row'], w['other']) for w in r['read_again'] if w['other']]; passed = [s['passed_over'] for s in r['steps'] if s.get('passed_over')]
     return [f'{r["id"]}\t{k}\t{ascii(v)}' for k, v in (('said', said), ('text: field, typed, taken, kept', texts), ('other', other), ('import', r['import_differs'][:60]), ('passed', passed), ('like the baseline', r['like_base']), ('saved again', None if r['saved_again_same'] else 'differs')) if v]
+def other_build(m, then, out):
+    """takes the CPS off with its own uninstaller, installs another build, opens every file with it and saves it again. Gives rows for the table"""
+    m.c.close(); here = os.path.dirname(os.path.abspath(__file__)); subprocess.run([os.path.join(os.path.dirname(m.exe), 'unins000.exe'), '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART'])
+    if not C.until(lambda: not os.path.exists(m.exe), 90, 0.5): raise C.Stop('the first build is still there')
+    time.sleep(3); shutil.rmtree('C:\\Anytone', ignore_errors=True); r = subprocess.run(['powershell', '-NoProfile', '-File', here + '\\anytone-rdt-d578uv-fetch.ps1', '-Build', then, '-Work', m.tmp + '\\get', '-Out', out + '\\notes\\' + then], capture_output=True, text=True)
+    if r.returncode: raise C.Stop('the other build was not installed')
+    machine = json.load(open(f'{out}\\notes\\{then}\\machine.json', encoding='utf-8-sig')); m.exe = machine['program']; m.usual = False; rows = []; os.makedirs(f'{out}\\opened', exist_ok=True)
+    for f in sorted(os.listdir(out + '\\samples')):
+        p = f'{out}\\samples\\{f}'; before = digest(p); q = f'{out}\\opened\\{then}-{f}'
+        try:
+            m.fresh(); m.c.load(p); m.c.save(q); after = digest(q); rows.append([f'{then}-opened-{f[:-4]}', 'build', after['sha256'], after['size'], f[:-4], 1, 'same' if after == before else 'differs']); m.c.exports(f'{out}\\exports\\{then}-{f[:-4]}')
+            if digest(p) != before: raise C.Stop('opening changed the file itself')
+        except C.Terms: raise
+        except Exception: open(f'{out}\\failed\\{then}-{f}.txt', 'w', encoding='utf-8').write(traceback.format_exc()); rows.append([f'{then}-opened-{f[:-4]}', 'build', 'failed', '', f[:-4], 1, '']); m.c.close(); m.usual = False; m.start()
+        print(*rows[-1][:3], flush=True)
+    return rows, machine
 def main():
-    exe, machine, out, what, groups, part, order, few = sys.argv[1:9]; machine = json.load(open(machine, encoding='utf-8-sig')); P = importlib.import_module('anytone-rdt-d578uv-samples'); xs = P.samples(what); part = tuple(map(int, part.split('/')))
+    exe, machine, out, what, groups, part, order, few, then = sys.argv[1:10]; machine = json.load(open(machine, encoding='utf-8-sig')); P = importlib.import_module('anytone-rdt-d578uv-samples'); xs = P.samples(what); part = tuple(map(int, part.split('/')))
     if groups != 'all': xs = [x for x in xs if x['group'] in groups.split(',')]
     xs = share(some(xs, few), part, order == 'backward')
     for d in ('samples', 'exports', 'pictures', 'records', 'table', 'failed', 'notes'): os.makedirs(f'{out}\\{d}', exist_ok=True)
@@ -201,5 +217,7 @@ def main():
                 except C.Terms: raise
                 except Exception: m.c = None
                 if attempt == 2: bad += 1; rows.append([x['id'], x['group'], 'failed', '', x['base'], attempt, ''])
-    m.c.close() if m.c else None; note.close(); table(); print('made', len(rows) - bad, 'failed', bad, 'minutes', round((time.time() - began) / 60, 1)); sys.exit(1 if bad else 0)
+    table()
+    if then != 'none' and m.c: more, _ = other_build(m, then, out); bad += sum(r[2] == 'failed' for r in more); rows += more; table()
+    m.c.close() if m.c else None; note.close(); print('made', len(rows) - bad, 'failed', bad, 'minutes', round((time.time() - began) / 60, 1)); sys.exit(1 if bad else 0)
 if __name__ == '__main__': main()
