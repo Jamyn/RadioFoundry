@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        what: [menus-a, menus-b, tree-0-4, tree-1-4, tree-2-4, tree-3-4]
+        what: [access-a, access-b]
     timeout-minutes: 20
     defaults:
       run:

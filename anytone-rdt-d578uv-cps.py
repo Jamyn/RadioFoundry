@@ -4,6 +4,7 @@
 import ctypes, importlib, json, os, re, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); W = importlib.import_module('anytone-rdt-d578uv-win'); U = W.U
 REFUSED = {27, 31, 32, 37, 42, 43, 46, 47}       # Set COM, Read From Radio, Write To Radio, APRS Information Manager, Firmware Upgrade, Boot Image, Standby pictures
+REFUSED_NODES = {(0, 0, 10)}                     # Local Information: it opens the communication port as soon as it is clicked
 TERMS = re.compile(r'licen[sc]e|agreement|terms of|disclaimer|\bi accept\b', re.I)
 class Stop(Exception): pass
 class Terms(Stop): pass
@@ -60,6 +61,7 @@ class Cps:
         walk(W.send(s.tree, 0x110A, 0, 0), ()); return out
     def node(s, h):
         """clicks one item of the tree with the mouse"""
+        if next((p for p, x in s.nodes() if x == h), None) in REFUSED_NODES | {None}: raise Stop('tree item is refused')
         W.send(s.tree, 0x1114, 0, h); time.sleep(0.1); height = W.send(s.tree, 0x111C); y = 0; v = W.send(s.tree, 0x110A, 5, 0)
         while v and v != h: v = W.send(s.tree, 0x110A, 6, v); y += height
         if not v: raise Stop('tree item not visible')
@@ -70,3 +72,7 @@ class Cps:
     def cell(s, row, x=300, double=True): x0, y0, _, _ = W.rect(s.grid); s.mouse(x, y0 + 45 + 20 * row - 20, double)
     def key(s, *codes):
         for c in codes: U.keybd_event(c, 0, 0, 0); U.keybd_event(c, 0, 2, 0); time.sleep(0.05)
+def access(w, path):
+    """writes what a window tells screen readers"""
+    ps = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'anytone-rdt-d578uv-access.ps1')
+    subprocess.run(['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ps, '-Window', str(w), '-Out', path], timeout=100)
