@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        what: [tones, codes, cells2]
+        what: [defaults-0, defaults-1, defaults-2, defaults-3]
     timeout-minutes: 25
     defaults:
       run:

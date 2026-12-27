@@ -261,6 +261,19 @@ def p_cells2(c):
     c.cell(w, 270, 103, (1, 2)); c.keep('call-digital')
     for i, x in enumerate((345, 420, 495, 640)): opens(f'digital-{i}', x, 103)
     c.keep('end'); say(c.ok(w)); saved(c, 'cells2'); exported(c, 'cells2')
+def p_defaults(c, k):
+    """what every list box holds in a new codeplug: one step down, a picture, and a step up again. The picture is then found among those of all choices"""
+    c.options(L.ALL); jobs = [('optional', t) for t in T.OPTIONAL] + [(n, '') for n in T.WINDOWS if n not in ('device', 'friend', 'hotkey')]
+    for window, tab in jobs[int(k)::4]:
+        w = c.open(window); name = tab or window
+        if tab: c.tab(w, tab)
+        fs = c.labels(w, name); c.keep('default-' + name.replace('/', '-')); done = 0
+        for label, f in fs.items():
+            if f[0] != 'combo' or label in T.EDITABLE or c.field(w, name, label)[0] != 'combo': continue
+            c.focus(w, f); old = c.crop(w, f); C.press('down'); time.sleep(0.08); new = c.crop(w, f); moved = not F.alike(old, new) and F.lit(new); os.makedirs(f'{c.out}/d-{name.replace("/", "-")}', exist_ok=True); open(f'{c.out}/d-{name.replace("/", "-")}/{f[1]}-{f[2]}-{"down" if moved else "last"}.png', 'wb').write(W.png(new.w, new.h, new.rgb))
+            C.press('up') if moved else None; time.sleep(0.05); done += 1
+            if c.said(): say(name, label, 'a box came up')
+        say(name, done); c.shut()
 def main():
     exe, out, what = sys.argv[1:4]; os.makedirs(out, exist_ok=True); os.makedirs(D, exist_ok=True); sys.stdout = L.Tee(open(out + '/said.txt', 'w', encoding='utf-8')); say('screen:', C.screen(1920, 1080)); c = C.Cps(exe, out)
     def late(): say('too late: stopped by the clock'); W.shot(out + '/too-late.png'); c.p.kill(); os._exit(4)
