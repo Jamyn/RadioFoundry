@@ -11,7 +11,7 @@ def jobs(text):
         if kind not in ('open', 'held') or build not in ('main', 'second', 'control') or then not in ('none', 'second', 'control') or not (few == 'all' or few.isdigit()): raise ValueError(line)
         for i in range(int(n)):
             for order in ('forward', 'backward'):
-                name = f'{kind}-{build}{"" if then == "none" else "+" + then}-{groups.replace(",", "_")}-{i + 1}of{n}-{order}'
+                name = f'{kind}-{build}{"" if then == "none" else "_" + then}-{groups.replace(",", "_")}-{i + 1}of{n}-{order}'
                 out.append(dict(name=name, kind=kind, groups=groups, few=few, part=f'{i}/{n}', order=order, build=build, then=then, samples='samples-held-back-' + name if kind == 'held' else 'samples-' + name))
     if len({j['name'] for j in out}) != len(out) or not 0 < len(out) <= 250: raise ValueError(f'{len(out)} jobs')
     return out

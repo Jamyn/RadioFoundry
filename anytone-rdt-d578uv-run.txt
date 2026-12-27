@@ -1,8 +1,10 @@
 # What the workflow "AnyTone D578UV samples" makes when this file changes. See anytone-rdt-d578uv-jobs.py.
 # kind  groups  of each group  jobs  build  build that opens the files afterwards
-open single,pair,program 3 1 second none
-open pair,program 3 1 control none
-open pair,records,text,column 2 1 main second
-open pair,records,text,column 2 1 main control
-held edited 1 1 second none
-held edited 1 1 control none
+open all all 40 main none
+held all all 8 main none
+open single,pair,program all 7 second none
+open pair,program all 2 control none
+held all 6 3 second none
+held all 6 3 control none
+open pair,records,text,column all 5 main second
+open pair,records,text,column all 5 main control
