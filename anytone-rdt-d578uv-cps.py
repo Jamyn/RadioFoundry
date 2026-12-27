@@ -146,6 +146,9 @@ class Cps:
         U.SetForegroundWindow(s.main if not s.windows() else s.windows()[0]); U.SetCursorPos(x, y); time.sleep(0.05); a, b = (8, 16) if right else (2, 4); guard(x, y)
         for _ in range(2 if double else 1): U.mouse_event(a, 0, 0, 0, 0); U.mouse_event(b, 0, 0, 0, 0); time.sleep(0.03)
     def cell(s, row, x=300, double=True): x0, y0, _, _ = W.rect(s.grid); s.mouse(x, y0 + 45 + 20 * row - 20, double)
+    def edit(s, row, *keys):
+        """selects a line of the list and presses keys of its own menu: delete, ctrl+c copy, x cut, v paste, i insert, u move up, d move down"""
+        s.cell(row, double=False); time.sleep(0.2); press(*keys); time.sleep(0.4); return s.said()
     def at(s, w, x, y, **k): a, b, _, _ = W.rect(w); s.mouse(a + x, b + y, **k); time.sleep(0.12)
     def button(s, w, name):
         """presses a real button of a window by its text"""
@@ -269,7 +272,7 @@ class Cps:
     def load(s, path): s.menu(3); s.file(path); s.box('Load File OK', 'OK', 60)
     def exports(s, folder):
         """Export All into an empty folder"""
-        os.makedirs(folder); s.menu(39); w = s.popup(); s.button(w, 'Export All(Default CSV FileName)'); s.file(folder + '\\all.LST'); s.box('Export &All', 'Yes'); s.box('Export Complete!', 'OK', 300); s.button(w, 'Close'); until(lambda: not s.windows(), 5)
+        os.makedirs(folder); s.menu(39); w = s.popup(); s.button(w, 'Export All(Default CSV FileName)'); s.file(folder + '\\all.LST'); s.box('Export &All', 'Yes'); s.box('Export Complete!', 'OK', 300); s.gone(w)
     def imports(s, lst):
         """Import From File List; gives what the CPS says"""
         s.menu(38); s.box('new version CPS', 'OK'); w = s.popup(); s.button(w, 'Import From File List'); s.file(lst); time.sleep(0.5); s.keep('import-list'); s.button(w, 'Import'); said = []
@@ -278,5 +281,10 @@ class Cps:
             if not b: raise Stop(f'the import says nothing more: {said}')
             t = ' '.join(W.text(h) for h in W.kids(b) if W.cls(h) == 'Static').strip(); s.keep('import-box'); said.append(t); s.shut_one(b); time.sleep(0.5)
             if not any(W.cls(x) == '#32770' for x in s.windows()) and not until(lambda: any(W.cls(x) == '#32770' for x in s.windows()), 4): said.append('done')
-        s.button(w, 'Close'); until(lambda: not s.windows(), 5); return said[:-1]
+        s.gone(w); return said[:-1]
+    def gone(s, w):
+        """the export and import windows close themselves, or else are closed with their button"""
+        shown = lambda: U.IsWindow(w) and U.IsWindowVisible(w)
+        if until(lambda: not shown(), 2) is not True: s.button(w, 'Close')
+        if not until(lambda: not s.windows(), 5): raise Stop('a window stays open')
     def alive(s): return s.p.poll() is None

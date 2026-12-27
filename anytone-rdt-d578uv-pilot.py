@@ -89,6 +89,31 @@ def p_others(c):
     c.options(L.ALL)
     for i in (49, 52, 53):
         c.menu(i); time.sleep(1.5); c.keep(f'menu-{i}'); ws = c.windows(); say(i, [(W.cls(w), W.text(w), [W.text(h) for h in W.kids(w) if 'button' in W.cls(h).lower()]) for w in ws]); c.shut()
+def start_filled(c):
+    c.options(L.ALL); G = importlib.import_module('anytone-rdt-d578uv-lists'); d = f'{D}\\in'; os.makedirs(d); G.write(d, G.pilot()); say(c.imports(d + '\\all.LST')); return saved(c, 'filled')
+def p_moves(c):
+    """delete, copy, cut, paste, insert, move up and down in the lists, by the keys of their own menu"""
+    p = start_filled(c)
+    for node in ('Channel', 'Zone', 'Scan List', 'Contact/Talk Groups', 'Radio ID List', 'Roaming Channel', 'FM', 'AM Air', 'Prefabricated SMS', 'Digital Contact List 1', 'Analog Address Book', 'Receive Group Call List', 'AES Encryption Code'):
+        c.node(node); time.sleep(0.5); n = node.split('/')[0]; c.keep(f'{n}-0')
+        for name, row, keys in (('down', 1, ('ctrl', 'd')), ('up', 2, ('ctrl', 'u')), ('copy', 1, ('ctrl', 'c')), ('paste', 6, ('ctrl', 'v')), ('insert', 2, ('ctrl', 'i')), ('cut', 1, ('ctrl', 'x')), ('delete', 2, ('delete',))): say(node, name, c.edit(row, *keys)); c.keep(f'{n}-{name}')
+        saved(c, f'moved-{n}'.replace(' ', '-')); c.load(p)
+    exported(c, 'end')
+def p_filled(c):
+    """windows whose choices depend on other lists or settings, on a filled codeplug"""
+    start_filled(c)
+    for name in ('zone', 'scan', 'channel', 'friend', 'roamzone', 'gpsroam', 'arc4', 'code', 'aes', 'group'):
+        w = c.open(name); c.keep(name); fs = F.fields(c.picture(w)); say(name, fs)
+        for n, f in enumerate(fs):
+            if f[0] == 'combo':
+                try: drop(c, w, *f[5], f'{name}-{n:02}'); C.press('esc'); time.sleep(0.1)
+                except C.Stop as e: say(name, n, e)
+        c.shut()
+    w = c.open('optional')
+    for tab in ('Work Mode', 'Other', 'Power-on', 'Auto repeater', 'AM/FM', 'GPS/Ranging'):
+        c.tab(w, tab); c.keep(tab.replace('/', '-'))
+        for label, f in c.labels(w, tab).items():
+            if f[0] == 'combo' and label not in C.importlib.import_module('anytone-rdt-d578uv-choices').CHOICES.get(tab, {}): drop(c, w, *f[5], f'{tab}-{label}'.replace('/', '-').replace(' ', '-')); C.press('esc'); time.sleep(0.1)
 def main():
     exe, out, what = sys.argv[1:4]; os.makedirs(out, exist_ok=True); os.makedirs(D, exist_ok=True); sys.stdout = L.Tee(open(out + '/said.txt', 'w', encoding='utf-8')); say('screen:', C.screen(1920, 1080)); c = C.Cps(exe, out)
     def late(): say('too late: stopped by the clock'); W.shot(out + '/too-late.png'); c.p.kill(); os._exit(4)
