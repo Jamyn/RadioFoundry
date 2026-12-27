@@ -86,6 +86,12 @@ Every list has its own menu: copy (Ctrl+C), cut (Ctrl+X), paste (Ctrl+V), insert
 - Digital Encryption: Off, and 1 to 32 when Encryption Type is Common.
 - 5Tone, Information ID NO.: chooses which of 16 records the fields under it show.
 - Analog Alarm Time: greyed out when the alarm is "Both".
+- APRS, Latitude, North or South, Longitude, East or West: only with Fixed Location Beacon "On".
+- Long keys in Key Function and BT: greyed out and "Off" when the short key of the same button is "Alarm" or "Monitor".
+- 5Tone, Information Function Name: only when Information Function Option isn't "Squelch Off". "Remotely Kill" and "Remotely Stun" need another record with "Remotely Wake Up".
+- Scan List: typing the name puts Priority Channel Select back to "Off". GPS Roaming: choosing Longtitude Degree, or leaving Latitude Minute, puts Latitude Degree back to what it was.
+- Contact/Talk Groups: at least one group call, and one All Call at most.
+- Tool > Options: without Bluetooth, Bluetooth handset is taken off too.
 - Some values close the CPS with a run-time error: an address book number above 2147483647 typed in its window, an empty AES number, GPS Roaming confirmed without a zone, letters in the numbers of APRS.
 
 ## Not covered
@@ -647,7 +653,7 @@ Every list has its own menu: copy (Ctrl+C), cut (Ctrl+X), paste (Ctrl+V), insert
 - Information Function Option: list of 7: Squelch Off; Call All; Emergency Alarm; Remotely Kill; Remotely Stun; Remotely Wake Up; Msg Group. New: Squelch Off. Only when Information ID is 23456.
 - Information Decoding Response: list that depends on the codeplug or on other settings: None, Beep Tone, Beep Tone & Respond. Only when Information ID is 23456.
 - Information ID: text, checked by the CPS, up to 7 characters.
-- Information Function Name: text, any letters, up to 7 characters. Only when Information ID is 23456.
+- Information Function Name: text, any letters, up to 7 characters. Only when Information ID is 23456 and Information Function Option is Call All.
 - 5TONE Dec Units 1: tick box; not ticked in a new codeplug.
 - 5TONE Dec Units 2: tick box; not ticked in a new codeplug.
 - 5TONE Dec Units 3: tick box; not ticked in a new codeplug.
@@ -688,10 +694,10 @@ Every list has its own menu: copy (Ctrl+C), cut (Ctrl+X), paste (Ctrl+V), insert
 - Digipeater Path: text, any letters, up to 20 characters.
 - Enter Your Sending Text: text, any letters, up to 60 characters.
 - Aprs Alt Data: text, checked by the CPS, from 0 to 9999.
-- Latitude: text, checked by the CPS.
-- North or South: list of 2: N; S. New: S.
-- Longitude: text, checked by the CPS.
-- East or West Hemisphere: list of 2: E; W. New: W.
+- Latitude: text, checked by the CPS. Only when Fixed Location Beacon is On.
+- North or South: list of 2: N; S. New: S. Only when Fixed Location Beacon is On.
+- Longitude: text, checked by the CPS. Only when Fixed Location Beacon is On.
+- East or West Hemisphere: list of 2: E; W. New: W. Only when Fixed Location Beacon is On.
 - Report Channel 1: list that depends on the codeplug or on other settings: Current Channel, the channels, Channel VFO A and B.
 - Report Channel 2: list that depends on the codeplug or on other settings: Current Channel, the channels, Channel VFO A and B.
 - Report Channel 3: list that depends on the codeplug or on other settings: Current Channel, the channels, Channel VFO A and B.

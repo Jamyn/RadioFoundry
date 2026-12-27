@@ -92,6 +92,7 @@ def until(f, seconds, step=0.1):
         r = f()
         if r or time.time() > end: return r
         time.sleep(step)
+NEXT = {'Latitude Degree': ('shift', 'tab')}                # leaving the minutes, which come next, puts the degrees back to what they were, so from there the focus goes the other way
 def any_of(f, fields): return any(g[1] <= f[1] and g[2] <= f[2] and f[1] + f[3] <= g[1] + g[3] and f[2] + f[4] <= g[2] + g[4] for g in fields)
 class Cps:
     def __init__(s, exe, out): s.exe, s.out, s.n, s.asked_on = exe, out, 0, []; U.SetCaretBlinkTime(0xffffffff); os.makedirs(out, exist_ok=True); s.start()
@@ -397,7 +398,7 @@ class Cps:
                 time.sleep(0.05); after = s.look(w, f); s.text = s.text_in(w, f)
                 if s.text == value or not value.strip() or not F.alike(before, after): break      # a box that can't be used now keeps what it shows
             else: raise Nothing(f'{label} takes nothing')
-        press('tab'); time.sleep(0.1); return s.said()
+        press(*NEXT.get(label, ('tab',))); time.sleep(0.1); return s.said()
     def count(s, w, f):
         """how many lines an opened list shows: 8 stands for 8 or more"""
         s.at(w, *f[5]); q = until(s.list, 1.5)

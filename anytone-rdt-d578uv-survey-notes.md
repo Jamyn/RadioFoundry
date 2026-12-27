@@ -84,6 +84,12 @@ Every list has its own menu: copy (Ctrl+C), cut (Ctrl+X), paste (Ctrl+V), insert
 - Digital Encryption: Off, and 1 to 32 when Encryption Type is Common.
 - 5Tone, Information ID NO.: chooses which of 16 records the fields under it show.
 - Analog Alarm Time: greyed out when the alarm is "Both".
+- APRS, Latitude, North or South, Longitude, East or West: only with Fixed Location Beacon "On".
+- Long keys in Key Function and BT: greyed out and "Off" when the short key of the same button is "Alarm" or "Monitor".
+- 5Tone, Information Function Name: only when Information Function Option isn't "Squelch Off". "Remotely Kill" and "Remotely Stun" need another record with "Remotely Wake Up".
+- Scan List: typing the name puts Priority Channel Select back to "Off". GPS Roaming: choosing Longtitude Degree, or leaving Latitude Minute, puts Latitude Degree back to what it was.
+- Contact/Talk Groups: at least one group call, and one All Call at most.
+- Tool > Options: without Bluetooth, Bluetooth handset is taken off too.
 - Some values close the CPS with a run-time error: an address book number above 2147483647 typed in its window, an empty AES number, GPS Roaming confirmed without a zone, letters in the numbers of APRS.
 
 ## Not covered

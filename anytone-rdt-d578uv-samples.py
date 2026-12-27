@@ -123,6 +123,13 @@ def ready(st):
     """a step with the 5Tone window: the number of the information record comes first, and with "Remotely Kill" or "Remotely Stun" the CPS wants a record with "Remotely Wake Up" too, which goes into record 16 or 15"""
     if st[0] == 'window' and st[1] == 'scan': return [*st[:4], sorted(st[4], key=lambda v: v[0] != 'Scan List Name'), *st[5:]]      # typing the name puts Priority Channel Select back to Off
     if st[0] == 'window' and st[1] == 'gpsroam': return [*st[:4], sorted(st[4], key=lambda v: v[0] == 'Latitude Degree'), *st[5:]]      # choosing Longtitude Degree puts Latitude Degree back to what it was
+    if st[0] == 'window' and st[1] == 'channel' and any(l in ('Decode Tone', 'Encode Tone') for l, _ in st[4]):      # the list of tones comes up when DCS is chosen, and is used at once
+        tones = {l: v for l, v in st[4] if l in ('Decode Tone', 'Encode Tone')}; vs = []
+        for l, v in st[4]:
+            if l in tones: continue
+            vs.append([l, v]); t = l[-6:] + ' Tone'
+            if l.startswith('CTCSS/DCS') and t in tones: vs.append([t, tones.pop(t)])
+        return [*st[:4], vs + [[l, v] for l, v in tones.items()], *st[5:]]
     if st[0] != 'window' or st[1] != '5tone': return st
     vs = st[4]; no = [v for v in vs if v[0] == 'Information ID NO.']; rest = [v for v in vs if v not in no]; o = next((v for l, v in vs if l == 'Information Function Option'), None); n = no[0][1] if no else [0, 16]; n = n[0] if isinstance(n, list) else int(n) - 1
     if o in ('Remotely Kill', 'Remotely Stun', [3, 7], [4, 7]): no = [['Information ID NO.', [14 if n == 15 else 15, 16]], ['Information ID', '99001'], ['Information Function Option', 'Remotely Wake Up'], ['Information ID NO.', [n, 16]]]

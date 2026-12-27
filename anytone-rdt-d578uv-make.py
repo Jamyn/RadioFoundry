@@ -59,7 +59,7 @@ class Maker:
         no = record_no(values); looks = {}
         if no is not None: said += c.put(w, '5tone', 'Information ID NO.', [no, 16])      # other settings go back to record 1
         for _ in range(2):                                    # a field with the focus looks otherwise, so each is taken twice, with the focus elsewhere
-            time.sleep(0.1); C.press('tab'); time.sleep(0.1); p = c.picture(w)
+            time.sleep(0.1); C.press(*C.NEXT.get(entered[-1][0] if entered else '', ('tab',))); time.sleep(0.1); p = c.picture(w)
             for label, *_ in entered:
                 f = c.field(w, table, label)
                 if f: looks.setdefault(label, []).append(p.crop(*f[1:5]))
