@@ -22,6 +22,19 @@ def strings(x):
     elif isinstance(x,list):
         for v in x: yield from strings(v)
     elif isinstance(x,str): yield x
+    elif not (x is None or isinstance(x,(bool,int,float))): raise ValueError('type')
+def simple(text):
+    """only plain YAML: no tags, anchors, aliases, second documents or keys given twice, which GitHub could read in another way"""
+    import yaml
+    def walk(n):
+        if isinstance(n,yaml.MappingNode):
+            k=[a.value for a,_ in n.value]
+            if any(not isinstance(a,yaml.ScalarNode) for a,_ in n.value) or len(k)!=len(set(k)) or '<<' in k: return False
+            return all(walk(b) for _,b in n.value)
+        return all(map(walk,n.value)) if isinstance(n,yaml.SequenceNode) else True
+    for e in yaml.parse(text):
+        if isinstance(e,yaml.AliasEvent) or getattr(e,'anchor',None) or getattr(e,'tag',None): return False
+    return walk(yaml.compose(text))
 def plain(name,d):
     """why a file isn't the text or picture that its name says, or None. Exports may be in any code page, so only control bytes are refused"""
     if len(d)>SIZE: return f'{name} is over {SIZE} bytes'
@@ -37,8 +50,11 @@ def git(*a,cwd=None,**k): return subprocess.run(['git','-c','core.hooksPath=/dev
 def workflow(text):
     """why a workflow isn't allowed, or None"""
     import yaml
-    try: w=yaml.safe_load(text)
-    except yaml.YAMLError: return 'not YAML'
+    if re.search('secrets',text,re.I): return 'secrets'
+    try:
+        if not simple(text): return 'only plain YAML: no tags, anchors, aliases or keys given twice'
+        w=yaml.safe_load(text); list(strings(w))
+    except (yaml.YAMLError,ValueError,AttributeError): return 'not plain YAML'
     if not isinstance(w,dict): return 'not a workflow'
     on=w.get('on',w.get(True))
     if not isinstance(on,dict) or set(on)!={'push'} or (on['push'] or {}).get('branches')!=[BRANCH] or not on['push'].get('paths'): return f'it must start only on push, to {BRANCH}, with a list of paths'
