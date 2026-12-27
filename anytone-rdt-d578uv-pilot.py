@@ -198,6 +198,27 @@ def p_modelkept(c):
     c.options(L.ALL); c.menu(11); w = c.popup(); fs = [f for f in F.fields(c.picture(w)) if f[0] == 'combo']; c.choose(w, fs[0], 1, 2); C.press('tab'); c.choose(w, fs[1], 6, 14); C.press('tab'); c.button(w, 'OK'); c.box('Frequency data will be cleared.', 'OK'); time.sleep(0.6); say(c.said()); p = saved(c, 'model-ii')
     c.menu(11); c.popup(); c.keep('model-after-ok'); c.shut(); c.restart(); c.menu(11); c.popup(); c.keep('model-new-start'); c.shut(); c.load(p); c.menu(11); c.popup(); c.keep('model-opened'); c.shut(); w = c.open('device'); c.keep('device'); fs = F.fields(c.picture(w)); say('device', fs)
     c.shut(); w = c.open('optional'); c.tab(w, 'Other'); c.put(w, 'Other', 'Encryption Type', 'Common'); say(c.ok(w)); w = c.open('channel'); c.keep('common-encryption'); lists(c, w, 'channel', 'common', ('CTCSS/DCS Decode', 'CTCSS/DCS Encode')); c.shut()
+DEPENDS = [('optional', 'Work Mode', [[('Display mode', 'Frequency')], [('Choose Working Mode', 'Professional mode')]], 1), ('optional', 'AM/FM', [[('AM/FM Function', 'FM')], [('AM/FM Function', 'AM(A)')], [('AM/FM Function', 'AM(B)')]], 1), ('optional', 'Power Save', [[('Auto Shutdown', '30m')]], 1),
+    ('optional', 'Power-on', [[('Default Startup Channel', 'On')]], 1), ('optional', 'GPS/Ranging', [[('GPS', 'On')], [('Get GPS Positioning', 'On')]], 1), ('optional', 'Auto repeater', [[('Auto Repeater A', 'Positive')]], 1), ('optional', 'Other', [[]], 1),
+    ('alarm', '', [[]] + [[('Analog Emergency Alarm', v)] for v in K.CHOICES['alarm']['Analog Emergency Alarm']] + [[('Digital Emergency ENI Send Select', 'Assigned Channel'), ('Analog Emergency ENI Send Select', 'Assigned Channel')], [('Digital Emergency ENI Send Select', 'Selected Channel'), ('Analog Emergency ENI Send Select', 'Selected Channel')]], 1),
+    ('5tone', '', [[]] + [[('Information Function Option', v)] for v in ('Call All', 'Msg Group')] + [[('Stop Code', 'B')]], 1), ('channel', '', [[], [('APRS Report Type', 'Analog')], [('APRS Report Type', 'Digital')], [('Extend Encryption Type', 'ARC4')], [('Channel Type', 'A+D TX A')], [('Channel Type', 'D+A TX D')]], 1),
+    ('channel', '', [[('Channel Type', 'A-Analog')], [('Optional Signal', 'DTMF')], [('Optional Signal', '2Tone')], [('Optional Signal', '5Tone')], [('APRS Report Type', 'Analog')]], 2), ('scan', '', [[('Priority Channel Select', v)] for v in K.CHOICES['scan']['Priority Channel Select']], 1), ('zone', '', [[]], 1), ('gpsroam', '', [[]], 1), ('dtmf', '', [[]], 1), ('aprs', '', [[]], 1)]
+def p_depends(c, k):
+    """lists that depend on other settings: which are greyed out when, and their choices"""
+    start_filled(c)
+    for window, tab, settings, row in DEPENDS[int(k)::4]:
+        w = c.open(window, row); name = tab or window; seen = set()
+        if tab: c.tab(w, tab)
+        for n, group in enumerate(settings):
+            for label, v in group:
+                said = c.put(w, name, label, v)
+                if said: say(name, label, v, 'says', said)
+            time.sleep(0.2); fs = c.labels(w, name); c.keep(f'{name}-{row}-{n}'.replace('/', '-')); off = {t for t, f in fs.items() if f[0] == 'off'}; say(name, row, group, 'greyed:', sorted(off), 'ticks and texts greyed: see the picture'); known = K.CHOICES.get(name, {})
+            for label, f in fs.items():
+                if f[0] == 'combo' and not isinstance(known.get(label), list) and label not in seen:
+                    seen.add(label); t = f'{name}-{row}-{n}-{label}'.replace('/', '-').replace(' ', '-'); q = drop(c, w, *f[5], t); C.press('esc'); time.sleep(0.15)
+                    if q and W.rect(q[-1])[3] - W.rect(q[-1])[1] >= 130 and label not in T.EDITABLE: rows = c.walk(w, f); open(f'{c.out}/{t}-all.png', 'wb').write(L.sheet(rows)); say(t, len(rows), 'choices')
+        c.shut()
 def main():
     exe, out, what = sys.argv[1:4]; os.makedirs(out, exist_ok=True); os.makedirs(D, exist_ok=True); sys.stdout = L.Tee(open(out + '/said.txt', 'w', encoding='utf-8')); say('screen:', C.screen(1920, 1080)); c = C.Cps(exe, out)
     def late(): say('too late: stopped by the clock'); W.shot(out + '/too-late.png'); c.p.kill(); os._exit(4)
