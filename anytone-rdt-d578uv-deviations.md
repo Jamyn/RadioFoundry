@@ -47,6 +47,9 @@ In the full run 188 samples have another SHA-256 on one runner than on the other
 
 Now the CPS is started twice before a sample, with the baseline opened in between, so that the last file it had open is the baseline. Samples that change Default Channel come last in their job. The steps of the samples stay the same.
 
+A pilot, run of commit 05397a6, made pairs of such samples one after the other. With one start the odd files came back, with the same SHA-256 as in the full run. With two starts all seven pairs of 5Tone samples had the SHA-256 of the clean ones. `sweep-long-060`, on which both runners of the full run had agreed, got another SHA-256:
+the same after `sweep-long-020` with two starts as after a sample that has nothing to do with 5Tone. What is set in Default Channel is still there after two starts, so the order takes care of that.
+
 What follows:
 
 - Where one runner's file was made after such a sample, only that one is left out and made again. The other one stays.
