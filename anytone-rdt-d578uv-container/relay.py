@@ -130,6 +130,21 @@ class Relay:
         git('add','-A','-f',cwd=s.out); git('commit','-q','-m',f'output of {sha}',cwd=s.out); git('push','-q','origin','HEAD:output',cwd=s.out)
     def gh(s,*a,**k): return subprocess.run(['gh',*a],check=True,capture_output=True,**k).stdout
     def runs(s,sha): return json.loads(s.gh('run','list','-R',REPO,'-c',sha,'--json','databaseId,workflowName,status,conclusion'))
+    def artifacts(s,i):
+        """all of a run's artifacts: GitHub lists at most 100 on a page"""
+        found={}; page=0
+        while True:
+            page+=1; r=json.loads(s.gh('api',f'repos/{REPO}/actions/runs/{i}/artifacts?per_page=100&page={page}'))
+            found.update((a['id'],a) for a in r['artifacts'])
+            if not r['artifacts'] or len(found)>=r['total_count']: break
+        if len(found)!=r['total_count']: raise ValueError(f"{len(found)} of {r['total_count']} artifacts listed")
+        return list(found.values())
+    def due(s,last,new):
+        """after a restart, a commit that is on GitHub already but whose output wasn't brought back comes first"""
+        there=git('ls-remote','origin',f'refs/heads/{BRANCH}',cwd=s.repo).decode().split()[0]
+        if there in (last,new): return new
+        between=git('rev-list',f'{last}..{new}',cwd=s.repo).decode().split()
+        return there if there in between else new
     def collect(s,sha,run,d):
         i=str(run['databaseId']); d=d/i; d.mkdir(parents=True)
         j=json.loads(s.gh('run','view',i,'-R',REPO,'--json','jobs,conclusion,url,startedAt,updatedAt')); lines=[f"{run['workflowName']}: {j['conclusion']}",j['url'],f"{j['startedAt']} to {j['updatedAt']}"]
@@ -138,10 +153,12 @@ class Relay:
         try: (d/'log.txt').write_bytes(s.gh('run','view',i,'-R',REPO,'--log'))
         except subprocess.CalledProcessError as e: (d/'log.txt').write_text('no log\n')
         notes=[]
-        for a in json.loads(s.gh('api',f'repos/{REPO}/actions/runs/{i}/artifacts?per_page=100'))['artifacts']:
+        for a in s.artifacts(i):
             n=a['name']; to=d/n
             if a['expired'] or not re.fullmatch(r'(view|public|samples)-[A-Za-z0-9._-]+',n): notes.append(f'{n}: not carried, the name must start with view-, public- or samples-'); continue
-            z=zipfile.ZipFile(io.BytesIO(s.gh('api',f"repos/{REPO}/actions/artifacts/{a['id']}/zip")))
+            whole=s.gh('api',f"repos/{REPO}/actions/artifacts/{a['id']}/zip")
+            if a.get('digest') and a['digest']!='sha256:'+hashlib.sha256(whole).hexdigest(): raise ValueError(f'{n}: not what GitHub has')
+            z=zipfile.ZipFile(io.BytesIO(whole))
             for f in z.infolist():
                 b=z.read(f); base=pathlib.PurePosixPath(f.filename).name
                 h=hashlib.sha256(b).hexdigest()
@@ -168,12 +185,13 @@ class Relay:
         (d/'state.txt').write_text(f'carried, {len(r)} runs\n'); s.give(new[:12]); return True
     def loop(s):
         s.setup(); state=pathlib.Path(s.s,'relay-last'); refused=None
+        if os.path.isdir(s.out+'/.git') and state.exists(): git('reset','-q','--hard',cwd=s.out); git('clean','-qfdx',cwd=s.out)
         last=state.read_text().strip() if state.exists() else git('rev-parse','HEAD',cwd=s.repo).decode().strip()
         while True:
             try:
                 git('fetch','-q','--no-tags',s.s+'/in.git',f'+refs/heads/{BRANCH}:refs/relay/in',cwd=s.repo); new=git('rev-parse','refs/relay/in',cwd=s.repo).decode().strip()
                 if new not in (last,refused):
-                    ok=s.carry(last,new); print(time.strftime('%FT%T'),new[:12],'carried' if ok else 'not carried',flush=True)
+                    new=s.due(last,new); ok=s.carry(last,new); print(time.strftime('%FT%T'),new[:12],'carried' if ok else 'not carried',flush=True)
                     if ok: last=new; state.write_text(last)
                     else: refused=new
             except (subprocess.CalledProcessError,OSError,ValueError,KeyError) as e:

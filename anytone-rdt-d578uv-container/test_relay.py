@@ -50,6 +50,24 @@ class T(unittest.TestCase):
         s.assertIsNone(relay.workflow(GOOD+'  yes:\n'+ok+'  on:\n'+ok))
         for t in ('  yes:\n'+bad+'  on:\n'+ok,'  on:\n'+ok+'  yes:\n'+bad,'  true:\n'+ok,'  1:\n'+ok,'  ~:\n'+ok):
             with s.subTest(t[:9]): s.assertIsNotNone(relay.workflow(GOOD+t))
+    def many(s,count,listed=None,bad=None):
+        import hashlib,io,json,zipfile
+        os.makedirs(s.r+'/k',exist_ok=True); r=relay.Relay(s.r,s.r,'none',s.r+'/k'); z=io.BytesIO()
+        with zipfile.ZipFile(z,'w') as f: f.writestr('samples.tar.cms',b'x')
+        z=z.getvalue(); A=[{'id':k,'name':f'samples-{k}','expired':False,'digest':'sha256:'+('0'*64 if k==bad else hashlib.sha256(z).hexdigest())} for k in range(count)]
+        def gh(*a,**_):
+            if a[0]=='run': return b'log' if '--log' in a else json.dumps(dict(jobs=[],conclusion='success',url='u',startedAt='a',updatedAt='b')).encode()
+            if a[1].endswith('/zip'): return z
+            p=int(a[1].split('&page=')[1]); return json.dumps(dict(total_count=listed or count,artifacts=A[(p-1)*100:p*100])).encode()
+        r.gh=gh; d=pathlib.Path(s.r,'o'); r.collect('c',{'databaseId':7,'workflowName':'w'},d); return len(os.listdir(s.r+'/k/7')),(d/'7'/'artifacts.txt').read_text().count(': kept')
+    def test_more_than_a_page_of_artifacts(s): s.assertEqual((438,438),s.many(438))
+    def test_artifacts_missing_from_the_list(s): s.assertRaisesRegex(ValueError,'438 of 440',s.many,438,440)
+    def test_damaged_download(s): s.assertRaisesRegex(ValueError,'not what GitHub has',s.many,3,None,1)
+    def test_restart_during_a_run(s):
+        a=s.add({'anytone-rdt-d578uv-a.txt':b'a'}); b=s.add({'anytone-rdt-d578uv-b.txt':b'b'}); g=s.r+'-hub.git'; relay.git('init','-q','--bare',g); relay.git('remote','add','origin',g,cwd=s.r)
+        r=relay.Relay(s.r,s.r,'none',s.r)
+        for on_github,first in ((s.old,b),(a,a),(b,b)):
+            relay.git('push','-q','-f','origin',f'{on_github}:refs/heads/{relay.BRANCH}',cwd=s.r); s.assertEqual(first,r.due(s.old,b))
     def test_view(s):
         subprocess.run(['openssl','req','-x509','-newkey','rsa:2048','-nodes','-subj','/CN=t','-keyout',s.r+'/k','-out',s.r+'/c'],check=True,capture_output=True)
         def pack(files):

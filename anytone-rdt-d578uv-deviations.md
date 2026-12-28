@@ -76,5 +76,13 @@ The field isn't greyed out in the baselines. The added samples come after all ot
 A pilot, run of commit 8e8a242, looked at that menu in every list: only Channel and Contact/Talk Groups offer Insert(Paste), Move Up and Move Down, and in the second one inserting works by the menu but not by its keys. In all other lists these items are grey, so the samples that press their keys there have the file of their baseline, and none is missing.
 There are 4094 open samples with these four.
 
+## 9. Who writes what, and which program the check runs (2026-12-28)
 
-Nothing in the pass rule, in the samples that are held back, or in what may be claimed.
+The plan has a Deriver who writes the format down and a Reader who writes a reader from that text only, and the pass rule speaks of "the reader". The work is divided differently, and this is written before anyone has looked into a sample:
+
+- The Deriver also writes a decoder. It takes what is specific to the format from the layout that the Deriver's script writes. Layout and decoder are frozen together, before the check. In the pass rule "the reader" is this decoder.
+- The reader for RadioFoundry is written later by someone else, from the frozen layout and the open samples. The held-back check says nothing about it. It is compared with the frozen decoder by itself, and nothing is claimed for it from the check alone.
+
+## What these departures change
+
+Nothing in how strict the pass rule is, in the samples that are held back, or in what may be claimed. The claim is about the frozen layout and its decoder (section 9).

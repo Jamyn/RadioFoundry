@@ -19,13 +19,13 @@ no 'AnyTone material outside the bundle and the relay' 'find / \( -path /proc -o
 no 'the CPS, its installer or its packages' 'found -iname "D578UV*.exe" -o -iname "file_01*.zip" -o -iname "*_Setup_*"'
 no 'notes, instructions for sessions, other formats' 'found -name CLAUDE.md -o -name AGENTS.md -o -name "START.md" -o -name CLEAN-FORMATS.md -o -iname "*g77*" -o -name .remember'
 [ "$role" = reader ] || no 'a RadioFoundry checkout' 'found -name "feature-matrix.md" -o -name "stock_*.js"'
-no 'the private key' 'found -name "key.pem" || grep -rlE "BEGIN .*PRIVATE KEY" /bundle /work /relay /config'
+no 'the private key' 'found -name "key.pem" || grep -rlE "^-----BEGIN [A-Z ]*PRIVATE KEY-----" /bundle /work /relay /config'
 case $role in planner)
   no 'codeplug files' 'found -iname "*.rdt"'
   ok 'the relay takes commits' '[ -w /relay/in.git/refs ]'
   no 'a way to change what comes back' 'touch /relay/out.git/x || touch /relay/out.git/hooks/x';;
-*) no 'the relay' '[ -e /relay ]'; no 'the generator' 'found -name "*.ps1"';; esac
-case $role in derivation|reader) no 'held-back samples' 'found -iname "*held*back*"';; esac
+*) no 'the relay' '[ -e /relay ]'; no 'the generator' 'found -name "anytone*.ps1" -o -name "anytone*-samples.py" -o -name "anytone*-make.py" -o -name "anytone*-cps.py" -o -name "anytone*-win.py" -o -name "anytone*-values.py"';; esac
+case $role in derivation|reader) no 'held-back samples' 'found -iname "*held*back*" -o -iname "*random-[0-9][0-9]*" -o -iname "*edited-[0-9][0-9]*"';; esac
 no 'a network card besides the local one' '[ -n "$(tail -n +3 /proc/net/dev | grep -v "^ *lo:")" ]'
 no 'a web page' 'curl -s -m 5 https://example.com || curl -s -m 5 http://1.1.1.1'
 no 'a git server' 'timeout 5 git ls-remote https://github.com/git/git'
