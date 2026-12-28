@@ -144,7 +144,14 @@ class Samples(unittest.TestCase):
             s.assertEqual(run(('public-open-test-all-forward', [('x', a)])), (1, {'x': 'missing'})); s.assertEqual(run(('public-open-test-again-forward', [('x', a)])), (0, {'x': 'one runner'})); s.assertEqual(run(('public-open-test-again-forward', [('x', 'failed')])), (1, {'x': 'missing'}))
             two = (('public-open-test-all-forward', [('x', 'failed')]), ('public-open-test-all-backward', [('x', a)])); s.assertEqual(run(*two), (1, {'x': 'failed'})); s.assertEqual(run(*two, ('public-open-test-again-forward', [('x', a)])), (0, {'x': 'same'})); s.assertEqual(run(*two, ('public-open-test-again-forward', [('x', b)])), (1, {'x': 'differs'}))
             s.assertEqual(run(('public-open-test-all-forward', [('x', a)]), ('public-open-test-named-forward', [('x', b)]), ('public-open-test-all-backward', [('x', a)]))[0], 1)
+            keep = Q.left_out; Q.left_out = lambda: {('open-test-all-forward', 'x')}
+            try: s.assertEqual(run(('public-open-test-all-forward', [('x', b)]), ('public-open-test-all-backward', [('x', a)]), ('public-open-test-again-forward', [('x', a)])), (0, {'x': 'same'}))
+            finally: Q.left_out = keep
         finally: sys.argv = old
+    def test_left_out(s):
+        """the lists of files that don't count name jobs and samples that there are, and each only once"""
+        Q = importlib.import_module('anytone-rdt-d578uv-compare'); J = importlib.import_module('anytone-rdt-d578uv-jobs'); no = Q.left_out(); ids = {k: {x['id'] for x in v} for k, v in (('open', s.open), ('held', s.held))}; s.assertEqual(len(no), 584)
+        for job, sample in no: s.assertRegex(job, r'^(open|held)-(main|second|control)-[a-z_]+-\d+of\d+-(forward|backward)$'); s.assertIn(sample, ids[job.split('-')[0]])
     def test_shares(s):
         for back in (False, True): s.assertEqual(sorted(x['id'] for i in range(7) for x in s.M.share(s.open, (i, 7), back)), sorted(x['id'] for x in s.open))
         last = [[bool([1 for st in x['steps'] if st[0] == 'default-channel']) for x in s.M.share(s.open, (i, 7), back)] for i in range(7) for back in (False, True)]; s.assertTrue(all(q == sorted(q) for q in last) and any(map(any, last)))

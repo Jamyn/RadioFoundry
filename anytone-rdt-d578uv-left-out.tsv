@@ -1,0 +1,533 @@
+job	sample	left behind
+open-control-pair_program-1of2-forward	program-band-01-channels	Default Channel of an earlier sample
+open-control-pair_program-1of2-forward	program-band-01-filled	Default Channel of an earlier sample
+open-control-pair_program-1of2-forward	program-band-01-model-1	Default Channel of an earlier sample
+open-control-pair_program-1of2-forward	program-band-01-model-2	Default Channel of an earlier sample
+open-control-pair_program-1of2-forward	program-band-03-model-1	Default Channel of an earlier sample
+open-control-pair_program-1of2-forward	program-band-03-model-2	Default Channel of an earlier sample
+open-control-pair_program-1of2-forward	program-band-05-model-1	Default Channel of an earlier sample
+open-control-pair_program-1of2-forward	program-band-05-model-2	Default Channel of an earlier sample
+open-control-pair_program-1of2-forward	program-band-07-model-1	Default Channel of an earlier sample
+open-control-pair_program-1of2-forward	program-band-07-model-2	Default Channel of an earlier sample
+open-control-pair_program-1of2-forward	program-band-08-filled	Default Channel of an earlier sample
+open-control-pair_program-1of2-forward	program-band-09-model-1	Default Channel of an earlier sample
+open-control-pair_program-1of2-forward	program-band-09-model-2	Default Channel of an earlier sample
+open-control-pair_program-1of2-forward	program-band-11-model-1	Default Channel of an earlier sample
+open-control-pair_program-1of2-forward	program-band-11-model-2	Default Channel of an earlier sample
+open-control-pair_program-1of2-forward	program-band-13-model-1	Default Channel of an earlier sample
+open-control-pair_program-1of2-forward	program-band-13-model-2	Default Channel of an earlier sample
+open-control-pair_program-1of2-forward	program-new-after-new	Default Channel of an earlier sample
+open-control-pair_program-1of2-forward	program-new-with-options-1	Default Channel of an earlier sample
+open-control-pair_program-2of2-forward	program-band-02-model-1	Default Channel of an earlier sample
+open-control-pair_program-2of2-forward	program-band-02-model-2	Default Channel of an earlier sample
+open-control-pair_program-2of2-forward	program-band-04-filled	Default Channel of an earlier sample
+open-control-pair_program-2of2-forward	program-band-04-model-1	Default Channel of an earlier sample
+open-control-pair_program-2of2-forward	program-band-04-model-2	Default Channel of an earlier sample
+open-control-pair_program-2of2-forward	program-band-06-model-1	Default Channel of an earlier sample
+open-control-pair_program-2of2-forward	program-band-06-model-2	Default Channel of an earlier sample
+open-control-pair_program-2of2-forward	program-band-07-channels	Default Channel of an earlier sample
+open-control-pair_program-2of2-forward	program-band-08-model-1	Default Channel of an earlier sample
+open-control-pair_program-2of2-forward	program-band-08-model-2	Default Channel of an earlier sample
+open-control-pair_program-2of2-forward	program-band-10-model-1	Default Channel of an earlier sample
+open-control-pair_program-2of2-forward	program-band-10-model-2	Default Channel of an earlier sample
+open-control-pair_program-2of2-forward	program-band-12-model-1	Default Channel of an earlier sample
+open-control-pair_program-2of2-forward	program-band-12-model-2	Default Channel of an earlier sample
+open-control-pair_program-2of2-forward	program-band-14-filled	Default Channel of an earlier sample
+open-control-pair_program-2of2-forward	program-band-14-model-1	Default Channel of an earlier sample
+open-control-pair_program-2of2-forward	program-band-14-model-2	Default Channel of an earlier sample
+open-control-pair_program-2of2-forward	program-new-after-filled	Default Channel of an earlier sample
+open-control-pair_program-2of2-forward	program-new-with-options-0	Default Channel of an earlier sample
+open-control-pair_program-2of2-forward	program-new-with-options-7	Default Channel of an earlier sample
+open-main-all-10of40-backward	sweep-long-039	BOT or EOT Encode ID of the sample before
+open-main-all-10of40-backward	sweep-long-079	BOT or EOT Encode ID of the sample before
+open-main-all-10of40-backward	sweep-long-119	BOT or EOT Encode ID of the sample before
+open-main-all-10of40-backward	sweep-long-159	BOT or EOT Encode ID of the sample before
+open-main-all-10of40-backward	sweep-long-199	BOT or EOT Encode ID of the sample before
+open-main-all-10of40-forward	sweep-long-071	BOT or EOT Encode ID of the sample before
+open-main-all-10of40-forward	sweep-long-111	BOT or EOT Encode ID of the sample before
+open-main-all-10of40-forward	sweep-long-151	BOT or EOT Encode ID of the sample before
+open-main-all-10of40-forward	sweep-long-191	BOT or EOT Encode ID of the sample before
+open-main-all-10of40-forward	sweep-long-231	BOT or EOT Encode ID of the sample before
+open-main-all-11of40-backward	sweep-long-038	BOT or EOT Encode ID of the sample before
+open-main-all-11of40-backward	sweep-long-078	BOT or EOT Encode ID of the sample before
+open-main-all-11of40-backward	sweep-long-118	BOT or EOT Encode ID of the sample before
+open-main-all-11of40-backward	sweep-long-158	BOT or EOT Encode ID of the sample before
+open-main-all-11of40-backward	sweep-long-198	BOT or EOT Encode ID of the sample before
+open-main-all-11of40-forward	sweep-long-072	BOT or EOT Encode ID of the sample before
+open-main-all-11of40-forward	sweep-long-112	BOT or EOT Encode ID of the sample before
+open-main-all-11of40-forward	sweep-long-152	BOT or EOT Encode ID of the sample before
+open-main-all-11of40-forward	sweep-long-192	BOT or EOT Encode ID of the sample before
+open-main-all-11of40-forward	sweep-long-232	BOT or EOT Encode ID of the sample before
+open-main-all-12of40-backward	sweep-long-037	BOT or EOT Encode ID of the sample before
+open-main-all-12of40-backward	sweep-long-077	BOT or EOT Encode ID of the sample before
+open-main-all-12of40-backward	sweep-long-117	BOT or EOT Encode ID of the sample before
+open-main-all-12of40-backward	sweep-long-157	BOT or EOT Encode ID of the sample before
+open-main-all-12of40-backward	sweep-long-197	BOT or EOT Encode ID of the sample before
+open-main-all-12of40-forward	sweep-long-073	BOT or EOT Encode ID of the sample before
+open-main-all-12of40-forward	sweep-long-113	BOT or EOT Encode ID of the sample before
+open-main-all-12of40-forward	sweep-long-153	BOT or EOT Encode ID of the sample before
+open-main-all-12of40-forward	sweep-long-193	BOT or EOT Encode ID of the sample before
+open-main-all-12of40-forward	sweep-long-233	BOT or EOT Encode ID of the sample before
+open-main-all-13of40-backward	sweep-long-036	BOT or EOT Encode ID of the sample before
+open-main-all-13of40-backward	sweep-long-076	BOT or EOT Encode ID of the sample before
+open-main-all-13of40-backward	sweep-long-116	BOT or EOT Encode ID of the sample before
+open-main-all-13of40-backward	sweep-long-156	BOT or EOT Encode ID of the sample before
+open-main-all-13of40-backward	sweep-long-196	BOT or EOT Encode ID of the sample before
+open-main-all-13of40-forward	sweep-long-074	BOT or EOT Encode ID of the sample before
+open-main-all-13of40-forward	sweep-long-114	BOT or EOT Encode ID of the sample before
+open-main-all-13of40-forward	sweep-long-154	BOT or EOT Encode ID of the sample before
+open-main-all-13of40-forward	sweep-long-194	BOT or EOT Encode ID of the sample before
+open-main-all-13of40-forward	sweep-long-234	BOT or EOT Encode ID of the sample before
+open-main-all-14of40-backward	sweep-long-035	BOT or EOT Encode ID of the sample before
+open-main-all-14of40-backward	sweep-long-075	BOT or EOT Encode ID of the sample before
+open-main-all-14of40-backward	sweep-long-115	BOT or EOT Encode ID of the sample before
+open-main-all-14of40-backward	sweep-long-155	BOT or EOT Encode ID of the sample before
+open-main-all-14of40-backward	sweep-long-195	BOT or EOT Encode ID of the sample before
+open-main-all-14of40-backward	sweep-windows-051	BOT or EOT Encode ID of the sample before
+open-main-all-14of40-forward	sweep-long-075	BOT or EOT Encode ID of the sample before
+open-main-all-14of40-forward	sweep-long-115	BOT or EOT Encode ID of the sample before
+open-main-all-14of40-forward	sweep-long-155	BOT or EOT Encode ID of the sample before
+open-main-all-14of40-forward	sweep-long-195	BOT or EOT Encode ID of the sample before
+open-main-all-14of40-forward	sweep-long-235	BOT or EOT Encode ID of the sample before
+open-main-all-15of40-backward	sweep-long-034	BOT or EOT Encode ID of the sample before
+open-main-all-15of40-backward	sweep-long-074	BOT or EOT Encode ID of the sample before
+open-main-all-15of40-backward	sweep-long-114	BOT or EOT Encode ID of the sample before
+open-main-all-15of40-backward	sweep-long-154	BOT or EOT Encode ID of the sample before
+open-main-all-15of40-backward	sweep-long-194	BOT or EOT Encode ID of the sample before
+open-main-all-15of40-backward	sweep-windows-050	BOT or EOT Encode ID of the sample before
+open-main-all-15of40-forward	sweep-long-076	BOT or EOT Encode ID of the sample before
+open-main-all-15of40-forward	sweep-long-116	BOT or EOT Encode ID of the sample before
+open-main-all-15of40-forward	sweep-long-156	BOT or EOT Encode ID of the sample before
+open-main-all-15of40-forward	sweep-long-196	BOT or EOT Encode ID of the sample before
+open-main-all-15of40-forward	sweep-long-236	BOT or EOT Encode ID of the sample before
+open-main-all-16of40-backward	sweep-long-033	BOT or EOT Encode ID of the sample before
+open-main-all-16of40-backward	sweep-long-073	BOT or EOT Encode ID of the sample before
+open-main-all-16of40-backward	sweep-long-113	BOT or EOT Encode ID of the sample before
+open-main-all-16of40-backward	sweep-long-153	BOT or EOT Encode ID of the sample before
+open-main-all-16of40-backward	sweep-long-193	BOT or EOT Encode ID of the sample before
+open-main-all-16of40-backward	sweep-windows-049	BOT or EOT Encode ID of the sample before
+open-main-all-16of40-forward	program-band-09-model-2	Default Channel of an earlier sample
+open-main-all-16of40-forward	sweep-long-077	BOT or EOT Encode ID of the sample before
+open-main-all-16of40-forward	sweep-long-117	BOT or EOT Encode ID of the sample before
+open-main-all-16of40-forward	sweep-long-157	BOT or EOT Encode ID of the sample before
+open-main-all-16of40-forward	sweep-long-197	BOT or EOT Encode ID of the sample before
+open-main-all-16of40-forward	sweep-long-237	BOT or EOT Encode ID of the sample before
+open-main-all-17of40-backward	sweep-long-032	BOT or EOT Encode ID of the sample before
+open-main-all-17of40-backward	sweep-long-072	BOT or EOT Encode ID of the sample before
+open-main-all-17of40-backward	sweep-long-112	BOT or EOT Encode ID of the sample before
+open-main-all-17of40-backward	sweep-long-152	BOT or EOT Encode ID of the sample before
+open-main-all-17of40-backward	sweep-long-192	BOT or EOT Encode ID of the sample before
+open-main-all-17of40-backward	sweep-windows-048	BOT or EOT Encode ID of the sample before
+open-main-all-17of40-forward	sweep-long-078	BOT or EOT Encode ID of the sample before
+open-main-all-17of40-forward	sweep-long-118	BOT or EOT Encode ID of the sample before
+open-main-all-17of40-forward	sweep-long-158	BOT or EOT Encode ID of the sample before
+open-main-all-17of40-forward	sweep-long-198	BOT or EOT Encode ID of the sample before
+open-main-all-17of40-forward	sweep-long-238	BOT or EOT Encode ID of the sample before
+open-main-all-18of40-backward	sweep-long-031	BOT or EOT Encode ID of the sample before
+open-main-all-18of40-backward	sweep-long-071	BOT or EOT Encode ID of the sample before
+open-main-all-18of40-backward	sweep-long-111	BOT or EOT Encode ID of the sample before
+open-main-all-18of40-backward	sweep-long-151	BOT or EOT Encode ID of the sample before
+open-main-all-18of40-backward	sweep-long-191	BOT or EOT Encode ID of the sample before
+open-main-all-18of40-backward	sweep-windows-047	BOT or EOT Encode ID of the sample before
+open-main-all-18of40-forward	sweep-long-079	BOT or EOT Encode ID of the sample before
+open-main-all-18of40-forward	sweep-long-119	BOT or EOT Encode ID of the sample before
+open-main-all-18of40-forward	sweep-long-159	BOT or EOT Encode ID of the sample before
+open-main-all-18of40-forward	sweep-long-199	BOT or EOT Encode ID of the sample before
+open-main-all-18of40-forward	sweep-long-239	BOT or EOT Encode ID of the sample before
+open-main-all-19of40-backward	sweep-long-030	BOT or EOT Encode ID of the sample before
+open-main-all-19of40-backward	sweep-long-070	BOT or EOT Encode ID of the sample before
+open-main-all-19of40-backward	sweep-long-110	BOT or EOT Encode ID of the sample before
+open-main-all-19of40-backward	sweep-long-150	BOT or EOT Encode ID of the sample before
+open-main-all-19of40-backward	sweep-long-190	BOT or EOT Encode ID of the sample before
+open-main-all-19of40-backward	sweep-windows-046	BOT or EOT Encode ID of the sample before
+open-main-all-19of40-forward	sweep-long-080	BOT or EOT Encode ID of the sample before
+open-main-all-19of40-forward	sweep-long-120	BOT or EOT Encode ID of the sample before
+open-main-all-19of40-forward	sweep-long-160	BOT or EOT Encode ID of the sample before
+open-main-all-19of40-forward	sweep-long-200	BOT or EOT Encode ID of the sample before
+open-main-all-19of40-forward	sweep-long-240	BOT or EOT Encode ID of the sample before
+open-main-all-1of40-backward	sweep-long-008	BOT or EOT Encode ID of the sample before
+open-main-all-1of40-backward	sweep-long-048	BOT or EOT Encode ID of the sample before
+open-main-all-1of40-backward	sweep-long-088	BOT or EOT Encode ID of the sample before
+open-main-all-1of40-backward	sweep-long-128	BOT or EOT Encode ID of the sample before
+open-main-all-1of40-backward	sweep-long-168	BOT or EOT Encode ID of the sample before
+open-main-all-1of40-backward	sweep-long-208	BOT or EOT Encode ID of the sample before
+open-main-all-1of40-backward	sweep-windows-024	BOT or EOT Encode ID of the sample before
+open-main-all-1of40-forward	sweep-long-062	BOT or EOT Encode ID of the sample before
+open-main-all-1of40-forward	sweep-long-102	BOT or EOT Encode ID of the sample before
+open-main-all-1of40-forward	sweep-long-142	BOT or EOT Encode ID of the sample before
+open-main-all-1of40-forward	sweep-long-182	BOT or EOT Encode ID of the sample before
+open-main-all-1of40-forward	sweep-long-222	BOT or EOT Encode ID of the sample before
+open-main-all-1of40-forward	sweep-pause-025	BOT or EOT Encode ID of the sample before
+open-main-all-20of40-backward	sweep-long-029	BOT or EOT Encode ID of the sample before
+open-main-all-20of40-backward	sweep-long-069	BOT or EOT Encode ID of the sample before
+open-main-all-20of40-backward	sweep-long-109	BOT or EOT Encode ID of the sample before
+open-main-all-20of40-backward	sweep-long-149	BOT or EOT Encode ID of the sample before
+open-main-all-20of40-backward	sweep-long-189	BOT or EOT Encode ID of the sample before
+open-main-all-20of40-backward	sweep-windows-045	BOT or EOT Encode ID of the sample before
+open-main-all-20of40-forward	sweep-long-041	BOT or EOT Encode ID of the sample before
+open-main-all-20of40-forward	sweep-long-081	BOT or EOT Encode ID of the sample before
+open-main-all-20of40-forward	sweep-long-121	BOT or EOT Encode ID of the sample before
+open-main-all-20of40-forward	sweep-long-161	BOT or EOT Encode ID of the sample before
+open-main-all-20of40-forward	sweep-long-201	BOT or EOT Encode ID of the sample before
+open-main-all-20of40-forward	sweep-long-241	BOT or EOT Encode ID of the sample before
+open-main-all-21of40-backward	sweep-long-028	BOT or EOT Encode ID of the sample before
+open-main-all-21of40-backward	sweep-long-068	BOT or EOT Encode ID of the sample before
+open-main-all-21of40-backward	sweep-long-108	BOT or EOT Encode ID of the sample before
+open-main-all-21of40-backward	sweep-long-148	BOT or EOT Encode ID of the sample before
+open-main-all-21of40-backward	sweep-long-188	BOT or EOT Encode ID of the sample before
+open-main-all-21of40-backward	sweep-windows-044	BOT or EOT Encode ID of the sample before
+open-main-all-21of40-forward	sweep-long-042	BOT or EOT Encode ID of the sample before
+open-main-all-21of40-forward	sweep-long-082	BOT or EOT Encode ID of the sample before
+open-main-all-21of40-forward	sweep-long-122	BOT or EOT Encode ID of the sample before
+open-main-all-21of40-forward	sweep-long-162	BOT or EOT Encode ID of the sample before
+open-main-all-21of40-forward	sweep-long-202	BOT or EOT Encode ID of the sample before
+open-main-all-21of40-forward	sweep-long-242	BOT or EOT Encode ID of the sample before
+open-main-all-22of40-backward	sweep-long-027	BOT or EOT Encode ID of the sample before
+open-main-all-22of40-backward	sweep-long-067	BOT or EOT Encode ID of the sample before
+open-main-all-22of40-backward	sweep-long-107	BOT or EOT Encode ID of the sample before
+open-main-all-22of40-backward	sweep-long-147	BOT or EOT Encode ID of the sample before
+open-main-all-22of40-backward	sweep-long-187	BOT or EOT Encode ID of the sample before
+open-main-all-22of40-backward	sweep-windows-043	BOT or EOT Encode ID of the sample before
+open-main-all-22of40-forward	sweep-long-043	BOT or EOT Encode ID of the sample before
+open-main-all-22of40-forward	sweep-long-083	BOT or EOT Encode ID of the sample before
+open-main-all-22of40-forward	sweep-long-123	BOT or EOT Encode ID of the sample before
+open-main-all-22of40-forward	sweep-long-163	BOT or EOT Encode ID of the sample before
+open-main-all-22of40-forward	sweep-long-203	BOT or EOT Encode ID of the sample before
+open-main-all-22of40-forward	sweep-long-243	BOT or EOT Encode ID of the sample before
+open-main-all-23of40-backward	sweep-long-026	BOT or EOT Encode ID of the sample before
+open-main-all-23of40-backward	sweep-long-066	BOT or EOT Encode ID of the sample before
+open-main-all-23of40-backward	sweep-long-106	BOT or EOT Encode ID of the sample before
+open-main-all-23of40-backward	sweep-long-146	BOT or EOT Encode ID of the sample before
+open-main-all-23of40-backward	sweep-long-186	BOT or EOT Encode ID of the sample before
+open-main-all-23of40-backward	sweep-windows-042	BOT or EOT Encode ID of the sample before
+open-main-all-23of40-forward	sweep-long-044	BOT or EOT Encode ID of the sample before
+open-main-all-23of40-forward	sweep-long-084	BOT or EOT Encode ID of the sample before
+open-main-all-23of40-forward	sweep-long-124	BOT or EOT Encode ID of the sample before
+open-main-all-23of40-forward	sweep-long-164	BOT or EOT Encode ID of the sample before
+open-main-all-23of40-forward	sweep-long-204	BOT or EOT Encode ID of the sample before
+open-main-all-23of40-forward	sweep-long-244	BOT or EOT Encode ID of the sample before
+open-main-all-24of40-backward	sweep-long-025	BOT or EOT Encode ID of the sample before
+open-main-all-24of40-backward	sweep-long-065	BOT or EOT Encode ID of the sample before
+open-main-all-24of40-backward	sweep-long-105	BOT or EOT Encode ID of the sample before
+open-main-all-24of40-backward	sweep-long-145	BOT or EOT Encode ID of the sample before
+open-main-all-24of40-backward	sweep-long-185	BOT or EOT Encode ID of the sample before
+open-main-all-24of40-backward	sweep-windows-041	BOT or EOT Encode ID of the sample before
+open-main-all-24of40-forward	sweep-long-045	BOT or EOT Encode ID of the sample before
+open-main-all-24of40-forward	sweep-long-085	BOT or EOT Encode ID of the sample before
+open-main-all-24of40-forward	sweep-long-125	BOT or EOT Encode ID of the sample before
+open-main-all-24of40-forward	sweep-long-165	BOT or EOT Encode ID of the sample before
+open-main-all-24of40-forward	sweep-long-205	BOT or EOT Encode ID of the sample before
+open-main-all-24of40-forward	sweep-long-245	BOT or EOT Encode ID of the sample before
+open-main-all-25of40-backward	sweep-long-024	BOT or EOT Encode ID of the sample before
+open-main-all-25of40-backward	sweep-long-064	BOT or EOT Encode ID of the sample before
+open-main-all-25of40-backward	sweep-long-104	BOT or EOT Encode ID of the sample before
+open-main-all-25of40-backward	sweep-long-144	BOT or EOT Encode ID of the sample before
+open-main-all-25of40-backward	sweep-long-184	BOT or EOT Encode ID of the sample before
+open-main-all-25of40-backward	sweep-windows-040	BOT or EOT Encode ID of the sample before
+open-main-all-25of40-forward	sweep-long-046	BOT or EOT Encode ID of the sample before
+open-main-all-25of40-forward	sweep-long-086	BOT or EOT Encode ID of the sample before
+open-main-all-25of40-forward	sweep-long-126	BOT or EOT Encode ID of the sample before
+open-main-all-25of40-forward	sweep-long-166	BOT or EOT Encode ID of the sample before
+open-main-all-25of40-forward	sweep-long-206	BOT or EOT Encode ID of the sample before
+open-main-all-25of40-forward	sweep-long-246	BOT or EOT Encode ID of the sample before
+open-main-all-26of40-backward	sweep-long-023	BOT or EOT Encode ID of the sample before
+open-main-all-26of40-backward	sweep-long-063	BOT or EOT Encode ID of the sample before
+open-main-all-26of40-backward	sweep-long-103	BOT or EOT Encode ID of the sample before
+open-main-all-26of40-backward	sweep-long-143	BOT or EOT Encode ID of the sample before
+open-main-all-26of40-backward	sweep-long-183	BOT or EOT Encode ID of the sample before
+open-main-all-26of40-backward	sweep-windows-039	BOT or EOT Encode ID of the sample before
+open-main-all-26of40-forward	sweep-long-047	BOT or EOT Encode ID of the sample before
+open-main-all-26of40-forward	sweep-long-087	BOT or EOT Encode ID of the sample before
+open-main-all-26of40-forward	sweep-long-127	BOT or EOT Encode ID of the sample before
+open-main-all-26of40-forward	sweep-long-167	BOT or EOT Encode ID of the sample before
+open-main-all-26of40-forward	sweep-long-207	BOT or EOT Encode ID of the sample before
+open-main-all-26of40-forward	sweep-long-247	BOT or EOT Encode ID of the sample before
+open-main-all-27of40-backward	sweep-long-022	BOT or EOT Encode ID of the sample before
+open-main-all-27of40-backward	sweep-long-062	BOT or EOT Encode ID of the sample before
+open-main-all-27of40-backward	sweep-long-102	BOT or EOT Encode ID of the sample before
+open-main-all-27of40-backward	sweep-long-142	BOT or EOT Encode ID of the sample before
+open-main-all-27of40-backward	sweep-long-182	BOT or EOT Encode ID of the sample before
+open-main-all-27of40-backward	sweep-windows-038	BOT or EOT Encode ID of the sample before
+open-main-all-27of40-forward	sweep-long-048	BOT or EOT Encode ID of the sample before
+open-main-all-27of40-forward	sweep-long-088	BOT or EOT Encode ID of the sample before
+open-main-all-27of40-forward	sweep-long-128	BOT or EOT Encode ID of the sample before
+open-main-all-27of40-forward	sweep-long-168	BOT or EOT Encode ID of the sample before
+open-main-all-27of40-forward	sweep-long-208	BOT or EOT Encode ID of the sample before
+open-main-all-27of40-forward	sweep-long-248	BOT or EOT Encode ID of the sample before
+open-main-all-28of40-backward	sweep-long-021	BOT or EOT Encode ID of the sample before
+open-main-all-28of40-backward	sweep-long-061	BOT or EOT Encode ID of the sample before
+open-main-all-28of40-backward	sweep-long-101	BOT or EOT Encode ID of the sample before
+open-main-all-28of40-backward	sweep-long-141	BOT or EOT Encode ID of the sample before
+open-main-all-28of40-backward	sweep-long-181	BOT or EOT Encode ID of the sample before
+open-main-all-28of40-backward	sweep-windows-037	BOT or EOT Encode ID of the sample before
+open-main-all-28of40-forward	sweep-long-049	BOT or EOT Encode ID of the sample before
+open-main-all-28of40-forward	sweep-long-089	BOT or EOT Encode ID of the sample before
+open-main-all-28of40-forward	sweep-long-129	BOT or EOT Encode ID of the sample before
+open-main-all-28of40-forward	sweep-long-169	BOT or EOT Encode ID of the sample before
+open-main-all-28of40-forward	sweep-long-209	BOT or EOT Encode ID of the sample before
+open-main-all-28of40-forward	sweep-long-249	BOT or EOT Encode ID of the sample before
+open-main-all-29of40-backward	sweep-long-020	BOT or EOT Encode ID of the sample before
+open-main-all-29of40-backward	sweep-long-060	BOT or EOT Encode ID of the sample before
+open-main-all-29of40-backward	sweep-long-100	BOT or EOT Encode ID of the sample before
+open-main-all-29of40-backward	sweep-long-140	BOT or EOT Encode ID of the sample before
+open-main-all-29of40-backward	sweep-long-180	BOT or EOT Encode ID of the sample before
+open-main-all-29of40-backward	sweep-windows-036	BOT or EOT Encode ID of the sample before
+open-main-all-29of40-forward	sweep-long-050	BOT or EOT Encode ID of the sample before
+open-main-all-29of40-forward	sweep-long-090	BOT or EOT Encode ID of the sample before
+open-main-all-29of40-forward	sweep-long-130	BOT or EOT Encode ID of the sample before
+open-main-all-29of40-forward	sweep-long-170	BOT or EOT Encode ID of the sample before
+open-main-all-29of40-forward	sweep-long-210	BOT or EOT Encode ID of the sample before
+open-main-all-29of40-forward	sweep-long-250	BOT or EOT Encode ID of the sample before
+open-main-all-2of40-backward	sweep-long-007	BOT or EOT Encode ID of the sample before
+open-main-all-2of40-backward	sweep-long-047	BOT or EOT Encode ID of the sample before
+open-main-all-2of40-backward	sweep-long-087	BOT or EOT Encode ID of the sample before
+open-main-all-2of40-backward	sweep-long-127	BOT or EOT Encode ID of the sample before
+open-main-all-2of40-backward	sweep-long-167	BOT or EOT Encode ID of the sample before
+open-main-all-2of40-backward	sweep-long-207	BOT or EOT Encode ID of the sample before
+open-main-all-2of40-backward	sweep-windows-023	BOT or EOT Encode ID of the sample before
+open-main-all-2of40-forward	sweep-long-063	BOT or EOT Encode ID of the sample before
+open-main-all-2of40-forward	sweep-long-103	BOT or EOT Encode ID of the sample before
+open-main-all-2of40-forward	sweep-long-143	BOT or EOT Encode ID of the sample before
+open-main-all-2of40-forward	sweep-long-183	BOT or EOT Encode ID of the sample before
+open-main-all-2of40-forward	sweep-long-223	BOT or EOT Encode ID of the sample before
+open-main-all-30of40-backward	sweep-long-019	BOT or EOT Encode ID of the sample before
+open-main-all-30of40-backward	sweep-long-059	BOT or EOT Encode ID of the sample before
+open-main-all-30of40-backward	sweep-long-099	BOT or EOT Encode ID of the sample before
+open-main-all-30of40-backward	sweep-long-139	BOT or EOT Encode ID of the sample before
+open-main-all-30of40-backward	sweep-long-179	BOT or EOT Encode ID of the sample before
+open-main-all-30of40-backward	sweep-windows-035	BOT or EOT Encode ID of the sample before
+open-main-all-30of40-forward	sweep-long-051	BOT or EOT Encode ID of the sample before
+open-main-all-30of40-forward	sweep-long-091	BOT or EOT Encode ID of the sample before
+open-main-all-30of40-forward	sweep-long-131	BOT or EOT Encode ID of the sample before
+open-main-all-30of40-forward	sweep-long-171	BOT or EOT Encode ID of the sample before
+open-main-all-30of40-forward	sweep-long-211	BOT or EOT Encode ID of the sample before
+open-main-all-30of40-forward	sweep-long-251	BOT or EOT Encode ID of the sample before
+open-main-all-31of40-backward	sweep-long-018	BOT or EOT Encode ID of the sample before
+open-main-all-31of40-backward	sweep-long-058	BOT or EOT Encode ID of the sample before
+open-main-all-31of40-backward	sweep-long-098	BOT or EOT Encode ID of the sample before
+open-main-all-31of40-backward	sweep-long-138	BOT or EOT Encode ID of the sample before
+open-main-all-31of40-backward	sweep-long-178	BOT or EOT Encode ID of the sample before
+open-main-all-31of40-backward	sweep-windows-034	BOT or EOT Encode ID of the sample before
+open-main-all-31of40-forward	sweep-long-052	BOT or EOT Encode ID of the sample before
+open-main-all-31of40-forward	sweep-long-092	BOT or EOT Encode ID of the sample before
+open-main-all-31of40-forward	sweep-long-132	BOT or EOT Encode ID of the sample before
+open-main-all-31of40-forward	sweep-long-172	BOT or EOT Encode ID of the sample before
+open-main-all-31of40-forward	sweep-long-212	BOT or EOT Encode ID of the sample before
+open-main-all-31of40-forward	sweep-long-252	BOT or EOT Encode ID of the sample before
+open-main-all-32of40-backward	sweep-long-017	BOT or EOT Encode ID of the sample before
+open-main-all-32of40-backward	sweep-long-057	BOT or EOT Encode ID of the sample before
+open-main-all-32of40-backward	sweep-long-097	BOT or EOT Encode ID of the sample before
+open-main-all-32of40-backward	sweep-long-137	BOT or EOT Encode ID of the sample before
+open-main-all-32of40-backward	sweep-long-177	BOT or EOT Encode ID of the sample before
+open-main-all-32of40-backward	sweep-windows-033	BOT or EOT Encode ID of the sample before
+open-main-all-32of40-forward	sweep-long-053	BOT or EOT Encode ID of the sample before
+open-main-all-32of40-forward	sweep-long-093	BOT or EOT Encode ID of the sample before
+open-main-all-32of40-forward	sweep-long-133	BOT or EOT Encode ID of the sample before
+open-main-all-32of40-forward	sweep-long-173	BOT or EOT Encode ID of the sample before
+open-main-all-32of40-forward	sweep-long-213	BOT or EOT Encode ID of the sample before
+open-main-all-32of40-forward	sweep-long-253	BOT or EOT Encode ID of the sample before
+open-main-all-33of40-backward	sweep-long-016	BOT or EOT Encode ID of the sample before
+open-main-all-33of40-backward	sweep-long-056	BOT or EOT Encode ID of the sample before
+open-main-all-33of40-backward	sweep-long-096	BOT or EOT Encode ID of the sample before
+open-main-all-33of40-backward	sweep-long-136	BOT or EOT Encode ID of the sample before
+open-main-all-33of40-backward	sweep-long-176	BOT or EOT Encode ID of the sample before
+open-main-all-33of40-backward	sweep-long-216	BOT or EOT Encode ID of the sample before
+open-main-all-33of40-backward	sweep-windows-032	BOT or EOT Encode ID of the sample before
+open-main-all-33of40-forward	sweep-long-054	BOT or EOT Encode ID of the sample before
+open-main-all-33of40-forward	sweep-long-094	BOT or EOT Encode ID of the sample before
+open-main-all-33of40-forward	sweep-long-134	BOT or EOT Encode ID of the sample before
+open-main-all-33of40-forward	sweep-long-174	BOT or EOT Encode ID of the sample before
+open-main-all-33of40-forward	sweep-long-214	BOT or EOT Encode ID of the sample before
+open-main-all-33of40-forward	sweep-long-254	BOT or EOT Encode ID of the sample before
+open-main-all-34of40-backward	sweep-long-015	BOT or EOT Encode ID of the sample before
+open-main-all-34of40-backward	sweep-long-055	BOT or EOT Encode ID of the sample before
+open-main-all-34of40-backward	sweep-long-095	BOT or EOT Encode ID of the sample before
+open-main-all-34of40-backward	sweep-long-135	BOT or EOT Encode ID of the sample before
+open-main-all-34of40-backward	sweep-long-175	BOT or EOT Encode ID of the sample before
+open-main-all-34of40-backward	sweep-long-215	BOT or EOT Encode ID of the sample before
+open-main-all-34of40-backward	sweep-windows-031	BOT or EOT Encode ID of the sample before
+open-main-all-34of40-forward	sweep-long-055	BOT or EOT Encode ID of the sample before
+open-main-all-34of40-forward	sweep-long-095	BOT or EOT Encode ID of the sample before
+open-main-all-34of40-forward	sweep-long-135	BOT or EOT Encode ID of the sample before
+open-main-all-34of40-forward	sweep-long-175	BOT or EOT Encode ID of the sample before
+open-main-all-34of40-forward	sweep-long-215	BOT or EOT Encode ID of the sample before
+open-main-all-34of40-forward	sweep-long-255	BOT or EOT Encode ID of the sample before
+open-main-all-35of40-backward	sweep-long-014	BOT or EOT Encode ID of the sample before
+open-main-all-35of40-backward	sweep-long-054	BOT or EOT Encode ID of the sample before
+open-main-all-35of40-backward	sweep-long-094	BOT or EOT Encode ID of the sample before
+open-main-all-35of40-backward	sweep-long-134	BOT or EOT Encode ID of the sample before
+open-main-all-35of40-backward	sweep-long-174	BOT or EOT Encode ID of the sample before
+open-main-all-35of40-backward	sweep-long-214	BOT or EOT Encode ID of the sample before
+open-main-all-35of40-backward	sweep-windows-030	BOT or EOT Encode ID of the sample before
+open-main-all-35of40-forward	sweep-long-056	BOT or EOT Encode ID of the sample before
+open-main-all-35of40-forward	sweep-long-096	BOT or EOT Encode ID of the sample before
+open-main-all-35of40-forward	sweep-long-136	BOT or EOT Encode ID of the sample before
+open-main-all-35of40-forward	sweep-long-176	BOT or EOT Encode ID of the sample before
+open-main-all-35of40-forward	sweep-long-216	BOT or EOT Encode ID of the sample before
+open-main-all-35of40-forward	sweep-long-256	BOT or EOT Encode ID of the sample before
+open-main-all-36of40-backward	sweep-long-013	BOT or EOT Encode ID of the sample before
+open-main-all-36of40-backward	sweep-long-053	BOT or EOT Encode ID of the sample before
+open-main-all-36of40-backward	sweep-long-093	BOT or EOT Encode ID of the sample before
+open-main-all-36of40-backward	sweep-long-133	BOT or EOT Encode ID of the sample before
+open-main-all-36of40-backward	sweep-long-173	BOT or EOT Encode ID of the sample before
+open-main-all-36of40-backward	sweep-long-213	BOT or EOT Encode ID of the sample before
+open-main-all-36of40-backward	sweep-windows-029	BOT or EOT Encode ID of the sample before
+open-main-all-36of40-forward	sweep-long-057	BOT or EOT Encode ID of the sample before
+open-main-all-36of40-forward	sweep-long-097	BOT or EOT Encode ID of the sample before
+open-main-all-36of40-forward	sweep-long-137	BOT or EOT Encode ID of the sample before
+open-main-all-36of40-forward	sweep-long-177	BOT or EOT Encode ID of the sample before
+open-main-all-36of40-forward	sweep-long-217	BOT or EOT Encode ID of the sample before
+open-main-all-37of40-backward	sweep-long-012	BOT or EOT Encode ID of the sample before
+open-main-all-37of40-backward	sweep-long-052	BOT or EOT Encode ID of the sample before
+open-main-all-37of40-backward	sweep-long-092	BOT or EOT Encode ID of the sample before
+open-main-all-37of40-backward	sweep-long-132	BOT or EOT Encode ID of the sample before
+open-main-all-37of40-backward	sweep-long-172	BOT or EOT Encode ID of the sample before
+open-main-all-37of40-backward	sweep-long-212	BOT or EOT Encode ID of the sample before
+open-main-all-37of40-backward	sweep-windows-028	BOT or EOT Encode ID of the sample before
+open-main-all-37of40-forward	sweep-long-058	BOT or EOT Encode ID of the sample before
+open-main-all-37of40-forward	sweep-long-098	BOT or EOT Encode ID of the sample before
+open-main-all-37of40-forward	sweep-long-138	BOT or EOT Encode ID of the sample before
+open-main-all-37of40-forward	sweep-long-178	BOT or EOT Encode ID of the sample before
+open-main-all-37of40-forward	sweep-long-218	BOT or EOT Encode ID of the sample before
+open-main-all-38of40-backward	single-5tone-Information_Function_Option-b	BOT or EOT Encode ID of the sample before
+open-main-all-38of40-backward	sweep-long-011	BOT or EOT Encode ID of the sample before
+open-main-all-38of40-backward	sweep-long-051	BOT or EOT Encode ID of the sample before
+open-main-all-38of40-backward	sweep-long-091	BOT or EOT Encode ID of the sample before
+open-main-all-38of40-backward	sweep-long-131	BOT or EOT Encode ID of the sample before
+open-main-all-38of40-backward	sweep-long-171	BOT or EOT Encode ID of the sample before
+open-main-all-38of40-backward	sweep-long-211	BOT or EOT Encode ID of the sample before
+open-main-all-38of40-backward	sweep-windows-027	BOT or EOT Encode ID of the sample before
+open-main-all-38of40-forward	sweep-long-059	BOT or EOT Encode ID of the sample before
+open-main-all-38of40-forward	sweep-long-099	BOT or EOT Encode ID of the sample before
+open-main-all-38of40-forward	sweep-long-139	BOT or EOT Encode ID of the sample before
+open-main-all-38of40-forward	sweep-long-179	BOT or EOT Encode ID of the sample before
+open-main-all-38of40-forward	sweep-long-219	BOT or EOT Encode ID of the sample before
+open-main-all-39of40-backward	sweep-long-010	BOT or EOT Encode ID of the sample before
+open-main-all-39of40-backward	sweep-long-050	BOT or EOT Encode ID of the sample before
+open-main-all-39of40-backward	sweep-long-090	BOT or EOT Encode ID of the sample before
+open-main-all-39of40-backward	sweep-long-130	BOT or EOT Encode ID of the sample before
+open-main-all-39of40-backward	sweep-long-170	BOT or EOT Encode ID of the sample before
+open-main-all-39of40-backward	sweep-long-210	BOT or EOT Encode ID of the sample before
+open-main-all-39of40-backward	sweep-windows-026	BOT or EOT Encode ID of the sample before
+open-main-all-39of40-forward	sweep-long-060	BOT or EOT Encode ID of the sample before
+open-main-all-39of40-forward	sweep-long-100	BOT or EOT Encode ID of the sample before
+open-main-all-39of40-forward	sweep-long-140	BOT or EOT Encode ID of the sample before
+open-main-all-39of40-forward	sweep-long-180	BOT or EOT Encode ID of the sample before
+open-main-all-39of40-forward	sweep-long-220	BOT or EOT Encode ID of the sample before
+open-main-all-3of40-backward	sweep-long-006	BOT or EOT Encode ID of the sample before
+open-main-all-3of40-backward	sweep-long-046	BOT or EOT Encode ID of the sample before
+open-main-all-3of40-backward	sweep-long-086	BOT or EOT Encode ID of the sample before
+open-main-all-3of40-backward	sweep-long-126	BOT or EOT Encode ID of the sample before
+open-main-all-3of40-backward	sweep-long-166	BOT or EOT Encode ID of the sample before
+open-main-all-3of40-backward	sweep-long-206	BOT or EOT Encode ID of the sample before
+open-main-all-3of40-backward	sweep-windows-022	BOT or EOT Encode ID of the sample before
+open-main-all-3of40-forward	sweep-long-064	BOT or EOT Encode ID of the sample before
+open-main-all-3of40-forward	sweep-long-104	BOT or EOT Encode ID of the sample before
+open-main-all-3of40-forward	sweep-long-144	BOT or EOT Encode ID of the sample before
+open-main-all-3of40-forward	sweep-long-184	BOT or EOT Encode ID of the sample before
+open-main-all-3of40-forward	sweep-long-224	BOT or EOT Encode ID of the sample before
+open-main-all-40of40-backward	single-5tone-PTT_ID_Pause_Time_s-b	BOT or EOT Encode ID of the sample before
+open-main-all-40of40-backward	sweep-long-009	BOT or EOT Encode ID of the sample before
+open-main-all-40of40-backward	sweep-long-049	BOT or EOT Encode ID of the sample before
+open-main-all-40of40-backward	sweep-long-089	BOT or EOT Encode ID of the sample before
+open-main-all-40of40-backward	sweep-long-129	BOT or EOT Encode ID of the sample before
+open-main-all-40of40-backward	sweep-long-169	BOT or EOT Encode ID of the sample before
+open-main-all-40of40-backward	sweep-long-209	BOT or EOT Encode ID of the sample before
+open-main-all-40of40-backward	sweep-windows-025	BOT or EOT Encode ID of the sample before
+open-main-all-40of40-forward	sweep-long-061	BOT or EOT Encode ID of the sample before
+open-main-all-40of40-forward	sweep-long-101	BOT or EOT Encode ID of the sample before
+open-main-all-40of40-forward	sweep-long-141	BOT or EOT Encode ID of the sample before
+open-main-all-40of40-forward	sweep-long-181	BOT or EOT Encode ID of the sample before
+open-main-all-40of40-forward	sweep-long-221	BOT or EOT Encode ID of the sample before
+open-main-all-40of40-forward	sweep-pause-024	BOT or EOT Encode ID of the sample before
+open-main-all-4of40-backward	single-5tone-Auto_Reset_Time_s-b	BOT or EOT Encode ID of the sample before
+open-main-all-4of40-backward	sweep-long-005	BOT or EOT Encode ID of the sample before
+open-main-all-4of40-backward	sweep-long-045	BOT or EOT Encode ID of the sample before
+open-main-all-4of40-backward	sweep-long-085	BOT or EOT Encode ID of the sample before
+open-main-all-4of40-backward	sweep-long-125	BOT or EOT Encode ID of the sample before
+open-main-all-4of40-backward	sweep-long-165	BOT or EOT Encode ID of the sample before
+open-main-all-4of40-backward	sweep-long-205	BOT or EOT Encode ID of the sample before
+open-main-all-4of40-backward	sweep-windows-021	BOT or EOT Encode ID of the sample before
+open-main-all-4of40-forward	sweep-long-065	BOT or EOT Encode ID of the sample before
+open-main-all-4of40-forward	sweep-long-105	BOT or EOT Encode ID of the sample before
+open-main-all-4of40-forward	sweep-long-145	BOT or EOT Encode ID of the sample before
+open-main-all-4of40-forward	sweep-long-185	BOT or EOT Encode ID of the sample before
+open-main-all-4of40-forward	sweep-long-225	BOT or EOT Encode ID of the sample before
+open-main-all-5of40-backward	sweep-long-004	BOT or EOT Encode ID of the sample before
+open-main-all-5of40-backward	sweep-long-044	BOT or EOT Encode ID of the sample before
+open-main-all-5of40-backward	sweep-long-084	BOT or EOT Encode ID of the sample before
+open-main-all-5of40-backward	sweep-long-124	BOT or EOT Encode ID of the sample before
+open-main-all-5of40-backward	sweep-long-164	BOT or EOT Encode ID of the sample before
+open-main-all-5of40-backward	sweep-long-204	BOT or EOT Encode ID of the sample before
+open-main-all-5of40-backward	sweep-windows-020	BOT or EOT Encode ID of the sample before
+open-main-all-5of40-forward	sweep-long-066	BOT or EOT Encode ID of the sample before
+open-main-all-5of40-forward	sweep-long-106	BOT or EOT Encode ID of the sample before
+open-main-all-5of40-forward	sweep-long-146	BOT or EOT Encode ID of the sample before
+open-main-all-5of40-forward	sweep-long-186	BOT or EOT Encode ID of the sample before
+open-main-all-5of40-forward	sweep-long-226	BOT or EOT Encode ID of the sample before
+open-main-all-6of40-backward	sweep-long-003	BOT or EOT Encode ID of the sample before
+open-main-all-6of40-backward	sweep-long-043	BOT or EOT Encode ID of the sample before
+open-main-all-6of40-backward	sweep-long-083	BOT or EOT Encode ID of the sample before
+open-main-all-6of40-backward	sweep-long-123	BOT or EOT Encode ID of the sample before
+open-main-all-6of40-backward	sweep-long-163	BOT or EOT Encode ID of the sample before
+open-main-all-6of40-backward	sweep-long-203	BOT or EOT Encode ID of the sample before
+open-main-all-6of40-backward	sweep-windows-019	BOT or EOT Encode ID of the sample before
+open-main-all-6of40-forward	sweep-long-067	BOT or EOT Encode ID of the sample before
+open-main-all-6of40-forward	sweep-long-107	BOT or EOT Encode ID of the sample before
+open-main-all-6of40-forward	sweep-long-147	BOT or EOT Encode ID of the sample before
+open-main-all-6of40-forward	sweep-long-187	BOT or EOT Encode ID of the sample before
+open-main-all-6of40-forward	sweep-long-227	BOT or EOT Encode ID of the sample before
+open-main-all-7of40-backward	sweep-long-002	BOT or EOT Encode ID of the sample before
+open-main-all-7of40-backward	sweep-long-042	BOT or EOT Encode ID of the sample before
+open-main-all-7of40-backward	sweep-long-082	BOT or EOT Encode ID of the sample before
+open-main-all-7of40-backward	sweep-long-122	BOT or EOT Encode ID of the sample before
+open-main-all-7of40-backward	sweep-long-162	BOT or EOT Encode ID of the sample before
+open-main-all-7of40-backward	sweep-long-202	BOT or EOT Encode ID of the sample before
+open-main-all-7of40-backward	sweep-windows-018	BOT or EOT Encode ID of the sample before
+open-main-all-7of40-forward	sweep-long-068	BOT or EOT Encode ID of the sample before
+open-main-all-7of40-forward	sweep-long-108	BOT or EOT Encode ID of the sample before
+open-main-all-7of40-forward	sweep-long-148	BOT or EOT Encode ID of the sample before
+open-main-all-7of40-forward	sweep-long-188	BOT or EOT Encode ID of the sample before
+open-main-all-7of40-forward	sweep-long-228	BOT or EOT Encode ID of the sample before
+open-main-all-8of40-backward	sweep-long-001	BOT or EOT Encode ID of the sample before
+open-main-all-8of40-backward	sweep-long-041	BOT or EOT Encode ID of the sample before
+open-main-all-8of40-backward	sweep-long-081	BOT or EOT Encode ID of the sample before
+open-main-all-8of40-backward	sweep-long-121	BOT or EOT Encode ID of the sample before
+open-main-all-8of40-backward	sweep-long-161	BOT or EOT Encode ID of the sample before
+open-main-all-8of40-backward	sweep-long-201	BOT or EOT Encode ID of the sample before
+open-main-all-8of40-backward	sweep-windows-017	BOT or EOT Encode ID of the sample before
+open-main-all-8of40-forward	sweep-long-069	BOT or EOT Encode ID of the sample before
+open-main-all-8of40-forward	sweep-long-109	BOT or EOT Encode ID of the sample before
+open-main-all-8of40-forward	sweep-long-149	BOT or EOT Encode ID of the sample before
+open-main-all-8of40-forward	sweep-long-189	BOT or EOT Encode ID of the sample before
+open-main-all-8of40-forward	sweep-long-229	BOT or EOT Encode ID of the sample before
+open-main-all-9of40-backward	sweep-long-040	BOT or EOT Encode ID of the sample before
+open-main-all-9of40-backward	sweep-long-080	BOT or EOT Encode ID of the sample before
+open-main-all-9of40-backward	sweep-long-120	BOT or EOT Encode ID of the sample before
+open-main-all-9of40-backward	sweep-long-160	BOT or EOT Encode ID of the sample before
+open-main-all-9of40-backward	sweep-long-200	BOT or EOT Encode ID of the sample before
+open-main-all-9of40-forward	sweep-long-070	BOT or EOT Encode ID of the sample before
+open-main-all-9of40-forward	sweep-long-110	BOT or EOT Encode ID of the sample before
+open-main-all-9of40-forward	sweep-long-150	BOT or EOT Encode ID of the sample before
+open-main-all-9of40-forward	sweep-long-190	BOT or EOT Encode ID of the sample before
+open-main-all-9of40-forward	sweep-long-230	BOT or EOT Encode ID of the sample before
+open-second-single_pair_program-1of7-backward	single-5tone-Side_Tone-b	BOT or EOT Encode ID of the sample before
+open-second-single_pair_program-2of7-backward	needed-5tone-35	BOT or EOT Encode ID of the sample before
+open-second-single_pair_program-2of7-forward	single-5tone-BOT_Time_Of_Tone_ms-b	BOT or EOT Encode ID of the sample before
+open-second-single_pair_program-3of7-backward	single-5tone-First_Tone_Length_After_Stop_ms-b	BOT or EOT Encode ID of the sample before
+open-second-single_pair_program-4of7-backward	single-5tone-EOT_Encode_ID-b	BOT or EOT Encode ID of the sample before
+open-second-single_pair_program-5of7-backward	single-5tone-EOT_Encode_ID-a	BOT or EOT Encode ID of the sample before
+open-second-single_pair_program-6of7-forward	program-band-04-model-1	Default Channel of an earlier sample
+open-second-single_pair_program-6of7-forward	program-band-04-model-2	Default Channel of an earlier sample
+open-second-single_pair_program-6of7-forward	program-band-11-model-1	Default Channel of an earlier sample
+open-second-single_pair_program-6of7-forward	program-band-11-model-2	Default Channel of an earlier sample
+open-second-single_pair_program-6of7-forward	program-band-14-filled	Default Channel of an earlier sample
+open-second-single_pair_program-6of7-forward	single-5tone-EOT_Time_Of_Tone_ms-b	BOT or EOT Encode ID of the sample before
+open-second-single_pair_program-7of7-backward	single-5tone-BOT_Encode_ID-a	BOT or EOT Encode ID of the sample before
+open-second-single_pair_program-7of7-backward	single-5tone-Stop_Code-b	BOT or EOT Encode ID of the sample before
+open-second-single_pair_program-7of7-forward	program-band-01-channels	Default Channel of an earlier sample
+open-second-single_pair_program-7of7-forward	program-band-05-model-1	Default Channel of an earlier sample
+open-second-single_pair_program-7of7-forward	program-band-05-model-2	Default Channel of an earlier sample
+open-second-single_pair_program-7of7-forward	program-band-12-model-1	Default Channel of an earlier sample
+open-second-single_pair_program-7of7-forward	program-band-12-model-2	Default Channel of an earlier sample
+open-second-single_pair_program-7of7-forward	program-new-after-filled	Default Channel of an earlier sample

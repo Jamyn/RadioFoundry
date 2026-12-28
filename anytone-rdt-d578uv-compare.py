@@ -7,6 +7,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 def rows(path):
     with open(path, encoding='utf-8', newline='') as f: r = list(csv.reader(f, delimiter='\t', quoting=csv.QUOTE_NONE))
     return [dict(zip(r[0], x)) for x in r[1:]]
+def left_out(here=HERE):
+    """{(job, sample)} of files that don't count, from the lists on the branch; the reasons are in anytone-rdt-d578uv-deviations.md"""
+    return {(r['job'], r['sample']) for f in ('anytone-rdt-d578uv-left-out.tsv', 'anytone-rdt-d578uv-left-out-held-back.tsv') if os.path.exists(f'{here}/{f}') for r in rows(f'{here}/{f}')}
 def join(tables):
     """tables: (order, rows). Gives {sample: {order: row}}; the baselines, which every job makes, must be the same in all jobs"""
     out = {}
@@ -22,12 +25,12 @@ def verdict(two, once=False):
     a, b = (two.get(o, {}).get('sha256') for o in ('forward', 'backward'))
     return 'one runner' if once and (a or b) and not (a and b) and 'failed' not in (a, b) else 'missing' if not a or not b else 'failed' if 'failed' in (a, b) else 'same' if a == b and len(a) == 64 else 'differs'
 def main():
-    found, out = sys.argv[1:3]; os.makedirs(out, exist_ok=True); sets = {}; once = set(); bad = 0
+    found, out = sys.argv[1:3]; os.makedirs(out, exist_ok=True); sets = {}; once = set(); bad = 0; no = left_out()
     for d in sorted(os.listdir(found)):                       # public-<kind>-<build>-...-<order>
         _, kind, build, *_, order = d.split('-')
         for f in sorted(os.listdir(f'{found}/{d}')):
             if f.endswith('.tsv'):
-                rs = rows(f'{found}/{d}/{f}'); sets.setdefault((kind, build), []).append((order, rs))
+                rs = [r for r in rows(f'{found}/{d}/{f}') if (d[7:], r['sample']) not in no]; sets.setdefault((kind, build), []).append((order, rs))
                 if '-again-' in d: once |= {(kind, build, r['sample']) for r in rs}
     for (kind, build), tables in sets.items():
         all = join(tables); held = kind == 'held'; head = ['sample', 'sha256', 'result'] if held else ['sample', 'group', 'sha256', 'size', 'baseline', 'result', 'other_sha256', 'attempts', 'saved_again', 'build', 'program_sha256', 'installer_sha256', 'windows', 'code_page', 'locale', 'commit', 'run']; count = {}

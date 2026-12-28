@@ -335,15 +335,17 @@ def p_make(c, what, part, few, then='none', groups='all'):
 def p_left(c, twice, *names):
     """whether something of a sample is still there in the next one: pairs of samples, made one after the other, with one new start of the CPS between them or with two"""
     M = importlib.import_module('anytone-rdt-d578uv-make'); P = M.importlib.import_module('anytone-rdt-d578uv-samples'); xs = {x['id']: x for x in P.samples('open')}; c.close(); m = M.Maker(sys.argv[1], D + '\\left'); m.twice = twice == 'two'
-    for d in ('samples', 'exports', 'pictures', 'records'): os.makedirs(f'{m.out}\\{d}', exist_ok=True)
-    f = 'single-5tone-'; pairs = {'single': [(f + a, f + b) for a, b in (('BOT_Encode_ID-a', 'Stop_Code-b'), ('BOT_Standard-a', 'First_Tone_Length_After_Stop_ms-b'), ('BOT_Time_Of_Tone_ms-a', 'Side_Tone-b'), ('BOT_Standard-b', 'Side_Tone-a'), ('BOT_Encode_ID-b', 'Auto_Reset_Time_s-b'), ('EOT_Standard-b', 'EOT_Encode_ID-a'), ('EOT_Encode_ID-b', 'Stop_Time_Length_ms-b'))], 'sweep': [('sweep-long-020', 'sweep-long-060'), ('single-channel-Channel_Name-b', 'sweep-long-060')],
+    n = 0; f = 'single-5tone-'; pairs = {'single': [(f + a, f + b) for a, b in (('BOT_Encode_ID-a', 'Stop_Code-b'), ('BOT_Standard-a', 'First_Tone_Length_After_Stop_ms-b'), ('BOT_Time_Of_Tone_ms-a', 'Side_Tone-b'), ('BOT_Standard-b', 'Side_Tone-a'), ('BOT_Encode_ID-b', 'Auto_Reset_Time_s-b'), ('EOT_Standard-b', 'EOT_Encode_ID-a'), ('EOT_Encode_ID-b', 'Stop_Time_Length_ms-b'))], 'sweep': [('sweep-long-020', 'sweep-long-060')], 'apart': [('single-channel-Channel_Name-b', 'sweep-long-060')],
              'default': [('single-channel-Channel_Name-b', 'program-new-after-new'), ('program-default-channel-filled', 'program-new-after-new')]}
-    m.start()
+    def folder(k):
+        m.out = f'{D}\\left\\{k}'                             # a folder of its own for each sample: the CPS holds on to the last one, so it can't be deleted
+        for d in ('samples', 'exports', 'pictures', 'records'): os.makedirs(f'{m.out}\\{d}')
+    folder(n); m.start()
     for a, b in pairs[names[0]]:
         for i in (a, b):
+            n += 1; folder(n)
             for base in ('new', 'filled'): m.base(base, P.BASES[base])
             r = m.sample(xs[i], P.BASES[xs[i]['base']]); say(i, r['sha256'], 'after', a if i == b else 'another pair', r['seconds'], 'saved again', r['saved_again_same'])
-            os.remove(f"{m.out}\\samples\\{i}.rdt"); M.shutil.rmtree(f"{m.out}\\exports\\{i}")
     m.c.close(); c.start()
 def p_picker(c):
     """quick calls, and the window in which the contact of a hot key is chosen"""
