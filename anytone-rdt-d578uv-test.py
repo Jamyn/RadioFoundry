@@ -162,6 +162,15 @@ class Samples(unittest.TestCase):
         """the lists of files that don't count name jobs and samples that there are, and each only once"""
         Q = importlib.import_module('anytone-rdt-d578uv-compare'); J = importlib.import_module('anytone-rdt-d578uv-jobs'); no = Q.left_out(); ids = {k: {x['id'] for x in v} for k, v in (('open', s.open), ('held', s.held))}; s.assertEqual(len(no), 584)
         for job, sample in no: s.assertRegex(job, r'^(open|held)-(main|second|control)-[a-z_]+-\d+of\d+-(forward|backward)$'); s.assertIn(sample, ids[job.split('-')[0]])
+    def test_tables(s):
+        """the tables on the branch: every sample is there, both runners made it with the same SHA-256, and that hash is in a table that a run signed"""
+        Q = importlib.import_module('anytone-rdt-d578uv-compare'); signed = {}; more = {'baseline-new', 'baseline-filled'}
+        for d, _, fs in os.walk(Q.HERE + '/anytone-rdt-d578uv-signed-tables'):
+            for f in fs:
+                for r in Q.rows(f'{d}/{f}'): signed.setdefault((f, r['sample']), set()).update((r['sha256'], r.get('other_sha256')))
+        for name, want in (('open-main', {x['id'] for x in s.open} | more), ('held-back-main', {x['id'] for x in s.held} | {'baseline-new'}), ('open-second', None), ('open-control', None), ('open-main_second', None), ('open-main_control', None), ('held-back-second', None), ('held-back-control', None)):
+            f = f'anytone-rdt-d578uv-hashes-{name}.tsv'; rs = Q.rows(f'{Q.HERE}/{f}'); s.assertEqual({r['result'] for r in rs}, {'same'}); s.assertEqual(len(rs), len({r['sample'] for r in rs})); s.assertTrue(want is None or {r['sample'] for r in rs} == want, name)
+            for r in rs: s.assertIn(r['sha256'], signed[f, r['sample']])
     def test_shares(s):
         for back in (False, True): s.assertEqual(sorted(x['id'] for i in range(7) for x in s.M.share(s.open, (i, 7), back)), sorted(x['id'] for x in s.open))
         last = [[bool([1 for st in x['steps'] if st[0] == 'default-channel']) for x in s.M.share(s.open, (i, 7), back)] for i in range(7) for back in (False, True)]; s.assertTrue(all(q == sorted(q) for q in last) and any(map(any, last)))

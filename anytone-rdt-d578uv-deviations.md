@@ -37,6 +37,9 @@ In the sweeps the choice that counts is the one under `entered` in the record of
 
 What a run couldn't make is made in a later run, and only that. So the two runners of a sample can belong to two runs: `records-Channel-count-3999` and `-4000` are made again only for the runner that failed. A sample is still accepted only if both files have the same SHA-256. The tables name both runs then.
 
+Four runs make up the result: 52133985495 (commit 030ebb3), 52225165434 (26ce609), 52229731833 (0e4ee09) and 52283302419 (9383454). Each signed its own tables; they are in `anytone-rdt-d578uv-signed-tables/`, unchanged. The tables `anytone-rdt-d578uv-hashes-*.tsv` put them together with `anytone-rdt-d578uv-compare.py`, without the files that don't count (section 5).
+These aren't signed themselves. A test checks that each hash in them is in a signed table.
+
 ## 5. The CPS is started twice before each sample (2026-12-28)
 
 In the full run 188 samples have another SHA-256 on one runner than on the other, although no step failed. Both files have the same size, and each of them that was opened and saved again stayed the same. Two causes explain all of them; which runner has the odd file follows from the samples that were made before in the same job.
