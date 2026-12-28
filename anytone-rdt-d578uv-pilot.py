@@ -347,6 +347,36 @@ def p_left(c, twice, *names):
             for base in ('new', 'filled'): m.base(base, P.BASES[base])
             r = m.sample(xs[i], P.BASES[xs[i]['base']]); say(i, r['sha256'], 'after', a if i == b else 'another pair', r['seconds'], 'saved again', r['saved_again_same'])
     m.c.close(); c.start()
+def p_menus(c, k):
+    """what the right click offers in every list, and whether Insert after Copy, Move Up, Move Down and Delete do something there, by their keys and by the menu itself. The filled baseline is opened anew each time"""
+    M = importlib.import_module('anytone-rdt-d578uv-make'); P = importlib.import_module('anytone-rdt-d578uv-samples'); c.close(); m = M.Maker(sys.argv[1], D + '\\menus'); os.makedirs(m.out + '\\pictures'); m.start()
+    for b in ('new', 'filled'): m.base(b, P.BASES[b])
+    def opened(node, row):
+        """the menu of a line, as (text, whether it is grey), without the separators"""
+        c = m.c; c.node(node); time.sleep(0.3); c.line(row, double=False); time.sleep(0.2); x, y, _, _ = W.rect(c.grid); c.mouse(x + 300, y + 25 + 20 * row, right=True); q = C.until(lambda: next((h for h in W.top(c.pid) if W.cls(h) == '#32768'), None), 3)
+        if not q: return []
+        h = W.send(q, 0x1E1); out = []
+        for i in range(C.U.GetMenuItemCount(h)):
+            b = C.W.ctypes.create_unicode_buffer(300); C.U.GetMenuStringW(h, i, b, 300, 0x400); s = C.U.GetMenuState(h, i, 0x400)
+            if not s & 0x800: out.append((b.value.replace('&', '').split('\t')[0], bool(s & 3)))
+        return out
+    def by_menu(node, row, name):
+        xs = opened(node, row); i = next((i for i, (t, grey) in enumerate(xs) if t.startswith(name) and not grey), None)
+        if i is None: C.press('esc'); time.sleep(0.2); C.press('esc'); return 'not offered'
+        for _ in range(i + 1): C.press('down'); time.sleep(0.05)
+        W.shot(f'{c.out}/{node.replace("/", "-")}-{name[:9].strip()}.png'); C.press('enter'); time.sleep(0.5); return m.c.said()
+    def go(name, f):
+        try: f()
+        except C.Terms: raise
+        except Exception as e: say(name, 'FAILED', type(e).__name__, ascii(str(e))); W.shot(f'{c.out}/failed-{name}.png'); m.start()
+    def tells(name, what, f):
+        path, base, _ = m.bases['filled']; m.clean(path, base); said = f(); p = f'{D}\\menus\\x.rdt'; m.c.save(p); say(name, what, 'like the baseline' if M.digest(p)['sha256'] == base['sha256'] else 'CHANGED', said or '')
+    for name in ('channel', 'zone', 'scan', 'roamch', 'roamzone', 'am', 'fm', 'offset', 'radioid', 'contact', 'sms', 'group', 'code', 'aes', 'arc4', 'digital', 'book')[int(k)::6]:
+        node = T.PLACES[name][0]; path, base, _ = m.bases['filled']; m.clean(path, base); say(name, 'offers', opened(node, 2)); W.shot(f'{c.out}/{name}-menu.png'); C.press('esc'); time.sleep(0.2)
+        go(name + '-insert', lambda: tells(name, 'copy 1, insert at 2', lambda: [m.do_edit(node, 1, 'ctrl', 'c'), m.do_edit(node, 2, 'ctrl', 'i')])); W.shot(f'{c.out}/{name}-inserted.png')
+        for row, what in ((3, 'Move Up'), (1, 'Move Down'), (1, 'Delete')): go(f'{name}-{what}', lambda: tells(name, f'{what} {row} by the menu', lambda: by_menu(node, row, what)))
+        go(name + '-insert-menu', lambda: tells(name, 'copy 1, insert at 2 by the menu', lambda: [by_menu(node, 1, 'Copy'), by_menu(node, 2, 'Insert')]))
+    m.c.close(); c.start()
 def p_picker(c):
     """quick calls, and the window in which the contact of a hot key is chosen"""
     start_filled(c); w = c.open('hotkey'); c.at(w, 140, 43); time.sleep(0.3); c.keep('quick')
