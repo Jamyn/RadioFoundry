@@ -61,6 +61,11 @@ What follows:
 The script didn't empty its list of typed texts between two samples. So in the records of run 52133985495, and of run 52225165434, `read_again` also holds texts of fields that only an earlier sample of the job had typed into. The texts are what the window showed, but `other` can name such a field as if it had come back otherwise.
 In these records only the fields under `entered` count in `same` and `other`. The files aren't touched by this, since the windows are read after the file was saved. It is corrected for later runs; no sample is made again because of it.
 
+## 7. 253 samples are added for Analog Alarm Time (2026-12-28)
+
+`sweep-alarm-time-001` to `-254`, without 086: Analog Alarm Time alone, one choice in each sample, on the filled baseline. The sweeps set this list together with Analog Emergency Alarm "Both", which greys it out, so all 256 of them passed it over and only the two choices of the `single` samples, 86 and 255, were held.
+The field isn't greyed out in the baselines. The added samples come after all others; there are 4090 open samples now. With them, no choice of a fixed list is left without an open sample. Fields that a sample passed over, or that a later entry in the same window changed, aren't counted there.
+
 ## What this changes
 
 Nothing in the pass rule, in the samples that are held back, or in what may be claimed.
