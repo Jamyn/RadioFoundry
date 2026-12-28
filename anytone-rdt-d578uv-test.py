@@ -147,6 +147,14 @@ class Samples(unittest.TestCase):
         finally: sys.argv = old
     def test_shares(s):
         for back in (False, True): s.assertEqual(sorted(x['id'] for i in range(7) for x in s.M.share(s.open, (i, 7), back)), sorted(x['id'] for x in s.open))
+        last = [[bool([1 for st in x['steps'] if st[0] == 'default-channel']) for x in s.M.share(s.open, (i, 7), back)] for i in range(7) for back in (False, True)]; s.assertTrue(all(q == sorted(q) for q in last) and any(map(any, last)))
+    def test_clean(s):
+        """the last file that the CPS had open when it is started for a sample is the baseline, not the sample before"""
+        did = []; m = object.__new__(s.M.Maker); m.tmp = '.'; m.twice = True; m.fresh = lambda: did.append('start'); m.c = types.SimpleNamespace(load=lambda p: did.append(p), save=lambda p: did.append('save')); old = s.M.digest; right = [False, True]
+        try:
+            s.M.digest = lambda p: dict(sha256='a' if right.pop(0) else 'b'); m.clean('base', dict(sha256='a')); s.assertEqual(did, ['start', 'base', 'start', 'base', 'save'] * 2); right[:] = [False] * 3
+            with s.assertRaises(C.Stop): m.clean('base', dict(sha256='a'))
+        finally: s.M.digest = old
     def test_no_real_callsigns(s):
         """callsigns are of forms that aren't issued: with Q or ZZ in front"""
         for x in s.open + s.held:

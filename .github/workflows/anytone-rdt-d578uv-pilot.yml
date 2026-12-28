@@ -13,8 +13,9 @@ jobs:
     runs-on: windows-2025
     strategy:
       fail-fast: false
+      max-parallel: 13
       matrix:
-        what: [watch-0of5-all, watch-1of5-all, watch-2of5-all, watch-3of5-all, watch-4of5-all, make-held-0of36-all, make-held-5of36-all, make-held-14of36-all, make-held-16of36-all, make-held-17of36-all, make-held-19of36-all, make-held-20of36-all, make-held-22of36-all]
+        what: [left-one-single, left-two-single, left-one-sweep, left-two-sweep, left-one-default, left-two-default]
     timeout-minutes: 60
     defaults:
       run:

@@ -15,7 +15,7 @@ def record_no(values):
     """which of the 16 information records of 5Tone a step has open at its end, from 0, or None"""
     v = [v for l, v in values if l == 'Information ID NO.']; return None if not v else v[-1][0] if isinstance(v[-1], (list, tuple)) else int(v[-1]) - 1
 class Maker:
-    def __init__(s, exe, out): s.exe, s.out, s.tmp = exe, out, out + '\\work'; os.makedirs(s.tmp, exist_ok=True); s.bases = {}; s.c = None; s.n = 0; s.usual = False; s.log = []
+    def __init__(s, exe, out): s.exe, s.out, s.tmp = exe, out, out + '\\work'; os.makedirs(s.tmp, exist_ok=True); s.bases = {}; s.c = None; s.n = 0; s.usual = False; s.log = []; s.twice = True
     def start(s):
         """the CPS as every sample needs it: all annex options on, names not unique allowed, no extended functions"""
         if s.c: s.c.close()
@@ -26,9 +26,11 @@ class Maker:
         else: s.c.restart()
         s.do_new()                                            # Open alone doesn't clear the AM channels, not even after a new start
     def clean(s, path, want):
-        """opens a baseline and makes sure that nothing of an earlier codeplug is in it: saved again it has to have the same SHA-256"""
+        """opens a baseline and makes sure that nothing of an earlier codeplug is in it: saved again it has to have the same SHA-256.
+        A CPS that was just started has the last file open, and New and Open leave something of that: BOT Encode ID and EOT Encode ID of 5Tone come back when that window is used, although the baseline still saves the same. So it is started twice, the second time with the baseline as its last file"""
         for _ in range(3):
-            s.fresh(); s.c.load(path); q = s.tmp + '\\check.rdt'; s.c.save(q)
+            for _ in range(2 if s.twice else 1): s.fresh(); s.c.load(path)
+            q = s.tmp + '\\check.rdt'; s.c.save(q)
             if digest(q)['sha256'] == want['sha256']: return
         raise C.Stop('the baseline is not clean')
     def step(s, what, *a): return getattr(s, 'do_' + what.replace('-', '_'))(*a)
@@ -126,7 +128,7 @@ class Maker:
         if name not in s.bases:
             s.now = 'baseline-' + name; p = f'{s.tmp}\\{name}.rdt'; s.written, s.looks, s.tables, s.friends, s.texts = [], [], [], None, {}
             s.fresh()
-            if name != 'new': s.c.load(s.bases['new'][0])
+            if name != 'new': s.clean(*s.bases['new'][:2])
             log = []; s.log = log
             for st in steps: log.append([st, s.step(*st)])
             s.c.save(p); h = digest(p); s.fresh(); s.c.load(p); again = s.read_again('baseline-' + name); bad = [(w['window'], w['row'], l) for w in again for l in w['other'] if (w['window'], l) not in KEYS]
@@ -135,7 +137,7 @@ class Maker:
         return s.bases[name]
     def sample(s, x, base_steps):
         """makes one sample and reads it back; gives its record"""
-        began = time.time(); path, base, _ = s.base(x['base'], base_steps); s.now = x['id']; s.written, s.looks, s.tables, s.friends = [], [], [], None; s.clean(path, base); r = dict(id=x['id'], base=x['base'], base_sha256=base['sha256'], steps=[]); s.c.asked_on.clear()
+        began = time.time(); path, base, _ = s.base(x['base'], base_steps); s.now = x['id']; s.written, s.looks, s.tables, s.friends, s.texts = [], [], [], None, {}; s.clean(path, base); r = dict(id=x['id'], base=x['base'], base_sha256=base['sha256'], steps=[]); s.c.asked_on.clear()
         c = s.c; s.log = r['steps']
         for st in x['steps']: r['steps'].append(dict(step=st, **s.step(*st)))
         p = f"{s.out}\\samples\\{x['id']}.rdt"; s.c.save(p); r.update(digest(p)); r['like_base'] = r['sha256'] == base['sha256']; title = W.text(s.c.main); made = time.time()
@@ -183,8 +185,9 @@ class Maker:
             same = [k for k, p in looks.items() if F.alike(c.crop(w, ('', k[0] - 28, k[1] - 6, 56, 13, None)), p)]; p = c.picture(w); open(f'{s.out}\\pictures\\{name}-table-{i}.png', 'wb').write(png(p)); c.shut(); out.append(dict(window=window, tab=tab, row='table', same=same, other=[k for k in looks if k not in same]))
         return out
 def share(samples, part, backward):
-    """the samples of one job. The second runner takes them in the opposite order and cut elsewhere, so that what a sample left behind in the CPS can't hide"""
-    i, n = part; xs = samples[::-1] if backward else samples; return xs[i::n]
+    """the samples of one job. The second runner takes them in the opposite order and cut elsewhere, so that what a sample left behind in the CPS can't hide.
+    The CPS keeps the settings of Default Channel, also when it is started anew, and later codeplugs that it makes itself get them; so the samples that change them come last"""
+    i, n = part; xs = samples[::-1] if backward else samples; return sorted(xs[i::n], key=lambda x: any(st[0] == 'default-channel' for st in x['steps']))
 def some(samples, few):
     """so many samples of each group, spread evenly over it"""
     if few == 'all': return samples

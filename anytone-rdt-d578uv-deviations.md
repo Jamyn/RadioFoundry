@@ -37,6 +37,27 @@ In the sweeps the choice that counts is the one under `entered` in the record of
 
 What a run couldn't make is made in a later run, and only that. So the two runners of a sample can belong to two runs: `records-Channel-count-3999` and `-4000` are made again only for the runner that failed. A sample is still accepted only if both files have the same SHA-256. The tables name both runs then.
 
+## 5. The CPS is started twice before each sample (2026-12-28)
+
+In the full run 188 samples have another SHA-256 on one runner than on the other, although no step failed. Both files have the same size, and each of them that was opened and saved again stayed the same. Two causes explain all of them; which runner has the odd file follows from the samples that were made before in the same job.
+
+- **5Tone.** A CPS that was just started has the last file open, and File, New and Open leave something of it. If the sample before had set BOT Encode ID or EOT Encode ID in the 5Tone window, and the next one uses that window, its file isn't the one that a CPS without that past makes. The check of the baseline before each
+  sample doesn't show it, because the baseline still saves the same as long as the window isn't used.
+- **Default Channel.** The CPS keeps what is set in this window, also when it is started anew. `program-default-channel-filled` changes it, and the codeplugs that the CPS made by itself later in the same job (File, New and Model Information) had other files.
+
+Now the CPS is started twice before a sample, with the baseline opened in between, so that the last file it had open is the baseline. Samples that change Default Channel come last in their job. The steps of the samples stay the same.
+
+What follows:
+
+- Where one runner's file was made after such a sample, only that one is left out and made again. The other one stays.
+- Where both runners made a sample after one that set these fields, both files can be the same and still hold what was left behind. The rule of the plan, two runners with the same SHA-256, doesn't notice that. These are left out and made again on both runners, also if their hashes are the same.
+- The files that are left out stay in the archives of run 52133985495 but don't count. They are listed by job and name in `anytone-rdt-d578uv-left-out.tsv`, and those that are held back in a list of their own.
+
+## 6. Records name fields that the sample didn't set (2026-12-28)
+
+The script didn't empty its list of typed texts between two samples. So in the records of run 52133985495, and of run 52225165434, `read_again` also holds texts of fields that only an earlier sample of the job had typed into. The texts are what the window showed, but `other` can name such a field as if it had come back otherwise.
+In these records only the fields under `entered` count in `same` and `other`. The files aren't touched by this, since the windows are read after the file was saved. It is corrected for later runs; no sample is made again because of it.
+
 ## What this changes
 
 Nothing in the pass rule, in the samples that are held back, or in what may be claimed.
