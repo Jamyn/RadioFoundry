@@ -177,6 +177,21 @@ class Cps:
     def edit(s, row, *keys):
         """selects a line of the list and presses keys of its own menu: delete, ctrl+c copy, x cut, v paste, i insert, u move up, d move down"""
         s.line(row, double=False); time.sleep(0.2); press(*keys); time.sleep(0.4); return s.said()
+    def offers(s, row):
+        """opens the menu of a line by a right click: (text, whether it is grey) of its items, without the separators"""
+        s.line(row, double=False); time.sleep(0.2); x, y, _, _ = W.rect(s.grid); s.mouse(x + 300, y + 25 + 20 * row, right=True); q = until(lambda: next((h for h in W.top(s.pid) if W.cls(h) == '#32768'), None), 3)
+        if not q: return []
+        h = W.send(q, 0x1E1); out = []
+        for i in range(U.GetMenuItemCount(h)):
+            b = W.ctypes.create_unicode_buffer(300); U.GetMenuStringW(h, i, b, 300, 0x400); state = U.GetMenuState(h, i, 0x400)
+            if not state & 0x800: out.append((b.value.replace('&', '').split('\t')[0], bool(state & 3)))
+        return out
+    def choose_item(s, row, name):
+        """chooses an item of that menu by its text"""
+        i = next((i for i, (t, grey) in enumerate(s.offers(row)) if t == name and not grey), None)
+        if i is None: press('esc'); time.sleep(0.2); raise Stop(f'the menu of line {row} does not offer {name}')
+        for _ in range(i + 1): press('down'); time.sleep(0.05)
+        press('enter'); time.sleep(0.5); return s.said()
     def at(s, w, x, y, **k): a, b, _, _ = W.rect(w); s.mouse(a + x, b + y, **k); time.sleep(0.12)
     def button(s, w, name):
         """presses a real button of a window by its text"""

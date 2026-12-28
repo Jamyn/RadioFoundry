@@ -66,7 +66,13 @@ Tool > Options: GPS, Bluetooth, 500 Hours Record, APRS, Analog APRS RX, AM, Blue
 | Hot Key State Information | 32 | import of 40 |
 | GPS Roaming | 32 lines in the export, 16 in the change log | export |
 
-Every list has its own menu: copy (Ctrl+C), cut (Ctrl+X), paste (Ctrl+V), insert (Ctrl+I), delete (Del), move up (Ctrl+U), move down (Ctrl+D). In the list of zones, move and insert do nothing.
+Every list has the same menu under the right mouse button: Copy (Ctrl+C), Cut (Ctrl+X), Paste (Ctrl+V), Insert(Paste) (Ctrl+I), Delete (Del), Move Up (Ctrl+U), Move Down (Ctrl+D). Which items it offers, on lines that are in use:
+
+- Channel and Contact/Talk Groups: all of them. In Contact/Talk Groups Insert(Paste) works by the menu, not by its keys.
+- Zone, Scan List, Roaming Channel, AM Air, FM, Prefabricated SMS, Receive Group Call List: Copy, Cut, Paste and Delete.
+- Radio ID List, Digital Contact List, Analog Address Book: Delete. Ctrl+X empties a line there too.
+- Roaming Zone: the menu offered nothing on the line that was tried, but the keys for copy, cut, paste and delete work.
+- Encryption Code, AES Encryption Code, ARC4 Encryption Code, Auto Repeater Offset Frequencys: nothing, and the keys do nothing either.
 
 ## Tables inside windows
 

@@ -73,6 +73,15 @@ class Refused(unittest.TestCase):
             with s.assertRaises(C.Stop): c.gone(1)
         finally:
             for k, v in keep.items(): setattr(C, k, v)
+    def test_choose_item(s):
+        items = [('Copy', False), ('Paste', True), ('Insert(Paste)', False)]; c = Box(['a'], 0); keys = []; keep = C.press; C.press = lambda *a: keys.append(a[0]); c.offers = lambda row: items; c.said = lambda: []
+        try:
+            c.choose_item(1, 'Insert(Paste)'); s.assertEqual(keys, ['down'] * 3 + ['enter'])
+            for x in ('Paste', 'Delete'):
+                keys.clear()
+                with s.assertRaises(C.Stop): c.choose_item(1, x)
+                s.assertEqual(keys, ['esc'])
+        finally: C.press = keep
     def test_menu(s):
         b = Box(['x'], 0); b.known = set(range(2, 70)); b.main = 1
         for i in (27, 31, 32, 37, 42, 43, 46, 47, 99): s.assertRaises(C.Stop, b.menu, i)
@@ -100,6 +109,7 @@ class Samples(unittest.TestCase):
             elif st[0] == 'import':
                 for n, rows in st[1].items():
                     s.assertTrue(all(len(r) == len(s.S.G.HEAD[n]) and all(isinstance(q, str) for q in r) for r in rows), (x['id'], n)); ''.join(q for r in rows for q in r).encode('cp1252')
+            elif st[0] == 'menu': s.assertIn(st[1], ('Channel', 'Contact/Talk Groups')); s.assertIn(st[3], ('Copy', 'Insert(Paste)'))
             elif st[0] == 'edit': s.assertIn(st[1], C.COMMON + C.DIGITAL + C.ANALOG + ['AM Air', 'Digital Contact List 1']); s.assertNotIn(st[1], C.REFUSED_NODES)
     def test_all(s):
         ids = [x['id'] for x in s.open + s.held]; s.assertEqual(len(ids), len(set(ids)))

@@ -348,6 +348,8 @@ def corrected():
     more = [sample('single', 'channel-Squelch_Mode-needed-a', 'new', win('channel', 1, *analog, *tone)), sample('single', 'channel-Squelch_Mode-needed-b', 'filled', win('channel', 5, *tone))]
     more += [sample('sweep', f'revert-channel-{i + 1}', 'filled', win('scan', 1, ('Revert Channel', v))) for i, v in enumerate(K.CHOICES['scan']['Revert Channel']) if v not in ('Selected', 'Priority Channel Select2')]
     more += [sample('sweep', f'contact-private-alert-{i + 1}', 'filled', win('contact', 4, ('Call Alert', [i, 3]))) for i in (0, 2)]
+    for name in ('channel', 'contact'):                       # the only lists whose menu offers Insert(Paste)
+        for a, b in ((1, 2), (3, 1)): node = T.PLACES[name][0]; more.append(sample('edit', f'{name}-copy-{a}-insert-{b}', 'filled', ['menu', node, a, 'Copy'], ['menu', node, b, 'Insert(Paste)']))
     return new, more + [sample('sweep', f'alarm-time-{i + 1:03}', 'filled', win('alarm', 1, ('Analog Alarm Time[s]', [i, 255]))) for i in range(255) if i + 1 not in (86, 255)]
 def samples(what):
     """every sample of a kind, in a fixed order. Those that are held back are in a file of their own"""

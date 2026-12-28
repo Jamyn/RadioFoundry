@@ -54,6 +54,7 @@ What follows:
 
 - Where one runner's file was made after such a sample, only that one is left out and made again. The other one stays.
 - Where both runners made a sample after one that set these fields, both files can be the same and still hold what was left behind. The rule of the plan, two runners with the same SHA-256, doesn't notice that. These are left out and made again on both runners, also if their hashes are the same.
+- Made again in run 52229731833, all of the latter have another SHA-256 than before (176 open samples, 10 that are held back, and one of those in each of the other two builds), the same on both runners.
 - The files that are left out stay in the archives of run 52133985495 but don't count. They are listed by job and name in `anytone-rdt-d578uv-left-out.tsv`, and those that are held back in a list of their own.
 
 ## 6. Records name fields that the sample didn't set (2026-12-28)
@@ -64,8 +65,13 @@ In these records only the fields under `entered` count in `same` and `other`. Th
 ## 7. 253 samples are added for Analog Alarm Time (2026-12-28)
 
 `sweep-alarm-time-001` to `-254`, without 086: Analog Alarm Time alone, one choice in each sample, on the filled baseline. The sweeps set this list together with Analog Emergency Alarm "Both", which greys it out, so all 256 of them passed it over and only the two choices of the `single` samples, 86 and 255, were held.
-The field isn't greyed out in the baselines. The added samples come after all others; there are 4090 open samples now. With them, no choice of a fixed list is left without an open sample. Fields that a sample passed over, or that a later entry in the same window changed, aren't counted there.
+The field isn't greyed out in the baselines. The added samples come after all others; there were 4090 open samples with them. With them, no choice of a fixed list is left without an open sample. Fields that a sample passed over, or that a later entry in the same window changed, aren't counted there.
 
-## What this changes
+## 8. Four samples of an inserted line are added (2026-12-28)
+
+`edit-channel-copy-1-insert-2`, `edit-channel-copy-3-insert-1` and the same two for `contact`: a line is copied and inserted before another one, by the menu of the list. The samples `edit-*-insert-2` press the keys of Insert(Paste) without copying a line first, so nothing could be inserted.
+A pilot, run of commit 8e8a242, looked at that menu in every list: only Channel and Contact/Talk Groups offer Insert(Paste), Move Up and Move Down, and in the second one inserting works by the menu but not by its keys. In all other lists these items are grey, so the samples that press their keys there have the file of their baseline, and none is missing.
+There are 4094 open samples with these four.
+
 
 Nothing in the pass rule, in the samples that are held back, or in what may be claimed.

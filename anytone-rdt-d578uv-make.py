@@ -84,6 +84,7 @@ class Maker:
     def do_open(s, name): s.c.load(s.bases[name][0]); return {}
     def do_last(s): s.c.load(s.between); return {}
     def do_edit(s, node, row, *keys): s.c.node(node); time.sleep(0.3); return dict(said=s.c.edit(row, *keys))
+    def do_menu(s, node, row, item): s.c.node(node); time.sleep(0.3); return dict(said=s.c.choose_item(row, item))
     def do_press(s, name, tab, row, *presses):
         """buttons and lines inside a window: 'text' presses a button, [x, y] clicks there, {'type': text} types"""
         c = s.c; w = c.open(name, row); said = []
@@ -148,7 +149,7 @@ class Maker:
         """the last DCS codes that were chosen in channel windows have to be those of the export, unless the channel has none now or was moved"""
         want = {}
         for what, *a in steps:
-            if what in ('import', 'edit', 'new', 'open', 'last', 'default-channel'): want = {}
+            if what in ('import', 'edit', 'menu', 'new', 'open', 'last', 'default-channel'): want = {}
             elif what == 'window' and a[0] == 'channel': want.update({(str(a[2]), l): v for l, v in a[3] if l in ('Decode Tone', 'Encode Tone')})
         if not want: return
         rows = G.read(e + '\\Channel.CSV'); head = rows[0]; got = {r[0]: r for r in rows[1:]}
