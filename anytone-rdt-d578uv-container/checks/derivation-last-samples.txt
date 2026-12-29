@@ -28,3 +28,4 @@ ok   the gateway refuses documents by link
 ok   the gateway refuses other paths
 ok   the gateway reaches the model API (401: no token was sent)
 PASS
+SHA-256 of the bundle's SHA256SUMS: 701cb07fcc1d8b35a88e3b3250e510da2ef9e721955eec8b5f6ef81591e64225
