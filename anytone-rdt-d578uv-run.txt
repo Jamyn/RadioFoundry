@@ -1,3 +1,5 @@
-# The samples that anytone-rdt-d578uv-samples-wanted-2.md asks for, all of them, on two runners in opposite order.
+# The second set of samples that are held back: all of them by the main build, six of each kind by each of the other two, on two runners in opposite order.
 # kind  groups  of each group  jobs  build  build that opens the files afterwards
-open wanted2 all 3 main none
+held2 all all 12 main none
+held2 all 6 3 second none
+held2 all 6 3 control none

@@ -358,8 +358,8 @@ def wanted_again():
     """the samples that were added a second time and for the last time"""
     return [dict(x, steps=[ready(st) for st in x['steps']]) for x in importlib.import_module('anytone-rdt-d578uv-more2').samples()]
 def samples(what):
-    """every sample of a kind, in a fixed order. Those that are held back are in a file of their own"""
-    if what == 'held': return [dict(x, steps=[ready(st) for st in x['steps']]) for x in importlib.import_module('anytone-rdt-d578uv-held-back').samples()]
+    """every sample of a kind, in a fixed order. held: the first set of those that were held back, held2: the second set. Both are in a file of their own"""
+    if what in ('held', 'held2'): H = importlib.import_module('anytone-rdt-d578uv-held-back'); return [dict(x, steps=[ready(st) for st in x['steps']]) for x in H.samples(H.SECOND if what == 'held2' else H.FIRST)]
     out = [dict(x, steps=[ready(st) for st in x['steps']]) for f in GROUPS.values() for x in f()]; ids = [x['id'] for x in out]
     new, more = corrected(); out = [dict(x, steps=[ready(st) for st in new[x['id']]]) if x['id'] in new else x for x in out] + more; ids += [x['id'] for x in more]      # the added ones come last, so that the others keep their places
     if set(new) - set(ids): raise ValueError('a corrected sample that is not there')
