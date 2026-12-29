@@ -1,0 +1,3953 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 The RadioFoundry Authors
+"""Finds out from the open samples how the CPS of the AnyTone AT-D578UV writes a .rdt file.
+
+    python3 anytone-rdt-d578uv-analyse.py /bundle OUT
+
+OUT gets anytone-rdt-d578uv-layout.json and anytone-rdt-d578uv-layout.md.
+
+Nothing about the format is known to this script: no position, size, count, code or signature. What it knows:
+
+ 1. The general encodings that it tries (section ENCODINGS).
+ 2. Names and choices of fields, read from the survey in the bundle; which list a drop-down shows, in the words of the survey (table PHRASES); what the samples hold, from their records and exports.
+ 3. A few facts that are only in pictures, in the plan, or in the coordinates of a table, in tables that name their source: WINDOWS, POWER_ON, TYPED, UNTOUCHED, COMES_BACK, PHRASES, LINES, SHOWN_AS, EXPORT_OF, LIST_NAMES, and the functions cells_2tone and cells_hotkey. None of them holds a place or a size;
+    UNTOUCHED only says what a window shows for a box that was never touched, the code is taken from the baselines.
+
+Step 1, structure: all samples are read side by side from the left. Where samples that differ from their baseline in one thing get longer or shorter, something of variable length begins. Every general kind of such a thing is tried there; one is taken only if, behind it, the samples are the same as their
+baselines again, and if every record of every sample is read to its end.
+Step 2, fields: a place belongs to a field if its code follows the value in every sample that sets the field, and stays as in the baseline in the samples that don't.
+Step 3: whatever is left is listed as unknown.
+"""
+import sys, os, re, json, collections, itertools, hashlib, gc, functools
+from fractions import Fraction
+
+# ---------------------------------------------------------------- facts from the bundle
+
+# what the records of the samples call a window -> its heading in the survey
+WINDOWS = {'aprs': 'APRS', 'alarm': 'Alarm Setting', '5tone': '5Tone Setting', 'dtmf': 'DTMF Setting', '2tone': '2Tone Setting', 'alias': 'Talk Alias Settings', 'channel': 'Channel', 'scan': 'Scan List', 'zone': 'Zone', 'roamch': 'Roaming Channel', 'roamzone': 'Roaming Zone',
+           'group': 'Receive Group Call List', 'am': 'AM Air', 'fm': 'FM', 'gpsroam': 'GPS Roaming', 'gpsdeg': 'GPS Roaming, tab ddd.ddddd', 'radioid': 'Radio ID List', 'contact': 'Contact/Talk Groups', 'sms': 'Prefabricated SMS', 'code': 'Encryption Code', 'aes': 'AES Encryption Code',
+           'arc4': 'ARC4 Encryption Code', 'digital': 'Digital Contact List 1', 'book': 'Analog Address Book', 'offset': 'Auto Repeater Offset Frequencys'}
+# source: pictures/<sample>-0.png of the main build, and single-Power_on-Startup_Channel_A-a-0.png for the baseline: the boxes of "Power-on Display"
+POWER_ON = {'single-Power_on-Startup_Channel_A-a': ('WELCOME', 'ANYTONE'), 'cell-power-on-text-2': ('HELLOME', 'ANYTONE'), 'cell-power-on-text-3': ('WELCOME', 'WORLDNE'), 'cell-power-on-text-4': ('ABCDEFGHIJKLMN', 'APQRSTUVWXYZ01'),
+            'cell-power-on-text-5': ('ABCXYZE', '0123456789')}
+
+
+# source: plan, "Known exceptions": the windows open with an empty box, so the text counts that was typed
+TYPED = {('AES Encryption Code', 'Encryption Key'), ('Encryption Code', 'Encryption Key'), ('ARC4 Encryption Code', 'Encryption ID')}
+
+
+# source: pictures of windows on the baselines just before OK, with these boxes as the file left them (what they show; the codes of the baselines are none of those that a choice gives):
+# single-Key_Function-Short_Key_P2-b-entered-0.png, single-Digital_Func-Digital_Monitor-b-entered-0.png, single-5tone-Pretime_ms-b-entered-0.png, single-dtmf-Decoding_Response-a-entered-0.png
+UNTOUCHED = {('Key Function', 'Long Key P1'): 'Off', ('Key Function', 'Long Key PA'): 'Off', ('Digital Func', 'Manual Dial -Group TG Hold Time'): '1s', ('Digital Func', 'Manual Dial -Private TG Hold Time'): '1s', ('DTMF Setting', 'PTT ID'): False, ('5Tone Setting', 'BOT Time Of Tone[ms]'): '70', ('5Tone Setting', 'EOT Time Of Tone[ms]'): '70'}
+# source: plan, "Known exceptions": 76 and more come back as "Off" when the file is opened again
+COMES_BACK = {('DTMF Setting', 'PTT ID Pause Time[s]'): (lambda v: v.isdigit() and int(v) > 75, 'Off')}
+
+
+def survey(root):
+    """window -> field -> {'list': [texts] or None, 'text': description}, and the windows that are one line of a list"""
+    W, lines, cur = {}, set(), None
+    for l in open(os.path.join(root, 'anytone-rdt-d578uv-survey.md'), encoding='utf-8'):
+        l = l.rstrip('\n')
+        if l.startswith('### '):
+            h = re.sub(r' \(window .*\)$', '', l[4:]).replace('Optional Setting, tab ', '')
+            cur = W.setdefault(h, {})
+            if 'one for every line of the list' in l:
+                lines.add(h)
+            continue
+        m = re.match(r'- (.+?): (list of (\d+): (.*)|.*)$', l)
+        if cur is None or not m:
+            continue
+        cur[m.group(1)] = {'list': expand(m.group(4), int(m.group(3))) if m.group(3) else None, 'text': m.group(2)}
+    return W, lines
+
+
+def expand(s, n):
+    """'Off; 1, 2 ... 30 (30 choices)' -> all texts"""
+    s = re.sub(r'\.$', '', re.sub(r'\. (New: .*|Only when .*)$', '', s))
+    out = []
+    for part in s.split('; '):
+        m = re.match(r'^(.+?), (.+?) \.\.\. (.+) \((\d+) choices\)$', part)
+        out += progression(m.group(1), m.group(2), m.group(3), int(m.group(4))) if m else [part]
+    if len(out) != n:
+        raise ValueError('survey: a list has %d texts, not %d: %s' % (len(out), n, s[:60]))
+    return out
+
+
+def progression(a, b, z, k):
+    if a == '0' and b[0] == '-':
+        return ['0'] + ['-%d' % (j * -int(b)) for j in range(1, k)]
+    ma, mb = (list(re.finditer(r'\d+(?:\.\d+)?', x)) for x in (a, b))
+    i = [j for j in range(len(ma)) if ma[j].group() != mb[j].group()][-1]
+    x, y = ma[i].group(), mb[i].group()
+    d = len(x.split('.')[1]) if '.' in x else 0
+    pre, suf = a[:ma[i].start()], a[ma[i].end():]
+    w = len(x) if x[0] == '0' and d == 0 and len(x) > 1 else 0
+    v0, st = round(float(x) * 10**d), round(float(y) * 10**d) - round(float(x) * 10**d)
+    out = [pre + ('%d.%0*d' % ((v0 + st * j) // 10**d, d, (v0 + st * j) % 10**d) if d else '%0*d' % (w, v0 + st * j)) + suf for j in range(k)]
+    if out[-1] != z:
+        raise ValueError('survey: %s, %s ... %s' % (a, b, z))
+    return out
+
+
+def csv_rows(data):
+    """The CPS writes "a","b" without doubling quotes inside a text."""
+    out = []
+    for k, l in enumerate(data.split(b'\r\n')):
+        if not l:
+            continue
+        if l[-2:] == b'",':
+            l = l[:-1]
+        parts = [x.replace(b'"', b'') for x in re.split(b',(?=[",])', l)] if k == 0 else l[1:-1].split(b'","')
+        out.append([sys.intern(x.decode('cp1252', 'backslashreplace')) for x in parts])
+    return out
+
+
+SHARED = {}
+
+
+def shared_rows(path):
+    """most exports are the same as those of the baseline: each content is taken apart once"""
+    data = open(path, 'rb').read()
+    k = hashlib.sha256(data).digest()
+    if k not in SHARED:
+        SHARED[k] = csv_rows(data)
+    return SHARED[k]
+
+
+def window_facts(rc, SV):
+    """(window, line, field) -> the value that came back: text, True/False, or ('#', choice, choices)"""
+    out, info, gone = {}, None, {}
+    for s in rc['steps']:
+        if isinstance(s, list) or 'step' not in s or s['step'][0] != 'window' or 'entered' not in s:
+            continue
+        q = s['step']
+        w = q[2] if q[1] == 'optional' else WINDOWS[q[1]]
+        ch = {c if isinstance(c, str) else c[0] for c in s.get('changed') or []}
+        for f in s['entered']:
+            name, v = f[0], f[2] if len(f) > 2 else f[1]
+            if isinstance(v, list):
+                L = SV.get(w, {}).get(name, {}).get('list')
+                v = L[v[0]] if L and len(L) == v[1] else ('#', v[0], v[1])
+            key = (w, q[3], name)
+            if w == '5Tone Setting' and name.startswith('Information'):   # chooses the record that the other fields show
+                if name == 'Information ID NO.':
+                    info = int(v) if isinstance(v, str) else v[1] + 1
+                    continue
+                key = (w, info or 1, name)
+            if name in ch:
+                out.pop(key, None)
+            else:
+                out[key] = v
+    for r in rc.get('read_again', []):
+        if 'window' not in r or r.get('row') == 'table':
+            continue
+        w = r['tab'] if r['window'] == 'optional' else WINDOWS.get(r['window'], r['window'])
+        for f in r['other']:
+            row = (r['no'] or 0) + 1 if w == '5Tone Setting' and str(f).startswith('Information') else r['row']
+            if (w, row, f) in out:
+                t = r['texts'].get(f)
+                if (w, f) in TYPED:
+                    continue
+                if t is None:
+                    v = out.pop((w, row, f))
+                    if (w, f) in COMES_BACK and COMES_BACK[w, f][0](v):
+                        gone[w, row, f] = COMES_BACK[w, f][1]
+                else:
+                    out[w, row, f] = t
+    return out, gone
+
+
+class Sample:
+    pass
+
+
+def load(job):
+    root, name, SV = job
+    s = Sample()
+    s.name = name
+    s.data = open(os.path.join(root, 'main', 'samples', name + '.rdt'), 'rb').read()
+    rc = json.load(open(os.path.join(root, 'main', 'records', name + '.json'), encoding='utf-8'))
+    s.base = 'baseline-' + rc['base'] if rc.get('base') else None
+    s.title = rc.get('title') or []
+    s.win, s.gone = window_facts(rc, SV) if s.base else ({}, {})   # gone: what the plan says that came back, where the record has only a picture
+    s.touched = {(st['step'][2] if st['step'][1] == 'optional' else WINDOWS[st['step'][1]], st['step'][3], f[0]) for st in rc['steps'] if s.base and isinstance(st, dict) and 'entered' in st and st['step'][0] == 'window' for f in st['entered']}
+    s.pipe = any(isinstance(v, str) and (v == '' or '|' in v) for v in s.win.values())   # an empty name, or one with the sign that the exports put between members: they can't be counted there
+    s.visited = {st['step'][1] for st in rc['steps'] if isinstance(st, dict) and 'step' in st and st['step'][0] in ('window', 'cells', 'press')} if s.base else set()
+    s.steps = [st['step'] for st in rc['steps'] if isinstance(st, dict) and 'step' in st and st['step'][0] != 'import'] if s.base else []
+    if name in POWER_ON:
+        s.win['Power-on', 1, 'Power-on Display, line 1'], s.win['Power-on', 1, 'Power-on Display, line 2'] = POWER_ON[name]
+    s.exp = {}
+    d = os.path.join(root, 'main', 'exports', name)
+    if os.path.isdir(d):
+        for f in os.listdir(d):
+            if f.upper().endswith('.CSV'):
+                s.exp[f[:-4]] = shared_rows(os.path.join(d, f))
+    return s
+
+
+# ---------------------------------------------------------------- reading a file by a list of nodes
+# bytes n | text max(None = the closing zero is always there; else the length at which it is missing) | opt then | list w item | block w item tail | same (one entry for each record of the list before) | packed n bits | sub w iw
+
+class Bad(Exception):
+    pass
+
+
+def read(nodes, b, p, out=None, last=None):
+    for nd in nodes:
+        t = nd['t']
+        if t == 'bytes':
+            q = p + nd['n']
+            v = b[p:q]
+        elif t == 'text':
+            m, q = nd['max'], b.find(0, p)
+            if nd.get('len') == 'before':
+                q = p + b[p - 1 - nd['back']]
+                v = b[p:q]
+            elif m is not None and (q < 0 or q - p >= m):
+                q = p + m
+                v = b[p:q]
+            elif q < 0:
+                raise Bad('text')
+            else:
+                v, q = b[p:q], q + 1
+            if v and min(v) < 32:
+                raise Bad('text')   # a text has no control characters
+        elif t == 'opt':
+            q, v = p + 1, None
+            if q > len(b):
+                raise Bad('end')
+            if b[p]:
+                v = {'code': b[p]}
+                q = read(nd['then'], b, q, v)
+        elif t == 'list':
+            n = int.from_bytes(b[p:p + nd['w']], 'little')
+            q, v = p + nd['w'], []
+            if q > len(b) or n > len(b):
+                raise Bad('end')
+            for _ in range(n):
+                r = {}
+                q = read(nd['item'], b, q, r)
+                v.append(r)
+            last = v
+        elif t == 'same':
+            q, v = p, []
+            for _ in last:
+                r = {}
+                q = read(nd['item'], b, q, r)
+                v.append(r)
+        elif t == 'block':
+            e = p + nd['w'] + int.from_bytes(b[p:p + nd['w']], 'little')
+            q, v = p + nd['w'], []
+            if e > len(b):
+                raise Bad('end')
+            while q < e - nd['tail']:
+                r = {}
+                q = read(nd['item'], b, q, r)
+                v.append(r)
+            if q != e - nd['tail']:
+                raise Bad('block')
+            SEEN['tail', nd['id'], bool(v)].add(b[e - nd['tail']:e])
+            q = e
+        elif t == 'sub':
+            n = b[p] if p < len(b) else 0
+            q = p + 1 + n * nd['iw']
+            v = b[p + 1:q]
+        elif t == 'packed':
+            q, v = unpack(b, p, nd['n'], nd['bits'], nd['order'])
+        if q > len(b):
+            raise Bad('end')
+        if out is not None:
+            out[nd['id']] = v
+        p = q
+    return p
+
+
+SEEN = collections.defaultdict(set)   # filling bits and closing bytes met by read(): cleared before the last reading of all samples
+
+
+def unpack(b, p, n, bits, order):
+    """n texts of letters of so many bits, each closed by a letter 0; then filled up to a whole byte"""
+    out, cur, i = [], bytearray(), 0
+    chunk = b[p:p + 256]
+    big = int.from_bytes(chunk, order)
+    total, mask = len(chunk) * 8, (1 << bits) - 1
+    while len(out) < n:
+        if (i + 1) * bits > total:
+            raise Bad('packed')
+        c = (big >> (i * bits) if order == 'little' else big >> (total - (i + 1) * bits)) & mask
+        i += 1
+        if c:
+            cur.append(c)
+        else:
+            out.append(bytes(cur))
+            cur = bytearray()
+    rest = -(i * bits) % 8
+    if rest:
+        SEEN['padding', n].add((big >> (i * bits) if order == 'little' else big >> (total - i * bits - rest)) & ((1 << rest) - 1))
+    return p + (i * bits + 7) // 8, out
+
+
+# ---------------------------------------------------------------- step 1: structure
+
+def first_difference(a, p, b, q):
+    n, k, step = min(len(a) - p, len(b) - q), 0, 4096
+    while k < n:
+        x, y = a[p + k:p + k + step], b[q + k:q + k + step]
+        if x != y:
+            if step == 1:
+                return k
+            step = max(1, step // 8)
+        else:
+            k += step
+    return n
+
+
+def alike(x, y):
+    """the same, but for a few bytes that a window changes too when it is confirmed"""
+    return x == y or sum(a != c for a, c in zip(x, y)) * 5 <= len(x)
+
+
+def is_text(v):
+    return all(x >= 32 for x in v)
+
+
+class Structure:
+    def __init__(self, samples, SV, line_windows, log):
+        self.S = {s.name: s for s in samples}
+        bases = [self.S[n] for n in sorted({s.base for s in samples if s.base in self.S})]
+        for s in samples:   # some steps clear the codeplug: then the sample is compared with the baseline that has its size
+            if s.base in self.S and len(s.data) != len(self.S[s.base].data):
+                s.base = next((b.name for b in bases if len(b.data) == len(s.data)), s.base)
+        self.pairs = [s for s in samples if s.base in self.S]
+        self.SV, self.lines, self.log = SV, line_windows, log
+        self.nodes, self.pos, self.num = [], {s.name: 0 for s in samples}, 0
+        self.notes = {}
+        self.text_facts()
+
+    def text_facts(self):
+        F = collections.defaultdict(dict)
+        for s in self.S.values():
+            for (w, row, f), v in s.win.items():
+                if w not in self.lines and row in (1, None) and not f.startswith('Information') and isinstance(v, str) and not (self.SV.get(w, {}).get(f) or {}).get('list'):
+                    F[w, f][s.name] = v.encode('cp1252', 'replace')
+        # only what can't be a number written in binary: text with a letter in it, or a figure that the survey calls so many characters long
+        self.F = {k: v for k, v in F.items() if len({x for x in v.values() if len(x) > 2}) >= 2 and (any(re.search(rb'[A-Za-z#*]', x) for x in v.values()) or 'characters' in (self.SV.get(k[0], {}).get(k[1]) or {}).get('text', ''))}
+
+    def new(self, **k):
+        self.num += 1
+        k['id'] = 'n%d' % self.num
+        return k
+
+    def add(self, nd, why):
+        self.nodes.append(nd)
+        for s in self.S.values():
+            out = {}
+            prev = self.last_list.get(s.name) if nd['t'] == 'same' else None
+            self.pos[s.name] = read([nd], s.data, self.pos[s.name], out, prev)
+            if nd['t'] == 'list':
+                self.last_list[s.name] = out[nd['id']]
+        if nd['t'] != 'bytes':
+            self.notes[nd['id']] = why
+            self.log('  %s %s: %s' % (nd['id'], describe(nd), why))
+
+    def run(self):
+        self.last_list = {}
+        while True:
+            ev, r = self.event()
+            q, f = self.next_text(r)
+            if r is None and q is None:
+                rest = {len(s.data) - self.pos[s.name] for s in self.S.values()}
+                if len(rest) != 1:
+                    raise SystemExit('structure: what is left has %d sizes' % len(rest))
+                self.add(self.new(t='bytes', n=rest.pop()), 'rest')
+                return self.nodes
+            if q is not None and (r is None or q <= r + 3) and self.try_text(q, f, ev if r is not None and q > r else []):
+                continue
+            if r is None:
+                del self.F[f]
+                continue
+            if r:
+                self.add(self.new(t='bytes', n=r), 'plain')
+            if len(self.steady) > 3 or not (self.try_size() or self.try_block(ev) or self.try_known_list(ev) or self.try_unknown(ev)):
+                self.add(self.new(t='bytes', n=1), 'plain')
+
+    def event(self):
+        """the nearest place where samples that will have another size than their baseline begin to differ from it.
+        Kept beside them: samples that differ first at that place but have the size of their baseline; for them nothing may shift."""
+        best, ev, self.steady = None, [], []
+        rest = []
+        for s in self.pairs:
+            b = self.S[s.base]
+            if len(s.data) - self.pos[s.name] == len(b.data) - self.pos[b.name]:
+                rest.append((s, b))
+                continue
+            k = first_difference(s.data, self.pos[s.name], b.data, self.pos[b.name])
+            if best is None or k < best:
+                best, ev = k, [s]
+            elif k == best:
+                ev.append(s)
+        if best is not None:
+            for s, b in rest:
+                p, q = self.pos[s.name], self.pos[b.name]
+                if s.data[p + best] != b.data[q + best] and s.data[p:p + best] == b.data[q:q + best]:
+                    self.steady.append(s)
+        fewest = lambda s: (len(s.win), len(s.steps), s.name)   # those with the fewest settings tell most; many more of them would only take time
+        self.steady = sorted(self.steady, key=fewest)[:20]
+        kinds, some = collections.Counter(), []
+        for s in sorted(ev, key=fewest):
+            b = self.S[s.base]
+            k = (s.data[self.pos[s.name] + best], len(s.data) - len(b.data))
+            kinds[k] += 1
+            if kinds[k] <= 4:
+                some.append(s)
+        return some[:90], best
+
+    def resync(self, nodes, ev):
+        """in how many of the samples is everything behind these nodes the same as in the baseline?"""
+        good, ends = 0, {}
+        for s in ev:
+            b = self.S[s.base]
+            try:
+                e = read(nodes, s.data, self.pos[s.name], None, self.last_list.get(s.name))
+                if b.name not in ends:
+                    ends[b.name] = read(nodes, b.data, self.pos[b.name], None, self.last_list.get(b.name))
+            except Bad:
+                return -1
+            if len(s.data) - e == len(b.data) - ends[b.name] and alike(s.data[e:e + 96], b.data[ends[b.name]:ends[b.name] + 96]):
+                good += 1
+        return good
+
+    def after(self, nodes, group):
+        """how many of the next bytes are like the baseline: tells whether a text of full length has a closing zero"""
+        n = 0
+        for s in group:
+            b = self.S[s.base]
+            e, f = read(nodes, s.data, self.pos[s.name]), read(nodes, b.data, self.pos[b.name])
+            n += sum(x == y for x, y in zip(s.data[e:e + 24], b.data[f:f + 24]))
+        return n
+
+    # -- a text whose value is known from a window
+    def next_text(self, r):
+        best = (None, None)
+        limit = 400 if r is None else r + 3
+        for f, facts in self.F.items():
+            cand = None
+            for exact in (True, False):   # a letter that isn't a figure or a letter of the alphabet can be kept as another one
+                cand = None
+                for n, t in facts.items():
+                    if len(t) < 3:
+                        continue
+                    d, p = self.S[n].data, self.pos[n]
+                    pat = re.compile(b'(?=' + (re.escape(t) if exact else re.sub(rb'[^0-9A-Za-z]', lambda m: b'[!-~]', t)) + b')', re.S)
+                    hits = {m.start() - p for m in pat.finditer(d, p, p + limit + len(t))}
+                    cand = hits if cand is None else cand & hits
+                    if not cand:
+                        break
+                if cand:
+                    break
+            if cand and (best[0] is None or min(cand) < best[0]):
+                best = (min(cand), f)
+        return best
+
+    def try_text(self, q, f, ev):
+        facts = self.F[f]
+        use = [self.S[n] for n in facts if self.S[n].base in self.S]
+        longest = max(len(t) for t in facts.values())
+        maxes = [None, longest]
+        variants = []
+        for m in maxes:
+            variants.append([dict(t='bytes', n=q)] * (q > 0) + [dict(t='text', max=m)])
+            if q > 0:
+                for e in range(4):
+                    variants.append([dict(t='bytes', n=q - 1)] * (q > 1) + [dict(t='opt', then=[dict(t='text', max=m)] + [dict(t='bytes', n=e)] * (e > 0))])
+        # every text of this field, also short ones, has to be read as it is known
+        scored = []
+        for v in variants:
+            ok, letters = True, {}
+            for i, nd in enumerate(v):
+                nd = v[i] = dict(nd, id='x%d' % i)
+                if nd['t'] == 'opt':
+                    nd['then'] = [dict(x, id='y%d' % j) for j, x in enumerate(nd['then'])]
+            for n, t in facts.items():
+                out = {}
+                try:
+                    read(v, self.S[n].data, self.pos[n], out)
+                except Bad:
+                    ok = False
+                    break
+                x = out['x%d' % (len(v) - 1)]
+                x = x['y0'] if isinstance(x, dict) else (x or b'')
+                if x != t and x != t.rstrip() and (len(x) != len(t) or any(letters.setdefault(c, d) != d or c != d and chr(c).isalnum() for c, d in zip(t, x))):
+                    ok = False
+                    break
+            if ok:
+                changed = {chr(c): chr(d) for c, d in letters.items() if c != d}
+                for nd in v:
+                    if changed:
+                        (nd['then'][0] if nd['t'] == 'opt' else nd)['letters'] = changed
+                scored.append((self.resync(v, use), v))
+        if not scored or max(x[0] for x in scored) <= 0:
+            self.log('  %s: not a text here' % (f,))
+            del self.F[f]
+            return False
+        top = max(x[0] for x in scored)
+        full = [s for s in use if len(facts[s.name]) == longest]
+        v = max((x[1] for x in scored if x[0] == top), key=lambda v: self.after(v, full))
+        if not self.all_read(v) or sum(1 for s in ev if s.name in facts or self.resync(v, [s]) == 1) < 0.9 * len(ev):
+            return False   # something else begins before this text
+        why = '%s: %d known texts, longest %d; %d samples are like their baseline again behind it' % (': '.join(f), len(facts), longest, top)
+        del self.F[f]
+        for nd in v:
+            nd = self.new(**{k: x for k, x in nd.items() if k != 'id'})
+            if nd['t'] == 'opt':
+                nd['then'] = [self.new(**{k: x for k, x in y.items() if k != 'id'}) for y in nd['then']]
+                nd['then'][0].update(field=list(f), seen=longest)
+            elif nd['t'] == 'text':
+                nd.update(field=list(f), seen=longest)
+            self.add(nd, why)
+        return True
+
+    # -- a list of which an export tells the lines
+    def try_known_list(self, ev):
+        res = []
+        if not hasattr(self, 'counts'):
+            self.counts = {}
+            for l in sorted({x for s in self.S.values() for x in s.exp}):
+                self.counts[l] = {s.name: len(s.exp[l]) - 1 for s in self.S.values() if l in s.exp}
+        for l, counts in self.counts.items():
+            if any(nd.get('list') == l for nd in self.nodes) or len(set(counts.values())) < 3:
+                continue
+            use = [s for s in ev if s.name in counts] + [self.S[n] for n in counts]
+            if len({counts[s.name] for s in ev if s.name in counts}) < 2:
+                continue
+            for w in (4, 2, 1):
+                add = {}
+                for s in use:
+                    p = self.pos[s.name]
+                    add.setdefault(int.from_bytes(s.data[p:p + w], 'little') - counts[s.name], set()).add(s.name)
+                    if len(add) > 3:
+                        break
+                extra = max(add, key=lambda k: len(add[k]))
+                odd = sorted(n for k, v in add.items() if k != extra for n in v)
+                if len(add) <= 3 and 0 <= extra <= 4 and len(odd) * 200 < len(counts):   # an export may show a line that the file doesn't hold; such samples are named
+                    res.append((l, w, extra, len(set(counts.values())), odd))
+        for l, w, extra, distinct, odd in res:
+            use = [s for s in self.S.values() if l in s.exp and s.name not in odd]
+            item, why = self.item(l, w, use, ev)
+            if item:
+                nd = self.new(t='list', w=w, item=self.number(item), list=l, extra=extra)
+                self.add(nd, 'count of %s in %d samples with %d different counts, always %d more than the export; %s%s' % (l, len(use), distinct, extra, why, '; not so in ' + ', '.join(odd) if odd else ''))
+                self.same_count(nd, l)
+                return True
+        return False
+
+    def number(self, item):
+        return [self.new(**{k: v for k, v in x.items() if k != 'id'}) for x in item]
+
+    def item(self, l, w, use, ev):
+        """the grammar of one record"""
+        H = use[0].exp[l][0]
+        rows = {s.name: sorted((r for r in s.exp[l][1:]), key=lambda r: int(r[0])) for s in use}
+        some = [s for s in use if rows[s.name]]
+        # the number of the record
+        idx = None
+        for iw, base in itertools.product((2, 1), (0, 1)):
+            if all(int.from_bytes(s.data[self.pos[s.name] + w:self.pos[s.name] + w + iw], 'little') + 1 - base == int(rows[s.name][0][0]) for s in some):
+                idx = (iw, base)
+                break
+        if not idx:
+            return None, 'no number'
+        texts = [c for c in range(1, len(H)) if len({s.exp[l][i][c] for s in some for i in range(1, len(s.exp[l])) if c < len(s.exp[l][i])}) >= 3]
+        order = sorted(some, key=lambda s: (-(1 < len(rows[s.name]) < 30), len(rows[s.name]) > 200))
+        few = order[:60]
+
+        def complete(item, group):
+            nodes = [dict(x, id='i%d' % i) for i, x in enumerate(item)]
+            for s in group:
+                p, b = self.pos[s.name], s.data
+                n = int.from_bytes(b[p:p + w], 'little')
+                p += w
+                R = rows[s.name]
+                for k in range(n):
+                    out = {}
+                    try:
+                        p = read(nodes, b, p, out)
+                    except Bad:
+                        return False
+                    v = int.from_bytes(out['i0'][:idx[0]], 'little') + 1 - idx[1]
+                    if k < len(R):
+                        if v != int(R[k][0]):
+                            return False
+                        for x in nodes:
+                            if 'col' in x and x['t'] == 'text' and same_text(out[x['id']], R[k][x['col']]) is False:
+                                return False
+                            if 'col' in x and x['t'] == 'sub' and not s.pipe and len(out[x['id']]) // x['iw'] != members(R[k][x['col']]):
+                                return False
+            return True
+
+        def grow(item, cur, used, depth):
+            """cur: position in the first record of every sample"""
+            # may the record end here, after some more bytes?
+            sizes = [0] if depth == 0 else range(0, 80)
+            for k in sizes:
+                it = item + [dict(t='bytes', n=k)] * (k > 0)
+                if complete(it, few) and complete(it, use):   # the number of each next record shows where a record ends
+                    return it
+            if depth > 4:
+                return None
+            hit = self.next_known(l, some, rows, cur, texts, used)
+            for o, kind, c in hit:
+                pre = item + [dict(t='bytes', n=o)] * (o > 0)
+                if depth == 0:
+                    pre = [dict(t='bytes', n=idx[0] + o)]
+                opts = []
+                if kind == 'text':
+                    longest = max(len(r[c]) for s in some for r in rows[s.name])
+                    opts = [dict(t='text', max=None, col=c, seen=longest), dict(t='text', max=longest, col=c, seen=longest), dict(t='text', max=None, len='before', back=0, col=c, seen=longest)]
+                else:
+                    opts = [dict(t='sub', iw=i, col=c) for i in (1, 2, 3, 4)]
+                for x in opts:
+                    if x.get('len') and o == 0:
+                        continue
+                    it, nxt, ok = pre + [x], {}, True
+                    for s in some:
+                        try:
+                            nxt[s.name] = read([dict(x, id='z')], s.data, cur[s.name] + o)
+                        except Bad:
+                            ok = False
+                            break
+                    if ok:
+                        r = grow(it, nxt, used | {c}, depth + 1)
+                        if r:
+                            return r
+            return None
+        cur = {s.name: self.pos[s.name] + w + idx[0] for s in some}
+        # without any text: only a number and bytes
+        for k in range(idx[0], 80):
+            it = [dict(t='bytes', n=k)]
+            if complete(it, few) and complete(it, use):
+                break
+        else:
+            it = grow([dict(t='bytes', n=idx[0])], cur, frozenset(), 0)
+        if not it:
+            it = self.guess_item(l, w, idx, use, rows, ev)
+        if not it:
+            return None, 'no record'
+        it[0]['place'] = {'w': idx[0], 'first': idx[1]}
+        return it, 'all %d records of the export are read with their numbers and texts' % sum(len(r) for r in rows.values())
+
+    def next_known(self, l, some, rows, cur, cols, used):
+        """offsets at which the first record of every sample holds a text or a number of members that the export tells"""
+        out = []
+        for c in cols:
+            if c in used:
+                continue
+            known = [(s, rows[s.name][0][c]) for s in some if c < len(rows[s.name][0])]
+            enc = [(s, t.encode('cp1252', 'replace')) for s, t in known]
+            multi = any('|' in t for _, t in known)
+            probe = sorted(enc, key=lambda x: -len(x[1]))[:12] + enc[:12]
+            for o in range(0, 64):
+                if len({t for _, t in enc}) >= 3 and all(s.data[cur[s.name] + o:cur[s.name] + o + len(t)] == t for s, t in probe) and all(s.data[cur[s.name] + o:cur[s.name] + o + len(t)] == t for s, t in enc):
+                    out.append((o, 'text', c))
+                    break
+                if multi and all(s.data[cur[s.name] + o] == members(t) for s, t in known if not s.pipe):
+                    out.append((o, 'sub', c))
+                    break
+        return sorted(out)
+
+    def guess_item(self, l, w, idx, use, rows, ev):
+        """the export has the right lines but its texts don't help: number, some bytes, some texts"""
+        for m in range(1, 3):
+            for k in range(0, 9):
+                it = [dict(t='bytes', n=idx[0] + k)] + [dict(t='text', max=None) for _ in range(m)]
+                nodes = [dict(x, id='i%d' % i) for i, x in enumerate(it)]
+                if self.resync([dict(t='list', w=w, item=nodes, id='l')], ev) <= 0:
+                    continue
+                ok = True
+                for s in use:
+                    p = self.pos[s.name] + w
+                    for r in rows[s.name]:
+                        out = {}
+                        try:
+                            p = read(nodes, s.data, p, out)
+                        except Bad:
+                            ok = False
+                            break
+                        if int.from_bytes(out['i0'][:idx[0]], 'little') + 1 - idx[1] != int(r[0]) or not all(is_text(out['i%d' % j]) for j in range(1, m + 1)):
+                            ok = False
+                            break
+                    if not ok:
+                        break
+                if ok:
+                    return it
+        return None
+
+    def same_count(self, nd, l):
+        """right behind a list: one entry for each of its records?"""
+        use = [s for s in self.S.values() if l in s.exp and len(s.exp[l]) > 1]
+        rows = {s.name: sorted(s.exp[l][1:], key=lambda r: int(r[0])) for s in use}
+        H = use[0].exp[l][0]
+        done = {x.get('col') for x in nd['item']}
+        for c in range(1, min(len(rows[use[0].name][0]), len(H) + 1)):
+            if c in done:
+                continue
+            # texts of one size, in the order of the records
+            first = [(s, rows[s.name][0][c].split('\0')[0].encode('cp1252', 'replace')) for s in use if rows[s.name][0][0] == '1']
+            if len({t for _, t in first}) >= 3 and any(re.search(rb'[A-Za-z]', t) for _, t in first) and all(s.data[self.pos[s.name]:self.pos[s.name] + len(t)] == t for s, t in first):
+                gap = [s for s in use if len(rows[s.name]) > 1 and [int(r[0]) for r in rows[s.name][:2]] == [1, 2] and len(rows[s.name][1][c].split('\0')[0]) > 2]
+                for w in range(1, 65):
+                    if gap and all(s.data[self.pos[s.name] + w:].startswith(rows[s.name][1][c].split('\0')[0].encode('cp1252', 'replace')) for s in gap):
+                        n = self.new(t='same', item=[self.new(t='bytes', n=w, text=True)], list=nd['list'], col=c)
+                        return self.add(n, 'one text of %d bytes for each record of %s: %s' % (w, l, H[c] if c < len(H) else c))
+            # one byte whose code follows a column
+            code, back, ok = {}, {}, True
+            for s in use:
+                for k, r in enumerate(rows[s.name]):
+                    x = s.data[self.pos[s.name] + k]
+                    if code.setdefault(x, r[c]) != r[c] or back.setdefault(r[c], x) != x:
+                        ok = False
+                        break
+                if not ok:
+                    break
+            if ok and len(code) > 1:
+                n = self.new(t='same', item=[self.new(t='bytes', n=1)], list=nd['list'], col=c)
+                return self.add(n, 'one byte for each record of %s: %s %s' % (l, H[c].strip(), dict(sorted(code.items()))))
+
+    # -- a number that is the size of the file, or a constant less
+    def try_size(self):
+        for w in (4, 3, 2):
+            d = {len(s.data) - int.from_bytes(s.data[self.pos[s.name]:self.pos[s.name] + w], 'little') for s in self.S.values()}
+            if len(d) == 1 and len({len(s.data) for s in self.S.values()}) > 2:
+                self.add(self.new(t='bytes', n=w, filesize=d.pop()), 'plain')
+                self.log('  %s: %d bytes: size of the file less %d in all samples' % (self.nodes[-1]['id'], w, self.nodes[-1]['filesize']))
+                return True
+        return False
+
+    # -- a block that begins with its size in bytes
+    def try_block(self, ev):
+        for w in (4, 3, 2):
+            deltas = set()
+            for s in ev:
+                b = self.S[s.base]
+                p, q = self.pos[s.name], self.pos[b.name]
+                d = int.from_bytes(s.data[p:p + w], 'little') - int.from_bytes(b.data[q:q + w], 'little')
+                if d == (len(s.data) - p) - (len(b.data) - q):
+                    deltas.add(d)
+            if len(deltas) < 3 or any(int.from_bytes(s.data[self.pos[s.name]:self.pos[s.name] + w], 'little') > len(s.data) - self.pos[s.name] for s in self.S.values()):
+                continue
+            r = self.block_item(w, ev)
+            if r:
+                l, k, n, bits, order, tail, num = r
+                nd = self.new(t='block', w=w, tail=tail, item=[self.new(t='bytes', n=k), self.new(t='packed', n=n, bits=bits, order=order)], list=l)
+                self.add(nd, 'size in bytes of what follows in %d samples with %d different sizes; %d records of %s with their texts, %d bit letters' % (len(ev), len(deltas), num, l, bits))
+                return True
+        return False
+
+    def block_item(self, w, ev):
+        for l in sorted({x for s in self.S.values() for x in s.exp}):
+            use = [s for s in self.S.values() if l in s.exp and len(s.exp[l]) > 1]
+            if len({len(s.exp[l]) for s in use}) < 3 or any(nd.get('list') == l for nd in self.nodes):
+                continue
+            cols = [c for c in range(1, len(use[0].exp[l][1])) if len({s.exp[l][1][c] for s in use}) > 2 and any(re.search('[A-Za-z]', s.exp[l][1][c]) for s in use)]
+            sizes = {s.name: int.from_bytes(s.data[self.pos[s.name]:self.pos[s.name] + w], 'little') for s in use}
+            probe = sorted((s for s in use if 1 < len(s.exp[l]) < 40), key=lambda s: -len(s.exp[l]))[:40]
+            for bits, order, k, n, tail in itertools.product((8, 7), ('little', 'big'), range(0, 13), range(1, 9), (0, 1, 2)):
+                nd = [dict(t='bytes', n=k, id='a'), dict(t='packed', n=n, bits=bits, order=order, id='b')]
+                if bits == 8 and order == 'big':
+                    continue
+                if self.block_ok(l, cols, probe, w, nd, tail, sizes) and self.block_ok(l, cols, use, w, nd, tail, sizes):
+                    return l, k, n, bits, order, tail, sum(len(s.exp[l]) - 1 for s in use)
+        return None
+
+    def block_ok(self, l, cols, group, w, nd, tail, sizes):
+        for s in group:
+            p = self.pos[s.name] + w
+            e = p + sizes[s.name] - tail
+            want = collections.Counter(tuple(r[c] for c in cols) for r in s.exp[l][1:])
+            k = 0
+            while p < e:
+                out = {}
+                try:
+                    p = read(nd, s.data, p, out)
+                except Bad:
+                    return False
+                have = {x.decode('cp1252', 'replace') for x in out['b']}
+                k += 1
+                if k == 1 and not any(all(x in have for x in t if x and re.search('[A-Za-z]', x) and x not in FIXED_WORDS) for t in want):
+                    return False
+            if p != e or k != len(s.exp[l]) - 1:
+                return False
+        return True
+
+    # -- something that no export tells about
+    def try_unknown(self, ev):
+        """a byte that brings k more bytes unless it is 0; or a list: count, then k bytes and m texts for each record"""
+        best = []
+        for k in range(1, 17):
+            nd = dict(t='opt', then=[dict(t='bytes', n=k, id='y')], id='x')
+            if self.resync([nd], ev[:8]) <= 0:
+                continue
+            if self.resync([nd], self.steady) == len(self.steady):
+                best.append((self.resync([nd], ev), -2, k, nd))
+        for w, k, m in itertools.product((2, 1), range(0, 17), range(0, 3)):
+            if k + m == 0:
+                continue
+            item = [dict(t='bytes', n=k, id='i')] * (k > 0) + [dict(t='text', max=None, id='j%d' % i) for i in range(m)]
+            nd = dict(t='list', w=w, item=item, id='x')
+            if self.resync([nd], ev[:8]) <= 0:
+                continue
+            if self.resync([nd], self.steady) != len(self.steady) or m and not self.texts_clean(nd, ev):
+                continue
+            best.append((self.resync([nd], ev), -3 - m, w, nd))
+        best = [x for x in best if x[0] >= 2 and x[0] >= 0.5 * len(ev)]
+        while best:
+            top = max(best, key=lambda x: x[:3])
+            if top[3]['t'] == 'opt' and all(s.data[self.pos[s.name]] < 2 for s in ev):
+                # the byte is never more than 1: then it can't be told from a count; a count explains also why it is 1
+                alt = [x for x in best if x[0] == top[0] and x[3]['t'] == 'list' and x[3]['w'] == 1]
+                top = max(alt, key=lambda x: x[:3]) if alt else top
+            if self.all_read([top[3]]):
+                break
+            best.remove(top)
+        else:
+            return self.before_known(ev)
+        nd = top[3]
+        inner = 'then' if nd['t'] == 'opt' else 'item'
+        new = self.new(**{a: x for a, x in nd.items() if a not in ('id', inner)})
+        new[inner] = self.number(nd[inner])
+        ties = [x for x in best if x[0] == top[0] and x is not top]
+        self.add(new, '%d of %d samples that change here are like their baseline again behind it%s' % (top[0], len(ev), '; also possible: ' + ', '.join(describe(x[3]) for x in ties[:4]) if ties else ''))
+        return True
+
+    def before_known(self, ev):
+        """no sample changes only this. A list without texts fits if behind it stands the count of a list that an export tells, in every sample"""
+        fits = []
+        left = {l: c for l, c in self.counts.items() if len(set(c.values())) > 1 and not any(x.get('list') == l for x in self.nodes)}
+        for k in range(1, 17):
+            nd = dict(t='list', w=1, item=[dict(t='bytes', n=k, id='i')], id='x')
+            near = []
+            for l, counts in left.items():   # first only a few samples with different counts
+                few = {c: n for n, c in counts.items()}
+                try:
+                    if all(self.S[n].data[read([nd], self.S[n].data, self.pos[n])] == c for c, n in few.items()):
+                        near.append(l)
+                except (Bad, IndexError):
+                    pass
+            if not near or not self.all_read([nd]):
+                continue
+            end = {s.name: read([nd], s.data, self.pos[s.name]) for s in self.S.values()}
+            for l, counts in left.items():
+                if all(self.S[n].data[end[n]] == c for n, c in counts.items()):
+                    fits.append((k, l, nd))
+        if len(fits) != 1:
+            return False
+        k, l, nd = fits[0]
+        self.add(self.new(t='list', w=1, item=self.number(nd['item'])), 'no sample changes only this; with records of %d bytes, and with no other size up to 16, the count of %s follows in all samples' % (k, l))
+        return True
+
+    def all_read(self, nodes):
+        try:
+            for s in self.S.values():
+                read(nodes, s.data, self.pos[s.name])
+        except Bad:
+            return False
+        return True
+
+    def texts_clean(self, nd, ev):
+        for s in ev:
+            out = {}
+            try:
+                read([nd], s.data, self.pos[s.name], out)
+            except Bad:
+                return False
+            if not all(is_text(v) for r in out['x'] for k, v in r.items() if k[0] == 'j'):
+                return False
+        return True
+
+
+FIXED_WORDS = {'None', 'Ring', 'Online Alert', 'Online Reminder', 'Private Call', 'Group Call', 'All Call'}   # choices of the survey in the exports of the two lists of contacts
+
+
+def members(t):
+    return t.count('|') + 1 if t else 0
+
+
+def same_text(v, t):
+    return v == t.encode('cp1252', 'replace')
+
+
+def describe(nd):
+    t = nd['t']
+    if t == 'bytes':
+        return '%d bytes' % nd['n']
+    if t == 'text':
+        return 'text (%s)' % ('length in the byte before' if nd.get('len') else 'closed by 0' if nd['max'] is None else 'closed by 0 unless %d long' % nd['max'])
+    if t == 'sub':
+        return 'count and %d bytes each' % nd['iw']
+    if t == 'packed':
+        return '%d texts of %d-bit letters (%s)' % (nd['n'], nd['bits'], 'lowest bit first' if nd['order'] == 'little' else 'highest bit first')
+    if t == 'opt':
+        return 'byte; unless 0: ' + ' + '.join(describe(x) for x in nd['then'])
+    if t == 'same':
+        return 'for each record of the list before: ' + ' + '.join(describe(x) for x in nd['item'])
+    if t == 'list':
+        return 'count (%d) of [%s]' % (nd['w'], ' + '.join(describe(x) for x in nd['item']))
+    return 'size (%d), records of [%s], %d more' % (nd['w'], ' + '.join(describe(x) for x in nd['item']), nd['tail'])
+
+
+
+# ---------------------------------------------------------------- ENCODINGS: general ways to write a value
+# An encoding is a dict. 'at' is a position among the fixed bytes of the file or of one record.
+#   choice  code of 1 or 2 bytes, or one bit -> a text of a list          table   code -> text, as an export writes it
+#   number  whole number of 1 to 4 bytes, either order, times a factor     octal   the same shown in octal figures with letters around it
+#   hex     shown in hexadecimal figures                                  chars   letters, one byte each, fixed room
+#   ref     the code is a line of another list (counted from 0, 1 ...), shown is something of that line
+#   refs    several of them (members)                                     sum     another number of the same record plus or minus a number
+#   case    one byte tells which of several encodings holds               listed  depends on whether another list names this line
+#   degrees whole degrees, minutes and hundredths of minutes in three bytes
+
+NUM = re.compile(r'^-?\d+(\.\d+)?$')
+
+
+@functools.lru_cache(1 << 18)
+def number(t):
+    """a text as a number, or None"""
+    return Fraction(t) if NUM.match(t) else None
+
+
+def show(v, dec):
+    """dec: number of decimals; None: as few as needed"""
+    if dec is None:
+        n = 10
+        while n and v * 10**(n - 1) == int(v * 10**(n - 1)):
+            n -= 1
+        dec = n
+    q = v * 10**dec
+    r = int(q + Fraction(1, 2)) if q >= 0 else -int(-q + Fraction(1, 2))
+    if not dec:
+        return str(r)
+    return '%s%d.%0*d' % ('-' if r < 0 else '', abs(r) // 10**dec, dec, abs(r) % 10**dec)
+
+
+def code(vec, e):
+    v = int.from_bytes(vec[e['at']:e['at'] + e.get('w', 1)], e.get('order', 'little'))
+    return v & e['mask'] if 'mask' in e else v
+
+
+def fit_choice(rows, at, mask, texts):
+    """rows: (vec, value); value a text of texts, a bool, or ('#', i, n)"""
+    codes = {}
+    for vec, v in rows:
+        c = vec[at] & mask
+        i = v if isinstance(v, bool) else v[1] if isinstance(v, tuple) else texts.index(v) if texts and v in texts else v
+        if codes.setdefault(c, i) != i:
+            return None
+    if len(set(codes.values())) != len(codes):
+        return None
+    e = {'as': 'choice', 'at': at, 'w': 1}
+    if mask != 255:
+        e['mask'] = mask
+    unit = mask & -mask
+    if all(isinstance(i, bool) for i in codes.values()):
+        e.update({'as': 'tick', 'on': next((c for c, i in codes.items() if i), None), 'off': next((c for c, i in codes.items() if not i), None)})
+    elif texts and all(isinstance(i, int) for i in codes.values()) and len({i - c // unit for c, i in codes.items()}) == 1:
+        e.update(texts=texts, first=next(iter(-(i - c // unit) for c, i in codes.items())), seen=len(codes))
+    elif texts:
+        e.update(texts=texts, codes={str(c): i for c, i in sorted(codes.items())}, seen=len(codes))
+    else:
+        e.update(codes={str(c): i for c, i in sorted(codes.items())}, seen=len(codes))
+    return e
+
+
+def fit_number(rows, at):
+    """rows: (vec, text). The simplest straight line through all points, or none"""
+    es = list(lines_through(rows, at))
+    return min(es, key=plain) if es else None
+
+
+def plain(e):
+    """a line through 0 and a power of ten as factor come first, then the smallest size"""
+    a = Fraction(*e['mul'])
+    while a.denominator % 10 == 0:
+        a *= 10
+    while a.numerator % 10 == 0:
+        a /= 10
+    return (e['add'][0] != 0, a != 1, e['w'], e['order'] != 'little')
+
+
+def lines_through(rows, at):
+    pts = [(vec, number(t)) for vec, t in rows if number(t) is not None]
+    words = [(vec, t) for vec, t in rows if number(t) is None]
+    if len({v for _, v in pts}) < 2 or len(pts) < 2:
+        return
+    dec = {len(t.split('.')[1]) if '.' in t else 0 for _, t in rows if number(t) is not None}
+    dec = dec.pop() if len(dec) == 1 else None
+    if dec is None and any(show(number(t), None) != t for _, t in rows if number(t) is not None):
+        return
+    for w in (1, 2, 3, 4):
+        for order in ('little', 'big')[:1 if w == 1 else 2]:
+            xy = {}
+            ok = True
+            for vec, v in pts:
+                if at + w > len(vec):
+                    ok = False
+                    break
+                x = int.from_bytes(vec[at:at + w], order)
+                if xy.setdefault(x, v) != v:
+                    ok = False
+                    break
+            if not ok or len(xy) < 2:
+                continue
+            (x0, y0), (x1, y1) = sorted(xy.items())[0], sorted(xy.items())[-1]
+            a = (y1 - y0) / (x1 - x0)
+            c = y0 - a * x0
+            if any(a * x + c != y for x, y in xy.items()) or not smooth(a):
+                continue
+            wd = {}
+            for vec, t in words:
+                x = int.from_bytes(vec[at:at + w], order)
+                if wd.setdefault(x, t) != t or x in xy:
+                    ok = False
+            if not ok:
+                continue
+            e = {'as': 'number', 'at': at, 'w': w, 'order': order, 'mul': [a.numerator, a.denominator], 'add': [c.numerator, c.denominator], 'decimals': dec, 'seen': len(xy) + len(wd)}
+            if wd:
+                e['words'] = {str(k): v for k, v in sorted(wd.items())}
+            yield e
+
+
+def smooth(a):
+    """a factor that a person would choose: one figure, or 25, and zeros or a decimal point"""
+    if a <= 0:
+        return False
+    while a.denominator % 10 == 0 or a.denominator != 1 and (a * 10).denominator < a.denominator:
+        a *= 10
+    if a.denominator != 1:
+        return False
+    a = a.numerator
+    while a % 10 == 0:
+        a //= 10
+    return a < 10 or a == 25
+
+
+def fit_figures(rows, at, base):
+    """numbers shown in figures of base 8 or 16, with letters before and behind: D023N"""
+    pat = r'^([A-Z]*?)([0-7]{3})([A-Z]*)$' if base == 8 else r'^()([0-9A-Fa-f]{4})()$'
+    if not re.match(pat, rows[0][1]):
+        return None
+    ms = [(vec, re.match(pat, t)) for vec, t in rows]
+    if not all(m for _, m in ms) or len({m.group(0) for _, m in ms}) < 3 or len({m.group(1) for _, m in ms}) != 1:
+        return None
+    for w in (2, 1):
+        for order in ('little', 'big')[:1 if w == 1 else 2]:
+            add = {}
+            for vec, m in ms:
+                if at + w > len(vec):
+                    break
+                d = int.from_bytes(vec[at:at + w], order) - int(m.group(2), base)
+                if d < 0 or add.setdefault(m.group(3), d) != d:
+                    break
+            else:
+                if len(set(add.values())) == len(add):
+                    return {'as': 'octal' if base == 8 else 'hex', 'at': at, 'w': w, 'order': order, 'figures': 3 if base == 8 else 4, 'before': ms[0][1].group(1), 'behind': {str(d): k for k, d in sorted(add.items())}, 'seen': len({m.group(0) for _, m in ms})}
+    return None
+
+
+def figures(v, n):
+    """rounded to n figures, as a number of single precision is shown"""
+    q = Fraction(10)**(n - len(str(int(abs(v)))))
+    return Fraction(int(v * q + Fraction(1, 2))) / q
+
+
+def fit_single(rows, at):
+    """a number that was cut off after single precision: it is a little too small, and right again when shown with 7 figures"""
+    if len({t for _, t in rows}) < 3 or not all(re.match(r'^\d+\.\d{5}$', t) for _, t in rows) or any(at + 4 > len(vec) for vec, _ in rows):
+        return None
+    for order in ('little', 'big'):
+        e = {'as': 'number', 'at': at, 'w': 4, 'order': order, 'mul': [1, 100000], 'add': [0, 1], 'decimals': 5, 'figures': 7, 'seen': len({t for _, t in rows})}
+        if all(show(figures(Fraction(code(vec, e), 100000), 7), 5) == t for vec, t in rows):
+            return e
+
+
+def fit_degrees(rows, at):
+    """degrees with decimals, kept as three bytes: degrees, whole minutes, hundredths of a minute"""
+    if len({t for _, t in rows}) > 1 and all(re.match(r'^\d+\.\d{5}$', t) and at + 3 <= len(vec) and vec[at + 1] < 60 and vec[at + 2] < 100 and show(degrees(vec, at), 5) == t for vec, t in rows):
+        return {'as': 'degrees', 'at': at, 'w': 3, 'decimals': 5, 'seen': len({t for _, t in rows})}
+
+
+def degrees(vec, at):
+    return vec[at] + (vec[at + 1] + Fraction(vec[at + 2], 100)) / 60
+
+
+def fit_chars(rows, at):
+    """letters in a room of fixed size: how big it is, and what fills it"""
+    texts = [t.encode('cp1252', 'replace') for _, t in rows]
+    long = max(map(len, texts))
+    if long == 1 and len(set(texts)) > 1 and all(vec[at:at + 1] == t for (vec, _), t in zip(rows, texts)):
+        return {'as': 'chars', 'at': at, 'w': 1, 'fill': 0, 'side': 'behind', 'seen': len(set(texts))}
+    if long > 4 and len(set(map(len, texts))) == 1 and len(set(texts)) > 1 and all(vec[at:at + long] == t for (vec, _), t in zip(rows, texts)):
+        return {'as': 'chars', 'at': at, 'w': long, 'fill': None, 'side': 'whole', 'seen': len(set(texts))}
+    if len(set(texts)) < 2 or long < 3 or not any(re.search(rb'[A-Za-z0-9]{3}', t) for t in texts):
+        return None
+    for fill, side in ((0, 'behind'), (32, 'behind'), (48, 'before')):
+        for w in range(long, long + 1):
+            if all((vec[at:at + w].rstrip(bytes([fill])) == t if side == 'behind' else vec[at:at + w] == t.rjust(w, bytes([fill]))) for (vec, _), t in zip(rows, texts)):
+                return {'as': 'chars', 'at': at, 'w': w, 'fill': fill, 'side': side, 'seen': len(set(texts))}
+    return None
+
+
+# ---------------------------------------------------------------- step 2: fields
+
+class Fields:
+    def __init__(self, st, SV, line_windows, log):
+        self.S, self.SV, self.lines, self.log = st.S, SV, line_windows, log
+        self.notes, self.nodes = st.notes, merge(st.nodes)
+        self.quick_call()
+        self.names()
+        self.flatten()
+
+    def quick_call(self):
+        """a byte that is 0 in all samples, between things that are 'a byte, and more unless it is 0', is one of them for which there is no sample"""
+        self.assumed = []
+        N, i = self.nodes, 1
+        while i + 1 < len(N):
+            a, b, c = N[i - 1:i + 2]
+            if a['t'] == c['t'] == 'opt' and b['t'] == 'bytes' and b['n'] == 1 and [x['t'] for x in a['then']] == [x['t'] for x in c['then']] == ['bytes'] and a['then'][0]['n'] == c['then'][0]['n']:
+                N[i] = {'t': 'opt', 'id': b['id'], 'then': [{'t': 'bytes', 'id': b['id'] + 'x', 'n': a['then'][0]['n']}], 'assumed': True}
+                self.assumed.append(b['id'])
+                self.notes[b['id']] = 'always 0 in the samples; read like its equal neighbours'
+            i += 1
+
+    def names(self):
+        """lists that no export tells about are named by the window that the samples use which change them"""
+        self.parsed = {}
+        for s in self.S.values():
+            s.tree = {}
+            if read(self.nodes, s.data, 0, s.tree) != len(s.data):
+                raise SystemExit('not read to the end: ' + s.name)
+        used = collections.Counter()
+        for nd in self.nodes:
+            if nd['t'] in ('list', 'block') and 'list' not in nd:
+                c = collections.Counter()
+                n = 0
+                for s in self.S.values():
+                    if s.base in self.S and s.tree[nd['id']] != self.S[s.base].tree[nd['id']] and len(s.visited) < 3:
+                        n += 1
+                        c.update(set(s.visited) or {st[0] for st in s.steps})
+                w, k = c.most_common(1)[0] if c else ('?', 0)
+                nd['list'] = LIST_NAMES.get(w, w)
+                self.log('  %s is the list of the window %s: %d of %d samples that change it use that window' % (nd['id'], w, k, n))
+            if nd['t'] == 'same':
+                nd['of'], nd['list'] = nd['list'], nd['list'] + ', behind it'
+
+    def flatten(self):
+        """fixed bytes of the file one behind the other, and of each record"""
+        self.where, self.lists = [], {}
+        flat = []
+        for nd in self.nodes:
+            t = nd['t']
+            if t == 'bytes':
+                flat.append((nd['id'], nd['n'], None))
+                self.where += [(nd['id'], i) for i in range(nd['n'])]
+            elif t == 'opt':
+                flat.append((nd['id'], 1, 'code'))
+                self.where.append((nd['id'], 0))
+                for x in nd['then']:
+                    if x['t'] == 'bytes':
+                        flat.append((nd['id'], x['n'], x['id']))
+                        self.where += [(x['id'], i) for i in range(x['n'])]
+            elif t in ('list', 'block', 'same'):
+                w = []
+                for x in nd['item']:
+                    if x['t'] == 'bytes':
+                        w += [(x['id'], i) for i in range(x['n'])]
+                self.lists[nd['list']] = {'node': nd, 'where': w, 'bytes': [x['id'] for x in nd['item'] if x['t'] == 'bytes'], 'texts': [x for x in nd['item'] if x['t'] == 'text'], 'packed': [x for x in nd['item'] if x['t'] == 'packed'], 'subs': [x for x in nd['item'] if x['t'] == 'sub']}
+        self.top_texts = {}
+        for nd in self.nodes:
+            if nd['t'] == 'text':
+                self.top_texts[tuple(nd['field'])] = (nd['id'], None)
+            elif nd['t'] == 'opt' and nd['then'][0]['t'] == 'text':
+                self.top_texts[tuple(nd['then'][0]['field'])] = (nd['id'], nd['then'][0]['id'])
+        for s in self.S.values():
+            parts = []
+            for i, n, k in flat:
+                v = s.tree[i]
+                if k is None:
+                    parts.append(v)
+                elif k == 'code':
+                    parts.append(bytes([v['code'] if v else 0]))
+                else:
+                    parts.append(v[k] if v else bytes(n))
+            s.vec = b''.join(parts)
+            s.recs = {}
+            for l, L in self.lists.items():
+                s.recs[l] = [(b''.join(r[i] for i in L['bytes']), r) for r in s.tree[L['node']['id']]]
+            for l, L in self.lists.items():
+                if L['node'].get('of'):   # one entry for each record: it is found by the number of the record, or by the number of the line
+                    more = [v for v, _ in s.recs[l]]
+                    P, R = self.places(s, L['node']['of']), s.recs[L['node']['of']]
+                    s.recs[L['node']['of']] = [(v + more[k], dict(r, line=more[p - 1] if p <= len(more) else None)) for k, (p, (v, r)) in enumerate(zip(P, R))]
+        for l, L in list(self.lists.items()):
+            if L['node'].get('of'):
+                O = self.lists[L['node']['of']]
+                O['behind'] = [len(O['where']), len(L['where']), L['node']['id']]
+                O['where'] = O['where'] + L['where']
+                del self.lists[l]
+
+
+    def base(self, n):
+        """n: name of a sample, or (name, line)"""
+        return (self.S[n[0]].base if n[0] in self.S else None, n[1]) if isinstance(n, tuple) else self.S[n].base
+
+    # -- fields of windows that are not lines of a list
+    def differences(self, vecs):
+        """place -> samples in which it isn't as in the baseline"""
+        ch = collections.defaultdict(set)
+        for n, v in vecs.items():
+            b = vecs.get(self.base(n))
+            if b is None or v == b:
+                continue
+            for k in range(0, len(v), 64):
+                if v[k:k + 64] != b[k:k + 64]:
+                    for i in range(k, min(k + 64, len(v))):
+                        if v[i] != b[i]:
+                            ch[i].add(n)
+        return ch
+
+    def strays(self, vecs, ch, at, w, mask, setters, visited):
+        """samples in which this place changed although the field wasn't set: those that didn't use the window, and those that did. Confirming a window can change a place in the same way in all samples: then that is what counts as unchanged"""
+        soft, hard = [], []
+        cells = range(at, at + w)
+        for b in sorted({self.base(n) for n in vecs if self.base(n) in vecs}, key=str):
+            here = [n for n in visited if self.base(n) == b and n in vecs and n not in setters]
+            get = lambda n: bytes(vecs[n][i] & mask for i in cells)
+            usual = collections.Counter(get(n) for n in here).most_common(1)[0][0] if here else get(b)
+            known = set(here)
+            soft += [n for n in here if get(n) != usual]
+            hard += [n for n in set().union(*(ch.get(i, ()) for i in cells)) if self.base(n) == b and n not in known and n not in setters and get(n) != get(b)]
+        return sorted(hard), sorted(soft)
+
+    def locate(self, facts, vecs, ch, visited, setters, kind, texts=None):
+        """facts: sample -> value. All places whose code follows the value, the best first"""
+        names = list(facts)
+        # samples in which this field is the only one that was set, and that aren't like their baseline: the place must be among what changed
+        alone = [n for n in names if self.base(n) in vecs and vecs[n] != vecs[self.base(n)] and len(self.S[n[0] if isinstance(n, tuple) else n].touched) == 1]
+        cells = sorted({i for i in ch if any(n in ch[i] for n in names)})
+        found = []
+        for i in cells:
+            if kind == 'choice':
+                for mask in (255, 1, 2, 4, 8, 16, 32, 64, 128, 3, 12, 48, 192):
+                    e = fit_choice([(vecs[n], facts[n]) for n in names], i, mask, texts)
+                    if e and e.get('seen', 2) > 1:
+                        found.append((e, i, 1, mask))
+                if texts and len(texts) > 256 and all(v in texts for v in facts.values()):
+                    e = fit_number([(vecs[n], str(texts.index(facts[n]))) for n in names], i)
+                    if e:
+                        found.append(({'as': 'choice', 'at': i, 'w': e['w'], 'order': e['order'], 'texts': texts, 'first': -e['add'][0], 'seen': e['seen']}, i, e['w'], 255))
+            else:
+                rows = [(vecs[n], facts[n]) for n in names]
+                for f in (lambda: fit_figures(rows, i, 16), lambda: fit_chars(rows, i), lambda: fit_degrees(rows, i)):
+                    e = f()
+                    if e:
+                        found.append((e, i, e['w'], 255))
+                        break
+        if kind != 'choice':   # the lowest byte of a number can be the same in all samples, so begin up to 3 places before
+            es = [e for i in sorted({i - k for i in cells for k in range(4) if i >= k}) for e in lines_through([(vecs[n], facts[n]) for n in names], i)]
+            if not es:
+                es = [e for i in sorted({i - k for i in cells for k in range(4) if i >= k}) for e in [fit_single([(vecs[n], facts[n]) for n in names], i)] if e]
+            if es:
+                e = min(es, key=lambda e: (plain(e), e['at']))
+                found.append((e, e['at'], e['w'], 255))
+        out = []
+        for e, i, w, mask in found:
+            st = self.strays(vecs, ch, i, w, mask, setters, visited)
+            get = lambda n: bytes(vecs[n][j] & mask for j in range(i, i + w))
+            moved = {n for n in names if any(n in ch[j] for j in range(i, i + w)) and get(n) != get(self.base(n))}
+            missed = [n for n in alone if n not in moved]
+            out.append((len(missed), len(st[0]), len(st[1]), -len(moved), 0 if mask == 255 else bin(mask).count('1'), i, e, st))
+        out.sort(key=lambda x: x[:6])
+        return [x[1:] for x in out if x[0] == out[0][0]]
+
+    def window_field(self, w, f, facts, vecs, ch, visited, setters, line=None):
+        d = self.SV.get(w, {}).get(f) or {}
+        texts, kind = d.get('list'), 'choice'
+        ref = None
+        vals = set(facts.values())
+        if any(isinstance(v, tuple) for v in vals):
+            n = {v[2] for v in vals if isinstance(v, tuple)}
+            texts, ref = phrase(d.get('text', ''), n)
+            if texts:
+                facts = {k: texts[v[1]] if isinstance(v, tuple) else v for k, v in facts.items()}
+        elif not texts and any(isinstance(v, str) for v in vals):
+            kind = 'typed'
+        if vals and all(isinstance(v, bool) for v in vals):
+            facts = dict(facts)
+            if 'baseline-new' in vecs and 'not ticked in a new codeplug' in d.get('text', ''):
+                facts['baseline-new'] = False   # source: the survey
+        if len(set(facts.values())) < 2:
+            return None, []
+        res = self.locate(facts, vecs, ch, visited, setters, kind, texts)
+        return ref, res
+
+    def scalars(self):
+        self.fields = {}
+        vecs = {n: s.vec for n, s in self.S.items()}
+        self.ch = ch = self.differences(vecs)
+        F = collections.defaultdict(dict)
+        for n, s in self.S.items():
+            for (w, row, f), v in s.win.items():
+                if w not in self.lines and not (w == '5Tone Setting' and f.startswith('Information')):
+                    F[w, f][n] = v
+        win = {v: k for k, v in WINDOWS.items()}
+        for (w, f), facts in sorted(F.items()):
+            if (w, f) in self.top_texts:
+                self.fields[w, f] = {'enc': {'as': 'text', 'node': list(self.top_texts[w, f])}, 'facts': facts, 'strays': ([], []), 'also': []}
+                continue
+            code = win.get(w, 'optional')
+            visited = [n for n, s in self.S.items() if code in s.visited]
+            setters = {n for n, s in self.S.items() if (w, 1, f) in s.touched or n in facts}
+            ref, res = self.window_field(w, f, facts, vecs, ch, visited, setters)
+            self.keep((w, f), facts, ref, res)
+        self.by_unit()
+        self.cut()
+        self.whole_bytes()
+        self.untouched()
+        self.letters()
+
+    def cut(self):
+        """codes from a certain one on come back as another choice, although they are in the file"""
+        for (w, f), x in self.fields.items():
+            e = x['enc']
+            back = {n: s.gone[w, 1, f] for n, s in self.S.items() if (w, 1, f) in s.gone}
+            if back and e and e['as'] == 'choice':
+                lost = {code(self.S[n].vec, e) for n in back}
+                kept = {code(self.S[n].vec, e) for n in x['facts']}
+                if max(kept) < min(lost) and len(set(back.values())) == 1:
+                    e['from'] = [min(lost), next(iter(back.values()))]
+                    x['strays'] = (x['strays'][0], [n for n in x['strays'][1] if n not in back])
+                    self.log('  %s: %s: codes from %d on come back as %s (%d samples)' % (w, f, min(lost), next(iter(back.values())), len(back)))
+
+    def whole_bytes(self):
+        """a place that was found with some bits only: if its other bits vary too and belong to no other field, the whole byte is meant"""
+        for key, x in self.fields.items():
+            e = x['enc']
+            if not e or e['as'] != 'tick' or e.get('mask', 255) == 255:
+                continue
+            i, others = e['at'], 0
+            for k, y in self.fields.items():
+                if k != key and y['enc'] and i in cells(y['enc']):
+                    others |= y['enc'].get('mask', 255)
+            if len({s.vec[i] & ~e['mask'] & ~others for s in self.S.values()}) < 2:
+                continue
+            by = {v: {self.S[n].vec[i] for n, w in x['facts'].items() if w is v and self.S[n].base} for v in (True, False)}
+            on = by[True].pop() if len(by[True]) == 1 else None
+            off = {self.S[self.S[n].base].vec[i] for n, v in x['facts'].items() if v and self.S[n].base} | by[False]
+            usual = [c for c, _ in collections.Counter(s.vec[i] for s in self.S.values()).most_common() if c != on and c & e['mask'] == e['off']]
+            if on is not None:
+                x['enc'] = {'as': 'tick', 'at': i, 'w': 1, 'on': on, 'off': usual[0]}
+                self.log('  %s: %s: the whole byte: %d ticked, %d not; others %s' % (*key, on, usual[0], usual[1:]))
+
+    def untouched(self):
+        """codes of the baselines that no choice gives: pictures tell what the window shows for them"""
+        for key, text in UNTOUCHED.items():
+            x = self.fields.get(key)
+            if not x or not x['enc'] or 'texts' not in x['enc'] and x['enc']['as'] != 'tick':
+                continue
+            e = x['enc']
+            if e['as'] == 'tick':
+                odd = {s.vec[e['at']] for s in self.S.values() if not s.base} - {e['on'], e['off']} if 'mask' not in e else set()
+                if odd:
+                    e['untouched'] = {str(c): text for c in sorted(odd)}
+                continue
+            for s in self.S.values():
+                if not s.base:
+                    c = code(s.vec, e)
+                    i = c - e['first'] if 'first' in e else e['codes'].get(str(c))
+                    if i is None or not 0 <= i < len(e['texts']):
+                        e.setdefault('untouched', {})[str(c)] = e['texts'].index(text)
+            if 'untouched' in e:
+                self.log('  %s: %s: codes that only an untouched window has: %s' % (*key, e['untouched']))
+
+    def letters(self):
+        """signs that the file keeps as other letters: the same ones in all texts of a window that the survey describes alike"""
+        by = collections.defaultdict(lambda: collections.defaultdict(set))
+        for (w, f), x in self.fields.items():
+            if x['enc'] and x['enc']['as'] == 'text':
+                for n, v in x['facts'].items():
+                    t = value(x['enc'], Record(None, self.S[n].tree, None, None, None))
+                    if len(t) == len(v):
+                        for a, b in zip(t, v):
+                            if a != b:
+                                by[w][a].add(b)
+        self.signs = {w: {a: min(b) for a, b in m.items()} for w, m in by.items() if all(len(b) == 1 for b in m.values()) and m}
+        for (w, f), x in self.fields.items():
+            if w in self.signs and x['enc'] and x['enc']['as'] == 'text':
+                x['enc']['letters'] = self.signs[w]
+                if not all(value(x['enc'], Record(None, self.S[n].tree, None, None, None)) == v for n, v in x['facts'].items()):
+                    raise SystemExit('letters of %s: %s' % (w, f))
+        self.log('  signs kept as letters: %s' % self.signs)
+
+    # -- windows that show one line of a list
+    def line_fields(self, co):
+        win = {v: k for k, v in WINDOWS.items()}
+        for w, l in sorted(LINES.items()):
+            if l not in self.lists:
+                continue
+            F = collections.defaultdict(dict)
+            touched = collections.defaultdict(set)
+            for n, s in self.S.items():
+                for (w2, row, f), v in s.win.items():
+                    if w2 == w and (w in self.lines or f.startswith('Information')):
+                        F[f][n, row] = v
+                for w2, row, f in s.touched:
+                    if w2 == w:
+                        touched[f].add((n, row))
+            used = {row for x in F.values() for _, row in x}
+            recs = {(n, p): r for n, s in self.S.items() for p, r in zip(self.places(s, l), s.recs[l]) if p in used}
+            vecs = {k: r[0] for k, r in recs.items()}
+            usual = collections.Counter(vecs.values()).most_common(1)[0][0] if vecs else b''
+            for n, row in list(vecs):   # a line that the baseline doesn't have is compared with the most usual one
+                vecs.setdefault((self.S[n].base, row), usual)
+            ch = self.differences(vecs)
+            visited = {(n, st[3]) for n, s in self.S.items() for st in s.steps if st[0] == 'window' and st[1] == win[w]} & set(vecs)
+            for f, facts in sorted(F.items()):
+                facts = {k: v for k, v in facts.items() if k in recs}
+                if not facts:
+                    self.fields[w, f] = {'enc': None, 'facts': facts, 'strays': ([], []), 'also': [], 'list': l}
+                    continue
+                col, over = co.link(w, f, l, facts, recs)
+                if set(facts.values()) == {True}:   # the entry changed the file, so the box wasn't ticked before
+                    facts.update({(self.S[n].base, row): False for n, row in list(facts) if vecs.get((self.S[n].base, row), vecs[n, row]) != vecs[n, row]})
+                if (w, f) in TYPED:   # short ones are filled up with zeros, like the other box of this window shows its number
+                    wide = max(map(len, facts.values()))
+                    es = [e for i in range(len(usual)) for e in [fit_figures([(vecs[k], v.rjust(wide, '0')) for k, v in facts.items()], i, 16)] if e]
+                    self.fields[w, f] = {'enc': es[0] if len(es) == 1 else None, 'facts': facts, 'strays': ([], []), 'also': [], 'list': l}
+                    continue
+                if col is not None:
+                    keep = {k: v for k, v in facts.items() if k not in over}
+                    ref, res = self.window_field(w, f, keep, vecs, ch, visited, touched[f] | set(facts))
+                    enc = co.columns[l][col]['enc']
+                    same = [r for r in res if overlap(r[5], enc)]
+                    if same and same[0][5]['as'] == 'choice' and 'texts' not in same[0][5]:   # choices without words: the column says more
+                        same = []
+                    self.fields[w, f] = {'enc': same[0][5] if same and not ref else None, 'column': col, 'facts': keep, 'overruled': over, 'strays': ([], []), 'also': [], 'list': l, 'ref': ref}
+                    continue
+                e = self.node_text(l, facts, recs)
+                if e:
+                    self.fields[w, f] = {'enc': e, 'facts': facts, 'strays': ([], []), 'also': [], 'list': l}
+                    continue
+                ref, res = self.window_field(w, f, facts, vecs, ch, visited, touched[f] | set(facts))
+                self.keep((w, f), facts, ref, res)
+                self.fields[w, f]['list'] = l
+            self.log('  window %s: %d of %d fields found in the records of %s' % (w, sum(1 for k, x in self.fields.items() if k[0] == w and x.get('list') and (x['enc'] or 'column' in x)), len(F), l))
+
+    def node_text(self, l, facts, recs):
+        L = self.lists[l]
+        if not all(isinstance(v, str) for v in facts.values()) or len(set(facts.values())) < 2:
+            return None
+        for x in L['texts']:
+            if all(recs[k][1][x['id']] == v.encode('cp1252', 'replace') for k, v in facts.items()):
+                return {'as': 'text', 'node': [x['id']]}
+        for x in L['packed']:
+            for i in range(x['n']):
+                if all(recs[k][1][x['id']][i] == v.encode('cp1252', 'replace') for k, v in facts.items()):
+                    return {'as': 'packed', 'node': x['id'], 'k': i}
+        return None
+
+    def keep(self, key, facts, ref, res):
+        if not res:
+            self.fields[key] = {'enc': None, 'facts': facts, 'strays': ([], []), 'also': []}
+            return
+        best = res[0]
+        also = [r for r in res[1:] if r[:4] == best[:4]]
+        self.fields[key] = {'enc': best[5], 'facts': facts, 'ref': ref, 'strays': best[6], 'also': [r[4] for r in also], 'next': res[1][:5] if len(res) > 1 else None}
+
+    # -- fields that depend on another setting of the same window
+    def by_unit(self):
+        """a number that no single line explains: does it follow one line for each choice of a neighbour?"""
+        for key, f in self.fields.items():
+            vals = f['facts']
+            if f['enc'] or len(vals) < 5 or not all(isinstance(v, str) and NUM.match(v) for v in vals.values()):
+                continue
+            for k2, g in self.fields.items():
+                if k2[0] != key[0] or not g['enc'] or g['enc']['as'] != 'choice' or 'texts' not in g['enc'] or len(g['enc']['texts']) != 2:
+                    continue
+                sel = g['enc']
+                part = collections.defaultdict(list)
+                for n, v in vals.items():
+                    part[code(self.S[n].vec, sel)].append((self.S[n].vec, v))
+                if len(part) != 2:
+                    continue
+                main, other = sorted(part, key=lambda c: -len(part[c]))
+                es = [e for i in {j for n in vals for j in self.ch if n in self.ch[j]} for e in lines_through(part[main], i)]
+                es = [e for e in es if e['add'][0] == 0 and e['mul'] == [1, 1]]
+                if not es:
+                    continue
+                e = min(es, key=plain)
+                for name, m in (('a foot is 0.3048 m', Fraction(3048, 10000)), ('a foot is 0.3048 m', Fraction(10000, 3048))):   # public standard
+                    x = dict(e, mul=[m.numerator, m.denominator], conversion=name, seen=len({v for _, v in part[other]}))
+                    if all(show(code(vec, x) * m, 0) == v for vec, v in part[other]):
+                        f['enc'] = {'as': 'case', 'at': sel['at'], 'w': 1, 'cases': {str(main): e, str(other): x}, 'by': ': '.join(k2)}
+                        self.log('  %s: depends on %s' % (key, k2))
+
+    # -- lines of the codeplug that a drop-down shows
+    def places(self, s, l):
+        """list -> places of its records"""
+        nd = self.lists[l]['node']
+        pl = nd['item'][0].get('place')
+        out = []
+        for k, (vec, r) in enumerate(s.recs[l]):
+            out.append(int.from_bytes(vec[pl.get('at', 0):pl.get('at', 0) + pl['w']], 'little') + 1 - pl['first'] if pl else k + 1)
+        return out
+
+    def drop_down(self, key, f):
+        """the code of a line of another list: how it follows from the place of that line"""
+        lead, l, tail = f['ref']
+        e = f['enc']
+        best = None
+        for first in (0, 1):
+            far = max((max(self.places(s, l), default=0) for s in self.S.values()), default=0) if l in self.lists else 0
+            for w, order in ((2, 'little'), (2, 'big')) if far > 256 else ((1, 'little'),):
+                words, ok, lines = {}, True, set()
+                for n, v in f['facts'].items():
+                    s = self.S[n]
+                    x = int.from_bytes(s.vec[e['at']:e['at'] + w], order)
+                    for y in self.shown_lines(key, l, s, v[2] - len(lead) - len(tail)):
+                        i = v[1] - len(lead)
+                        if 0 <= i < len(y) and y[i] - 1 + first == x:
+                            lines.add(x)
+                            break
+                    else:
+                        word = lead[v[1]] if v[1] < len(lead) else tail[v[1] - v[2]] if v[1] - v[2] >= -len(tail) else None
+                        if word is None or words.setdefault(str(x), word) != word:
+                            ok = False
+                            break
+                if ok and lines:
+                    r = (-w, len(words))
+                    if best is None or len(lines) > best[0]:
+                        best = (len(lines), {'as': 'line', 'at': e['at'], 'w': w, 'order': order, 'list': l, 'first': first, 'seen': len(lines) + len(words)}, words)
+        return best
+
+    def width(self, l):
+        """bytes that the number of a line of this list needs"""
+        if not hasattr(self, 'far'):
+            self.far = {}
+        if l not in self.far:
+            self.far[l] = max((max(self.places(s, l), default=0) for s in self.S.values()), default=0)
+        return 2 if self.far[l] > 256 else 1
+
+    def shown_lines(self, key, l, s, n):
+        """the places that the drop-down may show, for a given number of lines: all records, or only channels of one kind"""
+        if l not in self.lists:
+            return []
+        p = self.places(s, l)
+        out = [p] if len(p) == n else []
+        if l == 'Channel' and 'Channel' in s.exp:
+            H, rows = s.exp[l][0], s.exp[l][1:]
+            c = H.index('Channel Type')
+            for word in ('A', 'D'):
+                q = [int(r[0]) for r in rows if r[c].startswith(word) and int(r[0]) in p[:len(p)]]
+                for cut in (0, 1, 2):
+                    if len(q) - cut == n:
+                        out.append(q[:n])
+        if l == 'FM' or l == 'AMAir':
+            out += [p[:-1]] if len(p) - 1 == n else []
+        return out
+
+
+# ---------------------------------------------------------------- the value of a field, as an encoding says
+
+class Unknown(Exception):
+    """the samples don't tell what the CPS shows for this"""
+
+
+class Record:
+    """fixed bytes, texts and members of one record (or of the whole file), and the lines of the other lists"""
+    __slots__ = ('vec', 'tree', 'place', 'lines', 'own')
+
+    def __init__(self, vec, tree, place, lines, own):
+        self.vec, self.tree, self.place, self.lines, self.own = vec, tree, place, lines, own   # own: place -> Record of the same list
+
+
+def value(e, r):
+    a = e['as']
+    if a == 'place':
+        return str(r.place)
+    if a == 'const':
+        return e['text']
+    if a == 'text':
+        t = r.tree[e['node'][0]]
+        t = (t or {}).get(e['node'][1], b'') if len(e['node']) > 1 and e['node'][1] else t
+        t = t.decode('cp1252', 'replace')
+        for x, y in e.get('letters', {}).items():
+            t = t.replace(x, y)
+        return t
+    if a == 'packed':
+        return r.tree[e['node']][e['k']].decode('cp1252', 'replace')
+    if a in ('table', 'tick', 'choice'):
+        c = code(r.vec, e)
+        if 'from' in e and c >= e['from'][0]:
+            return e['from'][1]
+        if str(c) in e.get('untouched', {}):
+            return e['texts'][e['untouched'][str(c)]]
+        if a == 'tick' and str(c) in e.get('untouched', {}):
+            return e['untouched'][str(c)]
+        if a == 'tick':
+            return c == e['on'] if c in (e['on'], e['off']) else None
+        if a == 'table':
+            if str(c) not in e['codes']:
+                raise Unknown('code %d' % c)
+            return e['codes'][str(c)]
+        if 'first' in e:
+            i = c // (e.get('mask', 255) & -e.get('mask', 255)) - e['first']
+        else:
+            i = e['codes'].get(str(c))
+        if i is None or not 0 <= i < len(e['texts']):
+            raise Unknown('code %d' % c)
+        return e['texts'][i]
+    if a == 'number':
+        c = code(r.vec, e)
+        if str(c) in e.get('words', {}):
+            return e['words'][str(c)]
+        v = c * Fraction(*e['mul']) + Fraction(*e['add'])
+        t = show(figures(v, e['figures']) if 'figures' in e else v, e['decimals'])
+        return e.get('before', '') + '0' * (e.get('pad', 0) - len(t.split('.')[0])) + t + e.get('behind', '')
+    if a == 'units':
+        v = code(r.vec, e) * Fraction(*e['mul']) + Fraction(*e['add'])
+        behind, one, dec = e['small'] if v < e['below'] else e['large']
+        return show(v / one, dec) + behind
+    if a == 'by_place':
+        if r.place == 1:
+            return value(e['first_line'], r)
+        if 1 in r.own and value(e['first_line'], r.own[1]) not in e['settled_for']:
+            raise Unknown('no sample has something in this column in line 1 and in another line')
+        return value(e['other_lines'], r)
+    if a == 'by_line':
+        v = r.tree['line']
+        k = -1 if v is None else v.find(0)
+        return (bytes(e['w']) if v is None else v if k < 0 else v[:k + 1].ljust(e['w'], b' ')).decode('cp1252', 'replace')
+    if a == 'line_of':
+        line = r.lines(e['list']).get(e['line'])
+        if not all(line or ['']) and e['missing'] is None:
+            raise Unknown('line %d of %s is missing' % (e['line'], e['list']))
+        return line[e['column']] if all(line or ['']) else e['missing']
+    if a == 'of_line':
+        t = value(e['enc'], r.own[e['line']]) if e['line'] in r.own else e['missing']
+        return t[:r.vec[e['letters']]] if 'letters' in e else t
+    if a == 'octal' or a == 'hex':
+        c = code(r.vec, e)
+        for d, t in sorted(((int(d), t) for d, t in e['behind'].items()), reverse=True):
+            if c >= d:
+                return e['before'] + ('%0*o' if a == 'octal' else '%0*X') % (e['figures'], c - d) + t
+        raise Unknown('code %d' % c)
+    if a == 'chars':
+        v = r.vec[e['at']:e['at'] + e['w']]
+        if e['side'] == 'last':
+            n = r.vec[e['at'] + e['count']]
+            v = v[len(v) - n:] if n <= len(v) else v
+        v = v.rstrip(bytes([e['fill']])) if e['side'] == 'behind' else v
+        return v.decode('cp1252', 'replace')
+    if a == 'parts':
+        return e['between'].join('%0*d' % (e['pad'], x) for x in r.vec[e['at']:e['at'] + e['w']])
+    if a == 'degrees':
+        return show(degrees(r.vec, e['at']), e['decimals'])
+    if a == 'sum':
+        s = value(e['sign'], r)
+        v = Fraction(value(e['of'], r))
+        return show(v if s == '0' else v + Fraction(value(e['plus'], r)) * (1 if s == '+' else -1), e['decimals'])
+    if a == 'case':
+        c = code(r.vec, e)
+        if str(c) not in e['cases']:
+            raise Unknown('code %d' % c)
+        return value(e['cases'][str(c)], r)
+    if a == 'ref':
+        c = code(r.vec, e)
+        if str(c) in e['words']:
+            return e['words'][str(c)]
+        line = r.lines(e['list']).get(c + 1 - e['first'])
+        if line is None:
+            if e['missing'] is None:
+                raise Unknown('line %d of %s is missing' % (c + 1 - e['first'], e['list']))
+            return e['missing']
+        return line[e['column']]
+    if a == 'refs':
+        v = r.tree[e['node']]
+        L = r.lines(e['list'])
+        out = []
+        for k in range(e['off'], len(v), e['step']):
+            line = L.get(int.from_bytes(v[k:k + e['w']], e['order']) + 1 - e['first'])
+            if line is None:
+                if e['missing'] is None:
+                    raise Unknown('a member is missing in ' + e['list'])
+                out.append(e['missing'])
+            else:
+                out.append(line[e['column']])
+        return e['between'].join(out)
+    if a == 'listed':
+        v = value(e['is'], r)
+        return e['listed'] if v == e['when'] and value(e['key'], r) in {x[e['column']] for x in r.lines(e['list']).values()} else v
+    if a == 'same_line':
+        line = r.lines(e['list']).get(r.place)
+        if not line and not e['other']:
+            raise Unknown('not in the file')
+        return line[e['column']] if line else value(e['other'], r)
+    if a == 'table_line':
+        i = e['codes'].get(str(code(r.vec, e)))
+        if i is None:
+            raise Unknown('code')
+        return i
+    raise ValueError(a)
+
+
+def holds(e, rows):
+    try:
+        return all(value(e, r) == t for r, t in rows)
+    except (Unknown, IndexError):
+        return False
+
+
+# ---------------------------------------------------------------- step 2b: columns of the exports
+
+class Columns:
+    def __init__(self, fl, log):
+        self.fl, self.S, self.log = fl, fl.S, log
+        self.maps = {}
+        self.columns = {}   # list -> column -> encoding
+        self.notes = {}
+        self.others = {}
+        self.always, self.hiddens = {}, {}   # lines that the export shows without a record, and records that it doesn't show
+        self.deep = 1
+
+    def lines_of(self, s):
+        """list -> place -> line, from the exports of this sample. A list without export: its records, the first bytes as a number"""
+        def f(l):
+            R = s.exp.get(l)
+            if R is None:
+                if l in s.recs and (s.name, l) not in self.maps:
+                    self.maps[s.name, l] = {k + 1: [str(k + 1), str(int.from_bytes(v[:4], 'little') + 1)] for k, (v, _) in enumerate(s.recs[l])}
+                return self.maps.get((s.name, l), {})
+            k = id(R)
+            if k not in self.maps:
+                self.maps[k] = {int(r[0]): r for r in R[1:]}
+            return self.maps[k]
+        return f
+
+    def pairs(self, l):
+        """records of a list with their lines in the export, equal ones once"""
+        L = self.fl.lists[l]
+        out, seen = [], set()
+        self.extra, self.hidden = {}, set()
+        if L['packed']:
+            self.number_of_block(l, L)
+        for s in self.S.values():
+            if l not in s.exp:
+                continue
+            get = self.lines_of(s)
+            rows = dict(get(l))
+            own = {}
+            for p, (vec, tree) in zip(self.fl.places(s, l), s.recs[l]):
+                own[p] = Record(vec, tree, p, get, own)
+            for p, (vec, tree) in zip(self.fl.places(s, l), s.recs[l]):
+                row = rows.pop(p, None)
+                if row is None:
+                    self.hidden.add((s.name, p))
+                    continue
+                k = (vec, tuple(tuple(v) if isinstance(v, list) else v for v in tree.values()), tuple(row), s.ctx)
+                if k not in seen:
+                    seen.add(k)
+                    out.append((own[p], row))
+            for p, row in rows.items():
+                self.extra.setdefault(p, {}).setdefault(tuple(row), []).append(s.name)
+        return out
+
+    def number_of_block(self, l, L):
+        """a block has no count: which bytes hold the number of the line? Records and lines are brought together by their texts"""
+        node = L['packed'][0]['id']
+        pts = []
+        for s in sorted(self.S.values(), key=lambda s: (-len(s.exp.get(l, ())), s.name)):
+            if l in s.exp and len(s.exp[l]) > 1:
+                rows = s.exp[l][1:]
+                rows = rows[::max(1, len(rows) // 300)]
+                by = collections.defaultdict(list)
+                for vec, tree in s.recs[l]:
+                    by[frozenset(x.decode('cp1252', 'replace') for x in tree[node] if x)].append(vec)
+                for r in rows:
+                    k = [v for t, v in by.items() if t and t <= set(r)]
+                    if len(k) == 1 and len(k[0]) == 1:
+                        pts.append((k[0][0], r[0]))
+            if len(pts) > 3000:
+                break
+        es = [e for i in range(len(pts[0][0])) for e in lines_through(pts, i)]
+        es = [e for e in es if e['mul'] == [1, 1]]
+        if not es:
+            raise SystemExit('%s: no number of the line' % l)
+        e = min(es, key=plain)
+        L['node']['item'][0]['place'] = {'w': e['w'], 'first': 1 - e['add'][0], 'at': e['at']}
+        self.log('  %s: the number of the line is at byte %d of the record (%d bytes), %d different ones seen' % (l, e['at'], e['w'], len({t for _, t in pts})))
+
+    def run(self):
+        ids = {}
+        for s in self.S.values():   # the exports that belong together
+            s.ctx = ids.setdefault(tuple(sorted((l, id(r)) for l, r in s.exp.items())), len(ids))
+        order = [l for l in self.fl.lists if any(l in s.exp for s in self.S.values())]
+        for l in self.fl.lists:
+            self.number_of_line(l)
+        for l in order:
+            self.solve_list(l)
+
+    def link(self, w, f, l, facts, recs):
+        """which column of the export shows this field of the window? The name proposes, the values decide. Where the export of the same sample says something else than the record of the entry, the export counts (rule of the plan)"""
+        if l not in self.columns:
+            return None, {}
+        plainly = lambda x: re.sub(r'[^a-z0-9]', '', re.sub(r'[\[(].*$', '', x).lower())
+        best = []
+        ref = phrase((self.fl.SV.get(w, {}).get(f) or {}).get('text', ''), {v[2] for v in facts.values() if isinstance(v, tuple)})[1]
+        for c, x in enumerate(self.columns[l]):
+            if not x['enc'] or c == 0 or x['enc']['as'] == 'const':
+                continue
+            pairs = []
+            for (n, row), v in facts.items():
+                line = self.lines_of(self.S[n])(l).get(row)
+                if line:
+                    pairs.append(((n, row), v, line[c]))
+            if not pairs:
+                continue
+            named = plainly(x['name']) == plainly(f)
+            if ref and ref[1] == 'members':
+                m = next(k for k, y in enumerate(self.columns[l]) if y['enc'] and y['enc']['as'] == 'refs')
+                want = {}
+                for k, v, t in pairs:
+                    M = ref[0] + self.lines_of(self.S[k[0]])(l)[k[1]][m].split('|') + ref[2]
+                    want[k] = M[v[1]] if isinstance(v, tuple) and v[1] < len(M) else v
+                odd = {k: (facts[k], t) for k, _, t in pairs if t != want[k]}
+                good = len({t for k, _, t in pairs if k not in odd}) > 1
+            elif all(isinstance(v, str) for _, v, _ in pairs) and len({v for _, v, _ in pairs} & {t for _, _, t in pairs}) > 1:
+                odd = {k: (v, t) for k, v, t in pairs if v != t}
+                good = True
+            elif named:
+                by = collections.defaultdict(collections.Counter)
+                for _, v, t in pairs:
+                    by[v][t] += 1
+                usual = {v: c2.most_common(1)[0][0] for v, c2 in by.items()}
+                if not any(isinstance(v, tuple) for v in by):   # different values can't be the same text
+                    back = collections.defaultdict(list)
+                    for v, t in usual.items():
+                        back[t].append(v)
+                    order = (self.fl.SV.get(w, {}).get(f) or {}).get('list')
+                    for t, vs in back.items():
+                        for v in vs:
+                            if len(vs) > 1 and v != t:
+                                usual[v] = None
+                    good = len({t for t in usual.values() if t}) >= min(2, len(by))
+                else:
+                    good = len(set(usual.values())) > 1
+                odd = {k: (v, t) for k, v, t in pairs if t != usual[v]}
+            else:
+                continue
+            most = 0.4 if named and len({(v, t) for v, t in odd.values()}) == 1 else 0.2   # one kind of difference: the CPS didn't take that choice
+            if good and len(odd) <= most * len(pairs) + 1 and len(odd) < len(pairs):
+                best.append((len(odd), not named, c, odd))
+        if not best:
+            return None, {}
+        best.sort(key=lambda x: x[:3])
+        return best[0][2], best[0][3]
+
+    # -- exports with a fixed number of lines: their values stand at fixed places of the file
+    def without_record(self, l, c):
+        out, seen = [], set()
+        for s in self.S.values():
+            if l in s.exp and s.recs[l] or l not in s.exp or s.ctx in seen:
+                continue
+            seen.add(s.ctx)
+            f = self.lines_of(s)
+            out += [(Record(None, {}, int(r[0]), f, {}), r[c]) for r in s.exp[l][1:]]
+        return out
+
+    def first_line_only(self, rows, l, c):
+        """the export does something for line 1 that it doesn't do for the other lines"""
+        a, b = [x for x in rows if x[0].place == 1], [x for x in rows if x[0].place != 1]
+        if len({t for _, t in a}) < 3 or not b:
+            return []
+        self.deep = 1
+        x, y = self.solve(a, l, c, 0), self.solve(b, l, c, 0)
+        if not x or not y:
+            return []
+        e = {'as': 'by_place', 'first_line': x[0], 'other_lines': y[0], 'seen': len({t for _, t in rows})}
+        # what other lines show while line 1 shows something: is there a sample?
+        plain_ones = {t for r, t in b}
+        e['settled_for'] = sorted({value(x[0], r.own[1]) for r, _ in b if 1 in r.own} | plain_ones)
+        return [e]
+
+    def fixed(self):
+        """list -> column -> {'enc': encoding for line 1, 'step': bytes from line to line}"""
+        self.tables_at = {}
+        exports = {l for s in self.S.values() for l in s.exp}
+        for l in sorted(exports - set(self.fl.lists)):
+            some = [s for s in self.S.values() if len(s.exp.get(l, ())) > 1]
+            if not some:
+                self.log('  %s: every export is empty' % l)
+                continue
+            H = some[0].exp[l][0]
+            facts, shape, numbered = {}, [], None   # (name, line) -> sample -> text
+            for c in range(max(map(len, some[0].exp[l]))):
+                name = H[c].strip() if c < len(H) else ''
+                m = re.match(r'^(.*?)(\d+)$', name) if len(some[0].exp[l]) == 2 else None   # one line with numbered columns: Call Sign1, Call Sign2 ... are lines of a table too
+                if len(some[0].exp[l]) > 2 and c == 0 and all(r[0] == str(k + 1) for k, r in enumerate(some[0].exp[l][1:])):
+                    numbered = name
+                    continue
+                key = m.group(1) + '#' if m else name
+                shape.append((name, key, int(m.group(2)) if m else None))
+                for s in some:
+                    for k, r in enumerate(s.exp[l][1:]):
+                        facts.setdefault((key, int(m.group(2)) if m else k + 1), {})[s.name] = r[c]
+            out = {}
+            for key in dict.fromkeys(k for _, k, _ in shape):
+                out[key] = self.regular({line: f for (k, line), f in facts.items() if k == key}, l, key)
+            self.tables_at[l] = {'shape': shape, 'fields': out, 'numbered': numbered, 'lines': len(some[0].exp[l]) - 1}
+
+    def regular(self, by_line, l, key):
+        """the same encoding for all lines, at places with one distance"""
+        first = min(by_line)
+        texts = {t for f in by_line.values() for t in f.values()}
+        if len(texts) == 1:
+            self.log('  %s %s: always %r' % (l, key, texts.copy().pop()))
+            return {'enc': {'as': 'const', 'text': texts.pop(), 'seen': len(by_line)}, 'step': 0, 'first': first, 'lines': len(by_line), 'values': 1}
+        for line, f in by_line.items():   # rare texts first: a wrong place then falls out at once
+            n = collections.Counter(f.values())
+            by_line[line] = dict(sorted(f.items(), key=lambda x: (n[x[1]], x[0])))
+        found = {}
+        vary = [line for line, f in sorted(by_line.items()) if len(set(f.values())) > 1]
+        for line in {vary[0], vary[-1]}:
+            found[line] = self.place_of(by_line[line])
+        order = sorted(by_line, key=lambda k: (k not in found, k not in vary, k))
+        # the distance: from the lines that could be found
+        best = []
+        two = [min(found), max(found)]
+        for line, es in [(k, found[k]) for k in two[:1]]:
+            for e in es:
+                steps = {0} if len(by_line) == 1 else {(e2['at'] - e['at']) // (n2 - line) for n2, x in [(k, found[k]) for k in two[1:]] if n2 != line for e2 in x if (e2['at'] - e['at']) % (n2 - line) == 0 and e2['at'] > e['at']} if e['as'] != 'text' else set()
+                for d in steps:
+                    base = move(e, -(line - first) * d)
+                    if e['as'] != 'text' and low(base) < 0:
+                        continue
+                    if all(self.fits(move(base, (k - first) * d), by_line[k]) for k in order):
+                        best.append((d, e.get('at'), base))
+        if not best:
+            self.log('  %s %s: NOT FOUND %s' % (l, key, {k: [brief(e) for e in es][:3] for k, es in found.items()}))
+            return {'enc': None, 'step': 0, 'first': first, 'lines': len(by_line), 'values': len(texts)}
+        uniq = []
+        for d, _, e in best:
+            if not any((d, e.get('at')) == (d2, e2.get('at')) for d2, e2 in uniq):
+                uniq.append((d, e))
+        d, e = min(uniq, key=lambda x: (-x[1].get('seen', 0), plain(x[1]) if x[1]['as'] == 'number' else (True, False, 1, False), x[1].get('at', 0)))
+        uniq = [x for x in uniq if x[1]['as'] == e['as'] and (e['as'] != 'number' or plain(x[1]) == plain(e))]
+        # all lines together show more values than one
+        rows = [(Record(self.S[n].vec, None, None, None, None), k, t) for k, f in by_line.items() for n, t in f.items()]
+        if 'codes' in e:
+            for r, k, t in rows:
+                e['codes'].setdefault(str(code(r.vec, move(e, (k - first) * d))), t)
+            e['codes'] = dict(sorted(e['codes'].items(), key=lambda x: int(x[0])))
+        self.log('  %s %s: %s%s, %d different values%s' % (l, key, brief(e), ', next line %d bytes on' % d if d else '', len(texts), '; also ' + ' / '.join(brief(x) + ' step %d' % y for y, x in uniq if x is not e)[:200] if len(uniq) > 1 else ''))
+        return {'enc': e, 'step': d, 'first': first, 'lines': len(by_line), 'values': len(texts)}
+
+    def fits(self, e, facts):
+        try:
+            seen, a, z = {}, *((low(e), high(e)) if e['as'] != 'text' else (0, 0))
+            for n, t in facts.items():
+                v = self.S[n].vec
+                if e['as'] == 'text':
+                    if value(e, Record(v, self.S[n].tree, None, None, None)) != t:
+                        return False
+                    continue
+                k = (v[a:z], t)
+                if k not in seen:
+                    seen[k] = 'codes' in e and str(code(v, e)) not in e['codes'] or value(e, Record(v, None, None, None, None)) == t
+            return all(seen.values())
+        except (Unknown, IndexError):
+            return False
+
+    def place_of(self, facts):
+        """facts: sample -> text. Encodings whose bytes change in all samples where the text isn't the usual one"""
+        fl = self.fl
+        usual = {}
+        for b in {self.S[n].base for n in facts}:
+            usual[b] = collections.Counter(t for n, t in facts.items() if self.S[n].base == b).most_common(1)[0][0]
+        odd = {n for n, t in facts.items() if usual[self.S[n].base] != t}
+        if not odd:
+            return []
+        for node in fl.top_texts.values():
+            e = {'as': 'text', 'node': list(node)}
+            if self.fits(e, facts):
+                return [e]
+        near = [i for i in fl.ch if len(fl.ch[i] & odd) * 4 >= len(odd)]
+        cand = sorted({i - k for i in near for k in range(4) if i >= k})
+        by, some = collections.Counter(), []
+        for n in sorted(odd) + sorted(set(facts) - odd):
+            by[facts[n]] += 1
+            if by[facts[n]] <= 3 or n in odd and len(some) < 100:
+                some.append((Record(self.S[n].vec, None, None, None, None), facts[n]))
+        out = []
+        for i in cand:
+            for w in (1, 2, 3, 4, 6):
+                cover = set().union(*(fl.ch.get(j, set()) for j in range(i, i + w)))
+                if odd <= cover:
+                    break
+            else:
+                continue
+            part = [(Record(r.vec[i:i + 6], None, None, None, None), t) for r, t in some]
+            es = [e for e in self.tables(part) if e['at'] == 0] if len({t for _, t in part}) < 300 else []
+            ns = self.numbers(part, 1)
+            if ns and (not es or ns[0]['as'] != 'number' or not ns[0]['add'][0]):
+                es = ns
+            for e in es:
+                e = move(e, i)
+                if self.fits(e, facts):
+                    out.append(e)
+        if any(e['as'] == 'chars' and e['w'] > 1 for e in out):
+            return [e for e in out if e['as'] == 'chars']
+        few = min((e['w'] for e in out), default=0)
+        return [e for e in out if e['w'] == few or e['as'] == 'number'] or out
+
+
+    # -- tables that no export tells about, and windows that show one line of a fixed table
+    def take_over(self):
+        """tables of codes that the samples show only in part, completed where another place has the same table: marked, and no more than likely"""
+        lists = [(k, x['enc']) for k, x in self.fl.fields.items() if x['enc'] and x['enc']['as'] == 'choice' and x['enc'].get('texts') and not x.get('list')]
+        for l, C in self.columns.items():
+            for k, c in enumerate(C):
+                e = c['enc']
+                if not e or e['as'] == 'listed':
+                    e = e and e['is']
+                if not e or e['as'] != 'table':
+                    continue
+                have, more, why = e['codes'], {}, None
+                # a list of choices of a window with the same words for the same codes
+                found = [({str(i + x['first']): t for i, t in enumerate(x['texts'])}, key) for key, x in lists if 'first' in x and 'mask' not in x]
+                found = [(a, key) for a, key in found if len(have) > 2 and len(a) > len(have) and all(a.get(q) == t for q, t in have.items()) and len(set(have.values()) - {'Off', 'On'}) > 2]
+                if found and all(a == found[0][0] for a, _ in found) and 'mask' not in e:
+                    more, why = found[0][0], 'the codes of ' + ', '.join(': '.join(key) for _, key in found)
+                # the column of the same name in another list
+                for l2, D in self.columns.items():
+                    for d in D:
+                        x = d['enc']
+                        if l2 != l and d['name'] == c['name'] and x and x['as'] == 'table' and x['at'] == e['at'] and len(x['codes']) > len(have) and all(x['codes'].get(q) == t for q, t in have.items()):
+                            wide = dict(e, mask=x.get('mask', 255), codes=x['codes'])
+                            if holds(wide, [(r, row[k]) for r, row in self.pairs(l)]):
+                                e['mask'], more, why = x.get('mask', 255), x['codes'], 'the same column of ' + l2
+                # the lines that the export has without a record: does the code of line n count n?
+                back = {t: int(q) for q, t in have.items()}
+                usual = {p: next(iter(rows))[k] for p, rows in self.always[l].items() if len({r[k] for r in rows}) == 1}
+                for p, t in sorted(usual.items()):
+                    if t not in back and p > 5 and all(back.get(usual.get(q)) == q for q in range(1, p)) and str(p) not in have:
+                        more, why = dict(have, **{str(p): t}), 'the usual text of line %d, since the codes of the lines before it count the lines' % p
+                if more:
+                    e['taken_over'], e['taken_from'] = sorted(set(more) - set(have), key=int), why
+                    e['codes'] = dict(sorted(more.items(), key=lambda x: int(x[0])))
+                    self.log('  %s %s: codes %s taken over: %s' % (l, c['name'], ', '.join(e['taken_over']), why))
+
+    def window_tables(self):
+        fl = self.fl
+        facts = collections.defaultdict(lambda: collections.defaultdict(dict))
+        for n, s in self.S.items():
+            for (w, row, f), v in s.win.items():
+                if w in fl.lines and w not in LINES:
+                    facts[w][f].setdefault(row, {})[n] = v
+        for w, F in sorted(facts.items()):
+            if w in EXPORT_OF:
+                self.of_export(w, F)
+                continue
+            got = {}
+            for f, by_line in sorted(F.items()):
+                got[f] = self.keys(by_line) if (w, f) in TYPED else self.ids(by_line)
+            # the distance from line to line has to be the same for all fields of the window
+            steps = collections.Counter(d for x in got.values() for d in {d for d, _ in x})
+            d = max(steps, key=lambda d: (steps[d], -d)) if steps else None
+            for f, x in got.items():
+                e = [e for d2, e in x if d2 == d]
+                e = min(e, key=lambda e: e['at']) if e else None
+                fl.fields[w, f] = {'enc': e, 'step': d, 'first': 1, 'facts': {(n, k): v for k, y in F[f].items() for n, v in y.items()}, 'strays': ([], []), 'also': [], 'table': w}
+                self.log('  %s %s: %s, next line %s bytes on' % (w, f, brief(e), d))
+            if steps and all(d in {d2 for d2, _ in x} for x in got.values()):
+                self.count_lines(w, d, min(low(fl.fields[w, f]['enc']) for f in F))
+
+    def count_lines(self, w, d, at):
+        """how many lines? As long as in every file what stands there looks like a line: either as in a new codeplug, or with a number"""
+        b = [s.vec for s in self.S.values() if s.name.startswith('baseline')]
+        empty = b[0][at + 9 * d:at + 10 * d]
+        n = 0
+        while at + (n + 1) * d <= len(b[0]) and any(v[at + n * d:at + (n + 1) * d] == empty for v in b):
+            n += 1
+        for f, x in self.fl.fields.items():
+            if f[0] == w:
+                x['lines'], x['empty'] = n, empty.hex()
+        self.log('  %s: %d lines of %d bytes; an unused one is %s' % (w, n, d, empty.hex()[:24] + ('...' if d > 12 else '')))
+
+    def ids(self, by_line):
+        """whole numbers: (distance, encoding for line 1)"""
+        out = []
+        vary = [k for k, f in by_line.items() if len(set(f.values())) > 1][:1]
+        for k in vary:
+            for i in sorted({i for n in by_line[k] for i in self.fl.ch if n in self.fl.ch[i]}):
+                e = {'as': 'number', 'at': i, 'w': 1, 'order': 'little', 'mul': [1, 1], 'add': [0, 1], 'decimals': 0, 'seen': len({t for f in by_line.values() for t in f.values()})}
+                if self.fits(e, by_line[k]):
+                    out += [(d, move(e, -(k - 1) * d)) for d in range(1, 129) if all(self.fits(move(e, (j - k) * d), f) for j, f in by_line.items())]
+        return out
+
+    def keys(self, by_line):
+        """letters, filled up with zeros on the left; perhaps their number is kept too"""
+        out = []
+        wide = max(len(t) for f in by_line.values() for t in f.values())
+        for k, f in by_line.items():
+            for i in sorted({i - j for n in f for i in self.fl.ch if n in self.fl.ch[i] for j in range(wide) if i >= j}):
+                if not all(self.S[n].vec[i:i + wide] == t.encode().rjust(wide, b'0') for n, t in f.items()):
+                    continue
+                e = {'as': 'chars', 'at': i, 'w': wide, 'fill': 48, 'side': 'filled', 'seen': len({t for f in by_line.values() for t in f.values()})}
+                for d in range(1, 129):
+                    if all(self.S[n].vec[i + (m - k) * d:i + (m - k) * d + wide] == t.encode().rjust(wide, b'0') for m, g in by_line.items() for n, t in g.items()) and len(by_line) > 1:
+                        base = move(e, -(k - 1) * d)
+                        for j in list(range(-8, 0)) + list(range(wide, wide + 8)):   # a byte that holds the number of letters
+                            if len({len(t) for g in by_line.values() for t in g.values()}) > 1 and all(self.S[n].vec[i + j + (m - k) * d] == len(t) for m, g in by_line.items() for n, t in g.items()):
+                                base = dict(base, side='last', count=j)
+                        out.append((d, base))
+            if out:
+                break
+        return out
+
+    def of_export(self, w, F):
+        """the window shows a line of a table that is exported: find the column by the bytes"""
+        l = EXPORT_OF[w]
+        T = self.tables_at[l]
+        for f, by_line in sorted(F.items()):
+            e, best = None, None
+            d = self.fl.SV.get(w, {}).get(f) or {}
+            rows = {(n, k): v for k, g in by_line.items() for n, v in g.items()}
+            step = next(x['step'] for x in T['fields'].values() if x['enc'] and x['step'])
+            a0 = min(x['enc']['at'] for x in T['fields'].values() if x['enc'] and 'at' in x['enc'])
+            vecs = {(n, k): self.S[n].vec[a0 + (k - 1) * step:a0 + k * step] for n, s in self.S.items() for k in by_line}
+            ch = self.fl.differences(vecs)
+            win = {v: k for k, v in WINDOWS.items()}
+            visited = {(n, st[3]) for n, s in self.S.items() for st in s.steps if st[0] == 'window' and st[1] == win[w]} & set(vecs)
+            setters = {(n, row) for n, s in self.S.items() for w2, row, f2 in s.touched if (w2, f2) == (w, f)} | set(rows)
+            col, over = self.exported(l, f, rows)
+            keep = {k: v for k, v in rows.items() if k not in over}
+            ref, res = self.fl.window_field(w, f, keep, vecs, ch, visited, setters)
+            if col:
+                res = [r for r in res if overlap(move(r[5], a0), T['fields'][col]['enc'])]
+            if not res and col:
+                e = move(T['fields'][col]['enc'], -a0)
+                e = {'as': 'parts', 'at': e['at'], 'w': 2, 'between': '.', 'pad': 2}
+                if all(re.match(r'^\d\d\.\d\d$', v) and value(e, Record(vecs[k], None, None, None, None)) == v for k, v in keep.items()):
+                    res = [(0, 0, 0, False, e['at'], e, ([], []))]
+                elif holds(move(T['fields'][col]['enc'], -a0), [(Record(vecs[k], None, None, None, None), v) for k, v in keep.items()]):
+                    res = [(0, 0, 0, False, 0, move(T['fields'][col]['enc'], -a0), ([], []))]
+            self.fl.keep((w, f), keep, ref, res)
+            x = self.fl.fields[w, f]
+            if col:   # the export of the same samples agrees: that is stronger than what other samples do
+                x.update(overruled=over, strays=([], []), also=[])
+            x.update(table=l, step=step, first=1, lines=T['lines'])
+            if x['enc']:
+                x['enc'] = move(x['enc'], a0)
+                x['column'] = [k for k, y in T['fields'].items() if y['enc'] and 'at' in y['enc'] and overlap(x['enc'], y['enc'])]
+            self.log('  %s %s: %s = %s, strays %d %d' % (w, f, brief(x['enc']), x.get('column'), len(x['strays'][0]), len(x['strays'][1])))
+
+    def exported(self, l, f, rows):
+        """the column with the name of the field, if its texts go with the values; and the entries that the export contradicts"""
+        plainly = lambda x: re.sub(r'[^a-z0-9]', '', re.sub(r'[\[(].*$', '', x).lower())
+        for key, x in self.tables_at[l]['fields'].items():
+            if plainly(key) != plainly(f) or not x['enc']:
+                continue
+            c = [y[1] for y in self.tables_at[l]['shape']].index(key)
+            pairs = [(k, v, self.S[k[0]].exp[l][k[1]][c]) for k, v in rows.items() if l in self.S[k[0]].exp]
+            by = collections.defaultdict(collections.Counter)
+            for _, v, t in pairs:
+                by[v][t] += 1
+            order = (self.fl.SV.get('GPS Roaming', {}).get(f) or {}).get('list') or []
+            odd = {}
+            for k, v, t in pairs:
+                want = str(v[1]) if isinstance(v, tuple) else str(order.index(v)) if v in order and not v.isdigit() else v.split('.')[0] + '.00' if re.match(r'^\d\d\.\d\d$', v) and t.endswith('.00') else v
+                if t != want:
+                    odd[k] = (v, t)
+            if len(odd) < 0.5 * len(pairs):
+                return key, odd
+        return None, {}
+
+    def cells_2tone(self):
+        """the table on the second tab of the 2Tone window. Its columns are 1st tone, 2nd tone, response, name (survey); the lines are 19 dots high and the first is at 103 (steps of the samples)"""
+        F = collections.defaultdict(dict)
+        for n, s in self.S.items():
+            for q in s.steps:
+                if q[0] == 'cells' and q[1] == '2tone':
+                    for x, y, v in q[3]:
+                        F[{97: '1st Tone Frequency[Hz]', 180: '2nd Tone Frequency[Hz]', 295: 'Response', 480: 'Name'}[x]][n, (y - 103) // 19 + 1] = v if isinstance(v, str) else ('#', *v)
+        l = '2Tone decode'
+        nd = self.fl.lists[l]['node']
+        rows = {k for f in F.values() for k in f}
+        for w, first in itertools.product((1, 2), (0, 1)):
+            if all(sorted(int.from_bytes(v[:w], 'little') + 1 - first for v, _ in self.S[n].recs[l]) == [k] for n, k in rows):
+                nd['item'][0]['place'] = {'w': w, 'first': first}
+                break
+        recs = {(n, p): r for n, s in self.S.items() for p, r in zip(self.fl.places(s, l), s.recs[l])}
+        other = None
+        for f, facts in sorted(F.items(), key=lambda x: (len(x[1]), x[0])):   # the tone that isn't in all of them first
+            e = self.fl.node_text(l, facts, recs)
+            pts = [(recs[k][0], v) for k, v in facts.items()]
+            if not e and all(isinstance(v, str) for _, v in pts):   # one value only: compared with the empty lines of the other samples
+                pts += [(recs[k][0], '0.0') for k in rows - set(facts)][:1] if len({v for _, v in pts}) == 1 else []
+                es = [e for i in range(1, len(pts[0][0])) for e in lines_through(pts, i) if not e['add'][0]]
+                e = min(es, key=plain) if es else None
+                if not e and other:   # one value only, in all samples: written like the other tone
+                    es = [dict(other, at=i, seen=1) for i in range(1, len(pts[0][0]) - 1) if all(value(dict(other, at=i), Record(v, None, None, None, None)) == t for v, t in pts)]
+                    e = es[0] if len(es) == 1 else None
+                other = e if e and e['seen'] > 1 else other
+            elif not e and all(isinstance(v, tuple) for _, v in pts):
+                pts += [(recs[k][0], ('#', 0, 3)) for k in rows - set(facts)]
+                es = [fit_choice(pts, i, 255, ['None', 'Beep Tone', 'Beep Tone & Respond']) for i in range(1, len(pts[0][0]))]   # texts: survey, section Tables inside windows
+                es = [e for e in es if e]
+                e = es[0] if len(es) == 1 else None
+            if not e and len(set(facts.values())) == 1 and all(isinstance(v, str) for v in facts.values()):
+                x = [x for x in self.fl.lists[l]['texts'] if all(recs[k][1][x['id']] == v.encode() for k, v in facts.items())]
+                e = {'as': 'text', 'node': [x[0]['id']]} if len(x) == 1 else None
+            self.fl.fields[l, f] = {'enc': e, 'facts': facts, 'strays': ([], []), 'also': [], 'list': l}
+            self.log('  %s %s: %s' % (l, f, brief(e)))
+
+    def friends(self):
+        """the steps tell the DMR IDs that were added, and which of them were taken out again"""
+        l = 'Friend List'
+        facts = {}
+        for n, s in self.S.items():
+            for q in s.steps:
+                if q[0] == 'friend':
+                    facts[n] = sorted(x for k, x in enumerate(q[1]) if k not in q[2])
+        n = len(self.fl.lists[l]['where'])
+        fits = []
+        for i, w, first, (t, col) in itertools.product(range(n), (1, 2), (0, 1), (('DigitalContactList', 1), ('ContactTalkGroups', 1))):
+            if i + w <= n and w == self.fl.width(t):
+                e = {'as': 'ref', 'at': i, 'w': w, 'order': 'little', 'list': t, 'column': col, 'first': first, 'words': {}, 'missing': None, 'seen': len({x for f in facts.values() for x in f})}
+                try:
+                    if all(sorted(value(e, Record(v, r, None, self.lines_of(self.S[k]), None)) for v, r in self.S[k].recs[l]) == f for k, f in facts.items()):
+                        fits.append(e)
+                except Unknown:
+                    pass
+        self.log('  %s: %s, %d samples' % (l, ' / '.join(map(brief, fits)) or 'NOT FOUND', len(facts)))
+        self.fl.fields[l, 'TG/DMR ID'] = {'enc': fits[0] if len(fits) == 1 else None, 'facts': {(n, 1): ' '.join(f) for n, f in facts.items()}, 'strays': ([], []), 'also': [], 'list': l}
+
+    def numbered_texts(self):
+        """boxes M1, M2 ... of a window that show the lines of a list of texts"""
+        G = collections.defaultdict(dict)
+        for (w, f), x in self.fl.fields.items():
+            m = re.match(r'^([A-Za-z]+)(\d+)$', f)
+            if m and not x.get('list') and all(isinstance(v, str) for v in x['facts'].values()):
+                G[w, m.group(1)][int(m.group(2))] = x['facts']
+        for (w, name), by_line in G.items():
+            for l, L in self.fl.lists.items():
+                for t in L['texts'] if len(by_line) > 3 else []:
+                    ok = 0
+                    for k, facts in by_line.items():
+                        for n, v in facts.items():
+                            text = {p: r[t['id']] for p, (_, r) in zip(self.fl.places(self.S[n], l), self.S[n].recs[l])}.get(k)
+                            ok += text == v.encode()
+                    if ok == sum(map(len, by_line.values())):
+                        for k in by_line:
+                            self.fl.fields[w, name + str(k)].update(enc=dict({'as': 'line_text', 'list': l, 'line': k, 'node': t['id'], 'missing': ''}, **({'letters': self.fl.signs[w]} if w in self.fl.signs else {})), strays=([], []), also=[], next=None)
+                        self.log('  %s: %s1 to %s%d are the texts of the lines of %s, %d values' % (w, name, name, max(by_line), l, ok))
+
+
+    def number_of_line(self, l):
+        """an export that always shows all lines: which byte of a record is the number of its line? The lines that differ from the export of the baseline tell it"""
+        nd = self.fl.lists[l]['node']
+        if nd['item'][0].get('place') or nd['t'] == 'block':
+            return
+        usual, some = set(), []
+        for s in self.S.values():
+            if l in s.exp:
+                usual.update(map(tuple, s.exp[l][1:])) if not s.recs[l] else some.append(s)
+        facts = [(s, {int(x[0]) for x in s.exp[l][1:] if tuple(x) not in usual}) for s in some]
+        if not facts:   # no export: the lines that the samples used in the window
+            w = next((w for w, x in LINES.items() if x == l), None)
+            facts = [(s, {row for w2, row, _ in s.win if w2 == w and (w in self.fl.lines or _.startswith('Information'))}) for s in self.S.values() if s.recs[l]]
+        for w, first in itertools.product((1, 2), (0, 1)):
+            hit = [want <= {int.from_bytes(v[:w], 'little') + 1 - first for v, _ in s.recs[l]} for s, want in facts]
+            if len({min(x) for _, x in facts if x}) > 1 and all(hit):
+                nd['item'][0]['place'] = {'w': w, 'first': first}
+                self.log('  %s: the number of the line is byte 0 of the record (%d samples)' % (l, len(facts)))
+                return
+        self.log('  %s: no number of the line' % l)
+
+    def solve_list(self, l):
+        P = self.pairs(l)
+        H = next(s.exp[l][0] for s in self.S.values() if l in s.exp)
+        width = max(len(row) for _, row in P)
+        self.columns[l], self.always[l], self.hiddens[l] = [], self.extra, self.hidden
+        for c in range(width):
+            name = H[c].strip() if c < len(H) else ''
+            rows = [(r, row[c]) for r, row in P]
+            if c == 0:
+                e, other = {'as': 'place'}, []
+                if not holds(e, rows):
+                    raise SystemExit(l + ': places')
+            else:
+                fs = self.solve(rows, l, c)
+                e, other = (fs[0], fs[1:]) if fs else (None, [])
+            if c and self.extra and e and e['as'] == 'case' and e['at'] == 0:   # byte 0 is the number of the line
+                es = self.first_line_only(rows, l, c)
+                e, other = (es[0], []) if es else (e, other)
+            if c and self.extra and (not e or e['as'] == 'const'):   # the lines that have no record have to fit too
+                more = [(r, row[c]) for r, row in P] + self.without_record(l, c)
+                if e and not all(t == e['text'] for _, t in more):
+                    e = None
+                if not e:
+                    es = self.one_line(more, l) or self.same_line(more, l) or self.first_line_only(rows, l, c)
+                    e = es[0] if es else None
+            self.columns[l].append({'name': name, 'enc': e, 'values': len({t for _, t in rows}), 'records': len(rows)})
+            self.others[l, c] = other
+            self.log('  %s %d %s: %s%s' % (l, c, name, brief(e), '; also ' + ' / '.join(brief(x) for x in other[:3]) if other else ''))
+
+    # -- all encodings that explain the lines, the plainest first
+    def solve(self, rows, l, c, depth=0, room=None):
+        """rows: (Record, text)"""
+        texts = {t for _, t in rows}
+        if len(texts) == 1:
+            return [{'as': 'const', 'text': rows[0][1], 'seen': len(rows)}]
+        if len(rows) > 3000:   # first with some lines of every text; what explains these must then explain all
+            by, some = collections.Counter(), []
+            for k, (r, t) in enumerate(rows):
+                by[t] += 1
+                if by[t] <= 2 or k % (len(rows) // 700) == 0:
+                    some.append((r, t))
+            found = [e for e in self.solve(some, l, c, depth) if holds(e, rows)] if len(some) < 0.8 * len(rows) else []
+            if found:
+                return found
+        short = {}
+        for r, t in rows:
+            short.setdefault((r.vec, t), r)
+        plainly = [(r, t) for (_, t), r in short.items()]
+        out = self.from_texts(rows, l)
+        if not out:
+            out = self.tables(plainly) or (self.tables(plainly, True) if depth else [])
+        if not out or 'codes' in out[0] and len(texts) > 2:
+            nums = self.numbers(plainly)
+            if nums and (nums[0]['as'] != 'number' or not nums[0]['add'][0] or len(texts) > 8 or nums[0]['mul'] == [1, 1] and nums[0]['add'][0] == 1):   # a straight line tells more than a table of the same values
+                out = nums
+        if not out or 'codes' in out[0] and any(t.endswith(('KHz', 'MHz')) for t in texts):
+            out = self.units(plainly) or out
+        if not out and depth == 0:
+            out = self.line_one(rows, l) or self.one_line(rows, l)
+        if not out or out[0]['as'] == 'table' and len(texts) > 4:
+            found = self.refs(rows, l)
+            out = found if found and (not out or found[0]['seen'] - len(found[0].get('words', ())) > 2) else out
+        if not out and depth == 0:
+            out = self.listed(plainly, l)
+        if not out and depth == 0:
+            out = self.sums(plainly, l, c)
+        if not out and depth < self.deep:
+            out = self.cases(rows, l, c, depth)
+        if not out and depth == 0 and self.deep == 1 and len(rows) < 1000:   # a case inside a case only for short lists
+            self.deep = 2
+            out = self.cases(rows, l, c, depth)
+            self.deep = 1
+        return out
+
+    def from_texts(self, rows, l):
+        L = self.fl.lists[l]
+        out = []
+        for x in L['texts']:
+            e = {'as': 'text', 'node': [x['id']]}
+            if holds(e, rows):
+                out.append(e)
+        if L.get('behind') and L['behind'][1] > 3:
+            e = {'as': 'by_line', 'node': L['behind'][2], 'w': L['behind'][1]}   # not the entry of the record, but the one with the number of the line; shown with the closing 0 and then spaces; 0 only if there is none
+            if holds(e, rows):
+                out.append(e)
+        for x in L['packed']:
+            for k in range(x['n']):
+                e = {'as': 'packed', 'node': x['id'], 'k': k}
+                if holds(e, rows):
+                    out.append(e)
+        return out
+
+    def units(self, rows):
+        """a frequency shown in kHz when it is small, and in MHz otherwise"""
+        m = [re.match(r'^(\d+\.(\d+)) (KHz|MHz)$', t) for _, t in rows]
+        if not all(m) or len({x.group(3) for x in m}) != 2 or len({(x.group(3), len(x.group(2))) for x in m}) != 2:
+            return []
+        dec = {x.group(3): len(x.group(2)) for x in m}
+        hz = [(r.vec, show(Fraction(x.group(1)) * {'KHz': 1000, 'MHz': 1000000}[x.group(3)], 0)) for (r, _), x in zip(rows, m)]
+        out = []
+        for i in range(len(rows[0][0].vec)):
+            for e in lines_through(hz, i):
+                e = {'as': 'units', 'at': i, 'w': e['w'], 'order': e['order'], 'mul': e['mul'], 'add': e['add'], 'below': 1000000, 'small': [' KHz', 1000, dec['KHz']], 'large': [' MHz', 1000000, dec['MHz']], 'seen': e['seen']}
+                if not e['add'][0] and holds(e, rows):
+                    out.append(e)
+        return sorted(out, key=plain)
+
+    def line_one(self, rows, l):
+        """every line shows what belongs to the first one"""
+        out = []
+        for x in self.fl.lists[l]['texts']:
+            e = {'as': 'of_line', 'line': 1, 'enc': {'as': 'text', 'node': [x['id']]}, 'missing': ''}
+            if holds(e, rows):
+                out.append(e)
+            for i in range(len(rows[0][0].vec) if not out else 0):   # as many letters as the line itself has
+                if holds(dict(e, letters=i), rows):
+                    out.append(dict(e, letters=i))
+        return out
+
+    def one_line(self, rows, l):
+        """the same in all lines of a file: something of one line of another list"""
+        by = collections.defaultdict(set)
+        for r, t in rows:
+            by[id(r.lines), t].add(r.place)
+        out = []
+        for t in sorted({k[0] for k in self.columns} | {x for s in self.S.values() for x in s.exp}):
+            if t == l or t not in self.fl.lists:
+                continue
+            for k in range(1, 12):
+                e = {'as': 'line_of', 'list': t, 'line': 1, 'column': k, 'missing': None}
+                try:
+                    there = [(r, x) for r, x in rows if all(r.lines(t).get(1, ['']))]   # a line without a name counts as missing
+                    if len({x for _, x in there}) > 1 and all(value(e, r) == x for r, x in there):
+                        gone = {x for r, x in rows if not all(r.lines(t).get(1, ['']))}
+                        out.append(dict(e, missing=gone.pop() if len(gone) == 1 else None))
+                except IndexError:
+                    break
+        return out
+
+    def same_line(self, rows, l):
+        """line k shows a column of line k of another list; where that has no line k, something of its line 1 or of a third list"""
+        out = []
+        for t in sorted({x for s in self.S.values() for x in s.exp} - {l}):
+            if t not in self.fl.lists:
+                continue
+            for k in range(1, max(len(s.exp[t][0]) for s in self.S.values() if t in s.exp)):
+                e = {'as': 'same_line', 'list': t, 'column': k}
+                there = [(r, x, r.lines(t)[r.place][k]) for r, x in rows if r.place in r.lines(t) and k < len(r.lines(t)[r.place])]
+                if len({x for _, x, _ in there}) < 2 or any(x != y for _, x, y in there):
+                    continue
+                rest = [(r, x) for r, x in rows if r.place not in r.lines(t)]
+                for o in ([{'as': 'const', 'text': rest[0][1]}] if len({x for _, x in rest}) == 1 else self.one_line(rest, l)) if rest else [None]:
+                    out.append(dict(e, other=o, seen=len({x for _, x in rows})))
+        return out
+
+    @staticmethod
+    def common(cases):
+        """the same byte for all cases, where that is possible. A table that is a part of the table of exactly one other case is completed from it; such codes are marked"""
+        n = collections.Counter(a for es in cases.values() for a in {e.get('at') for e in es if e['as'] != 'const'})
+        if not n:
+            return
+        at = max(n, key=lambda a: (n[a], -a))
+        for es in cases.values():
+            es.sort(key=lambda e: e.get('at') != at)
+        T = {k: es[0] for k, es in cases.items() if es[0]['as'] == 'table' and es[0]['at'] == at and 'mask' not in es[0]}
+        full = {k: dict(e['codes']) for k, e in T.items()}
+        for k, e in T.items():
+            up = [x for j, x in full.items() if j != k and len(x) > len(full[k]) and all(x.get(a) == b for a, b in full[k].items())]
+            if len(up) == 1 and len(full[k]) > 1:
+                more = {a: b for a, b in up[0].items() if a not in full[k]}
+                e['codes'] = dict(sorted({**full[k], **more}.items(), key=lambda x: int(x[0])))
+                e['taken_over'], e['taken_from'] = sorted(more), 'the other case with the same texts for all codes that were seen here'
+
+    def listed(self, rows, l):
+        """a table with one exception: a line that another list names"""
+        n = len(rows[0][0].vec)
+        others = [t for t in self.fl.lists if not any(t in s.exp for s in self.S.values())]
+        keys = [(0, {'as': 'place'})] + [(c, x['enc']) for c, x in enumerate(self.columns[l]) if x['enc'] and x['enc']['as'] == 'number' and x['values'] > 100]
+        for i in range(n):
+            for mask in (255, 192, 48, 12, 3):
+                by = collections.defaultdict(collections.Counter)
+                for r, t in rows:
+                    by[r.vec[i] & mask][t] += 1
+                odd = [(c, min(x, key=x.get)) for c, x in by.items() if len(x) == 2]
+                if any(len(x) > 2 for x in by.values()) or len(odd) != 1:
+                    continue
+                c, word = odd[0]
+                codes = {str(a): max(x, key=x.get) for a, x in sorted(by.items())}
+                if len(set(codes.values())) != len(codes):
+                    continue
+                for t, (col, key) in itertools.product(others, keys):
+                    e = {'as': 'listed', 'is': {'as': 'table', 'at': i, 'w': 1, 'mask': mask, 'codes': codes, 'seen': len(codes)}, 'when': codes[str(c)], 'listed': word, 'key': key, 'list': t, 'column': 1, 'seen': len(codes) + 1}
+                    if holds(e, rows):
+                        return [e]
+        return []
+
+    def tables(self, rows, twice=False):
+        n = len(rows[0][0].vec)
+        texts = [t for _, t in rows]
+        many = len(set(texts))
+        if many > 256:
+            return []
+        out = []
+        vecs = [r.vec for r, _ in rows]
+        step = len(rows) // 60 + 1   # most places fall out with a few lines
+        for mask in (255, 1, 2, 4, 8, 16, 32, 64, 128, 3, 12, 48, 192):
+            for i in range(n):
+                few = {v[i] & mask: t for v, t in zip(vecs[::step], texts[::step])}
+                if any(few[v[i] & mask] != t for v, t in zip(vecs[::step], texts[::step])):
+                    continue
+                pairs = set(zip([v[i] & mask for v in vecs], texts))
+                if len(pairs) == len({a for a, _ in pairs}) and (len(pairs) == many or twice and len(pairs) == many + 1 > 3):   # twice: one text may have two codes
+                    e = {'as': 'table', 'at': i, 'w': 1, 'codes': {str(a): t for a, t in sorted(pairs)}, 'seen': many}
+                    if mask != 255:
+                        e['mask'] = mask
+                    out.append(self.numeral(e))
+            if out:
+                break
+        return out
+
+    @staticmethod
+    def numeral(e):
+        """texts that end with the figure of their code: 'QuickCall 2' for 2. Then the figure is the code, whatever it is"""
+        m = {c: re.match(r'^([A-Za-z]+ )(\d+)$', t) for c, t in e['codes'].items()}
+        if 'mask' in e or len(e['codes']) > 4 or not any(m.values()) or len({x.group(1) for x in m.values() if x}) > 1 or any(x and x.group(2) != c for c, x in m.items()):
+            return e
+        return {'as': 'number', 'at': e['at'], 'w': 1, 'order': 'little', 'mul': [1, 1], 'add': [0, 1], 'decimals': 0, 'before': next(x.group(1) for x in m.values() if x), 'words': {c: e['codes'][c] for c, x in m.items() if not x}, 'seen': len(m)}
+
+    def numbers(self, rows, places=None):
+        n = places or len(rows[0][0].vec)
+        by = {}
+        for r, t in rows:
+            by.setdefault(t, r)
+        some = sorted(by.items(), key=lambda x: (len(x[0]), x[0]))
+        probe = [(r.vec, t) for t, r in (some[::max(1, len(some) // 40)] + some[-3:])]
+        whole = [(r.vec, t) for r, t in rows]
+        out = []
+        m = [re.match(r'^([A-Z]*?)(-?\d+(?:\.\d+)?)( ?[A-Za-z]*)$', t) for _, t in probe]
+        wide = {len(t.split('.')[0]) for _, t in rows} if all(number(t) is not None for _, t in rows) and any(re.match(r'0\d', t) for _, t in rows) else {0}
+        wide = wide.pop() if len(wide) == 1 else 0   # filled up with zeros on the left
+        units = {(x.group(1), x.group(3)) for x in m if x} if sum(1 for x in m if x) >= len(m) - 1 else set()
+        for i in range(n):
+            es = list(lines_through(probe, i))
+            if not es and len(units) == 1 and units != {('', '')}:   # a number with fixed letters around it
+                a, b = next(iter(units))
+                cut = [(v, t[len(a):len(t) - len(b)] if t.startswith(a) and t.endswith(b) and NUM.match(t[len(a):len(t) - len(b)]) else t) for v, t in probe]
+                es = [dict(e, before=a, behind=b) for e in lines_through(cut, i)]
+            for f in (lambda: fit_figures(probe, i, 8), lambda: fit_figures(probe, i, 16), lambda: fit_chars(probe, i)):
+                e = f() if not es else None
+                es += [e] if e else []
+            for e in sorted(es, key=lambda e: plain(e) if e['as'] == 'number' else (0,)):
+                e = self.widen(e, rows)
+                if wide > 1 and e['as'] == 'number':
+                    e['pad'] = wide
+                if holds(e, rows):
+                    e['seen'] = len(by)
+                    out.append(e)
+                    break
+        rank = lambda e: plain(e)[:2] if e['as'] == 'number' else (False, False)
+        out.sort(key=lambda e: (plain(e) if e['as'] == 'number' else (False, False, 0, False), e['at']))
+        return [e for e in out if rank(e) == rank(out[0])]
+
+    @staticmethod
+    def widen(e, rows):
+        """words, and letters behind the figures, that the first few lines didn't show"""
+        if e['as'] == 'octal':
+            return fit_figures([(r.vec, t) for r, t in rows], e['at'], 8) or e
+        return e
+
+    def refs(self, rows, l):
+        if not hasattr(self, 'pool'):
+            self.pool = collections.defaultdict(set)
+            for s in self.S.values():
+                for t, R in s.exp.items():
+                    k = id(R)
+                    if (t, k) not in self.pool:
+                        self.pool[t, k] = True
+                        for row in R[1:] if t != 'APRS' and t != 'GPSRoaming' else []:
+                            for k2, v in enumerate(row):
+                                if k2:
+                                    self.pool[t, 'col', k2].add(v)
+        texts = {t for _, t in rows}
+        subs = self.fl.lists[l]['subs'] if l in self.fl.lists else []
+        out = []
+        multi = any('|' in t for t in texts)
+        words = {x for t in texts for x in t.split('|')} if multi else texts
+        targets = [(k[0], k[2]) for k, v in self.pool.items() if len(k) == 3 and k[0] != l and len(words & v) >= max(2, 0.4 * len(words))]
+        by, probe = collections.Counter(), []
+        for r, t in rows:
+            by[t] += 1
+            if by[t] <= 2 and len(probe) < 150:
+                probe.append((r, t))
+        n = len(rows[0][0].vec)
+        for t, k in sorted(targets):
+            if multi and subs:
+                for x, first, (off, w, order) in itertools.product(subs, (0, 1, 2), ((o, w, d) for w in (2, 1) for o in range(4) for d in ('little', 'big')[:w])):
+                    if off + w > x['iw']:
+                        continue
+                    e = {'as': 'refs', 'node': x['id'], 'step': x['iw'], 'off': off, 'w': w, 'order': order, 'list': t, 'column': k, 'first': first, 'between': '|', 'missing': None}
+                    if sum(self.ok(e, r, v) for r, v in probe[:60]) < 0.6 * len(probe[:60]):
+                        continue
+                    bad = [(r, v) for r, v in rows if not self.ok(e, r, v)]
+                    for miss in (None, ''):
+                        if all(self.ok(dict(e, missing=miss), r, v) for r, v in bad):
+                            out.append(dict(e, missing=miss, seen=len(texts)))
+                            break
+                    else:
+                        if len(bad) < 0.05 * len(rows):
+                            self.log('    %s: almost %s, %d lines differ, for example %r' % (l, brief(e), len(bad), bad[0][1][:60]))
+            else:
+                for i, w, first in itertools.product(range(n), (2, 1), (0, 1, 2)):
+                    for order in ('little', 'big')[:w]:
+                        e = self.one_ref(probe, i, w, order, t, k, first)
+                        e = e and self.one_ref(rows, i, w, order, t, k, first)
+                        if e:
+                            out.append(e)
+        out.sort(key=lambda e: (-e['seen'], len(e.get('words', ())), e['order'] != 'little', e.get('at', 0)))   # all numbers that need two bytes have the low one first
+        out = [e for e in out if e['w'] == self.fl.width(e['list'])] or out
+        return [e for e in out if e['seen'] == out[0]['seen'] and len(e.get('words', ())) == len(out[0].get('words', ())) and e['order'] == out[0]['order']]
+
+    @staticmethod
+    def ok(e, r, t):
+        try:
+            return value(e, r) == t
+        except (Unknown, IndexError):
+            return False
+
+    @staticmethod
+    def one_ref(rows, i, w, order, t, k, first):
+        if i + w > len(rows[0][0].vec):
+            return None
+        hit, words, gone = set(), {}, {}
+        for r, v in rows:
+            x = int.from_bytes(r.vec[i:i + w], order)
+            line = r.lines(t).get(x + 1 - first)
+            if line is not None and x not in words:
+                if line[k] == v:
+                    hit.add((x, v))
+                    continue
+            if line is None and first <= x < 256**w - 1:   # a place where no line is
+                gone.setdefault(v, x)
+                if len(gone) > 1:
+                    return None
+                continue
+            if words.setdefault(x, v) != v or len(words) > 3:
+                return None
+        if len(hit) < 2 or any(x in words for x, _ in hit) or len(words) > len(hit):
+            return None
+        return {'as': 'ref', 'at': i, 'w': w, 'order': order, 'list': t, 'column': k, 'first': first, 'words': {str(a): b for a, b in sorted(words.items())}, 'missing': next(iter(gone), None), 'seen': len(hit) + len(words)}
+
+    def sums(self, rows, l, c):
+        """another number of the same line, plus or minus a number"""
+        if not all(NUM.match(t) for _, t in rows):
+            return []
+        for col in self.columns[l]:
+            e = col['enc']
+            if not e or e['as'] != 'number' or e['decimals'] != 5:
+                continue
+            d = [(r, Fraction(t) - Fraction(value(e, r))) for r, t in rows]
+            some = {}
+            for r, x in d:
+                if x:
+                    some.setdefault(abs(x), r)
+            if len(some) < 3:
+                continue
+            probe = [(r.vec, show(x, 5)) for x, r in sorted(some.items(), key=lambda x: x[0])[::max(1, len(some) // 40)]]
+            for i in range(len(probe[0][0])):
+                for p in lines_through(probe, i):
+                    if p['add'][0] == 0 and all(value(p, r) == show(abs(x), 5) for r, x in d if x):
+                        signs = [(r, '0' if not x else '+' if x > 0 else '-') for r, x in d]
+                        for s in self.tables(signs):
+                            return [{'as': 'sum', 'of': e, 'sign': s, 'plus': p, 'decimals': 5, 'seen': len(some)}]
+        return []
+
+    def cases(self, rows, l, c, depth):
+        """one byte tells which of several encodings holds"""
+        n = len(rows[0][0].vec)
+        total = len({t for _, t in rows})
+        taken = {x['enc']['at'] for x in self.columns[l] if x['enc'] and x['enc']['as'] in ('table', 'choice')}   # a byte that is a field of its own is a good candidate to choose between encodings, and a bad one to be another field
+        out = []
+        by, few = collections.Counter(), []
+        for k, (r, t) in enumerate(rows):
+            by[t] += 1
+            if by[t] <= (3 if total < 20 else 1) and len(few) < 150 or k % (len(rows) // 100 + 1) == 0:
+                few.append((r, t))
+        for i in sorted(range(n), key=lambda i: (i not in taken, i)):
+            if out and i not in taken and out[0][0] == 0:
+                break
+            part = collections.defaultdict(list)
+            for r, t in rows:
+                part[r.vec[i]].append((r, t))
+            if not 2 <= len(part) <= 6:
+                continue
+            if len(few) < 0.5 * len(rows):   # most bytes fall out with a few lines
+                small = collections.defaultdict(list)
+                for r, t in few:
+                    small[r.vec[i]].append((r, t))
+                if not all(self.solve(p, l, c, depth + 1) for p in sorted(small.values(), key=len)):
+                    continue
+            seen = [len({t for _, t in p}) for p in part.values()]
+            if max(seen) == total and depth or max(seen) < 2:
+                continue
+            cases = {}
+            for k, p in sorted(part.items(), key=lambda x: len(x[1])):
+                es = self.solve(p, l, c, depth + 1)
+                if not es:
+                    break
+                cases[str(k)] = es
+            else:
+                self.common(cases)
+                at = {e[0].get('at') for e in cases.values()} - {None}
+                out.append((int(i not in taken), sum(size(e[0]) for e in cases.values()) + 3 * sum(a in taken for a in at), {'as': 'case', 'at': i, 'w': 1, 'cases': {k: v[0] for k, v in sorted(cases.items(), key=lambda x: int(x[0]))}, 'seen': total}))
+        out.sort(key=lambda x: (x[1], x[0], x[2]['at']))
+        return [e for k, z, e in out if (z, k) == (out[0][1], out[0][0])]
+
+
+def parts_of(e):
+    """an encoding and those in it"""
+    if isinstance(e, dict):
+        if 'as' in e:
+            yield e
+        for x in e.values():
+            yield from parts_of(x)
+
+
+def size(e):
+    """how much had to be put into an encoding"""
+    if e['as'] == 'case':
+        return 1 + sum(size(x) for x in e['cases'].values())
+    return len(e['codes']) if e['as'] == 'table' else 1 + len(e.get('words', ()))
+
+
+def move(e, d):
+    """the same encoding, d bytes on"""
+    out = dict(e)
+    if 'at' in e:
+        out['at'] = e['at'] + d
+    if 'cases' in e:
+        out['cases'] = {k: move(x, d) for k, x in e['cases'].items()}
+    return out
+
+
+def low(e):
+    return min(i for i in cells(e) if isinstance(i, int))
+
+
+def high(e):
+    return 1 + max(i for i in cells(e) if isinstance(i, int))
+
+
+def overlap(a, b):
+    """do two encodings use a byte or a text in common?"""
+    return bool(cells(a) & cells(b))
+
+
+def cells(e):
+    """the bytes and texts that an encoding uses"""
+    out = set()
+    if 'at' in e:
+        out |= set(range(e['at'], e['at'] + e.get('w', 1)))
+        if e.get('side') == 'last':
+            out.add(e['at'] + e['count'])
+    if e['as'] == 'text':
+        out |= {('text', x) for x in e['node']}
+    elif e['as'] == 'packed':
+        out.add(('packed', e['k']))
+    elif e['as'] == 'refs':
+        out.add(('sub', e['node']))
+    elif e['as'] == 'by_line':
+        out.add(('behind', e['node']))
+    for x in list(e.get('cases', {}).values()) + [e[k] for k in ('is', 'key', 'of', 'sign', 'plus', 'enc', 'first_line', 'other_lines', 'other') if isinstance(e.get(k), dict)]:
+        out |= cells(x)
+    return out
+
+
+def brief(e):
+    if not e:
+        return 'NOT FOUND'
+    a = e['as']
+    at = '%d' % e['at'] + ('+%d' % e['w'] if e.get('w', 1) > 1 else '') + ('&%d' % e['mask'] if 'mask' in e else '') if 'at' in e else ''
+    if a == 'case':
+        return 'case %s {%s}' % (at, '; '.join('%s: %s' % (k, brief(x)) for k, x in e['cases'].items()))
+    if a == 'by_place':
+        return 'line 1: %s; other lines: %s; settled for %s' % (brief(e['first_line']), brief(e['other_lines']), e['settled_for'])
+    if a == 'sum':
+        return 'sum of (%s) %s (%s)' % (brief(e['of']), brief(e['sign']), brief(e['plus']))
+    more = {'table': lambda: str(e['codes'])[:90], 'const': lambda: repr(e['text']), 'number': lambda: '*%s%s %s' % (Fraction(*e['mul']), '+%s' % Fraction(*e['add']) if e['add'][0] else '', e.get('words', '')),
+            'ref': lambda: '%s[%d] from %d %s missing %r' % (e['list'], e['column'], e['first'], e['words'], e['missing']), 'refs': lambda: '%s[%d] from %d missing %r' % (e['list'], e['column'], e['first'], e['missing']), 'same_line': lambda: '%s[%d], without it %s' % (e['list'], e['column'], brief(e['other'])), 'packed': lambda: str(e['k']), 'octal': lambda: str(e['behind'])}.get(a, lambda: '')
+    return ('%s %s %s' % (a, at, more())).strip() + (' (%d seen)' % e['seen'] if 'seen' in e else '')
+
+
+# ---------------------------------------------------------------- step 3: the layout, and what is left
+
+class Layout:
+    def __init__(self, fl, co, root, log):
+        self.fl, self.co, self.S, self.root, self.log = fl, co, fl.S, root, log
+        self.used = collections.defaultdict(set)   # list (None: the file) -> bytes that belong to something
+        self.who = collections.defaultdict(lambda: collections.defaultdict(set))   # list -> byte -> (bits, conditions)
+        self.coarse, self.exact = [], set()
+
+    # which bits of a byte belong to something, and under which condition
+    def users(self, e, cond=()):
+        a = e['as']
+        if 'at' in e:
+            for i in range(e['at'], e['at'] + e.get('w', 1)):
+                yield i, e.get('mask', 255), cond
+        if e.get('side') == 'last':
+            yield e['at'] + e['count'], 255, cond
+        if isinstance(e.get('letters'), int):
+            yield e['letters'], 255, cond
+        for k, x in e.get('cases', {}).items():
+            yield from self.users(x, cond + ((e['at'], e.get('mask', 255), (int(k),)),))
+        for k in ('is', 'key', 'of', 'sign', 'enc', 'first_line', 'other_lines', 'zone', 'other'):
+            if isinstance(e.get(k), dict):
+                yield from self.users(e[k], cond)
+        if isinstance(e.get('plus'), dict):
+            s = e['sign']
+            yield from self.users(e['plus'], cond + ((s['at'], s.get('mask', 255), tuple(int(c) for c, x in s['codes'].items() if x != '0')),))
+
+    def rounded(self, e, l, lines, step):
+        for x in parts_of(e):
+            if x['as'] == 'number' and ('figures' in x or x['decimals'] is not None and Fraction(*x['mul']) * 10 ** x['decimals'] % 1):
+                for k in range(lines):
+                    self.coarse.append((l, x['at'] + k * step, x['w'], x.get('figures'), x['decimals']))
+            elif x['as'] == 'number':
+                self.exact.update((l, x['at'] + k * step) for k in range(lines))
+
+    # positions: 'at' among the fixed bytes -> [part of the file, byte in it]
+    def place(self, e, l=None, lines=1, step=0, top=True):
+        if e is None:
+            return None
+        if top:
+            for i, mask, cond in self.users(e):
+                for k in range(lines):
+                    self.who[l][i + k * step].add((mask, tuple((a + k * step, m, c) for a, m, c in cond)))
+            self.rounded(e, l, lines, step)
+        where = self.fl.lists[l]['where'] if l else self.fl.where
+        for i in cells(e):
+            if isinstance(i, int):
+                self.used[l].update(i + k * step for k in range(lines))
+        out = dict(e)
+        for k in ('at', 'letters'):
+            if isinstance(e.get(k), int):
+                out[k] = list(where[e[k]])
+                last = where[e[k] + (e.get('w', 1) - 1 if k == 'at' else 0) + (lines - 1) * step]
+                if last[0] != out[k][0]:
+                    raise SystemExit('a value across two parts: %s' % e)
+        if 'cases' in e:
+            out['cases'] = {k: self.place(x, l, lines, step, False) for k, x in e['cases'].items()}
+        for k in ('is', 'key', 'of', 'sign', 'plus', 'enc', 'first_line', 'other_lines', 'zone', 'other'):
+            if isinstance(e.get(k), dict):
+                out[k] = self.place(e[k], l, lines, step, False)
+        if e['as'] == 'listed':   # the other list holds numbers of lines of this one
+            out['holds'] = {'at': list(self.fl.lists[e['list']]['where'][0]), 'w': self.fl.width(l), 'order': 'little', 'first': 0}
+            del out['key'], out['column']
+        return out
+
+    def run(self):
+        fl, co = self.fl, self.co
+        self.lengths()
+        self.whole_bytes()
+        for x in fl.fields.values():   # numbers shown with fewer figures than the file has: how far were they off?
+            e = x['enc']
+            if e and e['as'] == 'number' and 'figures' in e:
+                off = [abs(code(self.S[n].vec, e) * Fraction(*e['mul']) + Fraction(*e['add']) - Fraction(v)) / Fraction(*e['mul']) for n, v in x['facts'].items()]
+                e['within'] = int(max(off))
+        self.same_file()
+        out = collections.OrderedDict()
+        out['files'] = 'AnyTone AT-D578UV CPS, .rdt'
+        out['letters'] = 'cp1252'
+        out['structure'] = fl.nodes
+        out['check'] = self.checks()
+        out['mode'] = self.mode()
+        out['fields'] = [self.field(k, x) for k, x in sorted(fl.fields.items()) if not x.get('list') and not x.get('table')]
+        self.two_on_one_place(out['fields'])
+        out['lists'] = {l: self.list_of(l) for l in fl.lists}
+        out['tables'] = self.tables()
+        out['unknown'], out['constant'] = self.left()
+        self.filling(out)
+        out['no_value'] = self.idle()
+        out['exported_twice'] = self.twice
+        return json.loads(json.dumps(out))
+
+    def two_on_one_place(self, fields):
+        """two settings can't be in the same bits: where that is found, at least one of them is wrong and neither counts as sure"""
+        users = collections.defaultdict(list)
+        for f in fields:
+            e = f['enc']
+            if e and 'at' in e:
+                for i in range(e['at'][1], e['at'][1] + e.get('w', 1)):
+                    users[e['at'][0], i].append((f, e.get('mask', 255), e.get('by')))
+        n = 0
+        for us in users.values():
+            for (f, m, by), (g, k, by2) in itertools.combinations(us, 2):
+                names = ['%s: %s' % (x['window'], x['field']) for x in (f, g)]
+                if m & k and by != names[1] and by2 != names[0]:
+                    for x, other in ((f, names[1]), (g, names[0])):
+                        if x['sure'] == 'sure':
+                            x['sure'] = 'likely'
+                        x['same_place_as'] = other
+                    n += 1
+                    self.log('  TWO SETTINGS ON ONE PLACE: %s, %s' % tuple(names))
+        self.log('  settings that share a place: %d' % n)
+
+    # -- bytes that hold the length of a text
+    def lengths(self):
+        self.length = []
+        fl = self.fl
+        for l, L in fl.lists.items():
+            for i in range(len(L['where'])):
+                for x in L['texts']:
+                    pairs = {(v[i], len(r[x['id']])) for s in self.S.values() for v, r in s.recs[l]}
+                    if len(pairs) > 1 and all(a == b for a, b in pairs):
+                        self.length.append({'at': list(L['where'][i]), 'text': x['id'], 'list': l})
+                        self.used[l].add(i)
+        for nd in fl.nodes:
+            if nd['t'] == 'text':
+                i = [k for k in range(len(fl.where)) if all(s.vec[k] == len(s.tree[nd['id']]) for s in self.S.values())]
+                if len(i) == 1 and len({len(s.tree[nd['id']]) for s in self.S.values()}) > 2:
+                    self.length.append({'at': list(fl.where[i[0]]), 'text': nd['id'], 'list': None})
+                    self.used[None].add(i[0])
+            if nd['t'] == 'opt':
+                for x in nd['then']:
+                    if x['t'] == 'text':
+                        pairs = {(s.tree[nd['id']]['code'], len(s.tree[nd['id']][x['id']])) for s in self.S.values() if s.tree[nd['id']]}
+                        if len(pairs) > 1 and all(a == b for a, b in pairs):
+                            self.length.append({'at': [nd['id'], 0], 'text': x['id'], 'list': None})
+                            self.used[None].add(fl.where.index((nd['id'], 0)))
+
+    def open_texts(self):
+        """texts that never were as long as they can be: whether the closing zero is there at full length isn't known"""
+        fl = self.fl
+        limit = {}   # node -> letters that the window takes
+        for (w, f), x in fl.fields.items():
+            m = re.search(r'up to (\d+) characters', (fl.SV.get(w, {}).get(f) or {}).get('text', ''))
+            if m and x['enc'] and x['enc']['as'] in ('text', 'line_text'):
+                n = x['enc']['node']
+                limit[n if isinstance(n, str) else [k for k in n if k][-1]] = int(m.group(1))
+        out = {}
+        for l, L in fl.lists.items():
+            for x in L['texts']:
+                long = max((len(r[x['id']]) for s in self.S.values() for _, r in s.recs[l]), default=0)
+                x['longest_seen'] = long
+                if x['max'] is None and x.get('len') != 'before' and long < limit.get(x['id'], 999):
+                    x['open'] = True
+                    out[x['id']] = long
+        for nd in fl.nodes:
+            for x in [nd] if nd['t'] == 'text' else nd['then'] if nd['t'] == 'opt' else []:
+                if x['t'] == 'text':
+                    long = max(len(s.tree[nd['id']] if nd is x else (s.tree[nd['id']] or {}).get(x['id'], b'')) for s in self.S.values())
+                    x['longest_seen'] = long
+                    if x['max'] is None and x.get('len') != 'before' and long < limit.get(x['id'], 999):
+                        x['open'] = True
+                        out[x['id']] = long
+        self.log('  texts that were never seen at full length: %s' % out)
+
+    def signature(self):
+        """runs of bytes that are the same in all samples and have a word in them"""
+        out, fl = [], self.fl
+        k = 0
+        while k < len(fl.where):
+            n = k
+            while n < len(fl.where) and fl.where[n][0] == fl.where[k][0] and len({s.vec[n] for s in self.S.values()}) == 1 and 32 < self.S[next(iter(self.S))].vec[n] < 127:
+                n += 1
+            if n - k >= 4:
+                out.append({'at': list(fl.where[k]), 'text': next(iter(self.S.values())).vec[k:n].decode()})
+                self.used[None].update(range(k, n))
+            k = max(n, k + 1)
+        return out
+
+    def checks(self):
+        """what tells a good file from a damaged one"""
+        fl = self.fl
+        self.open_texts()
+        size = next((dict(node=n['id'], less=n['filesize']) for n in fl.nodes if 'filesize' in n), None)
+        i = 0
+        for k, (n, o) in enumerate(fl.where):
+            if size and n == size['node']:
+                self.used[None].add(k)
+        order = [l for l, L in fl.lists.items() if L['node']['item'][0].get('place') and all(a < b for s in self.S.values() for p in [fl.places(s, l)] for a, b in zip(p, p[1:]))]
+        for l, L in fl.lists.items():
+            pl = L['node']['item'][0].get('place')
+            if pl:
+                self.used[l].update(range(pl.get('at', 0), pl.get('at', 0) + pl['w']))
+        far = {l: max((p for s in self.S.values() for p in fl.places(s, l)), default=0) for l in fl.lists}
+        twice = {l: any(len(set(p)) < len(p) for s in self.S.values() for p in [fl.places(s, l)]) for l in fl.lists}
+        return {'size': size, 'signature': self.signature(), 'ascending': order, 'highest_place': far, 'lengths': self.length, 'never_twice': [l for l in fl.lists if not twice[l]]}
+
+    def mode(self):
+        """model and frequency mode: from the samples in which Model Information was used"""
+        text = re.search(r'## Model.*?\n(.*?)\n## ', open(os.path.join(self.root, 'anytone-rdt-d578uv-survey.md'), encoding='utf-8').read(), re.S).group(1).replace('\n', ' ')
+        names = [(a.strip(), b) for a, b in re.findall(r'((?:[A-Z][A-Za-z0-9 /]*)?Mode)[: ]+(0\d+)', text)]
+        facts = {}
+        for n, s in self.S.items():
+            for q in s.steps:
+                if q[0] == 'band':
+                    facts[n] = q[2]
+        got = []
+        for i in range(len(self.fl.where)):
+            by = collections.defaultdict(set)
+            for n, k in facts.items():
+                by[k].add(self.S[n].vec[i])
+            if len(by) > 2 and all(len(v) == 1 for v in by.values()) and len({min(v) for v in by.values()}) == len(by):
+                got.append((i, {k: min(v) for k, v in by.items()}))
+        if len(got) != 1:
+            raise SystemExit('frequency mode: %d places' % len(got))
+        i, codes = got[0]
+        if len(names) != len(codes) or any(int(names[k][1]) != c for k, c in codes.items()):
+            raise SystemExit('frequency mode: the codes are not the numbers in the names %s %s' % (names, codes))
+        self.used[None].add(i)
+        ranges = {}
+        for n, k in facts.items():
+            m = re.search(r'\[(.*)\]', self.S[n].title[-1]) if self.S[n].title else None
+            if m:
+                ranges[str(codes[k])] = m.group(1).split(':', 1)[1]
+        for s in self.S.values():   # nothing else changes it
+            if s.name not in facts and s.vec[i] != codes[0]:
+                raise SystemExit('frequency mode of ' + s.name)
+        return {'at': list(self.fl.where[i]), 'codes': {str(codes[k]): '%s:%s' % names[k] for k in sorted(codes)}, 'ranges': ranges, 'seen': len(codes), 'samples': sorted(facts)[:3] + ['... %d in all' % len(facts)]}
+
+    # -- one field of a window
+    def field(self, key, x, l=None, lines=1, step=0):
+        fl = self.fl
+        d = fl.SV.get(key[0], {}).get(key[1]) or {}
+        e = x['enc']
+        vals = {str(v) for v in x['facts'].values()}
+        out = {'window': key[0], 'field': key[1], 'values_seen': len(vals)}
+        names = sorted({n if isinstance(n, str) else n[0] for n in x['facts']})
+        single = [n for n in names if n.startswith('single')]
+        out['samples'] = ((single or names)[:3] + (['... %d in all' % len(names)] if len(names) > 3 else []))
+        if x.get('ref') and e and e['as'] == 'choice' and not l:
+            r = self.reference(key, x)
+            if r:
+                out['enc'] = self.place(r)
+                out['sure'] = r.pop('sure', 'sure')
+                out['enc'].pop('sure', None)
+                out['judge'] = 'window'
+                return out
+        if x.get('ref') and e and e['as'] == 'choice' and l and 'column' not in x and x['ref'][1] in {k[0] for k, y in fl.fields.items() if 'table' in y}:
+            r = self.table_line(key, x, l)
+            if r:
+                out['enc'], out['judge'] = self.place(r, l), 'window'
+                out['sure'] = 'sure' if len(r['means']) == 1 else 'unknown, but where all readings agree'
+                return out
+        if e and e['as'] in ('choice', 'tick') and 'texts' in e and isinstance(e['texts'], list):
+            unit = e.get('mask', 255) & -e.get('mask', 255)
+            seen = sorted({code(self.S[n].vec if isinstance(n, str) else self.rec(n, l, step), e) // unit for n in x['facts'] if isinstance(n, str) or self.rec(n, l, step)})
+            out['codes_seen'] = len(seen)
+        if e and e['as'] == 'choice' and 'texts' not in e:
+            e = dict(e, texts=None)
+        out['enc'] = self.place(e, l, lines, step)
+        out['sure'] = 'unknown' if not e else 'likely' if x['also'] or out['values_seen'] < 2 and e['as'] != 'tick' or e['as'] == 'choice' and e.get('texts') and out.get('codes_seen', 0) < len(e['texts']) or e['as'] == 'case' else 'sure'
+        if x['also']:
+            out['also_possible'] = [list((fl.lists[l]['where'] if l else fl.where)[i]) for i in x['also'][:6]]
+        if x.get('overruled'):
+            out['overruled'] = {n[0]: list(v) for n, v in sorted(x['overruled'].items())}
+        out['judge'] = 'typed' if key in TYPED else 'window'
+        if not l and e:
+            for c, y in self.co.tables_at.get('APRS', {}).get('fields', {}).items():
+                if key[0] == 'APRS' and y['enc'] and y['enc']['as'] != 'const':
+                    for k in range(y['lines']):
+                        if overlap(e, move(y['enc'], k * y['step'])):
+                            out['judge'] = 'export'
+                            out['column'] = c.replace('#', str(y['first'] + k))
+        return out
+
+    def rec(self, n, l, step):
+        if l is None:
+            a = min(x['enc']['at'] for x in self.co.tables_at['GPSRoaming']['fields'].values() if x['enc'])
+            return self.S[n[0]].vec
+        for p, (v, _) in zip(self.fl.places(self.S[n[0]], l), self.S[n[0]].recs[l]):
+            if p == n[1]:
+                return v
+
+    def ranked(self, s, l):
+        """list -> line, if a code didn't count places but the lines that exist"""
+        f = self.co.lines_of(s)
+        return lambda t: {k + 1: r for k, (_, r) in enumerate(sorted(f(t).items()))} if t == l else f(t)
+
+    def same_file(self):
+        """files that another build opened and saved without a change have been exported twice. What differs then isn't in the file. The lines of a column that is explained by another list are looked at one by one: does it only happen where that list has no such line?"""
+        out, files = collections.defaultdict(list), 0
+        for d in sorted(x for x in os.listdir(self.root) if x.startswith('opened-by-')):
+            for f in sorted(os.listdir(os.path.join(self.root, d, 'samples'))):
+                name = f[:-4].split('-', 1)[1]
+                s = self.S.get(name)
+                if not s or not s.exp or open(os.path.join(self.root, d, 'samples', f), 'rb').read() != s.data:
+                    continue
+                files += 1
+                for l, R in s.exp.items():
+                    Q = shared_rows(os.path.join(self.root, d, 'exports', f[:-4], l + '.CSV'))
+                    if Q is R:
+                        continue
+                    for a, b in zip(R[1:], Q[1:]):
+                        for c, (x, y) in enumerate(zip(a, b)):
+                            if x != y:
+                                out[l, c].append((name, d, int(a[0]), x, y))
+                    if len(Q) != len(R):
+                        out[l, None].append((name, d, None, len(R), len(Q)))
+        self.log('  %d files were exported by two builds; not the same: %s' % (files, {k: len(v) for k, v in out.items()}))
+        self.twice = {'files': files, 'differences': [{'list': l, 'column': c, 'cells': len(v), 'samples': sorted({x[0] for x in v})} for (l, c), v in out.items()]}
+        for (l, c), v in out.items():
+            e = self.co.columns[l][c]['enc'] if l in self.co.columns and c is not None else None
+            if e and e['as'] == 'same_line' and all(p not in self.co.lines_of(self.S[n])(e['list']) for n, _, p, _, _ in v):
+                e['other'] = None   # not in the file
+
+    def whole_bytes(self):
+        """the same for columns of exports: a table on some bits of a byte whose other bits vary and belong to nothing"""
+        for l, C in self.co.columns.items():
+            vecs = [v for s in self.S.values() for v, _ in s.recs[l]]
+            taken = collections.Counter()
+            for c in C:
+                for i, m, _ in self.users(c['enc']) if c['enc'] else ():
+                    taken[i] |= m
+            for k, c in enumerate(C):
+                e = c['enc']
+                if not e or e['as'] != 'table' or e.get('mask', 255) == 255 or len({v[e['at']] & ~taken[e['at']] for v in vecs}) < 2:
+                    continue
+                codes = collections.defaultdict(set)
+                for r, row in self.co.pairs(l):
+                    codes[r.vec[e['at']]].add(row[k])
+                if all(len(x) == 1 for x in codes.values()):
+                    c['enc'] = {'as': 'table', 'at': e['at'], 'w': 1, 'codes': {str(a): min(x) for a, x in sorted(codes.items())}, 'seen': e['seen']}
+                    self.log('  %s %s: the whole byte: %s' % (l, c['name'], c['enc']['codes']))
+
+    def not_a_count(self, e, l, own):
+        """samples that show that a code is the place of a line, not its number among the lines that exist"""
+        out = set()
+        if own:   # a column of an export
+            cs, t = own
+            for r, text in cs:
+                f = r.lines(l)
+                if list(f) == list(range(1, len(f) + 1)):
+                    continue
+                g = {k + 1: x for k, (_, x) in enumerate(sorted(f.items()))}
+                try:
+                    if value(e, Record(r.vec, r.tree, r.place, lambda q: g if q == l else r.lines(q), r.own)) != text:
+                        out.add(id(f))
+                except Unknown:
+                    out.add(id(f))
+            return len(out)
+        gone = set(self.co.hiddens.get(l) or ())
+        for s in self.S.values():   # a window: a code that changed, and that has a line as a place but not as a count
+            p = [x for x in sorted(self.fl.places(s, l)) if x not in {b for _, b in gone}]
+            if not s.base or not p or p == list(range(1, len(p) + 1)):
+                continue
+            c = code(s.vec, e)
+            if c != code(self.S[s.base].vec, e) and c + 1 - e['first'] in p and c + 1 - e['first'] > len(p):
+                out.add(s.name)
+        return sorted(out)
+
+    def reference(self, key, x):
+        """a drop-down that shows lines of a list"""
+        fl = self.fl
+        lead, l, tail = x['ref']
+        if l == 'members of the zone':
+            z = key[1].replace('Channel', 'Zone')
+            k = fl.drop_down((key[0], z), fl.fields[key[0], z])[1]
+            ok = seen = 0
+            for n, v in x['facts'].items():
+                c = self.S[n].vec[x['enc']['at']]
+                ok += v[1] == c
+                seen += 1
+            if ok == seen:
+                return {'as': 'member', 'at': x['enc']['at'], 'w': 1, 'zone': k, 'words': {'0': lead[0]}, 'list': 'Zone', 'of': None, 'first': 1, 'seen': x['enc']['seen'], 'sure': 'likely'}
+            return None
+        r = fl.drop_down(key, x)
+        if not r:
+            return None
+        n, e, words = r
+        e['words'] = words
+        e['lead'], e['tail'] = lead, tail
+        e['shown'] = 1
+        if l == 'Channel':
+            kinds = {'the analog channels': 'A', 'the digital channels': 'D'}
+            t = fl.SV[key[0]][key[1]]['text']
+            e['only'] = next((v for k, v in kinds.items() if k in t), None)
+            if tail or 'VFO' in t:
+                far = {4001: 'Channel VFO A', 4002: 'Channel VFO B'}
+        if l != 'Channel':
+            shown_by = self.not_a_count(e, l, None)
+        else:   # the lists of channels have gaps in the filled baseline, and the choices were counted there
+            shown_by = sorted(k for k, v in x['facts'].items() if code(self.S[k].vec, e) + 1 - e['first'] != v[1] + 1 - len(lead))
+        e['place_shown_by'] = shown_by[:4]
+        e['sure'] = 'sure' if n > 2 and shown_by else 'likely'
+        return e
+
+    def table_line(self, key, x, l):
+        """a drop-down that shows the lines of a table that have a number"""
+        lead, w, tail = x['ref']
+        fl = self.fl
+        fits = []
+        for (w2, f), g in fl.fields.items():
+            if w2 != w or not g['enc'] or g['enc']['as'] != 'number' or key in TYPED:
+                continue
+            for how in ('line', 'number', 'count'):
+                ok = True
+                for k, v in x['facts'].items():
+                    s = self.S[k[0]]
+                    no = [value(move(g['enc'], i * g['step']), Record(s.vec, None, None, None, None)) for i in range(g['lines'])]
+                    offered = [i for i, t in enumerate(no) if t != '0']
+                    c = code(self.rec(k, l, 0), x['enc'])
+                    want = len(lead) + [i + 1 if how == 'line' else int(no[i]) if how == 'number' else j + 1 for j, i in enumerate(offered)].index(c) if c and c in [i + 1 if how == 'line' else int(no[i]) if how == 'number' else j + 1 for j, i in enumerate(offered)] else 0 if not c else None
+                    if want != v[1] or v[2] != len(lead) + len(offered) + len(tail):
+                        ok = False
+                        break
+                if ok:
+                    fits.append((f, how))
+        self.log('  %s: %s' % (key, fits))
+        if not fits or len({f for f, _ in fits}) != 1:
+            return None
+        return {'as': 'table_line', 'at': x['enc']['at'], 'w': 1, 'table': w, 'shown': fits[0][0], 'lead': lead, 'means': [h for _, h in fits], 'seen': x['enc']['seen']}
+
+    # -- a list
+    def list_of(self, l):
+        fl, co = self.fl, self.co
+        L = fl.lists[l]
+        nd = L['node']
+        out = {'node': nd['id'], 'number': nd['item'][0].get('place'), 'most_records': max(len(s.recs[l]) for s in self.S.values()), 'records_seen': sum(len(s.recs[l]) for s in self.S.values())}
+        if L.get('behind'):
+            out['behind'] = {'node': L['behind'][2], 'bytes': L['behind'][1]}
+        if l in co.columns:
+            out['columns'] = []
+            for c in co.columns[l]:
+                e = self.place(c['enc'], l)
+                refs = [r for r in parts_of(c['enc']) if r['as'] in ('ref', 'refs')]
+                if refs and refs[0]['list'] in fl.lists:
+                    c['shown_by'] = self.not_a_count(c['enc'], refs[0]['list'], ([(r, row[len(out['columns'])]) for r, row in co.pairs(l)], None))
+                out['columns'].append({'name': c['name'], 'enc': e, 'values_seen': c['values'], **({'files_that_show_a_place': c['shown_by']} if 'shown_by' in c else {}), 'sure': 'likely' if c.get('shown_by') == 0 else 'unknown' if not e else 'likely' if e['as'] == 'const' and c['values'] == 1 and c['name'] not in ('Scan Mode',) else 'sure'})
+            shown = {p for p in co.always[l]}
+            out['always_shown'] = self.always(l, shown) if shown else {}
+            out['not_exported'] = sorted({p for _, p in co.hiddens[l]})
+        out['fields'] = []
+        for k, x in fl.fields.items():
+            if x.get('list') != l:
+                continue
+            f = self.field(k, x, l)
+            if 'column' in x:
+                f['column'], f['judge'] = x['column'], 'export'
+                cells_ = [(v, self.co.lines_of(self.S[n])(l).get(row)) for (n, row), v in x['facts'].items() if isinstance(v, str)]
+                f['same_words'] = all(r is None or r[x['column']] == v for v, r in cells_)
+                f['sure'] = out['columns'][x['column']]['sure']
+            out['fields'].append(f)
+        for name, c in SHOWN_AS.get(l, {}).items():
+            out['fields'].append({'window': 'Hot Key', 'field': name, 'enc': None, 'column': c, 'judge': 'export', 'sure': out['columns'][c]['sure'], 'values_seen': out['columns'][c]['values_seen']})
+        return out
+
+    def always(self, l, shown):
+        """lines that the export has although the file has no record of them"""
+        co = self.co
+        H = co.columns[l]
+        out = {}
+        for p in sorted(shown):
+            rows = [list(r) for r in co.always[l][p]]
+            line = []
+            for c in range(len(H)):
+                ts = {r[c] for r in rows}
+                e = H[c]['enc']
+                line.append('record' if e and e['as'] in ('by_line', 'line_of', 'same_line') else ts.pop() if len(ts) == 1 else None)
+            out[str(p)] = line
+        return out
+
+    # -- tables with a fixed number of lines
+    def tables(self):
+        out = {}
+        for l, T in self.co.tables_at.items():
+            t = out[l] = {'lines': T['lines'], 'exported': True, 'columns': []}
+            if T['numbered'] is not None:   # the first column only counts the lines
+                t['columns'].append({'name': T['numbered'], 'enc': {'as': 'place'}, 'step': 0, 'values_seen': T['lines'], 'sure': 'sure'})
+            for name, key, line in T['shape']:
+                x = T['fields'][key]
+                e = x['enc']
+                one = line is not None
+                if e and 'at' in e and self.fl.where[e['at']][0] != self.fl.where[e['at'] + (x['lines'] - 1) * x['step']][0]:   # every line has a part of its own
+                    t['columns'].append({'name': name, 'encs': [self.place(move(e, k * x['step'])) for k in range(x['lines'])], 'values_seen': x['values'], 'sure': 'sure'})
+                    continue
+                e2 = self.place(e, None, x['lines'], x['step'])
+                if e2 and one and 'at' in e2:
+                    e2 = dict(e2, at=[e2['at'][0], e2['at'][1] + (line - x['first']) * x['step']])
+                t['columns'].append({'name': name, 'enc': e2, 'step': 0 if one else x['step'], 'values_seen': x['values'], 'sure': 'unknown' if not e else 'likely' if e['as'] == 'const' else 'sure'})
+        for (w, f), x in sorted(self.fl.fields.items()):
+            if 'table' not in x:
+                continue
+            t = out.setdefault(x['table'], {'lines': x.get('lines'), 'exported': False, 'columns': []})
+            y = dict(x)
+            if x.get('ref'):
+                y['ref'] = None
+                if len(x.get('column') or ()) == 1 and 'texts' not in x['enc']:   # lines of a list: the number that the export has
+                    y['enc'] = self.co.tables_at[x['table']]['fields'][x['column'][0]]['enc']
+            if x['enc'] and x.get('empty'):
+                t['empty'], t['line_bytes'] = x['empty'], x['step']
+            g = self.field((w, f), y, None, x.get('lines') or 1, x['step'])
+            g['step'] = x['step']
+            if x.get('column'):
+                g['judge'], g['columns'] = 'export', x['column']
+            t.setdefault('fields', []).append(g)
+        return out
+
+    def filling(self, out):
+        """bytes and bits that only fill up: what stands in them in all samples"""
+        SEEN.clear()
+        for s in self.S.values():
+            read(self.fl.nodes, s.data, 0, {})
+        pads = set().union(*[v for k, v in SEEN.items() if k[0] == 'padding'] or [{None}])
+        out['check']['padding'] = pads.pop() if len(pads) == 1 else None   # bits behind the last letter of packed texts
+        out['check']['tails'] = {}
+        for k, v in SEEN.items():
+            if k[0] == 'tail':
+                out['check']['tails'].setdefault(k[1], {})['with records' if k[2] else 'without records'] = sorted(x.hex() for x in v)
+        out['check']['unused_texts'] = []   # packed texts that no column and no field shows
+        for l, L in self.fl.lists.items():
+            shown = {(e['node'], e['k']) for c in self.co.columns.get(l, []) for e in parts_of(c['enc']) if e['as'] == 'packed'}
+            shown |= {(e['node'], e['k']) for x in self.fl.fields.values() if x.get('list') == l for e in parts_of(x['enc']) if e['as'] == 'packed'}
+            for x in L['packed']:
+                for k in range(x['n']):
+                    if (x['id'], k) not in shown:
+                        out['check']['unused_texts'].append({'list': l, 'node': x['id'], 'k': k, 'values': sorted({r[x['id']][k].decode() for s in self.S.values() for _, r in s.recs[l]})[:5]})
+        out['check']['between_members'] = []
+        for l in self.co.columns:
+            done = set()
+            for c in self.co.columns[l]:
+                for e in parts_of(c['enc']):
+                    if e['as'] == 'refs' and e['step'] > e['w'] and e['node'] not in done:
+                        done.add(e['node'])
+                        for o in set(range(e['step'])) - set(range(e['off'], e['off'] + e['w'])):
+                            vals = {r[e['node']][k] for s in self.S.values() for _, r in s.recs[l] for k in range(o, len(r[e['node']]), e['step'])}
+                            out['check']['between_members'].append({'list': l, 'node': e['node'], 'step': e['step'], 'byte': o, 'values': sorted(vals)})
+
+    def idle(self):
+        """bytes that belong to a field only when another one has a certain value, and digits that are too small to be shown"""
+        out = []
+        for l in [None] + list(self.fl.lists):
+            where = self.fl.lists[l]['where'] if l else self.fl.where
+            last = None
+            for i, us in sorted(self.who[l].items()):
+                conds = {c for _, c in us}
+                if () in conds:
+                    last = None
+                    continue
+                key = tuple(sorted(conds))
+                if last and last[0] == key and last[1] == i - 1 and where[i][0] == where[i - 1][0]:
+                    out[-1]['bytes'] += 1
+                else:
+                    out.append({'list': l, 'at': list(where[i]), 'bytes': 1, 'used_only_if': [[{'at': list(where[a]), 'mask': m, 'codes': list(c)} for a, m, c in cs] for cs in key]})
+                last = (key, i)
+        for l, i, w, fig, dec in dict.fromkeys(self.coarse):
+            if (l, i) not in self.exact:
+                where = self.fl.lists[l]['where'] if l else self.fl.where
+                out.append({'list': l, 'at': list(where[i]), 'bytes': w, 'rounded_to': '%d figures' % fig if fig else '%d decimals' % dec})
+        return out
+
+    # -- step 3: everything else
+    def left(self):
+        unknown, constant = [], []
+        for l in [None] + list(self.fl.lists):
+            where = self.fl.lists[l]['where'] if l else self.fl.where
+            vecs = [s.vec for s in self.S.values()] if l is None else [v for s in self.S.values() for v, _ in s.recs[l]]
+            runs = []
+            for i, us in sorted(self.who[l].items()):
+                rest = 255
+                for m, _ in us:
+                    rest &= ~m
+                if rest and vecs and i in self.used[l] and not any(list(where[i]) == x['at'] and x['list'] == l for x in self.length):
+                    vals = collections.Counter(v[i] & rest for v in vecs)
+                    e = {'list': l, 'at': list(where[i]), 'bytes': 1, 'bits': rest}
+                    if len(vals) > 1:
+                        unknown.append(dict(e, values={str(k): n for k, n in vals.most_common(12)}))
+                    else:
+                        constant.append(dict(e, value='%02x' % min(vals)))
+            for i in range(len(where)):
+                if i in self.used[l]:
+                    continue
+                vals = collections.Counter(v[i] for v in vecs)
+                kind = len(vals) > 1
+                if runs and runs[-1]['kind'] == kind and runs[-1]['to'] == i - 1 and where[i][0] == where[i - 1][0] and not kind:
+                    runs[-1]['to'], runs[-1]['value'] = i, runs[-1]['value'] + '%02x' % min(vals)
+                else:
+                    runs.append({'kind': kind, 'from': i, 'to': i, 'value': '%02x' % min(vals), 'vals': vals})
+            for r in runs:
+                e = {'list': l, 'at': list(where[r['from']]), 'bytes': r['to'] - r['from'] + 1}
+                if r['kind']:
+                    e['values'] = {str(k): n for k, n in sorted(r['vals'].items(), key=lambda x: (-x[1], x[0]))[:12]}
+                    if l is None:
+                        usual = r['vals'].most_common(1)[0][0]
+                        e['samples'] = sorted(n for n, s in self.S.items() if s.vec[r['from']] != usual)[:6]
+                    unknown.append(e)
+                else:
+                    e['value'] = r['value']
+                    t = bytes.fromhex(r['value'])
+                    if len(t) > 2 and all(32 <= x < 127 for x in t):
+                        e['text'] = t.decode()
+                    constant.append(e)
+        return unknown, constant
+
+
+def phrase(text, n):
+    """The survey describes a list that depends on something. Short ones it names in full: 'Off, On', '1 to 8'. Others are lines of a list of the codeplug (table PHRASES)."""
+    m = re.match(r'list that depends on the codeplug or on other settings[:,]? ?(.*)$', text)
+    t = re.sub(r'\.( Only .*)?$', '', m.group(1)) if m else ''   # "(3 choices in the filled baseline)" stands at one field only, Analog Emergency ID; its picture (single-alarm-Analog_Emergency_ID-b-0.png) shows the numbers of the DTMF codes, and it is there only for ENI type DTMF
+    for k, v in PHRASES.items():
+        if t.startswith(k):
+            return None, v
+    out = []
+    for x in t.split(', '):
+        r = re.match(r'^(\d+) to (\d+)$', x)
+        out += [str(i) for i in range(int(r.group(1)), int(r.group(2)) + 1)] if r else [x]
+    if t.startswith('Off, 1, 2 and so on'):
+        out = ['Off'] + [str(i) for i in range(1, max(n))]
+    return (out, None) if n and len(out) == max(n) and (len(n) == 1 or len(out) > 2) else (None, None)
+
+
+# source: the words of the survey for lists that depend on the codeplug: (words before the lines, list, words behind them)
+PHRASES = {'(3 choices in the filled baseline)': ([], 'DTMFEncode', []), 'the zones and Off': ([], 'Zone', ['Off']), 'the zones': ([], 'Zone', []), 'the FM channels': ([], 'FM', []), 'the AM channels': ([], 'AMAir', []), 'None and the scan lists': (['None'], 'ScanList', []), 'the DTMF codes': ([], 'DTMFEncode', []), 'the 2Tone codes': ([], '2ToneEncode', []),
+           'the 5Tone codes and customize': ([], '5ToneEncode', ['customize']), 'the 5Tone codes': ([], '5ToneEncode', []), 'the radio IDs': ([], 'RadioIDList', []), 'None and the receive groups': (['None'], 'ReceiveGroupCallList', []), 'Off and the ARC4 codes': (['Off'], 'ARC4 Encryption Code', []),
+           'Off and the AES codes': (['Off'], 'AES Encryption Code', []), 'the members': ([], 'members', []), 'Off, Current Channel and the members': (['Off', 'Current Channel'], 'members', []), 'Off and the offset frequencies': (['Off'], 'AutoRepeaterOffsetFrequencys', []), 'the roaming zones': ([], 'RoamingZone', []),
+           'VFO and the channels of the zone': (['VFO'], 'members of the zone', []), 'Current Channel, the channels, Channel VFO A and B': (['Current Channel'], 'Channel', []), 'the analog channels': ([], 'Channel', []), 'the digital channels': ([], 'Channel', [])}
+
+
+# source: the survey (windows, and which list each one shows a line of) and the names of the exports
+LINES = {'Channel': 'Channel', 'Zone': 'Zone', 'Scan List': 'ScanList', 'Roaming Channel': 'RoamingChannel', 'Roaming Zone': 'RoamingZone', 'Receive Group Call List': 'ReceiveGroupCallList', 'AM Air': 'AMAir', 'FM': 'FM', 'Radio ID List': 'RadioIDList',
+         'Contact/Talk Groups': 'ContactTalkGroups', 'Prefabricated SMS': 'PrefabricatedSMS', 'Encryption Code': 'Encryption Code', 'Digital Contact List 1': 'DigitalContactList', 'Analog Address Book': 'AnalogAddressBook', 'Auto Repeater Offset Frequencys': 'AutoRepeaterOffsetFrequencys', '5Tone Setting': '5Tone information'}
+
+
+# source: the coverage table of the plan (names) and the table of the hot key window (cell-hotkey-*-table-0.png: its columns); the header of the export has one name fewer than the lines have values
+SHOWN_AS = {'HotKey_HotKey': {'Mode': 1, 'Menu': 2, 'Call Type': 3, 'Call Object': 4, 'Digi Call Type': 8, 'Content': 9}, 'HotKey_State': {'State Information': 1}}
+
+
+EXPORT_OF = {'GPS Roaming': 'GPSRoaming', 'GPS Roaming, tab ddd.ddddd': 'GPSRoaming'}
+
+
+# source: names of the windows and tables in the records of the samples (step 'window', 'cells', 'friend')
+LIST_NAMES = {'5tone': '5Tone information', 'hotkey': 'HotKey_HotKey', 'friend': 'Friend List', 'code': 'Encryption Code', '2tone': '2Tone decode'}
+
+
+def merge(nodes):
+    out = []
+    for nd in nodes:
+        if out and nd['t'] == out[-1]['t'] == 'bytes' and 'filesize' not in nd and 'filesize' not in out[-1]:
+            out[-1] = dict(out[-1], n=out[-1]['n'] + nd['n'])
+        else:
+            out.append(dict(nd))
+    return out
+
+
+def derive(samples, SV, line_windows, root, log):
+    """samples -> layout"""
+    st = Structure(samples, SV, line_windows, log)
+    log('step 1: structure')
+    st.run()
+    fl = Fields(st, SV, line_windows, log)
+    log('step 2: fields of windows')
+    fl.scalars()
+    co = Columns(fl, log)
+    log('step 2b: columns of exports')
+    co.run()
+    co.fixed()
+    fl.line_fields(co)
+    co.take_over()
+    co.window_tables()
+    co.cells_2tone()
+    co.friends()
+    co.numbered_texts()
+    log('step 3: what is left')
+    return Layout(fl, co, root, log).run()
+
+
+def load_all(root, SV):
+    return [load((root, n, SV)) for n in sorted(x[:-4] for x in os.listdir(os.path.join(root, 'main', 'samples')))]
+
+
+def compare_builds(root):
+    """files of the same name from the other builds, and files that were opened and saved again, against the main build: how many are the same, and which aren't"""
+    main, out = os.path.join(root, 'main', 'samples'), {}
+    for folder in sorted(os.listdir(root)):
+        there = os.path.join(root, folder, 'samples')
+        if folder == 'main' or not os.path.isdir(there):
+            continue
+        out[folder] = {'same': 0, 'others': []}
+        for name in sorted(os.listdir(there)):
+            own = name if os.path.exists(os.path.join(main, name)) else name.split('-', 1)[1]   # an opened file has the name of the build in front
+            a, b = (open(x, 'rb').read() for x in (os.path.join(there, name), os.path.join(main, own)))
+            if a == b:
+                out[folder]['same'] += 1
+            else:
+                out[folder]['others'].append({'sample': own[:-4], 'bytes_that_differ': sum(x != y for x, y in zip(a, b)) + abs(len(a) - len(b))})
+    return out
+
+
+# ---------------------------------------------------------------- the layout as a text
+
+def some_texts(t, codes=None):
+    """'0 = Off, 1 = On'; long even rows in short: '0...255 = 0, 1, 2 ... 255'. t: texts in the order of their codes"""
+    codes = codes if codes is not None else list(range(len(t)))
+    out, i = [], 0
+    while i < len(t):
+        j = i + 1
+        if i + 3 < len(t):
+            for j in range(len(t), i + 3, -1):   # the longest run from here that has even steps
+                if codes[j - 1] - codes[i] != j - 1 - i:
+                    continue
+                try:
+                    good = progression(t[i], t[i + 1], t[j - 1], j - i) == t[i:j]
+                except (ValueError, IndexError):
+                    good = False
+                if good:
+                    break
+            else:
+                j = i + 1
+        if j - i > 3:
+            out.append('%d ... %d = `%s`, `%s` ... `%s`' % (codes[i], codes[j - 1], t[i], t[i + 1], t[j - 1]))
+        else:
+            out.append('%d = %s' % (codes[i], '`%s`' % t[i] if t[i] else '(empty)'))
+            j = i + 1
+        i = j
+    return ', '.join(out)
+
+
+def at_text(at, w=1, mask=None):
+    return '%s + %d%s%s' % (at[0], at[1], ', %d bytes' % w if w > 1 else '', ', bits %02x' % mask if mask is not None and mask != 255 else '')
+
+
+def way(e, L=None):
+    """where a value is and how it is written, in words"""
+    if e is None:
+        return 'not found in the samples'
+    a = e['as']
+    where = at_text(e['at'], e.get('w', 1), e.get('mask')) if 'at' in e else ''
+    order = '' if e.get('w', 1) == 1 or e.get('order', 'little') == 'little' else ', high byte first'
+    quote = lambda t: '`%s`' % t if t else 'an empty text'
+    words = lambda: ''.join('; %s = %s' % (c, quote(t)) for c, t in e.get('words', {}).items())
+    listed = lambda: {'list': e.get('list'), 'column': L['lists'][e['list']]['columns'][e['column']]['name'] if L and 'columns' in L['lists'][e['list']] else e.get('column')} if 'list' in e and 'column' in e else {}
+    if a == 'place':
+        return 'the line number of the record'
+    if a == 'const':
+        return 'always %s' % quote(e['text'])
+    if a == 'text':
+        return 'the text %s%s' % ([n for n in e['node'] if n][-1], signs_text(e))
+    if a == 'packed':
+        return 'text %d of the packed texts %s' % (e['k'] + 1, e['node'])
+    if a == 'line_text':
+        return 'the text %s of line %d of list %s%s; no such line: empty' % (e['node'], e['line'], e['list'], signs_text(e))
+    if a == 'by_line':
+        return 'the %d bytes that stand behind the list for the record: letters up to the first 0; the export adds that 0 and fills up with spaces to %d bytes. The n-th exported line gets the bytes of line n, not of the n-th record' % (e['w'], e['w'])
+    if a == 'tick':
+        return where + ': %d = ticked, %d = not ticked' % (e['on'], e['off']) + ''.join('; %s = never touched, shown %s' % (c, 'ticked' if t else 'not ticked') for c, t in e.get('untouched', {}).items())
+    if a in ('choice', 'table'):
+        if a == 'choice' and not e.get('texts'):
+            return where + order + ': number of the choice'
+        if a == 'choice' and 'first' in e:
+            m = e.get('mask', 255)
+            low = m & -m if 'mask' in e else 1
+            pairs = [((i + e['first']) * low, t) for i, t in enumerate(e['texts'])]
+        elif a == 'choice':
+            pairs = [(int(c), e['texts'][i]) for c, i in e['codes'].items()]
+        else:
+            pairs = [(int(c), t) for c, t in e['codes'].items()]
+        t = where + order + ': ' + some_texts([x for _, x in sorted(pairs)], [c for c, _ in sorted(pairs)])
+        if 'from' in e:
+            t += '; %d and more = `%s`' % tuple(e['from'])
+        for c, i in e.get('untouched', {}).items():
+            t += '; %s = never touched, shown as `%s`' % (c, e['texts'][i])
+        if e.get('taken_over'):
+            t += ' (codes %s: no sample; taken over from %s)' % (', '.join(e['taken_over']), e.get('taken_from'))
+        return t
+    if a == 'number':
+        t = where + order + ': number'
+        if e['mul'] != [1, 1]:
+            t += ' x %s' % (Fraction(*e['mul']) if e['mul'][1] not in (10, 100, 100000) or e['mul'][0] != 1 else '1/%d' % e['mul'][1])
+        if e['add'] != [0, 1]:
+            t += ' + %s' % Fraction(*e['add'])
+        if e['decimals']:
+            t += ', written with %d decimals' % e['decimals']
+        if e.get('conversion'):
+            t += ', rounded (%s)' % e['conversion']
+        if e.get('figures'):
+            t += ', rounded to %d figures, then filled with zeros' % e['figures']
+        if e.get('within'):
+            t += ' (all codes in the samples are within %d of such a number; what is shown for others is unknown)' % e['within']
+        if e.get('before') or e.get('behind') or e.get('pad'):
+            t += ', written `%s%s%s`' % (e.get('before', ''), 'N' * max(1, e.get('pad', 0)), e.get('behind', ''))
+        return t + words()
+    if a == 'units':
+        return where + ': number x %s Hz, written in%s with %d decimals below %s, else in%s with %d decimals' % (Fraction(*e['mul']), e['small'][0], e['small'][2], e['below'], e['large'][0], e['large'][2])
+    if a in ('octal', 'hex'):
+        t = where + ': %d %s figures' % (e['figures'], 'octal' if a == 'octal' else 'hexadecimal')
+        if e['before'] or any(e['behind'].values()):
+            t += ', written ' + ' or '.join('`%s%s%s`%s' % (e['before'], 'n' * e['figures'], x, ' for the number less %s' % d if int(d) else '') for d, x in e['behind'].items())
+        return t
+    if a == 'chars':
+        b = '%s, %d bytes' % (at_text(e['at']), e['w']) if e['w'] > 1 else at_text(e['at'])
+        if e['side'] == 'last':
+            return b + ': the text stands at the end, filled up in front with byte %02x; %s + %d is the number of its letters' % (e['fill'], e['at'][0], e['at'][1] + e['count'])
+        return b + (': letters, filled up behind with byte %02x' % e['fill'] if e['side'] == 'behind' and e['w'] > 1 else ': one letter' if e['w'] == 1 else ': letters; a shorter text was filled up in front with byte %02x and is shown with them' % e['fill'])
+    if a == 'parts':
+        return '%s, %d bytes: each a number of %d figures, with `%s` between' % (at_text(e['at']), e['w'], e['pad'], e['between'])
+    if a == 'degrees':
+        return '%s: whole degrees d, %s + %d: whole minutes m, %s + %d: hundredths of a minute h; shown is d + (m + h/100)/60 with %d decimals' % (at_text(e['at']), e['at'][0], e['at'][1] + 1, e['at'][0], e['at'][1] + 2, e['decimals'])
+    if a == 'sum':
+        return 'A (%s) plus or minus B (%s); sign: %s; 0 = just A. Written with %d decimals' % (way(e['of'], L), way(e['plus'], L), way(e['sign'], L), e['decimals'])
+    if a == 'case':
+        return 'depends on %s%s: ' % (at_text(e['at'], 1, e.get('mask')), ' (%s)' % e['by'] if e.get('by') else '') + '; '.join('%s: %s' % (c, way(x, L)) for c, x in e['cases'].items())
+    if a == 'by_place':
+        return 'line 1: ' + way(e['first_line'], L) + '. Other lines: ' + way(e['other_lines'], L) + ', but only sure if line 1 has nothing in this column'
+    if a in ('ref', 'refs'):
+        x = listed()
+        t = ('a line number of list %s, less %d' if e['first'] <= 1 else 'a line number of list %s, plus %d') % (e['list'], abs(1 - e['first'])) if e['first'] != 1 else 'a line number of list %s' % e['list']
+        gone = '' if e['missing'] is None else '; no such line: %s' % quote(e['missing'])
+        if a == 'ref':
+            return '%s: %s; shown is column "%s"%s%s' % (where, t, x.get('column'), words(), gone)
+        return 'members in %s, %d byte%s each%s: %s; shown is column "%s" of each in their order, with `%s` between%s' % (e['node'], e['step'], 's' if e['step'] > 1 else '', ', the number in the last %d' % e['w'] if e['off'] else '', t, x.get('column'), e['between'], gone)
+    if a == 'listed':
+        return way(e['is'], L) + '; `%s` turns into `%s` if the line is in %s' % (e['when'], e['listed'], e['list'])
+    if a == 'same_line':
+        x = listed()
+        return 'not in the record: line k shows column "%s" of line k of list %s; if there is no such line it isn\'t in the file and is unknown' % (x.get('column'), e['list'])
+    if a == 'line_of':
+        x = listed()
+        return 'not in the record: column "%s" of line %d of list %s' % (x.get('column'), e['line'], e['list'])
+    if a == 'of_line':
+        return 'the same for all lines: from line %d, %s%s' % (e['line'], way(e['enc'], L), ', cut to the number of letters in %s of the line\'s own record' % at_text(e['letters']) if 'letters' in e else '')
+    if a == 'line':
+        t = where + ': '
+        lead = [x for x in e['lead'] if x not in e['words'].values()]
+        t += ('0 = `%s`; else ' % lead[0] if lead and e['first'] == 1 else '') + 'a line number of list %s%s' % (e['list'], '' if e['first'] == 1 else ', less 1' if e['first'] == 0 else ', plus %d' % (e['first'] - 1)) + words()
+        if e.get('only'):
+            t += '; offered are only lines with a Channel Type that starts with %s' % ' or '.join('`%s`' % x for x in ([e['only']] if isinstance(e['only'], str) else e['only']))
+        if e.get('up_to'):
+            t += ', up to line %d' % e['up_to']
+        return t + '; an empty list: an empty box'
+    if a == 'member':
+        return where + ': 0 = `%s`, else the n-th member of the zone in %s' % (e['words'].get('0', ''), at_text(e['zone']['at'], e['zone']['w']))
+    if a == 'table_line':
+        t = where + ': 0 = `%s`; else ' % e['lead'][0]
+        if e['means'] == ['line']:
+            return t + 'the line of table %s; shown is its "%s"; lines with number 0 aren\'t offered' % (e['table'], e['shown'])
+        return t + 'a line of table %s; shown is its "%s". Whether the code is the line, the "%s" of the line, or its place among the lines that have one, isn\'t known: in all samples they are the same' % (e['table'], e['shown'], e['shown'])
+    raise ValueError('no words for ' + a)
+
+
+def signs_text(e):
+    return ''.join(', letter `%s` stands for `%s`' % x for x in (e.get('letters') or {}).items())
+
+
+def cell_text(t):
+    return t.replace('|', '\\|').replace('\n', ' ')
+
+
+def table(head, rows):
+    return ['| ' + ' | '.join(head) + ' |', '|' + '---|' * len(head)] + ['| ' + ' | '.join(cell_text(str(x)) for x in r) + ' |' for r in rows]
+
+
+def used_cells(e):
+    """[(part, first byte, bytes, mask)] that an encoding reads"""
+    out = []
+    if isinstance(e, dict):
+        if 'at' in e and isinstance(e['at'], list):
+            w = 3 if e.get('as') == 'degrees' else e.get('w', 1)
+            out.append((e['at'][0], e['at'][1], w, e.get('mask', 255) if w == 1 else 255))
+            if 'count' in e:
+                out.append((e['at'][0], e['at'][1] + e['count'], 1, 255))
+        if e.get('as') == 'of_line' and 'letters' in e:
+            out.append((*e['letters'], 1, 255))
+        for k, v in e.items():
+            if k not in ('at', 'letters'):
+                out += used_cells(v)
+    elif isinstance(e, list):
+        for v in e:
+            out += used_cells(v)
+    return out
+
+
+KINDS = {'bytes': 'fixed', 'text': 'text', 'opt': 'switch', 'list': 'list', 'same': 'one for each record', 'block': 'list with its size', 'sub': 'members', 'packed': 'packed texts'}
+
+
+def layout_text(L):
+    """the whole layout for a reader who has only this text"""
+    C, out = L['check'], []
+    say = out.append
+    code = lambda t: '`%s`' % t
+    judges = {'export': 'export', 'window': 'window', 'typed': 'as typed'}
+    parts, home = {}, {}
+
+    def walk(nodes, owner):
+        for n in nodes:
+            parts[n['id']], home[n['id']] = n, owner
+            walk(n.get('item', []) + n.get('then', []), n['list'] if n['t'] in ('list', 'block', 'same') else owner)
+    walk(L['structure'], None)
+    known = {n['text']: n for n in C['lengths']}
+    assumed = {i for n in parts.values() if n.get('assumed') for i in [n['id']] + [x['id'] for x in n['then']]}
+
+    # who uses which byte
+    users = collections.defaultdict(list)
+    for f in L['fields']:
+        for c in used_cells(f['enc']):
+            users[c].append('%s: %s' % (f['window'], f['field']))
+    for l, x in L['lists'].items():
+        for c in x.get('fields', []):
+            for u in used_cells(c['enc']):
+                users[u].append('%s: %s' % (c['window'], c['field']))
+        for c in x.get('columns', []):
+            for u in used_cells(c['enc']):
+                users[u].append('export column "%s"' % c['name'])
+    for l, x in L['tables'].items():
+        for c in x.get('fields', []) + x.get('columns', []):
+            for k, e in enumerate(c.get('encs', [])):   # the lines are in parts of their own
+                for u in used_cells(e):
+                    users[u].append('table %s, line %d: %s' % (l, k + 1, c['name']))
+            for p, a, w, m in used_cells(c.get('enc')):
+                if x['lines'] == 1:
+                    users[p, a, w, m].append('export column "%s" of %s' % (c['name'], l))
+                else:
+                    users[p, a, w, m].append('table %s, line 1: %s' % (l, c.get('field', c.get('name'))) + (' (next line: + %d)' % c['step'] if c.get('step') else ''))
+    users[C['size']['node'], 0, 4, 255].append('size of the file, less %d' % C['size']['less'])
+    users[L['mode']['at'][0], L['mode']['at'][1], 1, 255].append('frequency mode')
+    for x in C['signature']:
+        users[x['at'][0], x['at'][1], len(x['text']), 255].append('always the letters `%s`' % x['text'])
+    for x in C['lengths']:
+        users[x['at'][0], x['at'][1], 1, 255].append('number of letters of the text %s' % x['text'])
+    for l, x in L['lists'].items():
+        if x['number']:
+            item = parts[x['node']]['item'][0]['id']
+            users[item, x['number'].get('at', 0), x['number']['w'], 255].append('number of the line%s' % (', less 1' if x['number']['first'] == 0 else ''))
+    for x in L['unknown']:
+        users[x['at'][0], x['at'][1], x['bytes'], x.get('bits', 255)].append('UNKNOWN: differs between samples (%s)' % ', '.join('%s in %d' % (v, n) for v, n in x['values'].items()))
+    for x in L['constant']:
+        users[x['at'][0], x['at'][1], x['bytes'], x.get('bits', 255)].append('constant %s in all samples, meaning unknown' % x['value'])
+
+    def bytes_of(p):
+        """table of a fixed part: which bytes are what"""
+        rows = []
+        for (q, a, w, m), who in sorted(((k, v) for k, v in users.items() if k[0] == p), key=lambda x: (x[0][1], -x[0][2], x[0][3])):
+            names = list(dict.fromkeys(who))
+            plain = [x for x in names if not x.startswith('export column')]
+            rows.append(('%d' % a if w == 1 else '%d ... %d' % (a, a + w - 1), '' if m == 255 else '%02x' % m, '; '.join(plain or names)))
+        return table(['byte', 'bits', 'what'], rows)
+
+    def part_line(n, depth=0):
+        k, t = n['t'], ''
+        if k == 'bytes':
+            t = '%d byte%s' % (n['n'], 's' if n['n'] > 1 else '')
+        elif k == 'text':
+            if n.get('len') == 'before':
+                t = 'a text without a closing 0; its number of letters is in %s' % at_text(known[n['id']]['at'])
+            elif n['max']:
+                t = 'a text of at most %d letters; a shorter one is closed by a byte 0, one of %d letters is not' % (n['max'], n['max'])
+            else:
+                t = 'a text, closed by a byte 0' + ('; the longest in the samples has %d letters, so it isn\'t known whether a longer one may stand without its 0' % n['longest_seen'] if n.get('open') else '')
+            if n.get('field'):
+                t += '. ' + ': '.join(n['field'])
+            if n['id'] in known and n.get('len') != 'before':
+                t += '. %s holds its number of letters' % at_text(known[n['id']]['at'])
+        elif k == 'opt':
+            t = 'one byte: 0 = nothing follows, else the parts inside follow%s' % (' (no sample has it set; taken over from the ones beside it)' if n.get('assumed') else '')
+        elif k == 'list':
+            t = 'list %s: %s with the number of records, then the records' % (n['list'], 'one byte' if n['w'] == 1 else '%d bytes' % n['w'])
+        elif k == 'same':
+            t = 'for each record of list %s, in the same order' % n['of']
+        elif k == 'block':
+            tail = C['tails'][n['id']]
+            t = 'list %s: %d bytes with the size in bytes of all that follows of this list, then the records, then one more byte, which counts in the size and carries no value (with records %s; without records it was left over from before: %s)' % (n['list'], n['w'], ', '.join(tail['with records']), ', '.join(tail['without records']))
+        elif k == 'sub':
+            t = 'one byte with the number of members, then %d byte%s for each' % (n['iw'], 's' if n['iw'] > 1 else '')
+        elif k == 'packed':
+            t = '%d texts of letters of %d bits, one directly behind the other, each closed by a letter 0; the lowest bits of a byte come first; the last byte is filled up with bits %d' % (n['n'], n['bits'], C['padding'])
+        return (chr(160) * 4 * depth + n['id'], t)
+
+    counts = collections.Counter()
+    for f in L['fields'] + [f for x in L['lists'].values() for f in x.get('fields', [])] + [f for x in L['tables'].values() for f in x.get('fields', [])]:
+        counts['unknown' if f['sure'].startswith('unknown') else f['sure']] += 1
+
+    say('<!-- SPDX-License-Identifier: MIT -->\n<!-- Copyright (c) 2026 The RadioFoundry Authors -->\n')
+    say('# How the CPS of the AnyTone AT-D578UV writes a .rdt file\n')
+    say('Written by `anytone-rdt-d578uv-analyse.py` from the open samples, together with `anytone-rdt-d578uv-layout.json`, which holds the same. %s.\n' % L['files'].rstrip('.'))
+    say('## How to read this\n')
+    say('The file is a row of parts without gaps. Many parts have a length that depends on the content, so there are no fixed positions in the file: a reader goes through it part by part from the left. The parts have the names n1, n2 ... that the analysis gave them (some are missing; that means nothing). `n58 + 23` is byte 23 of part n58, counted from 0.\n')
+    say('- Numbers are unsigned, with the low byte first, if nothing else is said. Bits are given as a hexadecimal mask of the byte.\n- Texts are in code page 1252 (`%s`), but the packed texts have letters of 7 bits.\n- "Line" is the line number that the CPS shows, counted from 1.\n- "Code 3 ... 9 = `a`, `b` ... `c`" means even steps.\n- **sure**: shown by samples that differ from each other in just this. **likely**: the samples show it, but one thing is taken over from another field or not settled; the text says what. **unknown**: not settled.\n- "Judged by": what shows the right value of a field. `export`: the CSV export. `window`: what the window shows, since there is no export of it. `as typed`: neither shows it.\n' % L['letters'])
+    say('Of the %d fields %s.\n' % (sum(counts.values()), ', '.join('%d are %s' % (counts[k], k) for k in ('sure', 'likely', 'unknown'))))
+
+    say('## Model, frequency mode, version of the CPS\n')
+    say('- The file begins with the letters %s, and ends with them. Behind the size stand the letters `%s`, then %s. They are the same in all samples of every build, for both models that the CPS offers. So the file **doesn\'t tell** the version of the CPS or whether the model was D578UV or D578UVII; what the letters mean is unknown.' % (code(C['signature'][0]['text']), C['signature'][1]['text'], ', '.join(code(x['text']) for x in C['signature'][2:-1])))
+    say('- The size of the file less %d stands in %s.' % (C['size']['less'], at_text([C['size']['node'], 0], 4)))
+    say('- The frequency mode is in %s (%d modes in the samples, for example %s):\n' % (at_text(L['mode']['at']), L['mode']['seen'], ', '.join(code(x) for x in L['mode']['samples'][:3])))
+    out.extend(table(['code', 'mode', 'range shown'], [(c, t, L['mode']['ranges'].get(c, 'not known')) for c, t in L['mode']['codes'].items()]))
+    say('\n**Builds.** The files of the other builds of the CPS were compared byte by byte with those of the main build that have the same name (`opened-by-...`: the build opened a file of the main build and saved it again; it is compared with the file as it was before):\n')
+    out.extend(table(['folder of the bundle', 'files that are the same', 'files that differ'], [(k, x['same'], ', '.join('%s (%d bytes)' % (code(y['sample']), y['bytes_that_differ']) for y in x['others']) or 'none') for k, x in L['builds'].items()]))
+    say('\nWhere one differs, it is only in the byte behind a list without records, which carries no value (see n131 and n134). So the build doesn\'t change the file. %d files with the same content were exported by two builds: the exports are the same%s.\n' % (L['exported_twice']['files'], ''.join(', but for column %d ("%s") of %s' % (x['column'] + 1, L['lists'][x['list']]['columns'][x['column']]['name'], x['list']) for x in L['exported_twice']['differences'])))
+
+    say('## The parts of the file in their order\n')
+    rows = []
+
+    def add(nodes, depth):
+        for n in nodes:
+            a, t = part_line(n, depth)
+            rows.append((a, KINDS[n['t']], t))
+            add(n.get('item', []) + n.get('then', []), depth + 1)
+    add(L['structure'], 0)
+    out.extend(table(['part', 'kind', 'content'], rows))
+    say('\nParts that are set in belong to the part above: they stand in each record of the list, or behind the switch.\n')
+
+    say('## Every byte of the fixed parts\n')
+    say('Export columns are only named where no field of a window is.\n')
+    for i, n in parts.items():
+        if n['t'] == 'bytes':
+            say('### %s (%s%d byte%s)\n' % (i, 'in each record of %s, ' % home[i] if home[i] else '', n['n'], 's' if n['n'] > 1 else ''))
+            out.extend(bytes_of(i) if any(k[0] == i for k in users) else ['nothing known'])
+            say('')
+
+    say('## Fields of the windows that are there once\n')
+    long = {}
+
+    def shorten(t):
+        """the same long row of texts is written once"""
+        k = t.find(': ')
+        if len(t) < 400 or k < 0:
+            return t
+        name = long.setdefault(t[k + 2:], 'row of choices %d' % (len(long) + 1))
+        return t[:k + 2] + 'see ' + name
+
+    def field_rows(fields, l=None):
+        rows = []
+        for f in fields:
+            e, note = f['enc'], ''
+            t = way(e, L)
+            if l and isinstance(f.get('column'), int):
+                c = L['lists'][l]['columns'][f['column']]
+                if e is None or not (e['as'] == 'tick' or e.get('texts')) and f.get('same_words'):
+                    t = way(c['enc'], L)
+                note = ', column "%s"%s' % (c['name'], '' if f.get('same_words', True) else ' (other words than the window)')
+            elif f.get('column'):
+                note = ', column "%s"' % f['column']
+            rows.append((f['field'], shorten(t), f['sure'], judges[f['judge']] + note, '%d' % f['values_seen'], ', '.join(code(s) if not s.startswith('...') else s for s in f.get('samples', [])) or 'all exports of the list'))
+        return rows
+    head = ['field', 'where and how', 'how sure', 'judged by', 'values seen', 'samples that show it']
+    for w in dict.fromkeys(f['window'] for f in L['fields']):
+        say('### %s\n' % w)
+        out.extend(table(head, field_rows([f for f in L['fields'] if f['window'] == w])))
+        say('')
+
+    say('"5Tone Setting: Information ID NO." isn\'t in the file: it only chooses which line of the list 5Tone information the window shows (source: notes of the bundle).\n')
+    say('## Lists\n')
+    say('The number of records stands in front of the records (one byte or two, or the size in bytes; see the parts). Only lines that exist are in the file. Each record begins with the number of its line, so lines may have gaps; the records are in ascending order of that number in all samples of %s. No number is there twice. A line that was deleted or emptied is simply not there: no mark of it is left. In an empty list only the number 0 is there.\n' % ('all lists that have one' if set(C['ascending']) == {l for l, x in L['lists'].items() if x['number']} else ', '.join(C['ascending'])))
+    for l, x in L['lists'].items():
+        say('### %s\n' % l)
+        n = parts[x['node']]
+        t = 'Part %s, records of %s. At most %d record%s in a sample; highest line in a sample: %d. ' % (x['node'], ' + '.join(y['id'] for y in n['item']), x['most_records'], 's' if x['most_records'] > 1 else '', C['highest_place'][l])
+        if x['number']:
+            t += 'Number of the line: %s%s.' % (at_text([n['item'][0]['id'], x['number'].get('at', 0)], x['number']['w']), ', less 1' if x['number']['first'] == 0 else '')
+        else:
+            t += 'The records have no number: the n-th record is line n.'
+        if x.get('behind'):
+            t += ' %d byte%s for each record stand%s in a row of its own, part %s.' % (x['behind']['bytes'], *(('s', '') if x['behind']['bytes'] > 1 else ('', 's')), x['behind']['node'])
+        for k in x.get('not_exported', []):
+            t += ' Record %d is in every file, though the CPS neither shows nor exports it (unknown what it is for).' % k
+        if x.get('always_shown'):
+            t += ' The CPS exports these lines even if they aren\'t in the file, with texts of its own: %s.' % ('; '.join('line %s: %s' % (p, ', '.join('(as for a line that is there, see below)' if v == 'record' else code(v) if v else '(empty)' for v in r)) for p, r in x['always_shown'].items()))
+        say(t + '\n')
+        if x.get('columns'):
+            say('Export:\n')
+            out.extend(table(['column', 'name', 'where and how', 'how sure', 'values seen'], [(k + 1, c['name'] or '(no name)', shorten(way(c['enc'], L)), c['sure'], c['values_seen']) for k, c in enumerate(x['columns'])]))
+            say('')
+        if x.get('fields'):
+            say('Fields of the window:\n')
+            out.extend(table(head, field_rows(x['fields'], l)))
+            say('')
+
+    say('## Tables of a fixed number of lines\n')
+    for l, x in L['tables'].items():
+        say('### %s\n' % l)
+        t = '%d line%s, all always in the file.' % (x['lines'], 's' if x['lines'] > 1 else '')
+        if x.get('line_bytes'):
+            t += ' Each has %d bytes; the place given is that of line 1, line n is (n - 1) x %d further. A line that isn\'t used holds the bytes `%s`.' % (x['line_bytes'], x['line_bytes'], x['empty'])
+        elif x['lines'] > 1:
+            t += ' The place given is that of line 1; line n is (n - 1) x step further.'
+        say(t + '\n')
+        if any('encs' in c for c in x['columns']):
+            out.extend(table(['column', 'name', 'line', 'where and how', 'how sure', 'values seen'], [(k + 1, c['name'], str(j + 1) if 'encs' in c else 'all', way(e, L), 'likely: no sample uses this line' if 'encs' in c and e['at'][0] in assumed else c['sure'], c['values_seen']) for k, c in enumerate(x['columns']) for j, e in enumerate(c.get('encs', [c.get('enc')]))]))
+            say('')
+        elif x.get('columns'):
+            out.extend(table(['column', 'name', 'line 1', 'step', 'how sure', 'values seen'], [(k + 1, c['name'] or '(no name)', shorten(way(c['enc'], L)), c['step'] if x['lines'] > 1 else '', c['sure'], c['values_seen']) for k, c in enumerate(x['columns'])]))
+            say('')
+        if x.get('fields'):
+            out.extend(table(head[:2] + ['step'] + head[2:], [(r[0], r[1], f.get('step', ''), *r[2:]) for f, r in zip(x['fields'], field_rows(x['fields']))]))
+            say('')
+    if long:
+        say('## Long rows of choices\n')
+        for t, name in long.items():
+            say('**%s:** %s\n' % (name, t))
+
+    say('## Bytes that carry no value, or none sometimes\n')
+    rows = []
+    for x in L['no_value']:
+        if 'rounded_to' in x:
+            why = 'the window shows only %s: the last digits aren\'t shown' % x['rounded_to']
+        else:
+            why = 'used only if ' + ' or '.join(' and '.join('%s is %s' % (at_text(c['at'], 1, c['mask']), ' or '.join(map(str, c['codes']))) for c in y) for y in x['used_only_if'])
+        rows.append((at_text(x['at'], x['bytes']), x['list'] or '', why))
+    for i, x in C['tails'].items():
+        rows.append(('the last byte of %s' % i, parts[i]['list'], 'carries no value; with records always %s' % ', '.join(x['with records'])))
+    for x in C['unused_texts']:
+        rows.append(('text %d of %s' % (x['k'] + 1, x['node']), x['list'], 'not shown anywhere; in the samples %s' % ' or '.join(code(v) if v else 'empty' for v in x['values'])))
+    for x in C['between_members']:
+        rows.append(('byte %d of each %d of a member in %s' % (x['byte'], x['step'], x['node']), x['list'], 'always %s; meaning unknown' % ', '.join(map(str, x['values']))))
+    out.extend(table(['where', 'list', 'why'], rows))
+
+    say('\n## Bytes that differ between samples and belong to no field\n')
+    out.extend(table(['where', 'list', 'values (in how many samples)', 'samples'], [(at_text(x['at'], x['bytes'], x.get('bits')), x['list'] or '', ', '.join('%s (%s)' % v for v in x['values'].items()), ', '.join(code(s) for s in x['samples'])) for x in L['unknown']]))
+    say('\nAll other bytes that differ between samples belong to a field, to a number of records or letters, or to the places in the table above.\n')
+    say('## Bytes that are the same in all samples\n')
+    say('What they are for, and whether another value is possible, is unknown.\n')
+    out.extend(table(['where', 'list', 'value'], [(at_text(x['at'], x['bytes'], x.get('bits')), x['list'] or '', x['value']) for x in L['constant']]))
+
+    say('\n## Where a value can be unknown\n')
+    say('A reader has to give these as unknown, not guess them:\n')
+
+    def open_ends(e, name):
+        """the cases that an encoding leaves open"""
+        if isinstance(e, list):
+            return [y for x in e for y in open_ends(x, name)]
+        if not isinstance(e, dict):
+            return []
+        got, a = [], e.get('as')
+        if a in ('ref', 'refs', 'line_of') and e.get('missing') is None or a == 'line':
+            got.append('%s: if line of list %s doesn\'t exist%s' % (name, e['list'], ' (but the list has others)' if a == 'line' else ''))
+        if a == 'member':
+            got.append('%s: if the zone doesn\'t exist or has fewer members' % name)
+        if a == 'same_line' and not e['other']:
+            got.append('%s: line k, if there is no line k in list %s. The CPS exports something that isn\'t in the file: the same file was exported in different ways' % (name, e['list']))
+        if a == 'by_place':
+            got.append('%s: other lines than line 1, if line 1 has something else there than %s' % (name, ' or '.join(code(x) if x else 'an empty text' for x in e['settled_for'])))
+        if a == 'table_line' and len(e['means']) > 1:
+            got.append('%s: if the code can mean different lines of %s (as its line, its number, or its place among the lines that have one)' % (name, e['table']))
+        if 'within' in e:
+            got.append('%s: if the number has more than %d figures' % (name, e['figures']))
+        return got + [y for k, v in e.items() if isinstance(v, (dict, list)) and k != 'zone' for y in open_ends(v, name)]
+    left = ['%s: %s: always, no place was found' % (f['window'], f['field']) for f in L['fields'] if f['sure'] == 'unknown' and f['enc'] is None]
+    for f in L['fields']:
+        left += open_ends(f['enc'], '%s: %s' % (f['window'], f['field']))
+    for l, x in L['lists'].items():
+        for c in x.get('columns', []):
+            left += open_ends(c['enc'], 'List %s, column "%s"' % (l, c['name']))
+        for f in x.get('fields', []):
+            left += open_ends(f['enc'], '%s: %s' % (f['window'], f['field']))
+    out.extend('- ' + x for x in dict.fromkeys(left))
+    say('- Every field: if its code isn\'t in the table given for it.\n')
+    say('\n## What depends on other parts\n')
+    say('- The size in %s depends on the whole file.\n- A reference holds a line number, not a name: a name that is changed in one list shows in all that point there. What is shown for a reference to a line that doesn\'t exist is given with the reference; where nothing is said there, it is unknown.' % C['size']['node'])
+    say('- Bytes that hold the number of letters of a text: %s.' % ', '.join('%s for %s' % (at_text(x['at']), x['text']) for x in C['lengths']))
+    say('- Meanings that depend on another field say so ("depends on").\n- There is no checksum: samples that differ in one setting differ in the bytes of this setting only.\n')
+    say('## How to tell a damaged file\n')
+    say('Refuse the file if one of these doesn\'t hold:\n')
+    for t in ['the letters at the beginning, behind the size and at the end stand there', 'the size in the file fits the file', 'reading part by part ends exactly at the end of the file', 'the frequency mode is one of the table', 'the numbers of the records go up and none is there twice', 'a list with its size is filled exactly by its records', 'the bytes with a number of letters fit their texts', 'texts hold no control characters']:
+        say('- ' + t)
+    say('\nA changed byte that breaks none of these can\'t be told from a wanted change; a reader then gives another value. A code that isn\'t in the tables above has to be given as unknown, and a changed constant to be reported.')
+    return '\n'.join(out) + '\n'
+
+
+def main(argv):
+    if len(argv) != 3:
+        print(__doc__.split('\n\n')[1], file=sys.stderr)
+        return 2
+    root, out = argv[1:]
+    gc.disable()   # much faster; nothing here makes cycles worth collecting
+    sys.stdout.reconfigure(line_buffering=True)
+    SV, line_windows = survey(root)
+    layout = derive(load_all(root, SV), SV, line_windows, root, print)
+    layout['builds'] = compare_builds(root)
+    os.makedirs(out, exist_ok=True)
+    with open(os.path.join(out, 'anytone-rdt-d578uv-layout.json'), 'w', encoding='utf-8') as f:
+        json.dump(layout, f, ensure_ascii=False, indent=1)
+        f.write('\n')
+    with open(os.path.join(out, 'anytone-rdt-d578uv-layout.md'), 'w', encoding='utf-8') as f:
+        f.write(layout_text(layout))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv))

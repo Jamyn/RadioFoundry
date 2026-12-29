@@ -1,0 +1,974 @@
+SPDX-License-Identifier: MIT
+Copyright (c) 2026 The RadioFoundry Authors
+
+Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by anytone-rdt-d578uv-selftest.py; two runs write the same.
+
+1. Files read and compared
+
+   main              main build: 4096 files, all read; 4094 of them with exports (98256 lists); 29227 entries in windows compared
+   second            second build: 1426 files, all read; 1424 of them with exports (34176 lists); 1575 entries in windows compared
+   control           control build: 294 files, all read; 292 of them with exports (7008 lists); 306 entries in windows compared
+   opened-by-second  files of the main build, opened and saved by the second one: 781 files, all read; 781 of them with exports (18744 lists); 0 entries in windows compared
+   opened-by-control the same, by the control build: 781 files, all read; 781 of them with exports (18744 lists); 0 entries in windows compared
+
+2. Values that differ
+
+   Encryption Code: Encryption Key: 1. The file holds the key as a number of four hexadecimal figures; "432" and "0432" are the same bytes, and the window that is opened again shows an empty box. The reader always writes four figures.
+      main/number-code-Encryption_Key-short: Encryption Code: Encryption Key, line 1: came back "432", the reader says "0432"
+   1 in all
+
+   Entries in windows that the export of the same sample contradicts. The export counts, and the reader agrees with it in every one of them (the exports are compared above):
+   Auto Repeater Offset Frequencys: Offset Frequency[MHz]: 1, for example number-offset-Offset_Frequency_MHz-low, line 1: window "0.00000", reader null
+   Channel: Color Code: 10, for example sweep-windows-001, line 1: window [13, 16], reader {"choice": 12, "text": "12"}
+   Channel: Custom CTCSS: 2, for example number-channel-Custom_CTCSS-high, line 1: window "260.0", reader "251.1"
+   Contact/Talk Groups: Call Type: 31, for example pair-39-a-then-b, line 2: window "All Call", reader {"choice": 1, "text": "Group Call"}
+   Digital Contact List 1: Call Type: 19, for example single-digital-Call_Type-b, line 3: window "All Call", reader {"choice": 1, "text": "Group Call"}
+   GPS Roaming: Radius: 1, for example number-gpsroam-Radius-low, line 1: window "1", reader "10"
+   Prefabricated SMS: Content: 1, for example text-sms-Content-empty, line 1: window "", reader null
+   Zone: Zone Name: 1, for example text-zone-Zone_Name-empty, line 1: window "Zone 1", reader null
+
+   Notes of the reader about unexpected bytes: 0
+   Fields that both a window and an export show: 2476 different pairs of window value and export text.
+      export with two values of the window: 0 
+      window with two values of the export: 0 
+      numbers that differ by more than their last decimal: 0 
+
+3. Not compared
+
+   Fields for which the reader said "unknown" or gave a text where the record has only the number of a choice (then the export is what is compared):
+   Channel: 2TONE Decode: 19
+   Channel: 2Tone ID: 19
+   Channel: 5Tone ID: 19
+   Channel: DTMF ID: 12
+   Channel: R5ToneEot: 19
+   Channel: R5toneBot: 19
+   Channel: Radio ID: 55
+   Channel: Receive Group List: 55
+   Channel: Scan List: 55
+   Contact/Talk Groups: Call Alert: 36
+   Digital Contact List 1: Call Alert: 34
+   GPS Roaming: Zone: 40
+   HotKey_HotKey, column 7 Call Object TG/DMR ID: 133150
+   Other: Language: 4
+   Scan List: Priority Channel 1: 12
+   Scan List: Priority Channel 2: 19
+   Scan List: Revert Channel: 38
+   Zone: A Channel: 55
+   Zone: B Channel: 55
+   Entries that came back otherwise and that only a picture shows (left out here): Channel: Channel Name: 1, Contact/Talk Groups: Call Alert: 21, Contact/Talk Groups: Name: 1, DTMF Setting: PTT ID Pause Time[s]: 179, Digital Contact List 1: Name: 1, GPS Roaming: Zone: 15, Radio ID List: Radio ID Name: 1, Receive Group Call List: Receive Group Name: 1, Roaming Zone: Roaming Zone Name: 1, Scan List: Scan List Name: 1
+   Fields never compared by an entry in a window: Channel: 2TONE Decode (its column of the export is: 3 values); Channel: 2Tone ID (its column of the export is: 7 values); Channel: 5Tone ID (its column of the export is: 8 values); Channel: DTMF ID (its column of the export is: 16 values); Channel: R5ToneEot (its column of the export is: 5 values); Channel: R5toneBot (its column of the export is: 5 values); Channel: Radio ID (its column of the export is: 18 values); Channel: Receive Group List (its column of the export is: 14 values); Channel: Scan List (its column of the export is: 13 values); Contact/Talk Groups: Call Alert (its column of the export is: 3 values); GPS Roaming: Zone (NOT COMPARED AT ALL); Hot Key: Call Object (its column of the export is: 8 values); Hot Key: Call Type (its column of the export is: 3 values); Hot Key: Content (its column of the export is: 3 values); Hot Key: Digi Call Type (its column of the export is: 5 values); Hot Key: Menu (its column of the export is: 14 values); Hot Key: Mode (its column of the export is: 2 values); Hot Key: State Information (its column of the export is: 37 values); Other: Language (NOT COMPARED AT ALL); Power-on: Power-on Display, line 1 (NOT COMPARED AT ALL); Power-on: Power-on Display, line 2 (NOT COMPARED AT ALL); Scan List: Priority Channel 1 (its column of the export is: 6 values); Scan List: Priority Channel 2 (its column of the export is: 6 values); Zone: A Channel (its column of the export is: 257 values); Zone: B Channel (its column of the export is: 7 values)
+
+4. A new codeplug and what the survey says about it ("New: ...")
+
+   236 fields as the survey says; 5 otherwise:
+   AM/FM: AM/FM Function: survey "AM(B)", reader "Off"
+   APRS: East or West Hemisphere: survey "W", reader "E"
+   APRS: North or South: survey "S", reader "N"
+   DTMF Setting: PTT ID Pause Time[s]: survey "250", reader "10"
+   Other: Language: survey "English", reader {"unknown": "no place in the file was found for it"}
+
+5. Different values compared, for every column of an export and every field of a window
+
+       98  2Tone Setting: 1st Tone Duration[s]
+       98  2Tone Setting: 2nd Tone Duration[s]
+      253  2Tone Setting: Auto Reset Time[s]
+       23  2Tone Setting: Gap Time[ms]
+       98  2Tone Setting: Long Tone Duration[s]
+        1  2Tone Setting: Side Tone
+        1  2Tone decode: 1st Tone Frequency[Hz]
+        1  2Tone decode: 2nd Tone Frequency[Hz]
+        1  2Tone decode: Name
+        2  2Tone decode: Response
+       24  2ToneEncode, column 1 NO.
+       27  2ToneEncode, column 2 1st Tone Frequency[Hz]
+        3  2ToneEncode, column 3 2nd Tone Frequency[Hz]
+       27  2ToneEncode, column 4 Name
+        1  5Tone Setting: 5TONE Dec Units 1
+        1  5Tone Setting: 5TONE Dec Units 2
+        1  5Tone Setting: 5TONE Dec Units 3
+        1  5Tone Setting: 5TONE Dec Units 4
+        1  5Tone Setting: 5TONE Dec Units 5
+        1  5Tone Setting: 5TONE Dec Units 6
+        1  5Tone Setting: 5TONE Dec Units 7
+      253  5Tone Setting: Auto Reset Time[s]
+        3  5Tone Setting: BOT Encode ID
+       17  5Tone Setting: BOT Standard
+       73  5Tone Setting: BOT Time Of Tone[ms]
+       17  5Tone Setting: Decode Standard
+      203  5Tone Setting: Decode Time[ms]
+        5  5Tone Setting: Decoding Response
+        1  5Tone Setting: Disp AnyId
+        3  5Tone Setting: EOT Encode ID
+       17  5Tone Setting: EOT Standard
+       73  5Tone Setting: EOT Time Of Tone[ms]
+      254  5Tone Setting: First Tone Length After Stop[ms]
+      257  5Tone Setting: First Tone Length[ms]
+        4  5Tone Setting: Information Decoding Response
+       16  5Tone Setting: Information Function Name
+       13  5Tone Setting: Information Function Option
+        9  5Tone Setting: Information ID
+       74  5Tone Setting: PTT ID Pause Time[s]
+      257  5Tone Setting: Pretime[ms]
+        3  5Tone Setting: Self ID
+        1  5Tone Setting: Side Tone
+        8  5Tone Setting: Stop Code
+      258  5Tone Setting: Stop Time Length[ms]
+       73  5Tone Setting: Time Of Decode Tone[ms]
+      257  5Tone Setting: Time-Lapse After Encode[ms]
+      100  5ToneEncode, column 1 NO.
+      103  5ToneEncode, column 2 Encode ID
+        3  5ToneEncode, column 3 Encode Standard
+        3  5ToneEncode, column 4 Time Of Encode Tone[ms]
+      103  5ToneEncode, column 5 Name
+        2  AES Encryption Code: Encryption Id
+        3  AES Encryption Code: Encryption Key
+        4  AM Air: Frequency[MHz]
+       12  AM Air: Name
+        3  AM Air: Scan
+        2  AM/FM: AM VFO/MEM
+        3  AM/FM: AM Work Channel
+        6  AM/FM: AM/FM Function
+        6  AM/FM: Am SqLevel
+        2  AM/FM: AmOffset
+        2  AM/FM: FM Monitor
+        2  AM/FM: FM VFO/MEM
+        3  AM/FM: FM Work Channel
+      100  AMAir, column 1 No.
+      106  AMAir, column 2 Frequency[MHz]
+        2  AMAir, column 3 Scan
+      116  AMAir, column 4 Name
+      256  APRS, column 1 Manual TX Interval[s]
+        3  APRS, column 10 LongtiMinInt
+        2  APRS, column 100 SSID12
+        2  APRS, column 101 Receive Filter13
+        2  APRS, column 102 Call Sign13
+        2  APRS, column 103 SSID13
+        1  APRS, column 104 Receive Filter14
+        2  APRS, column 105 Call Sign14
+        2  APRS, column 106 SSID14
+        2  APRS, column 107 Receive Filter15
+        2  APRS, column 108 Call Sign15
+        2  APRS, column 109 SSID15
+        2  APRS, column 11 LongtiMinMark
+        1  APRS, column 110 Receive Filter16
+        2  APRS, column 111 Call Sign16
+        1  APRS, column 112 SSID16
+        2  APRS, column 113 Receive Filter17
+        2  APRS, column 114 Call Sign17
+        2  APRS, column 115 SSID17
+        1  APRS, column 116 Receive Filter18
+        2  APRS, column 117 Call Sign18
+        2  APRS, column 118 SSID18
+        2  APRS, column 119 Receive Filter19
+        2  APRS, column 12 East or West Hemisphere
+        2  APRS, column 120 Call Sign19
+        2  APRS, column 121 SSID19
+        1  APRS, column 122 Receive Filter20
+        2  APRS, column 123 Call Sign20
+        2  APRS, column 124 SSID20
+        2  APRS, column 125 Receive Filter21
+        2  APRS, column 126 Call Sign21
+        2  APRS, column 127 SSID21
+        1  APRS, column 128 Receive Filter22
+        2  APRS, column 129 Call Sign22
+        3  APRS, column 13 channel1
+        2  APRS, column 130 SSID22
+        2  APRS, column 131 Receive Filter23
+        2  APRS, column 132 Call Sign23
+        2  APRS, column 133 SSID23
+        1  APRS, column 134 Receive Filter24
+        2  APRS, column 135 Call Sign24
+        2  APRS, column 136 SSID24
+        2  APRS, column 137 Receive Filter25
+        2  APRS, column 138 Call Sign25
+        2  APRS, column 139 SSID25
+        3  APRS, column 14 slot1
+        1  APRS, column 140 Receive Filter26
+        2  APRS, column 141 Call Sign26
+        2  APRS, column 142 SSID26
+        2  APRS, column 143 Receive Filter27
+        2  APRS, column 144 Call Sign27
+        2  APRS, column 145 SSID27
+        1  APRS, column 146 Receive Filter28
+        2  APRS, column 147 Call Sign28
+        2  APRS, column 148 SSID28
+        2  APRS, column 149 Receive Filter29
+        5  APRS, column 15 Aprs Tg1
+        2  APRS, column 150 Call Sign29
+        2  APRS, column 151 SSID29
+        1  APRS, column 152 Receive Filter30
+        2  APRS, column 153 Call Sign30
+        2  APRS, column 154 SSID30
+        2  APRS, column 155 Receive Filter31
+        2  APRS, column 156 Call Sign31
+        2  APRS, column 157 SSID31
+        1  APRS, column 158 Receive Filter32
+        2  APRS, column 159 Call Sign32
+        3  APRS, column 16 Call Type1
+        2  APRS, column 160 SSID32
+        2  APRS, column 161 POSITION
+        2  APRS, column 162 MIC-E
+        2  APRS, column 163 OBJECT
+        2  APRS, column 164 ITEM
+        2  APRS, column 165 MESSAGE
+        2  APRS, column 166 WX REPORT
+        2  APRS, column 167 NMEA REPORT
+        2  APRS, column 168 STATUS REPORT
+        2  APRS, column 169 OTHER
+        3  APRS, column 17 channel2
+        5  APRS, column 170 Transmission Frequency0
+        5  APRS, column 171 Transmission Frequency1
+        5  APRS, column 172 Transmission Frequency2
+        5  APRS, column 173 Transmission Frequency3
+        5  APRS, column 174 Transmission Frequency4
+        5  APRS, column 175 Transmission Frequency5
+        5  APRS, column 176 Transmission Frequency6
+        5  APRS, column 177 Transmission Frequency7
+        3  APRS, column 18 slot2
+        5  APRS, column 19 Aprs Tg2
+      256  APRS, column 2 APRS Auto TX Interval[s]
+        3  APRS, column 20 Call Type2
+        3  APRS, column 21 channel3
+        3  APRS, column 22 slot3
+        5  APRS, column 23 Aprs Tg3
+        3  APRS, column 24 Call Type3
+        3  APRS, column 25 channel4
+        3  APRS, column 26 slot4
+        5  APRS, column 27 Aprs Tg4
+        3  APRS, column 28 Call Type4
+        3  APRS, column 29 channel5
+        2  APRS, column 3 Support For Roaming
+        3  APRS, column 30 slot5
+        5  APRS, column 31 Aprs Tg5
+        3  APRS, column 32 Call Type5
+        3  APRS, column 33 channel6
+        3  APRS, column 34 slot6
+        5  APRS, column 35 Aprs Tg6
+        3  APRS, column 36 Call Type6
+        3  APRS, column 37 channel7
+        3  APRS, column 38 slot7
+        5  APRS, column 39 Aprs Tg7
+        2  APRS, column 4 Fixed Location Beacon
+        3  APRS, column 40 Call Type7
+        3  APRS, column 41 channel8
+        3  APRS, column 42 slot8
+        5  APRS, column 43 Aprs Tg8
+        3  APRS, column 44 Call Type8
+        1  APRS, column 45 APRS TG
+        1  APRS, column 46 Call Type
+       11  APRS, column 47 Repeater Activation Delay[ms]
+        2  APRS, column 48 APRS TX Tone
+        5  APRS, column 49 TOCALL
+        3  APRS, column 5 LatiDegree
+       16  APRS, column 50 TOCALL SSID   (default is 0)
+        5  APRS, column 51 Your Call Sign
+       16  APRS, column 52 Your SSID
+        3  APRS, column 53 APRS Symbol Table
+        3  APRS, column 54 APRS Map Icon
+       12  APRS, column 55 Digipeater Path
+       13  APRS, column 56 Enter Your Sending Text
+        1  APRS, column 57 Transmission Frequency [MHz]
+      256  APRS, column 58 Transmit Delay[ms]
+        3  APRS, column 59 Send Sub Tone
+        3  APRS, column 6 LatiMinInt
+       51  APRS, column 60 CTCSS
+      512  APRS, column 61 DCS
+      256  APRS, column 62 Prewave Time[ms]
+        4  APRS, column 63 Transmit Power
+        1  APRS, column 64 
+        2  APRS, column 65 Receive Filter1
+        2  APRS, column 66 Call Sign1
+        2  APRS, column 67 SSID1
+        1  APRS, column 68 Receive Filter2
+        2  APRS, column 69 Call Sign2
+        3  APRS, column 7 LatiMinMark
+        2  APRS, column 70 SSID2
+        2  APRS, column 71 Receive Filter3
+        3  APRS, column 72 Call Sign3
+        3  APRS, column 73 SSID3
+        1  APRS, column 74 Receive Filter4
+        2  APRS, column 75 Call Sign4
+        2  APRS, column 76 SSID4
+        2  APRS, column 77 Receive Filter5
+        2  APRS, column 78 Call Sign5
+        2  APRS, column 79 SSID5
+        2  APRS, column 8 North or South
+        1  APRS, column 80 Receive Filter6
+        2  APRS, column 81 Call Sign6
+        2  APRS, column 82 SSID6
+        2  APRS, column 83 Receive Filter7
+        2  APRS, column 84 Call Sign7
+        2  APRS, column 85 SSID7
+        1  APRS, column 86 Receive Filter8
+        2  APRS, column 87 Call Sign8
+        2  APRS, column 88 SSID8
+        2  APRS, column 89 Receive Filter9
+        3  APRS, column 9 LongtiDegree
+        2  APRS, column 90 Call Sign9
+        2  APRS, column 91 SSID9
+        1  APRS, column 92 Receive Filter10
+        2  APRS, column 93 Call Sign10
+        2  APRS, column 94 SSID10
+        2  APRS, column 95 Receive Filter11
+        2  APRS, column 96 Call Sign11
+        2  APRS, column 97 SSID11
+        1  APRS, column 98 Receive Filter12
+        2  APRS, column 99 Call Sign12
+      258  APRS: APRS Auto TX Interval[s]
+        2  APRS: APRS Map Icon
+        2  APRS: APRS Symbol Table
+        4  APRS: APRS TG 1
+        4  APRS: APRS TG 2
+        4  APRS: APRS TG 3
+        4  APRS: APRS TG 4
+        4  APRS: APRS TG 5
+        4  APRS: APRS TG 6
+        4  APRS: APRS TG 7
+        4  APRS: APRS TG 8
+        3  APRS: APRS TX Tone
+        3  APRS: Ana AprsTx
+        4  APRS: Aprs Alt Data
+        3  APRS: Aprs Alt Data unit
+       16  APRS: AprsDisTime
+       54  APRS: CTCSS
+        5  APRS: Call Type 1
+        5  APRS: Call Type 2
+        5  APRS: Call Type 3
+        5  APRS: Call Type 4
+        5  APRS: Call Type 5
+        5  APRS: Call Type 6
+        5  APRS: Call Type 7
+        5  APRS: Call Type 8
+      515  APRS: DCS
+       11  APRS: Digipeater Path
+        3  APRS: East or West Hemisphere
+       11  APRS: Enter Your Sending Text
+        3  APRS: Fixed Location Beacon
+        1  APRS: ITEM
+        2  APRS: Latitude
+        2  APRS: Longitude
+        1  APRS: MESSAGE
+        1  APRS: MIC-E
+      258  APRS: Manual TX Interval[s]
+        1  APRS: NMEA REPORT
+        3  APRS: North or South
+        1  APRS: OBJECT
+        1  APRS: OTHER
+        3  APRS: PASS ALL
+        1  APRS: POSITION
+      258  APRS: Prewave Time[ms]
+       13  APRS: Repeater Activation Delay[ms]
+        2  APRS: Report Channel 1
+        2  APRS: Report Channel 2
+        2  APRS: Report Channel 3
+        2  APRS: Report Channel 4
+        2  APRS: Report Channel 5
+        2  APRS: Report Channel 6
+        2  APRS: Report Channel 7
+        2  APRS: Report Channel 8
+        5  APRS: Report Slot 1
+        5  APRS: Report Slot 2
+        5  APRS: Report Slot 3
+        5  APRS: Report Slot 4
+        5  APRS: Report Slot 5
+        5  APRS: Report Slot 6
+        5  APRS: Report Slot 7
+        5  APRS: Report Slot 8
+        1  APRS: STATUS REPORT
+        5  APRS: Send Sub Tone
+        3  APRS: Support For Roaming
+        3  APRS: TOCALL
+       18  APRS: TOCALL SSID
+        4  APRS: Transmission Frequency1[MHz]
+        4  APRS: Transmission Frequency2[MHz]
+        4  APRS: Transmission Frequency3[MHz]
+        4  APRS: Transmission Frequency4[MHz]
+        4  APRS: Transmission Frequency5[MHz]
+        4  APRS: Transmission Frequency6[MHz]
+        4  APRS: Transmission Frequency7[MHz]
+        4  APRS: Transmission Frequency8[MHz]
+      258  APRS: Transmit Delay[ms]
+        6  APRS: Transmit Power
+        1  APRS: WX REPORT
+        3  APRS: Your Call Sign
+       18  APRS: Your SSID
+        3  ARC4 Encryption Code: Encryption ID
+        3  ARC4 Encryption Code: No.
+      255  Alarm Setting: Analog Alarm Time[s]
+      257  Alarm Setting: Analog Duration of RX[s]
+      257  Alarm Setting: Analog Duration of TX[s]
+        5  Alarm Setting: Analog ENI Type Select
+        6  Alarm Setting: Analog Emergency Alarm
+        3  Alarm Setting: Analog Emergency Channel
+      258  Alarm Setting: Analog Emergency Cycle
+        4  Alarm Setting: Analog Emergency ENI Send Select
+        3  Alarm Setting: Analog Emergency ID
+      257  Alarm Setting: Digital Alarm Time[s]
+        5  Alarm Setting: Digital Call Type
+      257  Alarm Setting: Digital Duration of RX[s]
+      257  Alarm Setting: Digital Duration of TX[s]
+        6  Alarm Setting: Digital Emergency Alarm
+        4  Alarm Setting: Digital Emergency Channel
+      258  Alarm Setting: Digital Emergency Cycle
+        4  Alarm Setting: Digital Emergency ENI Send Select
+        3  Alarm Setting: Digital TG/DMR ID
+        1  Alarm Setting: Receive Alarm
+        3  Alarm Setting: Work Alone Response
+      258  Alarm Setting: Work Alone Response Time
+      258  Alarm Setting: Work Alone Warning Time
+        4  Alert Tone 1: Call All Tone, Fifth Tone Frequency[Hz]
+        4  Alert Tone 1: Call All Tone, Fifth Tone Period[10ms]
+        4  Alert Tone 1: Call All Tone, First Tone Frequency[Hz]
+        4  Alert Tone 1: Call All Tone, First Tone Period[10ms]
+        4  Alert Tone 1: Call All Tone, Fourth Tone Frequency[Hz]
+        4  Alert Tone 1: Call All Tone, Fourth Tone Period[10ms]
+        4  Alert Tone 1: Call All Tone, Second Tone Frequency[Hz]
+        4  Alert Tone 1: Call All Tone, Second Tone Period[10ms]
+        4  Alert Tone 1: Call All Tone, Third Tone Frequency[Hz]
+        4  Alert Tone 1: Call All Tone, Third Tone Period[10ms]
+        4  Alert Tone 1: Call End Tone, Fifth Tone Frequency[Hz]
+        4  Alert Tone 1: Call End Tone, Fifth Tone Period[10ms]
+        4  Alert Tone 1: Call End Tone, First Tone Frequency[Hz]
+        4  Alert Tone 1: Call End Tone, First Tone Period[10ms]
+        4  Alert Tone 1: Call End Tone, Fourth Tone Frequency[Hz]
+        4  Alert Tone 1: Call End Tone, Fourth Tone Period[10ms]
+        4  Alert Tone 1: Call End Tone, Second Tone Frequency[Hz]
+        4  Alert Tone 1: Call End Tone, Second Tone Period[10ms]
+        4  Alert Tone 1: Call End Tone, Third Tone Frequency[Hz]
+        4  Alert Tone 1: Call End Tone, Third Tone Period[10ms]
+        3  Alert Tone: Ana Idle Channel Tone
+        3  Alert Tone: Call Alert
+        4  Alert Tone: Call Permit Tone, Fifth Tone Frequency[Hz]
+        4  Alert Tone: Call Permit Tone, Fifth Tone Period[10ms]
+        4  Alert Tone: Call Permit Tone, First Tone Frequency[Hz]
+        4  Alert Tone: Call Permit Tone, First Tone Period[10ms]
+        4  Alert Tone: Call Permit Tone, Fourth Tone Frequency[Hz]
+        4  Alert Tone: Call Permit Tone, Fourth Tone Period[10ms]
+        4  Alert Tone: Call Permit Tone, Second Tone Frequency[Hz]
+        4  Alert Tone: Call Permit Tone, Second Tone Period[10ms]
+        4  Alert Tone: Call Permit Tone, Third Tone Frequency[Hz]
+        4  Alert Tone: Call Permit Tone, Third Tone Period[10ms]
+        4  Alert Tone: Call Reset Tone, Fifth Tone Frequency[Hz]
+        4  Alert Tone: Call Reset Tone, Fifth Tone Period[10ms]
+        4  Alert Tone: Call Reset Tone, First Tone Frequency[Hz]
+        4  Alert Tone: Call Reset Tone, First Tone Period[10ms]
+        4  Alert Tone: Call Reset Tone, Fourth Tone Frequency[Hz]
+        4  Alert Tone: Call Reset Tone, Fourth Tone Period[10ms]
+        4  Alert Tone: Call Reset Tone, Second Tone Frequency[Hz]
+        4  Alert Tone: Call Reset Tone, Second Tone Period[10ms]
+        4  Alert Tone: Call Reset Tone, Third Tone Frequency[Hz]
+        4  Alert Tone: Call Reset Tone, Third Tone Period[10ms]
+        3  Alert Tone: Digi Call ResetTone
+        6  Alert Tone: Digi Idle Channel Tone
+        4  Alert Tone: Idle Channel Tone, Fifth Tone Frequency[Hz]
+        4  Alert Tone: Idle Channel Tone, Fifth Tone Period[10ms]
+        4  Alert Tone: Idle Channel Tone, First Tone Frequency[Hz]
+        4  Alert Tone: Idle Channel Tone, First Tone Period[10ms]
+        4  Alert Tone: Idle Channel Tone, Fourth Tone Frequency[Hz]
+        4  Alert Tone: Idle Channel Tone, Fourth Tone Period[10ms]
+        4  Alert Tone: Idle Channel Tone, Second Tone Frequency[Hz]
+        4  Alert Tone: Idle Channel Tone, Second Tone Period[10ms]
+        4  Alert Tone: Idle Channel Tone, Third Tone Frequency[Hz]
+        4  Alert Tone: Idle Channel Tone, Third Tone Period[10ms]
+       13  Alert Tone: Key Tone
+        3  Alert Tone: SMS Alert
+        3  Alert Tone: Startup Sound
+        6  Alert Tone: Talk Permit
+        3  Alert Tone: plug-in recording tone
+       12  Analog Address Book: Name
+        3  Analog Address Book: Number
+      128  AnalogAddressBook, column 1 No.
+      137  AnalogAddressBook, column 2 Number
+      143  AnalogAddressBook, column 3 Name
+        3  Auto Repeater Offset Frequencys: Offset Frequency[MHz]
+        5  Auto repeater: Auto Repeater A
+        5  Auto repeater: Auto Repeater B
+        4  Auto repeater: Auto Repeater(UHF)
+        4  Auto repeater: Auto Repeater(VHF)
+        3  Auto repeater: Auto Roaming
+        3  Auto repeater: Auto Roaming Start Condition
+      258  Auto repeater: Auto Roaming at Fixed Time[m]
+        4  Auto repeater: Max Freq Of Auto Repeater(UHF)
+        4  Auto repeater: Max Freq Of Auto Repeater(VHF)
+        4  Auto repeater: Min Freq Of Auto Repeater(UHF)
+        4  Auto repeater: Min Freq Of Auto Repeater(VHF)
+       12  Auto repeater: Out of Range Notify(Times)
+        5  Auto repeater: Rep Cc Limit
+        5  Auto repeater: Rep Slot PathA
+        5  Auto repeater: Rep Slot PathB
+        3  Auto repeater: Repeater Check
+        5  Auto repeater: Repeater Check Reconnections
+        5  Auto repeater: Repeater Out of Range Notify
+       12  Auto repeater: Repeater check Interval Set
+        3  Auto repeater: Repeater mode
+       33  Auto repeater: Roaming Effect Wait[s]
+        3  Auto repeater: Roaming Zone
+        3  AutoRepeaterOffsetFrequencys, column 1 No.
+        6  AutoRepeaterOffsetFrequencys, column 2 Offset Frequency
+        3  BT: BT + int mic
+        3  BT: BT + int spk
+       34  BT: BT Hold Time
+        7  BT: BT MIC Gain
+        3  BT: BT On/Off
+        3  BT: BT Ptt Hold
+       13  BT: BT RX Delay
+        7  BT: BT Spk Gain
+       17  BT: Backlight Duration
+        3  BT: Bt Synchronization ShutDown Host
+       35  BT: Bt Vol A
+       35  BT: Bt Vol B
+       56  BT: Handset Long Key1 P1
+       56  BT: Handset Long Key1 P2
+       56  BT: Handset Long Key1 P3
+       56  BT: Handset Long Key2 P1
+       56  BT: Handset Long Key2 P2
+       56  BT: Handset Long Key2 P3
+        7  BT: Handset Mic Gain
+       59  BT: Handset Short Key P1
+       59  BT: Handset Short Key P2
+       59  BT: Handset Short Key P3
+        7  BT: Ptt Sleep Time
+       12  BT: Rx Noise Reduction Level
+       12  BT: Tx Noise Reduction Level
+        3  BT: UpDn Kind
+       12  BT: VoxDelay
+       11  BT: VoxLevel
+     4002  Channel, column 1 No.
+       22  Channel, column 10 Contact
+        4  Channel, column 11 Contact Call Type
+       12  Channel, column 12 Contact TG/DMR ID
+       18  Channel, column 13 Radio ID
+        7  Channel, column 14 Busy Lock/TX Permit
+        5  Channel, column 15 Squelch Mode
+        4  Channel, column 16 Optional Signal
+       16  Channel, column 17 DTMF ID
+        7  Channel, column 18 2Tone ID
+        8  Channel, column 19 5Tone ID
+     4454  Channel, column 2 Channel Name
+        4  Channel, column 20 PTT ID
+       16  Channel, column 21 Color Code
+        2  Channel, column 22 Slot
+       13  Channel, column 23 Scan List
+       14  Channel, column 24 Receive Group List
+        2  Channel, column 25 PTT Prohibit
+        2  Channel, column 26 Reverse
+        2  Channel, column 27 TDMA
+        2  Channel, column 28 TDMA Adaptive
+        1  Channel, column 29 AES Digital Encryption
+     4824  Channel, column 3 Receive Frequency
+        4  Channel, column 30 Digital Encryption
+        2  Channel, column 31 Call Confirmation
+        2  Channel, column 32 Talk Around(Simplex)
+        2  Channel, column 33 Work Alone
+      287  Channel, column 34 Custom CTCSS
+        3  Channel, column 35 2TONE Decode
+        2  Channel, column 36 Ranging
+        2  Channel, column 37 Simplex
+        2  Channel, column 38 APRS RX
+        3  Channel, column 39 Analog APRS PTT Mode
+     4827  Channel, column 4 Transmit Frequency
+        2  Channel, column 40 Digital APRS PTT Mode
+        3  Channel, column 41 APRS Report Type
+        8  Channel, column 42 Digital APRS Report Channel
+      128  Channel, column 43 Correct Frequency[Hz]
+        2  Channel, column 44 SMS Confirmation
+        2  Channel, column 45 Exclude Channel From Roaming
+        4  Channel, column 46 DMR MODE
+        2  Channel, column 47 DataACK Disable
+        5  Channel, column 48 R5toneBot
+        5  Channel, column 49 R5ToneEot
+        4  Channel, column 5 Channel Type
+        2  Channel, column 50 Auto Scan
+        2  Channel, column 51 Send Talker Alias
+        3  Channel, column 52 ARC4
+        2  Channel, column 53 ex_emg_kind
+        4  Channel, column 6 Transmit Power
+        2  Channel, column 7 Band Width
+     1076  Channel, column 8 CTCSS/DCS Decode
+     1076  Channel, column 9 CTCSS/DCS Encode
+        4  Channel: AES Digital Encryption
+        1  Channel: APRS RX
+        5  Channel: APRS Report Type
+        3  Channel: ARC4 Encryption Code
+        3  Channel: Analog APRS PTT Mode
+        8  Channel: Analog APRS Report Freq
+        1  Channel: Auto Scan
+        1  Channel: BT Hands Free
+        4  Channel: Band Width
+        6  Channel: Busy Lock/TX Permit
+        5  Channel: CTCSS/DCS Decode
+        5  Channel: CTCSS/DCS Encode
+        1  Channel: Call Confirmation
+       11  Channel: Channel Name
+        7  Channel: Channel Type
+       16  Channel: Color Code
+        1  Channel: Compander
+        3  Channel: Correct Frequency[Hz]
+        3  Channel: Custom CTCSS
+       31  Channel: Custom Scrambler
+        7  Channel: DMR MODE
+        1  Channel: DataACK Disable
+        2  Channel: Decode Tone
+        2  Channel: Digital APRS PTT Mode
+        8  Channel: Digital APRS Report Channel
+       33  Channel: Digital Encryption
+        2  Channel: Encode Tone
+        3  Channel: Exclude Channel From Roaming
+        3  Channel: Extend Encryption Type
+        3  Channel: Multiple key
+        7  Channel: Optional Signal
+        6  Channel: PTT ID
+        1  Channel: PTT Prohibit
+        3  Channel: Random key
+        1  Channel: Ranging
+        5  Channel: Receive Frequency
+        1  Channel: Reverse
+        1  Channel: SMS Confirmation
+        3  Channel: SMS Forbid
+       16  Channel: Scrambler Set
+        1  Channel: Send Talker Alias
+        3  Channel: Slot
+        8  Channel: Squelch Mode
+        1  Channel: TDMA Adaptive
+        5  Channel: TX Interrupt
+        1  Channel: Talk Around(Simplex)
+        5  Channel: Transmit Frequency
+        7  Channel: Transmit Power
+        1  Channel: Work Alone
+        3  Contact/Talk Groups: Call Type
+       12  Contact/Talk Groups: Name
+        3  Contact/Talk Groups: TG/DMR ID
+    10000  ContactTalkGroups, column 1 No.
+    10006  ContactTalkGroups, column 2 Radio ID
+    10027  ContactTalkGroups, column 3 Name
+        3  ContactTalkGroups, column 4 Call Type
+        3  ContactTalkGroups, column 5 Call Alert
+      253  DTMF Setting: Auto Reset Time[s]
+       19  DTMF Setting: D Code Pause
+        8  DTMF Setting: DTMF Interval Character
+        3  DTMF Setting: DTMF Self ID
+        7  DTMF Setting: DTMF Transmitting Time
+        5  DTMF Setting: Decoding Response
+      253  DTMF Setting: First Digit Time[ms]
+        9  DTMF Setting: Group Code
+        3  DTMF Setting: M1
+        3  DTMF Setting: M10
+        3  DTMF Setting: M11
+        3  DTMF Setting: M12
+        3  DTMF Setting: M13
+        3  DTMF Setting: M14
+        3  DTMF Setting: M15
+        3  DTMF Setting: M16
+        3  DTMF Setting: M2
+        3  DTMF Setting: M3
+        3  DTMF Setting: M4
+        3  DTMF Setting: M5
+        3  DTMF Setting: M6
+        3  DTMF Setting: M7
+        3  DTMF Setting: M8
+        3  DTMF Setting: M9
+        1  DTMF Setting: PTT ID
+        3  DTMF Setting: PTT ID Ending(EOT)
+       72  DTMF Setting: PTT ID Pause Time[s]
+        3  DTMF Setting: PTT ID Starting(BOT)
+      252  DTMF Setting: Pretime[ms]
+        3  DTMF Setting: Remotely Kill
+        3  DTMF Setting: Remotely Stun
+        1  DTMF Setting: Side Tone
+      252  DTMF Setting: Time-Lapse After Encode[ms]
+       16  DTMFEncode, column 1 DTMF ID
+        6  DTMFEncode, column 2 DTMF Encode
+        3  Digital Contact List 1: Call Alert
+        3  Digital Contact List 1: Call Type
+       11  Digital Contact List 1: City
+       11  Digital Contact List 1: Country
+       11  Digital Contact List 1: Name
+       11  Digital Contact List 1: Remarks
+        3  Digital Contact List 1: Repeater Number
+       11  Digital Contact List 1: State/Prov
+        3  Digital Contact List 1: TG/DMR ID
+        5  Digital Func: Digital Monitor
+        4  Digital Func: Digital Monitor CC
+        3  Digital Func: Digital Monitor ID
+        3  Digital Func: Digital Remote Stun&Kill
+        3  Digital Func: Filter Own ID In MissCall
+       34  Digital Func: Group Call Hold Time
+       34  Digital Func: Manual Dial -Group TG Hold Time
+       34  Digital Func: Manual Dial -Private TG Hold Time
+        3  Digital Func: Monitor Slot Hold
+       34  Digital Func: Private Call Hold Time
+        3  Digital Func: Remote Monitor
+        5  Digital Func: SMS Format
+       43  Digital Func: TX preamble duration
+        9  Digital Func: Voice header repetitions
+    20000  DigitalContactList, column 1 No.
+        4  DigitalContactList, column 10 Call Alert
+    20006  DigitalContactList, column 2 Radio ID
+       16  DigitalContactList, column 3 Callsign
+    20014  DigitalContactList, column 4 Name
+       14  DigitalContactList, column 5 City
+       13  DigitalContactList, column 6 State
+       13  DigitalContactList, column 7 Country
+       13  DigitalContactList, column 8 Remarks
+        2  DigitalContactList, column 9 Call Type
+        9  Display: A Channel Name Color
+        9  Display: A Zone Name Colour
+        9  Display: B Channel Name Color
+        9  Display: B Zone Name Colour
+       33  Display: Backlight Delay of TX[s]
+        7  Display: Brightness
+        3  Display: CH Switching Keeps Last Caller
+        3  Display: Call Display Mode
+        3  Display: Call End Prompt Box
+        9  Display: Call Sign Display Color
+        3  Display: Date Display Format
+        3  Display: Display Channel Number
+        3  Display: Display Current Contact
+        3  Display: Display channel type
+        3  Display: Display color code
+        3  Display: Display time slot
+        6  Display: Last Caller
+       14  Display: Menu Exit Time[s]
+        3  Display: Separate display
+        3  Display: Show Last Call On Launch
+        5  Display: Standby BK Picture
+       10  Display: Standby Char Color
+        3  Display: Time Display
+        3  Display: Volume Bar
+        3  Encryption Code: Encryption Id
+        2  Encryption Code: Encryption Key
+      100  FM, column 1 No.
+      104  FM, column 2 Frequency[MHz]
+        2  FM, column 3 Scan
+        4  FM: Frequency[MHz]
+        3  FM: Scan
+        3  Friend List: TG/DMR ID
+        4  GPS Roaming, tab ddd.ddddd: East or West
+        4  GPS Roaming, tab ddd.ddddd: Latitude Degree
+        4  GPS Roaming, tab ddd.ddddd: Longtitude Degree
+        3  GPS Roaming, tab ddd.ddddd: North or South
+        4  GPS Roaming: East or West
+       93  GPS Roaming: Latitude Degree
+        3  GPS Roaming: Latitude Minute
+      183  GPS Roaming: Longtitude Degree
+        4  GPS Roaming: Longtitude Minute
+        3  GPS Roaming: North or South
+        3  GPS Roaming: OnOff
+        3  GPS Roaming: Radius
+        3  GPS/Ranging: Distance Unit
+        3  GPS/Ranging: GPS
+        5  GPS/Ranging: GPS Mode
+        2  GPS/Ranging: GPS Roaming
+        3  GPS/Ranging: GPS Template Information
+       12  GPS/Ranging: GPS Template Text
+        3  GPS/Ranging: Get GPS Positioning
+      253  GPS/Ranging: Ranging Interval[s]
+       34  GPS/Ranging: Time Zone
+        2  GPSRoaming, column 1 OnOff
+        8  GPSRoaming, column 10 Longtitude Minute1
+      199  GPSRoaming, column 11 Radius(Meter)
+        4  GPSRoaming, column 2 Zone
+       91  GPSRoaming, column 3 Latitude Degree
+        2  GPSRoaming, column 4 North or South
+      181  GPSRoaming, column 5 Longtitude Degree
+        2  GPSRoaming, column 6 East or West
+       61  GPSRoaming, column 7 Latitude Minute
+        7  GPSRoaming, column 8 Latitude Minute1
+       61  GPSRoaming, column 9 Longtitude Minute
+       24  HotKey_HotKey, column 1 Key
+        3  HotKey_HotKey, column 10 
+        2  HotKey_HotKey, column 2 Mode
+       14  HotKey_HotKey, column 3 Menu
+        3  HotKey_HotKey, column 4 Call Type
+        8  HotKey_HotKey, column 5 Call Object
+        4  HotKey_HotKey, column 6 Call Object Call Type
+        4  HotKey_HotKey, column 7 Call Object TG/DMR ID
+        8  HotKey_HotKey, column 8 Digi Call Type
+        5  HotKey_HotKey, column 9 Content
+        4  HotKey_QuickCall, column 1 No.
+        4  HotKey_QuickCall, column 2 Operation Type
+        4  HotKey_QuickCall, column 3 Call ID
+       32  HotKey_State, column 1 No.
+       37  HotKey_State, column 2 State Content
+        3  Key Function: Forced Lock Key
+        3  Key Function: Key Lock
+        3  Key Function: Keyboard Lock
+        3  Key Function: Knob Lock
+       57  Key Function: Long Key P1
+       57  Key Function: Long Key P2
+       57  Key Function: Long Key P3
+       57  Key Function: Long Key P4
+       57  Key Function: Long Key P5
+       57  Key Function: Long Key P6
+       57  Key Function: Long Key PA
+       57  Key Function: Long Key PB
+       57  Key Function: Long Key PC
+       57  Key Function: Long Key PD
+       57  Key Function: Long Key Push(CH selector)
+        7  Key Function: Long Key Time[s]
+       60  Key Function: Short Key P1
+       60  Key Function: Short Key P2
+       60  Key Function: Short Key P3
+       60  Key Function: Short Key P4
+       60  Key Function: Short Key P5
+       60  Key Function: Short Key P6
+       62  Key Function: Short Key PA
+       62  Key Function: Short Key PB
+       62  Key Function: Short Key PC
+       62  Key Function: Short Key PD
+       59  Key Function: Short Key Push(CH selector)
+        3  Key Function: Side Key Lock
+        3  Other: Address Book Is Sent With Its Own Code
+       33  Other: Analog Call Hold Time[s]
+        3  Other: Encryption Type
+        5  Other: Fan Open
+       12  Other: Frequency Step
+        3  Other: HandOpMode
+        3  Other: Microphone Speaker Path
+        3  Other: Priority Zone A
+        3  Other: Priority Zone B
+        8  Other: SQL Level(A)
+        8  Other: SQL Level(B)
+        5  Other: Speaker Mode
+        6  Other: TBST
+       11  Other: TOT
+        3  Other: TOT Predict
+      258  Other: TOT rekey time[s]
+        3  Other: Weather Alarm
+       12  Other: Weather Channel
+        7  Power Save: Auto Shutdown
+        3  Power Save: Auto Shutdown Type
+        3  Power-on: Default Startup Channel
+        5  Power-on: Power-on Interface
+        3  Power-on: Power-on Password
+        3  Power-on: Power-on Password Char
+        7  Power-on: Startup Channel A
+        7  Power-on: Startup Channel B
+        3  Power-on: Startup Zone A
+        3  Power-on: Startup Zone B
+       11  Prefabricated SMS: Content
+      100  PrefabricatedSMS, column 1 No.
+      130  PrefabricatedSMS, column 2 Text
+        3  Radio ID List: Radio ID
+       11  Radio ID List: Radio ID Name
+      250  RadioIDList, column 1 No.
+      256  RadioIDList, column 2 Radio ID
+      265  RadioIDList, column 3 Name
+       11  Receive Group Call List: Receive Group Name
+      250  ReceiveGroupCallList, column 1 No.
+      266  ReceiveGroupCallList, column 2 Group Name
+      123  ReceiveGroupCallList, column 3 Contact
+      121  ReceiveGroupCallList, column 4 Contact TG/DMR ID
+        3  Record: Record Function
+       19  Roaming Channel: Color Code
+       12  Roaming Channel: Name
+        4  Roaming Channel: Receive Frequency
+        5  Roaming Channel: Slot
+        4  Roaming Channel: Transmit Frequency
+       11  Roaming Zone: Roaming Zone Name
+      250  RoamingChannel, column 1 No.
+      262  RoamingChannel, column 2 Receive Frequency
+      262  RoamingChannel, column 3 Transmit Frequency
+       17  RoamingChannel, column 4 Color Code
+        3  RoamingChannel, column 5 Slot
+      267  RoamingChannel, column 6 Name
+       64  RoamingZone, column 1 No.
+       80  RoamingZone, column 2 Name
+       88  RoamingZone, column 3 Roaming Channel Member
+        8  STE: STE Type Of CTCSS
+        5  STE: STE When No Signal
+      102  STE: Ste Time
+       34  Scan List: Digi Group Hold Times
+       34  Scan List: Digi Pri Hold Times
+       52  Scan List: Dropout Delay Time[s]
+       53  Scan List: Dwell Time[s]
+       48  Scan List: Look Back Time A[s]
+       48  Scan List: Look Back Time B[s]
+        7  Scan List: Priority Channel Select
+        9  Scan List: Revert Channel
+       11  Scan List: Scan List Name
+      250  ScanList, column 1 No.
+        6  ScanList, column 10 Priority Channel 1 TX Frequency
+        6  ScanList, column 11 Priority Channel 2
+        4  ScanList, column 12 Priority Channel 2 RX Frequency
+        4  ScanList, column 13 Priority Channel 2 TX Frequency
+        8  ScanList, column 14 Revert Channel
+       46  ScanList, column 15 Look Back Time A[s]
+       46  ScanList, column 16 Look Back Time B[s]
+       50  ScanList, column 17 Dropout Delay Time[s]
+       50  ScanList, column 18 Dwell Time[s]
+      265  ScanList, column 2 Scan List Name
+      268  ScanList, column 3 Scan Channel Member
+      269  ScanList, column 4 Scan Channel Member RX Frequency
+      271  ScanList, column 5 Scan Channel Member TX Frequency
+        1  ScanList, column 6 Scan Mode
+        4  ScanList, column 7 Priority Channel Select
+        6  ScanList, column 8 Priority Channel 1
+        5  ScanList, column 9 Priority Channel 1 RX Frequency
+        5  Talk Alias Settings: Alias Data Format
+        5  Talk Alias Settings: Alias Display Priority
+        4  VFO Scan: VFO Scan End Freq(UHF)
+        4  VFO Scan: VFO Scan End Freq(VHF)
+        4  VFO Scan: VFO Scan Start Freq(UHF)
+        4  VFO Scan: VFO Scan Start Freq(VHF)
+        5  VFO Scan: VFO Scan Type
+        7  Volume/Audio: Ana Mic Gain
+        7  Volume/Audio: Digi Mic Gain
+        3  Volume/Audio: Enhanced Sound Quality
+       11  Volume/Audio: Maximum Volume
+        3  Work Mode: Choose Working Mode
+        3  Work Mode: Display mode
+        3  Work Mode: MEM Zone(A)
+        3  Work Mode: MEM Zone(B)
+        3  Work Mode: Main Channel Set
+        3  Work Mode: Sub-Channel Mode
+        2  Work Mode: VF/MR(A)
+        2  Work Mode: VF/MR(B)
+      250  Zone, column 1 No.
+        7  Zone, column 10 B Channel RX Frequency
+        8  Zone, column 11 B Channel TX Frequency
+        2  Zone, column 12 Zone Hide 
+      265  Zone, column 2 Zone Name
+      274  Zone, column 3 Zone Channel Member
+      275  Zone, column 4 Zone Channel Member RX Frequency
+      277  Zone, column 5 Zone Channel Member TX Frequency
+      257  Zone, column 6 A Channel
+      257  Zone, column 7 A Channel RX Frequency
+      258  Zone, column 8 A Channel TX Frequency
+        7  Zone, column 9 
+        1  Zone: Zone Hide
+       11  Zone: Zone Name
+
+   869 in all, 63 of them with fewer than two different values
+
+6. The comparison has to fail when the expected table is wrong
+
+   text: 18 noticed, 0 not noticed
+   number: 6 noticed, 0 not noticed
+   choice: 6 noticed, 0 not noticed
+   reference: 16 noticed, 0 not noticed
+   position: 6 noticed, 0 not noticed
+   number of records: 34 noticed, 0 not noticed
+   table of another sample: 12 noticed, 0 not noticed
+   choice in a window: 10 noticed, 0 not noticed
+   text or number in a window: 3 noticed, 0 not noticed
+   tick in a window: 2 noticed, 0 not noticed
+
+7. Damaged files
+
+   baseline-filled: empty, extended (3) or cut off (201): 205 copies, 205 refused
+      empty: refused: the file is too short
+      one byte more: refused: 1 bytes are left at the end
+      its last byte twice: refused: 1 bytes are left at the end
+      two files one behind the other: refused: 22872 bytes are left at the end
+   baseline-filled, 200 copies with one byte at a random place changed to a random other value: another value 196 (98.0 %), refused 2 (1.0 %), named as without a value because of another setting 1 (0.5 %), a place without known meaning 1 (0.5 %)
+   baseline-filled, one copy for every byte of the file, one bit changed: another value 22295 (97.5 %), refused 319 (1.4 %), a place without known meaning 188 (0.8 %), named as without a value because of another setting 66 (0.3 %), named as two codes for the same value 3 (0.0 %), named as digits below those that the CPS shows 1 (0.0 %)
+   column-all-1: empty, extended (3) or cut off (201): 205 copies, 205 refused
+      empty: refused: the file is too short
+      one byte more: refused: 1 bytes are left at the end
+      its last byte twice: refused: 1 bytes are left at the end
+      two files one behind the other: refused: 118481 bytes are left at the end
+   column-all-1, 200 copies with one byte at a random place changed to a random other value: another value 175 (87.5 %), a place without known meaning 11 (5.5 %), named as without a value because of another setting 7 (3.5 %), refused 7 (3.5 %)
+   On the command line: half a file gives exit code 1 and no OUT.json; a file that isn't there 2; a wrong call 2; a good file 0
+
+Result: passed
