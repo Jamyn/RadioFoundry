@@ -85,6 +85,12 @@ The plan has a Deriver who writes the format down and a Reader who writes a read
 - The Deriver also writes a decoder. It takes what is specific to the format from the layout that the Deriver's script writes. Layout and decoder are frozen together, before the check. In the pass rule "the reader" is this decoder.
 - The reader for RadioFoundry is written later by someone else, from the frozen layout and the open samples. The held-back check says nothing about it. It is compared with the frozen decoder by itself, and nothing is claimed for it from the check alone.
 
+## 10. Encryption Code: a key is compared with four digits (2026-12-29)
+
+The plan says that for Encryption Key of Encryption Code the text counts that was typed. In the open sample `number-code-Encryption_Key-short` it is `432`. The derivation found that the file holds `432` and `0432` as the same bytes, and the window that is opened again shows an empty box. So nothing in the file says whether a zero in front was typed.
+
+For this field alone, the typed text is filled with zeros in front to four digits and then compared exactly. This was decided after the open samples were looked at, and before the layout is frozen or anyone has looked into a held-back sample. The claim says: keys of Encryption Code are given with four digits; the file doesn't record whether zeros in front were typed.
+
 ## What these departures change
 
-Nothing in how strict the pass rule is, in the samples that are held back, or in what may be claimed. The claim is about the frozen layout and its decoder (section 9).
+The pass rule is less strict for one field, and the claim says so (section 10). Otherwise nothing changes in how strict the pass rule is, in the samples that are held back, or in what may be claimed. The claim is about the frozen layout and its decoder (section 9).
