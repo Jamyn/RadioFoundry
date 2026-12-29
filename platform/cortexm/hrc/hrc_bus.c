@@ -6,6 +6,7 @@
 #include "hrc_bus.h"
 #include "hal_time.h"
 #include "FreeRTOS.h"
+#include "modem/hrc_common/i2441.h"
 
 // Clock idles high; MOSI set, clock low, sample MISO, clock high (the chip latches on the rising edge)
 static uint8_t cfg_byte(const hrc_ports_cfg_t *c, uint8_t out)
@@ -47,6 +48,52 @@ static bool cfg_transfer(void *ctx, const uint8_t *hdr, uint8_t hdr_len, const u
 	portCLEAR_INTERRUPT_MASK_FROM_ISR(mask);
 	return true;
 }
+
+#if ISSUE_2441
+void i2441_clock(uint32_t k[3])
+{
+	k[0] = SystemCoreClock;
+	k[1] = RCC->CR;
+	k[2] = RCC->CFGR;
+}
+
+// Test build for issue 2441: a read as cfg_transfer's with about 1 us more for each half of the clock
+static void slow_wait(void)
+{
+	uint32_t from = DWT->CYCCNT;
+	while ((uint32_t)(DWT->CYCCNT - from) < SystemCoreClock / 1000000u) {
+	}
+}
+
+bool i2441_slow_read(void *ctx, const uint8_t *hdr, uint8_t hdr_len, uint8_t *rx, uint16_t len)
+{
+	const hrc_ports_cfg_t *c = ctx;
+	UBaseType_t mask = portSET_INTERRUPT_MASK_FROM_ISR();
+	hrc_port_pin_set(c->port, c->clk, true);
+	hrc_port_pin_set(c->port, c->cs, false);
+	slow_wait();
+	for (uint16_t i = 0; i < hdr_len + len; i++) {
+		uint8_t out = i < hdr_len ? hdr[i] : 0xFFu, in = 0;
+		for (int b = 0; b < 8; b++) {
+			hrc_port_pin_set(c->port, c->mosi, (out & 0x80u) != 0);
+			out = (uint8_t)(out << 1);
+			hrc_port_pin_set(c->port, c->clk, false);
+			slow_wait();
+			in = (uint8_t)((in << 1) | (hrc_port_pin_get(c->port, c->miso) ? 1u : 0u));
+			hrc_port_pin_set(c->port, c->clk, true);
+			slow_wait();
+		}
+		if (i >= hdr_len) {
+			rx[i - hdr_len] = in;
+		}
+	}
+	slow_wait();
+	hrc_port_pin_set(c->port, c->cs, true);
+	slow_wait();
+	portCLEAR_INTERRUPT_MASK_FROM_ISR(mask);
+	return true;
+}
+#endif
 
 // One page 3 frame on the voice port: 0x03 / 0x83, 0x00, then the data. Atomic with respect to the modem ISRs
 static bool voice_xfer(void *ctx, bool write, uint8_t *buf, uint8_t len)

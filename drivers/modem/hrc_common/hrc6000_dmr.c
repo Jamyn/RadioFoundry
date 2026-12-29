@@ -9,6 +9,7 @@
 #include "dmr/fec/dmrFec.h"
 #include "dmr/ambe/ambeFec.h"
 #include "hrc_soft.h"
+#include "i2441.h"
 #if defined(CONFIG_HOTSPOT_SPLIT) && CONFIG_HOTSPOT_SPLIT
 #include "hrc6000_bs.h"	// split duplex TX half: the BS outbound takes the chip over (e->bs)
 #define BS_HOOK(call)	do { if (e->bs != NULL) { call; return; } } while (0)
@@ -1886,6 +1887,9 @@ static void take(hrc6000_dmr_t *e, const hrc6000_rx_status_t *s, const dmr_burst
 	slot->soft_tag = 0;
 	slot->soft_tag = voice ? 0u : e->soft_pending;
 	e->soft_pending = 0;
+#if ISSUE_2441
+	i2441_burst(e, s, b, tick, dms);
+#endif
 	ev_commit(e);
 }
 

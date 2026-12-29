@@ -28,6 +28,7 @@
 #include "app/rtos_static.h"
 #include "hal_time.h"
 #include "debuglink/dlog.h"
+#include "modem/hrc_common/i2441.h"
 #if CONFIG_AIR
 #include "modem/hrc_common/hrc6000_air.h"
 #endif
@@ -357,6 +358,9 @@ static void ts_body(void)
 	}
 #endif
 	hrc6000_dmr_isr_timeslot(&eng);
+#if ISSUE_2441
+	i2441_tick(&eng);
+#endif
 }
 
 void HRC_SYS_IRQHandler(void)
@@ -441,7 +445,7 @@ static void tr_flush(void)
 
 static void trace_event(const dmr_event_t *ev)
 {
-	if (tr.off) {
+	if (tr.off || ISSUE_2441) {	// the log is for the q lines
 		return;
 	}
 	if (ev->kind == DMR_EV_SLOT_TICK) {
@@ -634,6 +638,11 @@ static void dmr_task(void *arg)
 				cb(&ev, stack_ctx);
 			}
 		}
+#if ISSUE_2441
+		if (active) {
+			i2441_poll(&eng);
+		}
+#endif
 	}
 }
 

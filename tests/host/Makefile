@@ -1319,6 +1319,11 @@ RXCHAIN := dmrRxChainTest.c $(HRCDMR)/hrc6000_dmr.c $(HRC6K)/hrc6000.c $(HRCDMR)
 dmrRxChainTest: $(RXCHAIN) $(HRCDMR)/hrc6000_dmr.h $(HRCDMR)/hrc.h $(HRC6K)/hrc6000.h $(ROOT)/hal/hal_dmr_modem.h $(wildcard $(CORE)/dmr/call/*.h)
 	$(CC) $(CFLAGS) -I$(ROOT)/hal -Wshadow -DDMR_RX_TRACE=1 -o $@ $(RXCHAIN) $(CRC16)
 
+# Test build for issue 2441 (drivers/modem/hrc_common/i2441.h)
+TESTS   += i2441Test
+i2441Test: i2441Test.c $(RXCHAIN) $(HRCDMR)/i2441.c $(HRCDMR)/i2441.h
+	$(CC) $(CFLAGS) -I$(ROOT)/hal -DISSUE_2441=1 -DDMR_RX_TRACE=0 -o $@ i2441Test.c $(filter-out dmrRxChainTest.c,$(RXCHAIN)) $(HRCDMR)/i2441.c $(CRC16)
+
 # DMR data end to end: chip model -> slot engine -> call stack -> data service, and its answers back out the engine
 TESTS   += dmrDataChainTest
 DCHAIN  := dmrDataChainTest.c $(HRCDMR)/hrc6000_dmr.c $(HRC6K)/hrc6000.c $(HRCDMR)/hrc.c $(CORE)/dmr/call/dmr_call.c $(RXSEEN) $(CORE)/dmr/fec/dmrCach.c \

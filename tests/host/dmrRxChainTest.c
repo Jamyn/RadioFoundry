@@ -17,6 +17,8 @@
 #include "dmr/call/dmr_lc.h"
 #include "dmr/fec/dmrFec.h"
 
+#include "modem/hrc_common/i2441.h"
+
 static int failures;
 
 // The stack's RX trace lines (dlog, built with DMR_RX_TRACE=1)
@@ -96,7 +98,16 @@ static hrc6000_dmr_t eng;
 static uint32_t t_us;
 
 static bool fake_rf(void *ctx, bool tx) { return true; }
+#if ISSUE_2441
+static uint32_t fake_now(void *ctx)	// the model's time steps back at a tick, the radio's never does
+{
+	static uint32_t top;
+	top = t_us > top || top - t_us > 500000u ? t_us : top;
+	return top;
+}
+#else
 static uint32_t fake_now(void *ctx) { return t_us; }
+#endif
 
 static bool fake_sys_line_low(void *ctx) { return rd[4][0x82] != 0; }
 
@@ -160,6 +171,9 @@ static void board_task(void)
 			stack_cb(&ev, stack_ctx);
 		}
 	}
+#if ISSUE_2441
+	i2441_poll(&eng);
+#endif
 }
 
 // --- Voice sink: frames carry (burst number, frame in burst) in their first two bytes ---
