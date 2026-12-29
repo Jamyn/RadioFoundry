@@ -48,7 +48,7 @@ import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LETTERS = os.path.join(HERE, 'anytone-rdt-d578uv-expect-letters.json')
-VERSION = 2
+VERSION = 3
 
 
 # ---------------------------------------------------------------- pictures
@@ -447,17 +447,6 @@ def several(font, L, state, text):
     if len(lines) > 1:
         raise Unread('several lines, and the record has another text')
     return lines[0] if lines else ''
-
-
-def has_focus(R, box):
-    """Whether this box is the one that was used last: its text is marked, or the caret stands in it."""
-    a, b, c, d = box
-    if d > len(R) or 3 * c > len(R[0]):
-        return False                                   # a damaged picture
-    if any(BLUE in R[y][3 * a:3 * c] for y in range(b, d)):
-        return True
-    L, state = levels(R, box)
-    return L is not None and state == 'n' and without_caret(L) is not L
 
 
 def letter_boxes(font, R, y):
@@ -918,6 +907,7 @@ REASONS = {
     'N17': 'the table was changed, and the record has no picture of it afterwards',
     'N18': 'metres shown as feet: 0.3048 m to a foot and the figure 3.28084 give different numbers, and no picture shows this one',
     'N19': 'the sample set the field, or one that changes it, and no picture shows the window afterwards',
+    'N20': 'a digital contact with All Call behind a missing line: the one picture of such a line contradicts the export, and this line was not opened again',
     'N9': 'the place of a friend in the list: the window sorts by name',
 }
 
@@ -1004,7 +994,7 @@ class Sample:
     def begin(self, readings=None, third=None):
         self.readings, self.third = readings or {}, third or {}
         self.unread, self.differs, self.troubles, self.used, self.shown_in = [], [], [], set(), {}
-        self.clicks, self.before = [], None
+        self.aside = []
 
     # ---- pictures
 
@@ -1114,7 +1104,7 @@ class Sample:
             for f, x in v.items():
                 box = g['boxes'].get(f[len(g['name']) + 2:])
                 self.put(got, f, pic, f, x, texts.get(f[len(g['name']) + 2:]), lambda t: self.whole(t, self.box_names(f), box and box[2] - box[0]))
-            self.clicked(key, row, pic, got, R)
+            self.set_aside(key, pic, got)
             if row is None:                              # nobody knows yet which of the records it is
                 continue
             old = {f: (v, self.shown_in[key, row, f], f) for f, v in self.seen.get((key, row), {}).items()}
@@ -1134,44 +1124,61 @@ class Sample:
                     return r[rule[0]]
         return None
 
-    def entered(self):
-        """{(window, line): the last picture of it before OK}. They are numbered by the windows that the steps opened."""
-        if self.before is None:
-            opened = [s['step'] for s in self.steps if s['step'][0] in ('window', 'look')]
-            there = self.numbered(self.own + '-entered-')
-            self.before = {}
-            if len(opened) == len(there):
-                for k, p in zip(opened, there):
-                    if k[0] == 'window':
-                        self.before[k[1] + '/' + str(k[2] or ''), k[3]] = p
-        return self.before
+    def before_ok(self, entry):
+        """{field: picture before OK} for every field that a step set in this window, tab, line and record: the last of these
+        steps counts, and None if it names the field under "changed". The pictures are numbered by the windows that the
+        steps opened; if there are more or fewer of them, nobody can tell which is which."""
+        if self.own in ('baseline-new', 'baseline-filled'):       # opened by another build: its steps were not made here
+            return {}
+        opened = [s for s in self.steps if s['step'][0] in ('window', 'look')]
+        there = self.numbered(self.own + '-entered-')
+        if len(opened) != len(there):
+            if there:
+                self.trouble(self.own, 'the pictures before OK are not as many as the windows that were opened: none of them is used')
+            return {}
+        out = {}
+        for s, p in zip(opened, there):
+            k = s['step']
+            if k[0] != 'window' or [k[1], k[2] or '', k[3]] != [entry['window'], entry['tab'] or '', entry['row']]:
+                continue
+            if k[1] == '5tone' and record_of(s) != entry.get('no'):
+                continue
+            changed = {f if isinstance(f, str) else f[0] for f in s.get('changed', [])}
+            out.update({e[0]: None if e[0] in changed else p for e in s.get('entered', [])})
+        return out
 
-    def clicked(self, key, row, pic, got, R):
-        """The picture was taken after boxes of the window had been clicked to read their texts. Some clicks change
-        other fields. Two signs show that a field isn't as it was when the window was opened; see the rules."""
-        name = self.font.windows[key]['name'] + ': '
-        entry = next((x for i, x in enumerate(self.rec.get('read_again', [])) if '%s-%d' % (self.own, i) == pic), {})
-        # 1. the record says that it looked as before OK, and the picture before OK shows something else
-        old = self.entered().get((key, row)) if key != '5tone/' and entry.get('same') else None
-        p = self.png(old) if old else None
-        if p:
-            try:
-                was = window(self.font, p[2], p[:2], key, entry.get('texts'), names=self.box_names, likely=lambda f: self.cell_of(key, row, f))
-            except Exception:
-                was = {}
-            for f in entry['same']:
-                a, b = got.get(name + f), was.get(name + f)
-                if isinstance(a, (str, bool)) and isinstance(b, (str, bool)) and a != b and not (
-                        isinstance(a, str) and isinstance(b, str) and a.strip(' ') == b.strip(' ')):
-                    self.clicks.append((pic, name + f, a, b, 'the record says "same", and %s shows it otherwise' % old))
-                    got[name + f] = b
-        # 2. a contact that the export has as All Call: its box for the ID is grey, so nothing can have the focus in it
-        if key in ('contact/', 'digital/'):
-            kind = self.cell_of(key, row, name + 'Call Type')
-            if kind == 'All Call' and got.get(name + 'Call Type') != kind and isinstance(got.get(name + 'Call Type'), str) and has_focus(R, self.font.windows[key]['boxes']['TG/DMR ID']):
-                for f in ('Call Type', 'TG/DMR ID', 'Call Alert'):
-                    if name + f in got:
-                        self.clicks.append((pic, name + f, got.pop(name + f), None, 'the box TG/DMR ID was used, and with All Call it cannot be'))
+    def set_aside(self, key, pic, got):
+        """Departure 18, and nothing else: the record says that the field looked as before OK, it has no text in the record, the
+        step that set it doesn't name it as changed, and the picture before OK shows another value. Then that value counts."""
+        entry = next((x for i, x in enumerate(self.rec.get('read_again', [])) if x['row'] != 'table' and '%s-%d' % (self.own, i) == pic), {})
+        same = [f for f in entry.get('same') or () if f not in (entry.get('texts') or {})]
+        if not same:
+            return
+        name, before, was = self.font.windows[key]['name'] + ': ', self.before_ok(entry), {}
+        for f in same:
+            p, full = before.get(f), name + f
+            if not p or full not in got:
+                continue
+            if p not in was:
+                png = self.png(p)
+                if png is None:
+                    self.trouble(p, 'there is no such picture before OK')
+                    was[p] = {}
+                else:
+                    try:
+                        was[p] = window(self.font, png[2], png[:2], key, entry.get('texts'), names=self.box_names,
+                                        likely=lambda x: self.cell_of(key, entry['row'], x))
+                    except Exception as e:
+                        was[p] = {x: unread(e) for x in fields_of(self.font, key)}
+            if full not in was[p]:
+                continue
+            old = {}
+            self.put(old, full, p, full, was[p][full])
+            a, b = got[full], old.get(full)
+            if isinstance(a, (str, bool)) and isinstance(b, (str, bool)) and a != b and not (
+                    isinstance(a, str) and isinstance(b, str) and a.strip(' ') == b.strip(' ')):
+                self.aside.append((pic, full, a, b, p))
+                got[full] = b
 
     def whole(self, t, names, width, middle=False):
         """The name of which people see only a part, because its place is too narrow; if there is one only."""
@@ -1307,6 +1314,14 @@ class Sample:
         if not isinstance(t, tuple):
             self.trouble(pic, 'no number of the 5Tone record: the picture is not used')
         return None
+
+
+def record_of(step):
+    """Which of the 16 records of the 5Tone window a step chose, counted from 0 as in "read_again"; None if it chose none."""
+    for e in step.get('entered', []):
+        if e[0] == 'Information ID NO.':
+            return int(e[1]) - 1 if isinstance(e[1], str) and e[1].isdigit() else e[1][0] if isinstance(e[1], list) else None
+    return None
 
 
 def table(rows):
@@ -1484,8 +1499,15 @@ def derived(name, rows, choices, inches, named):
             by_window(name, r, d, named)
         except (ValueError, IndexError):           # a cell that no open sample has: its own rules can't be used
             d.update({first + ': ' + f: ['-', 'N13'] for f in OWN.get(name, ()) if first + ': ' + f in d})
+        if name == 'DigitalContactList' and r[8] == 'All Call' and behind_a_gap(r[0], rows):
+            d['Digital Contact List 1: Call Type'] = d['Digital Contact List 1: TG/DMR ID'] = ['-', 'N20']
         out[str(number_of(name, r, k))] = d
     return out
+
+
+def behind_a_gap(number, rows):
+    """Whether the export lacks a line with a smaller number."""
+    return sum(int(r[0]) < int(number) for r in rows) < int(number) - 1
 
 
 def feet(m):
@@ -1896,6 +1918,7 @@ def evidence(sam, ground, out):
     if isinstance(v[-1], str) and v[-1].isdigit() and v[-1] not in {r[0] for r in sam.exports.get('5ToneEncode', [])}:
         out['gone'].append(f)
     out['named'] = named_records(sam)
+    out['feet'] = feet_typed(sam, ground)
     out['am_first'] = am_first(sam)
     out['gone_cells'] = gone_cells(sam, ground)
     ids = {r[1] for r in sam.exports.get('DigitalContactList', [])}
@@ -1920,6 +1943,29 @@ def channels_before(sam, ground):
         if len(r) > 4 and str(r[0]).isdigit():
             out[int(r[0])] = r
     return out
+
+
+def feet_typed(sam, ground):
+    """APRS altitude: the number that the box had last while its unit was Feet, if nothing else was typed into it since.
+    A number that was typed in metres is None: only the file has its feet."""
+    f, u = 'Aprs Alt Data', 'Aprs Alt Data unit'
+    start = lambda g: (g['fields'].get('APRS: ' + f) if g['fields'].get('APRS: ' + u) == 'Feet' else None, g['fields'].get('APRS: ' + u))
+    feet, unit = start(ground)
+    for s in sam.steps:
+        k = s['step']
+        if k[0] == 'band' or k[0] == 'import' and 'APRS' in k[1]:
+            feet = None
+        if k[0] != 'window' or k[1] != 'aprs':
+            continue
+        for e in s.get('entered', []):
+            if e[0] == u:
+                now = sam.font.choices['APRS: ' + u][e[1][0]] if isinstance(e[1], list) else e[1]
+                if unit != 'Feet' and now == 'Feet':
+                    feet = None                                # converted from metres
+                unit = now
+            elif e[0] == f:
+                feet = e[-1] if unit == 'Feet' else None
+    return int(feet) if isinstance(feet, str) and feet.isdigit() else None
 
 
 def am_first(sam):
@@ -2182,8 +2228,8 @@ def one_expected(job):
         while at.tb_next:
             at = at.tb_next
         x = {'sample': name, 'failed': '%s: %s (%s, line %d)' % (type(e).__name__, str(e)[:200], at.tb_frame.f_code.co_name, at.tb_lineno)}
-    x['differs'], x['unread'], x['troubles'], x['used'], x['clicks'] = (
-        sam.differs, sam.unread, sam.troubles, sorted(sam.used), sam.clicks) if sam else ([], [], [], [], [])
+    x['differs'], x['unread'], x['troubles'], x['used'], x['aside'] = (
+        sam.differs, sam.unread, sam.troubles, sorted(sam.used), sam.aside) if sam else ([], [], [], [], [])
     return x
 
 
@@ -2243,7 +2289,7 @@ def make(args):
         if k in third:
             m[1][k] = third[k]
     work = [(folder, n, args['records'], prefix, base) + mine.get(own(n), ({}, {})) for n in names]
-    unread, differs, wx, texts, total, moved, compared, troubles, failed, used, clicks = [], [], [], set(), 0, 0, {}, [], [], set(), []
+    unread, differs, wx, texts, total, moved, compared, troubles, failed, used, aside = [], [], [], set(), 0, 0, {}, [], [], set(), []
     tmp = done + '.part'
     with open(tmp, 'w', encoding='utf-8', errors='surrogatepass') as f:
         say = lambda o: f.write(json.dumps(o, ensure_ascii=False, sort_keys=True, separators=(',', ':')) + '\n')
@@ -2254,7 +2300,7 @@ def make(args):
             unread += [(x['sample'],) + tuple(k) for k in x.pop('unread')]
             troubles += [(x['sample'],) + tuple(k) for k in x.pop('troubles')]
             differs += [(x['sample'],) + tuple(d) for d in x.pop('differs')]
-            clicks += [(x['sample'],) + tuple(d) for d in x.pop('clicks')]
+            aside += [(x['sample'],) + tuple(d) for d in x.pop('aside')]
             used |= {tuple(k) for k in x.pop('used')}
             if 'failed' in x:
                 failed.append((x['sample'], x['failed']))
@@ -2287,8 +2333,7 @@ def make(args):
     listing(target, 'readings-not-used.tsv', ('table', 'picture', 'field', 'why'), not_used)
     listing(target, 'script-and-reading-differ.tsv', ('sample', 'picture', 'field', 'what', 'one', 'other'), differs)
     listing(target, 'picture-and-rule-differ.tsv', ('sample', 'picture', 'field', 'picture', 'rule', 'expected'), wx)
-    listing(target, 'changed-by-a-click.tsv', ('sample', 'picture', 'field', 'picture', 'before OK', 'why'),
-            [c[:4] + ('-' if c[4] is None else c[4], c[5]) for c in clicks])
+    listing(target, 'pictures-set-aside.tsv', ('sample', 'picture', 'field', 'picture', 'before OK', 'picture before OK'), aside)
     listing(target, 'compared-with-pictures.tsv', ('source', 'field', 'compared', 'differ'),
             [k + (str(a), str(b)) for k, (a, b) in sorted(compared.items())])
     listing(target, 'troubles.tsv', ('sample', 'where', 'what'), troubles)
@@ -2298,7 +2343,7 @@ def make(args):
     print('%d values of a rule compared with a picture: %s; %d not compared, because a field that changes them was set' % (
           sum(a for a, _ in compared.values()),
           ', '.join('%d %s' % (sum(a for (s, _), (a, _) in compared.items() if s == q), q) for q in ('export', 'rule', 'untouched')), moved))
-    print('%d fields of pictures that a click had changed (changed-by-a-click.tsv)' % len(clicks))
+    print('%d fields for which a picture was set aside (departure 18; pictures-set-aside.tsv)' % len(aside))
     print('%d troubles that did not stop anything (troubles.tsv); %d readings not used; %d samples not done' % (
           len(troubles), len(not_used), len(failed)))
     if failed or (unread or differs) and not args['open']:

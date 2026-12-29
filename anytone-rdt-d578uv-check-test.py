@@ -530,14 +530,10 @@ def whole_sets(bundle, untouched, readings, work, bench, sets, title, remark):
 
 # (field, list, cells of a line that meet a condition of the layout, by column)
 MET = (
-    ('Channel: Talk Around(Simplex)', 'Channel', {31: 'On', 45: '0', 4: 'A-Analog'}),
-    ('Channel: Talk Around(Simplex)', 'Channel', {31: 'On', 45: '0', 4: 'A+D TX A'}),
-    ('Channel: Talk Around(Simplex)', 'Channel', {31: 'On', 45: '0', 4: 'D+A TX D'}),
     ('Channel: Squelch Mode', 'Channel', {14: 'CTCSS/DCS', 7: 'Off'}),
-    ('Channel: Squelch Mode', 'Channel', {14: 'CTCSS/DCS', 15: 'Off', 4: 'D-Digital'}),
-    ('Channel: Squelch Mode', 'Channel', {14: 'Optional Signal', 15: 'Off'}),
-    ('Channel: Squelch Mode', 'Channel', {14: 'CTC/DCS&Optional Signal', 15: 'Off', 4: 'A-Analog'}),
-    ('Channel: Squelch Mode', 'Channel', {14: 'CTC/DCS|Optional Signal', 15: 'Off', 4: 'D+A TX D'}),
+    ('Channel: Squelch Mode', 'Channel', {14: 'Optional Signal', 7: 'Off'}),
+    ('Channel: Squelch Mode', 'Channel', {14: 'CTC/DCS&Optional Signal', 7: 'Off'}),
+    ('Channel: Squelch Mode', 'Channel', {14: 'CTC/DCS|Optional Signal', 7: 'Off'}),
     ('Channel: DMR MODE', 'Channel', {45: '1', 36: 'On'}),
     ('Channel: DMR MODE', 'Channel', {45: '2', 36: 'Off'}),
     ('Channel: DMR MODE', 'Channel', {45: '3', 36: 'Off'}),
@@ -545,7 +541,6 @@ MET = (
     ('Contact/Talk Groups: Call Alert', 'ContactTalkGroups', {3: 'All Call', 4: 'Online Alert'}),
     ('Digital Contact List 1: Call Alert', 'DigitalContactList', {8: 'All Call', 9: 'Ring'}),
     ('Digital Contact List 1: Call Alert', 'DigitalContactList', {8: 'Group Call', 9: 'Online Reminder'}),
-    ('Digital Contact List 1: Call Alert', 'DigitalContactList', {8: 'All Call', 9: 'Online Alert'}),
     ('Hot Key: Digi Call Type', 'HotKey_HotKey', {4: 'Off', 8: 'Person Call'}),
     ('Hot Key: Digi Call Type', 'HotKey_HotKey', {4: 'Off', 8: 'All Call'}),
 )
@@ -1023,26 +1018,145 @@ def mixed_tests(bundle, untouched):
     test('%d of them: none stops the script' % MIXES, not out, '; '.join(sorted(out)))
 
 
-def after_a_click(bundle, work):
-    """Pictures that show a window after a click of the script that made the samples"""
+# set: the samples, pictures and fields
+ASIDE = {'main': [('wanted-08-alias', 'wanted-08-alias-37', 'Channel: Talk Around(Simplex)')],
+         'first-set-main': [('random-13', 'random-13-30', 'Channel: Talk Around(Simplex)')]}
+
+
+def set_aside_tests(bundle, untouched, work, jobs):
+    """Departure 18: the one sign by which a picture is set aside for a field"""
     say()
-    say('== Pictures that show a window after a click ==')
+    say('== Pictures that are set aside for a field (departure 18) ==')
+    for name in [n for n, _, _ in SETS + FIRST]:
+        rows = [tuple(l.split('\t')) for l in open(os.path.join(work, name, 'pictures-set-aside.tsv'), encoding='utf-8').read().split('\n')[1:] if l]
+        for r in rows:
+            say('    %s: %s, %s; before OK: %s' % (name, r[1], r[2], r[5]))
+        wanted = ASIDE.get(name, [])
+        test('%s: just the ones that departure 18 names' % name, [r[:3] for r in rows] == wanted, '%d' % len(rows))
     for name, folder, _ in FIRST:
-        rows = [l.split('\t') for l in open(os.path.join(work, name, 'changed-by-a-click.tsv'), encoding='utf-8').read().split('\n')[1:] if l]
-        for s, pic, field, *_ in rows:
-            say('    %s: %s, %s' % (name, pic, field))
-        names = {r[0] for r in rows}
-        t = Table(os.path.join(work, name, 'expected.jsonl'), names)
-        good = True
-        for s, pic, field, *_ in rows:
-            x = t.samples[s]
-            k = str(json.load(open(os.path.join(bundle, folder, 'records', s + '.json'), encoding='utf-8'))['read_again'][int(pic.rsplit('-', 1)[1])]['row'])
-            n = 'Channel' if field.startswith('Channel') else 'DigitalContactList' if field.startswith('Digital') else 'ContactTalkGroups'
-            cells = next(r for r in t.rows[x['exports'][n]] if r[0] == k)
-            col = {'Channel: Talk Around(Simplex)': (31, lambda c: c == 'On'), 'Digital Contact List 1: Call Type': (8, str), 'Digital Contact List 1: TG/DMR ID': (1, str),
-                   'Digital Contact List 1: Call Alert': (9, lambda c: 'None')}.get(field)
-            good = good and col is not None and t.rows[x['derived_' + n]][k][field] == col[1](cells[col[0]])
-        test('%s: what is expected there is what the window shows for the exported line' % name, good and bool(rows), '%d fields' % len(rows))
+        t = Table(os.path.join(work, name, 'expected.jsonl'), {'edited-02'})
+        x = t.samples['edited-02']
+        w, cells = t.rows[x['derived_DigitalContactList']]['3'], next(r for r in t.rows[x['exports']['DigitalContactList']] if r[0] == '3')
+        first = 'Digital Contact List 1: '
+        test('%s: line 3 of Digital Contact List 1 in edited-02: the picture counts, against the export' % name,
+             (w[first + 'Call Type'], w[first + 'TG/DMR ID'], w[first + 'Call Alert']) == ('Group Call', '', 'None') and cells[8] == 'All Call' and cells[1] != '')
+
+    sample, field, full = 'random-13', 'Talk Around(Simplex)', 'Channel: Talk Around(Simplex)'
+    pic, before = sample + '-30', sample + '-entered-30'
+    if not E.FONT:
+        E.start(E.LETTERS)
+    x, y = E.FONT[0].windows['channel/']['ticks'][field]
+
+    def one(job):
+        what, change, wanted = job
+        d = Folder(bundle, work, sample)
+        r = json.load(open(os.path.join(d.base, 'records', sample + '.json'), encoding='utf-8'))
+        steps = [s for s in r['steps'] if isinstance(s, dict) and s['step'][0] == 'window' and s['step'][1] == 'channel' and s['step'][3] == 1]
+        change(d, r, r['read_again'][30], steps[-1])
+        d.replace(os.path.join('records', sample + '.json'), json.dumps(r).encode())
+        code, made, lists = d.make(untouched)
+        asked = [l[1:3] for l in lists['unread']]
+        if code == 1:
+            a = d.reading('a.tsv', [(before, full, '[x]')])
+            code, made, lists = d.make(untouched, a, a)
+        d.gone()
+        if made is None:
+            return False, 'exit code %d' % code
+        got = made.rows[made.samples[sample]['derived_Channel']]['1'][full]
+        return got is wanted and bool(lists['pictures-set-aside']) == wanted and asked == ([(before, full)] if 'cannot be read' in what else []), ''
+
+    def text(d, r, entry, step):
+        entry.setdefault('texts', {})[field] = 'x'
+
+    def other(d, r, entry, step):
+        entry['same'].remove(field)
+        entry['other'].append(field)
+
+    def neither(d, r, entry, step):
+        entry['same'].remove(field)
+
+    def later(sets):
+        """One more step in the same window, whose picture before OK has no tick"""
+        def change(d, r, entry, step):
+            r['steps'].append({'step': step['step'], 'entered': [e for e in step['entered'] if (e[0] == field) == sets][:1], 'passed_over': [], 'changed': [], 'said': []})
+            n = len([p for p in os.listdir(os.path.join(d.at, 'pictures')) if p.startswith(sample + '-entered-')])
+            os.symlink(os.path.join(d.base, 'pictures', pic + '.png'), d.picture('%s-entered-%d' % (sample, n)))
+        return change
+    todo = [('the record as it is', lambda d, r, entry, step: None, True),
+            ('the field has a text in the record', text, False), ('the record names it under "other"', other, False), ('the record names it nowhere', neither, False),
+            ('the step names it under "changed"', lambda d, r, entry, step: step['changed'].append(field), False),
+            ('the step did not set it', lambda d, r, entry, step: step.update(entered=[e for e in step['entered'] if e[0] != field]), False),
+            ('the step was made on another line', lambda d, r, entry, step: step['step'].__setitem__(3, 2), False),
+            ('a later step in the same window did not set it', later(False), True), ('a later step set it, and shows it without the tick', later(True), False),
+            ('there is no picture before OK', lambda d, r, entry, step: os.remove(d.picture(before)), False),
+            ('the picture before OK shows the same', lambda d, r, entry, step: d.replace(os.path.join('pictures', before + '.png'), open(os.path.join(d.base, 'pictures', pic + '.png'), 'rb').read()), False),
+            ('the picture before OK cannot be read there: people read it', lambda d, r, entry, step: d.paint([(before, x + 4, y + 4)]), True)]
+    for (what, _, wanted), (ok, more) in zip(todo, jobs.map(one, todo)):
+        test('%s, %s: %s' % (pic, what, 'the picture before OK counts' if wanted else 'the picture counts'), ok, more)
+
+
+def new_condition_tests(bundle, work, bench, jobs):
+    """Conditions with a number or with other lines in them: accepted where the exports, the record or the pictures show them, and nowhere else"""
+    say()
+    say('== Conditions for "unknown" that need more than the cells of one line ==')
+    test('two factors give another number of feet for 88 numbers of metres up to 30000, and of metres for 189 numbers of feet up to 9999, as the layout says',
+         sum(C.two_feet(str(i)) for i in range(30001)) == 88 and sum(C.two_metres(i) for i in range(10000)) == 189)
+    names = ('pair-36-ba', 'pair-36-ab', 'wanted-09-feet-then-meter', 'wanted-09-meter-then-feet', 'wanted-08-a')
+    t = Table(os.path.join(work, 'main', 'expected.jsonl'), set(names))
+    test('the feet that were typed are known only if they were typed as feet', [t.samples[n]['feet'] for n in names] == [123, None, 1000, None, None],
+         str([t.samples[n]['feet'] for n in names]))
+    t = Table(os.path.join(work, 'first-set-main', 'expected.jsonl'), {'edited-02', 'random-05', 'random-15'})
+    data = {n: open(os.path.join(bundle, 'first-set', 'main', 'samples', n + '.rdt'), 'rb').read() for n in t.samples}
+    kind, ident, alt, feet, am = 'Digital Contact List 1: Call Type', 'Digital Contact List 1: TG/DMR ID', 'APRS: Aprs Alt Data', 'GPS Roaming: Radius', 'AMAir, column 1'
+    inch = "k = [l for l in T['GPSRoaming']['lines'] if l['line'] == %d][0]; k['fields']['GPS Roaming: Radius'] = {'unknown': 'x'}"
+    contact = "k = [l for l in L['DigitalContactList']['lines'] if l['line'] == %d][0]; k['fields']['%s'] = {'unknown': 'x'}"
+    high = "F['APRS: Aprs Alt Data'] = {'unknown': 'x'}"
+    air = "L['AMAir']['lines'][0]['export'][1] = {'unknown': 'x'}"
+
+    def typed(n, unit=None):
+        def change(x):
+            x['feet'] = n
+            if unit:
+                x['fields'][alt + ' unit'] = unit
+        return change
+
+    def fifth(x):
+        rows = copy.deepcopy(t.rows[x['derived_AMAir']])
+        k = min(rows, key=int)
+        rows[k]['AM Air: Frequency[MHz]'] = rows[k]['AM Air: Frequency[MHz]'][:-1] + '3'
+        t.set_rows(x, None, 'derived_AMAir', rows)
+
+    same = lambda x: None
+    todo = [  # (what, sample, what the decoder says, change of the table, field, whether it is accepted)
+        ('Call Type of an All Call behind a missing line', 'edited-02', contact % (3, kind), same, kind, True),
+        ('its TG/DMR ID', 'edited-02', contact % (3, ident), same, ident, True),
+        ('Call Type of an All Call, no line missing in front', 'random-05', contact % (1, kind), same, kind, False),
+        ('its TG/DMR ID, no line missing in front', 'random-05', contact % (1, ident), same, ident, False),
+        ('Call Type of another contact behind the missing line', 'edited-02', "k = [l for l in L['DigitalContactList']['lines'] if l['line'] > 3 and l['export'][8] != 'All Call'][0]; k['fields']['%s'] = {'unknown': 'x'}" % kind, same, kind, False),
+        ('Radius in feet, the factors give two numbers', 'random-15', inch % 8, same, feet, True),
+        ('Radius in feet, they give the same number', 'random-15', inch % 1, same, feet, False),
+        ('Radius in metres', 'random-15', inch % 8, lambda x: x['fields'].update({'GPS/Ranging: Distance Unit': 'Metric'}), feet, False),
+        ('Radius, and the unit is not known', 'random-15', inch % 8, lambda x: x['fields'].update({'GPS/Ranging: Distance Unit': ['-', 'N19']}), feet, False),
+        ('altitude in metres, typed in metres', 'random-15', high, same, alt, False),
+        ('altitude in metres, 625 feet typed before', 'random-15', high, typed(625, 'Meter'), alt, True),
+        ('altitude in metres, 812 feet typed before', 'random-15', high, typed(812, 'Meter'), alt, True),
+        ('altitude in metres, 1000 feet typed before', 'random-15', high, typed(1000, 'Meter'), alt, False),
+        ('altitude in feet, 625 typed', 'random-15', high, typed(625, 'Feet'), alt, False),
+        ('frequency of an AM Air line, four decimals in the window', 'random-15', air, same, am, False),
+        ('the same, a fifth decimal in the window', 'random-15', air, fifth, am, True)]
+
+    def one(job):
+        what, name, says, change, field, _ = job
+        x = copy.deepcopy(t.samples[name])
+        change(x)
+        p = os.path.join(work, 'fake-%s.py' % hashlib.sha256(what.encode()).hexdigest()[:12])
+        with open(p, 'w') as f:
+            f.write(FAKE % {'decoder': bench.decoder, 'change': says})
+        code, wrong, _ = bench.run(t, x, data[name], p, strict=True)
+        os.remove(p)
+        return code, [w for w in wrong or () if w[0] == field and w[2].startswith('unknown')]
+    for (what, name, _, _, _, accepted), (code, wrong) in zip(todo, jobs.map(one, todo)):
+        test('"unknown" for %s (%s): %s' % (what, name, 'accepted' if accepted else 'a wrong value'), code in (0, 1) and len(wrong) == (0 if accepted else 1), 'exit code %d' % code)
 
 
 def set_tests(bundle, untouched, work, bench, jobs):
@@ -1295,7 +1409,8 @@ def main(argv):
                     f.write('\t'.join(map(str, (g[0], '%02x>%02x' % (files[n][g[0]], g[1]), g[2], g[3], at))) + '\n')
         several_tables(bundle, untouched, work, jobs)
         unreadable_tests(bundle, untouched, work, jobs)
-        after_a_click(bundle, work)
+        set_aside_tests(bundle, untouched, work, jobs)
+        new_condition_tests(bundle, work, bench, jobs)
         set_tests(bundle, untouched, work, bench, jobs)
         mixed_tests(bundle, untouched)
     condition_tests(layout)

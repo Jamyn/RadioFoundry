@@ -20,8 +20,10 @@ files that are no .rdt files may lie in SAMPLES; they are left alone.
 which may be a part of the folder. --jobs: how many processes, 3 if not given.
 """
 import collections
+import fractions
 import hashlib
 import json
+import math
 import multiprocessing
 import os
 import re
@@ -56,7 +58,34 @@ CONTENT = {'Hot Text': 'PrefabricatedSMS', 'State Information': 'HotKey_State'}
 HOTKEY = 'in line k, if there is no line k in list Channel'
 AM_FIRST = 'in line 1, if the file has no record of it'     # the record: line 1 was deleted; the export lists it all the same
 NO_MEMBERS = 'and the line has no members'
-UNSEEN = ': no picture shows that'          # "if it has A and B is C": every part has to be in the cells of the exported line
+UNSEEN = ': no picture shows it'            # "if it has A and B is C": every part has to be in the cells of the exported line
+
+GAP = 'a line in front of it is missing'
+GAPS = (re.compile(r'if it has `All Call` and a line in front of it is missing \(one with a smaller number has no record in the file\): .*'),
+        re.compile(r'if it has any number and Digital Contact List 1: Call Type in n\d+ \+ \d+, bits 30 is 32 \(All Call\) and a line in front of it '
+                   r'is missing \(one with a smaller number has no record in the file\): .*'))
+TWO_FEET = 'the metres give two numbers of feet'
+RADIUS = re.compile(r'if n\d+ \+ \d+ is 1 \(GPS/Ranging: Distance Unit: `Inch System`\) and the number in n\d+ \+ \d+, 2 bytes gives different '
+                    r'whole numbers times 3\.2808398 and times 3\.28084, both rounded: .*', re.S)
+TWO_METRES = 'the feet give two numbers of metres'
+ALTITUDE = re.compile(r'if n\d+ \+ \d+ is 1 \(APRS: Aprs Alt Data unit\) and the number in n\d+ \+ \d+, 2 bytes gives different whole numbers '
+                      r'times 0\.304799990 and times 0\.304803706, both rounded, or exactly a half: .*', re.S)
+FIFTH = 'the window shows a fifth decimal'
+DECIMALS = re.compile(r'if the number in n\d+ \+ \d+, 3 bytes times 1/100000 needs more than 4 decimals: .*')
+
+
+def half_up(n, factor):
+    """n times a decimal number, rounded; without the errors of floating point."""
+    return math.floor(n * fractions.Fraction(factor) + fractions.Fraction(1, 2))
+
+
+def two_feet(metres):
+    return metres.isascii() and metres.isdigit() and half_up(int(metres), '3.2808398') != half_up(int(metres), '3.28084')
+
+
+def two_metres(feet):
+    return feet is not None and (half_up(feet, '0.304799990') != half_up(feet, '0.304803706')
+                                 or (feet * fractions.Fraction('0.3048')) % 1 == fractions.Fraction(1, 2))
 
 
 # ---------------------------------------------------------------- conditions that the cells of a line show
@@ -254,6 +283,11 @@ class Check:
             return NO_ZONE in shown
         if condition.startswith(HOTKEY):
             return HOTKEY in shown
+        if any(q.fullmatch(condition) for q in GAPS):
+            return GAP in shown
+        for q, sign in ((RADIUS, TWO_FEET), (ALTITUDE, TWO_METRES), (DECIMALS, FIFTH)):
+            if q.fullmatch(condition):
+                return sign in shown
         return False
 
     # ---- one sample
@@ -282,6 +316,8 @@ class Check:
         for k in sorted(x['fields']):
             if k in have:
                 shown = ([MISSING] if k in x['gone'] else []) + ([NO_ZONE] if not zones and 'Zone' not in x.get('no_export', ()) and k.startswith('Power-on: Startup Channel') else [])
+                if k == 'APRS: Aprs Alt Data' and x['fields'].get('APRS: Aprs Alt Data unit') == 'Meter' and two_metres(x['feet']):
+                    shown.append(TWO_METRES)
                 self.value(k, '', x['fields'][k], have[k], shown)
         # lists and tables
         gone = set(x.get('no_export', ()))                  # the CPS gave nothing to compare these lists with
@@ -366,6 +402,8 @@ class Check:
                     if isinstance(b, dict) and 'unknown' in b:
                         # the layout names a column by its header
                         shown = [HOTKEY] if n == 'HotKey_HotKey' and str(k) not in channels else []
+                        if n == 'AMAir' and re.fullmatch(r'\d+\.\d{4}[1-9]', str(words.get(str(k), {}).get('AM Air: Frequency[MHz]'))):
+                            shown.append(FIFTH)
                         if [n, k, c] in x['gone_cells']:
                             shown.append(MISSING)
                         if any(self.met(q, shown) for q in self.when.get('%s, column "%s"' % (n, head), ())):
@@ -408,6 +446,10 @@ class Check:
             out.append(NO_MEMBERS)
         if n == 'AMAir' and k == 1 and x['am_first']:
             out.append(AM_FIRST)
+        if n == 'DigitalContactList' and row[8] == 'All Call' and sum(int(i) < k for i in lines(n)) < k - 1:
+            out.append(GAP)
+        if n == 'GPSRoaming' and f == 'GPS Roaming: Radius' and x['fields'].get('GPS/Ranging: Distance Unit') == 'Inch System' and two_feet(row[10]):
+            out.append(TWO_FEET)
         return out
 
     def members(self, n, place, want, have):

@@ -10,7 +10,7 @@ These are the rules by which `anytone-rdt-d578uv-expect.py` makes the table of e
 1. `expect.py untouched MAIN UNTOUCHED.json`: once, from the open samples of the main build.
 2. `expect.py table FOLDER OUT --untouched UNTOUCHED.json --count N`: for the samples to be checked, from their exports, records and pictures. No `.rdt` file, layout or decoder is needed or opened (departure 14). Every build has its own `FOLDER` and `OUT`. N is the number of samples without the baselines `baseline-new` and `baseline-filled`, which may lie in the same folders: 36 for the main build, 12 for each of the other two.
 3. Exit code 0: `expected.jsonl` is written. Exit code 1: something has to be read. Two people fill in a copy of `OUT/to-read.tsv` each, without seeing the other's. Step 2 again with `--reading A.tsv --reading B.tsv`; where they differ (`readings-differ.tsv`), or both differ from the script (`script-and-reading-differ.tsv`), a third one reads, `--third C.tsv`. Only when nothing is left does the script write `expected.jsonl`. A first reading can bring new places: when the number of a 5Tone record is known, for example. Exit code 2: it can't be made with these files; the message says why.
-4. Look at `OUT/troubles.tsv`, `picture-and-rule-differ.tsv`, `changed-by-a-click.tsv` and `readings-not-used.tsv`. They stop nothing. They are named together with the result, without values.
+4. Look at `OUT/troubles.tsv`, `picture-and-rule-differ.tsv`, `pictures-set-aside.tsv` and `readings-not-used.tsv`. They stop nothing. They are named together with the result, without values; each picture that was set aside with its sample and field (departure 18).
 5. The SHA-256 of `expected.jsonl` is committed (departure 14, number 4).
 6. `check.py expected.jsonl SAMPLES LAYOUT DECODE REPORT DIFFERENCES`: once for each build. Before the first file is decoded it looks whether it can finish at all, see "What passes".
 
@@ -36,7 +36,7 @@ All paths may be relative. Both scripts work with three processes; `--jobs N` ch
 4. Where a sample has no such picture of a field without an export, and didn't touch the field: what this window shows in the baseline of the sample.
 5. The three keys that can't be read again: the text that was typed.
 
-**The picture counts more than the rule.** Both are compared for every picture when the table is made. The number is in `compared-with-pictures.tsv`, for each field. If they differ, the picture is the expected value, and the picture, the field and both values are in `picture-and-rule-differ.tsv`. The number of differences is printed when the table is made. Such a difference says that a rule is wrong, and so perhaps in a sample without that picture too; it is named together with the result of the check, without the values. A box that the script can't read goes to people, also if an export has the field.
+**The picture counts more than the rule.** Both are compared for every picture when the table is made. The number is in `compared-with-pictures.tsv`, for each field. If they differ, the picture is the expected value (but see "Pictures that are set aside for a field"), and the picture, the field and both values are in `picture-and-rule-differ.tsv`. The number of differences is printed when the table is made. Such a difference says that a rule is wrong, and so perhaps in a sample without that picture too; it is named together with the result of the check, without the values. A box that the script can't read goes to people, also if an export has the field.
 
 What the text about the decoder's output, the layout or the decoder says is no source for any expected value.
 
@@ -53,16 +53,35 @@ What the text about the decoder's output, the layout or the decoder says is no s
 | Alarm Setting: Analog Emergency ID | Analog ENI Type Select |
 | DTMF Setting: PTT ID Pause Time[s] | Auto Reset Time[s] |
 
-### Pictures that show a window after a click
+### Pictures that are set aside for a field
 
-Every picture of a window opened again was taken after the script that made the samples had clicked into its boxes, to copy their texts (`texts` in the record). In nearly all pictures that changes nothing: 63,062 fields that a record of the first set or of the open samples of the main build names under `same` have the same value in the picture before OK, but two. A click can change another field, though. One such picture is no rule. The expected value is what the window shows when it is opened. A picture is not used for a field, and the field is in `changed-by-a-click.tsv`, only if one of these two signs is there:
+Departure 18 says in which order the script that made the samples worked. It opens the window, chooses the tab or the record, and compares every field that the sample set with how it looked before OK. The second of its two looks from then, one Tab apart, is the picture before OK, `<sample>-entered-<n>`. If a field looks like neither, it presses Tab and compares again, and Tab again if there are still some. Then it takes the picture. Only after that does it click into boxes to copy their texts. So no click comes before the picture, and no rule here rests on one.
 
-| sign | what is expected | why | where |
-|---|---|---|---|
-| The record names the field under `same` (it looked as before OK), but the picture before OK shows another value. The pictures before OK have to be there for all windows of the sample | what the picture before OK shows | the record compared the field when the window had just been opened, before the clicks; so the change came between that and the picture | Channel: Talk Around(Simplex) in `wanted-08-alias-37` and `random-13-30`: the export has `On`, it is ticked before OK, and not ticked in the picture. In both the box Transmit Frequency was used last, and the two frequencies differ. In `random-11-32` and `random-16-32` it was used last too, the frequencies are equal, and the tick is there |
-| A contact has Call Type `All Call` in the export and another one in the picture, and the box TG/DMR ID was used last | Call Type, TG/DMR ID and Call Alert as the window shows this exported line, by the tables below | with `All Call` this box is grey and can't be used; that it was used shows that the picture has a state after a change of the Call Type | Digital Contact List 1 in `edited-02-0`, in all three builds: the picture has `Group Call`, an empty box with the caret in it, and `None`. Before OK it has `All Call` and a grey ID; the export has `All Call` and an ID. All other pictures of a contact with `All Call` have it so, with a grey ID, for example `random-05-69` |
+A picture is set aside for a field if all of this is true, and only then:
 
-In every other case a picture that differs from the rule counts, and is listed as such a difference.
+1. The record of the window names the field under `same`.
+2. The field has no entry in `texts` of this window.
+3. The step that set it doesn't name it under `changed`.
+4. The picture before OK shows another value than the picture of the window opened again. It is the picture of the last step that set this field for this window, tab, line and record.
+
+Then the value of the picture before OK is expected: it is what the opened window showed when its fields were compared. Why such a field changes isn't known.
+
+How the parts are found:
+
+- The step is the last one in the record with this window, tab and line, and for the 5Tone window with the same one of the 16 records, that names the field under `entered`. A later step in the same window that didn't set the field doesn't count.
+- The numbers of the pictures before OK run through the steps of the record that confirm a window or look at it. If there are more or fewer pictures than such steps, none of them is used in this sample, and that is in `troubles.tsv`. If the one picture isn't there, the picture of the window opened again counts.
+- A field that can't be read in the picture before OK goes to people, like any other.
+
+Each case is in `pictures-set-aside.tsv`, with the sample, both pictures, the field and both values. The number is printed when the table is made. The samples and fields are named with the result of the check.
+
+| picture | field | the picture | before OK | the export, for comparison |
+|---|---|---|---|---|
+| `wanted-08-alias-37` | Channel: Talk Around(Simplex) | not ticked | `wanted-08-alias-entered-43`: ticked | `On` |
+| `random-13-30` | the same | not ticked | `random-13-entered-30`: ticked | `On` |
+
+There is no other one in the open samples and in the first set of any build. The export isn't a part of the sign.
+
+**In every other case the picture counts**, also if it contradicts the export or a rule. This holds for line 3 of Digital Contact List 1 in `edited-02`, in all three builds: the export has `All Call` and an ID; `edited-02-0` shows `Group Call`, an empty TG/DMR ID and the Call Alert `None`, and that is expected. The record names Call Type under `other`, so nothing shows that the opened window ever looked different.
 
 ### Tables
 
@@ -124,23 +143,27 @@ Departure 15: only for a field, or a condition of a field, that `unknown_when` o
 
 | condition in the layout | what has to show it |
 |---|---|
+| "if it has `All Call` and a line in front of it is missing ..." (Digital Contact List 1: Call Type), "if it has any number and ... Call Type ... is 32 (All Call) and a line in front of it is missing ..." (TG/DMR ID) | the export of the contacts: this line has `All Call` in column 8, and at least one number smaller than that of this line isn't in column 0. In the first set `edited-02`, line 3, where line 2 is missing. There the picture shows the values; the "unknown" is accepted, since the condition is met, and counts as not solved |
+| "... is 1 (GPS/Ranging: Distance Unit: `Inch System`) and the number ... gives different whole numbers times 3.2808398 and times 3.28084, both rounded ..." (GPS Roaming: Radius) | the expected Distance Unit is `Inch System`, by the picture of its tab, or by the baseline if nothing touched it; and the metres in column 10 of the export give two different numbers with these two factors, rounded half up. It is `random-15`, line 8, and no picture shows it |
+| "... is 1 (APRS: Aprs Alt Data unit) and the number ... gives different whole numbers times 0.304799990 and times 0.304803706, both rounded, or exactly a half ..." (APRS: Aprs Alt Data) | the expected unit is `Meter`; and the record has the number in feet: it was typed while the unit was `Feet`, and the unit changed afterwards, with no number typed since. This number gives two different numbers of metres with these two factors, or times 0.3048 exactly a half. A number that was typed in metres never meets it, because nothing shows which feet the CPS has made of it. Only `pair-36-ba` and `wanted-09-feet-then-meter` typed feet and then changed the unit, and neither number meets it |
+| "if the number ... times 1/100000 needs more than 4 decimals ..." (AMAir, column 1) | a picture of the line opened again: the window AM Air shows the frequency with five decimals, and the fifth isn't 0. No sample has it. Without such a picture it isn't accepted |
 | "always: no place in the file was found for it" | nothing: it is named for every file |
 | "if it names a line ... that doesn't exist" (also "or isn't offered", "(and the list has others)") | the field showed a record when it was set (picture before OK), or in the baseline, and the export of that list has no record of that name now. For Digital Emergency Channel also: the line on which that channel stood isn't there or is an A-Analog channel now. For Analog Emergency ID: no line with that number in the export of the 5Tone codes. For a cell of an export: the name that was imported or chosen isn't in the other list any more, and the cell doesn't have it any more. For a friend: his ID isn't in the exported contacts. For ARC4 Encryption Code and AES Digital Encryption: no line of the table has the number that the window shows |
 | the same for Channel: DTMF ID, 2Tone ID and 5Tone ID | the exported list has lines, but not the one with the number in the cell |
 | the same for Hot Key: Content | the cell has a number other than 0, and the exported list of the messages or of the state information has no such line |
 | "if it names a line that doesn't exist in list Channel and the line has no members" (Zone: B Channel) | the exported name of the channel isn't in the exported channels any more, and the cell with the members of this zone is empty |
-| "if it has `A` and X is B ...: no picture shows that" | the cells of the exported line: the field has A, and every other part of the condition is there too. If one part can't be found in the cells, the condition isn't met. This is for Channel: Squelch Mode, DMR MODE and Talk Around(Simplex), for Call Alert in both lists of contacts, and for Hot Key: Digi Call Type. Whether it is true that no picture shows it isn't asked here. See "By the code or the text that the condition names" below |
+| "if it has `A` and X is B ...: no picture shows it" | the cells of the exported line: the field has A, and every other part of the condition is there too. If one part can't be found in the cells, the condition isn't met. This is for Channel: Squelch Mode and DMR MODE, for Call Alert in both lists of contacts, and for Hot Key: Digi Call Type. Whether it is true that no picture shows it isn't asked here. See "By the code or the text that the condition names" below |
 | "in line 1, if the file has no record of it" (AM Air: Name) | the record: line 1 of the list was deleted and not written again afterwards, and the export lists a line 1 all the same (`edit-am-delete-1`, `edit-am-delete-1-2`) |
 | "if there is no zone" | the export has no zone |
 | "in line k, if there is no line k in list Channel" (Hot Key, column 6) | the exported channels have no line k |
 | "... or its number of letters doesn't fit" (AES, Encryption Key) | the record: the window was confirmed and no key typed (N10) |
 | "... has the code 0 and the text n9 isn't empty" (5Tone, Information Function Name) | a function name was typed into this record, and the picture shows the option Squelch Off |
 
-**By the code or the text that the condition names.** A condition is met if the export, the record or a picture shows the code or the text that it names; never by the decoder alone. If none of them shows it, the "unknown" is a wrong value. This matters for DMR MODE in the condition of Talk Around(Simplex): "Channel: DMR MODE ... is 0 (DMO/simplex)". The condition names the code 0, and the export has this code in column 45. So the export shows that it is met, with Simplex `On` and with `Off`. With `Off` the window has another word for the same code, `Repeater`; that doesn't change it. The value stays listed with its sample and counts as not solved, not as right.
+**By the code or the text that the condition names.** A condition is met if the export, the record or a picture shows the code or the text that it names; never by the decoder alone. If none of them shows it, the "unknown" is a wrong value. An example is DMR MODE: a condition may name "`DMO/simplex`" for the code 0, and the export has the code in column 45. With Simplex `Off` the window has another word for the same code, `Repeater`; that doesn't change it. A value that is accepted stays listed with its sample and counts as not solved, not as right.
 
-The check as it was frozen refused this: in its first run over the first set it called 3 such values in main and 1 in each of the other two builds wrong (`random-02` line 2, `random-03` line 3, `random-22` line 2; `random-03` line 3). The reason was a mistake in the check. It compared the word that the window shows for the line with the name that the condition has behind the code. It was changed because of what the export shows and what section 15 says, and was asked and confirmed before the second freeze. All other conditions in this table were looked at in the same way: in each of them the export has the very text that the condition names (Channel Type, Squelch Mode, Optional Signal, CTCSS/DCS Decode, Simplex, Call Type, Call Alert, Call Object, Digi Call Type), so nothing else changed.
+The check as it was frozen the first time refused this, for a condition of Talk Around(Simplex) that the layout had then: in its first run over the first set it called 3 such values in main and 1 in each of the other two builds wrong (`random-02` line 2, `random-03` line 3, `random-22` line 2; `random-03` line 3). The reason was a mistake in the check. It compared the word that the window shows for the line with the name that the condition has behind the code. It was changed because of what the export shows and what section 15 says, and was asked and confirmed before the second freeze. All other conditions in this table were looked at in the same way: in each of them the export has the very text that the condition names (Channel Type, Squelch Mode, Optional Signal, CTCSS/DCS Decode, Simplex, Call Type, Call Alert, Call Object, Digi Call Type), so nothing else changed.
 
-Conditions about something that only the file has are never accepted, because no export, record or picture can show them: "if the code ... isn't one of those given", "has none of the codes", "if there is a control character", "is too large for 3 figures", "has more than 7 figures", "if one of the bytes behind it isn't 0". If the decoder says "unknown" for one of them, it is a wrong value. This holds too where the export has a text that no sample had before, as APRS, column 52, in the first set: "if the code isn't one of those given" names no code, and the export has the letter and not the code. Otherwise every value that the layout doesn't know would be excused by not knowing it.
+Conditions about something that only the file has are never accepted, because no export, record or picture can show them: "if the code ... isn't one of those given", "has none of the codes", "if there is a control character", "is too large for 3 figures", "has more than 7 figures", "if one of the bytes behind it isn't 0". If the decoder says "unknown" for one of them, it is a wrong value. This holds too where the export has a text that no sample had before: "if the code isn't one of those given" names no code, and the export has the text and not the code. Otherwise every value that the layout doesn't know would be excused by not knowing it.
 
 ## Reasons for "not compared"
 
@@ -167,8 +190,9 @@ This list is closed (departure 15). Each case is counted in the report, and name
 | N17 | the table was changed, and the record has no picture of it afterwards |
 | N18 | metres shown as feet: 0.3048 m to a foot and the figure 3.28084 give different numbers, and no picture shows this one |
 | N19 | the sample set the field, or one that changes it, and no picture shows the window afterwards |
+| N20 | a digital contact with All Call behind a missing line: the one picture of such a line contradicts the export, and this line was not opened again |
 
-N8 can't occur in a held-back sample: there the table isn't finished as long as something is unread. N15 to N17 and N19 don't occur in any sample so far.
+N8 can't occur in a held-back sample: there the table isn't finished as long as something is unread. N15 to N17, N19 and N20 don't occur in any sample so far.
 
 ## Fields that have a rule of their own
 
@@ -199,7 +223,7 @@ N8 can't occur in a held-back sample: there the table isn't finished as long as 
 | | 3 with `On` | `DCDM TS split` | 34 + 38, as `single-channel-DMR_MODE-b-0` | |
 | | 1 with `On`, 2 or 3 with `Off` | not compared, N14 | none; no open sample has it | |
 | Talk Around(Simplex) (column 31) | `Off` | not ticked | 1,000 + 93 | |
-| | `On` | ticked, with every channel type and every DMR MODE | D-Digital: 16 + 5, as `pair-12-a-0`, `single-channel-Talk_Around_Simplex-a-0`, `random-09-30`. A-Analog: `wanted-08-d-36`, `wanted-08-amateur-36`, + 19, as `edited-10-9` and `random-01-31` (0 with Simplex `On`), `random-02-31` (0 with `Off`), `random-23-30` (1), `edited-06-1` (2), `random-04-31` (3). A+D TX A: + 13, as `edited-04-12` and `random-09-32` (0 with `On`), `random-03-32` (0 with `Off`), `edited-05-12` (2), `random-14-32` (3). D+A TX D: + 11, as `random-16-30` (0 with `On`), `random-04-30` (1), `random-08-30` (2), `random-15-32` (3) | A+D TX A with 1; D+A TX D with 0 and Simplex `Off`; D-Digital with 2: from all the others. Two pictures show it not ticked, `wanted-08-alias-37` and `random-13-30`: see "Pictures that show a window after a click" |
+| | `On` | ticked, with every channel type and every DMR MODE | D-Digital: 16 + 5, as `pair-12-a-0`, `single-channel-Talk_Around_Simplex-a-0`, `random-09-30`. A-Analog: `wanted-08-d-36`, `wanted-08-amateur-36`, + 19, as `edited-10-9` and `random-01-31` (0 with Simplex `On`), `random-02-31` (0 with `Off`), `random-23-30` (1), `edited-06-1` (2), `random-04-31` (3). A+D TX A: + 13, as `edited-04-12` and `random-09-32` (0 with `On`), `random-03-32` (0 with `Off`), `edited-05-12` (2), `random-14-32` (3). D+A TX D: + 11, as `random-16-30` (0 with `On`), `random-04-30` (1), `random-08-30` (2), `random-15-32` (3) | A+D TX A with 1; D+A TX D with 0 and Simplex `Off`; D-Digital with 2: from all the others. Two pictures show it not ticked, `wanted-08-alias-37` and `random-13-30`: they are set aside for this field, see "Pictures that are set aside for a field" |
 | Band Width (column 6) | as the cell | as the cell | 1,019 + 142 | `25K` is only shown with A-Analog (194 + 48 pictures). With the other three types: from A-Analog |
 
 No picture shows Channel VFO A or B, lines 4001 and 4002. For all fields of the window they are taken over from the other channels.
@@ -217,13 +241,14 @@ No picture shows Channel VFO A or B, lines 4001 and 4002. For all fields of the 
 | | `Online Alert`, `Group Call` | `None` | 25 + 15, as `single-contact-Call_Alert-a-0`, `wanted-08-b-68` | |
 | | another choice with `Group Call`; not `None` with `All Call` | not compared, N14 | none | |
 | Digital Contact List 1: Call Alert (column 9) | the first three of these cases | the same | 108 + 39; 47 + 40 and 1 + 15; 7 + 17, as `wanted-17-window-1`, `wanted-08-amateur-72` | |
-| | `Online Alert`, `All Call` | `None` | + 9, as `random-05-69`, `random-07-70`, `random-16-70`, `random-17-71`, `random-23-70`; not counted `edited-02-0`, a state after a click | |
+| | `Online Alert`, `All Call` | `None` | + 9, as `random-05-69`, `random-07-70`, `random-16-70`, `random-17-71`, `random-23-70`; `edited-02-0` shows `None` too, but with another Call Type, see the next but one row | |
 | | another choice with `Group Call`; `Ring` or `Online Reminder` with `All Call` | not compared, N14 | none | |
+| Digital Contact List 1: Call Type, TG/DMR ID (columns 8, 1) | `All Call`, and the export has no line with one of the smaller numbers | with a picture what it shows; without one not compared, N20 | + 3, `edited-02-0` in each build: `Group Call` and an empty box, though the export has `All Call` and an ID | One sample is no rule: it isn't clear whether the CPS shows every such contact so, or whether something else in this sample is the cause. With no line missing in front, 1 + 24 pictures show `All Call` and the ID |
 | Zone: B Channel (columns 8, 2, 3) | a name | the name | 119 + 118, as `single-zone-B_Channel-a-0` | |
 | | empty, and the zone has members | the first member | 12, as `wanted2-02-a-after-01`, `wanted2-03-b-after-00`, `wanted2-04-b-after-10` | |
 | GPS Roaming: Zone (column 1) | n, and the zone n + 1 is there: this column counts from 0 | the name of zone n + 1 | 415, as `single-gpsdeg-East_or_West-a-0` | |
 | | n, and there is no zone n + 1 | an empty box | 37, as `wanted-08-a-60`, `wanted-08-alias-59`, `wanted-08-alias-60` | |
-| GPS Roaming: Radius (column 10) | metres | with Distance Unit `Inch System` feet: metres divided by 0.3048, rounded half up; otherwise the cell. If the unit isn't known: not compared (N2). If metres times 3.28084 gives another number: not compared (N18) | notes, number 9: "1000 meters became 3281 feet"; 79 pictures in feet, open samples and first set. They say: rounded, not cut off, and between 3.2808394 (`random-17-56`) and 3.2808418 (`random-10-56`) feet to a metre. The foot of the standards (1 foot is 0.3048 m) and the usual figure 3.28084 both fit, shorter figures don't | the two give different numbers for 46 of the numbers up to 30000, such as 12500; no picture shows one of them |
+| GPS Roaming: Radius (column 10) | metres | with Distance Unit `Inch System` feet: metres divided by 0.3048, rounded half up; otherwise the cell. If the unit isn't known: not compared (N2). If metres times 3.28084 gives another number: not compared (N18) | notes, number 9: "1000 meters became 3281 feet"; 79 pictures in feet, open samples and first set. They say: rounded, not cut off, and between 3.2808394 (`random-17-56`) and 3.2808418 (`random-10-56`) feet to a metre. The foot of the standards (1 foot is 0.3048 m) and the usual figure 3.28084 both fit, shorter figures don't | the two give different numbers for 46 of the numbers up to 30000, such as 12500; no picture shows one of them. The condition for "unknown" in the layout has 3.2808398 instead of the foot of the standards, and so 88 numbers; it is looked at with its own two factors, see "Unknown" |
 
 ### Hot Key
 
