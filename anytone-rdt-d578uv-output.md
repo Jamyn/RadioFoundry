@@ -63,9 +63,11 @@ These boxes don't always show the text that the export has for the line. `fields
 | field | what the box shows | unknown |
 |---|---|---|
 | Channel: DMR MODE | the text for the code in `export[45]`; but for `0` it is `Repeater` if `export[36]` (Simplex) is `Off`, and `DMO/simplex` if it is `On` | 1 with Simplex `On`; 2 or 3 with Simplex `Off` (no export has that either) |
-| Channel: Squelch Mode | the text of the export; but `CTC/DCS&Optional Signal` and `CTC/DCS\|Optional Signal` show as `Carrier` if Optional Signal is `Off` and Channel Type is `D-Digital` | these two with Optional Signal `Off` and another Channel Type; `CTCSS/DCS` with Optional Signal `Off` and `D-Digital`; `Optional Signal` with Optional Signal `Off`; everything but `Carrier` with CTCSS/DCS Decode `Off` |
-| Channel: Talk Around(Simplex) | ticked for `On`, not ticked for `Off` | `On` with `0` in `export[45]` (DMR MODE) and another Channel Type than `D-Digital`: one picture shows it not ticked |
-| Contact/Talk Groups: Call Alert; Digital Contact List 1: Call Alert | the text of the export; but `Online Alert` shows as `None` for a `Group Call` | `Ring` and `Online Reminder` for a `Group Call` or `All Call`, `Online Alert` for an `All Call` |
+| Channel: Squelch Mode | the text of the export; but `Optional Signal`, `CTC/DCS&Optional Signal` and `CTC/DCS\|Optional Signal` show as `Carrier` if CTCSS/DCS Decode is set and Optional Signal is `Off` | everything but `Carrier` with CTCSS/DCS Decode `Off` |
+| Channel: Talk Around(Simplex) | ticked for `On`, not ticked for `Off` | `On`, if Receive Frequency and Transmit Frequency are more than 47.375 MHz apart: of four pictures two show it ticked and two not |
+| Contact/Talk Groups: Call Alert | the text of the export; but `Online Alert` shows as `None` for a `Group Call` | `Ring` for a `Group Call` or `All Call`, `Online Alert` for an `All Call` |
+| Digital Contact List 1: Call Alert | the text of the export; but `Online Alert` shows as `None` for a `Group Call` or an `All Call` | `Ring` and `Online Reminder` for a `Group Call` or `All Call` |
+| Digital Contact List 1: Call Type; Digital Contact List 1: TG/DMR ID | the text of the export | an `All Call`, if a line in front of it is missing (a smaller line number that isn't in the file). The one picture of such a line shows `Group Call` and an empty TG/DMR ID, though file and export have `All Call` and `16777215` |
 | Hot Key: Digi Call Type | the text of the export; but `Group Call` shows as `Off` if Call Object is `Off` | `Person Call` and `All Call` with Call Object `Off` |
 | Hot Key: Content | for the number 0: `Off`. Else with Digi Call Type `Hot Text` the text of that line of PrefabricatedSMS, with `State Information` that of HotKey_State. The export has the number | a line that isn't there; another number than 0 with another type |
 | 5Tone Setting: Information Function Name | the text in the file; but always empty if Information Function Option is `Msg Group` | a text in the file with `Squelch Off` |
@@ -88,7 +90,7 @@ The model and the version of the CPS aren't given, because the file doesn't tell
 | number | a string with the digits as the CPS shows them, with decimals: `"441.00000"`, `"0.7"` |
 | tick | `true` ticked, `false` not ticked |
 | choice | `{"choice": n, "text": "..."}`: `text` is what the drop-down shows, `choice` its place in the drop-down, counted from 0 in the order of the survey. `choice` is `null` if the text isn't one of the choices of the survey for this field; `text` counts then |
-| line of a list | `{"choice": n, "text": "...", "list": "...", "line": k}`: the drop-down shows lines of a list. `line` is the line number, `list` the key in `lists` or `tables`; `text` is what the drop-down shows; `choice` counts all that is offered, with the entries that are no lines (such as `Off` or `Current Channel`). For such an entry `list` and `line` are missing. If the list is empty, the box is empty: `{"choice": null, "text": ""}`. The value is what the CPS shows when the file is opened: if the file names a line that doesn't exist (any more) or that isn't offered, it is the line or word that the CPS shows instead (see below), and `missing_line` has the number that is in the file. In the same way `missing_member` has the number of a member that the zone doesn't have; `text` is `VFO` then, and `choice` is 0 |
+| line of a list | `{"choice": n, "text": "...", "list": "...", "line": k}`: the drop-down shows lines of a list. `line` is the line number, `list` the key in `lists` or `tables`; `text` is what the drop-down shows; `choice` counts all that is offered, with the entries that are no lines (such as `Off` or `Current Channel`). For such an entry `list` and `line` are missing. `choice` is always the place in the whole list, also where the drop-down shows only a few rows of it at a time, as in the window GPS Roaming. If the list is empty, the box is empty: `{"choice": null, "text": ""}`. The value is what the CPS shows when the file is opened: if the file names a line that doesn't exist (any more) or that isn't offered, it is the line or word that the CPS shows instead (see below), and `missing_line` has the number that is in the file. In the same way `missing_member` has the number of a member that the zone doesn't have; `text` is `VFO` then, and `choice` is 0 |
 | unknown | `{"unknown": "why"}`: the samples don't settle what is shown for this. No other value has the key `unknown` |
 
 A cell of `export` is a string or unknown, never something else.
@@ -594,7 +596,7 @@ Column 0 of an export (`No.`, `Key` ...) is the line number.
 | Channel: Band Width | `lists`, Channel | choice | export: `export[6]` | sure |
 | Channel: Busy Lock/TX Permit | `lists`, Channel | text | export: `export[13]` | sure |
 | Channel: CTCSS/DCS Decode | `lists`, Channel | choice | window | sure |
-| Channel: CTCSS/DCS Encode | `lists`, Channel | choice | export: `export[8]` (other words than in `fields`) | sure |
+| Channel: CTCSS/DCS Encode | `lists`, Channel | choice | window | sure |
 | Channel: Call Confirmation | `lists`, Channel | tick | export: `export[30]` | sure |
 | Channel: Channel Name | `lists`, Channel | text | export: `export[1]` | sure |
 | Channel: Channel Type | `lists`, Channel | choice | export: `export[4]` | sure |

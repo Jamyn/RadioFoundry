@@ -5,7 +5,7 @@
 
 The only sources are the files of the bundle and general knowledge about number formats and character sets. This text goes through the questions in the order in which they were asked. `anytone-rdt-d578uv-analyse.py` does the same steps again from nothing but the samples; the names of parts (n58 ...) are those of `anytone-rdt-d578uv-layout.md`.
 
-It was done in four rounds. The first one had the samples of the plan. It left questions open (`anytone-rdt-d578uv-samples-wanted.md`), and 89 more open samples were made for them, `wanted-*`. What was open then is in `anytone-rdt-d578uv-samples-wanted-2.md`, and 17 last samples were made for that, `wanted2-*`. In the fourth round there were no new samples, but another check of the open ones, which found differences between the reader and the pictures. Sections 1 to 8 are the state after the fourth round. Section 9 says what the samples of the second round confirmed, and what they showed to be wrong or too narrow in the first result; section 10 says the same of the third round and the second result, and section 11 what was wrong in the third result.
+It was done in five rounds. The first one had the samples of the plan. It left questions open (`anytone-rdt-d578uv-samples-wanted.md`), and 89 more open samples were made for them, `wanted-*`. What was open then is in `anytone-rdt-d578uv-samples-wanted-2.md`, and 17 last samples were made for that, `wanted2-*`. In the fourth round there were no new samples, but another check of the open ones, which found differences between the reader and the pictures. In the fifth round the fourth result was tried on a first set of samples that had been held back, `random-*` and `edited-*`; since then they are open samples. A second set is held back, and nothing of it is known here. Sections 1 to 8 are the state after the fifth round. Section 9 says what the samples of the second round confirmed, and what they showed to be wrong or too narrow in the first result; section 10 says the same of the third round and the second result, section 11 what was wrong in the third result, and section 12 what the first set showed about the fourth.
 
 ## 1. What kind of file is it?
 
@@ -81,7 +81,7 @@ If more than one place remains, the setting isn't sure.
 
 ## 6. What is left?
 
-After all this, one byte differs between samples and belongs to nothing: n122 + 2 is 0 in the 17 samples where the APRS export was imported (`column-aprs-*`, `wanted-08-*`, `wanted-19-*`), else 1. Unknown. About 75 places are the same everywhere. They are listed in the layout. The first round had 145.00000 MHz among them, four bytes that never changed and looked like a frequency that the APRS export shows as 145; `wanted-19-d` changed them by import, and they are this column.
+After all this, one byte differs between samples and belongs to nothing: n122 + 2 is 0 in the 53 samples of the main build where the APRS export was imported (`column-aprs-*`, `wanted-08-*`, `wanted-19-*`, `random-*`, `edited-*`), else 1. Unknown. About 75 places are the same everywhere. They are listed in the layout. The first round had 145.00000 MHz among them, four bytes that never changed and looked like a frequency that the APRS export shows as 145; `wanted-19-d` changed them by import, and they are this column.
 
 ## 7. Builds, modes, models
 
@@ -94,10 +94,12 @@ After all this, one byte differs between samples and belongs to nothing: n122 + 
 The analysis has tables with names, phrases and a few things from pictures and the plan; each names its source, and none has a place or a size. To test that the rest comes from the samples, `anytone-rdt-d578uv-controls.py` runs the analysis on changed samples (results in `anytone-rdt-d578uv-controls.txt`):
 
 - **files:** three bytes were put in near the beginning of every file, the bytes of two settings changed places, and the codes of a third were raised by 7. The layout showed just this: the size field became the size less 17, the three settings behind the new bytes moved by 3, the two changed places, the codes began at 7. The other 407 settings came out as before.
-- **records:** the names of two settings were exchanged in all records: their places were exchanged. The values of one setting were shuffled among its samples: it was not found. All 70 samples with one setting were taken away: it was not found. The same samples are the evidence for many settings of other tabs, so 55 others weren't found either. The DTMF Self ID was read as three bytes in the middle of one part of 21 bytes, as in the first round, and not as a text of its own (see "Unknown"); all settings in this part were at the right place. None was put at a wrong place.
-- **fewer:** 1201 samples were taken away (half of all but the groups that set single things). Five settings weren't found, and one table of codes lost its "Off" (the pause of the 5Tone PTT ID), because no sample with it was left; it is called likely then, since a choice without a sample is never called sure. Several boxes of section 11 were given as unknown, since the pictures that were left allowed more than one rule. The samples that were taken away were read with the layout found without them: of 6.8 million values 116778 were given as unknown instead of a value, and 290 were otherwise. 284 of these are ticks of "Talk Around" where the full layout says unknown: the one picture that shows the box without its tick was among those taken away. So a rule that is read from pictures is only as good as the pictures. The other six are a scan list without the note about a missing line of its first priority channel (`missing_lines`): without those samples the number of that line looks like one more code for an empty cell. The cells themselves are the same.
+- **records:** the names of two settings were exchanged in all records: their places were exchanged. The values of one setting were shuffled among its samples: it was not found. All 95 samples with one setting were taken away: it was not found. The same samples are the evidence for many settings of other tabs, so 21 others weren't found either. None was put at a wrong place.
+- **fewer:** 1,219 samples were taken away (half of all but the groups that set single things). Every setting was still found, at the same place; one table of codes lost its "Off" (the pause of the 5Tone PTT ID), because no sample with it was left; it is called likely then, since a choice without a sample is never called sure. The samples that were taken away were read with the layout found without them: of 7.18 million values 10,227 were given as unknown instead of a value, and **none was otherwise**. In the fourth round it was 116,778 and 290; half of the samples of the first set are left in this control, which is the likely reason, since they set nearly everything.
+  A first run of this control in the fifth round showed a mistake: "Multiple key" and "Random key" of the channels came out otherwise, 32,205 values. The analysis had connected them with columns of the export that have another name, because most of their values, `Off` and `On`, happened to agree. Now a column of another name is only taken if all values agree. With all samples this changes nothing: the layout is the same, byte for byte.
   In the first round the same test had left 46 settings unfound, put one on the byte of another setting, and gave 31475 values otherwise. Since then the analysis looks for two settings on one place and marks both; in the layout from all samples no two settings share a place. The new samples do the rest.
-- **pictures:** what the analysis takes from pictures (section 11) is a table of texts, each with the name of its picture. The texts were changed in nine ways. Two texts of "DMR MODE" exchanged: the rule came out the other way round. A wrong number or name for a line of a list (four trials): the analysis stopped, because no list has that text on that line. Another word for a code or for the empty box (three trials): the layout has the other word. The two words of "Call Alert" exchanged: another rule for each. With the right table again the layout was the same.
+- **first:** the first set of held-back samples is taken away and read with the layout found without it (end of section 12).
+- **pictures:** what the analysis takes from pictures (sections 11 and 12) is a table of texts, each with the name of its picture. The texts were changed in eleven ways. Two texts of "DMR MODE" exchanged: the rule came out the other way round. A wrong number or name for a line of a list (four trials): the analysis stopped, because no list has that text on that line. Another word for a code or for the empty box (three trials): the layout has the other word. The two words of "Call Alert" exchanged: another rule for each. Ticked and not ticked exchanged for "Talk Around": no rule was found, and the field was unknown. Another ID for `All Call`: the layout has the other one. With the right table again the layout was the same.
 - A first try in the first round took away every third sample without regard to groups. The analysis then went wrong already in the parts of the file: some texts, such as the Self ID of 5Tone, were only set in two or three samples, and without them nothing shows that a text stands there. So the result depends on few samples in such places.
 - With samples taken away the analysis stopped with an error in two places, where a setting that another one depends on hadn't been found. This was mended; it doesn't change the layout from all samples.
 
@@ -212,9 +214,9 @@ Found in this way, wrong or too surely said in the third result, and corrected i
 
 - **DTMF ID, 2Tone ID and 5Tone ID of a channel** show the number of a line in the encode lists. If the list is empty, the box is empty; the third result gave `1`. If the list has other lines but not this one: unknown.
 - **2TONE Decode, R5toneBot and R5ToneEot of a channel** are also lines of a list. If the line isn't there, the box shows the first one that is. Without any line, 2TONE Decode is empty, and the other two show `customize`.
-- **Squelch Mode of a channel:** the last two choices show as `Carrier` for a digital channel without an Optional Signal. The CPS doesn't let one choose this; only imported channels have it. For the other channel types no picture shows it: unknown.
-- **Talk Around of a channel:** one picture has no tick although file and export say `On`; DMR MODE is 0 there and the channel isn't a digital one. One picture isn't enough for a rule. For this combination the reader says unknown.
-- **Call Alert of a contact:** `Online Alert` shows as `None` for a group call. Other alerts that don't fit the call type have no picture: unknown.
+- **Squelch Mode of a channel:** the last two choices show as `Carrier` for a digital channel without an Optional Signal. The CPS doesn't let one choose this; only imported channels have it. For the other channel types no picture showed it then. *Section 12 has the wider rule.*
+- **Talk Around of a channel:** one picture has no tick although file and export say `On`; DMR MODE is 0 there and the channel isn't a digital one. One picture isn't enough for a rule. For this combination the fourth result said unknown. *That was the wrong condition, see section 12.*
+- **Call Alert of a contact:** `Online Alert` shows as `None` for a group call. Other alerts that don't fit the call type have no picture: unknown. (Section 12 has the one of an `All Call`.)
 - **GPS Roaming: Zone** shows the name of the zone, not its number, and is empty if the zone isn't there.
 - **B Channel of a zone** that names a channel that isn't there: the box shows the first member. The export is empty.
 - **Content of a hot key** shows the text of the message or state, not its number, and `Off` for 0. **Digi Call Type** shows `Off` for a group call without a Call Object.
@@ -224,13 +226,13 @@ Found in this way, wrong or too surely said in the third result, and corrected i
 
 - All fields of the lines 4001 and 4002 of the channels, from the other channels.
 - Frequency and Scan of line 1 of AM Air without a record, from the other lines.
-- "Squelch Mode" and "Talk Around" with some channel types, from the pictures with the other types, where file and box agree. The layout lists them at the field ("No picture shows ..."). Where a picture shows that the box replaces another text with the same settings, nothing is taken over: so `CTCSS/DCS` for a digital channel without an Optional Signal is unknown.
+- "Squelch Mode" with some channel types and "Talk Around" with some channel types and values of DMR MODE, from the pictures with the other ones (section 12). The layout lists them at the field ("No picture shows ...").
 
 ### Not a mistake, though a picture looks different
 
 - The two boxes of a line of "Encryption Code" are empty when the window is opened again. The rule for the keys counts here: the text that was typed.
 - DTMF "PTT ID Pause Time" of 76 and more shows `Off`. The reader gives this.
-- The APRS map icon `_` lies under the lower edge of its box and can't be seen (`wanted-08-a-82`). It was looked at, and the self-test names it.
+- The APRS map icon `_` lies under the lower edge of its box and can't be seen (`wanted-08-a-82`, `random-04-78`). It was looked at, and the self-test names it.
 - Long texts in cells of tables are cut or wrapped, and so is the fourth text of "Priority Channel Select". They are compared as far as they can be seen; the rest comes from the survey and the export.
 - Some empty boxes have a thin line in them. It is the text cursor.
 - 153 pictures show the window of a line that was deleted later: the CPS opens a new, empty line there. The file has no record of it, and the reader gives no line.
@@ -242,11 +244,81 @@ The new self-test was run on the layout and the reader of the third result. It s
 
 Where the text in a record and its picture differ, the picture counts now, since the plan names the window that is read again as the judge. This is so in 17 places: 14 of difference 3, two of difference 4, and one alert of a contact (`wanted-18-c-0`, `Online Alert` in the record and `Online Reminder` in the box, like the export). They are in a table in the self-test, and its report lists them.
 
-## 12. What was compared at the end
+## 12. The fifth round: the first set of held-back samples
 
-`anytone-rdt-d578uv-selftest.py` reads records, exports and pictures in its own way and compares every value of every open file of every build; see `anytone-rdt-d578uv-selftest.txt`. No value differs. The one field for which section 10 of `anytone-rdt-d578uv-deviations.md` has its own rule, the key of "Encryption Code", is compared by this rule. Report Channel 1 to 8 are compared by name, not by the number of the choice, in the 16 samples of each build where the CPS offered all channels (section 4); the report counts them.
+After the fourth result the samples that had been held back were opened, and a second set was made and held back instead (`anytone-rdt-d578uv-deviations.md`, section 17). The first set is open since then: `random-01` to `random-24`, with random values in every window, and `edited-01` to `edited-12`, which were edited afterwards, all from the main build; and 12 of them each from the second and the control build. In the bundle they are under `first-set`.
+
+These samples tested the fourth result once, before anything was changed. Now they are used in the analysis and in the self-test like all others, so **they are no evidence any more for the result as it is now**. What still says something is the control `first` (at the end of this section).
+
+### The fourth result on samples that it hadn't seen
+
+The unchanged reader, layout and self-test of the fourth result were run on the first set alone.
+
+| | main | second | control |
+|---|---|---|---|
+| files, all read | 36 | 12 | 12 |
+| exported lists compared | 864 | 288 | 288 |
+| entries in windows compared | 17,884 | 4,859 | 4,859 |
+| pictures of windows and tables | 2,285 | 609 | 609 |
+
+In the pictures: 29,225 boxes, 56,308 cells of tables, 1,092 letters of the power-on display, 3,021 ticks. The reader had no note about an unexpected byte in any file. The title of the main window had the range that the reader gives, 60 times.
+
+**No cell of an export was wrong.** 25 were unknown, besides those of the columns that are unknown in every file and of "Call Object TG/DMR ID" (section 5). In the windows two things were wrong and four unknown. The self-test reported more; the rest of its list was its own mistakes. All of it, one by one:
+
+| what the self-test said | how often | what it was |
+|---|---|---|
+| Channel: Talk Around(Simplex): the reader has a tick, the box doesn't | 1 picture (`random-13-30`) | **wrong**, see below |
+| Digital Contact List 1: Call Type and TG/DMR ID: `All Call` and `16777215`; the box has `Group Call` and nothing | 3 pictures, one sample in three builds (`edited-02-0`), listed as empty text, as one drawing with two texts, and as a drawing that is too narrow | **wrong**, see below |
+| Channel: Squelch Mode unknown, the box shows something | 7 pictures | unknown, now settled |
+| Channel: Talk Around(Simplex) unknown | 19 pictures | unknown, now settled but for a rest |
+| Digital Contact List 1: Call Alert unknown | 12 pictures | unknown, now settled |
+| Other: Language unknown | 37 pictures | still unknown |
+| export of APRS, column "APRS Symbol Table" unknown | 25 cells | unknown, now settled |
+| GPS Roaming: Zone: number of the choice | 86 entries | not a mistake of the reader: the record has the number of a visible row |
+| 5Tone Setting: Information Function Name: the record has a text, the reader none | 9 entries: `random-03`, `-07`, `-23` in three builds | not a mistake: the box is empty with `Msg Group`; the text in the record is that of the box beside it (section 11). The self-test knew this for the older samples only |
+| Channel: Talk Around(Simplex) on line 3: the record has a value, the reader no line | 3 entries: `edited-12` in three builds | not a mistake: the line was moved away by an edit, and the export doesn't have it either |
+| APRS: APRS Map Icon: the reader has `_`, the box shows nothing | 8 pictures | not a mistake: the sign lies under the lower edge of the box (section 11) |
+| four remarks of the self-test on the layout (words of two fields, form of values on lines without a record) | | came only from the small number of samples; with all samples they are gone |
+
+191 pictures show the window of a line that isn't there any more.
+
+### What decides it
+
+Each case was looked at in all pictures of the old and the new samples together. The numbers are those of the main build.
+
+- **Squelch Mode.** The fourth result had `Carrier` instead of the last two choices only for digital channels, since the only two pictures were of digital ones. Six pictures show it now, with `A-Analog` (`edited-07-12`), `D-Digital` (`random-20-30`, `random-06-30`, `wanted-08-commercial-8-35`, `wanted-08-c-35`) and `A+D TX A` (`edited-04-12`); in the last one `Optional Signal` is the text that is replaced. So the type of the channel doesn't matter: all three choices with an Optional Signal in their name show as `Carrier` if Optional Signal is `Off`. `CTCSS/DCS` shows as it is, for a digital channel too (`random-11-32`). Not every choice was seen with every type; the layout lists what is taken over from the other types. With CTCSS/DCS Decode `Off` and another choice than `Carrier` there is still no picture: unknown.
+- **Talk Around.** The fourth result had one picture without its tick (`wanted-08-alias-37`) and gave unknown for the combination of DMR MODE and Channel Type of this channel. That was the wrong condition: the new samples have ticks with every DMR MODE and every Channel Type, also with this combination. There is one more picture without its tick, `random-13-30`, and it has another combination. What these two have in common in the file is a large distance between Receive and Transmit Frequency: 67.4125 MHz and 249.08125 MHz. But the ticks of `random-10-30` (269.9875 MHz) and `random-06-32` (282.8875 MHz) are there. All 36 other pictures with `On` have their tick; the largest distance among them is 47.375 MHz (`edited-10-9`). So the reader gives the tick up to this distance, and unknown beyond it.
+  There is a sign that the two pictures aren't about the file at all. In both samples the record says that the box looked as it did before `OK`, when it was ticked. These are the only two places among all ticks of channels where record and picture don't agree. But the picture is what counts, and nothing in the file tells such a case from the others. Up to 47.375 MHz none has happened in 36 pictures; that is all that can be said. `random-13` line 1 and `wanted-08-alias` line 3 are named as **exceptions that no rule explains**.
+- **Call Alert of a digital contact.** `Online Alert` with `All Call` shows `None`, as with `Group Call` (`random-07-70`, `random-16-70`, `random-17-71`, `random-23-70`, `edited-02-0`). `Ring` and `Online Reminder` with these two types have no picture, and in the window Contact/Talk Groups `Online Alert` with `All Call` has none either: unknown, as before. It isn't taken over from the digital contacts, since there a picture shows that the box replaces a text.
+- **An `All Call` behind a missing line.** `edited-02-0` shows line 3 of the digital contacts. Line 2 was deleted before. File and export have `All Call` and `16777215`; the box has `Group Call` and an empty ID, in all three builds. The 15 other pictures of an `All Call` in this list have no missing line in front, and show what the file has. Contacts of the other two types behind a missing line are right in all pictures (for example `wanted-08-c-73`, `wanted-08-d-74`), and so is an `All Call` behind one in Contact/Talk Groups (`wanted-08-c-66`). One sample is no rule: the reader gives unknown for the two boxes of an `All Call` with a missing line in front, and the layout names the sample. The export isn't touched by this.
+- **APRS Symbol Table.** The analysis had read the column of the export as a table with the nine codes that were seen. With 17 codes, all of which are the letter itself, it is a letter, as the field in the window was already.
+- **GPS Roaming: Zone.** The drop-down has all zones and one empty choice. It shows eight rows, and if there are more zones, the record has the number of the row and says that there are eight choices. So this number isn't used for the comparison and for the analysis. The line itself is compared with the export and the text with the picture. The self-test only looks whether the row can be one of that line.
+- **PTT ID Pause Time** of the DTMF window: four records count 9, 60, 81 and 170 choices instead of 247; the list was read while it was being filled. The numbers of the choices fit the reader. The analysis doesn't use them.
+- **Priority Channel 1** of a scan list: code 1 (`Current Channel` in the window) gives an empty cell for the two frequencies of the export. The fourth result gave the same, but called it a missing line.
+
+In the analysis these facts are in the table of texts read from pictures (`SHOWN`) and in the names of the settings that are tried (`DEPENDS`). It finds the limit of 47.375 MHz and the conditions itself, from the pictures and the bytes. It has two new kinds of condition: a distance that is larger than a limit, and a missing line in front.
+
+### The older gaps
+
+The boxes and lines that were unknown or taken over before were looked for in the pictures of the first set. Besides those above there is no new picture for any of them: none of the lines 4001 and 4002 of the channels, none of a field that names a missing line in one of the open cases of section 10, none of line 1 of AM Air without a record. They stay as they were.
+
+### The self-test
+
+It reads the first set too, and its report has separate lines for it. A letter that is changed for one of the same width went unnoticed too often now, because many texts occur only once. So the self-test measures a second thing: how much ink a drawing has. It is the sum of the ink of its letters, just as its width is the sum of their widths. All 8,983 texts that can be measured fit; some letters reach into the next one, and less ink is allowed for those. Of 4,000 texts with one letter changed the self-test notices 3,765; the fourth one noticed 3,444.
+
+### Would it have been found without these samples?
+
+The control `first` takes the first set away with its pictures, finds the layout again, and reads the first set with it. This is the state before these samples were seen, with the analysis as it is now. All 413 settings are found at the same place; one has fewer known codes, and two columns of the scan lists lack the code of `Current Channel`. Of the 793,252 values of the 36 samples of the main build, 1,287 are unknown instead of a value: Talk Around 1,021, Squelch Mode 258, Call Alert 6, and the two boxes of `edited-02`. **None is another value**, but for the note about a missing line (`missing_lines`) at 20 first priority channels with `Current Channel`; the cells are the same. For Talk Around the limit is lower then, since the pictures that are left have no larger distance with a tick. So the places and codes don't depend on the first set. The rules for boxes do.
+
+This isn't a blind test: the analysis was changed after the first set had been seen.
+
+## 13. What was compared at the end
+
+`anytone-rdt-d578uv-selftest.py` reads records, exports and pictures in its own way and compares every value of every open file of every build; see `anytone-rdt-d578uv-selftest.txt`. No value differs. The one field for which section 10 of `anytone-rdt-d578uv-deviations.md` has its own rule, the key of "Encryption Code", is compared by this rule. Of "GPS Roaming: Zone" the number of the choice is compared only where the record doesn't count the visible rows (section 12). Report Channel 1 to 8 are compared by name, not by the number of the choice, in the 16 samples of each build where the CPS offered all channels (section 4); the report counts them.
 
 The records of `wanted2-*` have the texts that the boxes showed after the file was opened again. All 397 are compared: 383 with the value of the reader, and 14 are from windows of a line that doesn't exist any more, where the reader must not have that line.
+
+The first set is compared like the others; the report has its own lines for it.
 
 Files that the second and the control build opened and saved have no pictures of their own. They are compared with the records and exports, and byte for byte with the files of the main build.
 
@@ -254,7 +326,8 @@ What no part compares with a picture: the lists of members and the text of a mes
 
 ## Unknown, or only likely
 
-- Everything under "still open" in section 10, and the cases of section 11 that no picture shows. The layout names each of these fields with its condition ("Where a value can be unknown"), and the reader gives `unknown`.
+- Everything under "still open" in section 10, and the cases of sections 11 and 12 that no picture shows or that the pictures don't settle. The layout names each of these fields with its condition ("Where a value can be unknown"), and the reader gives `unknown`.
+- Talk Around with `On`, if the two frequencies are more than 47.375 MHz apart, and a digital contact with `All Call` behind a missing line (section 12).
 - PTT ID Pause Time of the DTMF window: codes of 76 and more are shown as `Off` by the CPS after opening; the reader does the same.
 - The columns called likely in the layout: two APRS columns with two values each, and two of the hot keys ("Call Object Call Type" and "Digi Call Type"), of which few values were seen.
 - DTMF Self ID: every sample has exactly three letters, because the CPS fills a shorter one up itself (`1` becomes `100`). So nothing shows whether a shorter text would be closed by a 0 or filled up in the file. The layout says so. It is the only text of this kind.
@@ -264,10 +337,12 @@ What no part compares with a picture: the lists of members and the text of a mes
 
 In the order of how likely it seems:
 
-1. **Language and the three constant columns.** They are unknown in every file, so they count as not solved.
+1. **Language and the three constant columns.** They are unknown in every file, so they count as not solved. So were they in the first set.
 2. **A field that names a line that isn't there, in one of the open cases of section 10.** The reader says unknown. The `edited-*` samples can get there by a list that loses its last member, or by a channel that is moved or put in while an Emergency Channel names its old line.
-3. **A box that depends on a second setting**, in a combination that no picture of an open sample has. Eight such boxes are known (section 11); the layout names what is unknown and what is taken over. That there is a ninth can't be ruled out: a picture only shows the combinations that its sample has. The most exposed are channels that were imported with values that the window itself doesn't let one set.
-4. **Channel VFO A and B.** No picture shows their windows. Their values are taken over from the other channels.
-5. **Names of AM Air behind gaps**: right in all open samples, but the CPS changes them again when the file is saved once more.
-6. **Numbers and texts at limits that no open sample reached.** The reader reads a text that is longer than any seen only if one way fits the whole file, and says so in `notes`.
-7. **Call Object TG/DMR ID of hot keys**: unknown wherever there is no channel with the number of the key.
+3. **A box that depends on a second setting**, in a combination that no picture of an open sample has. Ten such boxes are known (sections 11 and 12); the layout names what is unknown and what is taken over. That there is another one can't be ruled out: a picture only shows the combinations that its sample has. The first set had two that no older sample showed. The most exposed are channels that were imported with values that the window itself doesn't let one set.
+4. **Talk Around without its tick.** Two of 40 pictures show the box otherwise than the file, and nothing in the file explains it (section 12). Both have frequencies far apart, and there the reader says unknown. If it isn't the distance, the same can happen with nearer frequencies, and then the reader's tick is wrong.
+5. **An edited list of digital contacts.** What a window shows behind a missing line is known from few pictures (section 12).
+6. **Channel VFO A and B.** No picture shows their windows. Their values are taken over from the other channels.
+7. **Names of AM Air behind gaps**: right in all open samples, but the CPS changes them again when the file is saved once more.
+8. **Numbers and texts at limits that no open sample reached.** The reader reads a text that is longer than any seen only if one way fits the whole file, and says so in `notes`.
+9. **Call Object TG/DMR ID of hot keys**: unknown wherever there is no channel with the number of the key.

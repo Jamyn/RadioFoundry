@@ -9,7 +9,8 @@ A third argument chooses parts, for example 1 (compare), 67 (the comparison itse
 
 It reads the records and exports in its own way and shares no code with anytone-rdt-d578uv-analyse.py. The reader is anytone-rdt-d578uv-decode.py beside this file, used through its function decode(), and through its command line in the last part.
 What counts (plan and bundle notes): the export; where there is none, the window that was opened again (`read_again`, or the texts of its boxes in `shown`); for the three keys the text that was typed. Exact text, nothing trimmed. Where the text of a record and the picture of the same box don't agree, the picture counts: it is the window itself.
-Part 8 reads the pictures of all windows and tables that were opened again, without any of the reader's words: it compares drawings, not letters. The same drawing has to go with the same text, an empty box with an empty text, a tick with a tick, and the width of a drawing with the sum of the widths of its letters, which it learns from all of them.
+Part 8 reads the pictures of all windows and tables that were opened again, without any of the reader's words: it compares drawings, not letters. The same drawing has to go with the same text, an empty box with an empty text, a tick with a tick, and the width and the ink of a drawing with the sums of those of its letters, which it learns from all of them.
+The open samples are those in main, second, control, opened-by-*, and in the same folders under first-set: random-* and edited-*, which were held back once and have values in all windows.
 Exit code 0: no difference that isn't listed as explained, and all tests of the comparison passed; 1 otherwise.
 """
 import sys, os, re, json, copy, zlib, random, hashlib, tempfile, itertools, subprocess, collections, importlib.util
@@ -66,16 +67,19 @@ PICTURES = {
 
 for _k, _line in [(('wanted-16-every-second', 12), 11)] + [(('wanted-16-' + n, k), k - 1) for n, ks in (('half', (6, 12, 15)), ('less', (3, 6, 9, 12, 15)), ('one', (3, 6, 9, 12, 15))) for k in ks]:   # Msg Group: the box is empty; the record has the text of the box Information ID there
     PICTURES[_k] = ('5Tone Setting', _line, {'Information Function Option': 'Msg Group', 'Information Function Name': ''})
+IN_EVERY_BUILD = {('random-03', 77): 1, ('random-07', 77): 1, ('random-23', 77): 1}   # the same samples with the same pictures in all three builds
+for _k, _line in IN_EVERY_BUILD.items():
+    PICTURES[_k] = ('5Tone Setting', {'random-03': 8}.get(_k[0], _line), {'Information Function Option': 'Msg Group', 'Information Function Name': ''})
 PICTURES['wanted-18-c', 0] = ('Digital Contact List 1', 3, {'Call Alert': 'Online Reminder'})
 for _k in (('wanted-08-alias', 83), ('wanted-08-b', 82)):   # so in the picture; the record has the word that was looked for in the drop-down, in the spelling of the survey
     PICTURES[_k][2]['Analog Emergency Alarm'] = 'Transpond+Backgound'
 
 
-def pictures_count(name, facts):
+def pictures_count(name, facts, main=True):
     """where a record has another text than its picture, the picture counts: [(field, line, record, picture)]"""
     got = []
     for (n, k), (w, line, boxes_) in PICTURES.items():
-        if n == name:
+        if n == name and (main or (n, k) in IN_EVERY_BUILD):
             for f, t in boxes_.items():
                 have = facts.get((w + ': ' + f, line))
                 if isinstance(have, str) and have != t:
@@ -84,11 +88,11 @@ def pictures_count(name, facts):
     return got
 
 
-def seen_in_pictures(name, out):
+def seen_in_pictures(name, out, main=True):
     """(field, line, picture, box, reader) for the values above"""
     got = []
     for (n, k), (w, line, boxes) in PICTURES.items():
-        if n == name:
+        if n == name and (main or (n, k) in IN_EVERY_BUILD):
             for f, t in boxes.items():
                 g = find(out, w + ': ' + f, line)
                 got.append((w + ': ' + f, line, '%s-%d.png' % (n, k), t, g['text'] if isinstance(g, dict) and 'text' in g else g))
@@ -97,6 +101,24 @@ def seen_in_pictures(name, out):
 
 # Words that the survey writes in another way than the box (pictures sweep-windows-003-16, sweep-windows-002-16; whole numbers that it leaves out in a row are found by part 8)
 IN_THE_BOX = {('Alarm Setting: Analog Emergency Alarm', 'Transpond+Background'): 'Transpond+Backgound', ('Alarm Setting: Digital Emergency Alarm', 'Transpond+Background'): 'Transpond+Backgound'}
+
+
+FIRST_SET = 'first-set'   # deviations, section 17: 36 samples of the main build (random-*, edited-*) and 12 each of the two others that were held back once and are open now, in folders of their own
+
+
+def where_is(root, st, kind, name=''):
+    """a file of a sample: in the folder of its build, or of its build in the first set"""
+    p = os.path.join(root, st, kind, name)
+    return p if os.path.exists(p) else os.path.join(root, FIRST_SET, st, kind, name)
+
+
+def names_of(root, st, kind):
+    """all names in the folder of the build and in that of the first set"""
+    return sorted({x for d in (os.path.join(root, st, kind), os.path.join(root, FIRST_SET, st, kind)) if os.path.isdir(d) for x in os.listdir(d)})
+
+
+def in_first(root, st, name):
+    return not os.path.exists(os.path.join(root, st, 'samples', name + '.rdt'))
 
 
 def survey(root):
@@ -231,6 +253,10 @@ def entered(rec, exports):
                 out[k] = {'text': (lead + lists_then(rec, exports, when[k])(l, 'AD')[0] + tail)[v[0]], 'all': True}
             elif later:
                 lost.add((k, json.dumps(out.pop(k))))
+    for k in out:   # an edit moved or emptied the line: the export doesn't have it, and the window opens there with the values of a new line
+        l = next((l for l, x in LISTS.items() if x == k[0].split(': ')[0] and l in exports), None)
+        if l and str(k[1]) not in {x[0] for x in exports[l][1:]}:
+            out[k] = None
     for r in rec.get('shown') or []:   # bundle notes, "The samples wanted2-*": the texts of the boxes after the file was opened again count, not what was chosen before the lists were edited
         w = r['tab'] if r['window'] == 'optional' else WINDOWS[r['window']]
         l = next((l for l, x in LISTS.items() if x == w and l in exports), None) if r['window'] != 'optional' else None
@@ -310,6 +336,17 @@ def show(v):
     return json.dumps(v, ensure_ascii=False)
 
 
+ROWS = {'GPS Roaming: Zone': ('Zone', 1)}   # source: the pictures of this window and its records: the drop-down offers the zones and one empty choice, and where they are more than 8, the record counts the 8 rows that it shows
+
+
+def a_row(name, v, g, out):
+    """the record has the number of a visible row of a longer list: does the choice of the reader fit it? The line itself is compared by the export and by the picture"""
+    if name not in ROWS or not isinstance(v, list) or not isinstance(g, dict) or g.get('choice') is None:
+        return False
+    all_ = len(out['lists'][ROWS[name][0]]['lines']) + ROWS[name][1]
+    return v[1] == 8 < all_ and 0 <= g['choice'] - v[0] <= all_ - v[1]
+
+
 def compare(out, exports, facts, cells, friends, judge, texts):
     """-> (list of (field, expected, got)), counters: field -> set of values"""
     wrong, seen, unknown, over = [], collections.defaultdict(set), collections.Counter(), []
@@ -336,6 +373,9 @@ def compare(out, exports, facts, cells, friends, judge, texts):
     for (name, line), v in list(facts.items()) + list(cells.items()):
         g = find(out, name, line)
         ok = same(name, v, g, texts) if g is not None else v is None
+        if not ok and a_row(name, v, g, out):
+            ok = True
+            seen['(number of a row of the drop-down) ' + name].add(show(v))
         if v is None:   # a line that was emptied
             v = 'no such line'
         if ok:
@@ -394,7 +434,7 @@ def columns_named(out):
 
 def range_shown(root, st, name, out):
     """the title of the main window has the range of the frequency mode; its line breaks count"""
-    p = os.path.join(root, st, 'records', name + '.json')
+    p = where_is(root, st, 'records', name + '.json')
     title = (json.load(open(p, encoding='utf-8')).get('title') or [''])[-1] if os.path.exists(p) else ''
     m = re.match(r'[^\[]*\[[^:\]]*:([^\]]*)\]', title)
     have = out['file']['frequency_mode']
@@ -402,9 +442,9 @@ def range_shown(root, st, name, out):
 
 
 def expected(root, st, name):
-    d = os.path.join(root, st, 'exports', name)
+    d = where_is(root, st, 'exports', name)
     E = {f[:-4]: rows(os.path.join(d, f)) for f in sorted(os.listdir(d)) if f.upper().endswith('.CSV')} if os.path.isdir(d) else {}
-    p = os.path.join(root, st, 'records', name + '.json')
+    p = where_is(root, st, 'records', name + '.json')
     rec = json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}
     facts, lost = entered(rec, E)
     return E, facts, lost, *tables(rec, E)
@@ -431,13 +471,13 @@ def unknowns(out):
 
 def job(x):
     st, name = x
-    out = reader.decode(LAYOUT, open(os.path.join(ROOT, st, 'samples', name + '.rdt'), 'rb').read())
+    out = reader.decode(LAYOUT, open(where_is(ROOT, st, 'samples', name + '.rdt'), 'rb').read())
     out = json.loads(json.dumps(out))
     E, facts, lost, cells, friends = expected(ROOT, st, name)
-    other = pictures_count(name, facts) if st == 'main' else []
+    other = pictures_count(name, facts, st == 'main') if st in ('main', 'second', 'control') else []
     seen = {True: {}, False: {}, 'names': set(), 'all': set()}
     lines_without_record(st, name, out, seen)
-    return (other, columns_named(out), range_shown(ROOT, st, name, out), seen), st, name, *compare(out, E, facts, cells, friends, JUDGE, TEXTS), lost, len(E), len(facts), sum(isinstance(v, dict) and 'shown' in v for v in facts.values()), collections.Counter(k[0] for k, v in facts.items() if isinstance(v, dict) and v.get('all')), out['notes'], together(out), seen_in_pictures(name, out) if st == 'main' else [], unknowns(out)
+    return (other, columns_named(out), range_shown(ROOT, st, name, out), seen), st, name, *compare(out, E, facts, cells, friends, JUDGE, TEXTS), lost, len(E), len(facts), sum(isinstance(v, dict) and 'shown' in v for v in facts.values()), collections.Counter(k[0] for k, v in facts.items() if isinstance(v, dict) and v.get('all')), out['notes'], together(out), seen_in_pictures(name, out, st == 'main') if st in ('main', 'second', 'control') else [], unknowns(out)
 
 
 def start(root, layout):
@@ -632,12 +672,12 @@ GRIDS = {(55, 138, 221, 368): ('lists', '2Tone decode', ['2Tone decode: 1st Tone
 def look(x):
     """all pictures of one sample: [(kind, field, what the reader says, drawing, cut off?, where)]"""
     st, name, pics, more = x
-    out = reader.decode(LAYOUT, open(os.path.join(ROOT, st, 'samples', name + '.rdt'), 'rb').read())
+    out = reader.decode(LAYOUT, open(where_is(ROOT, st, 'samples', name + '.rdt'), 'rb').read())
     plain = lambda v: v if not isinstance(v, dict) else None if 'unknown' in v else v['text']
     got, short = [], lambda d: d and (d[1], hashlib.md5(b'%d,%d|' % (d[1], d[2]) + d[3]).hexdigest(), (d[2], d[3].count(b'|')))
     by_line = {(k, r['line']): v for part in ('lists', 'tables') for l in out[part].values() for r in l['lines'] for k, v in r.get('fields', {}).items()}
     for p, win, tab, row, no in pics:
-        w, h, R = png(os.path.join(ROOT, st, 'pictures', p))
+        w, h, R = png(where_is(ROOT, st, 'pictures', p))
         head, at = PLACES.get((win, tab), ('', {}))
         for bx, by, bw, bh in boxes(R, w, h) if (win, tab) in PLACES else ():
             if (win, tab, bx, by) in LETTERS_AT:
@@ -669,7 +709,10 @@ def look(x):
             d = drawing(R, bx, by, room, bh)
             if d and bh == 21 and not arrow:
                 d = d[0], d[1], d[2] - 1, d[3]
-            got.append(('box', f, plain(v), short(d), bool(d) and (d[0] + d[1] >= room - 3 or d[0] <= 0), p))
+            edge = bool(d) and (d[0] + d[1] >= room - 3 or d[0] <= 0)
+            got.append(('box', f, plain(v), short(d), edge, p))
+            if d and not edge and d[2] + d[3].count(b'|') < bh - 3:   # else the lower edge of the box cuts off a part of letters like g
+                got.append(('ink', f, plain(v), (short(d), sum(d[3]) - 124 * d[3].count(b'|')), False, p))
         for k, cells in enumerate(grid(R, w, h) if (win, tab) not in PLACES or win in ('5tone', '2tone') else ()):
             kind = GRIDS.get(tuple(c[0] - 2 for c in cells))
             if kind is None:
@@ -690,12 +733,11 @@ def look(x):
 def all_pictures(root):
     """(set, sample, [(picture, window, tab, row, number)], None) for everything that was opened again"""
     for st in SETS:
-        d = os.path.join(root, st, 'pictures')
-        if not os.path.isdir(d):
+        there, used, jobs = set(names_of(root, st, 'pictures')), set(), {}
+        if not there:
             continue
-        there, used, jobs = set(os.listdir(d)), set(), {}
-        for name in (f[:-4] for f in sorted(os.listdir(os.path.join(root, st, 'samples')))):
-            p = os.path.join(root, st, 'records', name + '.json')
+        for name in (f[:-4] for f in names_of(root, st, 'samples')):
+            p = where_is(root, st, 'records', name + '.json')
             rec = json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}
             for k, r in enumerate(rec.get('read_again') or []):
                 q = '%s-%d.png' % (name, k)
@@ -750,17 +792,27 @@ def off(wide, t, w):
     return w - sum(wide[n] for n in names) if all(n in wide for n in names) else None
 
 
-def learn(texts):
+INK = 8      # the shades (0 to 6 for each colour of each pixel) of a drawing, added up, are those of its letters, up to a few
+TOUCH = 'fZtT#LYj', 36   # letters that reach into the one next to them: there some is missing
+
+
+def ink_fits(ink, t, n):
+    """has a drawing as much ink as its text? None: a letter that isn't known"""
+    o = off(ink, t, n)
+    return None if o is None else -(TOUCH[1] if set(t) & set(TOUCH[0]) else INK) <= o <= INK
+
+
+def learn(texts, limits=(12, 4, 2, 2)):
     """the widths of the letters, without the texts that don't fit"""
     good = texts
-    for limit in (12, 4, 2, 2):
+    for limit in limits:
         wide = letters_wide(good)
         good = [x for x in texts if abs(off(wide, *x) or 0) < limit and all(n in wide for n in [('first', x[0][0])])]
     return letters_wide(good)
 
 
-# source: this picture, looked at: the sign "_" lies on the lowest line of its box, and the edge of the box covers it
-LOOKED_AT = {('main', 'wanted-08-a-82.png', 'APRS: APRS Map Icon')}
+# source: the pictures wanted-08-a-82 and those of six samples of the first set, looked at: the sign "_" lies on the lowest line of its box, and the edge of the box covers it
+LOOKED_AT = {('APRS: APRS Map Icon', '_')}
 ROOM = 2.5   # pixels; with the right texts nearly all are off by less than 1
 
 
@@ -769,13 +821,13 @@ def pictures_part(root, pool, say):
     jobs = sorted(all_pictures(root), key=lambda x: -len(x[2]))
     bad, n, kinds, silent, noline, blind = False, collections.Counter(), collections.Counter(), collections.defaultdict(list), collections.Counter(), collections.Counter()
     empty, ticks, drawn = collections.defaultdict(list), collections.defaultdict(list), {'box': collections.defaultdict(lambda: collections.defaultdict(list)), 'cell': collections.defaultdict(lambda: collections.defaultdict(list)), 'letter': collections.defaultdict(lambda: collections.defaultdict(list))}
-    every, fields, later = [], set(), []
+    every, fields, later, inks = [], set(), [], collections.defaultdict(list)
 
     def put(kind, field, t, d, edge, where):
         drawn[kind][d][t, edge].append(where)
         every.append((kind, field, t, d, edge))
     for st, name, got in pool.imap(look, jobs, chunksize=4):
-        n[st] += len({x[5] for x in got})
+        n[st + (' (first set)' if in_first(root, st, name) else '')] += len({x[5] for x in got})
         for kind, f, v, d, edge, p in got:
             field, where = re.sub(r', line \d+$', '', f) if kind == 'cell' else f, '%s/%s, %s' % (st, p, f)
             if kind == 'no line':
@@ -783,6 +835,10 @@ def pictures_part(root, pool, say):
                 continue
             if kind == 'no grid':
                 blind[f] += 1
+                continue
+            if kind == 'ink':
+                if v is not None and v.strip():
+                    inks[v.strip(), d].append(where)
                 continue
             fields.add(field)
             kinds[kind] += 1
@@ -794,13 +850,14 @@ def pictures_part(root, pool, say):
                 if v is not d:
                     ticks[field].append((where, 'ticked' if d else 'not ticked'))
             elif not d or not v.strip():
-                if bool(d) != bool(v.strip()) and (st, p, f) not in LOOKED_AT:
+                if bool(d) != bool(v.strip()) and (f, v) not in LOOKED_AT:
                     empty[field].append((where, v, 'nothing' if not d else 'something'))
             elif kind == 'cell':
                 later.append((kind, field, v.strip(), d, edge, where))
             else:
                 put(kind, field, v.strip(), d, edge, where)
     wide = learn(sorted({(t, d[0]) for d, x in drawn['box'].items() for t, edge in x if not edge}))
+    ink, dark = learn(sorted({(t, n) for t, (d, n) in inks}), (60, 20, 10, 6)), {d: n for t, (d, n) in inks}
     for kind, field, t, d, edge, where in later:   # the letters of the tables are those of the boxes
         o = off(wide, t, -edge)
         put(kind, field, t, d, edge is True or ' ' in t and o is not None and o < 3, where)
@@ -852,6 +909,12 @@ def pictures_part(root, pool, say):
         close = [abs(off(wide, *x) or 0) for x in T]
         say('      widths of %d different texts in %s: %d within 1 pixel of the sum of their letters, %d within %s' % (len(T), {'box': 'boxes', 'cell': 'tables'}[kind], sum(o <= 1 for o in close), sum(o <= ROOM for o in close), ROOM))
     told('d) Drawings that are wider or narrower than the letters of the text', narrow, lambda v: '%s: %s, %s' % (v[0], show(v[1]), 'letters seen nowhere else' if v[2] is None else '%+.0f pixels' % v[2]))
+    pale = collections.defaultdict(list)
+    for (t, (d, n_)), v in inks.items():
+        if ink_fits(ink, t, n_) is False:
+            pale[v[0].split(', ', 1)[1]] += [(w, t, off(ink, t, n_)) for w in v]
+    say('      ink of %d different texts in boxes: %d within 2 of the sum of their letters' % (len(inks), sum(abs(off(ink, t, n_) or 0) <= 2 for t, (d, n_) in inks)))
+    told('   Drawings with more or less ink than the letters of the text', pale, lambda v: '%s: %s, %+.0f' % (v[0], show(v[1]), v[2]))
     say('   e) The box shows something and the reader says "unknown": ' + ('; '.join('%s: %d (for example %s)' % (k, len(v), v[0].split(',')[0]) for k, v in sorted(silent.items())) or 'none'))
 
     # would another text be noticed?
@@ -871,11 +934,11 @@ def pictures_part(root, pool, say):
                 o = off(wide, t, d[0])
                 known = {u for (u, edge), w in drawn[kind][d].items() if not edge and len(w) > 1} - {t}
                 like = size.get((kind, t, d[0], d[2]))   # the same text in another box, as large, but drawn in another way
-                tried[what][0 if known or like and d not in like or o is None or abs(o) > ROOM else 1] += 1
+                tried[what][0 if known or like and d not in like or o is None or abs(o) > ROOM or d in dark and ink_fits(ink, t, dark[d]) is False else 1] += 1
     say('   f) Would a wrong text be noticed? 4000 drawings, each with other texts:')
     for what, (a, b) in sorted(tried.items()):
         say('      %s: %d noticed, %d not' % (what, a, b))
-    bad |= any(a < 4 * b for a, b in tried.values())   # a letter for another one of the same width isn't noticed where the drawing is seen only once; such texts were typed, and the records have them
+    bad |= any(a < 4 * b for a, b in tried.values())   # a letter for another one of the same width and nearly the same ink isn't noticed where the drawing is seen only once; such texts were typed, and the records have them
     return bad
 
 
@@ -1028,7 +1091,7 @@ def main(argv):
     bad = False
     print('SPDX-License-Identifier: MIT\nCopyright (c) 2026 The RadioFoundry Authors\n')
     print('Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by anytone-rdt-d578uv-selftest.py; two runs write the same.\n')
-    every_file = [(s, f[:-4]) for s in SETS for f in sorted(os.listdir(os.path.join(root, s, 'samples')))]
+    every_file = [(s, f[:-4]) for s in SETS for f in names_of(root, s, 'samples')]
     jobs, both = every_file if '1' in parts else [], set()
     total, values = collections.defaultdict(collections.Counter), collections.defaultdict(set)
     wrong, over, unknown, lost, notes = collections.defaultdict(list), collections.defaultdict(list), collections.Counter(), collections.Counter(), []
@@ -1047,7 +1110,7 @@ def main(argv):
                         lines[t].setdefault(k, {}).setdefault(f, e)
             lines['names'] |= ls['names']
             lines['all'] |= ls['all']
-            total[st].update(files=1, exports=ne, entries=nf, shown=ns, **{'with exports': ne > 0})
+            total[st, in_first(root, st, name)].update(files=1, exports=ne, entries=nf, shown=ns, **{'with exports': ne > 0})
             for a, b, c in w:
                 wrong[a.split(', line')[0]].append((st, name, a, b, c))
             for a, line, b, c in o:
@@ -1062,8 +1125,8 @@ def main(argv):
             for k, v in seen.items():
                 values[k] |= v
         print('1. Files read and compared\n')
-        for st, c in total.items():
-            print('   %-17s %s: %d files, all read; %d of them with exports (%d lists); %d entries in windows compared%s' % (st, SETS[st], c['files'], c['with exports'], c['exports'], c['entries'], ', %d of them as the text that a box showed when the file was open again' % c['shown'] if c['shown'] else ''))
+        for (st, first), c in sorted(total.items(), key=lambda x: (x[0][1], list(SETS).index(x[0][0]))):
+            print('   %-17s %s: %d files, all read; %d of them with exports (%d lists); %d entries in windows compared%s' % (st, SETS[st] + (', first set (held back once, open now)' if first else ''), c['files'], c['with exports'], c['exports'], c['entries'], ', %d of them as the text that a box showed when the file was open again' % c['shown'] if c['shown'] else ''))
         apart = sorted({x[0] for x in both} & set(NOT_ONE_TO_ONE))
         both = {x for x in both if x[0] not in NOT_ONE_TO_ONE}
         print('\n2. Values that differ\n')

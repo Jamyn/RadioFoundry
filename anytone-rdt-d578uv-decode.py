@@ -296,6 +296,15 @@ class File:
         r = self.lists[name].get(place)
         return None if r is None else self.value(self.L['lists'][name]['columns'][column]['enc'], r)
 
+    def met(self, w, r):
+        """a condition on another setting of the same line"""
+        if w['is'] in ('missing', 'there'):   # is a line in front of this one missing?
+            return (sum(p < r['place'] for p in self.lists[w['list']]) < r['place'] - 1) == (w['is'] == 'missing')
+        if 'than' in w:   # a distance, which counts as 0 with some codes of a second byte
+            far = self.code(w, r) > w['than'] and self.code(w['none'], r) not in w['none']['codes']
+            return far == (w['is'] == 'more')
+        return (self.code(w, r) in w['codes']) == (w['is'] == 'in')
+
     def missing(self, e, r):
         """the line that a cell names, if it isn't there and the cell shows a fixed text for it"""
         if e and e['as'] == 'ref' and e['missing'] is not None:
@@ -400,10 +409,11 @@ class File:
             return e['missing'] if t is None else t
         if a == 'shown_by':   # the box doesn't always show the text that belongs to the code: another setting says when
             t = self.value(e['of'], r)
+            fits = lambda rule: any(x == '*' or t is x or t == x for x in rule['own']) and all(self.met(w, r) for w in rule['where'])   # '*': any number
             for rule in e['rules']:
-                if any(t is x or t == x for x in rule['own']) and all((self.code(w, r) in w['codes']) == (w['is'] == 'in') for w in rule['where']):
+                if fits(rule):
                     return rule.get('shows', t)
-            raise Unknown('no sample shows what the box has for %r with these other settings' % t)
+            raise Unknown('what the box has for %r with these other settings: %s' % (t, next((x['why'] for x in e['not_seen'] if fits(x)), 'no picture shows it')))
         if a == 'refs':
             out = []
             for n in self.members(e, r):
@@ -473,7 +483,7 @@ class File:
         if r is not None and isinstance(f.get('column'), int):
             shown = lambda: self.value(self.L['lists'][r['list']]['columns'][f['column']]['enc'], r)
             choice = e and e['as'] == 'choice' and e.get('texts')
-            if not e or e['as'] == 'choice' and not choice or f.get('same_words') and not choice and e['as'] != 'tick':
+            if not e or e['as'] == 'choice' and not choice or f.get('same_words') and not choice and e['as'] not in ('tick', 'shown_by'):
                 return shown()
             if choice and f['same_words']:   # the window and the export use the same words
                 t = shown()

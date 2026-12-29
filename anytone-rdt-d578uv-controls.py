@@ -9,6 +9,7 @@ files:   in every file three bytes are put in near the beginning, two bytes of s
 records: in all records the names of two settings are exchanged, the values of a third are shuffled among its samples, and all samples of a fourth are taken away. The first two have to change places, the others must not be found.
 fewer:   every second sample is taken away, but for those of the groups single, text, number, cell, needed and program: many texts were only ever set in one or two of these, and without them the analysis can't know that a text stands there (it then stops or loses its way; that was tried).
          What is still found should be the same, or be marked as likely. Then the samples that were taken away are read with the layout found without them.
+first:   all samples of the first set (random-*, edited-*; they were held back once) are taken away, with their pictures. Then they are read with the layout found without them, as if they had never been seen.
 pictures: the texts that were read from the pictures (table SHOWN of the analysis) are changed in several ways, one after the other. A wrong text has to stop the analysis, a text that is changed everywhere has to change the layout.
 """
 import sys, os, re, json, copy, random, gc, io, collections, difflib, importlib.util
@@ -58,7 +59,8 @@ AWAY = 'Record: Record Function'
 # (window, field), {text: the text put in its place}, what has to happen
 READ_WRONG = [(('Channel', 'DMR MODE'), {'Repeater': 'DMO/simplex', 'DMO/simplex': 'Repeater'}, 'the two texts change places'), (('Channel', 'DTMF ID'), {'2': '4'}, 'stop'), (('GPS Roaming', 'Zone'), {'ZONE ALPHA': 'ZONE GAMMA', 'ZONE GAMMA': 'ZONE ALPHA'}, 'stop'),
               (('Zone', 'B Channel'), {'STORK 13': 'STORK 14'}, 'stop'), (('Hot Key', 'Content'), {'STATE NO 4': 'Hot text number 3', 'Hot text number 3': 'STATE NO 4'}, 'stop'), (('ARC4 Encryption Code', 'No.'), {'Off': 'None'}, 'the other word'),
-              (('2Tone decode', '2nd Tone Frequency[Hz]'), {'': '-'}, 'the other word'), (('Channel', 'R5toneBot'), {'customize': 'own'}, 'the other word'), (('Contact/Talk Groups', 'Call Alert'), {'None': 'Ring', 'Ring': 'None'}, 'another rule for each')]
+              (('2Tone decode', '2nd Tone Frequency[Hz]'), {'': '-'}, 'the other word'), (('Channel', 'R5toneBot'), {'customize': 'own'}, 'the other word'), (('Contact/Talk Groups', 'Call Alert'), {'None': 'Ring', 'Ring': 'None'}, 'another rule for each'),
+              (('Channel', 'Talk Around(Simplex)'), {'ticked': 'not ticked', 'not ticked': 'ticked'}, 'no rule'), (('Digital Contact List 1', 'TG/DMR ID'), {'16777215': '16777216'}, 'the other number')]
 
 
 def read_wrong(A, say):
@@ -73,7 +75,10 @@ def read_wrong(A, say):
             try:
                 run(trial)
                 e = trial.find(key)[0]['enc']
-                got = 'found: ' + ('; '.join('%s%s -> %s' % (' or '.join(map(str, r['own'])), ''.join(', %s %s %s' % (w['by'], 'not' if w['is'] == 'not' else 'is', '/'.join(w['texts'].get(str(c), str(c)) for c in w['codes'])) for w in r['where']), r.get('shows', 'the same')) for r in e['rules']) if 'rules' in e else json.dumps({k: e[k] for k in ('words', 'empty') if k in e}, ensure_ascii=False))
+                if e is None:
+                    say.append('%s: %s: the texts exchanged; has to happen: %s; not settled, the field is unknown' % (*key, should))
+                    continue
+                got = 'found: ' + ('; '.join('%s%s -> %s' % (' or '.join('any number' if x == '*' else str(x) for x in r['own']), ''.join(', %s %s' % (w['by'], w['is']) if 'texts' not in w else ', %s %s %s' % (w['by'], 'not' if w['is'] == 'not' else 'is', '/'.join(w['texts'].get(str(c), str(c)) for c in w['codes'])) for w in r['where']), r.get('shows', 'the same')) for r in e['rules']) if 'rules' in e else json.dumps({k: e[k] for k in ('words', 'empty') if k in e}, ensure_ascii=False))
             except SystemExit as x:
                 got = 'stopped: ' + str(x)[:160]
             say.append('%s: %s with %s; has to happen: %s; %s' % (*key, ', '.join('`%s` read as `%s`' % x for x in change.items()), should, got[:600]))
@@ -125,6 +130,10 @@ def experiment(x):
         left_out = [s for k, s in enumerate(S) if not (k % 2 or s.name.startswith(keep))]
         S = [s for k, s in enumerate(S) if k % 2 or s.name.startswith(keep)]
         say.append('%d of %d samples left' % (len(S), n))
+    if kind == 'first':
+        away = {s.name for s in S if not os.path.exists(os.path.join(root, 'main', 'samples', s.name + '.rdt'))}
+        left_out, S = [s for s in S if s.name in away], [s for s in S if s.name not in away]
+        say.append('%d samples left, %d taken away' % (len(S), len(left_out)))
     log = open(os.environ['CONTROL_LOG'] + kind, 'w', buffering=1) if 'CONTROL_LOG' in os.environ else io.StringIO()   # to look at while it runs
     try:
         new = A.derive(S, SV, lines, root, lambda *a: log.write(' '.join(map(str, a)) + '\n'))
@@ -191,7 +200,7 @@ def experiment(x):
                 other.append('%s, column %s: %s' % (l, c['name'], str(plain(d))[:140]))
     say.append('columns of exports: %d as before, %d otherwise' % (same, len(other)))
     say += ['   otherwise: ' + x for x in other[:20]]
-    if kind == 'fewer':   # a real test: the samples that were left out are read with the new layout
+    if kind in ('fewer', 'first'):   # a real test: the samples that were left out are read with the new layout
         wrong, unknown, values, same_files = collections.Counter(), collections.Counter(), 0, 0
         for s in left_out:
             a = dict(leaves(reader.decode(old, s.data)))
@@ -230,10 +239,10 @@ def leaves(x, name=''):
 
 
 def main(argv):
-    if len(argv) < 3 or set(argv[3:]) - {'files', 'records', 'fewer', 'pictures'}:
+    if len(argv) < 3 or set(argv[3:]) - {'files', 'records', 'fewer', 'first', 'pictures'}:
         print(__doc__, file=sys.stderr)
         return 2
-    jobs = [(k, argv[1], argv[2]) for k in (argv[3:] or ['files', 'records', 'fewer', 'pictures'])]
+    jobs = [(k, argv[1], argv[2]) for k in (argv[3:] or ['files', 'records', 'fewer', 'first', 'pictures'])]
     print('SPDX-License-Identifier: MIT\nCopyright (c) 2026 The RadioFoundry Authors\n\nControls of the analysis, made by anytone-rdt-d578uv-controls.py. Settings used: change places %s; codes raised %s; names exchanged %s; shuffled %s; taken away %s.' % (' / '.join(SWAP), RAISE, ' / '.join(EXCHANGE), SHUFFLE, AWAY))
     with get_context('spawn').Pool(3) as pool:   # each needs about a gigabyte of memory
         for kind, say in pool.imap(experiment, jobs):
