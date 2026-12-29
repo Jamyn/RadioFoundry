@@ -1,0 +1,1417 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 The RadioFoundry Authors
+
+AnyTone D578UV .rdt: check of the decoder against expected values
+
+SHA-256
+  4e1ce55f730b52652f19df7be287b062c7abe8412540866ac7827583db4641a1  table of expected values
+  2f09fa9590ebb42349c2d03c22944651d64cf40741e175670470bc9e49af93f0  layout
+  39e0bde8c0f856dd071ad04e9571d5bd005404cb7a25750996470fc289071c65  decoder
+  20f49039a1772a4e0f2b84846ea18fccbcf43f56d478f6bfab456022571a392f  this script
+  0fa5b59ce81191d932a85d2ebe41c29aebd949b4bf46a78ebb5aff9a59262ae9  letters and lists
+  40f49c4af282bf9fcdd0cb19c9eac3522a3a938e5b5a4544059f4f632ad12fce  values that differ (not published)
+  ee216da4d36c55d36cc21eca7d8646c8418b64ac8bb66eca1c5ef0d5fe55401f  script that made the table
+  3fb539f2136cacdf2e737df97584b95fd04c856eb60e52a9202c9108bb2f2f2a  untouched values that it used
+
+12 samples, 12 of them without a wrong value
+215009 values compared, 0 wrong
+1831 values unknown and not solved
+19869 values not compared
+0 samples where the decoder has notes
+
+Samples: fresh-edited-02, fresh-edited-04, fresh-edited-06, fresh-edited-08, fresh-edited-10, fresh-edited-12, fresh-random-03, fresh-random-07, fresh-random-11, fresh-random-15, fresh-random-19, fresh-random-23
+
+== Wrong values: 0 ==
+
+== Unknown, not solved ==
+AM Air: Name: 1 values in 1 samples
+    fresh-edited-10: line 1
+APRS, column 63: 12 values in 12 samples
+    fresh-edited-02: line 1
+    fresh-edited-04: line 1
+    fresh-edited-06: line 1
+    fresh-edited-08: line 1
+    fresh-edited-10: line 1
+    fresh-edited-12: line 1
+    fresh-random-03: line 1
+    fresh-random-07: line 1
+    fresh-random-11: line 1
+    fresh-random-15: line 1
+    fresh-random-19: line 1
+    fresh-random-23: line 1
+Channel, column 28: 1525 values in 12 samples
+    fresh-edited-02: line 1, line 7, line 16, line 18, line 20, line 25, line 27, line 28, line 32, line 34, line 37, line 40, line 48, line 52, line 55, line 58, line 59, line 62, line 72, line 73, line 114, line 123, line 125, line 139, line 143, line 156, line 158, line 167, line 168, line 169, line 174, line 183, line 187, line 207, line 209, line 216, line 220, line 221, line 225, line 226, line 234, line 235, line 236, line 244, line 249, line 250, line 251, line 257, line 262, line 276, line 279, line 280, line 286, line 288, line 296, line 301, line 310, line 314, line 319, line 327, line 328, line 329, line 330, line 336, line 342, line 348, line 351, line 358, line 359, line 370, line 377, line 381, line 382, line 387, line 390, line 391, line 394, line 396, line 1149, line 1316, line 1339, line 1385, line 1757, line 1797, line 1826, line 2463, line 2467, line 3227, line 4001, line 4002
+    fresh-edited-04: line 1, line 2, line 3, line 6, line 8, line 11, line 12, line 14, line 15, line 21, line 22, line 24, line 28, line 31, line 32, line 33, line 39, line 41, line 43, line 44, line 47, line 48, line 53, line 54, line 57, line 58, line 60, line 63, line 64, line 65, line 74, line 75, line 76, line 77, line 78, line 80, line 83, line 89, line 91, line 93, line 97, line 99, line 100, line 101, line 103, line 104, line 109, line 114, line 116, line 118, line 119, line 127, line 129, line 138, line 139, line 143, line 145, line 148, line 153, line 160, line 166, line 167, line 168, line 169, line 172, line 174, line 175, line 178, line 179, line 180, line 183, line 184, line 189, line 194, line 196, line 198, line 199, line 200, line 201, line 202, line 203, line 207, line 210, line 212, line 213, line 214, line 215, line 216, line 223, line 225, line 226, line 231, line 232, line 236, line 241, line 242, line 243, line 244, line 245, line 247, line 250, line 256, line 263, line 265, line 268, line 269, line 270, line 273, line 278, line 281, line 282, line 283, line 290, line 292, line 293, line 295, line 297, line 298, line 299, line 300, line 304, line 306, line 308, line 309, line 310, line 311, line 313, line 315, line 320, line 323, line 326, line 330, line 332, line 333, line 335, line 340, line 347, line 350, line 351, line 352, line 353, line 357, line 363, line 364, line 367, line 375, line 376, line 377, line 378, line 382, line 392, line 394, line 599, line 726, line 1135, line 1894, line 2319, line 2395, line 2752, line 3096, line 3288, line 3910, line 4001, line 4002
+    fresh-edited-06: line 1, line 3, line 42, line 53, line 55, line 63, line 74, line 109, line 122, line 123, line 129, line 142, line 153, line 154, line 162, line 166, line 173, line 190, line 193, line 196, line 198, line 204, line 206, line 223, line 231, line 243, line 250, line 251, line 264, line 265, line 275, line 283, line 286, line 290, line 298, line 301, line 304, line 324, line 329, line 336, line 341, line 344, line 346, line 350, line 351, line 356, line 359, line 362, line 365, line 370, line 375, line 376, line 378, line 381, line 399, line 878, line 1267, line 1290, line 1361, line 1399, line 1702, line 2200, line 2585, line 2759, line 3587, line 4001, line 4002
+    fresh-edited-08: line 1, line 4, line 8, line 14, line 42, line 63, line 64, line 69, line 82, line 87, line 95, line 97, line 121, line 206, line 234, line 237, line 240, line 241, line 254, line 256, line 298, line 305, line 306, line 307, line 316, line 338, line 358, line 361, line 364, line 386, line 389, line 392, line 394, line 397, line 855, line 979, line 1053, line 1242, line 1698, line 2096, line 2705, line 2910, line 3010, line 3519, line 4001, line 4002
+    fresh-edited-10: line 1, line 2, line 10, line 12, line 16, line 18, line 21, line 22, line 28, line 29, line 30, line 31, line 34, line 35, line 36, line 37, line 45, line 46, line 47, line 50, line 51, line 54, line 56, line 59, line 61, line 62, line 64, line 70, line 72, line 73, line 75, line 76, line 77, line 78, line 85, line 88, line 89, line 90, line 93, line 94, line 96, line 99, line 100, line 102, line 103, line 105, line 106, line 108, line 109, line 110, line 111, line 112, line 113, line 114, line 115, line 116, line 119, line 121, line 122, line 123, line 126, line 128, line 129, line 133, line 137, line 141, line 142, line 143, line 146, line 148, line 149, line 153, line 154, line 163, line 164, line 165, line 167, line 168, line 169, line 171, line 173, line 174, line 179, line 180, line 182, line 183, line 184, line 185, line 186, line 187, line 188, line 190, line 193, line 194, line 196, line 197, line 198, line 203, line 204, line 205, line 208, line 209, line 210, line 214, line 215, line 217, line 220, line 222, line 223, line 228, line 233, line 237, line 238, line 239, line 240, line 243, line 245, line 247, line 248, line 250, line 251, line 253, line 254, line 255, line 259, line 261, line 263, line 269, line 270, line 273, line 275, line 280, line 282, line 288, line 290, line 294, line 295, line 296, line 297, line 299, line 304, line 305, line 306, line 307, line 308, line 309, line 311, line 312, line 315, line 316, line 318, line 321, line 322, line 323, line 324, line 325, line 327, line 330, line 331, line 333, line 334, line 337, line 339, line 340, line 342, line 346, line 347, line 349, line 354, line 355, line 357, line 359, line 360, line 361, line 362, line 364, line 365, line 366, line 372, line 374, line 375, line 376, line 377, line 378, line 380, line 385, line 386, line 388, line 390, line 392, line 398, line 399, line 475, line 1191, line 1280, line 1756, line 2060, line 2668, line 2728, line 2891, line 2966, line 3382, line 4001, line 4002
+    fresh-edited-12: line 1, line 4, line 12, line 17, line 36, line 40, line 48, line 57, line 66, line 67, line 75, line 77, line 82, line 83, line 92, line 103, line 107, line 109, line 116, line 147, line 152, line 157, line 161, line 167, line 168, line 177, line 181, line 186, line 189, line 193, line 199, line 208, line 215, line 234, line 249, line 258, line 260, line 262, line 265, line 266, line 280, line 284, line 296, line 313, line 329, line 342, line 352, line 363, line 369, line 379, line 387, line 390, line 392, line 868, line 1014, line 1590, line 1947, line 2137, line 2368, line 2406, line 3060, line 3655, line 3695, line 4001, line 4002
+    fresh-random-03: line 1, line 2, line 3, line 5, line 6, line 9, line 10, line 13, line 15, line 20, line 21, line 23, line 32, line 37, line 39, line 41, line 45, line 46, line 47, line 48, line 54, line 55, line 59, line 60, line 62, line 65, line 68, line 71, line 75, line 76, line 77, line 78, line 84, line 85, line 86, line 89, line 92, line 94, line 95, line 98, line 100, line 105, line 111, line 116, line 117, line 118, line 121, line 123, line 127, line 138, line 139, line 141, line 144, line 147, line 154, line 157, line 158, line 173, line 174, line 178, line 184, line 185, line 186, line 188, line 193, line 194, line 195, line 196, line 203, line 205, line 206, line 211, line 214, line 216, line 220, line 227, line 232, line 234, line 245, line 246, line 249, line 255, line 257, line 258, line 260, line 261, line 262, line 263, line 268, line 276, line 280, line 284, line 289, line 294, line 295, line 296, line 298, line 299, line 301, line 305, line 308, line 311, line 312, line 314, line 319, line 321, line 325, line 326, line 327, line 328, line 329, line 334, line 336, line 339, line 344, line 351, line 353, line 354, line 365, line 368, line 369, line 372, line 374, line 375, line 377, line 387, line 394, line 396, line 558, line 1224, line 1821, line 1936, line 2501, line 2630, line 2890, line 3030, line 3210, line 3633, line 4001, line 4002
+    fresh-random-07: line 1, line 2, line 3, line 5, line 6, line 9, line 11, line 12, line 13, line 15, line 17, line 18, line 19, line 20, line 21, line 22, line 23, line 24, line 25, line 32, line 33, line 34, line 35, line 40, line 41, line 43, line 44, line 52, line 55, line 56, line 60, line 66, line 69, line 72, line 80, line 84, line 85, line 89, line 93, line 94, line 97, line 98, line 104, line 105, line 110, line 112, line 115, line 119, line 120, line 122, line 124, line 127, line 129, line 131, line 132, line 136, line 140, line 143, line 145, line 147, line 148, line 150, line 152, line 154, line 155, line 160, line 162, line 163, line 164, line 168, line 172, line 173, line 178, line 183, line 190, line 192, line 196, line 197, line 202, line 204, line 211, line 212, line 216, line 217, line 218, line 223, line 232, line 233, line 235, line 239, line 246, line 249, line 253, line 254, line 257, line 261, line 265, line 267, line 268, line 271, line 274, line 277, line 278, line 279, line 280, line 292, line 294, line 295, line 298, line 299, line 301, line 308, line 316, line 322, line 325, line 326, line 329, line 332, line 337, line 340, line 346, line 352, line 354, line 356, line 357, line 358, line 359, line 362, line 364, line 367, line 371, line 376, line 379, line 382, line 384, line 386, line 387, line 389, line 390, line 391, line 392, line 395, line 396, line 397, line 399, line 401, line 530, line 640, line 1043, line 1086, line 1753, line 3037, line 3169, line 3516, line 3873, line 4001, line 4002
+    fresh-random-11: line 1, line 2, line 3, line 10, line 13, line 14, line 15, line 16, line 25, line 26, line 28, line 29, line 31, line 33, line 35, line 36, line 42, line 48, line 52, line 56, line 60, line 64, line 68, line 74, line 77, line 78, line 81, line 87, line 88, line 89, line 92, line 93, line 94, line 96, line 103, line 104, line 106, line 107, line 111, line 116, line 118, line 120, line 124, line 134, line 142, line 143, line 144, line 149, line 150, line 151, line 156, line 159, line 165, line 168, line 169, line 170, line 171, line 172, line 173, line 174, line 175, line 176, line 181, line 187, line 188, line 189, line 192, line 193, line 197, line 199, line 200, line 206, line 207, line 208, line 209, line 210, line 211, line 225, line 228, line 230, line 231, line 236, line 239, line 241, line 248, line 249, line 251, line 252, line 255, line 258, line 259, line 260, line 268, line 269, line 270, line 272, line 276, line 278, line 280, line 284, line 285, line 289, line 294, line 295, line 301, line 302, line 303, line 305, line 308, line 311, line 316, line 318, line 319, line 324, line 326, line 332, line 333, line 335, line 338, line 342, line 343, line 344, line 345, line 348, line 349, line 353, line 355, line 356, line 357, line 361, line 363, line 368, line 369, line 372, line 373, line 376, line 378, line 382, line 387, line 742, line 1621, line 1712, line 2156, line 2170, line 2545, line 3023, line 3354, line 3400, line 3508, line 4001, line 4002
+    fresh-random-15: line 1, line 2, line 3, line 5, line 29, line 32, line 40, line 57, line 69, line 71, line 72, line 76, line 79, line 88, line 89, line 90, line 91, line 97, line 100, line 107, line 110, line 116, line 131, line 141, line 144, line 146, line 150, line 152, line 157, line 158, line 169, line 177, line 178, line 179, line 180, line 188, line 193, line 194, line 198, line 201, line 203, line 206, line 215, line 216, line 217, line 219, line 224, line 233, line 238, line 240, line 245, line 246, line 253, line 259, line 261, line 262, line 270, line 272, line 274, line 279, line 288, line 293, line 296, line 297, line 307, line 311, line 314, line 321, line 324, line 332, line 333, line 335, line 340, line 346, line 358, line 369, line 370, line 372, line 373, line 383, line 396, line 790, line 927, line 2020, line 2627, line 2668, line 2894, line 2907, line 2908, line 2944, line 3757, line 4001, line 4002
+    fresh-random-19: line 1, line 2, line 3, line 4, line 5, line 7, line 10, line 11, line 15, line 20, line 21, line 26, line 27, line 29, line 30, line 31, line 36, line 37, line 41, line 42, line 45, line 47, line 53, line 54, line 56, line 58, line 59, line 63, line 64, line 69, line 74, line 80, line 86, line 88, line 95, line 98, line 101, line 103, line 105, line 106, line 108, line 110, line 112, line 114, line 115, line 123, line 125, line 131, line 132, line 133, line 136, line 137, line 139, line 140, line 141, line 142, line 145, line 146, line 147, line 148, line 149, line 152, line 154, line 155, line 157, line 161, line 162, line 164, line 166, line 167, line 168, line 169, line 171, line 176, line 177, line 178, line 180, line 182, line 183, line 184, line 186, line 188, line 189, line 191, line 194, line 197, line 198, line 199, line 203, line 204, line 206, line 208, line 210, line 211, line 217, line 218, line 219, line 221, line 224, line 226, line 227, line 229, line 231, line 236, line 238, line 241, line 247, line 249, line 254, line 255, line 260, line 261, line 262, line 263, line 264, line 266, line 267, line 268, line 269, line 270, line 272, line 274, line 276, line 277, line 278, line 281, line 284, line 291, line 292, line 293, line 294, line 295, line 297, line 298, line 302, line 304, line 306, line 307, line 308, line 309, line 313, line 315, line 316, line 319, line 321, line 323, line 324, line 325, line 326, line 327, line 328, line 332, line 338, line 341, line 342, line 344, line 345, line 348, line 349, line 350, line 351, line 352, line 360, line 361, line 362, line 364, line 370, line 372, line 373, line 374, line 376, line 378, line 380, line 381, line 384, line 387, line 388, line 390, line 391, line 393, line 394, line 397, line 398, line 1489, line 1762, line 1923, line 2077, line 2247, line 2414, line 2483, line 2845, line 3077, line 3770, line 4001, line 4002
+    fresh-random-23: line 1, line 2, line 3, line 8, line 10, line 11, line 13, line 15, line 19, line 20, line 21, line 22, line 24, line 33, line 34, line 39, line 41, line 42, line 49, line 51, line 53, line 54, line 56, line 58, line 59, line 66, line 69, line 76, line 77, line 79, line 88, line 96, line 97, line 101, line 102, line 111, line 118, line 119, line 120, line 124, line 130, line 132, line 133, line 137, line 138, line 139, line 140, line 142, line 143, line 145, line 147, line 148, line 150, line 154, line 155, line 159, line 161, line 163, line 165, line 171, line 172, line 175, line 177, line 184, line 186, line 190, line 192, line 194, line 195, line 197, line 199, line 200, line 202, line 203, line 205, line 209, line 210, line 211, line 213, line 214, line 217, line 218, line 221, line 223, line 225, line 227, line 229, line 230, line 231, line 232, line 234, line 235, line 240, line 242, line 243, line 244, line 246, line 251, line 256, line 257, line 258, line 261, line 270, line 272, line 276, line 279, line 281, line 282, line 284, line 286, line 291, line 296, line 297, line 303, line 305, line 307, line 318, line 320, line 322, line 325, line 328, line 329, line 331, line 333, line 341, line 342, line 353, line 354, line 360, line 365, line 371, line 372, line 375, line 377, line 379, line 381, line 383, line 387, line 388, line 389, line 398, line 754, line 982, line 1443, line 1765, line 1998, line 2500, line 2505, line 3013, line 3638, line 3914, line 4001, line 4002
+Channel: Squelch Mode: 1 values in 1 samples
+    fresh-random-23: line 331
+Contact/Talk Groups: Call Alert: 1 values in 1 samples
+    fresh-random-03: line 2
+HotKey_HotKey, column 6: 187 values in 12 samples
+    fresh-edited-02: line 2, line 3, line 4, line 5, line 6, line 8, line 9, line 10, line 11, line 12, line 13, line 14, line 15, line 17, line 19, line 21, line 22, line 23, line 24
+    fresh-edited-04: line 4, line 5, line 7, line 9, line 10, line 13, line 16, line 17, line 18, line 19, line 20, line 23
+    fresh-edited-06: line 2, line 4, line 5, line 6, line 7, line 8, line 9, line 10, line 11, line 12, line 13, line 14, line 15, line 16, line 17, line 18, line 19, line 20, line 21, line 22, line 23, line 24
+    fresh-edited-08: line 2, line 3, line 5, line 6, line 7, line 9, line 10, line 11, line 12, line 13, line 15, line 16, line 17, line 18, line 19, line 20, line 21, line 22, line 23, line 24
+    fresh-edited-10: line 3, line 4, line 5, line 6, line 7, line 8, line 9, line 11, line 13, line 14, line 15, line 17, line 19, line 20, line 23, line 24
+    fresh-edited-12: line 2, line 3, line 5, line 6, line 7, line 8, line 9, line 10, line 11, line 13, line 14, line 15, line 16, line 18, line 19, line 20, line 21, line 22, line 23, line 24
+    fresh-random-03: line 4, line 7, line 8, line 11, line 12, line 14, line 16, line 17, line 18, line 19, line 22, line 24
+    fresh-random-07: line 4, line 7, line 8, line 10, line 14, line 16
+    fresh-random-11: line 4, line 5, line 6, line 7, line 8, line 9, line 11, line 12, line 17, line 18, line 19, line 20, line 21, line 22, line 23, line 24
+    fresh-random-15: line 4, line 6, line 7, line 8, line 9, line 10, line 11, line 12, line 13, line 14, line 15, line 16, line 17, line 18, line 19, line 20, line 21, line 22, line 23, line 24
+    fresh-random-19: line 6, line 8, line 9, line 12, line 13, line 14, line 16, line 17, line 18, line 19, line 22, line 23, line 24
+    fresh-random-23: line 4, line 5, line 6, line 7, line 9, line 12, line 14, line 16, line 17, line 18, line 23
+Other: Language: 12 values in 12 samples
+    fresh-edited-02
+    fresh-edited-04
+    fresh-edited-06
+    fresh-edited-08
+    fresh-edited-10
+    fresh-edited-12
+    fresh-random-03
+    fresh-random-07
+    fresh-random-11
+    fresh-random-15
+    fresh-random-19
+    fresh-random-23
+ScanList, column 5: 92 values in 12 samples
+    fresh-edited-02: line 1, line 2, line 3
+    fresh-edited-04: line 1, line 2, line 3, line 4
+    fresh-edited-06: line 1, line 2, line 3
+    fresh-edited-08: line 1, line 2, line 3, line 4, line 5, line 6, line 7
+    fresh-edited-10: line 2, line 3, line 4, line 5, line 6, line 7, line 8, line 9, line 10, line 11
+    fresh-edited-12: line 1, line 2, line 3, line 4, line 5, line 6, line 7, line 8, line 9, line 10, line 11, line 12
+    fresh-random-03: line 1, line 2, line 3, line 4, line 5, line 6, line 7, line 8
+    fresh-random-07: line 1, line 2, line 3, line 4, line 5, line 6, line 7, line 8, line 9, line 10, line 11, line 12
+    fresh-random-11: line 1, line 2, line 3, line 4, line 5, line 6, line 7, line 8, line 9, line 10, line 11, line 12
+    fresh-random-15: line 1, line 2, line 3, line 4, line 5, line 6, line 7, line 8, line 9, line 10, line 11, line 12
+    fresh-random-19: line 1, line 2, line 3, line 4, line 5
+    fresh-random-23: line 1, line 2, line 3, line 4
+
+== Not compared ==
+N1  Channel: AES Digital Encryption: 1498 values in 12 samples
+N1  Channel: ARC4 Encryption Code: 1498 values in 12 samples
+N1  Channel: Analog APRS Report Freq: 1498 values in 12 samples
+N1  Channel: BT Hands Free: 1498 values in 12 samples
+N1  Channel: Compander: 1498 values in 12 samples
+N1  Channel: Custom Scrambler: 1498 values in 12 samples
+N1  Channel: Digital Encryption: 1498 values in 12 samples
+N1  Channel: Extend Encryption Type: 1498 values in 12 samples
+N1  Channel: Multiple key: 1498 values in 12 samples
+N1  Channel: Random key: 1498 values in 12 samples
+N1  Channel: SMS Forbid: 1498 values in 12 samples
+N1  Channel: Scrambler Set: 1498 values in 12 samples
+N1  Channel: TX Interrupt: 1498 values in 12 samples
+N1  Scan List: Digi Group Hold Times: 71 values in 12 samples
+N1  Scan List: Digi Pri Hold Times: 71 values in 12 samples
+N11  ScanList: members: 2 values in 1 samples
+      fresh-edited-12, line 1, member 4
+      fresh-edited-12, line 4, member 9
+N11  Zone: members: 3 values in 1 samples
+      fresh-edited-12, line 2, member 14
+      fresh-edited-12, line 7, member 3
+      fresh-edited-12, line 9, member 2
+N12  AM/FM: AM/FM Function: 5 values in 5 samples
+      fresh-edited-02
+      fresh-edited-06
+      fresh-edited-08
+      fresh-edited-10
+      fresh-edited-12
+N12  Power Save: Auto Shutdown: 5 values in 5 samples
+      fresh-edited-02
+      fresh-edited-06
+      fresh-edited-08
+      fresh-edited-10
+      fresh-edited-12
+N12  Record: Record Function: 6 values in 6 samples
+      fresh-edited-02
+      fresh-edited-04
+      fresh-edited-06
+      fresh-edited-08
+      fresh-edited-10
+      fresh-edited-12
+N2  AM/FM: AM Work Channel: 5 values in 5 samples
+      fresh-edited-02
+      fresh-edited-06
+      fresh-edited-08
+      fresh-edited-10
+      fresh-edited-12
+N2  AM/FM: FM Work Channel: 5 values in 5 samples
+      fresh-edited-02
+      fresh-edited-06
+      fresh-edited-08
+      fresh-edited-10
+      fresh-edited-12
+N2  APRS: Report Channel 1: 5 values in 5 samples
+      fresh-edited-02
+      fresh-edited-04
+      fresh-edited-06
+      fresh-edited-08
+      fresh-edited-10
+N2  APRS: Report Channel 2: 5 values in 5 samples
+      fresh-edited-02
+      fresh-edited-04
+      fresh-edited-06
+      fresh-edited-08
+      fresh-edited-10
+N2  APRS: Report Channel 3: 5 values in 5 samples
+      fresh-edited-02
+      fresh-edited-04
+      fresh-edited-06
+      fresh-edited-08
+      fresh-edited-10
+N2  APRS: Report Channel 4: 5 values in 5 samples
+      fresh-edited-02
+      fresh-edited-04
+      fresh-edited-06
+      fresh-edited-08
+      fresh-edited-10
+N2  APRS: Report Channel 5: 5 values in 5 samples
+      fresh-edited-02
+      fresh-edited-04
+      fresh-edited-06
+      fresh-edited-08
+      fresh-edited-10
+N2  APRS: Report Channel 6: 5 values in 5 samples
+      fresh-edited-02
+      fresh-edited-04
+      fresh-edited-06
+      fresh-edited-08
+      fresh-edited-10
+N2  APRS: Report Channel 7: 5 values in 5 samples
+      fresh-edited-02
+      fresh-edited-04
+      fresh-edited-06
+      fresh-edited-08
+      fresh-edited-10
+N2  APRS: Report Channel 8: 5 values in 5 samples
+      fresh-edited-02
+      fresh-edited-04
+      fresh-edited-06
+      fresh-edited-08
+      fresh-edited-10
+N2  Alarm Setting: Analog Emergency Channel: 4 values in 4 samples
+      fresh-edited-02
+      fresh-edited-06
+      fresh-edited-08
+      fresh-edited-10
+N2  Alarm Setting: Analog Emergency ID: 4 values in 4 samples
+      fresh-edited-02
+      fresh-edited-06
+      fresh-edited-08
+      fresh-edited-10
+N2  Alarm Setting: Digital Emergency Channel: 4 values in 4 samples
+      fresh-edited-02
+      fresh-edited-06
+      fresh-edited-08
+      fresh-edited-10
+N2  Auto repeater: Auto Repeater(UHF): 4 values in 4 samples
+      fresh-edited-04
+      fresh-edited-06
+      fresh-edited-10
+      fresh-edited-12
+N2  Auto repeater: Auto Repeater(VHF): 4 values in 4 samples
+      fresh-edited-04
+      fresh-edited-06
+      fresh-edited-10
+      fresh-edited-12
+N2  Auto repeater: Roaming Zone: 6 values in 6 samples
+      fresh-edited-02
+      fresh-edited-04
+      fresh-edited-06
+      fresh-edited-08
+      fresh-edited-10
+      fresh-edited-12
+N2  Other: Priority Zone A: 3 values in 3 samples
+      fresh-edited-08
+      fresh-edited-10
+      fresh-edited-12
+N2  Other: Priority Zone B: 3 values in 3 samples
+      fresh-edited-08
+      fresh-edited-10
+      fresh-edited-12
+N2  Power-on: Startup Channel A: 6 values in 6 samples
+      fresh-edited-02
+      fresh-edited-04
+      fresh-edited-06
+      fresh-edited-08
+      fresh-edited-10
+      fresh-edited-12
+N2  Power-on: Startup Channel B: 6 values in 6 samples
+      fresh-edited-02
+      fresh-edited-04
+      fresh-edited-06
+      fresh-edited-08
+      fresh-edited-10
+      fresh-edited-12
+N2  Power-on: Startup Zone A: 6 values in 6 samples
+      fresh-edited-02
+      fresh-edited-04
+      fresh-edited-06
+      fresh-edited-08
+      fresh-edited-10
+      fresh-edited-12
+N2  Power-on: Startup Zone B: 6 values in 6 samples
+      fresh-edited-02
+      fresh-edited-04
+      fresh-edited-06
+      fresh-edited-08
+      fresh-edited-10
+      fresh-edited-12
+N2  Work Mode: MEM Zone(A): 6 values in 6 samples
+      fresh-edited-02
+      fresh-edited-04
+      fresh-edited-06
+      fresh-edited-08
+      fresh-edited-10
+      fresh-edited-12
+N2  Work Mode: MEM Zone(B): 6 values in 6 samples
+      fresh-edited-02
+      fresh-edited-04
+      fresh-edited-06
+      fresh-edited-08
+      fresh-edited-10
+      fresh-edited-12
+N4  AM Air: Name: 52 values in 2 samples
+      fresh-edited-08, line 1
+      fresh-edited-08, line 3
+      fresh-edited-08, line 4
+      fresh-edited-08, line 5
+      fresh-edited-08, line 6
+      fresh-edited-08, line 7
+      fresh-edited-08, line 8
+      fresh-edited-08, line 9
+      fresh-edited-08, line 10
+      fresh-edited-08, line 11
+      fresh-edited-08, line 12
+      fresh-edited-08, line 13
+      fresh-edited-08, line 14
+      fresh-edited-08, line 15
+      fresh-edited-08, line 16
+      fresh-edited-08, line 17
+      fresh-edited-08, line 18
+      fresh-edited-08, line 19
+      fresh-edited-08, line 20
+      fresh-edited-08, line 21
+      fresh-edited-08, line 22
+      fresh-edited-08, line 23
+      fresh-edited-08, line 24
+      fresh-edited-08, line 25
+      fresh-edited-08, line 26
+      fresh-edited-08, line 27
+      fresh-edited-08, line 28
+      fresh-edited-10, line 2
+      fresh-edited-10, line 4
+      fresh-edited-10, line 5
+      fresh-edited-10, line 6
+      fresh-edited-10, line 7
+      fresh-edited-10, line 8
+      fresh-edited-10, line 9
+      fresh-edited-10, line 10
+      fresh-edited-10, line 11
+      fresh-edited-10, line 12
+      fresh-edited-10, line 13
+      fresh-edited-10, line 14
+      fresh-edited-10, line 15
+      fresh-edited-10, line 16
+      fresh-edited-10, line 17
+      fresh-edited-10, line 18
+      fresh-edited-10, line 19
+      fresh-edited-10, line 20
+      fresh-edited-10, line 21
+      fresh-edited-10, line 22
+      fresh-edited-10, line 23
+      fresh-edited-10, line 24
+      fresh-edited-10, line 25
+      fresh-edited-10, line 26
+      fresh-edited-10, line 27
+N4  AMAir, column 3: 54 values in 2 samples
+      fresh-edited-08, line 1
+      fresh-edited-08, line 3
+      fresh-edited-08, line 4
+      fresh-edited-08, line 5
+      fresh-edited-08, line 6
+      fresh-edited-08, line 7
+      fresh-edited-08, line 8
+      fresh-edited-08, line 9
+      fresh-edited-08, line 10
+      fresh-edited-08, line 11
+      fresh-edited-08, line 12
+      fresh-edited-08, line 13
+      fresh-edited-08, line 14
+      fresh-edited-08, line 15
+      fresh-edited-08, line 16
+      fresh-edited-08, line 17
+      fresh-edited-08, line 18
+      fresh-edited-08, line 19
+      fresh-edited-08, line 20
+      fresh-edited-08, line 21
+      fresh-edited-08, line 22
+      fresh-edited-08, line 23
+      fresh-edited-08, line 24
+      fresh-edited-08, line 25
+      fresh-edited-08, line 26
+      fresh-edited-08, line 27
+      fresh-edited-08, line 28
+      fresh-edited-10, line 1
+      fresh-edited-10, line 2
+      fresh-edited-10, line 3
+      fresh-edited-10, line 4
+      fresh-edited-10, line 5
+      fresh-edited-10, line 6
+      fresh-edited-10, line 7
+      fresh-edited-10, line 8
+      fresh-edited-10, line 9
+      fresh-edited-10, line 10
+      fresh-edited-10, line 11
+      fresh-edited-10, line 12
+      fresh-edited-10, line 13
+      fresh-edited-10, line 14
+      fresh-edited-10, line 15
+      fresh-edited-10, line 16
+      fresh-edited-10, line 17
+      fresh-edited-10, line 18
+      fresh-edited-10, line 19
+      fresh-edited-10, line 20
+      fresh-edited-10, line 21
+      fresh-edited-10, line 22
+      fresh-edited-10, line 23
+      fresh-edited-10, line 24
+      fresh-edited-10, line 25
+      fresh-edited-10, line 26
+      fresh-edited-10, line 27
+N5  5Tone Setting: Information Decoding Response: 2 values in 2 samples
+      fresh-edited-10, line 16
+      fresh-random-15, line 16
+N5  5Tone Setting: Information Function Name: 2 values in 2 samples
+      fresh-edited-10, line 16
+      fresh-random-15, line 16
+N5  5Tone Setting: Information Function Option: 2 values in 2 samples
+      fresh-edited-10, line 16
+      fresh-random-15, line 16
+N5  5Tone Setting: Information ID: 2 values in 2 samples
+      fresh-edited-10, line 16
+      fresh-random-15, line 16
+Reasons:
+  N1  no export has the field, and the window of this line was not opened again
+  N10  the window with the key box was confirmed again and no key typed: nothing shows what became of the key
+  N11  the text is compared, but nothing the CPS gave back tells the line, or the exact spelling of this name
+  N12  untouched, and no picture or export of an open sample shows it untouched; only the survey names it
+  N13  the export has a text here that no rule turns into the words of the window, and the window was not opened again
+  N14  the export has a cell for which no picture of an open sample shows what the window makes of it, and the window was not opened again
+  N15  the CPS exported no such list, or its file cannot be read
+  N16  two pictures of the same place show different things, also to those who read them
+  N17  the table was changed, and the record has no picture of it afterwards
+  N18  metres shown as feet: 0.3048 m to a foot and the figure 3.28084 give different numbers, and no picture shows this one
+  N19  the sample set the field, or one that changes it, and no picture shows the window afterwards
+  N2  no export has the field, its tab or window was not opened again, and the sample changed the list that it shows a line of
+  N20  a digital contact with All Call behind a missing line: the one picture of such a line contradicts the export, and this line was not opened again
+  N3  several records of the list have the name that is shown, so the line is only compared with all of them
+  N4  AM Air behind a missing line: the export is not the judge of the name, and the window was not opened again
+  N5  the record of the 5Tone window was used but not shown again
+  N6  friends were chosen or their contacts changed, but no picture shows the whole list of friends afterwards
+  N7  the Frequency Mode or an option of the CPS was changed and the window was not opened again
+  N8  open samples only: the picture is one that the script does not read for certain and nobody has read
+  N9  the place of a friend in the list: the window sorts by name
+
+== Values for each field: compared, different ones, wrong, unknown, not compared ==
+      12      7     0      0       0  2Tone Setting: 1st Tone Duration[s]
+      12      7     0      0       0  2Tone Setting: 2nd Tone Duration[s]
+      12      7     0      0       0  2Tone Setting: Auto Reset Time[s]
+      12      5     0      0       0  2Tone Setting: Gap Time[ms]
+      12      7     0      0       0  2Tone Setting: Long Tone Duration[s]
+      12      2     0      0       0  2Tone Setting: Side Tone
+      31     31     0      0       0  2Tone decode: 1st Tone Frequency[Hz]
+      31     31     0      0       0  2Tone decode: 2nd Tone Frequency[Hz]
+      31     31     0      0       0  2Tone decode: Name
+      31      3     0      0       0  2Tone decode: Response
+      12      4     0      0       0  2Tone decode: number of records
+      31      6     0      0       0  2Tone decode: place
+     138     20     0      0       0  2ToneEncode, column 0
+     138    138     0      0       0  2ToneEncode, column 1
+     138    138     0      0       0  2ToneEncode, column 2
+     138    138     0      0       0  2ToneEncode, column 3
+      12      9     0      0       0  2ToneEncode: number of records
+     138     20     0      0       0  2ToneEncode: place
+      12      2     0      0       0  5Tone Setting: 5TONE Dec Units 1
+      12      2     0      0       0  5Tone Setting: 5TONE Dec Units 2
+      12      2     0      0       0  5Tone Setting: 5TONE Dec Units 3
+      12      2     0      0       0  5Tone Setting: 5TONE Dec Units 4
+      12      2     0      0       0  5Tone Setting: 5TONE Dec Units 5
+      12      2     0      0       0  5Tone Setting: 5TONE Dec Units 6
+      12      2     0      0       0  5Tone Setting: 5TONE Dec Units 7
+      12      7     0      0       0  5Tone Setting: Auto Reset Time[s]
+      12      4     0      0       0  5Tone Setting: BOT Encode ID
+      12      6     0      0       0  5Tone Setting: BOT Standard
+      12      8     0      0       0  5Tone Setting: BOT Time Of Tone[ms]
+      12      7     0      0       0  5Tone Setting: Decode Standard
+      12      8     0      0       0  5Tone Setting: Decode Time[ms]
+      12      2     0      0       0  5Tone Setting: Decoding Response
+      12      2     0      0       0  5Tone Setting: Disp AnyId
+      12      4     0      0       0  5Tone Setting: EOT Encode ID
+      12      6     0      0       0  5Tone Setting: EOT Standard
+      12      8     0      0       0  5Tone Setting: EOT Time Of Tone[ms]
+      12      7     0      0       0  5Tone Setting: First Tone Length After Stop[ms]
+      12      8     0      0       0  5Tone Setting: First Tone Length[ms]
+     190      3     0      0       2  5Tone Setting: Information Decoding Response
+     190      8     0      0       2  5Tone Setting: Information Function Name
+     190      5     0      0       2  5Tone Setting: Information Function Option
+     190      4     0      0       2  5Tone Setting: Information ID
+      12      8     0      0       0  5Tone Setting: PTT ID Pause Time[s]
+      12      8     0      0       0  5Tone Setting: Pretime[ms]
+      12      8     0      0       0  5Tone Setting: Self ID
+      12      2     0      0       0  5Tone Setting: Side Tone
+      12      5     0      0       0  5Tone Setting: Stop Code
+      12      8     0      0       0  5Tone Setting: Stop Time Length[ms]
+      12      7     0      0       0  5Tone Setting: Time Of Decode Tone[ms]
+      12      8     0      0       0  5Tone Setting: Time-Lapse After Encode[ms]
+      12      1     0      0       0  5Tone information: number of records   NOT CHECKED
+     192     16     0      0       0  5Tone information: place
+     221     37     0      0       0  5ToneEncode, column 0
+     221    220     0      0       0  5ToneEncode, column 1
+     221     15     0      0       0  5ToneEncode, column 2
+     221     53     0      0       0  5ToneEncode, column 3
+     221    221     0      0       0  5ToneEncode, column 4
+      12     11     0      0       0  5ToneEncode: number of records
+     221     37     0      0       0  5ToneEncode: place
+      20     12     0      0       0  AES Encryption Code: Encryption Id
+      20     20     0      0       0  AES Encryption Code: Encryption Key
+      12      3     0      0       0  AES Encryption Code: number of records
+      20      3     0      0       0  AES Encryption Code: place
+     259    231     0      0       0  AM Air: Frequency[MHz]
+     206    206     0      1      52  AM Air: Name
+     259      2     0      0       0  AM Air: Scan
+      12      1     0      0       0  AM/FM: AM VFO/MEM   NOT CHECKED
+       7      1     0      0       5  AM/FM: AM Work Channel   NOT CHECKED
+       7      1     0      0       5  AM/FM: AM/FM Function   NOT CHECKED
+      12      1     0      0       0  AM/FM: Am SqLevel   NOT CHECKED
+      12      1     0      0       0  AM/FM: AmOffset   NOT CHECKED
+      12      2     0      0       0  AM/FM: FM Monitor
+      12      2     0      0       0  AM/FM: FM VFO/MEM
+       7      2     0      0       5  AM/FM: FM Work Channel
+     259     36     0      0       0  AMAir, column 0
+     259    231     0      0       0  AMAir, column 1
+     259      2     0      0       0  AMAir, column 2
+     205    205     0      0      54  AMAir, column 3
+      12     11     0      0       0  AMAir: number of records
+     259     36     0      0       0  AMAir: place
+      12      8     0      0       0  APRS, column 0
+      12      8     0      0       0  APRS, column 1
+      12      8     0      0       0  APRS, column 10
+      12      2     0      0       0  APRS, column 100
+      12      8     0      0       0  APRS, column 101
+      12      8     0      0       0  APRS, column 102
+      12      2     0      0       0  APRS, column 103
+      12      6     0      0       0  APRS, column 104
+      12      5     0      0       0  APRS, column 105
+      12      2     0      0       0  APRS, column 106
+      12      8     0      0       0  APRS, column 107
+      12      7     0      0       0  APRS, column 108
+      12      2     0      0       0  APRS, column 109
+      12      2     0      0       0  APRS, column 11
+      12      9     0      0       0  APRS, column 110
+      12     10     0      0       0  APRS, column 111
+      12      2     0      0       0  APRS, column 112
+      12      6     0      0       0  APRS, column 113
+      12      5     0      0       0  APRS, column 114
+      12      2     0      0       0  APRS, column 115
+      12      5     0      0       0  APRS, column 116
+      12      5     0      0       0  APRS, column 117
+      12      2     0      0       0  APRS, column 118
+      12      6     0      0       0  APRS, column 119
+      12      8     0      0       0  APRS, column 12
+      12      5     0      0       0  APRS, column 120
+      12      2     0      0       0  APRS, column 121
+      12      4     0      0       0  APRS, column 122
+      12      4     0      0       0  APRS, column 123
+      12      2     0      0       0  APRS, column 124
+      12      6     0      0       0  APRS, column 125
+      12      6     0      0       0  APRS, column 126
+      12      2     0      0       0  APRS, column 127
+      12      6     0      0       0  APRS, column 128
+      12      7     0      0       0  APRS, column 129
+      12      3     0      0       0  APRS, column 13
+      12      2     0      0       0  APRS, column 130
+      12      8     0      0       0  APRS, column 131
+      12      6     0      0       0  APRS, column 132
+      12      2     0      0       0  APRS, column 133
+      12      7     0      0       0  APRS, column 134
+      12      5     0      0       0  APRS, column 135
+      12      2     0      0       0  APRS, column 136
+      12      7     0      0       0  APRS, column 137
+      12      6     0      0       0  APRS, column 138
+      12      2     0      0       0  APRS, column 139
+      12      8     0      0       0  APRS, column 14
+      12      5     0      0       0  APRS, column 140
+      12      5     0      0       0  APRS, column 141
+      12      2     0      0       0  APRS, column 142
+      12      8     0      0       0  APRS, column 143
+      12      8     0      0       0  APRS, column 144
+      12      2     0      0       0  APRS, column 145
+      12      7     0      0       0  APRS, column 146
+      12      6     0      0       0  APRS, column 147
+      12      2     0      0       0  APRS, column 148
+      12      9     0      0       0  APRS, column 149
+      12      3     0      0       0  APRS, column 15
+      12      7     0      0       0  APRS, column 150
+      12      2     0      0       0  APRS, column 151
+      12      7     0      0       0  APRS, column 152
+      12      6     0      0       0  APRS, column 153
+      12      2     0      0       0  APRS, column 154
+      12      6     0      0       0  APRS, column 155
+      12      5     0      0       0  APRS, column 156
+      12      2     0      0       0  APRS, column 157
+      12      6     0      0       0  APRS, column 158
+      12      5     0      0       0  APRS, column 159
+      12      8     0      0       0  APRS, column 16
+      12      2     0      0       0  APRS, column 160
+      12      2     0      0       0  APRS, column 161
+      12      2     0      0       0  APRS, column 162
+      12      2     0      0       0  APRS, column 163
+      12      2     0      0       0  APRS, column 164
+      12      2     0      0       0  APRS, column 165
+      12      2     0      0       0  APRS, column 166
+      12      2     0      0       0  APRS, column 167
+      12      2     0      0       0  APRS, column 168
+      12      8     0      0       0  APRS, column 169
+      12      3     0      0       0  APRS, column 17
+      12      8     0      0       0  APRS, column 170
+      12      8     0      0       0  APRS, column 171
+      12      8     0      0       0  APRS, column 172
+      12      8     0      0       0  APRS, column 173
+      12      8     0      0       0  APRS, column 174
+      12      8     0      0       0  APRS, column 175
+      12      8     0      0       0  APRS, column 176
+      12      8     0      0       0  APRS, column 18
+      12      3     0      0       0  APRS, column 19
+      12      2     0      0       0  APRS, column 2
+      12      8     0      0       0  APRS, column 20
+      12      3     0      0       0  APRS, column 21
+      12      8     0      0       0  APRS, column 22
+      12      3     0      0       0  APRS, column 23
+      12      8     0      0       0  APRS, column 24
+      12      3     0      0       0  APRS, column 25
+      12      8     0      0       0  APRS, column 26
+      12      3     0      0       0  APRS, column 27
+      12      8     0      0       0  APRS, column 28
+      12      3     0      0       0  APRS, column 29
+      12      2     0      0       0  APRS, column 3
+      12      8     0      0       0  APRS, column 30
+      12      3     0      0       0  APRS, column 31
+      12      7     0      0       0  APRS, column 32
+      12      3     0      0       0  APRS, column 33
+      12      8     0      0       0  APRS, column 34
+      12      3     0      0       0  APRS, column 35
+      12      7     0      0       0  APRS, column 36
+      12      3     0      0       0  APRS, column 37
+      12      8     0      0       0  APRS, column 38
+      12      3     0      0       0  APRS, column 39
+      12      8     0      0       0  APRS, column 4
+      12      8     0      0       0  APRS, column 40
+      12      3     0      0       0  APRS, column 41
+      12      8     0      0       0  APRS, column 42
+      12      3     0      0       0  APRS, column 43
+      12      1     0      0       0  APRS, column 44   NOT CHECKED
+      12      1     0      0       0  APRS, column 45   NOT CHECKED
+      12      6     0      0       0  APRS, column 46
+      12      2     0      0       0  APRS, column 47
+      12      8     0      0       0  APRS, column 48
+      12      7     0      0       0  APRS, column 49
+      12      6     0      0       0  APRS, column 5
+      12      8     0      0       0  APRS, column 50
+      12      7     0      0       0  APRS, column 51
+      12      6     0      0       0  APRS, column 52
+      12      5     0      0       0  APRS, column 53
+      12      8     0      0       0  APRS, column 54
+      12      8     0      0       0  APRS, column 55
+      12      1     0      0       0  APRS, column 56   NOT CHECKED
+      12      8     0      0       0  APRS, column 57
+      12      3     0      0       0  APRS, column 58
+      12      8     0      0       0  APRS, column 59
+      12      7     0      0       0  APRS, column 6
+      12      8     0      0       0  APRS, column 60
+      12      8     0      0       0  APRS, column 61
+      12      3     0      0       0  APRS, column 62
+       0      0     0     12       0  APRS, column 63   NOT CHECKED
+      12      2     0      0       0  APRS, column 64
+      12      8     0      0       0  APRS, column 65
+      12      7     0      0       0  APRS, column 66
+      12      2     0      0       0  APRS, column 67
+      12      5     0      0       0  APRS, column 68
+      12      6     0      0       0  APRS, column 69
+      12      2     0      0       0  APRS, column 7
+      12      2     0      0       0  APRS, column 70
+      12      7     0      0       0  APRS, column 71
+      12      5     0      0       0  APRS, column 72
+      12      2     0      0       0  APRS, column 73
+      12      9     0      0       0  APRS, column 74
+      12      9     0      0       0  APRS, column 75
+      12      2     0      0       0  APRS, column 76
+      12      7     0      0       0  APRS, column 77
+      12      6     0      0       0  APRS, column 78
+      12      2     0      0       0  APRS, column 79
+      12      8     0      0       0  APRS, column 8
+      12      8     0      0       0  APRS, column 80
+      12      6     0      0       0  APRS, column 81
+      12      2     0      0       0  APRS, column 82
+      12      7     0      0       0  APRS, column 83
+      12      6     0      0       0  APRS, column 84
+      12      2     0      0       0  APRS, column 85
+      12     10     0      0       0  APRS, column 86
+      12      7     0      0       0  APRS, column 87
+      12      2     0      0       0  APRS, column 88
+      12      7     0      0       0  APRS, column 89
+      12      8     0      0       0  APRS, column 9
+      12      7     0      0       0  APRS, column 90
+      12      2     0      0       0  APRS, column 91
+      12      7     0      0       0  APRS, column 92
+      12      6     0      0       0  APRS, column 93
+      12      2     0      0       0  APRS, column 94
+      12      6     0      0       0  APRS, column 95
+      12      6     0      0       0  APRS, column 96
+      12      2     0      0       0  APRS, column 97
+      12      6     0      0       0  APRS, column 98
+      12      5     0      0       0  APRS, column 99
+      12      8     0      0       0  APRS: APRS Auto TX Interval[s]
+      12      5     0      0       0  APRS: APRS Map Icon
+      12      6     0      0       0  APRS: APRS Symbol Table
+      12      8     0      0       0  APRS: APRS TG 1
+      12      8     0      0       0  APRS: APRS TG 2
+      12      8     0      0       0  APRS: APRS TG 3
+      12      8     0      0       0  APRS: APRS TG 4
+      12      8     0      0       0  APRS: APRS TG 5
+      12      8     0      0       0  APRS: APRS TG 6
+      12      8     0      0       0  APRS: APRS TG 7
+      12      8     0      0       0  APRS: APRS TG 8
+      12      2     0      0       0  APRS: APRS TX Tone
+      12      2     0      0       0  APRS: Ana AprsTx
+      12      8     0      0       0  APRS: Aprs Alt Data
+      12      2     0      0       0  APRS: Aprs Alt Data unit
+      12      6     0      0       0  APRS: AprsDisTime
+      12      8     0      0       0  APRS: CTCSS
+      12      3     0      0       0  APRS: Call Type 1
+      12      3     0      0       0  APRS: Call Type 2
+      12      3     0      0       0  APRS: Call Type 3
+      12      3     0      0       0  APRS: Call Type 4
+      12      3     0      0       0  APRS: Call Type 5
+      12      3     0      0       0  APRS: Call Type 6
+      12      3     0      0       0  APRS: Call Type 7
+      12      3     0      0       0  APRS: Call Type 8
+      12      8     0      0       0  APRS: DCS
+      12      8     0      0       0  APRS: Digipeater Path
+      12      2     0      0       0  APRS: East or West Hemisphere
+      12      8     0      0       0  APRS: Enter Your Sending Text
+      12      2     0      0       0  APRS: Fixed Location Beacon
+      12      2     0      0       0  APRS: ITEM
+      12      8     0      0       0  APRS: Latitude
+      12      8     0      0       0  APRS: Longitude
+      12      2     0      0       0  APRS: MESSAGE
+      12      2     0      0       0  APRS: MIC-E
+      12      8     0      0       0  APRS: Manual TX Interval[s]
+      12      2     0      0       0  APRS: NMEA REPORT
+      12      2     0      0       0  APRS: North or South
+      12      2     0      0       0  APRS: OBJECT
+      12      2     0      0       0  APRS: OTHER
+      12      2     0      0       0  APRS: PASS ALL
+      12      2     0      0       0  APRS: POSITION
+      12      8     0      0       0  APRS: Prewave Time[ms]
+      12      6     0      0       0  APRS: Repeater Activation Delay[ms]
+       7      7     0      0       5  APRS: Report Channel 1
+       7      7     0      0       5  APRS: Report Channel 2
+       7      7     0      0       5  APRS: Report Channel 3
+       7      7     0      0       5  APRS: Report Channel 4
+       7      7     0      0       5  APRS: Report Channel 5
+       7      7     0      0       5  APRS: Report Channel 6
+       7      7     0      0       5  APRS: Report Channel 7
+       7      7     0      0       5  APRS: Report Channel 8
+      12      3     0      0       0  APRS: Report Slot 1
+      12      3     0      0       0  APRS: Report Slot 2
+      12      3     0      0       0  APRS: Report Slot 3
+      12      3     0      0       0  APRS: Report Slot 4
+      12      3     0      0       0  APRS: Report Slot 5
+      12      3     0      0       0  APRS: Report Slot 6
+      12      3     0      0       0  APRS: Report Slot 7
+      12      3     0      0       0  APRS: Report Slot 8
+      12      2     0      0       0  APRS: STATUS REPORT
+      12      3     0      0       0  APRS: Send Sub Tone
+      12      2     0      0       0  APRS: Support For Roaming
+      12      8     0      0       0  APRS: TOCALL
+      12      7     0      0       0  APRS: TOCALL SSID
+      12      8     0      0       0  APRS: Transmission Frequency1[MHz]
+      12      8     0      0       0  APRS: Transmission Frequency2[MHz]
+      12      8     0      0       0  APRS: Transmission Frequency3[MHz]
+      12      8     0      0       0  APRS: Transmission Frequency4[MHz]
+      12      8     0      0       0  APRS: Transmission Frequency5[MHz]
+      12      8     0      0       0  APRS: Transmission Frequency6[MHz]
+      12      8     0      0       0  APRS: Transmission Frequency7[MHz]
+      12      8     0      0       0  APRS: Transmission Frequency8[MHz]
+      12      8     0      0       0  APRS: Transmit Delay[ms]
+      12      3     0      0       0  APRS: Transmit Power
+      12      2     0      0       0  APRS: WX REPORT
+      12      8     0      0       0  APRS: Your Call Sign
+      12      7     0      0       0  APRS: Your SSID
+      12      1     0      0       0  APRS: number of records   NOT CHECKED
+      12      1     0      0       0  APRS: place   NOT CHECKED
+      20     20     0      0       0  ARC4 Encryption Code: Encryption ID
+      20     20     0      0       0  ARC4 Encryption Code: No.
+      12      3     0      0       0  ARC4 Encryption Code: number of records
+      20      3     0      0       0  ARC4 Encryption Code: place
+      12      1     0      0       0  Alarm Setting: Analog Alarm Time[s]   NOT CHECKED
+      12      9     0      0       0  Alarm Setting: Analog Duration of RX[s]
+      12      9     0      0       0  Alarm Setting: Analog Duration of TX[s]
+      12      3     0      0       0  Alarm Setting: Analog ENI Type Select
+      12      2     0      0       0  Alarm Setting: Analog Emergency Alarm
+       8      8     0      0       4  Alarm Setting: Analog Emergency Channel
+      12      9     0      0       0  Alarm Setting: Analog Emergency Cycle
+      12      2     0      0       0  Alarm Setting: Analog Emergency ENI Send Select
+       8      8     0      0       4  Alarm Setting: Analog Emergency ID
+      12      9     0      0       0  Alarm Setting: Digital Alarm Time[s]
+      12      3     0      0       0  Alarm Setting: Digital Call Type
+      12      9     0      0       0  Alarm Setting: Digital Duration of RX[s]
+      12      9     0      0       0  Alarm Setting: Digital Duration of TX[s]
+      12      3     0      0       0  Alarm Setting: Digital Emergency Alarm
+       8      8     0      0       4  Alarm Setting: Digital Emergency Channel
+      12      9     0      0       0  Alarm Setting: Digital Emergency Cycle
+      12      2     0      0       0  Alarm Setting: Digital Emergency ENI Send Select
+      12      9     0      0       0  Alarm Setting: Digital TG/DMR ID
+      12      2     0      0       0  Alarm Setting: Receive Alarm
+      12      2     0      0       0  Alarm Setting: Work Alone Response
+      12      9     0      0       0  Alarm Setting: Work Alone Response Time
+      12      9     0      0       0  Alarm Setting: Work Alone Warning Time
+      12      7     0      0       0  Alert Tone 1: Call All Tone, Fifth Tone Frequency[Hz]
+      12      5     0      0       0  Alert Tone 1: Call All Tone, Fifth Tone Period[10ms]
+      12      6     0      0       0  Alert Tone 1: Call All Tone, First Tone Frequency[Hz]
+      12      6     0      0       0  Alert Tone 1: Call All Tone, First Tone Period[10ms]
+      12      6     0      0       0  Alert Tone 1: Call All Tone, Fourth Tone Frequency[Hz]
+      12      7     0      0       0  Alert Tone 1: Call All Tone, Fourth Tone Period[10ms]
+      12      5     0      0       0  Alert Tone 1: Call All Tone, Second Tone Frequency[Hz]
+      12      7     0      0       0  Alert Tone 1: Call All Tone, Second Tone Period[10ms]
+      12      7     0      0       0  Alert Tone 1: Call All Tone, Third Tone Frequency[Hz]
+      12      7     0      0       0  Alert Tone 1: Call All Tone, Third Tone Period[10ms]
+      12      7     0      0       0  Alert Tone 1: Call End Tone, Fifth Tone Frequency[Hz]
+      12      5     0      0       0  Alert Tone 1: Call End Tone, Fifth Tone Period[10ms]
+      12      7     0      0       0  Alert Tone 1: Call End Tone, First Tone Frequency[Hz]
+      12      5     0      0       0  Alert Tone 1: Call End Tone, First Tone Period[10ms]
+      12      5     0      0       0  Alert Tone 1: Call End Tone, Fourth Tone Frequency[Hz]
+      12      6     0      0       0  Alert Tone 1: Call End Tone, Fourth Tone Period[10ms]
+      12      7     0      0       0  Alert Tone 1: Call End Tone, Second Tone Frequency[Hz]
+      12      6     0      0       0  Alert Tone 1: Call End Tone, Second Tone Period[10ms]
+      12      7     0      0       0  Alert Tone 1: Call End Tone, Third Tone Frequency[Hz]
+      12      7     0      0       0  Alert Tone 1: Call End Tone, Third Tone Period[10ms]
+      12      2     0      0       0  Alert Tone: Ana Idle Channel Tone
+      12      2     0      0       0  Alert Tone: Call Alert
+      12      7     0      0       0  Alert Tone: Call Permit Tone, Fifth Tone Frequency[Hz]
+      12      7     0      0       0  Alert Tone: Call Permit Tone, Fifth Tone Period[10ms]
+      12      7     0      0       0  Alert Tone: Call Permit Tone, First Tone Frequency[Hz]
+      12      7     0      0       0  Alert Tone: Call Permit Tone, First Tone Period[10ms]
+      12      7     0      0       0  Alert Tone: Call Permit Tone, Fourth Tone Frequency[Hz]
+      12      6     0      0       0  Alert Tone: Call Permit Tone, Fourth Tone Period[10ms]
+      12      6     0      0       0  Alert Tone: Call Permit Tone, Second Tone Frequency[Hz]
+      12      7     0      0       0  Alert Tone: Call Permit Tone, Second Tone Period[10ms]
+      12      7     0      0       0  Alert Tone: Call Permit Tone, Third Tone Frequency[Hz]
+      12      6     0      0       0  Alert Tone: Call Permit Tone, Third Tone Period[10ms]
+      12      7     0      0       0  Alert Tone: Call Reset Tone, Fifth Tone Frequency[Hz]
+      12      5     0      0       0  Alert Tone: Call Reset Tone, Fifth Tone Period[10ms]
+      12      6     0      0       0  Alert Tone: Call Reset Tone, First Tone Frequency[Hz]
+      12      6     0      0       0  Alert Tone: Call Reset Tone, First Tone Period[10ms]
+      12      5     0      0       0  Alert Tone: Call Reset Tone, Fourth Tone Frequency[Hz]
+      12      6     0      0       0  Alert Tone: Call Reset Tone, Fourth Tone Period[10ms]
+      12      7     0      0       0  Alert Tone: Call Reset Tone, Second Tone Frequency[Hz]
+      12      5     0      0       0  Alert Tone: Call Reset Tone, Second Tone Period[10ms]
+      12      6     0      0       0  Alert Tone: Call Reset Tone, Third Tone Frequency[Hz]
+      12      5     0      0       0  Alert Tone: Call Reset Tone, Third Tone Period[10ms]
+      12      2     0      0       0  Alert Tone: Digi Call ResetTone
+      12      3     0      0       0  Alert Tone: Digi Idle Channel Tone
+      12      7     0      0       0  Alert Tone: Idle Channel Tone, Fifth Tone Frequency[Hz]
+      12      6     0      0       0  Alert Tone: Idle Channel Tone, Fifth Tone Period[10ms]
+      12      7     0      0       0  Alert Tone: Idle Channel Tone, First Tone Frequency[Hz]
+      12      7     0      0       0  Alert Tone: Idle Channel Tone, First Tone Period[10ms]
+      12      6     0      0       0  Alert Tone: Idle Channel Tone, Fourth Tone Frequency[Hz]
+      12      6     0      0       0  Alert Tone: Idle Channel Tone, Fourth Tone Period[10ms]
+      12      6     0      0       0  Alert Tone: Idle Channel Tone, Second Tone Frequency[Hz]
+      12      6     0      0       0  Alert Tone: Idle Channel Tone, Second Tone Period[10ms]
+      12      7     0      0       0  Alert Tone: Idle Channel Tone, Third Tone Frequency[Hz]
+      12      6     0      0       0  Alert Tone: Idle Channel Tone, Third Tone Period[10ms]
+      12      4     0      0       0  Alert Tone: Key Tone
+      12      2     0      0       0  Alert Tone: SMS Alert
+      12      2     0      0       0  Alert Tone: Startup Sound
+      12      4     0      0       0  Alert Tone: Talk Permit
+      12      2     0      0       0  Alert Tone: plug-in recording tone
+     298    298     0      0       0  Analog Address Book: Name
+     298    285     0      0       0  Analog Address Book: Number
+     298     39     0      0       0  AnalogAddressBook, column 0
+     298    285     0      0       0  AnalogAddressBook, column 1
+     298    298     0      0       0  AnalogAddressBook, column 2
+      12     11     0      0       0  AnalogAddressBook: number of records
+     298     39     0      0       0  AnalogAddressBook: place
+      22     22     0      0       0  Auto Repeater Offset Frequencys: Offset Frequency[MHz]
+      12      3     0      0       0  Auto repeater: Auto Repeater A
+      12      3     0      0       0  Auto repeater: Auto Repeater B
+       8      5     0      0       4  Auto repeater: Auto Repeater(UHF)
+       8      7     0      0       4  Auto repeater: Auto Repeater(VHF)
+      12      2     0      0       0  Auto repeater: Auto Roaming
+      12      2     0      0       0  Auto repeater: Auto Roaming Start Condition
+      12      7     0      0       0  Auto repeater: Auto Roaming at Fixed Time[m]
+      12      7     0      0       0  Auto repeater: Max Freq Of Auto Repeater(UHF)
+      12      7     0      0       0  Auto repeater: Max Freq Of Auto Repeater(VHF)
+      12      7     0      0       0  Auto repeater: Min Freq Of Auto Repeater(UHF)
+      12      7     0      0       0  Auto repeater: Min Freq Of Auto Repeater(VHF)
+      12      5     0      0       0  Auto repeater: Out of Range Notify(Times)
+      12      3     0      0       0  Auto repeater: Rep Cc Limit
+      12      3     0      0       0  Auto repeater: Rep Slot PathA
+      12      3     0      0       0  Auto repeater: Rep Slot PathB
+      12      2     0      0       0  Auto repeater: Repeater Check
+      12      3     0      0       0  Auto repeater: Repeater Check Reconnections
+      12      3     0      0       0  Auto repeater: Repeater Out of Range Notify
+      12      7     0      0       0  Auto repeater: Repeater check Interval Set
+      12      2     0      0       0  Auto repeater: Repeater mode
+      12      6     0      0       0  Auto repeater: Roaming Effect Wait[s]
+       6      6     0      0       6  Auto repeater: Roaming Zone
+      22      3     0      0       0  AutoRepeaterOffsetFrequencys, column 0
+      22     22     0      0       0  AutoRepeaterOffsetFrequencys, column 1
+      12      3     0      0       0  AutoRepeaterOffsetFrequencys: number of records
+      22      3     0      0       0  AutoRepeaterOffsetFrequencys: place
+      12      2     0      0       0  BT: BT + int mic
+      12      2     0      0       0  BT: BT + int spk
+      12      6     0      0       0  BT: BT Hold Time
+      12      3     0      0       0  BT: BT MIC Gain
+      12      2     0      0       0  BT: BT On/Off
+      12      2     0      0       0  BT: BT Ptt Hold
+      12      6     0      0       0  BT: BT RX Delay
+      12      4     0      0       0  BT: BT Spk Gain
+      12      5     0      0       0  BT: Backlight Duration
+      12      2     0      0       0  BT: Bt Synchronization ShutDown Host
+      12      7     0      0       0  BT: Bt Vol A
+      12      7     0      0       0  BT: Bt Vol B
+      12      5     0      0       0  BT: Handset Long Key1 P1
+      12      7     0      0       0  BT: Handset Long Key1 P2
+      12      7     0      0       0  BT: Handset Long Key1 P3
+      12      7     0      0       0  BT: Handset Long Key2 P1
+      12      6     0      0       0  BT: Handset Long Key2 P2
+      12      5     0      0       0  BT: Handset Long Key2 P3
+      12      4     0      0       0  BT: Handset Mic Gain
+      12      7     0      0       0  BT: Handset Short Key P1
+      12      7     0      0       0  BT: Handset Short Key P2
+      12      7     0      0       0  BT: Handset Short Key P3
+      12      4     0      0       0  BT: Ptt Sleep Time
+      12      4     0      0       0  BT: Rx Noise Reduction Level
+      12      4     0      0       0  BT: Tx Noise Reduction Level
+      12      2     0      0       0  BT: UpDn Kind
+      12      6     0      0       0  BT: VoxDelay
+      12      5     0      0       0  BT: VoxLevel
+    1525    516     0      0       0  Channel, column 0
+    1525   1494     0      0       0  Channel, column 1
+    1525      3     0      0       0  Channel, column 10
+    1525    564     0      0       0  Channel, column 11
+    1525    120     0      0       0  Channel, column 12
+    1525      7     0      0       0  Channel, column 13
+    1525      5     0      0       0  Channel, column 14
+    1525      4     0      0       0  Channel, column 15
+    1525      5     0      0       0  Channel, column 16
+    1525      5     0      0       0  Channel, column 17
+    1525      3     0      0       0  Channel, column 18
+    1525      4     0      0       0  Channel, column 19
+    1525   1422     0      0       0  Channel, column 2
+    1525     16     0      0       0  Channel, column 20
+    1525      2     0      0       0  Channel, column 21
+    1525     93     0      0       0  Channel, column 22
+    1525    152     0      0       0  Channel, column 23
+    1525      2     0      0       0  Channel, column 24
+    1525      2     0      0       0  Channel, column 25
+    1525      2     0      0       0  Channel, column 26
+    1525      2     0      0       0  Channel, column 27
+       0      0     0   1525       0  Channel, column 28   NOT CHECKED
+    1525      3     0      0       0  Channel, column 29
+    1525   1418     0      0       0  Channel, column 3
+    1525      2     0      0       0  Channel, column 30
+    1525      2     0      0       0  Channel, column 31
+    1525      2     0      0       0  Channel, column 32
+    1525    298     0      0       0  Channel, column 33
+    1525      1     0      0       0  Channel, column 34   NOT CHECKED
+    1525      2     0      0       0  Channel, column 35
+    1525      2     0      0       0  Channel, column 36
+    1525      2     0      0       0  Channel, column 37
+    1525      3     0      0       0  Channel, column 38
+    1525      2     0      0       0  Channel, column 39
+    1525      4     0      0       0  Channel, column 4
+    1525      3     0      0       0  Channel, column 40
+    1525      8     0      0       0  Channel, column 41
+    1525    128     0      0       0  Channel, column 42
+    1525      2     0      0       0  Channel, column 43
+    1525      2     0      0       0  Channel, column 44
+    1525      4     0      0       0  Channel, column 45
+    1525      2     0      0       0  Channel, column 46
+    1525      4     0      0       0  Channel, column 47
+    1525      4     0      0       0  Channel, column 48
+    1525      2     0      0       0  Channel, column 49
+    1525      4     0      0       0  Channel, column 5
+    1525      2     0      0       0  Channel, column 50
+    1525      4     0      0       0  Channel, column 51
+    1525      2     0      0       0  Channel, column 52
+    1525      2     0      0       0  Channel, column 6
+    1525    799     0      0       0  Channel, column 7
+    1525    811     0      0       0  Channel, column 8
+    1525    570     0      0       0  Channel, column 9
+    1525      2     0      0       0  Channel: 2TONE Decode
+    1525      5     0      0       0  Channel: 2Tone ID
+    1525      3     0      0       0  Channel: 5Tone ID
+      27      4     0      0    1498  Channel: AES Digital Encryption
+    1525      2     0      0       0  Channel: APRS RX
+    1525      3     0      0       0  Channel: APRS Report Type
+      27      7     0      0    1498  Channel: ARC4 Encryption Code
+    1525      3     0      0       0  Channel: Analog APRS PTT Mode
+      27      8     0      0    1498  Channel: Analog APRS Report Freq
+    1525      2     0      0       0  Channel: Auto Scan
+      27      2     0      0    1498  Channel: BT Hands Free
+    1525      2     0      0       0  Channel: Band Width
+    1525      7     0      0       0  Channel: Busy Lock/TX Permit
+    1525      3     0      0       0  Channel: CTCSS/DCS Decode
+    1525      3     0      0       0  Channel: CTCSS/DCS Encode
+    1525      2     0      0       0  Channel: Call Confirmation
+    1525   1494     0      0       0  Channel: Channel Name
+    1525      4     0      0       0  Channel: Channel Type
+    1525     16     0      0       0  Channel: Color Code
+      27      2     0      0    1498  Channel: Compander
+    1525    128     0      0       0  Channel: Correct Frequency[Hz]
+    1525    298     0      0       0  Channel: Custom CTCSS
+      27      6     0      0    1498  Channel: Custom Scrambler
+    1525      4     0      0       0  Channel: DMR MODE
+    1525      6     0      0       0  Channel: DTMF ID
+    1525      2     0      0       0  Channel: DataACK Disable
+    1525    799     0      0       0  Channel: Decode Tone
+    1525      2     0      0       0  Channel: Digital APRS PTT Mode
+    1525      8     0      0       0  Channel: Digital APRS Report Channel
+      27      3     0      0    1498  Channel: Digital Encryption
+    1525    811     0      0       0  Channel: Encode Tone
+    1525      2     0      0       0  Channel: Exclude Channel From Roaming
+      27      2     0      0    1498  Channel: Extend Encryption Type
+      27      2     0      0    1498  Channel: Multiple key
+    1525      4     0      0       0  Channel: Optional Signal
+    1525      4     0      0       0  Channel: PTT ID
+    1525      2     0      0       0  Channel: PTT Prohibit
+    1525      4     0      0       0  Channel: R5ToneEot
+    1525      4     0      0       0  Channel: R5toneBot
+    1525    120     0      0       0  Channel: Radio ID
+      27      2     0      0    1498  Channel: Random key
+    1525      2     0      0       0  Channel: Ranging
+    1525   1422     0      0       0  Channel: Receive Frequency
+    1525    152     0      0       0  Channel: Receive Group List
+    1525      2     0      0       0  Channel: Reverse
+    1525      2     0      0       0  Channel: SMS Confirmation
+      27      2     0      0    1498  Channel: SMS Forbid
+    1525     93     0      0       0  Channel: Scan List
+      27      7     0      0    1498  Channel: Scrambler Set
+    1525      2     0      0       0  Channel: Send Talker Alias
+    1525      2     0      0       0  Channel: Slot
+    1524      5     0      1       0  Channel: Squelch Mode
+    1525      2     0      0       0  Channel: TDMA Adaptive
+      27      3     0      0    1498  Channel: TX Interrupt
+    1525      2     0      0       0  Channel: Talk Around(Simplex)
+    1525   1418     0      0       0  Channel: Transmit Frequency
+    1525      4     0      0       0  Channel: Transmit Power
+    1525      2     0      0       0  Channel: Work Alone
+      12     12     0      0       0  Channel: number of records
+    1525    516     0      0       0  Channel: place
+     821      3     0      1       0  Contact/Talk Groups: Call Alert
+     822      3     0      0       0  Contact/Talk Groups: Call Type
+     822    820     0      0       0  Contact/Talk Groups: Name
+     822    815     0      0       0  Contact/Talk Groups: TG/DMR ID
+     822    125     0      0       0  ContactTalkGroups, column 0
+     822    815     0      0       0  ContactTalkGroups, column 1
+     822    820     0      0       0  ContactTalkGroups, column 2
+     822      3     0      0       0  ContactTalkGroups, column 3
+     822      3     0      0       0  ContactTalkGroups, column 4
+      12     11     0      0       0  ContactTalkGroups: number of records
+     822    125     0      0       0  ContactTalkGroups: place
+      12      4     0      0       0  DTMF Setting: Auto Reset Time[s]
+      12      6     0      0       0  DTMF Setting: D Code Pause
+      12      3     0      0       0  DTMF Setting: DTMF Interval Character
+      12      7     0      0       0  DTMF Setting: DTMF Self ID
+      12      3     0      0       0  DTMF Setting: DTMF Transmitting Time
+      12      3     0      0       0  DTMF Setting: Decoding Response
+      12      7     0      0       0  DTMF Setting: First Digit Time[ms]
+      12      4     0      0       0  DTMF Setting: Group Code
+      12      7     0      0       0  DTMF Setting: M1
+      12      7     0      0       0  DTMF Setting: M10
+      12      7     0      0       0  DTMF Setting: M11
+      12      7     0      0       0  DTMF Setting: M12
+      12      7     0      0       0  DTMF Setting: M13
+      12      6     0      0       0  DTMF Setting: M14
+      12      7     0      0       0  DTMF Setting: M15
+      12      7     0      0       0  DTMF Setting: M16
+      12      7     0      0       0  DTMF Setting: M2
+      12      7     0      0       0  DTMF Setting: M3
+      12      7     0      0       0  DTMF Setting: M4
+      12      7     0      0       0  DTMF Setting: M5
+      12      7     0      0       0  DTMF Setting: M6
+      12      7     0      0       0  DTMF Setting: M7
+      12      7     0      0       0  DTMF Setting: M8
+      12      7     0      0       0  DTMF Setting: M9
+      12      2     0      0       0  DTMF Setting: PTT ID
+      12      7     0      0       0  DTMF Setting: PTT ID Ending(EOT)
+      12      5     0      0       0  DTMF Setting: PTT ID Pause Time[s]
+      12      7     0      0       0  DTMF Setting: PTT ID Starting(BOT)
+      12      7     0      0       0  DTMF Setting: Pretime[ms]
+      12      7     0      0       0  DTMF Setting: Remotely Kill
+      12      7     0      0       0  DTMF Setting: Remotely Stun
+      12      2     0      0       0  DTMF Setting: Side Tone
+      12      7     0      0       0  DTMF Setting: Time-Lapse After Encode[ms]
+      96     16     0      0       0  DTMFEncode, column 0
+      96     37     0      0       0  DTMFEncode, column 1
+      12      2     0      0       0  DTMFEncode: number of records
+      96     16     0      0       0  DTMFEncode: place
+     397      4     0      0       0  Digital Contact List 1: Call Alert
+     397      3     0      0       0  Digital Contact List 1: Call Type
+     397    396     0      0       0  Digital Contact List 1: City
+     397    397     0      0       0  Digital Contact List 1: Country
+     397    397     0      0       0  Digital Contact List 1: Name
+     397    397     0      0       0  Digital Contact List 1: Remarks
+     397     81     0      0       0  Digital Contact List 1: Repeater Number
+     397    396     0      0       0  Digital Contact List 1: State/Prov
+     397    395     0      0       0  Digital Contact List 1: TG/DMR ID
+      12      2     0      0       0  Digital Func: Digital Monitor
+      12      2     0      0       0  Digital Func: Digital Monitor CC
+      12      2     0      0       0  Digital Func: Digital Monitor ID
+      12      2     0      0       0  Digital Func: Digital Remote Stun&Kill
+      12      2     0      0       0  Digital Func: Filter Own ID In MissCall
+      12      7     0      0       0  Digital Func: Group Call Hold Time
+      12      6     0      0       0  Digital Func: Manual Dial -Group TG Hold Time
+      12      7     0      0       0  Digital Func: Manual Dial -Private TG Hold Time
+      12      2     0      0       0  Digital Func: Monitor Slot Hold
+      12      7     0      0       0  Digital Func: Private Call Hold Time
+      12      2     0      0       0  Digital Func: Remote Monitor
+      12      3     0      0       0  Digital Func: SMS Format
+      12      7     0      0       0  Digital Func: TX preamble duration
+      12      5     0      0       0  Digital Func: Voice header repetitions
+     397     54     0      0       0  DigitalContactList, column 0
+     397    395     0      0       0  DigitalContactList, column 1
+     397     81     0      0       0  DigitalContactList, column 2
+     397    397     0      0       0  DigitalContactList, column 3
+     397    396     0      0       0  DigitalContactList, column 4
+     397    396     0      0       0  DigitalContactList, column 5
+     397    397     0      0       0  DigitalContactList, column 6
+     397    397     0      0       0  DigitalContactList, column 7
+     397      3     0      0       0  DigitalContactList, column 8
+     397      4     0      0       0  DigitalContactList, column 9
+      12     11     0      0       0  DigitalContactList: number of records
+     397     54     0      0       0  DigitalContactList: place
+      12      4     0      0       0  Display: A Channel Name Color
+      12      4     0      0       0  Display: A Zone Name Colour
+      12      6     0      0       0  Display: B Channel Name Color
+      12      4     0      0       0  Display: B Zone Name Colour
+      12      7     0      0       0  Display: Backlight Delay of TX[s]
+      12      4     0      0       0  Display: Brightness
+      12      2     0      0       0  Display: CH Switching Keeps Last Caller
+      12      2     0      0       0  Display: Call Display Mode
+      12      2     0      0       0  Display: Call End Prompt Box
+      12      5     0      0       0  Display: Call Sign Display Color
+      12      2     0      0       0  Display: Date Display Format
+      12      2     0      0       0  Display: Display Channel Number
+      12      2     0      0       0  Display: Display Current Contact
+      12      2     0      0       0  Display: Display channel type
+      12      2     0      0       0  Display: Display color code
+      12      2     0      0       0  Display: Display time slot
+      12      4     0      0       0  Display: Last Caller
+      12      7     0      0       0  Display: Menu Exit Time[s]
+      12      2     0      0       0  Display: Separate display
+      12      2     0      0       0  Display: Show Last Call On Launch
+      12      3     0      0       0  Display: Standby BK Picture
+      12      5     0      0       0  Display: Standby Char Color
+      12      2     0      0       0  Display: Time Display
+      12      2     0      0       0  Display: Volume Bar
+      21     21     0      0       0  Encryption Code: Encryption Id
+      21     21     0      0       0  Encryption Code: Encryption Key
+      12      3     0      0       0  Encryption Code: number of records
+      21      3     0      0       0  Encryption Code: place
+     350     58     0      0       0  FM, column 0
+     350    239     0      0       0  FM, column 1
+     350      2     0      0       0  FM, column 2
+     350    239     0      0       0  FM: Frequency[MHz]
+     350      2     0      0       0  FM: Scan
+      12     10     0      0       0  FM: number of records
+     350     58     0      0       0  FM: place
+      12      1     0      0       0  Frequency Mode   NOT CHECKED
+      12      1     0      0       0  Frequency Mode: number   NOT CHECKED
+      12      1     0      0       0  Frequency Mode: range   NOT CHECKED
+       6      6     0      0       0  Friend List: TG/DMR ID
+      12      2     0      0       0  Friend List: number of records
+     384      2     0      0       0  GPS Roaming, tab ddd.ddddd: East or West
+     384    193     0      0       0  GPS Roaming, tab ddd.ddddd: Latitude Degree
+     384    193     0      0       0  GPS Roaming, tab ddd.ddddd: Longtitude Degree
+     384      2     0      0       0  GPS Roaming, tab ddd.ddddd: North or South
+     384      2     0      0       0  GPS Roaming: East or West
+     384     85     0      0       0  GPS Roaming: Latitude Degree
+     384    189     0      0       0  GPS Roaming: Latitude Minute
+     384    127     0      0       0  GPS Roaming: Longtitude Degree
+     384    189     0      0       0  GPS Roaming: Longtitude Minute
+     384      2     0      0       0  GPS Roaming: North or South
+     384      2     0      0       0  GPS Roaming: OnOff
+     384    193     0      0       0  GPS Roaming: Radius
+     384    125     0      0       0  GPS Roaming: Zone
+      12      2     0      0       0  GPS/Ranging: Distance Unit
+      12      2     0      0       0  GPS/Ranging: GPS
+      12      3     0      0       0  GPS/Ranging: GPS Mode
+      12      2     0      0       0  GPS/Ranging: GPS Roaming
+      12      2     0      0       0  GPS/Ranging: GPS Template Information
+      12      7     0      0       0  GPS/Ranging: GPS Template Text
+      12      2     0      0       0  GPS/Ranging: Get GPS Positioning
+      12      7     0      0       0  GPS/Ranging: Ranging Interval[s]
+      12      7     0      0       0  GPS/Ranging: Time Zone
+     384      2     0      0       0  GPSRoaming, column 0
+     384     23     0      0       0  GPSRoaming, column 1
+     384    193     0      0       0  GPSRoaming, column 10
+     384     85     0      0       0  GPSRoaming, column 2
+     384      2     0      0       0  GPSRoaming, column 3
+     384    127     0      0       0  GPSRoaming, column 4
+     384      2     0      0       0  GPSRoaming, column 5
+     384     58     0      0       0  GPSRoaming, column 6
+     384     76     0      0       0  GPSRoaming, column 7
+     384     58     0      0       0  GPSRoaming, column 8
+     384     68     0      0       0  GPSRoaming, column 9
+      12      1     0      0       0  GPSRoaming: number of records   NOT CHECKED
+     384     32     0      0       0  GPSRoaming: place
+     288     24     0      0       0  Hot Key: Call Object
+     288      2     0      0       0  Hot Key: Call Type
+     288      1     0      0       0  Hot Key: Content   NOT CHECKED
+     288      6     0      0       0  Hot Key: Digi Call Type
+     288     14     0      0       0  Hot Key: Menu
+     288      2     0      0       0  Hot Key: Mode
+     175    175     0      0       0  Hot Key: State Information
+     288     24     0      0       0  HotKey_HotKey, column 0
+     288      2     0      0       0  HotKey_HotKey, column 1
+     288     14     0      0       0  HotKey_HotKey, column 2
+     288      2     0      0       0  HotKey_HotKey, column 3
+     288     24     0      0       0  HotKey_HotKey, column 4
+     288      2     0      0       0  HotKey_HotKey, column 5
+     101      3     0    187       0  HotKey_HotKey, column 6
+     288      3     0      0       0  HotKey_HotKey, column 7
+     288      6     0      0       0  HotKey_HotKey, column 8
+     288      1     0      0       0  HotKey_HotKey, column 9   NOT CHECKED
+      12      1     0      0       0  HotKey_HotKey: number of records   NOT CHECKED
+     288     24     0      0       0  HotKey_HotKey: place
+      48      4     0      0       0  HotKey_QuickCall, column 0
+      48      4     0      0       0  HotKey_QuickCall, column 1
+      48      1     0      0       0  HotKey_QuickCall, column 2   NOT CHECKED
+      12      1     0      0       0  HotKey_QuickCall: number of records   NOT CHECKED
+      48      4     0      0       0  HotKey_QuickCall: place
+     175     27     0      0       0  HotKey_State, column 0
+     175    175     0      0       0  HotKey_State, column 1
+      12      9     0      0       0  HotKey_State: number of records
+     175     27     0      0       0  HotKey_State: place
+      12      2     0      0       0  Key Function: Forced Lock Key
+      12      2     0      0       0  Key Function: Key Lock
+      12      2     0      0       0  Key Function: Keyboard Lock
+      12      2     0      0       0  Key Function: Knob Lock
+      12      8     0      0       0  Key Function: Long Key P1
+      12      7     0      0       0  Key Function: Long Key P2
+      12      8     0      0       0  Key Function: Long Key P3
+      12      8     0      0       0  Key Function: Long Key P4
+      12      7     0      0       0  Key Function: Long Key P5
+      12      7     0      0       0  Key Function: Long Key P6
+      12      6     0      0       0  Key Function: Long Key PA
+      12      7     0      0       0  Key Function: Long Key PB
+      12      7     0      0       0  Key Function: Long Key PC
+      12      7     0      0       0  Key Function: Long Key PD
+      12      7     0      0       0  Key Function: Long Key Push(CH selector)
+      12      3     0      0       0  Key Function: Long Key Time[s]
+      12      7     0      0       0  Key Function: Short Key P1
+      12      8     0      0       0  Key Function: Short Key P2
+      12      8     0      0       0  Key Function: Short Key P3
+      12      8     0      0       0  Key Function: Short Key P4
+      12      7     0      0       0  Key Function: Short Key P5
+      12      8     0      0       0  Key Function: Short Key P6
+      12      8     0      0       0  Key Function: Short Key PA
+      12      8     0      0       0  Key Function: Short Key PB
+      12      7     0      0       0  Key Function: Short Key PC
+      12      7     0      0       0  Key Function: Short Key PD
+      12      8     0      0       0  Key Function: Short Key Push(CH selector)
+      12      2     0      0       0  Key Function: Side Key Lock
+      12      2     0      0       0  Other: Address Book Is Sent With Its Own Code
+      12      8     0      0       0  Other: Analog Call Hold Time[s]
+      12      2     0      0       0  Other: Encryption Type
+      12      3     0      0       0  Other: Fan Open
+      12      5     0      0       0  Other: Frequency Step
+      12      2     0      0       0  Other: HandOpMode
+       0      0     0     12       0  Other: Language   NOT CHECKED
+      12      2     0      0       0  Other: Microphone Speaker Path
+       9      9     0      0       3  Other: Priority Zone A
+       9      9     0      0       3  Other: Priority Zone B
+      12      5     0      0       0  Other: SQL Level(A)
+      12      5     0      0       0  Other: SQL Level(B)
+      12      3     0      0       0  Other: Speaker Mode
+      12      4     0      0       0  Other: TBST
+      12      5     0      0       0  Other: TOT
+      12      2     0      0       0  Other: TOT Predict
+      12     10     0      0       0  Other: TOT rekey time[s]
+      12      2     0      0       0  Other: Weather Alarm
+      12      5     0      0       0  Other: Weather Channel
+       7      1     0      0       5  Power Save: Auto Shutdown   NOT CHECKED
+      12      2     0      0       0  Power Save: Auto Shutdown Type
+      12      2     0      0       0  Power-on: Default Startup Channel
+      12      7     0      0       0  Power-on: Power-on Display, line 1
+      12      7     0      0       0  Power-on: Power-on Display, line 2
+      12      3     0      0       0  Power-on: Power-on Interface
+      12      2     0      0       0  Power-on: Power-on Password
+      12      7     0      0       0  Power-on: Power-on Password Char
+       6      6     0      0       6  Power-on: Startup Channel A
+       6      6     0      0       6  Power-on: Startup Channel B
+       6      6     0      0       6  Power-on: Startup Zone A
+       6      6     0      0       6  Power-on: Startup Zone B
+     279    279     0      0       0  Prefabricated SMS: Content
+     279     37     0      0       0  PrefabricatedSMS, column 0
+     279    279     0      0       0  PrefabricatedSMS, column 1
+      12     10     0      0       0  PrefabricatedSMS: number of records
+     279     37     0      0       0  PrefabricatedSMS: place
+     120    120     0      0       0  Radio ID List: Radio ID
+     120    120     0      0       0  Radio ID List: Radio ID Name
+     120     20     0      0       0  RadioIDList, column 0
+     120    120     0      0       0  RadioIDList, column 1
+     120    120     0      0       0  RadioIDList, column 2
+      12      9     0      0       0  RadioIDList: number of records
+     120     20     0      0       0  RadioIDList: place
+     151    151     0      0       0  Receive Group Call List: Receive Group Name
+     151     20     0      0       0  ReceiveGroupCallList, column 0
+     151    151     0      0       0  ReceiveGroupCallList, column 1
+     151    151     0      0       0  ReceiveGroupCallList, column 2
+     151    151     0      0       0  ReceiveGroupCallList, column 3
+     642    114     0      0       0  ReceiveGroupCallList: members
+     151      8     0      0       0  ReceiveGroupCallList: number of members
+      12     11     0      0       0  ReceiveGroupCallList: number of records
+     151     20     0      0       0  ReceiveGroupCallList: place
+       6      2     0      0       6  Record: Record Function
+     237     17     0      0       0  Roaming Channel: Color Code
+     237    237     0      0       0  Roaming Channel: Name
+     237    234     0      0       0  Roaming Channel: Receive Frequency
+     237      3     0      0       0  Roaming Channel: Slot
+     237    231     0      0       0  Roaming Channel: Transmit Frequency
+      80     80     0      0       0  Roaming Zone: Roaming Zone Name
+     237     36     0      0       0  RoamingChannel, column 0
+     237    234     0      0       0  RoamingChannel, column 1
+     237    231     0      0       0  RoamingChannel, column 2
+     237     17     0      0       0  RoamingChannel, column 3
+     237      3     0      0       0  RoamingChannel, column 4
+     237    237     0      0       0  RoamingChannel, column 5
+      12      9     0      0       0  RoamingChannel: number of records
+     237     36     0      0       0  RoamingChannel: place
+      80     11     0      0       0  RoamingZone, column 0
+      80     80     0      0       0  RoamingZone, column 1
+      80     76     0      0       0  RoamingZone, column 2
+     190     31     0      0       0  RoamingZone: members
+      80      4     0      0       0  RoamingZone: number of members
+      12      9     0      0       0  RoamingZone: number of records
+      80     11     0      0       0  RoamingZone: place
+      12      4     0      0       0  STE: STE Type Of CTCSS
+      12      3     0      0       0  STE: STE When No Signal
+      12      7     0      0       0  STE: Ste Time
+      21     16     0      0      71  Scan List: Digi Group Hold Times
+      21     17     0      0      71  Scan List: Digi Pri Hold Times
+      92     18     0      0       0  Scan List: Dropout Delay Time[s]
+      92     19     0      0       0  Scan List: Dwell Time[s]
+      92     19     0      0       0  Scan List: Look Back Time A[s]
+      92     18     0      0       0  Scan List: Look Back Time B[s]
+      92     12     0      0       0  Scan List: Priority Channel 1
+      92      8     0      0       0  Scan List: Priority Channel 2
+      92      4     0      0       0  Scan List: Priority Channel Select
+      92      8     0      0       0  Scan List: Revert Channel
+      92     92     0      0       0  Scan List: Scan List Name
+      92     12     0      0       0  ScanList, column 0
+      92     92     0      0       0  ScanList, column 1
+      92      8     0      0       0  ScanList, column 10
+      92      7     0      0       0  ScanList, column 11
+      92      7     0      0       0  ScanList, column 12
+      92      8     0      0       0  ScanList, column 13
+      92     19     0      0       0  ScanList, column 14
+      92     18     0      0       0  ScanList, column 15
+      92     18     0      0       0  ScanList, column 16
+      92     19     0      0       0  ScanList, column 17
+      92     92     0      0       0  ScanList, column 2
+      92     92     0      0       0  ScanList, column 3
+      92     92     0      0       0  ScanList, column 4
+       0      0     0     92       0  ScanList, column 5   NOT CHECKED
+      92      4     0      0       0  ScanList, column 6
+      92     12     0      0       0  ScanList, column 7
+      92     11     0      0       0  ScanList, column 8
+      92     11     0      0       0  ScanList, column 9
+     936    385     0      0       2  ScanList: members
+      92     19     0      0       0  ScanList: number of members
+      12      7     0      0       0  ScanList: number of records
+      92     12     0      0       0  ScanList: place
+      12      2     0      0       0  Talk Alias Settings: Alias Data Format
+      12      3     0      0       0  Talk Alias Settings: Alias Display Priority
+      12      7     0      0       0  VFO Scan: VFO Scan End Freq(UHF)
+      12      7     0      0       0  VFO Scan: VFO Scan End Freq(VHF)
+      12      7     0      0       0  VFO Scan: VFO Scan Start Freq(UHF)
+      12      7     0      0       0  VFO Scan: VFO Scan Start Freq(VHF)
+      12      3     0      0       0  VFO Scan: VFO Scan Type
+      12      5     0      0       0  Volume/Audio: Ana Mic Gain
+      12      5     0      0       0  Volume/Audio: Digi Mic Gain
+      12      2     0      0       0  Volume/Audio: Enhanced Sound Quality
+      12      7     0      0       0  Volume/Audio: Maximum Volume
+      12      2     0      0       0  Work Mode: Choose Working Mode
+      12      2     0      0       0  Work Mode: Display mode
+       6      6     0      0       6  Work Mode: MEM Zone(A)
+       6      6     0      0       6  Work Mode: MEM Zone(B)
+      12      2     0      0       0  Work Mode: Main Channel Set
+      12      2     0      0       0  Work Mode: Sub-Channel Mode
+      12      2     0      0       0  Work Mode: VF/MR(A)
+      12      2     0      0       0  Work Mode: VF/MR(B)
+     196     24     0      0       0  Zone, column 0
+     196    196     0      0       0  Zone, column 1
+     196     34     0      0       0  Zone, column 10
+     196      2     0      0       0  Zone, column 11
+     196    196     0      0       0  Zone, column 2
+     196    196     0      0       0  Zone, column 3
+     196    196     0      0       0  Zone, column 4
+     196    179     0      0       0  Zone, column 5
+     196    178     0      0       0  Zone, column 6
+     196    179     0      0       0  Zone, column 7
+     196     34     0      0       0  Zone, column 8
+     196     34     0      0       0  Zone, column 9
+     196    179     0      0       0  Zone: A Channel
+     196     34     0      0       0  Zone: B Channel
+     196      2     0      0       0  Zone: Zone Hide
+     196    196     0      0       0  Zone: Zone Name
+    2859    472     0      0       3  Zone: members
+     196     24     0      0       0  Zone: number of members
+      12      7     0      0       0  Zone: number of records
+     196     24     0      0       0  Zone: place
+      12     12     0      0       0  file: size
+
+== Fields with fewer than two different values: not checked, 27 ==
+  5Tone information: number of records
+  AM/FM: AM VFO/MEM
+  AM/FM: AM Work Channel
+  AM/FM: AM/FM Function
+  AM/FM: Am SqLevel
+  AM/FM: AmOffset
+  APRS, column 44
+  APRS, column 45
+  APRS, column 56
+  APRS, column 63
+  APRS: number of records
+  APRS: place
+  Alarm Setting: Analog Alarm Time[s]
+  Channel, column 28
+  Channel, column 34
+  Frequency Mode
+  Frequency Mode: number
+  Frequency Mode: range
+  GPSRoaming: number of records
+  Hot Key: Content
+  HotKey_HotKey, column 9
+  HotKey_HotKey: number of records
+  HotKey_QuickCall, column 2
+  HotKey_QuickCall: number of records
+  Other: Language
+  Power Save: Auto Shutdown
+  ScanList, column 5
+
+PASSED
