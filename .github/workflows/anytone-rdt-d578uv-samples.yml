@@ -3,7 +3,7 @@
 name: AnyTone D578UV samples
 on:
   push:
-    branches: [evidence/anytone-rdt-d578uv]
+    branches: [evidence/anytone-rdt-d578uv-more-samples]
     paths: [anytone-rdt-d578uv-run.txt]
 permissions:
   contents: read

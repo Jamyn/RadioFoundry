@@ -3,7 +3,7 @@
 name: AnyTone D578UV pilot
 on:
   push:
-    branches: [evidence/anytone-rdt-d578uv]
+    branches: [evidence/anytone-rdt-d578uv-more-samples]
     paths: [anytone-rdt-d578uv-pilot.py, anytone-rdt-d578uv-lists.py, .github/workflows/anytone-rdt-d578uv-pilot.yml]
 permissions:
   contents: read
