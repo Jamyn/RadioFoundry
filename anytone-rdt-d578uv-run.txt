@@ -1,4 +1,3 @@
-# The run on another day: group pair, made again on two new runners. To start it, copy this file over anytone-rdt-d578uv-run.txt, commit that alone and push.
-# The job that compares then checks every hash against the tables on the branch too, and fails if one differs.
+# The samples that anytone-rdt-d578uv-samples-wanted.md asks for, all of them, on two runners in opposite order.
 # kind  groups  of each group  jobs  build  build that opens the files afterwards
-open pair all 2 main none
+open wanted all 6 main none

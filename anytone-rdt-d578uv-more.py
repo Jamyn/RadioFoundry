@@ -136,15 +136,15 @@ def other_texts():
     """number 16: many short texts together, at four lengths. Every second one is empty in the last sample"""
     out = []; turns = ['Call All', 'Emergency Alarm', 'Msg Group']
     for q, (x, size) in enumerate((('one', lambda m, i: 1), ('half', lambda m, i: (m + 1) // 2), ('less', lambda m, i: max(m - 1, 1)), ('every-second', lambda m, i: m if i % 2 == 0 else 0))):
-        k = iter(range(200)); r = random.Random(f'D578UV wanted, other texts, {x}'); used = set(); t = lambda m: (lambda i: letters(i + 9 * q, size(m, i)))(next(k))
+        k = iter(range(200)); r = random.Random(f'D578UV wanted, other texts, {x}'); used = set(); special = (); t = lambda m: (lambda i: letters(i + 9 * q, size(m, i)))(next(k))
         def d(n):
             """n digits, none twice in a row. No ID comes twice, but for those of one digit, of which there are ten only"""
             while n:
                 v = ''
                 while len(v) < n: v += r.choice([c for c in '1234567890' if c != v[-1:]])
-                if v not in used or n == 1 and len(used) > 9: used.add(v); return v
+                if v not in used or n == 1 and len(used) > 9 and v not in special: used.add(v); return v
             return ''
-        n7 = size(7, 0); own, wake, kill, stun = (d(n7) for _ in range(4))      # the CPS wants the own ID and those of Wake Up, Kill and Stun to differ
+        n7 = size(7, 0); own, wake, kill, stun = special = [d(n7) for _ in range(4)]      # the CPS wants the own ID and those of Wake Up, Kill and Stun to differ from each other and from all others
         steps = [win('5tone', 1, ('Information ID NO.', '16'), ('Information ID', wake), ('Information Function Option', 'Remotely Wake Up'), ('Information Function Name', letters(40 + q, n7))),
             win('5tone', 1, ('Self ID', own), ('BOT Encode ID', d(size(12, 0))), ('EOT Encode ID', '1223' if q == 1 else d(size(12, 1))))]      # one ID with a digit twice in a row
         for no in range(1, 16):
