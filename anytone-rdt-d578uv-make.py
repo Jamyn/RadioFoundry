@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 The RadioFoundry Authors
-"""make.py <program> <machine.json> <folder> <open|held> <groups, or all, or ids= and names of samples> <part>/<parts> <forward|backward> <all, or how many of each group> <none, or the build that opens the files afterwards>
+"""make.py <program> <machine.json> <folder> <open|held|held2> <groups, or all, or ids= and names of samples> <part>/<parts> <forward|backward> <all, or how many of each group> <none, or the build that opens the files afterwards>
 
 Makes samples with the CPS. Each sample starts from a baseline file that is opened first, then its steps are done in the windows or by the CPS's import, and it is saved.
 Then the baseline is opened, the sample is opened again, saved a second time, exported, and the windows of its steps are read again. A .rdt file is only ever hashed, counted and compared as a whole.
@@ -329,7 +329,7 @@ def main():
     for d in ('samples', 'exports', 'pictures', 'records', 'table', 'failed', 'notes'): os.makedirs(f'{out}\\{d}', exist_ok=True)
     print('screen', C.screen(1920, 1080), 'samples', len(xs), flush=True); m = Maker(exe, out); bad = 0; rows = []; began = time.time(); note = open(f'{out}\\notes\\notes.txt', 'w', encoding='utf-8')
     head = ['sample', 'group', 'sha256', 'size', 'baseline', 'attempt', 'saved_again', 'build', 'program_sha256', 'installer_sha256', 'windows', 'image', 'code_page', 'locale', 'commit', 'run', 'order']
-    tail = [machine.get(k, '') for k in ('build', 'program_sha256', 'installer', 'windows', 'image', 'ansi_code_page', 'system_locale')] + [os.environ.get('GITHUB_SHA', ''), os.environ.get('GITHUB_RUN_ID', ''), order]; show = (lambda r: [r[0], r[2]]) if what == 'held' else (lambda r: r)
+    tail = [machine.get(k, '') for k in ('build', 'program_sha256', 'installer', 'windows', 'image', 'ansi_code_page', 'system_locale')] + [os.environ.get('GITHUB_SHA', ''), os.environ.get('GITHUB_RUN_ID', ''), order]; show = (lambda r: [r[0], r[2]]) if what != 'open' else (lambda r: r)
     def table():
         base = []
         for b, (p, h, log) in m.bases.items(): base.append([f'baseline-{b}', 'baseline', h['sha256'], h['size'], b, 1, '']); json.dump(dict(id=f'baseline-{b}', steps=log, **h), open(f'{out}\\records\\baseline-{b}.json', 'w', encoding='utf-8'), indent=1, ensure_ascii=False); shutil.copy(p, f'{out}\\samples\\baseline-{b}.rdt')

@@ -1,0 +1,3 @@
+sample	sha256	result
+baseline-new	f87d1ee85ae9890cdb1d8ab3aeda5b1e710683865ca9a8c203f685d3c0e7e3fa	same
+fresh-random-03	cdce67e1387a8da4e34201cd7cd9079344c48cbc32eccd505e287bbf14f5a948	same

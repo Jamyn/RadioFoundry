@@ -115,7 +115,7 @@ class Pictures(unittest.TestCase):
 class Samples(unittest.TestCase):
     """every sample can be carried out as far as that can be told without the CPS"""
     @classmethod
-    def setUpClass(k): k.S = importlib.import_module('anytone-rdt-d578uv-samples'); k.M = importlib.import_module('anytone-rdt-d578uv-make'); k.open, k.held = k.S.samples('open'), k.S.samples('held')
+    def setUpClass(k): k.S = importlib.import_module('anytone-rdt-d578uv-samples'); k.M = importlib.import_module('anytone-rdt-d578uv-make'); k.open, k.held, k.fresh = k.S.samples('open'), k.S.samples('held'), k.S.samples('held2')
     def value(s, name, label, v, where):
         T, K, V = s.S.T, s.S.K, s.S.V; known = {t for c in (T.OPTIONAL.get(name) or T.WINDOWS[name]).values() for t in c.values()}; s.assertIn(label, known, where)
         if isinstance(v, dict): s.assertTrue(isinstance(v['at'], int) if 'at' in v else 0 <= v['any'] < 1.001, where); return
@@ -142,29 +142,49 @@ class Samples(unittest.TestCase):
             elif st[0] == 'menu': s.assertIn(st[1], ('Channel', 'Contact/Talk Groups')); s.assertIn(st[3], ('Copy', 'Insert(Paste)'))
             elif st[0] == 'edit': s.assertIn(st[1], C.COMMON + C.DIGITAL + C.ANALOG + ['AM Air', 'Digital Contact List 1']); s.assertNotIn(st[1], C.REFUSED_NODES)
     def test_all(s):
-        ids = [x['id'] for x in s.open + s.held]; s.assertEqual(len(ids), len(set(ids)))
-        for x in s.open + s.held + [dict(id=b, steps=v) for b, v in s.S.BASES.items()]: s.steps(x); s.assertRegex(x['id'], r'^[A-Za-z0-9_.-]{1,120}$')
+        ids = [x['id'] for x in s.open + s.held + s.fresh]; s.assertEqual(len(ids), len(set(ids)))
+        for x in s.open + s.held + s.fresh + [dict(id=b, steps=v) for b, v in s.S.BASES.items()]: s.steps(x); s.assertRegex(x['id'], r'^[A-Za-z0-9_.-]{1,120}$')
     def test_held_back_is_fixed_and_apart(s):
-        s.assertEqual(s.held, importlib.import_module('anytone-rdt-d578uv-samples').samples('held')); s.assertFalse({x['group'] for x in s.held} & {x['group'] for x in s.open})
+        s.assertEqual(s.held, importlib.import_module('anytone-rdt-d578uv-samples').samples('held')); s.assertFalse({x['group'] for x in s.held} & {x['group'] for x in s.open}); s.assertEqual(s.fresh, importlib.import_module('anytone-rdt-d578uv-samples').samples('held2')); s.assertEqual([x['id'] for x in s.fresh], ['fresh-' + x['id'] for x in s.held]); s.assertFalse({x['group'] for x in s.fresh} & {x['group'] for x in s.open + s.held})
+        for a, b in zip(s.held, s.fresh): s.assertEqual(a['base'], b['base']); s.assertEqual([bool([1 for st in a['steps'] if st[0] == k]) for k in ('band', 'operation', 'friend', 'reopen')], [bool([1 for st in b['steps'] if st[0] == k]) for k in ('band', 'operation', 'friend', 'reopen')])
+    def test_second_set_apart(s):
+        """the second set that is held back shares no codeplug, no seed, no text of four or more signs with a letter in it and no number of six or more digits with the first set or with any open sample, but for fixed texts, and for call signs and DCS tones, of which there are only 60 and 1024. Values are never printed, only how many"""
+        import re
+        def texts(q):
+            if isinstance(q, str): return set(q.split('|')) | {q}
+            return set().union(*map(texts, q.values() if isinstance(q, dict) else q)) if isinstance(q, (dict, list, tuple)) else set()
+        P = s.S; H = importlib.import_module('anytone-rdt-d578uv-held-back'); seeds = [[f(n) for f, most in ((w[1], 24), (w[2], 12)) for n in range(1, most + 1)] for w in (H.FIRST, H.SECOND)]; s.assertEqual(len(set(seeds[0] + seeds[1])), 72)
+        known = {t for q in P.K.CHOICES.values() for l, c in q.items() for t in [l, *(texts(c) if isinstance(c, list) else ())]} | {t for q in P.COLUMNS.values() for v in q for t in texts(str(v))} | texts([list(map(list, P.V.fields()))]) | texts(P.G.HEAD) | texts([P.G.aprs()]) | {t for e in H.EDITS for t in e} | {'hotkey', 'talker_alias', 'All Checked', 'soft', 'ctrl', 'ZZTEST', 'MADE UP', 'Normal Encryption'}
+        def every(xs):
+            out = set(); todo = [st[1:] for x in xs for st in x['steps']]
+            while todo:
+                q = todo.pop()
+                if isinstance(q, str): out.add(q)
+                elif isinstance(q, dict): todo += q.values()
+                elif isinstance(q, (list, tuple)): todo += q
+            return out | {t for q in out if '|' in q for t in q.split('|')}
+        both = {t for t in every(s.fresh) & every(s.open + s.held) - known if (re.search('[A-Za-z]', t) and len(t) > 3 or re.fullmatch(r'\d{6,}', t)) and not re.fullmatch(r'ZZ\dZZ[A-Z]|D[0-7]{3}[NI]', t)}; s.assertEqual(len(both), 0)
+        loads = lambda xs: [st[1] for x in xs for st in x['steps'] if st[0] == 'import']; old = loads(s.open + s.held); s.assertFalse(any(q in old for q in loads(s.fresh)))
     def test_every_field_and_choice(s):
         """every field changes in an open sample that changes nothing else, and in every held-back codeplug or a part of them; every choice of every list is used"""
-        fields = {(t or w, l) for w, t, l in s.S.V.fields() if s.S.V.kind(w, t, l) != 'shown'}; got = {x['field'] for x in s.open if x['field']}; used = {}; held = set()
-        for x in s.open + s.held:
+        fields = {(t or w, l) for w, t, l in s.S.V.fields() if s.S.V.kind(w, t, l) != 'shown'}; got = {x['field'] for x in s.open if x['field']}; used = {}; first, second = set(), set()
+        for x in s.open + s.held + s.fresh:
+            held = second if x['group'].startswith('fresh') else first
             for st in x['steps']:
-                if st[0] == 'import' and 'Channel' in st[1] and x['group'] in ('random', 'edited'): held.update(('channel', l) for l in ('Channel Name', 'Receive Frequency', 'Transmit Frequency'))
+                if st[0] == 'import' and 'Channel' in st[1] and x['group'].endswith(('random', 'edited')): held.update(('channel', l) for l in ('Channel Name', 'Receive Frequency', 'Transmit Frequency'))
                 if st[0] != 'window': continue
                 for l, v in st[4]:
-                    if x['group'] in ('random', 'edited'): held.add((st[2] or st[1], l))
+                    if x['group'].endswith(('random', 'edited')): held.add((st[2] or st[1], l))
                     elif isinstance(v, list): used.setdefault((st[2] or st[1], l), set()).add(v[0])
-        missing = sorted(fields - got); s.assertLessEqual(set(missing), s.S.NO_SINGLE, missing); s.assertLessEqual(fields - held, s.S.NO_HELD_BACK, sorted(fields - held))
+        missing = sorted(fields - got); s.assertLessEqual(set(missing), s.S.NO_SINGLE, missing); s.assertLessEqual(fields - first, s.S.NO_HELD_BACK, sorted(fields - first)); s.assertLessEqual(fields - second, s.S.NO_HELD_BACK, sorted(fields - second))
         for w, tab, row, needs, t, n in s.S.list_boxes(): s.assertLessEqual(set(range(n)), used[(tab or w, t)], (w, tab, t))      # a list can be longer than was thought
     def test_corrected(s):
-        """a correction leaves every other sample as it was made in the run of commit 030ebb3, and all samples that are held back"""
+        """a correction leaves every other sample as it was made in the run of commit 030ebb3, and all samples of both sets that were held back"""
         import hashlib, json
         P = importlib.import_module('anytone-rdt-d578uv-samples'); new, more = P.corrected(); names = {x['id'] for x in more}; late = {x['id'] for x in P.wanted() + P.wanted_again()}; first = [x for x in s.open if x['id'] not in late]; s.assertEqual(s.open[:len(first)], first); h = lambda xs: hashlib.sha256(json.dumps(xs).encode()).hexdigest(); s.assertTrue(all(x['id'] in names for x in first[-len(more):]))
-        s.assertEqual(h([x for x in first if x['id'] not in names | set(new)]), 'bd977929cef2b98adda9c9c7e5fc2442b2f4092afb7cfedf93e0cab0eb0f96fe'); s.assertEqual(h(s.held), '216073c1b0cf5692823faf92e347bbc1dc3ed8ee77e65007fcda0e4f72492197'); s.assertEqual(h(P.wanted()), 'd6402cd0a1969ce79861367d221ff42d76dc2fcd044f020a3d39f1db68266be4')      # as made in the run of commit 76bca08
+        s.assertEqual(h([x for x in first if x['id'] not in names | set(new)]), 'bd977929cef2b98adda9c9c7e5fc2442b2f4092afb7cfedf93e0cab0eb0f96fe'); s.assertEqual(h(s.held), '216073c1b0cf5692823faf92e347bbc1dc3ed8ee77e65007fcda0e4f72492197'); s.assertEqual(h(s.fresh), '6ba7c2f0c597266ebeece821962bd799f2dcd4b4ed964b7c457050715f234e35'); s.assertEqual(h(P.wanted()), 'd6402cd0a1969ce79861367d221ff42d76dc2fcd044f020a3d39f1db68266be4')      # as made in the run of commit 76bca08
     def test_jobs(s):
-        J = importlib.import_module('anytone-rdt-d578uv-jobs'); a = J.jobs('open all all 2 main none\nheld all 6 1 second none'); s.assertEqual(len(a), 6); b = J.jobs('open ids=x-1,y-2 all 1 main none forward\nopen ids=x-1,y-2 all 1 main second'); s.assertEqual([j['name'] for j in b], ['open-main-again-1of1-forward', 'open-main_second-named-1of1-forward', 'open-main_second-named-1of1-backward'])
+        J = importlib.import_module('anytone-rdt-d578uv-jobs'); a = J.jobs('open all all 2 main none\nheld all 6 1 second none'); s.assertEqual(len(a), 6); s.assertEqual([(j['name'], j['samples']) for j in J.jobs('held2 all 6 1 second none')][0], ('held2-second-all-1of1-forward', 'samples-held-back-held2-second-all-1of1-forward')); b = J.jobs('open ids=x-1,y-2 all 1 main none forward\nopen ids=x-1,y-2 all 1 main second'); s.assertEqual([j['name'] for j in b], ['open-main-again-1of1-forward', 'open-main_second-named-1of1-forward', 'open-main_second-named-1of1-backward'])
         for bad in ('open all all 1 main none forward', 'open ids=x all 1 main none sideways', 'open all all 1 other none'):
             with s.assertRaises(ValueError): J.jobs(bad)
     def test_compare(s):
@@ -190,15 +210,15 @@ class Samples(unittest.TestCase):
         finally: sys.argv = old
     def test_left_out(s):
         """the lists of files that don't count name jobs and samples that there are, and each only once"""
-        Q = importlib.import_module('anytone-rdt-d578uv-compare'); J = importlib.import_module('anytone-rdt-d578uv-jobs'); no = Q.left_out(); ids = {k: {x['id'] for x in v} for k, v in (('open', s.open), ('held', s.held))}; s.assertEqual(len(no), 584)
-        for job, sample in no: s.assertRegex(job, r'^(open|held)-(main|second|control)-[a-z_]+-\d+of\d+-(forward|backward)$'); s.assertIn(sample, ids[job.split('-')[0]])
+        Q = importlib.import_module('anytone-rdt-d578uv-compare'); J = importlib.import_module('anytone-rdt-d578uv-jobs'); no = Q.left_out(); ids = {k: {x['id'] for x in v} for k, v in (('open', s.open), ('held', s.held), ('held2', s.fresh))}; s.assertEqual(len(no), 584)
+        for job, sample in no: s.assertRegex(job, r'^(open|held2?)-(main|second|control)-[a-z_]+-\d+of\d+-(forward|backward)$'); s.assertIn(sample, ids[job.split('-')[0]])
     def test_tables(s):
         """the tables on the branch: every sample is there, both runners made it with the same SHA-256, and that hash is in a table that a run signed"""
         Q = importlib.import_module('anytone-rdt-d578uv-compare'); signed = {}; more = {'baseline-new', 'baseline-filled'}
         for d, _, fs in os.walk(Q.HERE + '/anytone-rdt-d578uv-signed-tables'):
             for f in fs:
                 for r in Q.rows(f'{d}/{f}'): signed.setdefault((f, r['sample']), set()).update((r['sha256'], r.get('other_sha256')))
-        for name, want in (('open-main', {x['id'] for x in s.open} | more), ('held-back-main', {x['id'] for x in s.held} | {'baseline-new'}), ('open-second', None), ('open-control', None), ('open-main_second', None), ('open-main_control', None), ('held-back-second', None), ('held-back-control', None)):
+        for name, want in (('open-main', {x['id'] for x in s.open} | more), ('held-back-main', {x['id'] for x in s.held} | {'baseline-new'}), ('open-second', None), ('open-control', None), ('open-main_second', None), ('open-main_control', None), ('held-back-second', None), ('held-back-control', None), ('held-back-2-main', {x['id'] for x in s.fresh} | {'baseline-new'}), ('held-back-2-second', None), ('held-back-2-control', None)):
             f = f'anytone-rdt-d578uv-hashes-{name}.tsv'; rs = Q.rows(f'{Q.HERE}/{f}'); s.assertEqual({r['result'] for r in rs}, {'same'}); s.assertEqual(len(rs), len({r['sample'] for r in rs})); s.assertTrue(want is None or {r['sample'] for r in rs} == want, name)
             for r in rs: s.assertIn(r['sha256'], signed[f, r['sample']])
     def test_wanted_apart(s):
@@ -252,19 +272,20 @@ class Samples(unittest.TestCase):
         finally: s.M.digest = old
     def test_no_real_callsigns(s):
         """callsigns are of forms that aren't issued: with Q or ZZ in front"""
-        for x in s.open + s.held:
+        for x in s.open + s.held + s.fresh:
             for st in x['steps']:
                 if st[0] == 'import': s.assertTrue(all(r[2][:1] in 'QZ' for r in st[1].get('DigitalContactList', [])), x['id'])
     def test_steps_that_the_cps_refuses(s):
-        """lines that aren't in view, a second All Call in a list of the held-back samples, a function name that can't be typed"""
+        """lines that aren't in view, a second All Call in a list of the held-back samples, a number that the address book has already, a function name that can't be typed"""
         P = importlib.import_module('anytone-rdt-d578uv-samples')
-        for x in P.samples('open') + P.samples('held'):
-            calls = {}
+        for x in s.open + s.held + s.fresh:
+            calls = {}; book = {int(q[0]): int(q[1]) for st in x['steps'] if st[0] == 'import' for q in st[1].get('AnalogAddressBook', []) if q[1].isdigit()}
             for st in x['steps']:
                 if st[0] == 'edit': s.assertTrue(1 <= st[2] <= 41, x['id'])
                 if st[0] != 'window': continue
                 v = dict(map(tuple, ((a, str(b)) for a, b in st[4])))
+                if st[1] == 'book' and v.get('Number', '').isdigit() and x['group'].endswith(('random', 'edited')): s.assertFalse(int(v['Number']) in [n for row, n in book.items() if row != st[3]], x['id']); book[st[3]] = int(v['Number'])
                 if 'Information Function Name' in v and v['Information Function Name'] != '': s.assertNotIn(v.get('Information Function Option', 'Squelch Off'), ('Squelch Off', '[0, 7]'), x['id'])
                 if st[1] in ('contact', 'digital') and v.get('Call Type') in ('All Call', '[2, 3]'): calls[st[1]] = calls.get(st[1], 0) + 1
-            if x['group'] in ('random', 'edited'): s.assertTrue(all(n < 2 for n in calls.values()), x['id'])
+            if x['group'].endswith(('random', 'edited')): s.assertTrue(all(n < 2 for n in calls.values()), x['id'])
 if __name__ == '__main__': unittest.main()
