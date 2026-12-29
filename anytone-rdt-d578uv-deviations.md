@@ -183,6 +183,17 @@ The plan compares every value with what came back, "export, or window read again
 
 No comparison is dropped by this. But this was decided after the difference was known, and both the decoder and the rules of the check were corrected with the open samples, each after a difference to the other. That they agree on the open samples is therefore not independent evidence. The held-back samples are.
 
+## 17. A second set of held-back samples (2026-12-29)
+
+After the freeze the held-back samples were decrypted, but the table of expected values couldn't be made for the `random-*` samples, and the check wasn't run (`anytone-rdt-d578uv-later.md`). That counts as not passed. The plan says what follows: the format may be corrected from the open samples, "and a new check needs new held-back samples with new seeds". This is done as follows:
+
+- The first set, `random-01` to `random-24` and `edited-01` to `edited-12` of all builds, is open from now on. The Deriver and the author of the check get it like every other open sample, with its records, exports and pictures. It is no longer evidence for the check.
+- A second set is made by the same program with new seeds and in the same numbers: 24 and 12 of the main build, 6 and 6 of each of the other two. Its names begin with `fresh-`. The Planner makes it on the branch that never held the format. The rule that nobody opens it before the freeze stays the same, and whoever works on the format or the check doesn't get the script that makes it, or its seeds.
+- The layout, the decoder and the check may be corrected with the open samples, by the same roles and rules as before (sections 14 to 16). Then they are frozen again, under a new tag, `anytone-rdt-d578uv-layout-frozen-2`. The first tag stays as it is. The second set is decrypted only after the new tag is public, and the check is run once on all of it.
+- The first set goes through the whole procedure first, as a rehearsal: the table of expected values, the readings, the check.
+
+The pass rule stays the same. The claim is about the second frozen layout and the second set, and it says that a first set was opened before without a result.
+
 ## What these departures change
 
-The pass rule is less strict for one field, and the claim says so (section 10). For a long key that is greyed out, the rule decides against a sentence of the known exceptions (section 13). Otherwise nothing changes in how strict the pass rule is, in the samples that are held back, or in what may be claimed. The claim also says that open samples were added twice after the first round of the derivation (sections 11 and 12). The claim is about the frozen layout and its decoder (section 9). It names every field, and every condition of a field, for which the layout says "unknown" (section 15).
+The pass rule is less strict for one field, and the claim says so (section 10). For a long key that is greyed out, the rule decides against a sentence of the known exceptions (section 13). Otherwise nothing changes in how strict the pass rule is, in the samples that are held back, or in what may be claimed. The claim also says that open samples were added twice after the first round of the derivation (sections 11 and 12). The claim is about the frozen layout and its decoder (section 9). It names every field, and every condition of a field, for which the layout says "unknown" (section 15). It says that the check was made with a second set of held-back samples, after the first one had been opened without a result (section 17).
