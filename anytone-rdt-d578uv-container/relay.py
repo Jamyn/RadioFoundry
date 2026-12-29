@@ -2,12 +2,13 @@
 # Copyright (c) 2026 The RadioFoundry Authors
 # relay.py <session folder> <repository with origin = the fork> <private key> <samples folder>
 # Carries the planner's commits to the fork and brings back what their GitHub runs made. It adds and changes nothing.
+# RELAY_BRANCH names another branch of this work, for a planner that must not see what is on the main one.
 # in.git: the planner pushes its branch here. The relay only fetches from it, so nothing in it runs on this PC.
 # out.git: the planner can only read it. Branch "output" gets one commit per pushed commit: <commit>/state.txt, and for each run its log, its steps and
 # its artifacts. An artifact "view-*" is an encrypted tar that is opened and passed on; "public-*" is passed on as it is. "samples-*" stays encrypted and goes to the
 # samples folder; the planner gets only its name, size and SHA-256. A view with a file that isn't text or a picture is held back whole, so no codeplug gets through.
 import hashlib,io,json,os,pathlib,re,shutil,subprocess,sys,tarfile,tempfile,time,zipfile
-BRANCH='evidence/anytone-rdt-d578uv'; REPO='Jamyn/RadioFoundry'
+BRANCH=os.environ.get('RELAY_BRANCH','evidence/anytone-rdt-d578uv'); REPO='Jamyn/RadioFoundry'
 PATHS=re.compile(r'(anytone-rdt-d578uv[A-Za-z0-9._-]*(/[A-Za-z0-9._ /-]+)?|\.github/workflows/anytone-rdt-d578uv[a-z0-9-]*\.yml)')
 KEPT=re.compile(r'anytone-rdt-d578uv-(sources|known-material|license)\.md|anytone-rdt-d578uv-cert\.pem|anytone-rdt-d578uv-container/.*')
 TEXT={'.md','.txt','.csv','.tsv','.json','.ps1','.py','.sh','.yml','.pem',''}; VIEW={'.txt','.csv','.tsv','.json','.log','.md','.png'}
@@ -198,4 +199,5 @@ class Relay:
                 print(time.strftime('%FT%T'),'error',type(e).__name__,(getattr(e,'stderr',b'') or b'')[-300:],e if not isinstance(e,subprocess.CalledProcessError) else e.cmd[:6],flush=True)
                 subprocess.run(['git','reset','-q','--hard'],cwd=s.out); subprocess.run(['git','clean','-qfdx'],cwd=s.out); time.sleep(50)
             time.sleep(10)
+if not re.fullmatch(r'evidence/anytone-rdt-d578uv(-[a-z0-9]+)*',BRANCH): sys.exit('not a branch of this work')
 if __name__=='__main__': os.umask(0o077); Relay(*sys.argv[1:5]).loop()

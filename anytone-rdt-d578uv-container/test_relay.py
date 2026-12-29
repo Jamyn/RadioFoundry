@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - run: echo ${{ matrix.group }} ${{ github.sha }}
-'''
+'''.replace('evidence/anytone-rdt-d578uv',relay.BRANCH)
 PNG=b'\x89PNG\r\n\x1a\n'+b'\0\0\0\1IHDR1\0\0\0\0'+b'\0\0\0\0IEND\0\0\0\0'
 class T(unittest.TestCase):
     def setUp(s):
@@ -45,6 +45,7 @@ class T(unittest.TestCase):
         s.assertIsNone(relay.workflow(GOOD))
         for a,b in (('contents: read','contents: write'),('windows-2025','self-hosted'),('    timeout-minutes: 5\n',''),('actions/checkout','other/thing'),('3d3c42e5aac5ba805825da76410c181273ba90b1','v7'),('  push:','  pull_request_target:'),('    paths: [anytone-rdt-d578uv-x.ps1]\n',''),('steps:','env: {A: "${{ secrets.X }}"}\n    steps:'),('steps:','env: {A: "${{ s\\u0065crets.X }}"}\n    steps:'),('steps:','env: {A: "${{ SECRETS.X }}"}\n    steps:'),('github.sha','github.token'),('github.sha',"github['token']"),('github.sha','toJSON(github)'),('github.sha','inputs.x'),('echo ${{ matrix.group }}','!!binary JHt7IHNlY3JldHMuWCB9fQ=='),('contents: read','&a contents: read'),('runs-on: windows-2025','runs-on: self-hosted\n    runs-on: windows-2025'),('timeout-minutes: 5','timeout-minutes: 2026-01-01'),('    steps:','    permissions: {packages: write}\n    steps:')):
             with s.subTest(b): s.assertIsNotNone(relay.workflow(GOOD.replace(a,b)))
+    def test_other_branch(s): s.assertIn('only on push',relay.workflow(GOOD.replace(relay.BRANCH,'evidence/anytone-rdt-d578uv-other')))
     def test_keys_that_look_like_booleans(s):
         job='    runs-on: {}\n    timeout-minutes: 5\n    steps:\n      - run: echo\n'; bad=job.format('self-hosted'); ok=job.format('windows-2025')
         s.assertIsNone(relay.workflow(GOOD+'  yes:\n'+ok+'  on:\n'+ok))
