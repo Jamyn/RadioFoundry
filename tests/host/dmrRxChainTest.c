@@ -256,7 +256,11 @@ typedef struct {
 
 static report_t sched[4096];	// per tick: the report at that tick (r51 0xFF = none)
 
+#if ISSUE_2441
+static const uint8_t call_lc[9] = { 0x00, 0x00, 0x00, 0x00, 0x00, 0x64, 0x00, 0x03, 0xE9 };	// TG 100 from 1001
+#else
 static const uint8_t call_lc[9] = { 0x00, 0x00, 0x00, 0x00, 0x00, 0x09, 0x23, 0x45, 0x67 };	// TG 9 from 0x234567
+#endif
 
 static unsigned build(const chip_t *c, unsigned start)
 {

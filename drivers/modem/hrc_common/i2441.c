@@ -101,9 +101,7 @@ static void fragment(hrc6000_dmr_t *e, uint8_t idx)
 		uint8_t cc, lcss;
 		bool pi;
 		uint8_t at = (uint8_t)(chip->tap_addr[a] + chip->tap_field);
-		if (!p2(e, at, f[a], 6)) {
-			continue;
-		}
+		slow(e, HRC_PAGE_DATA, at, f[a], 6);	// the reference: not over the fast read under test
 		bool fresh = memcmp(f[a], last_f[a], 6) != 0;
 		memcpy(last_f[a], f[a], 6);
 		if (fresh && dmrFecEmbDecode((uint16_t)((uint16_t)f[a][0] << 8 | f[a][5]), &cc, &pi, &lcss) >= 0 &&
@@ -199,6 +197,7 @@ static struct {
 	bool hdr_ok;
 	uint16_t sf, detail, same, changes;
 	uint16_t bad[V_COUNT], cmp;	// reads that differ from the reference, superframes with one
+	uint16_t dif[V_COUNT];		// reads that differ from the driver's
 	uint16_t tap[4];
 	uint8_t lost[72], gained[72];
 	uint8_t last_drv[N], last_frag[4][6];
@@ -266,7 +265,10 @@ static void f_close(void)
 	c.dms_hi = r->dms > c.dms_hi ? r->dms : c.dms_hi;
 	uint8_t have = (uint8_t)(V_1 + c.later_n);
 	for (uint8_t i = 0; i < have; i++) {
-		differ |= memcmp(v[i], r->drv, N) != 0;
+		if (memcmp(v[i], r->drv, N) != 0) {
+			differ = true;
+			c.dif[i]++;
+		}
 		// An alias or GPS block is no copy of the header's LC
 		if (ref != NULL && (k == 0 || dmr_lc_is_voice(r->drv))) {
 			c.bad[i] += memcmp(v[i], ref, N) != 0;
@@ -355,6 +357,13 @@ static void header(const rec_t *r)
 	} else {
 		int d = dmr_lc_decode_full(r->drv, r->kind == 'H' ? DMR_RS_MASK_VOICE_HEADER : DMR_RS_MASK_TERMINATOR, lc);
 		k = d == 0 ? 0 : d > 0 ? 1 : 2;
+		// The reference from the slow read when that one holds
+		uint8_t from_slow[N];
+		if (dmr_lc_decode_full(r->slow, r->kind == 'H' ? DMR_RS_MASK_VOICE_HEADER : DMR_RS_MASK_TERMINATOR,
+				       from_slow) == 0) {
+			memcpy(lc, from_slow, N);
+			d = 0;
+		}
 		if (d >= 0 && dmr_lc_is_voice(lc)) {
 			memcpy(c.hdr, lc, N);
 			c.hdr_ok = true;
@@ -398,6 +407,8 @@ static void call_end(hrc6000_dmr_t *e)
 	const uint16_t *b = c.bad;
 	dlog("qZ sf %u ref %u bad D%u N%u S%u B%u M%u 1:%u 2:%u 3:%u 4:%u", c.sf, c.cmp, b[0], b[1], b[2], b[3], b[4], b[5],
 	     b[6], b[7], b[8]);
+	b = c.dif;
+	dlog("qZ not as D: N%u S%u B%u M%u 1:%u 2:%u 3:%u 4:%u", b[1], b[2], b[3], b[4], b[5], b[6], b[7], b[8]);
 	dlog("qZ tap good %u cs %u no %u part %u d%u-%u lost %u", c.tap[0], c.tap[1], c.tap[2], c.tap[3], c.dms_lo, c.dms_hi,
 	     (unsigned)q_lost);
 	put_bits("lost", c.lost);

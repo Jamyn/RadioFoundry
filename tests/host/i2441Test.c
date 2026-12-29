@@ -14,12 +14,19 @@ static int fault;
 static uint32_t rep_us;		// the last report
 static uint8_t txram[256];
 
-static void damage(uint8_t *v, uint8_t reg, uint16_t len)
+// The reporter's losses: TG 100 from 1001 read as TG 96 from 745, in three octets
+static void damage_lc(uint8_t *v, uint8_t reg, uint16_t len)
 {
 	for (uint16_t i = 0; i < len; i++) {
-		if (reg + i == 8) {
-			v[i] &= (uint8_t)~0x42u;	// the caller's low octet, 0x67 -> 0x25
-		}
+		v[i] &= reg + i == 5 ? (uint8_t)~0x05u : reg + i == 7 ? (uint8_t)~0x01u : 0xFFu;
+	}
+}
+
+// A port too fast loses bits wherever it reads: here each octet's lowest
+static void damage_all(uint8_t *v, uint16_t len)
+{
+	for (uint16_t i = 0; i < len; i++) {
+		v[i] &= 0xFAu;
 	}
 }
 
@@ -39,10 +46,12 @@ static bool transfer(const uint8_t *hdr, uint8_t hdr_len, const uint8_t *tx, uin
 	}
 	if ((hdr[0] & 0x80u) != 0 && (page == 2 || page == 6) && reg < 12) {
 		bool voice = rd[4][0x51] != 0x12 && rd[4][0x51] != 0x22;
-		if ((fault == EARLY && page == 2 && voice && t_us - rep_us < 5000u) || (fault == FAST && !slow) ||
-		    (fault == STORED && page == 2)) {
-			damage(rx, reg, len);
+		if ((fault == EARLY && page == 2 && voice && t_us - rep_us < 5000u) || (fault == STORED && page == 2)) {
+			damage_lc(rx, reg, len);
 		}
+	}
+	if (fault == FAST && !slow && (hdr[0] & 0x80u) != 0 && (page == 2 || page == 6)) {
+		damage_all(rx, len);
 	}
 	if (fault == AIR && page == 2 && reg == 0x63 && (hdr[0] & 0x80u) != 0) {
 		rx[2] ^= 0x5Au;	// the raw fragments: more errors than a row corrects
