@@ -25,6 +25,9 @@ case $role in planner)
   ok 'the relay takes commits' '[ -w /relay/in.git/refs ]'
   no 'what the derivation wrote' 'found -name "anytone*-layout.*" -o -name "anytone*-decode.py" -o -name "anytone*-analyse.py" -o -name "anytone*-derivation.md" -o -name "anytone*-output.md" || git -C /relay/in.git log --all --name-only --format= | grep -qE "(layout\.(json|md)|-decode\.py|-analyse\.py|-derivation\.md|-output\.md)$"'
   no 'a way to change what comes back' 'touch /relay/out.git/x || touch /relay/out.git/hooks/x';;
+auditor) no 'the relay' '[ -e /relay ]'
+  ok 'the branch with its tags' 'git -C /bundle/repository.git rev-parse -q --verify refs/tags/anytone-rdt-d578uv-check-result && git -C /bundle/repository.git fsck --no-dangling'
+  ok 'the samples' '[ -n "$(ls /bundle/open/main/samples | head -1)" ] && [ -n "$(ls /bundle/held-back-2/main/samples | head -1)" ]';;
 *) no 'the relay' '[ -e /relay ]'; no 'the generator' 'found -name "anytone*.ps1" -o -name "anytone*-samples.py" -o -name "anytone*-make.py" -o -name "anytone*-cps.py" -o -name "anytone*-win.py" -o -name "anytone*-values.py"';; esac
 case $role in planner|checker-expect|checker-reading|checker-run|auditor) ;; *) no 'held-back samples' 'found -iname "*held*back*" -o -iname "*fresh-random-*" -o -iname "*fresh-edited-*"';; esac
 [ "$role" != checker-rules ] || no "the derivation's own test, script and reasons" 'found -name "anytone*-analyse.py" -o -name "anytone*-selftest.*" -o -name "anytone*-controls.*" -o -name "anytone*-derivation.md" -o -name "anytone*-samples-wanted*"'
