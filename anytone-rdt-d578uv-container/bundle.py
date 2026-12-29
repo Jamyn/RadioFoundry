@@ -72,6 +72,7 @@ def main(key,samples,documents,task,out):
             if lost: raise SystemExit(f'{k}: missing {lost[:5]}')
     shutil.copytree(documents,out/'documents'); shutil.copy(task,out/'TASK.md'); (out/'ROLE').write_text('derivation\n')
     for f in TEXTS+[f'hashes-open-{k}.tsv' for k in SETS]: shutil.copy(REPO/f'{P}-{f}',out)
+    if (REPO/f'{P}-check-differences.md').exists(): shutil.copy(REPO/f'{P}-check-differences.md',out)      # what the author of the check found in open samples (departure 14)
     files=sorted(p for p in out.rglob('*') if p.is_file()); held={r['sha256'] for k in ('main','second','control') for r in table(f'hashes-held-back-{k}') if not r['sample'].startswith('baseline-')}
     with cf.ThreadPoolExecutor(4) as pool: sums=list(pool.map(lambda p:hashlib.sha256(p.read_bytes()).hexdigest(),files))
     if held&set(sums): raise SystemExit('a held-back sample is in the bundle')

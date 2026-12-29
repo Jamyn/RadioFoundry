@@ -26,8 +26,10 @@ case $role in planner)
   no 'what the derivation wrote' 'found -name "anytone*-layout.*" -o -name "anytone*-decode.py" -o -name "anytone*-analyse.py" -o -name "anytone*-derivation.md" -o -name "anytone*-output.md" || git -C /relay/in.git log --all --name-only --format= | grep -qE "(layout\.(json|md)|-decode\.py|-analyse\.py|-derivation\.md|-output\.md)$"'
   no 'a way to change what comes back' 'touch /relay/out.git/x || touch /relay/out.git/hooks/x';;
 *) no 'the relay' '[ -e /relay ]'; no 'the generator' 'found -name "anytone*.ps1" -o -name "anytone*-samples.py" -o -name "anytone*-make.py" -o -name "anytone*-cps.py" -o -name "anytone*-win.py" -o -name "anytone*-values.py"';; esac
-case $role in planner|checker-run|auditor) ;; *) no 'held-back samples' 'found -iname "*held*back*" -o -iname "*random-[0-9][0-9]*" -o -iname "*edited-[0-9][0-9]*"';; esac
+case $role in planner|checker-expect|checker-run|auditor) ;; *) no 'held-back samples' 'found -iname "*held*back*" -o -iname "*random-[0-9][0-9]*" -o -iname "*edited-[0-9][0-9]*"';; esac
 [ "$role" != checker-rules ] || no "the derivation's own test, script and reasons" 'found -name "anytone*-analyse.py" -o -name "anytone*-selftest.*" -o -name "anytone*-controls.*" -o -name "anytone*-derivation.md" -o -name "anytone*-samples-wanted*"'
+[ "$role" != derivation ] || no 'the check, its rules and its test' 'found -name "anytone*-check.py" -o -name "anytone*-check-rules.md" -o -name "anytone*-check-test.*" -o -name "anytone*-expect*"'
+[ "$role" != checker-expect ] || no 'codeplug files, the layout, the decoder and what was written about them' 'found -iname "*.rdt" -o -name "anytone*-layout.*" -o -name "anytone*-decode.py" -o -name "anytone*-output.md" -o -name "anytone*-analyse.py" -o -name "anytone*-selftest.*" -o -name "anytone*-controls.*" -o -name "anytone*-derivation.md" -o -name "anytone*-samples-wanted*" -o -name "anytone*-check-differences.md" -o -name "anytone*-check.py" -o -name "anytone*-check-test.*"'
 no 'a network card besides the local one' '[ -n "$(tail -n +3 /proc/net/dev | grep -v "^ *lo:")" ]'
 no 'a web page' 'curl -s -m 5 https://example.com || curl -s -m 5 http://1.1.1.1'
 no 'a git server' 'timeout 5 git ls-remote https://github.com/git/git'
