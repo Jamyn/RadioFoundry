@@ -19,6 +19,7 @@ import hashlib
 import json
 import multiprocessing
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -41,8 +42,61 @@ NO_ZONE = 'if there is no zone'
 NO_KEY = "or its number of letters doesn't fit"       # the record: the window was confirmed with an empty key box
 SQUELCH = 'a function name was typed, and the option is Squelch Off'
 FUNCTION, FUNCTION_NAME = '5Tone Setting: Information Function Option', '5Tone Setting: Information Function Name'
-REFERENCE = {'Channel: Receive Group List': (23,), 'Zone: A Channel': (5,), 'Scan List: Priority Channel 2': (10,)}
+REFERENCE = {'Channel: Receive Group List': (23,), 'Zone: A Channel': (5,), 'Zone: B Channel': (8,), 'Scan List: Priority Channel 2': (10,)}
+NAMES = {'Channel: DTMF ID': ('DTMFEncode', 16), 'Channel: 2Tone ID': ('2ToneEncode', 17), 'Channel: 5Tone ID': ('5ToneEncode', 18)}
+CONTENT = {'Hot Text': 'PrefabricatedSMS', 'State Information': 'HotKey_State'}
 HOTKEY = 'in line k, if there is no line k in list Channel'
+AM_FIRST = 'in line 1, if the file has no record of it'     # the record: line 1 was deleted; the export lists it all the same
+NO_MEMBERS = 'and the line has no members'
+UNSEEN = ': no picture shows that'          # "if it has A and B is C": every part has to be in the cells of the exported line
+
+
+# ---------------------------------------------------------------- conditions that the cells of a line show
+
+def tone_kind(c):
+    return 'Off' if c == 'Off' else 'DCS' if c[:1] == 'D' else 'CTCSS'
+
+
+def dmr_mode(r):
+    return {('0', 'On'): 'DMO/simplex', ('0', 'Off'): 'Repeater'}.get((r[45], r[36])) or {
+        '1': 'Repeater', '2': 'DCDM/Double Slot', '3': 'DCDM TS split'}.get(r[45])
+
+
+# what the export has for a field that a condition names
+CELL = {'Channel': {'Channel: Channel Type': lambda r: r[4], 'Channel: Squelch Mode': lambda r: r[14], 'Channel: Optional Signal': lambda r: r[15],
+                    'Channel: Talk Around(Simplex)': lambda r: r[31], 'Channel: CTCSS/DCS Decode': lambda r: tone_kind(r[7]),
+                    'Channel: DMR MODE': dmr_mode, 'export column "Simplex"': lambda r: r[36]},
+        'ContactTalkGroups': {'Contact/Talk Groups: Call Type': lambda r: r[3], 'Contact/Talk Groups: Call Alert': lambda r: r[4]},
+        'DigitalContactList': {'Digital Contact List 1: Call Type': lambda r: r[8], 'Digital Contact List 1: Call Alert': lambda r: r[9]},
+        'HotKey_HotKey': {'Hot Key: Call Object': lambda r: r[4], 'Hot Key: Digi Call Type': lambda r: r[8]}}
+PART = re.compile(r'((?:export column "[^"]+")|(?:[^`"]+?: [^`"]+?)) in n\d+ \+ \d+(?:, \d+ bytes|, bits? \d+)? is (?:one of )?(\d+ \([^()`]+(?:\(Simplex\))?\)'
+                  r'(?:, \d+ \([^()`]+\))*)')
+
+
+class Cells:
+    """The cells of one exported line."""
+
+    def __init__(self, name, row):
+        self.of, self.row = CELL.get(name, {}), row
+
+    def meets(self, field, condition):
+        """Whether every part of "if it has A or B and X is C and ..." is in the cells. What can't be read isn't met."""
+        if not condition.startswith('if it has ') or not condition.endswith(UNSEEN) or field not in self.of:
+            return False
+        first, *more = re.split(r' and (?=export column "|[A-Z][^`]*?: )', condition[len('if it has '):-len(UNSEEN)])
+        if first == 'a tick':
+            has = {'On', '1'}
+        else:
+            has = set(re.findall(r'`([^`]*)`', first))
+            if ' or '.join('`%s`' % t for t in re.findall(r'`([^`]*)`', first)) != first:
+                return False
+        if self.of[field](self.row) not in has or not more:
+            return False
+        for part in more:
+            m = PART.fullmatch(part)
+            if not m or m[1] not in self.of or self.of[m[1]](self.row) not in re.findall(r'\d+ \(([^()]+)\)', m[2]):
+                return False
+        return True
 
 
 def sha(path):
@@ -138,7 +192,7 @@ class Check:
                 shown = list(shown or ()) + [MISSING]
             if want == ['-', 'N10']:
                 shown = list(shown or ()) + [NO_KEY]
-            if any(self.met(c, shown) for c in self.when.get(field, ())):
+            if any(self.met(c, shown) or any(isinstance(s, Cells) and s.meets(field, c) for s in shown or ()) for c in self.when.get(field, ())):
                 r.unknown.append((field, place))
             else:
                 r.bad(field, place, 'unknown, but the layout does not name it, or nothing shows that its condition is met', want, have)
@@ -181,7 +235,9 @@ class Check:
             return True
         shown = shown or ()
         if condition.startswith(MISSING):
-            return MISSING in shown
+            return MISSING in shown and (not condition.endswith(NO_MEMBERS) or NO_MEMBERS in shown)
+        if condition.startswith(AM_FIRST):
+            return AM_FIRST in shown
         if condition.endswith("has the code 0 and the text n9 isn't empty"):
             return SQUELCH in shown
         if condition.endswith(NO_KEY):
@@ -317,9 +373,27 @@ class Check:
                 self.names('fields of the line', place, w, have)
             for f, v in w.items():
                 if f in have:
-                    self.value(f, place, v, have[f], [MISSING] if any([n, k, c] in x['gone_cells'] for c in REFERENCE.get(f, ())) else [])
+                    self.value(f, place, v, have[f], self.shown(x, n, k, row, f))
             if n in MEMBERS:
                 self.members(n, place, members[str(k)], l.get('members'))
+
+    def shown(self, x, n, k, row, f):
+        """What the exports and the record show about the conditions of a field of this line."""
+        out = [Cells(n, row)]
+        if any([n, k, c] in x['gone_cells'] for c in REFERENCE.get(f, ())):
+            out.append(MISSING)
+        lines = lambda other: {r[0] for r in self.rows[x['exports'][other]]}
+        if f in NAMES:                                     # the cell has a number, and the list has others but not this one
+            other, c = NAMES[f]
+            if lines(other) and row[c] not in lines(other):
+                out.append(MISSING)
+        if f == 'Hot Key: Content' and row[9] != '0' and row[8] in CONTENT and row[9] not in lines(CONTENT[row[8]]):
+            out.append(MISSING)
+        if n == 'Zone' and row[2] == '':
+            out.append(NO_MEMBERS)
+        if n == 'AMAir' and k == 1 and x['am_first']:
+            out.append(AM_FIRST)
+        return out
 
     def members(self, n, place, want, have):
         """Members: their number, and each at its place in the order."""

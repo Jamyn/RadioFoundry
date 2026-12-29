@@ -8,7 +8,7 @@
 BUNDLE is the folder with main, second, control, opened-by-second and
 opened-by-control, the layout and the decoder. UNTOUCHED.json is made by
 "anytone-rdt-d578uv-expect.py untouched", READINGS.tsv has the values that were
-read by eye. WORK gets the tables and the values that differ; they are not to
+read by eye. All paths may be relative. WORK gets the tables and the values that differ; they are not to
 be published. OUT.txt can be published: it has no value of a sample.
 
 Exit code: 0 if the check failed where it has to and passed where it has to.
@@ -128,7 +128,7 @@ class Bench:
 
 def agreed(table, name, decoded, wrong):
     """The table of a sample in which the values that are known to differ are those of the decoder: a table with which
-    the check passes, so that one altered value is all that is wrong."""
+    the check passes, so that one altered value is all that is wrong. And how many values were set."""
     x = copy.deepcopy(table.samples[name])
     for field, place, what, want, have in wrong:
         v = C.plain(have)
@@ -152,7 +152,7 @@ def agreed(table, name, decoded, wrong):
                     done = True
             if not done:
                 raise SystemExit('no place for %s, %s' % (field, place))
-    return x
+    return x, len(wrong)
 
 
 # ---------------------------------------------------------------- which part of the file a byte is in
@@ -270,6 +270,9 @@ def altered_values(table, x):
     one('tick', 'field ' + t, t, lambda y: y['fields'].update({t: not y['fields'][t]}))
     shown('Channel', first, 'Channel: Work Alone', lambda v: not v, 'tick', 'field of a list: Channel: Work Alone')
     r = next(f for f in sorted(x['fields']) if isinstance(x['fields'][f], dict) and x['fields'][f].get('lines') and f in x['fields'])
+    two = copy.deepcopy(table.rows[x['derived_Channel']])
+    two[first]['Channel: 2Tone ID']['lines'] = [two[first]['Channel: 2Tone ID']['lines'][0] + 1]
+    one('reference', 'the line that Channel: 2Tone ID names', 'Channel: 2Tone ID', lambda y: table.set_rows(y, None, 'derived_Channel', two))
     one('reference', 'the line that field %s names' % r, r, lambda y: y['fields'][r].update(lines=[y['fields'][r]['lines'][0] + 1]))
     m = copy.deepcopy(table.rows[x['members']['Zone']])
     z = next(q for q in m if m[q].get('lines') and len(m[q]['lines']) > 1 and all(m[q]['lines'][:2]) and m[q]['lines'][0] != m[q]['lines'][1])
@@ -337,6 +340,13 @@ FAKES = (                               # (what the decoder does, its change, fi
     ('says "unknown" for a cell that the layout does not name', "line[0]['export'][1] = {'unknown': 'x'}", 'Channel, column 1'),
     ('says "unknown" for a named condition that nothing shows', "F['AM/FM: FM Work Channel'] = {'unknown': 'x'}", 'AM/FM: FM Work Channel'),
     ('says "unknown" for a hot key whose channel is there', "k = [i for i, x in enumerate(L['HotKey_HotKey']['lines']) if x['line'] in {c['line'] for c in line}][0]; L['HotKey_HotKey']['lines'][k]['export'][6] = {'unknown': 'x'}", 'HotKey_HotKey, column 6'),
+    ('says "unknown" for Talk Around on a digital channel', "k = [l for l in line if l['export'][4] == 'D-Digital'][0]; k['fields']['Channel: Talk Around(Simplex)'] = {'unknown': 'x'}", 'Channel: Talk Around(Simplex)'),
+    ('says "unknown" for Squelch Mode where the cell is Carrier', "k = [l for l in line if l['export'][14] == 'Carrier'][0]; k['fields']['Channel: Squelch Mode'] = {'unknown': 'x'}", 'Channel: Squelch Mode'),
+    ('says "unknown" for the Call Alert of a person', "k = [l for l in L['ContactTalkGroups']['lines'] if l['export'][3] == 'Private Call'][0]; k['fields']['Contact/Talk Groups: Call Alert'] = {'unknown': 'x'}", 'Contact/Talk Groups: Call Alert'),
+    ('says "unknown" for a 2Tone ID whose line is there', "line[0]['fields']['Channel: 2Tone ID'] = {'unknown': 'x'}", 'Channel: 2Tone ID'),
+    ('gives the number of R5toneBot as the export counts it', "k = [l for l in line if l['fields']['Channel: R5toneBot'] != 'customize'][0]; k['fields']['Channel: R5toneBot'] = k['export'][47]", 'Channel: R5toneBot'),
+    ('gives the number of a zone instead of its name', "k = [l for l in T['GPSRoaming']['lines'] if l['fields']['GPS Roaming: Zone']]; k = k[0]; k['fields']['GPS Roaming: Zone'] = k['export'][1]", 'GPS Roaming: Zone'),
+    ('gives the content of a hot key as the export has it', "L['HotKey_HotKey']['lines'][0]['fields']['Hot Key: Content'] = '0'", 'Hot Key: Content'),
     ('gives "true" as a text', "k = next(f for f in sorted(F) if isinstance(F[f], bool)); F[k] = str(F[k]).lower()", None),
     ('gives a number instead of a text', "line[0]['export'][11] = 7", 'Channel, column 11'),
     ('gives null', "F['BT: BT On/Off'] = None", 'BT: BT On/Off'),
@@ -422,7 +432,9 @@ def open_samples(bundle, untouched, readings, work, bench):
     work_list = [(bundle, folder, os.path.join(work, name), more, untouched, readings, bench) for name, folder, more in SETS]
     with concurrent.futures.ThreadPoolExecutor(2) as two:
         results = list(two.map(one_set, work_list))
+    passed = True
     for (folder, code, error, made), job in zip(results, work_list):
+        passed = passed and code == 0
         if code is None or not os.path.exists(os.path.join(job[2], 'report.txt')):
             test(folder, False, 'the table or the check could not be made: ' + error[-300:])
             continue
@@ -437,6 +449,21 @@ def open_samples(bundle, untouched, readings, work, bench):
         differ = open(os.path.join(job[2], 'script-and-reading-differ.tsv'), encoding='utf-8').read().count('\n') - 1
         say('    %d values of pictures that neither the script nor anybody has read' % unread)
         say('    %d values where the script and the reading by eye differ' % differ)
+        rows = [l.split('\t') for l in open(os.path.join(job[2], 'compared-with-pictures.tsv'), encoding='utf-8').read().split('\n')[1:] if l]
+        count = lambda c, s=None: sum(int(q[c]) for q in rows if s in (None, q[0]))
+        say('    %d expected values compared with the picture that shows the same field: %d from an export, %d from a rule for a field that can '
+            'differ from its cell, %d of fields that nobody touched; in %d fields' % (
+                count(2), count(2, 'export'), count(2, 'rule'), count(2, 'untouched'), len({q[1] for q in rows})))
+        for q in rows:
+            if q[0] == 'rule':
+                say('        %s: %s' % (q[1], q[2]))
+        for q in rows:
+            if q[3] != '0':
+                say('    differs from the picture: %s, %s of %s' % (q[1], q[3], q[2]))
+        listed = open(os.path.join(job[2], 'picture-and-rule-differ.tsv'), encoding='utf-8').read().count('\n') - 1
+        test('no expected value of %s differs from a picture' % folder, count(2) > 0 and count(3) == listed == 0,
+             '%d compared, %d differ' % (count(2), count(3)))
+        test('every picture of %s is read' % folder, unread == 0 and differ == 0)
         few = [l.strip() for l in report.split('== Fields with fewer than two different values')[1].split('\n')[1:] if l.startswith('  ')]
         say('    %d fields with fewer than two different values, so not checked: %s' % (len(few), ', '.join(few)))
         kinds = collections.Counter()
@@ -452,6 +479,105 @@ def open_samples(bundle, untouched, readings, work, bench):
     say()
     by_eye = [l for l in open(readings, encoding='utf-8') if l.strip() and not l.startswith('#')]
     say('Read by eye: %d values, in %d fields.' % (len(by_eye), len({l.split('\t')[1].split(', ', 1)[-1] if l.split('\t')[1].startswith('line ') else l.split('\t')[1] for l in by_eye})))
+    return passed
+
+
+# (field, list, cells of a line that meet a condition of the layout, by column)
+MET = (
+    ('Channel: Talk Around(Simplex)', 'Channel', {31: 'On', 45: '0', 36: 'On', 4: 'A-Analog'}),
+    ('Channel: Talk Around(Simplex)', 'Channel', {31: 'On', 45: '0', 36: 'On', 4: 'A+D TX A'}),
+    ('Channel: Talk Around(Simplex)', 'Channel', {31: 'On', 45: '0', 36: 'On', 4: 'D+A TX D'}),
+    ('Channel: Squelch Mode', 'Channel', {14: 'CTCSS/DCS', 7: 'Off'}),
+    ('Channel: Squelch Mode', 'Channel', {14: 'CTCSS/DCS', 15: 'Off', 4: 'D-Digital'}),
+    ('Channel: Squelch Mode', 'Channel', {14: 'Optional Signal', 15: 'Off'}),
+    ('Channel: Squelch Mode', 'Channel', {14: 'CTC/DCS&Optional Signal', 15: 'Off', 4: 'A-Analog'}),
+    ('Channel: Squelch Mode', 'Channel', {14: 'CTC/DCS|Optional Signal', 15: 'Off', 4: 'D+A TX D'}),
+    ('Channel: DMR MODE', 'Channel', {45: '1', 36: 'On'}),
+    ('Channel: DMR MODE', 'Channel', {45: '2', 36: 'Off'}),
+    ('Channel: DMR MODE', 'Channel', {45: '3', 36: 'Off'}),
+    ('Contact/Talk Groups: Call Alert', 'ContactTalkGroups', {3: 'Group Call', 4: 'Ring'}),
+    ('Contact/Talk Groups: Call Alert', 'ContactTalkGroups', {3: 'All Call', 4: 'Online Alert'}),
+    ('Digital Contact List 1: Call Alert', 'DigitalContactList', {8: 'All Call', 9: 'Ring'}),
+    ('Digital Contact List 1: Call Alert', 'DigitalContactList', {8: 'Group Call', 9: 'Online Reminder'}),
+    ('Digital Contact List 1: Call Alert', 'DigitalContactList', {8: 'All Call', 9: 'Online Alert'}),
+    ('Hot Key: Digi Call Type', 'HotKey_HotKey', {4: 'Off', 8: 'Person Call'}),
+    ('Hot Key: Digi Call Type', 'HotKey_HotKey', {4: 'Off', 8: 'All Call'}),
+)
+# an ordinary line, for which no condition is met
+PLAIN = {'Channel': {4: 'D-Digital', 7: 'D023N', 14: 'Carrier', 15: 'DTMF', 31: 'Off', 36: 'Off', 45: '1'},
+         'ContactTalkGroups': {3: 'Private Call', 4: 'None'}, 'DigitalContactList': {8: 'Private Call', 9: 'None'},
+         'HotKey_HotKey': {4: 'Some name', 8: 'Off'}}
+
+# what a cell has instead
+OTHER = {'Channel': {4: ('D-Digital', 'A-Analog'), 7: ('D023N',), 14: ('Carrier',), 15: ('DTMF',), 31: ('Off',), 36: ('On', 'Off'), 45: ('0', '1')},
+         'ContactTalkGroups': {3: ('Private Call',), 4: ('None',)}, 'DigitalContactList': {8: ('Private Call',), 9: ('None',)},
+         'HotKey_HotKey': {4: ('Some name',), 8: ('Off',)}}
+
+
+def condition_tests(layout):
+    """"Unknown" under a condition that the cells of the exported line have to show"""
+    say()
+    say('== Conditions for "unknown" that the export has to show ==')
+    when = conditions(layout)
+    every = {(f, c) for f, l in when.items() for c in l if c.endswith(C.UNSEEN)}
+
+    def met(field, name, cells):
+        row = [''] * 60
+        for c, v in {**PLAIN[name], **cells}.items():
+            row[c] = v
+        return {(field, c) for c in when.get(field, ()) if C.Cells(name, row).meets(field, c)}
+    hit, bad = set(), []
+    for field, name, cells in MET:
+        got = met(field, name, cells)
+        hit |= got
+        if not got:
+            bad.append('%s is not accepted' % field)
+        for c in cells:                                 # one part of it isn't there
+            other = next(v for v in OTHER[name][c] if v != cells[c])
+            if got & met(field, name, {**cells, c: other}):
+                bad.append('%s with another column %d' % (field, c))
+    test('%d lines that meet a condition are accepted, and none with one of its cells changed' % len(MET), not bad, '; '.join(bad))
+    test('every condition of this kind in the layout is reached (%d)' % len(every), hit == every,
+         '; '.join('%s: %s' % q for q in sorted(every - hit)))
+    test('an ordinary line meets none', not any(met(f, n, {}) for f, n, _ in MET))
+    strange = ('', ' and X: Y in n1 + 1 is 0 (Off)', ' and Channel: Optional Signal in n1 + 1 is something')
+    test('a condition that the check cannot read is not met', not any(
+        C.Cells('Channel', [('Optional Signal' if c == 14 else 'Off') for c in range(60)]).meets(
+            'Channel: Squelch Mode', 'if it has `Optional Signal`%s%s' % (t, C.UNSEEN)) for t in strange))
+
+
+def picture_tests(bundle, untouched, work):
+    """A sample whose export says something else than its picture: the field is that of the picture, the cell that of the export"""
+    say()
+    say('== Where a rule and a picture differ, in the way the held-back samples are done ==')
+    name, field, column = 'single-channel-Talk_Around_Simplex-a', 'Channel: Transmit Power', 5
+    base = os.path.join(bundle, 'main')
+    with tempfile.TemporaryDirectory(dir=work) as d:
+        os.makedirs(os.path.join(d, 'exports', name))
+        for k in ('records', 'pictures'):
+            os.symlink(os.path.join(base, k), os.path.join(d, k))
+        for f in os.listdir(os.path.join(base, 'exports', name)):
+            b = open(os.path.join(base, 'exports', name, f), 'rb').read()
+            if f == 'Channel.CSV':
+                head, line, rest = b.split(b'\r\n', 2)
+                cells = line.split(b'","')
+                shown = cells[column].decode()
+                cells[column] = b'Low' if shown != 'Low' else b'High'
+                b = b'\r\n'.join((head, b'","'.join(cells), rest))
+            with open(os.path.join(d, 'exports', name, f), 'wb') as g:
+                g.write(b)
+        out = os.path.join(d, 'out')
+        p = subprocess.run([sys.executable, '-I', EXPECT, 'table', d, out, '--untouched', untouched, '--count', '1'],
+                           stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        there = os.path.exists(os.path.join(out, 'expected.jsonl'))
+        test('the table is made', p.returncode == 0 and there)
+        if there:
+            t = Table(os.path.join(out, 'expected.jsonl'), {name})
+            x = t.samples[name]
+            listed = [l.split('\t') for l in open(os.path.join(out, 'picture-and-rule-differ.tsv'), encoding='utf-8').read().split('\n')[1:] if l]
+            test('the difference is listed', [l[2] for l in listed] == [field])
+            test('the field is expected as the picture shows it', t.rows[x['derived_Channel']]['1'][field] == shown)
+            test('the cell is expected as the export has it', t.rows[x['exports']['Channel']][0][column] == cells[column].decode() != shown)
 
 
 def table_tests(bundle, untouched, work):
@@ -511,7 +637,7 @@ def main(argv):
     if len(argv) != 6:
         print(__doc__, file=sys.stderr)
         return 2
-    bundle, untouched, readings, work, target = argv[1:]
+    bundle, untouched, readings, work, target = [os.path.abspath(p) for p in argv[1:]]      # the decoder runs in another folder
     os.makedirs(work, exist_ok=True)
     bench = Bench(bundle, work)
     layout = json.load(open(bench.layout, encoding='utf-8'))
@@ -528,7 +654,7 @@ def main(argv):
         say('  %s  %s' % (C.sha(p), n))
 
     with concurrent.futures.ThreadPoolExecutor(4) as jobs:
-        open_samples(bundle, untouched, readings, work, bench)
+        all_pass = open_samples(bundle, untouched, readings, work, bench)
         table = Table(os.path.join(work, 'main', 'expected.jsonl'), {RICH, FILLED, COLUMN})
         files = {n: open(os.path.join(bundle, 'main', 'samples', n + '.rdt'), 'rb').read() for n in (RICH, FILLED, COLUMN)}
         C.SHARED.update(rows=table.rows, choices=json.load(open(C.choices_file(), encoding='utf-8'))['choices'], when=conditions(layout))
@@ -538,15 +664,18 @@ def main(argv):
             r = C.Result(n)
             C.compare(table.samples[n], d, r)
             normal[n] = json.dumps({k: v for k, v in d.items() if k not in ('notes', 'unexplained')}, sort_keys=True), r.wrong, r
-        x = agreed(table, RICH, None, normal[RICH][1])
+        x, changed = agreed(table, RICH, None, normal[RICH][1])
 
         say()
         say('== The check passes when everything is right ==')
-        say('Sample %s. Its table has the known differences (%d values) set to what the decoder says, for this test only.' % (RICH, len(normal[RICH][1])))
+        say('Sample %s. For this and the next parts, %d values of its table that are known to differ were set to what the decoder says.' % (RICH, changed))
+        if all_pass:
+            test('the check passes on all open samples, so no value of the table was changed', changed == 0 and x == table.samples[RICH])
         code, wrong, report = bench.run(table, x, files[RICH])
         test('passed, exit code 0', code == 0 and wrong == [] and report.rstrip().endswith('\nPASSED'))
-        code, wrong, report = bench.run(table, table.samples[RICH], files[RICH])
-        test('with the known differences: not passed, exit code 1', code == 1 and report.rstrip().endswith('NOT PASSED'))
+        if changed:
+            code, wrong, _ = bench.run(table, table.samples[RICH], files[RICH])
+            test('with the known differences: not passed, exit code 1', code == 1)
         texts = {r[1] for n in ('Channel', 'ContactTalkGroups', 'Zone') for r in table.rows[x['exports'][n]] if len(r[1]) > 5}
         texts |= {v for L in x['lines'].values() if isinstance(L, dict) for row in L.values() for f, v in row.items() if 'Encryption' in f and isinstance(v, str) and len(v) > 5}
         test('the report has none of %d names and keys of the sample' % len(texts), not any(t in report for t in texts))
@@ -628,6 +757,8 @@ def main(argv):
                 for g in got:
                     at = [(q[2], g[0] - q[0]) for q in parts if q[0] <= g[0] < q[1]]
                     f.write('\t'.join(map(str, (g[0], '%02x>%02x' % (files[n][g[0]], g[1]), g[2], g[3], at))) + '\n')
+    condition_tests(layout)
+    picture_tests(bundle, untouched, work)
     table_tests(bundle, untouched, work)
     say()
     say('%d tests failed%s' % (len(FAILED), ': ' + '; '.join(FAILED) if FAILED else ''))

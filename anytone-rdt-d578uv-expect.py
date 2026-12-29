@@ -297,6 +297,8 @@ def line(font, L, state, edit=False, down=0, texts=None, names=(), middle=None):
     if not cols:
         if texts and not texts.strip(' '):
             return texts, first
+        if texts and not texts.strip(' _') and texts in names:
+            return texts, first                # record and export have the same, and the picture doesn't show anything else
         if texts and not texts.strip(' _'):
             raise Unread('nothing to see')     # a line under the letters can be hidden by the box
         return '', 0                           # the picture counts: the record can have the text of another box
@@ -347,8 +349,9 @@ def tick(R, x, y):
 TICK = (16, 24, 25, 28, 32, 33, 34, 37, 38, 40, 41, 42, 46, 47, 48, 49, 50, 56, 57, 58, 66)
 
 DIM, = _table('f0ceab87603600')              # black on a grey line of a list
+PALE, = _table('f0dbc7b19b846d')             # greyed out on a grey cell of a table
 
-NOT_READ = {'Prefabricated SMS: Content'}    # several lines of text; the export has it
+SEVERAL = {'Prefabricated SMS: Content'}     # a box with several lines of text
 # fields without an export that hold any text: where a text without spaces at its ends stands (twice the dots off the middle)
 MIDDLE = {'AM Air: Name': 6, 'GPS/Ranging: GPS Template Text': 6, '5Tone Setting: Information Function Name': -2}
 HIGHER = {'APRS: Aprs Alt Data', 'GPS Roaming: Radius', 'GPS Roaming, tab ddd.ddddd: Radius'}      # one row higher in the box
@@ -362,14 +365,22 @@ def window(font, R, size, key, texts, names=lambda f: ()):
         raise Unread('another size of window')
     for f, box in g['boxes'].items():
         full = g['name'] + ': ' + f
-        if full in NOT_READ or full in KEYS:
+        if full in KEYS:
             continue
         try:
             L, s = levels(R, box)
+            if full in SEVERAL:
+                out[full] = several(font, L, s, (texts or {}).get(f))
+                continue
             out[full] = line(font, L, s, f not in g['lists'], -1 if full in HIGHER else 0,
                              (texts or {}).get(f), names(full), MIDDLE.get(full))[0]
         except Unread as e:
             out[full] = e
+    for f, beside in (('Decode Tone', 'CTCSS/DCS Decode'), ('Encode Tone', 'CTCSS/DCS Encode')) if key == 'channel/' else ():
+        x, y = g['boxes'][f][0], (g['boxes'][f][1] + g['boxes'][f][3]) // 2
+        if R[y][3 * x - 6:3 * x] == b'\xf0' * 6:              # no frame: there is no box, and the one beside it says why
+            v = out[g['name'] + ': ' + beside]
+            out[g['name'] + ': ' + f] = v if v == 'Off' else Unread('no box')
     for f, (x, y) in g['ticks'].items():
         try:
             out[g['name'] + ': ' + f] = tick(R, x, y)
@@ -379,6 +390,28 @@ def window(font, R, size, key, texts, names=lambda f: ()):
         for n, y in ((1, 152), (2, 176)):
             out['Power-on: Power-on Display, line %d' % n] = letter_boxes(font, R, y)
     return out
+
+
+def several(font, L, state, text):
+    """The text of a box with several lines, 16 dots each. The picture doesn't show whether
+    a line ends at a space or in a word: that comes from the text in the record, which
+    has to have the letters of the picture, line by line, and nothing else but spaces."""
+    if L is None or state != 'n':
+        raise Unread('colours')
+    L, lines = without_caret(L), []
+    for y in range(0, len(L) - 16, 16):
+        part = [bytes(len(L[0]))] * 4 + L[y + 4:y + DEEP]     # its first rows are paper, or tails of the line above
+        if any(any(r) for r in part):
+            if len(lines) != y // 16:
+                raise Unread('an empty line')
+            lines.append(line(font, part, state)[0])
+    if any(any(r) for r in L[:4]):
+        raise Unread('ink outside the line')
+    if text is not None and re.fullmatch(' *' + ' *'.join(map(re.escape, lines)) + ' *', text):
+        return text
+    if len(lines) > 1:
+        raise Unread('several lines, and the record has another text')
+    return lines[0] if lines else ''
 
 
 def letter_boxes(font, R, y):
@@ -474,6 +507,98 @@ def decode_table(font, R):
     return out
 
 
+HOTKEYS = (('Mode', 82, 155), ('Menu', 158, 232), ('Call Type', 234, 308), ('Call Object', 310, 384), ('Digi Call Type', 386, 460),
+           ('Content', 462, 793))                 # the frame of the table hides the last eight columns
+LINES_HOTKEY = (80, 156, 232, 308, 384, 460)
+
+
+def shade(R, x0, x1, top, rows=14):
+    """Part of a cell, black on white or greyed out on grey."""
+    raw = [R[y][3 * x0:3 * x1] for y in range(top, top + rows)]
+    for t in (BLACK, PALE):
+        L = [r.translate(t) for r in raw]
+        if not any(99 in r for r in L):
+            return L
+    raise Unread('colours')
+
+
+def first_line(font, name, width):
+    """What a cell of this width shows of a name that is wider: it is broken at spaces, and only the first line is seen."""
+    if any(c != ' ' and c not in font.glyph for c in name):
+        return None
+    while font.width(name) > width and ' ' in name.strip(' '):
+        name = name[:name.rindex(' ')].rstrip(' ')
+    return name
+
+
+def named_cell(font, R, x0, x1, top, names, likely=None):
+    """A cell with one of these names, in the middle and cut on both sides if it is too wide.
+    If several names look the same there, the one that the export has counts."""
+    W, seen = x1 - x0 - 4, min(x1 - x0 - 4, 783 - x0 - 2)
+    L = shade(R, x0 + 2, x0 + 2 + seen, top, DEEP - 1)      # the line of the table hides the highest row of a letter
+    cols = [b''.join(r[3 * x:3 * x + 3] for r in L) for x in range(seen)]
+    if not any(map(any, cols)):
+        return ''
+    hit = set()
+    for n in names:
+        t = first_line(font, n, W)
+        if not t or not t.strip(' '):
+            continue
+        for full in {t, t.strip(' ')}:
+            pen, parts = (W - font.width(full)) // 2, {}
+            for c in full:
+                if c == ' ':
+                    pen += font.space
+                    continue
+                a, step, m = font.glyph[c]
+                for i, k in enumerate(m):
+                    parts[pen + a + i] = parts.get(pen + a + i, ()) + (k,)
+                pen += step
+            if all(font.fits(cols[x], [p[3:] for p in parts.get(x, ())], 3 * DEEP - 3) for x in range(seen)):
+                hit.add(n)
+    if likely in hit:
+        return likely
+    if len(hit) != 1:
+        raise Unread('%d names' % len(hit))
+    return next(iter(hit))
+
+
+def hotkey_table(font, R, names, rows):
+    """The 24 lines of the tab Hot Key. rows: the lines of the export."""
+    if any(R[96][3 * x:3 * x + 3] != b'\0\0\0' for x in LINES_HOTKEY) or R[96][3 * 770:3 * 771] == b'\0\0\0':
+        raise Unread('another table')
+    out = {}
+    for k in range(24):
+        top, row, has = 93 + 19 * k, {}, rows.get(k + 1)
+        for f, a, b in HOTKEYS:
+            try:
+                if f in ('Call Object', 'Content'):
+                    v = named_cell(font, R, a, b, top, names, has and has.get(f))
+                else:
+                    v = line(font, shade(R, a + 2, b - 2, top + 2), 'n', down=-3)[0]
+            except Unread as e:
+                v = e
+            row['Hot Key: ' + f] = v
+        out[k + 1] = row
+    return out
+
+
+def state_table(font, R, texts):
+    """The lines of the tab State Information that a picture shows whole."""
+    if any(R[96][3 * x:3 * x + 3] != b'\0\0\0' for x in (60, 393)):
+        raise Unread('another table')
+    out = {}
+    for k in range(24):
+        top = 93 + 19 * k
+        n = blue_number(font, R, 23, 59, top - 1, 32)
+        try:
+            v = line(font, shade(R, 64, 391, top + 2), 'n', down=-3, texts=texts.get(n))[0]
+        except Unread as e:
+            v = e
+        out[n] = {'Hot Key: State Information': v}
+    return out
+
+
 def friend_table(font, R):
     """The lines of the friend list: line in the list of contacts, name, ID, call sign."""
     out = []
@@ -528,7 +653,7 @@ LISTS = {                                        # key of a window with one page
     'channel/': 'Channel', 'zone/': 'Zone', 'scan/': 'ScanList', 'roamch/': 'RoamingChannel', 'roamzone/': 'RoamingZone',
     'group/': 'ReceiveGroupCallList', 'am/': 'AMAir', 'fm/': 'FM', 'radioid/': 'RadioIDList', 'contact/': 'ContactTalkGroups',
     'sms/': 'PrefabricatedSMS', 'digital/': 'DigitalContactList', 'book/': 'AnalogAddressBook', 'offset/': 'AutoRepeaterOffsetFrequencys',
-    'gpsroam/': 'GPSRoaming', 'gpsdeg/': 'GPSRoaming', 'code/': 'Encryption Code', 'aes/': 'AES Encryption Code', 'arc4/': 'ARC4 Encryption Code'}
+    'hotkey/keys': 'HotKey_HotKey', 'hotkey/state': 'HotKey_State', 'gpsroam/': 'GPSRoaming', 'gpsdeg/': 'GPSRoaming', 'code/': 'Encryption Code', 'aes/': 'AES Encryption Code', 'arc4/': 'ARC4 Encryption Code'}
 
 LIST_OF = {                                      # name of a list in the steps "edit" and "menu": list
     'Channel': 'Channel', 'Zone': 'Zone', 'Scan List': 'ScanList', 'Roaming Channel': 'RoamingChannel', 'Roaming Zone': 'RoamingZone',
@@ -683,6 +808,19 @@ TYPED = {'code/': 'Encryption Key', 'aes/': 'Encryption Key', 'arc4/': 'Encrypti
 
 INFORMATION = ['5Tone Setting: Information ' + x for x in ('Function Option', 'Decoding Response', 'ID', 'Function Name')]
 
+# fields of lists with a rule of their own: they can show something else than the cell of the export
+OWN = {'Channel': {'DTMF ID', '2Tone ID', '5Tone ID', 'R5toneBot', 'R5ToneEot', '2TONE Decode', 'Squelch Mode',
+                   'Talk Around(Simplex)', 'DMR MODE'},
+       'ContactTalkGroups': {'Call Alert'}, 'DigitalContactList': {'Call Alert'}, 'Zone': {'B Channel'}, 'GPSRoaming': {'Zone', 'Radius'},
+       'HotKey_HotKey': {'Digi Call Type', 'Content'}}
+
+# fields that change when another field of the same window is set: field -> the fields that do it
+CHANGED_BY = {
+    '5Tone Setting: BOT Time Of Tone[ms]': {'BOT Standard'}, '5Tone Setting: EOT Time Of Tone[ms]': {'EOT Standard'},
+    '5Tone Setting: Time Of Decode Tone[ms]': {'Decode Standard'},
+    '5Tone Setting: Information Decoding Response': {'Information Function Option'},
+    'Alarm Setting: Analog Emergency ID': {'Analog ENI Type Select'}, 'DTMF Setting: PTT ID Pause Time[s]': {'Auto Reset Time[s]'}}
+
 # the closed list of reasons for a value that isn't compared; the text is in anytone-rdt-d578uv-check-rules.md
 REASONS = {
     'N1': 'no export has the field, and the window of this line was not opened again',
@@ -696,6 +834,7 @@ REASONS = {
     'N10': 'the window with the key box was confirmed again and no key typed: nothing shows what became of the key',
     'N11': 'the text is compared, but nothing the CPS gave back tells the line, or the exact spelling of this name',
     'N12': 'untouched, and no picture or export of an open sample shows it untouched; only the survey names it',
+    'N14': 'the export has a cell for which no picture of an open sample shows what the window makes of it, and the window was not opened again',
     'N13': 'the export has a text here that no rule turns into the words of the window, and the window was not opened again',
     'N9': 'the place of a friend in the list: the window sorts by name',
 }
@@ -761,6 +900,8 @@ class Sample:
                 if isinstance(t, str) and isinstance(r, str) and r and t.strip(' ') == r.strip(' '):
                     r = t
                     break
+            if field in SEVERAL and isinstance(r, str) and text and r.replace(' ', '') == text.replace(' ', ''):
+                r = text                                      # nor one at the end of a line in the box
             if not isinstance(v, Unread) and v != r:
                 self.differs.append((pic, field, 'reading', repr(v), repr(r)))
             self.used.add((pic, field))
@@ -800,7 +941,7 @@ class Sample:
                 v = window(self.font, R, (w, h), key, texts, names=self.box_names)
             except Unread as e:                          # the whole window: people have to read it
                 g = self.font.windows[key]
-                v = {g['name'] + ': ' + f: e for f in list(g['boxes']) + list(g['ticks']) if g['name'] + ': ' + f not in NOT_READ | KEYS}
+                v = {g['name'] + ': ' + f: e for f in list(g['boxes']) + list(g['ticks']) if g['name'] + ': ' + f not in KEYS}
             if key == '5tone/':
                 row = self.put_number(pic, v)
             got = self.seen.setdefault((key, row), {})
@@ -831,6 +972,41 @@ class Sample:
                 self.put(got, 'id', pic, 'line %d, Friend List: TG/DMR ID' % (k + 1), row[2])
                 self.friends.append(got['id'])
 
+        self.read_hotkey()
+
+    def read_hotkey(self):
+        """The tables of the window Hot Key: key hotkey/keys and hotkey/state, one line of the table each."""
+        tables, k = [], 0
+        for x in self.rec.get('read_again', []):
+            if x['row'] != 'table':
+                continue
+            if isinstance(x['tab'], list):
+                name, k = '%s-table-%d' % (self.own, k), k + 1
+                if x['window'] == 'hotkey' and x['tab'][0] in (401, 661):
+                    tables.append((name, 'state' if x['tab'][0] == 401 else 'keys'))
+            elif x['window'] == 'hotkey' and x['tab'] in ('keys', 'state'):
+                tables += [(p, x['tab']) for p in ('%s-%s-%d' % (self.own, x['tab'], i) for i in range(4)) if self.exists(p)]
+        X = self.exports
+        state = {int(r[0]): r[1] for r in X.get('HotKey_State', [])}
+        for pic, tab in tables:
+            p = self.png(pic)
+            if p is None:
+                raise Unread('%s: no picture' % pic)
+            if tab == 'state':
+                t = state_table(self.font, p[2], state)
+            else:
+                names = {r[2] for r in X.get('ContactTalkGroups', [])} | {r[1] for r in X.get('PrefabricatedSMS', [])} \
+                    | set(state.values()) | {'Off'} | {'QuickCall %d' % i for i in range(1, 5)}
+                t = hotkey_table(self.font, p[2], names, {int(r[0]): {'Call Object': r[4]} for r in X.get('HotKey_HotKey', [])})
+            for n, row in t.items():
+                got = {}
+                for f, x in row.items():
+                    self.put(got, f, pic, 'line %d, %s' % (n, f), x)
+                old = self.seen.setdefault(('hotkey/' + tab, n), got)
+                if old != got:
+                    self.differs.append((pic, 'line %d' % n, 'two pictures', repr(old), repr(got)))
+                self.pictures['hotkey/' + tab, n] = pic
+
     def exists(self, pic):
         return os.path.exists(os.path.join(self.source, 'pictures', pic + '.png'))
 
@@ -840,6 +1016,8 @@ class Sample:
             return self.font.choices[full]
         if full in SHOWS:
             return self.names_of(SHOWS[full][0])
+        if full in ('APRS: Enter Your Sending Text', 'APRS: APRS Map Icon') and self.exports.get('APRS'):
+            return {self.exports['APRS'][0][APRS[full[6:]][0]]}      # longer than its box, or a line under the letters
         return {'Channel: Scan List': self.names_of('ScanList'), 'Channel: Receive Group List': self.names_of('ReceiveGroupCallList'),
                 'Channel: Radio ID': self.names_of('RadioIDList'), 'Zone: A Channel': self.names_of('Channel'),
                 'Zone: B Channel': self.names_of('Channel'), 'Scan List: Priority Channel 1': self.names_of('Channel'),
@@ -896,7 +1074,8 @@ def touched(sam):
         elif k[0] == 'friend':
             other.add('friend')
         elif k[0] == 'press':
-            win.setdefault((k[1] + '/' + str(k[2] or ''), k[3]), set())
+            win.setdefault((k[1] + '/' + str(k[2] or ''), k[3]), set()).update(
+                ('Power-on Display, line 1', 'Power-on Display, line 2') if k[2] == 'Power-on' else ())
         else:
             other.add('program')                    # band, options, mode, extended, operation, default-channel, new
     return win, lists, other
@@ -938,7 +1117,81 @@ def number_of(name, row, k):
     return k + 1 if name in ('GPSRoaming', 'APRS') else int(row[0])
 
 
-def derived(name, rows, choices, inches):
+# what a box shows if the line that it names isn't there, by the pictures; see the rules
+def numbered(n, lines):
+    """A box with the numbers of the lines that are there: the number, or the first one if it isn't there."""
+    if not lines:
+        return ''
+    n = n if n in lines else min(lines)
+    return {'text': str(n), 'lines': [n]}
+
+
+class Named:
+    """The lines that boxes of other windows name."""
+
+    def __init__(self, sam, decode):
+        X = sam.exports
+        at = lambda n: [int(r[0]) for r in X.get(n, [])]
+        self.dtmf, self.two, self.five = at('DTMFEncode'), at('2ToneEncode'), at('5ToneEncode')
+        self.decode = decode                       # lines of the table 2Tone decode, or None
+        self.zones = {int(r[0]): r[1] for r in X.get('Zone', [])}
+        self.sms = {int(r[0]): r[1] for r in X.get('PrefabricatedSMS', [])}
+        self.state = {int(r[0]): r[1] for r in X.get('HotKey_State', [])}
+        self.channels = {(r[1], r[2]) for r in X.get('Channel', [])}
+
+    def lines(self, f, text):
+        """Which line a text of a picture names."""
+        if text and f in ('Channel: DTMF ID', 'Channel: 2Tone ID', 'Channel: 5Tone ID', 'Channel: R5toneBot', 'Channel: R5ToneEot',
+                          'Channel: 2TONE Decode') and text.isdigit():
+            return {'text': text, 'lines': [int(text)]}
+        if text and f in ('GPS Roaming: Zone', 'GPS Roaming, tab ddd.ddddd: Zone'):
+            return {'text': text, 'lines': [k for k, v in self.zones.items() if v == text]}
+        return text
+
+
+def alert(kind, c):
+    """Only a person has the other choices; a group shows None for them."""
+    if kind == 'Private Call' or c == 'None':
+        return c
+    return 'None' if (kind, c) == ('Group Call', 'Online Alert') else ['-', 'N14']
+
+
+def by_window(name, r, d, N):
+    """Fields that show something else than the cell, each as the pictures of the open samples show it."""
+    if name == 'Channel':
+        d['Channel: DTMF ID'] = numbered(int(r[16]), N.dtmf)
+        d['Channel: 2Tone ID'] = numbered(int(r[17]), N.two)
+        d['Channel: 5Tone ID'] = numbered(int(r[18]), N.five)
+        for f, c in (('Channel: R5toneBot', 47), ('Channel: R5ToneEot', 48)):
+            n = int(r[c])                          # counted from 0; 100: customize
+            d[f] = 'customize' if n == 100 or not N.five else numbered(n + 1, N.five)
+        d['Channel: 2TONE Decode'] = ['-', 'N7'] if N.decode is None else numbered(int(r[34]), N.decode)
+        if r[15] == 'Off' and 'Optional Signal' in r[14]:
+            d['Channel: Squelch Mode'] = 'Carrier'                    # not offered without an Optional Signal
+        elif r[7] == 'Off' and r[14] != 'Carrier':
+            d['Channel: Squelch Mode'] = ['-', 'N14']
+        if (r[45], r[36]) in (('1', 'On'), ('2', 'Off'), ('3', 'Off')):
+            d['Channel: DMR MODE'] = ['-', 'N14']
+        if r[31] == 'On' and r[4] != 'D-Digital' and d['Channel: DMR MODE'] == 'DMO/simplex':
+            d['Channel: Talk Around(Simplex)'] = ['-', 'N14']
+    elif name == 'ContactTalkGroups':
+        d['Contact/Talk Groups: Call Alert'] = alert(r[3], r[4])
+    elif name == 'DigitalContactList':
+        d['Digital Contact List 1: Call Alert'] = alert(r[8], r[9])
+    elif name == 'Zone' and r[8] == '' and r[2]:
+        first = {n for n, f in N.channels if (r[2] == n or r[2].startswith(n + '|')) and f == r[3].split('|')[0]}
+        d['Zone: B Channel'] = next(iter(first)) if len(first) == 1 else ['-', 'N11']
+    elif name == 'GPSRoaming':
+        k = int(r[1]) + 1                          # the export counts the lines from 0
+        d['GPS Roaming: Zone'] = {'text': N.zones[k], 'lines': [k]} if k in N.zones else ''
+    elif name == 'HotKey_HotKey':
+        if r[8] in ('Group Call', 'Person Call', 'All Call') and r[4] == 'Off':
+            d['Hot Key: Digi Call Type'] = 'Off'
+        texts = {'Hot Text': N.sms, 'State Information': N.state}.get(r[8], {})
+        d['Hot Key: Content'] = 'Off' if r[9] == '0' else texts.get(int(r[9]), ['-', 'N14'])
+
+
+def derived(name, rows, choices, inches, named):
     """What the window shows for every line of an exported list, as far as the export tells it."""
     first, fields = FIELDS[name]
     out = {}
@@ -949,6 +1202,7 @@ def derived(name, rows, choices, inches):
                       for f, rule in DEGREES.items()})
             if inches is not None:
                 d['GPS Roaming: Radius'] = feet(r[10]) if inches else r[10]
+        by_window(name, r, d, named)
         out[str(number_of(name, r, k))] = d
     return out
 
@@ -1037,7 +1291,7 @@ def expected(sam, base):
     rows = {n: table(r) for n, r in X.items()}
     changed = {n for n in X if ground['exports'].get(n) != rows[n][0]}
     seen = sam.seen
-    out['window_export'] = []
+    out['window_export'], out['compared'], out['waiting'] = [], {}, []
 
     # the frequency mode
     band = [s['step'][2] for s in sam.steps if s['step'][0] == 'band']
@@ -1080,17 +1334,20 @@ def expected(sam, base):
         for f, rule in APRS.items():
             v = safe(rule, r, 'APRS: ' + f, ch)
             w = F.get('APRS: ' + f)
-            if isinstance(v, list) and ('aprs/', 1) in seen:
-                continue
-            if ('aprs/', 1) in seen and not isinstance(w, tuple) and w != v:
-                out['window_export'].append((sam.pictures['aprs/', 1], 'APRS: ' + f, w, v))
+            if ('aprs/', 1) in seen:
+                v = judge(sam, out, sam.pictures['aprs/', 1], 'APRS: ' + f, w, v, 'export')
             F['APRS: ' + f] = v
+    against_untouched(sam, ground, win, lists, other, changed, reason, out)
     for f, (l, c) in SHOWS.items():
         v = F.get(f)
         if isinstance(v, str) and v not in NO_LINE:
             at = [int(r[0]) for r in X.get(l, []) if shown_as(l, c, r) == v]
             F[f] = {'text': v, 'lines': at}
     out['fields'] = F
+
+    out['lines']['2Tone decode'] = decode_lines(sam, ground, other, band)
+    dec = out['lines']['2Tone decode']
+    named = Named(sam, [int(k) for k in dec] if isinstance(dec, dict) else None)
 
     # lists that are exported
     unit = F.get('GPS/Ranging: Distance Unit')
@@ -1103,8 +1360,8 @@ def expected(sam, base):
         out['exports'][n] = rows[n][0]
         out['texts'][rows[n][0]] = rows[n][1]
         if n in FIELDS:
-            d = derived(n, r, ch, inches)
-            compare_windows(sam, n, d, out)
+            d = derived(n, r, ch, inches, named)
+            compare_windows(sam, n, d, out, named)
             t = table(d)
             out['texts'][t[0]] = t[1]
             out['derived_' + n] = t[0]
@@ -1125,13 +1382,14 @@ def expected(sam, base):
             got = seen.get((key, k), {})
             row = {}
             for f in names:
-                if f in got:
+                if n == 'AMAir':
+                    row[f] = r[3].split('\0')[0] if not edited_am and all(i in have for i in range(1, k)) else ['-', 'N4']
+                    if isinstance(got.get(f), tuple):
+                        row[f] = got[f]
+                    elif f in got:
+                        row[f] = judge(sam, out, sam.pictures[key, k], f, got[f], row[f], 'export')
+                elif f in got:
                     row[f] = got[f]
-                elif n == 'AMAir':
-                    if not edited_am and all(i in have for i in range(1, k)):
-                        row[f] = r[3].split('\0')[0]
-                    else:
-                        row[f] = ['-', 'N4']
                 elif n not in lists and 'program' not in other and before.get(k) == r and (key, k) not in win \
                         and ground['lines'].get('%s%d' % (key, k), {}).get(f) is not None and not (
                             f in ('Channel: ARC4 Encryption Code', 'Channel: AES Digital Encryption') and any(w[0] in ('aes/', 'arc4/') for w in win)):
@@ -1193,16 +1451,6 @@ def expected(sam, base):
         else:
             L[str(k)] = {f: ground['information'][f] for f in INFORMATION}
 
-    # 2Tone decode: 16 lines
-    full = dict(ground['decode'])
-    if sam.tables is not None:
-        full.update({str(k): v for k, v in sam.tables.items()})
-    elif '2tone-decode' in other:
-        raise Unread(sam.name + ': no picture of the table 2Tone decode')
-    out['lines']['2Tone decode'] = {k: v for k, v in full.items() if any(x != '' for x in v.values())}
-    if band and ground['decode'] and sam.tables is None:
-        out['lines']['2Tone decode'] = ['-', 'N7']
-
     # friends
     if sam.friends is not None:
         out['friends'] = sam.friends
@@ -1220,20 +1468,83 @@ def shown_as(l, c, r):
     return r[c]
 
 
-def compare_windows(sam, n, d, out):
-    """Where window and export both have a value they are compared, to test the reading; the export counts."""
-    first = FIELDS[n][0]
+def decode_lines(sam, ground, other, band):
+    """2Tone decode: the filled ones of its 16 lines"""
+    full = dict(ground['decode'])
+    if sam.tables is not None:
+        full.update({str(k): v for k, v in sam.tables.items()})
+    elif '2tone-decode' in other:
+        raise Unread(sam.name + ': no picture of the table 2Tone decode')
+    if band and ground['decode'] and sam.tables is None:
+        return ['-', 'N7']
+    return {k: v for k, v in full.items() if any(x != '' for x in v.values())}
+
+
+def judge(sam, out, pic, f, v, e, source):
+    """The value of a field that a picture shows as v and that the rules expect as e. The picture counts.
+    Both are compared, and a difference is listed."""
+    if isinstance(v, tuple):                               # not read: people have to
+        out['waiting'].append((pic, f))
+        return e
+    if e is None or isinstance(e, list):
+        return v
+    t = e['text'] if isinstance(e, dict) else e
+    n = out['compared'].setdefault(source, {}).setdefault(f, [0, 0])
+    n[0] += 1
+    if v == t or isinstance(t, str) and isinstance(v, str) and t.strip(' ') and v.strip(' ') == t.strip(' '):
+        return e                                           # nobody sees a space at an end
+    n[1] += 1
+    out['window_export'].append((pic, f, v, t))
+    return v
+
+
+def against_untouched(sam, ground, win, lists, other, changed, reason, out):
+    """What is expected of a field that nobody touches against every picture of a window in which only other fields were set."""
+    if 'program' in other:
+        return
     for (key, row), got in sam.seen.items():
-        if LISTS.get(key) != n or str(row) not in d:
+        if key[:7] == 'hotkey/':
             continue
+        first = sam.font.windows[key]['name'] + ': '
+        hit = set(win.get((key, row), ()))
+        if key == '5tone/':
+            hit = set().union(*[v for (k, _), v in win.items() if k == key])
         for f, v in got.items():
-            e = d[str(row)].get(f)
-            if isinstance(e, list):
-                if not isinstance(v, tuple):
-                    d[str(row)][f] = v
+            if isinstance(v, tuple) or f[len(first):] in hit or key == 'aprs/' and f[len(first):] in APRS:
                 continue
-            if e is not None and not isinstance(v, tuple) and v != e:
-                out['window_export'].append((sam.pictures[key, row], f, v, e))
+            if f in INFORMATION:
+                e = ground['information'].get(f)
+            elif key in LISTS:
+                n = LISTS[key]
+                if n in lists or f not in WINDOW_ONLY.get(n, ()) or n == 'AMAir':
+                    continue
+                e = ground['lines'].get('%s%d' % (key, row), {}).get(f)
+            else:
+                e = reason(f, key)
+            if e is None or isinstance(e, list):
+                continue
+            if hit & CHANGED_BY.get(f, set()):
+                out['moved'] = out.get('moved', 0) + 1
+                continue
+            judge(sam, out, sam.pictures[key, row], f, v, e, 'untouched')
+
+
+def compare_windows(sam, n, d, out, named):
+    """The fields of a list against every picture of its lines."""
+    own = OWN.get(n, ())
+    for (key, row), got in sam.seen.items():
+        if LISTS.get(key) != n:
+            continue
+        D = d.get(str(row))
+        for f, v in got.items():
+            if D is None:                                  # a line that the export doesn't have is empty
+                if n == 'HotKey_State':
+                    judge(sam, out, sam.pictures[key, row], f, v, '', 'export')
+                continue
+            if f in D:
+                w = judge(sam, out, sam.pictures[key, row], 'line %d, %s' % (row, f) if key[:7] == 'hotkey/' else f, v, D[f],
+                          'rule' if f.split(': ', 1)[1] in own else 'export')
+                D[f] = named.lines(f, w) if isinstance(w, str) else w
 
 
 def evidence(sam, ground, out):
@@ -1278,6 +1589,7 @@ def evidence(sam, ground, out):
     if isinstance(v[-1], str) and v[-1].isdigit() and v[-1] not in {r[0] for r in sam.exports.get('5ToneEncode', [])}:
         out['gone'].append(f)
     out['named'] = named_records(sam)
+    out['am_first'] = am_first(sam)
     out['gone_cells'] = gone_cells(sam, ground)
     ids = {r[1] for r in sam.exports.get('DigitalContactList', [])}
     chosen = [i for s in sam.steps if s['step'][0] == 'friend' for i in s['step'][1]] + [i for i in ground['friends'] if isinstance(i, str)]
@@ -1303,6 +1615,20 @@ def channels_before(sam, ground):
     return out
 
 
+def am_first(sam):
+    """AM Air: line 1 was deleted, nothing wrote it again, and the export lists it all the same, but no other deleted line."""
+    gone = set()
+    for s in sam.steps:
+        k = s['step']
+        if k[0] in ('new', 'open') or k[0] == 'import' and 'AMAir' in k[1]:
+            gone = set()
+        elif k[0] in ('edit', 'menu') and k[1] == 'AM Air':
+            gone = gone | {k[2]} if k[3] == 'delete' else set()
+        elif k[0] == 'window' and k[1] == 'am':
+            gone.discard(k[3])
+    return 1 in gone and gone & {int(r[0]) for r in sam.exports.get('AMAir', [])} == {1}
+
+
 def named_records(sam):
     """5Tone: records of the window into which a function name was typed."""
     out = set()
@@ -1320,6 +1646,7 @@ def named_records(sam):
 
 # cells of exports that name a record of another list, for which the layout has a condition: (list, column, the other list, its column)
 REFERS = (('Channel', 23, 'ReceiveGroupCallList', 1), ('Zone', 5, 'Channel', 1), ('Zone', 6, 'Channel', 1), ('Zone', 7, 'Channel', 1),
+          ('Zone', 8, 'Channel', 1),
           ('ScanList', 10, 'Channel', 1), ('ScanList', 11, 'Channel', 1), ('ScanList', 12, 'Channel', 1))
 NAME_COLUMN = {('Zone', 6): 5, ('Zone', 7): 5, ('ScanList', 11): 10, ('ScanList', 12): 10}
 
@@ -1327,16 +1654,17 @@ NAME_COLUMN = {('Zone', 6): 5, ('Zone', 7): 5, ('ScanList', 11): 10, ('ScanList'
 def gone_cells(sam, ground):
     """[list, line, column] where the cell named a record that isn't there any more: shown by what was imported or chosen, and by the exports."""
     out = []
-    boxes = {'Channel': ('channel', 'Receive Group List'), 'Zone': ('zone', 'A Channel'), 'ScanList': ('scan', 'Priority Channel 2')}
     for n, c, other, oc in REFERS:
         there = {r[oc] for r in sam.exports.get(other, [])}
+        box = {'Channel': ('channel', 'Receive Group List'), 'Zone': ('zone', 'B Channel' if c == 8 else 'A Channel'),
+               'ScanList': ('scan', 'Priority Channel 2')}[n]
         nc = NAME_COLUMN.get((n, c), c)
         before = {str(r[0]): r[nc] for r in rows_before(sam, n, ground) if len(r) > nc}
         for s in sam.steps:
             k = s['step']
-            if k[0] == 'window' and k[1] == boxes[n][0]:
+            if k[0] == 'window' and k[1] == box[0]:
                 for e in s.get('entered', []):
-                    if e[0] == boxes[n][1] and len(e) > 2:
+                    if e[0] == box[1] and len(e) > 2:
                         before[str(k[3])] = e[2]
         for r in sam.exports.get(n, []):
             v = before.get(r[0])
@@ -1366,6 +1694,8 @@ def one_for_untouched(job):
             hit = {f for f in hit if not f.startswith('Information')} if row != 1 else hit
         else:
             hit = win.get((key, row), set())
+        if key not in font.windows:
+            continue
         first = font.windows[key]['name'] + ': '
         for f, v in got.items():
             if f[len(first):] not in hit and not isinstance(v, tuple) and not (f in INFORMATION and row != 1):
@@ -1522,6 +1852,7 @@ def waiting(x):
             for f, v in row.items():
                 if isinstance(v, tuple) and v[0] == '?':
                     out.append((v[1], 'line %s, %s' % (k, f) if n == '2Tone decode' else f))
+    out += [w for w in x['waiting'] if w not in out]
     if not (x['friends'] and x['friends'][0] == '-'):
         out += [(v[1], 'line %d, Friend List: TG/DMR ID' % (i + 1)) for i, v in enumerate(x['friends']) if isinstance(v, tuple)]
     return out
@@ -1573,7 +1904,7 @@ def make(args):
             if p.startswith(own(n) + '-'):
                 r.update(d)
         work.append((folder, n, args['records'], prefix, base, r))
-    unread, differs, wx, nc, texts, total = [], [], [], {}, set(), 0
+    unread, differs, wx, texts, total, moved, compared = [], [], [], set(), 0, 0, {}
     tmp = done + '.part'
     with open(tmp, 'w', encoding='utf-8', errors='surrogatepass') as f:
         say = lambda o: f.write(json.dumps(o, ensure_ascii=False, sort_keys=True, separators=(',', ':')) + '\n')
@@ -1581,7 +1912,13 @@ def make(args):
              'script': sha(os.path.abspath(__file__)), 'untouched': sha(args['untouched']), 'reasons': REASONS})
         for x in pool(one_expected, work):
             total += 1
-            unread += [(x['sample'],) + k for k in waiting(x)]
+            unread += [(x['sample'],) + tuple(k) for k in waiting(x)]
+            x.pop('waiting')
+            moved += x.pop('moved', 0)
+            for source, L in x.pop('compared').items():
+                for field, (a, b) in L.items():
+                    n = compared.setdefault((source, field), [0, 0])
+                    n[0], n[1] = n[0] + a, n[1] + b
             differs += [(x['sample'],) + tuple(d) for d in x.pop('differs')]
             wx += [(x['sample'],) + tuple(d) for d in x.pop('window_export')]
             settle(x)
@@ -1595,9 +1932,14 @@ def make(args):
     listing(target, 'readings-differ.tsv', ('picture', 'field', 'first', 'second'),
             [k + tuple(spelled(s[k]) for s in sets) for k in apart])
     listing(target, 'script-and-reading-differ.tsv', ('sample', 'picture', 'field', 'what', 'one', 'other'), differs)
-    listing(target, 'window-and-export-differ.tsv', ('sample', 'picture', 'field', 'window', 'export'), wx)
+    listing(target, 'picture-and-rule-differ.tsv', ('sample', 'picture', 'field', 'picture', 'rule'), wx)
+    listing(target, 'compared-with-pictures.tsv', ('source', 'field', 'compared', 'differ'),
+            [k + (str(a), str(b)) for k, (a, b) in sorted(compared.items())])
     print('%d samples; %d values not read; %d read once only; %d read differently; %d where script and reading differ; '
-          '%d where window and export differ' % (total, len(unread), len(once), len(apart), len(differs), len(wx)))
+          '%d where picture and rule differ' % (total, len(unread), len(once), len(apart), len(differs), len(wx)))
+    print('%d values of a rule compared with a picture: %s; %d not compared, because a field that changes them was set' % (
+          sum(a for a, _ in compared.values()),
+          ', '.join('%d %s' % (sum(a for (s, _), (a, _) in compared.items() if s == q), q) for q in ('export', 'rule', 'untouched')), moved))
     if (unread or once or apart or differs) and not args['open']:
         os.remove(tmp)
         print('The table is not finished.')
