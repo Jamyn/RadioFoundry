@@ -40,6 +40,8 @@ What a run couldn't make is made in a later run, and only that. So the two runne
 Four runs make up the result: 52133985495 (commit 030ebb3), 52225165434 (26ce609), 52229731833 (0e4ee09) and 52283302419 (9383454). Each signed its own tables; they are in `anytone-rdt-d578uv-signed-tables/`, unchanged. The tables `anytone-rdt-d578uv-hashes-*.tsv` put them together with `anytone-rdt-d578uv-compare.py`, without the files that don't count (section 5).
 These aren't signed themselves. A test checks that each hash in them is in a signed table.
 
+Group `pair` was made again on another day, on new runners (run 52413484728, commit 3bf0a24b). All 195 samples and the 2 baselines have the hashes of the committed table. That run's signed table is in the same folder.
+
 ## 5. The CPS is started twice before each sample (2026-12-28)
 
 In the full run 188 samples have another SHA-256 on one runner than on the other, although no step failed. Both files have the same size, and each of them that was opened and saved again stayed the same. Two causes explain all of them; which runner has the odd file follows from the samples that were made before in the same job.
