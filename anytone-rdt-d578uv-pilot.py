@@ -461,6 +461,9 @@ def p_wanted(c, part):
     elif part == 'changed': ids = [x for x in ids if re.match('wanted-16-', x)]
     else: ids = [x for x in ids if x == 'wanted-08-' + part.replace('8', '-8')]
     p_make(c, 'open', '0of1', 'all', groups='ids=' + ','.join(ids))
+def p_again(c, part):
+    """the samples of anytone-rdt-d578uv-more2.py, made once, one part of them in each job"""
+    P = importlib.import_module('anytone-rdt-d578uv-samples'); i, n = map(int, part.split('of')); p_make(c, 'open', '0of1', 'all', groups='ids=' + ','.join([x['id'] for x in P.wanted_again()][i::n]))
 def prepared(c, name):
     """the sample maker with its baselines, for tries that go through its steps"""
     M = importlib.import_module('anytone-rdt-d578uv-make'); P = importlib.import_module('anytone-rdt-d578uv-samples'); c.close(); m = M.Maker(sys.argv[1], D + '\\' + name); m.out = c.out + '\\' + name; [os.makedirs(f'{m.out}\\{d}') for d in ('samples', 'exports', 'pictures', 'records')]; m.now = name; m.start(); m.c.out = c.out

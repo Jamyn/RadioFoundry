@@ -11,13 +11,17 @@ ALL = ('gps', 'bluetooth', 'record', 'aprs', 'aprsrx', 'am', 'handset')
 KEYS = {('aes', 'Encryption Key'), ('arc4', 'Encryption ID'), ('code', 'Encryption Key')}      # their windows open with an empty box, so they can't be read again
 GRIDS = {'5tone': dict(window='5tone', tab=None, y=411, shows=7, lines=100, x=dict(id=276, standard=473, time=587, name=681)), '2tone': dict(window='2tone', tab=None, y=103, shows=12, lines=24, x=dict(first=388, second=477, name=566)), '2tone-decode': dict(window='2tone', tab=[320, 44], y=103, shows=12, lines=16, x=dict(first=97, second=180, response=295, name=480)),
     'state': dict(window='hotkey', tab=[401, 43], y=103, shows=24, lines=32, x=dict(text=200)), 'quick': dict(window='hotkey', tab=[140, 43], y=103, shows=4, lines=4, x=dict(type=98, id=174)), 'keys': dict(window='hotkey', tab=[661, 43], y=103, shows=24, lines=24, x=dict(mode=118, menu=194, call=270, object=345, digi=420, content=640))}      # tables inside windows: the middle of the first line and of each column, how many lines show, and how many there are
+SHOWN = {'Work Mode': ['Display mode', 'VF/MR(A)', 'MEM Zone(A)', 'VF/MR(B)', 'MEM Zone(B)'], 'Other': ['Priority Zone A', 'Priority Zone B'], 'Power-on': ['Default Startup Channel', 'Startup Zone A', 'Startup Channel A', 'Startup Zone B', 'Startup Channel B'], 'Auto repeater': ['Roaming Zone'], 'AM/FM': ['AM/FM Function', 'FM VFO/MEM', 'FM Work Channel'],
+    'channel': ['Contact', 'Radio ID', 'Scan List', 'Receive Group List'], 'zone': ['A Channel', 'B Channel'], 'scan': ['Priority Channel 1', 'Priority Channel 2'], 'group': [], 'roamzone': []}      # the fields of these windows that are chosen from a list and whose text goes into the record
+CONTACT = ('button', 458, 133, 160, 15, None)               # the button of the channel window that shows the contact
+FIXED = ['Off', 'On', 'None', 'VFO', 'MEM', 'Frequency', 'Channel', 'FM', 'AM(A)', 'Contact 1', 'Channel 1', 'Channel 2', 'Zone 1', 'Zone 2', 'Current Channel'] + [str(i) for i in range(1, 41)]
 def digest(path): d = open(path, 'rb').read(); return dict(sha256=hashlib.sha256(d).hexdigest(), size=len(d))
 def png(p): return W.png(p.w, p.h, p.rgb)
 def record_no(values):
     """which of the 16 information records of 5Tone a step has open at its end, from 0, or None"""
     v = [v for l, v in values if l == 'Information ID NO.']; return None if not v else v[-1][0] if isinstance(v[-1], (list, tuple)) else int(v[-1]) - 1
 class Maker:
-    def __init__(s, exe, out): s.exe, s.out, s.tmp = exe, out, out + '\\work'; os.makedirs(s.tmp, exist_ok=True); s.bases = {}; s.c = None; s.n = 0; s.usual = False; s.log = []; s.twice = True
+    def __init__(s, exe, out): s.exe, s.out, s.tmp = exe, out, out + '\\work'; os.makedirs(s.tmp, exist_ok=True); s.bases = {}; s.c = None; s.n = 0; s.usual = False; s.log = []; s.twice = True; s.words = {}; s.after, s.lists, s.contacts = [], [], []
     def start(s):
         """the CPS as every sample needs it: all annex options on, names not unique allowed, no extended functions"""
         if s.c: s.c.close()
@@ -38,7 +42,7 @@ class Maker:
     def step(s, what, *a): return getattr(s, 'do_' + what.replace('-', '_'))(*a)
     # steps: each gives what it entered, and what the CPS said
     def do_import(s, data):
-        d = f'{s.tmp}\\in{s.n}'; s.n += 1; os.makedirs(d); G.write(d, data); s.written.append(d); return dict(lists={k: len(v) for k, v in data.items()}, said=s.c.imports(d + '\\all.LST'))
+        d = f'{s.tmp}\\in{s.n}'; s.n += 1; os.makedirs(d); G.write(d, data); s.written.append(d); s.lists.append(data); return dict(lists={k: len(v) for k, v in data.items()}, said=s.c.imports(d + '\\all.LST'))
     def do_window(s, name, tab, row, values, soft=''):
         c = s.c; w = c.open(name, row); table = tab or name; said = []; entered = []; passed = []; right = {}
         if tab: c.tab(w, tab)
@@ -96,6 +100,47 @@ class Maker:
         looks = s.pages(w, g, rows[-1][0])
         for i, p in enumerate(looks): open(f'{s.out}\\pictures\\{s.now}-entered-{grid}-{i}.png', 'wb').write(png(p))
         said += c.ok(w); s.grids[grid] = (max(rows[-1][0], s.grids.get(grid, (0,))[0]), looks); return dict(cells=entered, said=said)
+    def do_after(s, name, tab, row):
+        """a window that is only opened when the sample is saved and opened again: its picture is taken, and the text of its chosen fields is read from it"""
+        s.after.append((name, tab, row)); return {}
+    def do_contact(s, row, i):
+        """chooses the contact of a channel: its button opens a window with all contacts"""
+        c = s.c; w = c.open('channel', row); c.at(w, 538, 140); C.until(lambda: len(c.windows()) > 1, 3); time.sleep(0.4); W.shot(f'{s.out}\\pictures\\{s.now}-entered-contacts-{row}.png'); c.contact(i); time.sleep(0.3); t = F.word(c.crop(w, CONTACT)); said = c.ok(w); s.contacts.append((row, t)); return dict(said=said)
+    def do_members(s, name, row, places):
+        """takes members out of a list in its window: each is clicked by its place, then the button << is pressed"""
+        c = s.c; w = c.open(name, row); (_, x), top, step, _, _ = T.LINES[name][1]; p = c.picture(w); said = []
+        for i in places: c.at(w, x + 10, top + 7 + step * (i - 1)); time.sleep(0.2); c.button(w, '<<'); said += c.said()
+        time.sleep(0.2); q = c.picture(w); [open(f'{s.out}\\pictures\\{s.now}-entered-members-{row}-{k}.png', 'wb').write(png(z)) for k, z in (('before', p), ('after', q))]; return dict(said=said + c.ok(w))
+    def learn(s, texts, row):
+        """types texts into the name of a channel, looks at each and closes the window without OK, so that texts in other boxes can be told from their pictures"""
+        new = [t for t in dict.fromkeys(texts) if t and len(t) <= 16 and t not in s.words]
+        if not new: return
+        c = s.c; w = c.open('channel', row); f = c.field(w, 'channel', 'Channel Name')
+        for t in new:
+            c.focus(w, f); c.clear(); C.type_text(t); time.sleep(0.08)
+            if c.text_in(w, f) != t: continue
+            C.press('tab'); time.sleep(0.12); q = F.word(c.crop(w, f))
+            if q and q[0]: s.words[t] = q
+        c.shut()
+    def show(s, name):
+        """the windows of the steps `after`: their pictures, and the text of the fields that are chosen from a list"""
+        out = []; c = s.c
+        for i, (window, tab, row) in enumerate(s.after):
+            w = c.open(window, row); title = W.text(w)
+            if tab: c.tab(w, tab)
+            time.sleep(0.3); p = c.picture(w); open(f'{s.out}\\pictures\\{name}-after-{i:02}.png', 'wb').write(png(p)); got = {}; kinds = {}
+            for turn in range(4):                             # the field with the focus is highlighted: move on with Tab
+                for l in SHOWN[tab or window]:
+                    if got.get(l) is None:
+                        f = CONTACT if l == 'Contact' else c.field(w, tab or window, l); kinds[l] = f[0] if f else 'not there'
+                        if f: got[l] = F.word(c.crop(w, f))
+                if all(got.get(l) is not None for l in SHOWN[tab or window]): break
+                C.press('tab'); time.sleep(0.15)
+            c.shut(); out.append(dict(window=window, tab=tab, row=row, title=title, picture=f'{name}-after-{i:02}.png', fields=got, greyed=sorted(l for l, k in kinds.items() if k == 'off'), missing=sorted(l for l, k in kinds.items() if k == 'not there')))
+        if out:
+            s.learn(FIXED + [r[2 if k in ('RadioIDList', 'ContactTalkGroups') else 1] for d in s.lists for k, rows in d.items() if k not in ('RoamingChannel', 'AMAir') for r in rows], 20)
+            for q in out: q['fields'] = {l: None if v is None else '' if not v[0] else ' or '.join(t for t, k in s.words.items() if k == v) or None for l, v in q['fields'].items()}
+        return out
     def do_look(s, name, tab, row):
         """opens a window, takes its picture and closes it without OK. At the end it is opened again"""
         c = s.c; w = c.open(name, row)
@@ -165,7 +210,7 @@ class Maker:
     def base(s, name, steps):
         """makes a baseline once in this job; later it is only opened"""
         if name not in s.bases:
-            s.now = 'baseline-' + name; p = f'{s.tmp}\\{name}.rdt'; s.written, s.looks, s.tables, s.friends, s.texts, s.grids = [], [], [], None, {}, {}
+            s.now = 'baseline-' + name; p = f'{s.tmp}\\{name}.rdt'; s.written, s.looks, s.tables, s.friends, s.texts, s.grids = [], [], [], None, {}, {}; s.after, s.lists, s.contacts = [], [], []
             s.fresh()
             if name != 'new': s.clean(*s.bases['new'][:2])
             log = []; s.log = log
@@ -176,12 +221,12 @@ class Maker:
         return s.bases[name]
     def sample(s, x, base_steps):
         """makes one sample and reads it back; gives its record"""
-        began = time.time(); path, base, _ = s.base(x['base'], base_steps); s.now = x['id']; s.written, s.looks, s.tables, s.friends, s.texts, s.grids = [], [], [], None, {}, {}; s.clean(path, base); r = dict(id=x['id'], base=x['base'], base_sha256=base['sha256'], steps=[]); s.c.asked_on.clear()
+        began = time.time(); path, base, _ = s.base(x['base'], base_steps); s.now = x['id']; s.written, s.looks, s.tables, s.friends, s.texts, s.grids = [], [], [], None, {}, {}; s.after, s.lists, s.contacts = [], [], []; s.clean(path, base); r = dict(id=x['id'], base=x['base'], base_sha256=base['sha256'], steps=[]); s.c.asked_on.clear()
         c = s.c; s.log = r['steps']
         for st in x['steps']: r['steps'].append(dict(step=st, **s.step(*st)))
         p = f"{s.out}\\samples\\{x['id']}.rdt"; s.c.save(p); r.update(digest(p)); r['like_base'] = r['sha256'] == base['sha256']; title = W.text(s.c.main); made = time.time()
         s.fresh(); s.c.load(p); again = f'{s.tmp}\\again.rdt'; s.c.save(again); r['saved_again'] = digest(again); r['saved_again_same'] = r['saved_again']['sha256'] == r['sha256']; r['title'] = [title.split('[:')[0], W.text(s.c.main).split('[:')[0]]
-        e = f"{s.out}\\exports\\{x['id']}"; s.c.exports(e); r['asked'] = list(s.c.asked_on); r['import_differs'] = [list(map(ascii, q)) for d in s.written for q in G.compare(d, e)]; s.tones(x['steps'], e); r['read_again'] = s.read_again(x['id']); r['seconds'] = [round(made - began), round(time.time() - made)]
+        e = f"{s.out}\\exports\\{x['id']}"; s.c.exports(e); r['asked'] = list(s.c.asked_on); r['import_differs'] = [list(map(ascii, q)) for d in s.written for q in G.compare(d, e)]; s.tones(x['steps'], e); r['read_again'] = s.read_again(x['id']) if not s.after else []; r['shown'] = s.show(x['id']); r['seconds'] = [round(made - began), round(time.time() - made)]
         return r
     def tones(s, steps, e):
         """the last DCS codes that were chosen in channel windows have to be those of the export, unless the channel has none now or was moved"""
@@ -229,6 +274,13 @@ class Maker:
             if tab: c.at(w, *tab); time.sleep(0.3)
             same = [k for k, p in looks.items() if F.alike(c.crop(w, ('', k[0] - 28, k[1] - 6, 56, 13, None)), p)]; p = c.picture(w); open(f'{s.out}\\pictures\\{name}-table-{i}.png', 'wb').write(png(p)); c.shut(); out.append(dict(window=window, tab=tab, row='table', same=same, other=[k for k in looks if k not in same]))
         return out
+def seen(out, name):
+    """what whoever plans the samples has to look at: the pictures of a sample, its record and its exports, as text only."""
+    to = f'{out}\\look\\{name}'; shutil.rmtree(to, ignore_errors=True); os.makedirs(to)
+    for f in os.listdir(out + '\\pictures'):
+        if f.startswith((name + '-after-', name + '-entered-')): shutil.copy(f'{out}\\pictures\\{f}', to)
+    shutil.copy(f'{out}\\records\\{name}.json', to)
+    for f in os.listdir(f'{out}\\exports\\{name}'): d = open(f'{out}\\exports\\{name}\\{f}', 'rb').read(); open(f'{to}\\{f}.txt', 'wb').write(bytes(b if b in (9, 10, 12, 13) or b > 31 and b != 127 else 63 for b in d))
 def share(samples, part, backward):
     """the samples of one job. The second runner takes them in the opposite order and cut elsewhere, so that what a sample left behind in the CPS can't hide.
     The CPS keeps the settings of Default Channel, also when it is started anew, and later codeplugs that it makes itself get them; so the samples that change them come last"""
@@ -244,7 +296,8 @@ def notes(r):
     texts = [(e[0], e[1], e[2], kept) for s in r['steps'] if s.get('entered') for e in {e[0]: e for e in s['entered']}.values() if len(e) > 2 for kept in [next((w['texts'].get(e[0]) for w in r['read_again'] if [w['window'], w['tab'], w['row']] == s['step'][1:4] and w.get('no') == record_no(s['step'][4]) and e[0] in w.get('texts', {})), None)] if not e[1] == e[2] == kept]
     cells = [e for s in r['steps'] for e in s.get('cells', ()) if isinstance(e[2], str) and e[2] != e[3]]
     said = [s.get('said') for s in r['steps'] if s.get('said')]; other = [(w['window'], w['tab'], w['row'], w['other']) for w in r['read_again'] if w['other']]; passed = [(s['step'][1:4], s['passed_over']) for s in r['steps'] if s.get('passed_over')]; changed = [(s['step'][1:4], s['changed']) for s in r['steps'] if s.get('changed')]
-    return [f'{r["id"]}\t{k}\t{ascii(v)}' for k, v in (('said', said), ('asked', r['asked']), ('text: field, typed, taken, kept', texts), ('table: line, column, typed, taken', cells), ('other', other), ('import', r['import_differs'][:60]), ('passed', passed), ('changed before OK', changed), ('like the baseline', r['like_base']), ('saved again', None if r['saved_again_same'] else 'differs')) if v]
+    shown = [(q['title'], q['tab'], q['fields'], q['greyed'], q['missing']) for q in r.get('shown', [])]
+    return [f'{r["id"]}\t{k}\t{ascii(v)}' for k, v in (('shown', shown), ('said', said), ('asked', r['asked']), ('text: field, typed, taken, kept', texts), ('table: line, column, typed, taken', cells), ('other', other), ('import', r['import_differs'][:60]), ('passed', passed), ('changed before OK', changed), ('like the baseline', r['like_base']), ('saved again', None if r['saved_again_same'] else 'differs')) if v]
 def other_build(m, then, out):
     """takes the CPS off with its own uninstaller, installs another build, opens every file with it and saves it again. Gives rows for the table"""
     m.c.close(); here = os.path.dirname(os.path.abspath(__file__)); subprocess.run([os.path.join(os.path.dirname(m.exe), 'unins000.exe'), '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART'])
@@ -283,7 +336,7 @@ def main():
             try:
                 if not m.c: m.start()
                 for b in ('new', 'filled') if x['base'] == 'filled' else ('new',): m.base(b, P.BASES[b])
-                r = m.sample(x, P.BASES[x['base']]); r['attempt'] = attempt; save(x, r); rows.append([x['id'], x['group'], r['sha256'], r['size'], r['base'], attempt, 'same' if r['saved_again_same'] else 'differs']); print(x['id'], r['sha256'], *((r['size'], r['seconds']) if what == 'open' else (r['seconds'],)), flush=True)
+                r = m.sample(x, P.BASES[x['base']]); r['attempt'] = attempt; save(x, r); seen(out, x['id']) if r['shown'] else None; rows.append([x['id'], x['group'], r['sha256'], r['size'], r['base'], attempt, 'same' if r['saved_again_same'] else 'differs']); print(x['id'], r['sha256'], *((r['size'], r['seconds']) if what == 'open' else (r['seconds'],)), flush=True)
                 if what == 'open': note.write(''.join(n + '\n' for n in notes(r))); note.flush()
                 break
             except C.Terms: raise
