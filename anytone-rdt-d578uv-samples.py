@@ -354,12 +354,15 @@ def corrected():
 def wanted():
     """the samples that were added after the first round of the derivation. Those of number 16 fill all records of 5Tone themselves"""
     return [x if x['id'].startswith('wanted-16') else dict(x, steps=[ready(st) for st in x['steps']]) for x in importlib.import_module('anytone-rdt-d578uv-more').samples()]
+def wanted_again():
+    """the samples that were added a second time and for the last time"""
+    return [dict(x, steps=[ready(st) for st in x['steps']]) for x in importlib.import_module('anytone-rdt-d578uv-more2').samples()]
 def samples(what):
     """every sample of a kind, in a fixed order. Those that are held back are in a file of their own"""
     if what == 'held': return [dict(x, steps=[ready(st) for st in x['steps']]) for x in importlib.import_module('anytone-rdt-d578uv-held-back').samples()]
     out = [dict(x, steps=[ready(st) for st in x['steps']]) for f in GROUPS.values() for x in f()]; ids = [x['id'] for x in out]
     new, more = corrected(); out = [dict(x, steps=[ready(st) for st in new[x['id']]]) if x['id'] in new else x for x in out] + more; ids += [x['id'] for x in more]      # the added ones come last, so that the others keep their places
     if set(new) - set(ids): raise ValueError('a corrected sample that is not there')
-    late = wanted(); out += late; ids += [x['id'] for x in late]
+    late = wanted() + wanted_again(); out += late; ids += [x['id'] for x in late]
     if len(set(ids)) != len(ids): raise ValueError(sorted({i for i in ids if ids.count(i) > 1})[:5])
     return out

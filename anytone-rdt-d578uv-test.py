@@ -49,6 +49,18 @@ class Combos(unittest.TestCase):
                 except C.Stop: stopped += 1
                 s.assertEqual(b.neighbour, 0)
         s.assertGreater(right, 60); s.assertGreater(stopped, 5)
+class Names(unittest.TestCase):
+    """texts are told from their pictures, whatever the ink"""
+    def draw(s, text, ink, w=90, x0=9):
+        r = {ch: random.Random(ord(ch)) for ch in text}; d = [[ink[6]] * (3 * w) for _ in range(20)]
+        for i, ch in enumerate(text):
+            for y in range(5, 14):
+                for k in range(15): d[y][3 * (x0 + 6 * i) + k] = ink[r[ch].randrange(7)]
+        return F.Picture(w, 20, bytes(v for row in d for v in row))
+    def test_word(s):
+        a, b, c = F.INKS; want = F.word(s.draw('SLATE', a)); s.assertEqual(F.word(s.draw('SLATE', b, 120, 40)), want); s.assertEqual(F.word(s.draw('SLATE', c, 70, 20)), want); s.assertNotEqual(F.word(s.draw('STALE', a)), want)
+        for ink in F.INKS: s.assertEqual(F.word(s.draw('', ink)), (0, 0, b''))
+        p = s.draw('SLATE', a); s.assertIsNone(F.word(F.Picture(p.w, p.h, p.rgb.replace(b'\xff\xff\xff', b'\x00\x78\xd4'))))
 class Cursor(unittest.TestCase):
     def test_alike(s):
         def p(cursor, mark=()): return F.Picture(20, 14, b''.join(b'\0\0\0' if x == cursor and y > 1 or (x, y) in mark else b'\xff\xff\xff' for y in range(14) for x in range(20)))
@@ -149,8 +161,8 @@ class Samples(unittest.TestCase):
     def test_corrected(s):
         """a correction leaves every other sample as it was made in the run of commit 030ebb3, and all samples that are held back"""
         import hashlib, json
-        P = importlib.import_module('anytone-rdt-d578uv-samples'); new, more = P.corrected(); names = {x['id'] for x in more}; late = {x['id'] for x in P.wanted()}; first = [x for x in s.open if x['id'] not in late]; s.assertEqual(s.open[:len(first)], first); h = lambda xs: hashlib.sha256(json.dumps(xs).encode()).hexdigest(); s.assertTrue(all(x['id'] in names for x in first[-len(more):]))
-        s.assertEqual(h([x for x in first if x['id'] not in names | set(new)]), 'bd977929cef2b98adda9c9c7e5fc2442b2f4092afb7cfedf93e0cab0eb0f96fe'); s.assertEqual(h(s.held), '216073c1b0cf5692823faf92e347bbc1dc3ed8ee77e65007fcda0e4f72492197')
+        P = importlib.import_module('anytone-rdt-d578uv-samples'); new, more = P.corrected(); names = {x['id'] for x in more}; late = {x['id'] for x in P.wanted() + P.wanted_again()}; first = [x for x in s.open if x['id'] not in late]; s.assertEqual(s.open[:len(first)], first); h = lambda xs: hashlib.sha256(json.dumps(xs).encode()).hexdigest(); s.assertTrue(all(x['id'] in names for x in first[-len(more):]))
+        s.assertEqual(h([x for x in first if x['id'] not in names | set(new)]), 'bd977929cef2b98adda9c9c7e5fc2442b2f4092afb7cfedf93e0cab0eb0f96fe'); s.assertEqual(h(s.held), '216073c1b0cf5692823faf92e347bbc1dc3ed8ee77e65007fcda0e4f72492197'); s.assertEqual(h(P.wanted()), 'd6402cd0a1969ce79861367d221ff42d76dc2fcd044f020a3d39f1db68266be4')      # as made in the run of commit 76bca08
     def test_jobs(s):
         J = importlib.import_module('anytone-rdt-d578uv-jobs'); a = J.jobs('open all all 2 main none\nheld all 6 1 second none'); s.assertEqual(len(a), 6); b = J.jobs('open ids=x-1,y-2 all 1 main none forward\nopen ids=x-1,y-2 all 1 main second'); s.assertEqual([j['name'] for j in b], ['open-main-again-1of1-forward', 'open-main_second-named-1of1-forward', 'open-main_second-named-1of1-backward'])
         for bad in ('open all all 1 main none forward', 'open ids=x all 1 main none sideways', 'open all all 1 other none'):
@@ -195,9 +207,39 @@ class Samples(unittest.TestCase):
         def texts(q):
             if isinstance(q, str): return set(re.split(r'\|', q)) | {q}
             return set().union(*map(texts, q.values() if isinstance(q, dict) else q)) if isinstance(q, (dict, list, tuple)) else set()
-        P = s.S; late = [x for x in s.open if x['group'] == 'wanted']; s.assertTrue(late); s.assertFalse(any(re.search(r'(random|edited)-\d', x['id']) for x in late)); known = texts(list(P.BASES.values())) | texts(P.K.CHOICES) | texts(P.G.HEAD) | {l for q in P.K.CHOICES.values() for l in q} | texts([list(map(list, P.V.fields()))]) | texts([P.G.aprs()]) | {str(v) for q in P.COLUMNS.values() for v in q} | set(C.COMMON + C.DIGITAL + C.ANALOG) | {'AM Air', 'Digital Contact List 1', 'All Checked'}
+        P = s.S; late = [x for x in s.open if x['group'] in ('wanted', 'wanted2')]; s.assertEqual(len(late), 89 + 17); s.assertFalse(any(re.search(r'(random|edited)-\d', x['id']) for x in late)); known = texts(list(P.BASES.values())) | texts(P.K.CHOICES) | texts(P.G.HEAD) | {l for q in P.K.CHOICES.values() for l in q} | texts([list(map(list, P.V.fields()))]) | texts([P.G.aprs()]) | {str(v) for q in P.COLUMNS.values() for v in q} | set(C.COMMON + C.DIGITAL + C.ANALOG) | {'AM Air', 'Digital Contact List 1', 'All Checked'}
         ours, theirs = (({t for x in xs for st in x['steps'] for t in texts(st[1:]) if re.search('[A-Za-z]', t) and len(t) > 3 or re.fullmatch(r'\d{6,}', t)} - known) for xs in (late, s.held)); s.assertEqual(len({t for t in ours & theirs if t not in ('ctrl', 'delete', 'soft', 'talker_alias')}), 0); held = [st[1] for x in s.held for st in x['steps'] if st[0] == 'import']; s.assertFalse(any(st[1] in held for x in late for st in x['steps'] if st[0] == 'import'))
-        source = lambda n: set(re.findall(r"f'D578UV [^']*'", pathlib.Path(__file__).with_name(f'anytone-rdt-d578uv-{n}.py').read_text(encoding='utf-8'))); s.assertTrue(source('more') and source('held-back')); s.assertFalse(source('more') & source('held-back'))
+        source = lambda n: set(re.findall(r"f'D578UV [^']*'", pathlib.Path(__file__).with_name(f'anytone-rdt-d578uv-{n}.py').read_text(encoding='utf-8'))); ours = {n: source(n) for n in ('more', 'more2')}; s.assertTrue(all(ours.values()) and source('held-back')); s.assertFalse((ours['more'] | ours['more2']) & source('held-back')); s.assertFalse(ours['more'] & ours['more2'])
+    def test_edits_hit(s):
+        """every edit of the samples that were added a second time meets a record that is there, and what is looked at comes last"""
+        node = {'Zone': 'Zone', 'Scan List': 'ScanList', 'Receive Group Call List': 'ReceiveGroupCallList', 'Roaming Channel': 'RoamingChannel', 'Roaming Zone': 'RoamingZone', 'FM': 'FM', 'AM Air': 'AMAir', 'Radio ID List': 'RadioIDList', 'Contact/Talk Groups': 'ContactTalkGroups', 'Channel': 'Channel'}; late = [x for x in s.open if x['group'] == 'wanted2']; s.assertEqual([sum(x['id'].startswith(f'wanted2-{n:02}') for x in late) for n in (1, 2, 3, 4)], [4, 6, 3, 4])
+        for x in late:
+            steps = x['steps']; kinds = [st[0] for st in steps]; s.assertEqual((kinds[0], kinds.count('import'), kinds.count('reopen')), ('import', 1, 1)); i = kinds.index('reopen'); j = kinds.index('after'); s.assertEqual(set(kinds[j:]), {'after'}); s.assertLessEqual(set(kinds[i + 1:j]), {'edit', 'menu', 'members'}); s.assertFalse({'edit', 'menu', 'members'} & set(kinds[:i])); there = {n: {int(r[0]) for r in steps[0][1].get(k, [])} for n, k in node.items()}; held = None; count = 0
+            s.assertFalse(any({1, 2} & v for n, v in there.items() if n != 'AM Air'))
+            for st in steps[i + 1:j]:
+                if st[0] == 'edit':
+                    _, n, row, *keys = st
+                    if keys == ['ctrl', 'v']: s.assertTrue(held == n and row > max(there[n]) and row <= 40, (x['id'], st)); there[n].add(row); held = None
+                    else: s.assertIn(row, there[n], (x['id'], st)); there[n].remove(row); held = n if keys == ['ctrl', 'x'] else None; count += 1
+                elif st[0] == 'menu': s.assertTrue(st[2] in there['Channel'] if st[3] == 'Copy' else st[2] < 11, (x['id'], st)); count += st[3] == 'Copy'
+            if x['id'].startswith('wanted2-04'): s.assertEqual(count, 10)
+            for st in steps: s.assertTrue(hasattr(s.M.Maker, 'do_' + st[0].replace('-', '_')), st[0])
+    def test_shown(s):
+        """a field with the focus is looked at again after Tab; what no known text looks like is told as not read"""
+        L = s.M; draw = Names().draw; ink = F.INKS; state = dict(tab=0, box='', shut=0); values = {'Radio ID': ('ID PLUM', 0), 'Scan List': ('', 0), 'Receive Group List': ('NOBODY', 1), 'Contact': ('TG OBOE', 2)}; places = {l: (l,) for l in values}; name = ('name',)
+        def crop(w, f):
+            if f == name: return draw(state['box'], ink[0], 200)
+            l = 'Contact' if f == L.CONTACT else f[1]; t, k = values[l]; p = draw(t, ink[k])
+            if l == 'Contact': x = next(x for x in range(p.w) if any(min(p.at(x, y)) < 240 for y in range(p.h))) + 1; p = p.crop(x, 0, p.w - x, p.h)      # a button leaves out the first column
+            return F.Picture(p.w, p.h, p.rgb.replace(b'\xff\xff\xff', b'\x00\x78\xd4')) if l == 'Radio ID' and state['tab'] < 2 else p
+        c = types.SimpleNamespace(open=lambda *a: 1, tab=lambda *a: 0, picture=lambda w: draw('X', ink[0]), crop=crop, field=lambda w, n, l: name if l == 'Channel Name' else ('off' if l == 'Receive Group List' else 'combo', l), shut=lambda: state.update(shut=state['shut'] + 1), focus=lambda *a: 0, clear=lambda *a: state.update(box=''), text_in=lambda w, f: state['box'])
+        m = object.__new__(L.Maker); m.c = c; m.words, m.trace = {}, False; m.lists = [{'RadioIDList': [['3', '99', 'ID PLUM', '']], 'ContactTalkGroups': [['8', '77', 'TG OBOE']]}]; m.after = [('channel', '', 11)]; old = (C.press, C.type_text, L.png, L.W, L.FIXED); state['tab'] = 0; m.out = 'x'; import io; L.open = lambda *a: io.BytesIO()
+        try:
+            C.press = lambda *a, **k: state.update(tab=state['tab'] + 1); C.type_text = lambda t: state.update(box=t); L.png = lambda p: b''; L.FIXED = ['Off', '8']; L.W = types.SimpleNamespace(text=lambda w: 'Channel Information Edit---11'); r, = m.show('z')
+        finally:
+            C.press, C.type_text, L.png, L.W, L.FIXED = old; del L.open
+        again = importlib.import_module('anytone-rdt-d578uv-more2'); s.assertEqual([again.records(11, n)[0][2] for n in (5, 8, 12, 3)], [0, 2, 3, 4])      # CELLO, HARP (line 14), OBOE, TUBA, VIOLIN, as the window shows them
+        s.assertEqual(r['fields'], {'Contact': 'TG OBOE', 'Radio ID': 'ID PLUM', 'Scan List': '', 'Receive Group List': None}); s.assertEqual((r['greyed'], r['missing'], state['shut']), (['Receive Group List'], [], 2))
     def test_shares(s):
         for back in (False, True): s.assertEqual(sorted(x['id'] for i in range(7) for x in s.M.share(s.open, (i, 7), back)), sorted(x['id'] for x in s.open))
         last = [[bool([1 for st in x['steps'] if st[0] == 'default-channel']) for x in s.M.share(s.open, (i, 7), back)] for i in range(7) for back in (False, True)]; s.assertTrue(all(q == sorted(q) for q in last) and any(map(any, last)))

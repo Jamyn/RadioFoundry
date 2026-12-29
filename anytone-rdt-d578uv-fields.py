@@ -71,6 +71,19 @@ def alike(a, b):
 def lit(p):
     """whether the value is highlighted. A highlighted and a plain value are smoothed differently, so compare only like with like"""
     return p.rgb.count(b'\x00\x78\xd4') > 12
+INKS = ((0, 58, 102, 144, 182, 219, 255), (160, 177, 193, 209, 225, 240, 255), (0, 54, 96, 135, 171, 206, 240))      # the seven steps from ink to paper: in a box, in a box that is greyed out, and on a button
+def word(p):
+    """the text of a box as a small picture without its margins, the same for all three kinds of ink, so that the same text gives the same. An empty box gives (0, 0, b''). None if it is highlighted or drawn otherwise"""
+    if len(set(p.rgb)) == 1: return 0, 0, b''
+    ink = next((k for k in INKS if set(p.rgb) <= set(k)), None)
+    if ink is None: return None
+    step = bytes(ink.index(v) if v in ink else 0 for v in range(256)); d = p.rgb.translate(step); w = p.w * 3; rows = [d[y * w:(y + 1) * w] for y in range(p.h)]; full = [r for r in range(p.h) if rows[r].strip(b'\x06')]
+    if not full: return 0, 0, b''
+    rows = rows[full[0]:full[-1] + 1]; xs = [x for x in range(p.w) if any(r[x * 3:x * 3 + 3] != b'\x06\x06\x06' for r in rows)]
+    return xs[-1] - xs[0] + 1, len(rows), b''.join(r[xs[0] * 3:xs[-1] * 3 + 3] for r in rows)
+def clipped(q):
+    """the same text as a button draws it: without the first column, which is only a faint edge"""
+    w, h, d = q; return w - 1, h, b''.join(d[r * w * 3 + 3:(r + 1) * w * 3] for r in range(h))
 def grey(p):
     """whether the darkest thing in it is grey, as the text of what can't be used is"""
     return 100 <= min(max(p.at(i, j)) for i in range(p.w) for j in range(p.h)) <= 180

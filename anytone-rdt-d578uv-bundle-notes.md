@@ -28,8 +28,9 @@ They are listed in `anytone-rdt-d578uv-left-out.tsv`; the reasons are in `anyton
 | 52229731833 | 0e4ee09 | the samples that were made again because of what had been left in them; large lists of channels opened by the other builds |
 | 52283302419 | 9383454 | `sweep-alarm-time-*` and `edit-*-copy-*-insert-*` |
 | 52488916040 | 76bca08 | `wanted-*`, the samples that were asked for after the first round of the derivation |
+| 52526685891 | a4184c0 | `wanted2-*`, the samples that were asked for after that, the last ones |
 
-There are 4183 open samples of the main build; the 89 `wanted-*` were made with that build only. The builds that were tried make the same file from the same steps: no sample made by two of them differs. All samples were made on 2026-12-27 and 2026-12-28, `wanted-*` on 2026-12-29, on Windows Server 2025 with code page 1252.
+There are 4200 open samples of the main build; the 89 `wanted-*` and the 17 `wanted2-*` were made with that build only. The builds that were tried make the same file from the same steps: no sample made by two of them differs. All samples were made on 2026-12-27 and 2026-12-28, `wanted-*` and `wanted2-*` on 2026-12-29, on Windows Server 2025 with code page 1252.
 
 ## How to read a record
 
@@ -82,6 +83,37 @@ Steps that only these samples have:
 | 18 | a, b, c | Friend List shows the friends by name, not in the order in which they were added |
 | 19 | a to e | The changed columns came back changed in b, c-1, c-2 and d; the column without a name came back as 0 in e. The window APRS looked exactly the same in all six |
 
+## The samples `wanted2-*`
+
+They were made after those, and are the last ones (`anytone-rdt-d578uv-deviations.md`, section 12). `anytone-rdt-d578uv-samples-wanted-2.md` asks for them, and `wanted2-02-c` is sample c of its number 2. Their steps are in `anytone-rdt-d578uv-more2.py`. All of them import the same codeplug, but for the lists with one member in number 3, and AM Air and two more scan lists in number 4. Then records are chosen in the windows, the file is saved and opened again (`reopen`), and the edits follow.
+
+What only these records have:
+
+- `contact`: line of the channel and the place in the window Contact Selection, counted from 0. That window sorts by name, and for a channel there is no "Off" in front. The picture is `<name>-entered-contacts-<line>.png`.
+- `members`: a line of the list Zone and the places of the members that were taken out in its window with `<<`, one after the other, each place counted from 1 in what was left. Pictures: `<name>-entered-members-<line>-before.png` and `-after.png`.
+- `after`: a window that was opened once when the finished file was saved and opened again, without OK. The pictures are `<name>-after-<nn>.png`, in the order of these steps, and `read_again` is empty.
+- `shown`: the same windows, in the same order: window, tab, line, title, picture, and in `fields` the text that each field shows which is chosen from another list. `""` is an empty box. `greyed` names fields that couldn't be used. Every such field was read in all 17 samples. The texts were found by comparing the picture of the field with pictures of the same names in a name box, made after the sample was saved and exported. The pictures of all these windows were looked at too, and agree.
+
+The names say which record it is: zones on lines 3, 5, 8, 12 are Z MARBLE, Z GRANITE, Z BASALT, Z SLATE; roaming zones RZ COPPER, RZ NICKEL, RZ COBALT, RZ SILVER; radio IDs ID PLUM, ID QUINCE, ID CHERRY, ID MEDLAR; contacts TG VIOLIN, TG CELLO, TG OBOE, TG TUBA, and TG HARP on line 14. A channel has the number of its first line in its name. "First" is the first line that is still there.
+
+What the CPS showed, by the numbers of the text that asks:
+
+| No. | Samples | What the CPS did |
+|---|---|---|
+| 1 | a to d | A field whose record was deleted, or cut and pasted on line 40, showed the first record of its list: MEM Zone, Startup Zone, Roaming Zone, FM Work Channel, Contact and Radio ID. In a, b and c that is line 3, in d line 5. None followed its record to line 40. Fields whose record was left alone kept it, **but not Priority Zone: both went to the first zone, also Priority Zone B in a, b and d, whose zone (line 12) was still there**. Where the list of zones has a line 1, that isn't so: in `wanted-02-b`, `-d` and `-e` Priority Zone B kept its zone when the one of A was deleted or cut. Startup Channel had the channel at the same place in the zone that was shown then: the second in A; in c the fourth, SWIFT 16, in B |
+| 1 | b | Zone, Roaming Zone, FM and the contact were pasted on line 40. **Radio ID List didn't take the pasted line:** the cut emptied line 8, and the record is gone. The pasted contact has another TG/DMR ID, 40 instead of 62096 |
+| 2 | a, b, c, e | Startup Channel kept its place in the zone, not its channel. The fourth place of a zone with fewer channels showed "VFO" (A in all four), the third of three PUFFIN 26 (B in a, b, e), the second of two PUFFIN 26 (B in c). It made no difference whether the channel was deleted (a) or taken out of the zone (e) |
+| 2 | d | Startup Channel A, the third place, showed PLOVER 22, which had been the fourth. Startup Channel B, the first place, kept CURLEW 23 |
+| 2 | a to e | A Channel and B Channel kept their channel as long as it was in the zone. When it was gone, A Channel showed the first channel left, and B Channel the first one left that wasn't the A Channel: in b, zone line 8, that is DUNLIN 24, not CURLEW 23. Taken deletion by deletion, this fits every zone that was looked at in numbers 2 to 4 |
+| 2 | f | Both Startup Zones showed Z MARBLE, which had one channel left, and both Startup Channels "VFO". The windows of the deleted zones opened as new ones: name "Zone 1", no members, both channels empty |
+| 3 | a, c | The zone and the scan list that lost their only member were gone, from the exports and from the fields: Startup Zone A, Priority Zone A and MEM Zone(A) showed Z MARBLE, Startup Channel A STORK 13, its first channel, and Scan List "None". The windows of their lines opened as new ones, "Zone 1" and "Scan List 1" |
+| 3 | b, c | The same for the receive group and the roaming zone: Receive Group List showed "None", Roaming Zone RZ COPPER, and the windows "Group List 1" and "Roam Zone 1". All channels had the deleted contact, and showed TG VIOLIN, the first one |
+| 4 | a to d | Everything above held after ten edits. Priority Zone went to the first zone in a and b, where a zone was deleted: in a that was the zone of line 12, and both chosen zones, lines 5 and 8, were still there. In c and d no zone was deleted, and Priority Zone kept both. Inserting the copied channel moved every channel behind it one line down, so the channels 11, 12 and 20 are on lines 12, 13 and 21. Zones and scan lists still showed their members, on the new lines, but for the deleted ones. The CPS gave the inserted copy a name of its own, such as "FINCH 11" for a copy of FINCH 14 |
+
+**Window and export differ** for the B Channel of a zone that was imported and whose window was never confirmed with OK: the window shows the first channel, the export has nothing (ten samples, for example `wanted2-02-a`, zone line 3). In every zone whose window was confirmed, the export has the B Channel that the window shows. All other fields that both have agree: Contact, Radio ID, Scan List, Receive Group List and A Channel.
+
+Added in number 4 to what the text asks for: five lines in AM Air, because it names AM Air as a list to edit, and scan lists on lines 6 and 9, so that Scan List could be looked at on three lines.
+
 ## Known exceptions
 
 For these the CPS changes, drops, hides or exports something else than what was entered. The expected value is always the one that comes back; this list says where the export can't be the judge, or where export and window differ.
@@ -127,11 +159,11 @@ For these the CPS changes, drops, hides or exports something else than what was 
 - Scan List: typing the name puts Priority Channel Select back to "Off". The name is therefore typed first.
 - GPS Roaming: Latitude Degree goes back to what the line had before when Longtitude Degree is chosen or the focus leaves Latitude Minute. Latitude Degree is therefore chosen last, and the focus goes to Radius from there.
 - GPS Roaming, tab ddd.ddddd: it shows and changes the same place as the first tab, rounded to hundredths of a minute: 27.12345 comes back as 27.12350. More than 90 becomes 90, letters become 0. Samples call this tab `gpsdeg`.
-- Seventeen open samples have another SHA-256 when they are opened and saved again: `wanted-03-am-a` and `-b` and all eight `wanted-08-*`, which have a gap in the lines of AM Air, and `edit-am-copy`, `edit-am-cut-2`, `edit-am-cut-paste`, `edit-am-delete-1`, `-2`, `-1-2` and `text-contact-Name-empty`. In the six `edit-am-*`, line 1 or 2 of AM Air was emptied, or a line was pasted behind an empty one. `saved_again` in the table tells it for each file.
+- Eighteen open samples have another SHA-256 when they are opened and saved again: `wanted-03-am-a` and `-b`, all eight `wanted-08-*` and `wanted2-04-b`, which have a gap in the lines of AM Air, and `edit-am-copy`, `edit-am-cut-2`, `edit-am-cut-paste`, `edit-am-delete-1`, `-2`, `-1-2` and `text-contact-Name-empty`. In the six `edit-am-*`, line 1 or 2 of AM Air was emptied, or a line was pasted behind an empty one. `saved_again` in the table tells it for each file.
 - 5Tone, encode IDs: a digit that is repeated becomes E, the repeat tone: 17883018 comes back as 178E3018. Information Function Option "Msg Group" puts the function name into the Information ID too.
 - Optional Setting: a Short Key set to "Alarm" or "Monitor" greys out the Long Key of the same button, which then is "Off". The choices of long keys that the sweeps lose in this way are in `sweep-keys`.
 - 5Tone: some settings take the window back to information record 1.
-- Contact/Talk Groups: there has to be at least one group call.
+- Contact/Talk Groups: there has to be at least one group call. A contact that was cut and pasted has the number of its new line as TG/DMR ID: 40 in `wanted2-01-b`, 33 in `wanted2-04-c`.
 - Digital Contact List and Contact/Talk Groups: a second "All Call" isn't taken.
 - APRS: Latitude, North or South, Longitude and East or West can only be changed with Fixed Location Beacon "On". Latitude and Longitude are rounded: 29.03438 comes back as 29.03433. Digipeater Path turns small letters into capitals.
 - 5Tone, Information Function Option "Remotely Kill" and "Remotely Stun" are only taken if another record has "Remotely Wake Up". Samples with them set record 16 (or 15) to it, and sample `cell-5tone-wake-up` holds that record alone.
@@ -156,7 +188,7 @@ The menu of a list, and its keys, don't do the same everywhere. Samples of edits
 
 - Insert(Paste), Move Up and Move Down are only offered in Channel and Contact/Talk Groups. `edit-*-insert-2` presses the keys of Insert(Paste) without a copied line; the samples that copy a line and insert it are `edit-channel-copy-1-insert-2`, `edit-channel-copy-3-insert-1` and the same two for `contact`.
 - In Encryption Code, AES Encryption Code, ARC4 Encryption Code and Auto Repeater Offset Frequencys no edit does anything.
-- In Radio ID List, Digital Contact List and Analog Address Book a line can't be copied; it can be deleted and cut.
+- In Radio ID List, Digital Contact List and Analog Address Book a line can't be copied; it can be deleted and cut. A cut line can't be pasted in Radio ID List (`wanted2-01-b`).
 
 ### Values that close the CPS
 

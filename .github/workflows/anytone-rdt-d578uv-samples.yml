@@ -3,7 +3,7 @@
 name: AnyTone D578UV samples
 on:
   push:
-    branches: [evidence/anytone-rdt-d578uv]
+    branches: [evidence/anytone-rdt-d578uv-more-samples]
     paths: [anytone-rdt-d578uv-run.txt]
 permissions:
   contents: read
@@ -48,6 +48,7 @@ jobs:
           $made="$env:RUNNER_TEMP\made"; $view="$env:RUNNER_TEMP\view"
           foreach($d in 'work','again'){ if(Test-Path "$made\$d"){ Remove-Item -Recurse -Force "$made\$d" } }
           foreach($d in 'failed','notes'){ if(Test-Path "$made\$d"){ Copy-Item -Recurse "$made\$d" "$view\$d" } }
+          if(Test-Path "$made\look"){ Move-Item "$made\look" "$view\look" }
           New-Item -ItemType Directory -Force public | Out-Null
           if(Test-Path "$made\table"){ Copy-Item "$made\table\*.tsv" public }
           ./anytone-rdt-d578uv-encrypt.ps1 -From $view -To encrypted\view\view.tar.cms
