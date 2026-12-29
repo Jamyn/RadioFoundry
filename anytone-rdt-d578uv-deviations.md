@@ -140,6 +140,36 @@ What was made: all 17 samples in run 52526685891, commit a4184c0, on 2026-12-29,
 - Number 4 also has five lines in AM Air and two more scan lists, which the codeplug of the text doesn't have.
 - The first pilot chose the wrong contacts for channels 11 and 12, because the window for them has no "Off" in front as another one has. That was corrected before the second pilot. No file of a pilot counts.
 
+## 13. A long key that is greyed out keeps its choice (2026-12-29)
+
+Under the known exceptions the plan says that a Short Key set to "Alarm" or "Monitor" greys out the Long Key of the same button, "which then is 'Off'". The open samples show something else, on the tab Key Function and in the same way for the handset keys on the tab BT:
+
+- `wanted-10-a`: after the file was opened again, each greyed out long key shows the choice that it had before, in grey.
+- `wanted-10-c`, where no long key was ever chosen: they show the choices of a new codeplug in grey, most of them on the tab Key Function other than "Off".
+- `wanted-10-b`: when the short keys were set back to "Off", the long keys had their choices as before.
+
+Long Key Push(CH selector) isn't greyed out at all. The pass rule stays as it is: every value is compared with the one that the window shows when it is read again. So for a greyed out long key that text counts, whatever it is, and not "Off" because of that sentence. This was decided from the open samples, before the layout is frozen or anyone has looked into a held-back sample.
+
+## 14. How the Verifier's work is divided (2026-12-29)
+
+The plan has one Verifier, who tests the checker and then runs the held-back check once. It is done in steps, so that nobody can fit an expected value to what the decoder says:
+
+1. The checker is written and tested on the open samples and on damaged ones, without any held-back sample. Its author gets the layout, the decoder and the text about its output, but not the derivation's own test, script and reasons. The checker, its rules and the output of its test are committed.
+2. Differences that the checker finds in open samples go to the Deriver as a committed file. If the layout or the decoder is corrected, the whole test of the checker is run again. Then the layout, the decoder and the checker are frozen together, with a signed tag.
+3. Only after that tag is public are the archives with the held-back samples decrypted. The table of expected values is made from their records, exports and pictures alone. Whoever makes it has neither the `.rdt` files nor the layout or the decoder. What only a picture shows and the script can't read for certain is read twice, by two who don't see each other's readings. Where they differ, a third one looks at the picture.
+4. The SHA-256 of that table is committed before the check is run. The table itself isn't published in plain text: it holds a value for every field, also those that nobody touched, and so the data that the CPS puts into a new codeplug. An encrypted copy is kept, as for the samples.
+5. The check is run once, with what was frozen and with that table. Its first output is committed unchanged. It names samples, fields and numbers, not the values that differ. Those are in a file of its own, whose SHA-256 is in the output.
+
+After the tag nothing changes any more. Any difference in this one run means that the check isn't passed, also if the checker or a misread picture is the cause. The cause is then written down separately.
+
+## 15. "Unknown" under a condition, and values that aren't compared (2026-12-29)
+
+The plan allows "unknown" only for fields that the written format named as unknown before the check. The layout also names conditions: a field can be known in general and unknown when, for example, it names a line that isn't there and no open sample shows what the window says then. This makes the rule for such cases explicit, and what may be claimed gets smaller by it, not larger:
+
+- "Unknown" is accepted only for a field, or a condition of a field, that the frozen layout names. That the condition is met is shown by the exports, the records or the pictures of the sample, never by the decoder alone. If they don't show it, the "unknown" counts as a wrong value.
+- Each of these cases is listed with its sample and counts as not solved. The claim names the field and the condition.
+- A value for which there is nothing to compare with is listed as not compared. The reasons for which this is allowed are a closed list in the rules of the check, made before the layout is frozen. A field that is never compared counts as not checked and isn't part of the claim.
+
 ## What these departures change
 
-The pass rule is less strict for one field, and the claim says so (section 10). Otherwise nothing changes in how strict the pass rule is, in the samples that are held back, or in what may be claimed. The claim also says that open samples were added twice after the first round of the derivation (sections 11 and 12). The claim is about the frozen layout and its decoder (section 9).
+The pass rule is less strict for one field, and the claim says so (section 10). For a long key that is greyed out, the rule decides against a sentence of the known exceptions (section 13). Otherwise nothing changes in how strict the pass rule is, in the samples that are held back, or in what may be claimed. The claim also says that open samples were added twice after the first round of the derivation (sections 11 and 12). The claim is about the frozen layout and its decoder (section 9). It names every field, and every condition of a field, for which the layout says "unknown" (section 15).
