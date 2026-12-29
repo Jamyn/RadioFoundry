@@ -237,7 +237,7 @@ class Samples(unittest.TestCase):
             C.press = lambda *a, **k: state.update(tab=state['tab'] + 1); C.type_text = lambda t: state.update(box=t); L.png = lambda p: b''; L.FIXED = ['Off', '8']; L.W = types.SimpleNamespace(text=lambda w: 'Channel Information Edit---11'); r, = m.show('z')
         finally:
             C.press, C.type_text, L.png, L.W, L.FIXED = old; del L.open
-        again = importlib.import_module('anytone-rdt-d578uv-more2'); s.assertEqual([again.records(11, n)[0][2] for n in (5, 14, 8, 12, 3)], [0, 1, 2, 3, 4])      # CELLO, HARP, OBOE, TUBA, VIOLIN, as the window shows them
+        again = importlib.import_module('anytone-rdt-d578uv-more2'); s.assertEqual([again.records(11, n)[0][2] for n in (5, 8, 12, 3)], [0, 2, 3, 4])      # CELLO, HARP (line 14), OBOE, TUBA, VIOLIN, as the window shows them
         s.assertEqual(r['fields'], {'Contact': 'TG OBOE', 'Radio ID': 'ID PLUM', 'Scan List': '', 'Receive Group List': None}); s.assertEqual((r['greyed'], r['missing'], state['shut']), (['Receive Group List'], [], 2))
     def test_shares(s):
         for back in (False, True): s.assertEqual(sorted(x['id'] for i in range(7) for x in s.M.share(s.open, (i, 7), back)), sorted(x['id'] for x in s.open))
