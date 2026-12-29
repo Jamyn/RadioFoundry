@@ -361,10 +361,11 @@ class Cps:
         s.at(w, x, last); time.sleep(0.1)
         for _ in range(line - bottom): press('down'); time.sleep(0.04)
         time.sleep(0.15); return last, line
-    def entry(s, w, x, y, value):
-        """gives a cell of a table a value, like cell, and tells what it took: the text that stands in the cell then, or which choice of how many"""
+    def entry(s, w, x, y, value, keys=False):
+        """gives a cell of a table a value, like cell, and tells what it took: the text that stands in the cell then, or which choice of how many. The table of 5Tone takes real keys only, and its text can't be read there"""
         s.at(w, x, y); time.sleep(0.1); s.at(w, x, y, double=True); time.sleep(0.25)
         if isinstance(value, dict) and 'contact' in value: s.contact(value['contact']); took = value
+        elif isinstance(value, str) and keys: key_text(value); time.sleep(0.05); took = value
         elif isinstance(value, str):
             s.clear(); type_text(value); time.sleep(0.05); press('home'); press('shift', 'end'); clipboard(True); press('ctrl', 'c'); time.sleep(0.08); took = clipboard()
         else:
@@ -490,8 +491,24 @@ class Cps:
         s.focus(w, f)
         for _ in range(abs(n - int(now))): press('down' if n > int(now) else 'up'); time.sleep(0.05); said += s.said() if s.asked() else []
         got = s.text_in(w, f)
-        if (got or '').strip() != str(value): raise Stop(f'the number is {got!a}')
+        if (got or '').strip() != str(value) and not s.jump(w, f, n): raise Stop(f'the number is {got!a}')
         press('tab'); time.sleep(0.1); return said + s.said()
+    def jump(s, w, f, n):
+        """the way to a number past those in use: eight at a time in the opened list, then one by one, from each start until no number in use is in the way"""
+        for first in range(1, min(n, 7) + 1):
+            for pages, times in ((0, 0), ((n - first) // 8, (n - first) % 8)):
+                s.at(w, *f[5]); q = until(s.list, 1.5)
+                if not q: raise Stop('no list opens')
+                time.sleep(0.1); a, b, x, y = W.rect(q)
+                if not pages and not times:
+                    try: s.item(q, first, round((y - b - 2) / 16))
+                    except Stop:                              # a number in use brings up a message
+                        if not s.asked(): raise
+                else: press('pgdn', times=pages) if pages else None; press('enter'); time.sleep(0.1); s.said(); press('down', times=times) if times else None
+                time.sleep(0.15); s.said(); now = (s.text_in(w, f) or '').strip()
+                if now == str(n): return True
+                if now != str(first): break
+        return False
     def greyed(s, w, f):
         """whether a tick or a text box can't be used now: the label right of a tick, or the text in a box, is grey then. An empty box can't tell"""
         a, b, _, _ = W.rect(w); p = F.Picture(*W.grab(a + f[1] + 14, b + f[2] - 2, 40, 13)) if f[0] == 'check' else s.crop(w, f); return F.grey(p)

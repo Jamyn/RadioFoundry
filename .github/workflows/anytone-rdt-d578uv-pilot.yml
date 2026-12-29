@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       max-parallel: 13
       matrix:
-        what: [tables, hotlists, encode, wanted-0of6, wanted-1of6, wanted-2of6, wanted-3of6, wanted-4of6, wanted-5of6, wanted-a, wanted-amateur, wanted-commercial8, wanted-c]
+        what: [encode, wanted-0of6, wanted-1of6, wanted-2of6, wanted-3of6, wanted-4of6, wanted-5of6, wanted-a, wanted-amateur, wanted-commercial8, wanted-c]
     timeout-minutes: 60
     defaults:
       run:

@@ -89,7 +89,7 @@ class Maker:
         for line, cells in rows:
             for col, v in cells.items():
                 y, bottom = c.reach(w, g, line, bottom, col)
-                try: a, took = c.entry(w, g['x'][col], y, v)
+                try: a, took = c.entry(w, g['x'][col], y, v, grid == '5tone')
                 except C.Crash: raise
                 except C.Stop as e: raise C.Stop(f'{grid}, line {line}, {col} = {v!a}: {e}')
                 said += a; entered.append([line, col, v, took])

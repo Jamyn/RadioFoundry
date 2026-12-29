@@ -68,8 +68,8 @@ def hot_keys():
         for k in range(24):
             if k % 2 or k == 22: keys.append(menu((m + 5 * shift) % 13)); m += 1
             elif k % 4 == 0: keys.append(digital(no(people[(d + shift) % 6]), 1 + 2 * ((d + shift) % 2), None)); d += 1
-            else: keys.append(analog(a % 3)); a += 1
-        if shift: keys = keys[-1:] + keys[:-1]; keys[0] = analog(1)
+            else: keys.append(analog(1 + a % 3)); a += 1
+        if shift: keys = keys[-1:] + keys[:-1]; keys[0] = analog(2)
         return table('keys', *enumerate(keys, 1))
     tries = [(p, k) for p in ('PERSON IOTA', 'TG KAPPA', 'ALL DELTA') for k in range(5)]
     return [wanted(4, 'a', 'filled', full, calls, many(0)), wanted(4, 'b', 'filled', full, calls, many(1)), wanted(4, 'c', 'filled', only, table('keys', (2, digital(no('TG BETA'), 1)), (5, digital(no('PERSON OMEGA'), 1)), (6, digital(no('TG MU'), 3)), (24, digital(no('PERSON LAMBDA'), 1)))),
@@ -114,13 +114,13 @@ def all_call():
 # ---- numbers 12, 13, 15 and 16: tables and texts
 def tone_id(n, digits): return ''.join('1357924680'[(n + i * (3 if n % 2 else 7)) % 10] for i in range(digits))      # no digit twice in a row
 def letters(n, k): return ''.join(chr(65 + (n * 5 + i * 3) % 26) if i % 4 else str((n + i) % 10) for i in range(k))
-FULL = dict(five_id=40, five_name=7, two_name=7, decode_name=7, state=16, kill=16, info_id=7, info_name=7)
+FULL = dict(five_id=40, five_name=7, two_name=7, decode_name=7, state=32, kill=16, info_id=7, info_name=7)
 def standards():
     n = len(K.FIVE); rows = [(i + 1, 41000 + 1213 * i, (4 * i + 3) % n, 33 + 4 * i) for i in range(n)]
     return [wanted(12, 'window', 'new', table('5tone', *[(line, dict(id=str(d), standard=[k, n], time=[t - 30, 71], name=f'W{line}')) for line, d, k, t in rows])), wanted(12, 'import', 'new', ['import', {'5ToneEncode': [[str(line), str(d + 7), K.FIVE[(k * 2 + 1) % n], str(130 - t), f'I{line}'] for line, d, k, t in rows]}])]
 def decodes():
     line = lambda n, a, b, k, name: (n, {q: v for q, v in dict(first=a, second=b, response=k if k is None else [k, 3], name=name).items() if v is not None}); LAST = S_LINES['2tone-decode']
-    full = [line(n, f'{300 + (n - 1) * 2700 // (LAST - 1)}.{5 if n == 2 else 0}', f'{3000 - (n - 1) * 2700 // (LAST - 1)}.0', n % 3, f'DE{n}') for n in range(1, LAST + 1)]
+    full = [line(n, f'{288 + (n - 1) * 2818 // (LAST - 1)}.{5 if n == 2 else 0}', f'{3106 - (n - 1) * 2818 // (LAST - 1)}.0', n % 3, f'DE{n}') for n in range(1, LAST + 1)]
     return [wanted(13, 'a', 'new', table('2tone-decode', *full)), wanted(13, 'b', 'new', table('2tone-decode', line(2, '612.5', '1212.0', 1, 'SECOND'), line(5, '815.0', None, 2, 'FIFTH'), line(LAST, '1414.0', '414.5', 0, None))), wanted(13, 'c', 'new', table('2tone-decode', *full), ['reopen'], table('2tone-decode', *[(n, dict(name='', second='', first='')) for n in (1, 3)]))]
 def full_texts():
     out = []
@@ -237,7 +237,7 @@ class Everything:
         return steps
     def tables(s):
         r = s.r; pick = sorted(c[2] for c in s.contacts); keys = []; out = [quick(*[(n, *r.choice(((1, r.randrange(3)), (2, r.randrange(3)), (3, r.randrange(3))))) for n in range(1, 5)])]
-        for n in sorted(r.sample(range(1, 25), 14)): keys.append((n, r.choice((lambda: menu(r.randrange(13)), lambda: analog(r.randrange(3)), lambda: digital(r.randrange(1, min(len(pick), 24)), r.randrange(4))))()))
+        for n in sorted(r.sample(range(1, 25), 14)): keys.append((n, r.choice((lambda: menu(r.randrange(13)), lambda: analog(r.randrange(5)), lambda: digital(r.randrange(1, min(len(pick), 24)), r.randrange(4))))()))
         out.append(table('keys', *keys)); out.append(table('2tone-decode', *[(n, dict(first=f'{r.randint(3000, 30000) / 10:.1f}', second=f'{r.randint(3000, 30000) / 10:.1f}', response=[r.randrange(3), 3], name=s.name(7))) for n in s.places(S_LINES['2tone-decode'], 4, 9)]))
         out.append(['press', 'optional', 'Power-on', 1, [331, 163], {'type': s.name(14, 5)}, [331, 180], {'type': s.name(14, 5)}]); return out + [['friend', [x[1] for x in r.sample(s.data['DigitalContactList'], 4)], []]]
     def edits(s):
@@ -251,7 +251,7 @@ def everything():
     for n, (x, band, ranges, last) in enumerate((('a', None, EUROPE, []), ('b', None, EUROPE, []), ('c', None, EUROPE, []), ('d', None, EUROPE, []), ('e', None, EUROPE, []), ('amateur', 3, AMATEUR, []), ('commercial-8', 7, LESS, []), ('alias', None, EUROPE, [['operation', 'talker_alias', 'All Checked']]))):
         e = Everything(f'D578UV wanted, everything, {x}', ranges); steps = ([] if band is None else [['band', 0, band]]) + e.lines() + e.windows() + e.tables(); out.append(wanted(8, x, 'new', *steps, *last, *([['reopen'], *e.edits()] if x in 'cde' else [])))
     return out
-S_LINES = {'2tone-decode': 16}                              # how many lines the decode table of 2Tone has
+S_LINES = {'2tone-decode': 16}                              # how many lines the decode table of 2Tone has; it takes tones from 288.0 to 3106.0 Hz
 def samples():
     """in the order of the text that asks for them"""
     return sorted([x for f in (missing, moved, deleted, hot_keys, codes, gaps, scans, everything, altitudes, long_keys, busy, standards, decodes, quick_calls, full_texts, other_texts, all_call, friends, aprs_columns) for x in f()], key=lambda x: x['id'][:9])

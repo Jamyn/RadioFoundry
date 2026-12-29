@@ -328,8 +328,10 @@ def p_make(c, what, part, few, then='none', groups='all'):
     """some samples with the sample maker itself. The files are deleted, the records, exports and pictures are kept"""
     import shutil, subprocess
     c.close(); here = os.path.dirname(os.path.abspath(__file__)); out = D + '\\make'; r = subprocess.run([sys.executable, '-I', here + '\\anytone-rdt-d578uv-make.py', sys.argv[1], f'{c.out}\\machine.json', out, what, groups, part.replace('of', '/'), 'forward', few, then], capture_output=True, text=True, errors='replace', env={**os.environ, 'MINUTES': '44'}); say(ascii(r.stdout).replace('\\n', '\n')); say(ascii(r.stderr[-1500:]))
-    for d in ('records', 'pictures', 'table', 'failed', 'notes', 'exports'):
-        if os.path.isdir(f'{out}\\{d}'): shutil.copytree(f'{out}\\{d}', f'{c.out}/{d}', dirs_exist_ok=True, ignore=shutil.ignore_patterns('*.LST'))
+    for d in ('records', 'pictures', 'table', 'failed', 'notes'):
+        if os.path.isdir(f'{out}\\{d}'): shutil.copytree(f'{out}\\{d}', f'{c.out}/{d}', dirs_exist_ok=True)
+    for d, _, fs in os.walk(out + '\\exports'):                # as text only, or they aren't passed on
+        to = f'{c.out}/exports/{os.path.basename(d)}'; os.makedirs(to, exist_ok=True); [L.export(f'{d}\\{f}', f'{to}/{f}.txt') for f in sorted(fs)]
     if r.returncode: raise C.Stop('the sample maker ended with an error')
     c.start()
 def p_left(c, twice, *names):
@@ -481,7 +483,7 @@ def p_encode(c):
     """ways to change a cell in the encode table of 5Tone, and ways to choose a number of AES when others are in use"""
     M, P, m = prepared(c, 'encode'); m.clean(*m.bases['new'][:2]); c = m.c; g = M.GRIDS['5tone']; ways = {'click-type': (lambda w, x, y: c.at(w, x, y), C.type_text), 'click-keys': (lambda w, x, y: c.at(w, x, y), C.key_text), 'double-type': (lambda w, x, y: c.at(w, x, y, double=True), C.type_text), 'double-keys': (lambda w, x, y: c.at(w, x, y, double=True), C.key_text),
         'f2': (lambda w, x, y: (c.at(w, x, y), C.press('f2')), C.key_text), 'enter': (lambda w, x, y: (c.at(w, x, y), C.press('enter')), C.key_text), 'space': (lambda w, x, y: (c.at(w, x, y), C.press('space')), C.key_text), 'twice': (lambda w, x, y: (c.at(w, x, y), time.sleep(0.9), c.at(w, x, y)), C.key_text)}
-    for name, (go, put) in ways.items():
+    for name, (go, put) in list(ways.items())[:0]:
         def f():
             w = c.open('5tone')
             for i, (col, v) in enumerate((('id', '12345'), ('name', 'ABC'), ('standard', None), ('time', None))):
@@ -495,7 +497,11 @@ def p_encode(c):
     for row, n in ((1, '5'), (2, '24'), (3, '30')): tried(c, f'aes-{n}', lambda: m.do_window('aes', '', row, [['Encryption Id', n], ['Encryption Key', '0123456789ABCDEF' * 4]]))
     def opened(w, f): c.at(w, *f[5]); C.until(c.list, 1.5); time.sleep(0.2)
     tries = {'type': lambda w, f: (c.focus(w, f), c.clear(), C.type_text('77')), 'keys': lambda w, f: (c.focus(w, f), c.clear(), C.key_text('77')), 'list-down': lambda w, f: (opened(w, f), C.press('home'), C.press('down', times=77), C.press('enter')), 'list-end': lambda w, f: (opened(w, f), C.press('end'), C.press('up', times=178), C.press('enter')), 'list-type': lambda w, f: (opened(w, f), C.key_text('77'), C.press('enter')), 'end': lambda w, f: (c.focus(w, f), C.press('end'), C.press('up', times=178)), 'pages': lambda w, f: (opened(w, f), C.press('pgdn', times=10), C.press('enter'))}
-    for name, go in tries.items():
+    tried(c, 'aes-30', lambda: m.do_window('aes', '', 3, [['Encryption Id', '30'], ['Encryption Key', '0123456789ABCDEF' * 4]])); tried(c, 'aes-24-77', lambda: m.do_window('aes', '', 2, [['Encryption Id', '77']])); tried(c, 'aes-200', lambda: m.do_window('aes', '', 7, [['Encryption Id', '200'], ['Encryption Key', '0123456789ABCDEF' * 4]])); c.node('AES Encryption Code'); time.sleep(0.3); c.keep('aes-lines')
+    w = c.open('5tone')
+    for line, col, v in ((1, 'id', '1234567890' * 5), (1, 'name', 'ABCDEFGHIJKLMNOP'), (1, 'standard', [14, 15]), (1, 'time', [70, 71]), (2, 'id', '2468'), (2, 'standard', [3, 15]), (2, 'name', 'abc xyz'), (4, 'id', '1357')): tried(c, f'cell-{line}-{col}', lambda: c.entry(w, g['x'][col], g['y'] + 19 * line - 19, v, True)); W.shot(f'{c.out}/cell-{line}-{col}.png')
+    tried(c, 'cells', lambda: c.ok(w)); w = c.open('5tone'); c.keep('cells-again'); c.shut()
+    for name, go in list(tries.items())[:0]:
         for row in (1, 4):
             def f(): w = c.open('aes', row); q = c.field(w, 'aes', 'Encryption Id'); go(w, q); time.sleep(0.3); W.shot(f'{c.out}/number-{name}-{row}.png'); a = c.said(); return a, ascii(c.text_in(w, q)), c.said()
             tried(c, f'number-{name}-{row}', f); c.shut()
