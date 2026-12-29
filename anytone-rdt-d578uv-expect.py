@@ -5,22 +5,28 @@
 
   anytone-rdt-d578uv-expect.py untouched MAIN UNTOUCHED.json
   anytone-rdt-d578uv-expect.py table FOLDER OUT --untouched UNTOUCHED.json [--count N] [--only NAME ...]
-                 [--records FOLDER2 --prefix P] [--reading A.tsv --reading B.tsv [--third C.tsv]] [--open]
+                 [--records FOLDER2 --prefix P] [--reading A.tsv --reading B.tsv [--third C.tsv]] [--open] [--jobs N]
 
 untouched: what the windows of the two baselines show where no sample set
 anything, from the open samples of the main build (folders exports, records,
 pictures). It is made once, before the check.
 table: FOLDER has exports, records and pictures. OUT gets expected.jsonl, its
-SHA-256, and lists: unread.tsv (pictures that people have to read),
-one-reading-only.tsv, readings-differ.tsv, script-and-reading-differ.tsv,
-window-and-export-differ.tsv (to look at; the rules say which one counts).
-As long as something is in one of the first four there is no expected.jsonl.
+SHA-256, and lists. There is no expected.jsonl as long as something is in one
+of these: unread.tsv (pictures that people have to read; to-read.tsv is the same
+as a form to fill in), one-reading-only.tsv, readings-differ.tsv,
+script-and-reading-differ.tsv, samples-not-done.tsv. To look at, they stop
+nothing: picture-and-rule-differ.tsv, troubles.tsv (a missing or strange file,
+and what was done then), readings-not-used.tsv, compared-with-pictures.tsv.
+The two baselines in the folder are no samples and aren't counted.
 --records: files opened by another build; their records and pictures are those
 of FOLDER2, under the name without P. --count: how many samples there have to
 be. --open: for open samples; what nobody has read is left out of the check.
+--jobs: how many processes, 3 if it isn't given.
 
-A reading is a line with picture, field and text, tab between them; [x] and
-[ ] for a tick, (empty) for an empty box.
+A reading is a line with picture, field and text, tab between them, and the
+SHA-256 of the picture behind it, if the form is used; [x] and [ ] for a tick,
+(empty) for an empty box, (not shown) if the picture doesn't have this place.
+Every folder needs its own readings: the builds have pictures of the same name.
 
 Exit code: 0 the table is there, 1 something has to be read, 2 or another one:
 it can't be made. It reads exports, records and pictures, and nothing else: no
@@ -29,6 +35,7 @@ the pictures of the letters, taken from open samples, the places of the fields
 and the choices of the lists. The rules are in
 anytone-rdt-d578uv-check-rules.md.
 """
+import bisect
 import collections
 import hashlib
 import json
@@ -41,7 +48,7 @@ import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LETTERS = os.path.join(HERE, 'anytone-rdt-d578uv-expect-letters.json')
-VERSION = 1
+VERSION = 2
 
 
 # ---------------------------------------------------------------- pictures
@@ -282,10 +289,11 @@ def without_caret(L):
     return L
 
 
-def line(font, L, state, edit=False, down=0, texts=None, names=(), middle=None):
+def line(font, L, state, edit=False, down=0, texts=None, names=(), middle=None, likely=None):
     """The text of a box of one line. texts: what the record says the box held;
     it is only used for spaces at the ends, which no picture shows. names: all
-    texts that the list can hold; only used if the box is too narrow for its text."""
+    texts that the list can hold; only used if the box is too narrow for its text.
+    likely: what the export has; it counts if the box shows it like another name."""
     if L is None:
         raise Unread('colours')
     if state == 'n':
@@ -308,12 +316,27 @@ def line(font, L, state, edit=False, down=0, texts=None, names=(), middle=None):
     if first + len(cols) >= n or not found and first + len(cols) >= n - 4:
         # the box is too narrow for its text: only a text that the list is known to hold will do
         found = {t for t in names if font.draws(cols, t, rows)}
+        if likely in found:
+            return likely, first
         if len(found) != 1:
             raise Unread('wider than the box')
         return next(iter(found)), first
     if len(found) != 1:
         raise Unread('%d texts' % len(found) if found else 'no text')
     t = next(iter(found))
+    if names and n - first - len(cols) < 14:
+        # the last letters of a name can lie behind the edge of the box, with nothing of them to be seen
+        blank = bytes(len(cols[0]))
+        left = n - first - len(cols)                # a list to choose from ends up to four dots before its frame
+        longer = {x for x in names if x.strip(' ') != t and x.strip(' ').startswith(t)
+                  and any(font.draws(cols + [blank] * h, x, rows) for h in range(max(0, left - 4), left + 1))}
+        if longer:
+            found = longer | ({x for x in names if x.strip(' ') == t})
+            if likely in found:
+                return likely, first
+            if len(found) != 1:
+                raise Unread('several names look like this')
+            return next(iter(found)), first
     if texts is not None and texts.strip(' ') == t:
         return texts, first
     if middle is not None:
@@ -358,7 +381,19 @@ HIGHER = {'APRS: Aprs Alt Data', 'GPS Roaming: Radius', 'GPS Roaming, tab ddd.dd
 KEYS = {'Encryption Code: Encryption Key', 'AES Encryption Code: Encryption Key'}   # shown empty; as typed
 
 
-def window(font, R, size, key, texts, names=lambda f: ()):
+def unread(e):
+    """Any error in reading one place is a value for people."""
+    return e if isinstance(e, Unread) else Unread('%s: %s' % (type(e).__name__, e))
+
+
+def fields_of(font, key):
+    """Every field that a picture of this window is asked for."""
+    g = font.windows[key]
+    return [g['name'] + ': ' + f for f in list(g['boxes']) + list(g['ticks']) if g['name'] + ': ' + f not in KEYS] + (
+        ['Power-on: Power-on Display, line 1', 'Power-on: Power-on Display, line 2'] if key == 'optional/Power-on' else [])
+
+
+def window(font, R, size, key, texts, names=lambda f: (), likely=lambda f: None):
     """Every field of a window: name -> text, True/False, or Unread."""
     g, out = font.windows[key], {}
     if list(size) != g['size']:
@@ -368,14 +403,14 @@ def window(font, R, size, key, texts, names=lambda f: ()):
         if full in KEYS:
             continue
         try:
-            L, s = levels(R, box)
+            L, s = levels(R, box) if box[3] <= len(R) else (None, '?')
             if full in SEVERAL:
                 out[full] = several(font, L, s, (texts or {}).get(f))
                 continue
             out[full] = line(font, L, s, f not in g['lists'], -1 if full in HIGHER else 0,
-                             (texts or {}).get(f), names(full), MIDDLE.get(full))[0]
-        except Unread as e:
-            out[full] = e
+                             (texts or {}).get(f), names(full), MIDDLE.get(full), likely(full))[0]
+        except Exception as e:                                # whatever it is: people have to read this one
+            out[full] = unread(e)
     for f, beside in (('Decode Tone', 'CTCSS/DCS Decode'), ('Encode Tone', 'CTCSS/DCS Encode')) if key == 'channel/' else ():
         x, y = g['boxes'][f][0], (g['boxes'][f][1] + g['boxes'][f][3]) // 2
         if R[y][3 * x - 6:3 * x] == b'\xf0' * 6:              # no frame: there is no box, and the one beside it says why
@@ -384,8 +419,8 @@ def window(font, R, size, key, texts, names=lambda f: ()):
     for f, (x, y) in g['ticks'].items():
         try:
             out[g['name'] + ': ' + f] = tick(R, x, y)
-        except Unread as e:
-            out[g['name'] + ': ' + f] = e
+        except Exception as e:
+            out[g['name'] + ': ' + f] = unread(e)
     if key == 'optional/Power-on':
         for n, y in ((1, 152), (2, 176)):
             out['Power-on: Power-on Display, line %d' % n] = letter_boxes(font, R, y)
@@ -414,6 +449,17 @@ def several(font, L, state, text):
     return lines[0] if lines else ''
 
 
+def has_focus(R, box):
+    """Whether this box is the one that was used last: its text is marked, or the caret stands in it."""
+    a, b, c, d = box
+    if d > len(R) or 3 * c > len(R[0]):
+        return False                                   # a damaged picture
+    if any(BLUE in R[y][3 * a:3 * c] for y in range(b, d)):
+        return True
+    L, state = levels(R, box)
+    return L is not None and state == 'n' and without_caret(L) is not L
+
+
 def letter_boxes(font, R, y):
     """The text of 14 boxes of one letter each. An empty box in front of a
     filled one is a space; empty ones behind the last letter are nothing."""
@@ -422,8 +468,8 @@ def letter_boxes(font, R, y):
         for i in range(14):
             L, s = levels(R, (325 + 16 * i, y, 338 + 16 * i, y + 21))
             t += one_letter(font, L)
-    except Unread as e:
-        return e
+    except Exception as e:
+        return unread(e)
     return t.rstrip(' ')
 
 
@@ -489,20 +535,46 @@ DECODE = (('1st Tone Frequency[Hz]', 58, 136), ('2nd Tone Frequency[Hz]', 140, 2
           ('Response', 223, 366), ('Name', 370, 605))
 
 
+def kind_of(R):
+    """Which table a picture shows, by its size and the lines between its columns; the name of the file isn't asked."""
+    size = len(R[0]) // 3, len(R)
+    black = lambda y, xs: all(R[y][3 * x:3 * x + 3] == b'\0\0\0' for x in xs)
+    if size == (648, 420) and black(130, (55, 138, 221, 368, 607)):
+        return 'decode'
+    if size == (810, 628) and black(96, LINES_HOTKEY) and not black(96, (770,)):
+        return 'keys'
+    if size == (810, 628) and black(96, (60, 393)):
+        return 'state'
+    return None
+
+
+def numbers(font, R, tops, x0, x1, most):
+    """The numbers in the first column. They follow each other, so one that can't be read is told by those that can."""
+    got = []
+    for top in tops:
+        try:
+            got.append(blue_number(font, R, x0, x1, top, most))
+        except Exception:
+            got.append(None)
+    first = {n - i for i, n in enumerate(got) if n is not None}
+    if len(first) != 1 or not 1 <= min(first) <= most - len(got) + 1:
+        raise Unread('numbers of the lines')
+    return [min(first) + i for i in range(len(got))]
+
+
 def decode_table(font, R):
     """The lines of the table 2Tone, Decode that a picture shows whole."""
     out = {}
     if any(R[130][3 * x:3 * x + 3] != b'\0\0\0' for x in (55, 138, 221, 368, 607)):
         raise Unread('another table')
-    for k in range(12):
-        top = 94 + 19 * k
-        n = blue_number(font, R, 26, 54, top, 16)
+    tops = [94 + 19 * k for k in range(12)]
+    for top, n in zip(tops, numbers(font, R, tops, 26, 54, 16)):
         row = {}
         for f, a, b in DECODE:
             try:
                 row['2Tone decode: ' + f] = cell(font, R, a, b, top)
-            except Unread as e:
-                row['2Tone decode: ' + f] = e
+            except Exception as e:
+                row['2Tone decode: ' + f] = unread(e)
         out[n] = row
     return out
 
@@ -576,8 +648,8 @@ def hotkey_table(font, R, names, rows):
                     v = named_cell(font, R, a, b, top, names, has and has.get(f))
                 else:
                     v = line(font, shade(R, a + 2, b - 2, top + 2), 'n', down=-3)[0]
-            except Unread as e:
-                v = e
+            except Exception as e:
+                v = unread(e)
             row['Hot Key: ' + f] = v
         out[k + 1] = row
     return out
@@ -588,13 +660,12 @@ def state_table(font, R, texts):
     if any(R[96][3 * x:3 * x + 3] != b'\0\0\0' for x in (60, 393)):
         raise Unread('another table')
     out = {}
-    for k in range(24):
-        top = 93 + 19 * k
-        n = blue_number(font, R, 23, 59, top - 1, 32)
+    tops = [93 + 19 * k for k in range(24)]
+    for top, n in zip(tops, numbers(font, R, [t - 1 for t in tops], 23, 59, 32)):
         try:
             v = line(font, shade(R, 64, 391, top + 2), 'n', down=-3, texts=texts.get(n))[0]
-        except Unread as e:
-            v = e
+        except Exception as e:
+            v = unread(e)
         out[n] = {'Hot Key: State Information': v}
     return out
 
@@ -609,8 +680,8 @@ def friend_table(font, R):
         for a, b in ((4, 55), (57, 255), (257, 335), (337, 430)):
             try:
                 row.append(cell(font, R, a, b, top, DIM if grey else BLACK))
-            except Unread as e:
-                row.append(e)
+            except Exception as e:
+                row.append(unread(e))
         if row == ['', '', '', '']:
             break
         out.append(row)
@@ -629,7 +700,7 @@ def export(path):
     """Header and rows of a CSV file of the CPS: code page 1252, every cell between quotes."""
     b = open(path, 'rb').read()
     if not b:
-        return [], []
+        raise BadExport(path)                          # even a list without a line has its headings
     head, _, body = b.partition(b'\r\n')
     if body and body[-3:] == b',\r\n' and body.count(b'"\r\n') == 0:
         body = body.replace(b'",\r\n', b'"\r\n')         # DTMFEncode: a comma more on every line
@@ -822,6 +893,12 @@ CHANGED_BY = {
     'Alarm Setting: Analog Emergency ID': {'Analog ENI Type Select'}, 'DTMF Setting: PTT ID Pause Time[s]': {'Auto Reset Time[s]'}}
 
 # the closed list of reasons for a value that isn't compared; the text is in anytone-rdt-d578uv-check-rules.md
+# every list that the CPS exports, by the name of its file
+EXPORTS = ('2ToneEncode', '5ToneEncode', 'AESEncryptionCode', 'AMAir', 'APRS', 'ARC4EncryptionCode', 'AnalogAddressBook',
+           'AutoRepeaterOffsetFrequencys', 'Channel', 'ContactTalkGroups', 'DTMFEncode', 'DigitalContactList', 'FM', 'GPSRoaming',
+           'HotKey_HotKey', 'HotKey_QuickCall', 'HotKey_State', 'PrefabricatedSMS', 'RadioIDList', 'ReceiveGroupCallList',
+           'RoamingChannel', 'RoamingZone', 'ScanList', 'Zone')
+
 REASONS = {
     'N1': 'no export has the field, and the window of this line was not opened again',
     'N2': 'no export has the field, its tab or window was not opened again, and the sample changed the list that it shows a line of',
@@ -836,6 +913,11 @@ REASONS = {
     'N12': 'untouched, and no picture or export of an open sample shows it untouched; only the survey names it',
     'N14': 'the export has a cell for which no picture of an open sample shows what the window makes of it, and the window was not opened again',
     'N13': 'the export has a text here that no rule turns into the words of the window, and the window was not opened again',
+    'N15': 'the CPS exported no such list, or its file cannot be read',
+    'N16': 'two pictures of the same place show different things, also to those who read them',
+    'N17': 'the table was changed, and the record has no picture of it afterwards',
+    'N18': 'metres shown as feet: 0.3048 m to a foot and the figure 3.28084 give different numbers, and no picture shows this one',
+    'N19': 'the sample set the field, or one that changes it, and no picture shows the window afterwards',
     'N9': 'the place of a friend in the list: the window sorts by name',
 }
 
@@ -865,10 +947,33 @@ def settle_record(rec):
         rec['read_again'] = s.pop()
 
 
+NOT_SHOWN = object()                             # people: this isn't in the picture
+# tabs with a table: by their place in the window, or by name -> which table; "other": all of it is in an export
+TABS = {('hotkey', 661): 'keys', ('hotkey', 401): 'state', ('hotkey', 140): 'other', ('2tone', 320): 'decode',
+        ('hotkey', 'keys'): 'keys', ('hotkey', 'state'): 'state', ('hotkey', 'quick'): 'other', ('2tone', '2tone-decode'): 'decode',
+        ('2tone', '2tone'): 'other', ('5tone', '5tone'): 'other'}
+LINES = {'decode': (['2Tone decode: ' + f for f, _, _ in DECODE], 16), 'keys': (['Hot Key: ' + f for f, _, _ in HOTKEYS], 24),
+         'state': (['Hot Key: State Information'], 32)}
+FOLDERS = {}
+
+
+def in_folder(folder, begin):
+    """Names of files with this beginning; a folder is only listed once."""
+    if folder not in FOLDERS:
+        FOLDERS[folder] = sorted(os.listdir(folder)) if os.path.isdir(folder) else []
+    L = FOLDERS[folder]
+    i = bisect.bisect_left(L, begin)
+    out = []
+    while i < len(L) and L[i].startswith(begin):
+        out.append(L[i])
+        i += 1
+    return out
+
+
 class Sample:
     """What the records, exports and pictures of one sample say."""
 
-    def __init__(self, font, folder, name, records=None, prefix='', readings=None):
+    def __init__(self, font, folder, name, records=None, prefix='', readings=None, third=None):
         self.font, self.folder, self.name = font, folder, name
         self.source = records or folder                       # where record and pictures are
         self.own = name[len(prefix):] if prefix and name.startswith(prefix) else name
@@ -877,24 +982,57 @@ class Sample:
         self.steps = steps(self.rec)
         if self.own in ('baseline-new', 'baseline-filled'):   # opened by another build: nothing is done to them there
             self.rec['base'], self.steps = self.own[9:], []
-        self.readings, self.unread, self.differs = readings or {}, [], []
-        self.used = set()
+        self.begin(readings, third)
         self.exports, self.headers = {}, {}
         d = os.path.join(folder, 'exports', name)
         for f in sorted(os.listdir(d)):
             if f.endswith('.CSV'):
-                self.headers[f[:-4]], self.exports[f[:-4]] = export(os.path.join(d, f))
+                try:
+                    self.headers[f[:-4]], self.exports[f[:-4]] = export(os.path.join(d, f))
+                except Exception as e:                # as if it wasn't exported; that is on the list
+                    self.trouble(name, 'the export %s cannot be read (%s)' % (f[:-4], type(e).__name__))
+        self.strange_exports()
+
+    def strange_exports(self):
+        """Lists whose lines can't be told apart count as not exported."""
+        for n, rows in list(self.exports.items()):
+            numbers = [r[0] for r in rows] if n not in ('APRS', 'GPSRoaming') else []
+            if not all(c.isascii() and c.isdigit() and int(c) < 10 ** 6 for c in numbers) or len(set(numbers)) != len(numbers) or len({len(r) for r in rows}) > 1:
+                self.trouble(self.name, 'the export %s has lines without a number, with the same one, or of different length' % n)
+                del self.exports[n]
+
+    def begin(self, readings=None, third=None):
+        self.readings, self.third = readings or {}, third or {}
+        self.unread, self.differs, self.troubles, self.used, self.shown_in = [], [], [], set(), {}
+        self.clicks, self.before = [], None
 
     # ---- pictures
 
-    def png(self, picture_name):
-        p = os.path.join(self.source, 'pictures', picture_name + '.png')
-        return picture(p) if os.path.exists(p) else None
+    def png(self, pic):
+        """The picture, or None. What is wrong with its file is noted; it doesn't stop anything."""
+        p = os.path.join(self.source, 'pictures', pic + '.png')
+        if not os.path.exists(p):
+            return None
+        try:
+            return picture(p)
+        except Exception as e:
+            self.trouble(pic, 'the file of the picture cannot be read (%s)' % type(e).__name__)
+            return 1, 1, [bytes(3)]                   # so people have to read all of it
 
-    def put(self, out, where, pic, field, v, text=None):
-        """A value that was read, or that people have read; otherwise it goes to the list of the unread."""
+    def trouble(self, where, what):
+        if (where, what) not in self.troubles:
+            self.troubles.append((where, what))
+
+    def put(self, out, where, pic, field, v, text=None, seen_of=None):
+        """A value that was read, or that people have read; otherwise it goes to the list of the unread.
+        seen_of: names -> those that look in this place as people have written it."""
         if (pic, field) in self.readings:
             r = self.readings[pic, field]
+            if r is NOT_SHOWN:
+                if isinstance(v, Unread):
+                    self.used.add((pic, field))
+                    return
+                r = v                                         # the script has read what people say isn't there
             # nobody sees a space at an end: the script measured where the text stands, or the record has the text of the box
             for t in (v, text):
                 if isinstance(t, str) and isinstance(r, str) and r and t.strip(' ') == r.strip(' '):
@@ -902,11 +1040,37 @@ class Sample:
                     break
             if field in SEVERAL and isinstance(r, str) and text and r.replace(' ', '') == text.replace(' ', ''):
                 r = text                                      # nor one at the end of a line in the box
-            if not isinstance(v, Unread) and v != r:
-                self.differs.append((pic, field, 'reading', repr(v), repr(r)))
+            if isinstance(v, Unread):
+                if isinstance(r, str) and r and seen_of:
+                    r = seen_of(r)                            # a name that is wider than its place
+            elif v != r:
+                third = self.third.get((pic, field))
+                if third is not None and third == v:
+                    r = v
+                elif third is None or third != r:
+                    self.differs.append((pic, field, 'reading', repr(v), repr(r)))
             self.used.add((pic, field))
             v = r
-        out[where] = ('?', pic) if isinstance(v, Unread) else v
+        if isinstance(v, Unread):
+            if (pic, field) not in self.unread:
+                self.unread.append((pic, field))
+            v = ('?', pic)
+        out[where] = v
+
+    def merge(self, old, new, pic, name):
+        """Two pictures of the same place. If both can be read and differ, people look at both; if that doesn't
+        settle it, the value isn't compared."""
+        for f, (v, p, field) in new.items():
+            if f not in old or isinstance(old[f][0], tuple):
+                old[f] = (v, p, field)
+            elif not isinstance(v, tuple) and v != old[f][0] and not isinstance(old[f][0], list):
+                self.trouble(pic, '%s, %s: another picture (%s) shows something else' % (name, f, old[f][1]))
+                pair = [(old[f][1], old[f][2]), (p, field)]
+                if all(q in self.readings for q in pair):
+                    old[f] = (['-', 'N16'], p, field)
+                else:
+                    self.unread += [q for q in pair if q not in self.unread and q not in self.readings]
+                    old[f] = (('?', p), p, field)
 
     def windows(self):
         """(key, line, fields, name of the picture) of every window that was opened after the file was saved and opened again."""
@@ -923,8 +1087,8 @@ class Sample:
         """Texts that a drop-down with lines of these lists can show."""
         out = set(NO_LINE) | {'Channel VFO A', 'Channel VFO B'}
         for n in lists:
-            c = 5 if n == 'RoamingChannel' else 2 if n == 'RadioIDList' else 1
-            out |= {r[c] for r in self.exports.get(n, [])}
+            c = 5 if n == 'RoamingChannel' else 2 if n in ('RadioIDList', 'ContactTalkGroups') else 1
+            out |= {r[c] for r in self.exports.get(n, []) if len(r) > c}
         return out
 
     def read(self):
@@ -932,80 +1096,189 @@ class Sample:
         self.seen, self.tables, self.friends, self.pictures = {}, None, None, {}
         for key, row, texts, pic in self.windows():
             if key not in self.font.windows:
-                raise Unread('%s: no window %s' % (pic, key))
+                self.trouble(pic, 'a window that no open sample has: %s' % key)
+                continue
             p = self.png(pic)
             if p is None:
-                raise Unread('%s: no picture' % pic)
+                self.trouble(pic, 'the record names a picture that is not there: as if the window was not opened again')
+                continue
             w, h, R = p
+            g = self.font.windows[key]
             try:
-                v = window(self.font, R, (w, h), key, texts, names=self.box_names)
-            except Unread as e:                          # the whole window: people have to read it
-                g = self.font.windows[key]
-                v = {g['name'] + ': ' + f: e for f in list(g['boxes']) + list(g['ticks']) if g['name'] + ': ' + f not in KEYS}
+                v = window(self.font, R, (w, h), key, texts, names=self.box_names, likely=lambda f: self.cell_of(key, row, f))
+            except Exception as e:                       # the whole window: people have to read it
+                v = {f: unread(e) for f in fields_of(self.font, key)}
             if key == '5tone/':
                 row = self.put_number(pic, v)
-            got = self.seen.setdefault((key, row), {})
+            got = {}
             for f, x in v.items():
-                self.put(got, f, pic, f, x, texts.get(f[len(self.font.windows[key]['name']) + 2:]))
+                box = g['boxes'].get(f[len(g['name']) + 2:])
+                self.put(got, f, pic, f, x, texts.get(f[len(g['name']) + 2:]), lambda t: self.whole(t, self.box_names(f), box and box[2] - box[0]))
+            self.clicked(key, row, pic, got, R)
+            if row is None:                              # nobody knows yet which of the records it is
+                continue
+            old = {f: (v, self.shown_in[key, row, f], f) for f, v in self.seen.get((key, row), {}).items()}
+            self.merge(old, {f: (v, pic, f) for f, v in got.items()}, pic, 'line %s' % row)
+            self.seen[key, row] = {f: v for f, (v, _, _) in old.items()}
+            self.shown_in.update({(key, row, f): p for f, (_, p, _) in old.items()})
             self.pictures[key, row] = pic
-        decode = [p for p in ('%s-2tone-decode-%d' % (self.own, k) for k in range(4)) if self.exists(p)]
-        if not decode and self.exists(self.own + '-table-0') and any(s['step'][0] == 'cells' and s['step'][1:3] == ['2tone', [320, 44]] for s in self.steps):
-            decode = [self.own + '-table-0']
-        if decode:
-            self.tables = {}
-            for pic in decode:
-                for n, row in decode_table(self.font, self.png(pic)[2]).items():
-                    got = {}
-                    for f, x in row.items():
-                        self.put(got, f, pic, 'line %d, %s' % (n, f), x)
-                    old = self.tables.setdefault(n, got)
-                    if old != got:
-                        self.differs.append((pic, 'line %d' % n, 'two pictures', repr(old), repr(got)))
-        if self.exists(self.own + '-friends'):
-            pic, self.friends = self.own + '-friends', []
+        self.read_tables()
+
+    def cell_of(self, key, row, full):
+        """The cell of the export behind a box that shows it as it is."""
+        n, f = LISTS.get(key), full.split(': ', 1)[1]
+        rule = FIELDS[n][1].get(f) if n in FIELDS else None
+        if rule and rule[1] is same and isinstance(rule[0], int):
+            for r in self.exports.get(n, []):
+                if r and r[0] == str(row) and n != 'GPSRoaming' and len(r) > rule[0]:
+                    return r[rule[0]]
+        return None
+
+    def entered(self):
+        """{(window, line): the last picture of it before OK}. They are numbered by the windows that the steps opened."""
+        if self.before is None:
+            opened = [s['step'] for s in self.steps if s['step'][0] in ('window', 'look')]
+            there = self.numbered(self.own + '-entered-')
+            self.before = {}
+            if len(opened) == len(there):
+                for k, p in zip(opened, there):
+                    if k[0] == 'window':
+                        self.before[k[1] + '/' + str(k[2] or ''), k[3]] = p
+        return self.before
+
+    def clicked(self, key, row, pic, got, R):
+        """The picture was taken after boxes of the window had been clicked to read their texts. Some clicks change
+        other fields. Two signs show that a field isn't as it was when the window was opened; see the rules."""
+        name = self.font.windows[key]['name'] + ': '
+        entry = next((x for i, x in enumerate(self.rec.get('read_again', [])) if '%s-%d' % (self.own, i) == pic), {})
+        # 1. the record says that it looked as before OK, and the picture before OK shows something else
+        old = self.entered().get((key, row)) if key != '5tone/' and entry.get('same') else None
+        p = self.png(old) if old else None
+        if p:
             try:
-                rows = friend_table(self.font, self.png(pic)[2])
-            except Unread:                              # longer than the picture
-                rows, self.friends = [], ['-', 'N6']
-            for k, row in enumerate(rows):
-                got = {}
-                self.put(got, 'id', pic, 'line %d, Friend List: TG/DMR ID' % (k + 1), row[2])
-                self.friends.append(got['id'])
+                was = window(self.font, p[2], p[:2], key, entry.get('texts'), names=self.box_names, likely=lambda f: self.cell_of(key, row, f))
+            except Exception:
+                was = {}
+            for f in entry['same']:
+                a, b = got.get(name + f), was.get(name + f)
+                if isinstance(a, (str, bool)) and isinstance(b, (str, bool)) and a != b and not (
+                        isinstance(a, str) and isinstance(b, str) and a.strip(' ') == b.strip(' ')):
+                    self.clicks.append((pic, name + f, a, b, 'the record says "same", and %s shows it otherwise' % old))
+                    got[name + f] = b
+        # 2. a contact that the export has as All Call: its box for the ID is grey, so nothing can have the focus in it
+        if key in ('contact/', 'digital/'):
+            kind = self.cell_of(key, row, name + 'Call Type')
+            if kind == 'All Call' and got.get(name + 'Call Type') != kind and isinstance(got.get(name + 'Call Type'), str) and has_focus(R, self.font.windows[key]['boxes']['TG/DMR ID']):
+                for f in ('Call Type', 'TG/DMR ID', 'Call Alert'):
+                    if name + f in got:
+                        self.clicks.append((pic, name + f, got.pop(name + f), None, 'the box TG/DMR ID was used, and with All Call it cannot be'))
 
-        self.read_hotkey()
+    def whole(self, t, names, width, middle=False):
+        """The name of which people see only a part, because its place is too narrow; if there is one only."""
+        if t in names or not width:
+            return t
+        wide = lambda n: any(c != ' ' and c not in self.font.glyph for c in n) or self.font.width(n) > width - 12
+        hit = {n for n in names if n != t and wide(n) and (t in n if middle else n.lstrip(' ').startswith(t))}
+        return next(iter(hit)) if len(hit) == 1 else t
 
-    def read_hotkey(self):
-        """The tables of the window Hot Key: key hotkey/keys and hotkey/state, one line of the table each."""
-        tables, k = [], 0
+    def table_pictures(self):
+        """(picture, what the record says is in it) for every table that was looked at after the file was opened again.
+        A tab that the record gives by its place has pictures "table", numbered through all such tabs of all windows."""
+        out, k = [], 0
         for x in self.rec.get('read_again', []):
             if x['row'] != 'table':
                 continue
             if isinstance(x['tab'], list):
-                name, k = '%s-table-%d' % (self.own, k), k + 1
-                if x['window'] == 'hotkey' and x['tab'][0] in (401, 661):
-                    tables.append((name, 'state' if x['tab'][0] == 401 else 'keys'))
-            elif x['window'] == 'hotkey' and x['tab'] in ('keys', 'state'):
-                tables += [(p, x['tab']) for p in ('%s-%s-%d' % (self.own, x['tab'], i) for i in range(4)) if self.exists(p)]
+                out.append(('%s-table-%d' % (self.own, k), TABS.get((x['window'], x['tab'][0]))))
+                k += 1
+            elif x['window'] == 'friend':
+                out.append((self.own + '-friends', 'friends'))
+            elif (x['window'], x['tab']) in TABS:
+                there = self.numbered('%s-%s-' % (self.own, x['tab']))
+                out += [(p, TABS[x['window'], x['tab']]) for p in there]
+                if not there:
+                    self.trouble('%s-%s' % (self.own, x['tab']), 'the record names a table that has no picture')
+        # pictures that the record doesn't name in "read_again"
+        for name, kind in (('2tone-decode', 'decode'), ('keys', 'keys'), ('state', 'state')):
+            out += [(p, kind) for p in self.numbered('%s-%s-' % (self.own, name)) if (p, kind) not in out]
+        if self.exists(self.own + '-friends') and (self.own + '-friends', 'friends') not in out:
+            out.append((self.own + '-friends', 'friends'))
+        for p in self.numbered(self.own + '-table-')[k:]:
+            self.trouble(p, 'a picture of a table that the record does not name')
+            out.append((p, None))
+        return out
+
+    def numbered(self, begin):
+        """The pictures with this beginning and a number behind it, in the order of the numbers."""
+        found = []
+        for p in in_folder(os.path.join(self.source, 'pictures'), begin):
+            n = p[len(begin):-4]
+            if p.endswith('.png') and n.isdigit():
+                found.append((int(n), p[:-4]))
+        return [p for _, p in sorted(found)]
+
+    def read_tables(self):
         X = self.exports
-        state = {int(r[0]): r[1] for r in X.get('HotKey_State', [])}
-        for pic, tab in tables:
+        number = lambda n: [r for r in X.get(n, []) if r and r[0].isdigit()]
+        state = {int(r[0]): r[1] for r in number('HotKey_State')}
+        rows = {int(r[0]): {'Call Object': r[4]} for r in number('HotKey_HotKey') if len(r) > 4}
+        names = self.names_of('ContactTalkGroups', 'PrefabricatedSMS') | set(state.values()) | {'QuickCall %d' % i for i in range(1, 5)}
+        got = {'decode': {}, 'keys': {}, 'state': {}}
+        for pic, kind in self.table_pictures():
             p = self.png(pic)
             if p is None:
-                raise Unread('%s: no picture' % pic)
-            if tab == 'state':
-                t = state_table(self.font, p[2], state)
-            else:
-                names = {r[2] for r in X.get('ContactTalkGroups', [])} | {r[1] for r in X.get('PrefabricatedSMS', [])} \
-                    | set(state.values()) | {'Off'} | {'QuickCall %d' % i for i in range(1, 5)}
-                t = hotkey_table(self.font, p[2], names, {int(r[0]): {'Call Object': r[4]} for r in X.get('HotKey_HotKey', [])})
+                if kind != 'other':
+                    self.trouble(pic, 'the record names a picture that is not there')
+                continue
+            if kind == 'friends':
+                self.read_friends(pic, p[2])
+                continue
+            is_kind = kind_of(p[2])
+            if is_kind and is_kind != kind:
+                self.trouble(pic, 'shows the table %s, not %s as the record says' % (is_kind, kind))
+                kind = is_kind
+            if kind not in got:
+                continue                                # a table whose lines are all in an export
+            try:
+                if is_kind != kind:
+                    raise Unread('another table')
+                t = decode_table(self.font, p[2]) if kind == 'decode' else state_table(self.font, p[2], state) if kind == 'state' \
+                    else hotkey_table(self.font, p[2], names - {''}, rows)
+            except Exception as e:                      # people have to read it; what isn't in the picture they mark so
+                fields, last = LINES[kind]
+                t = {n: {f: unread(e) for f in fields} for n in range(1, last + 1)}
             for n, row in t.items():
-                got = {}
+                now = {}
                 for f, x in row.items():
-                    self.put(got, f, pic, 'line %d, %s' % (n, f), x)
-                old = self.seen.setdefault(('hotkey/' + tab, n), got)
-                if old != got:
-                    self.differs.append((pic, 'line %d' % n, 'two pictures', repr(old), repr(got)))
-                self.pictures['hotkey/' + tab, n] = pic
+                    name = 'line %d, %s' % (n, f)
+                    see = None
+                    if f in ('Hot Key: Call Object', 'Hot Key: Content'):
+                        width = next(b - a for g, a, b in HOTKEYS if 'Hot Key: ' + g == f)
+                        see = lambda t: self.whole(t, names, width, True)
+                    self.put(now, f, pic, name, x, seen_of=see)
+                self.merge(got[kind].setdefault(n, {}), {f: (v, pic, 'line %d, %s' % (n, f)) for f, v in now.items()}, pic, 'line %d' % n)
+        plain = {k: {n: {f: v for f, (v, _, _) in row.items()} for n, row in t.items() if row} for k, t in got.items()}
+        if plain['decode']:
+            self.tables = plain['decode']
+        for tab in ('keys', 'state'):
+            for n, row in plain[tab].items():
+                self.seen['hotkey/' + tab, n] = row
+                self.pictures['hotkey/' + tab, n] = next(iter(got[tab][n].values()))[1]
+                self.shown_in.update({('hotkey/' + tab, n, f): p for f, (_, p, _) in got[tab][n].items()})
+
+    def read_friends(self, pic, R):
+        try:
+            rows = friend_table(self.font, R)
+        except Unread:                                  # longer than the picture
+            self.friends = ['-', 'N6']
+            return
+        except Exception as e:
+            rows = [[None, None, unread(e)] for _ in range(22)]
+        self.friends = []
+        for k, row in enumerate(rows):
+            got = {}
+            self.put(got, 'id', pic, 'line %d, Friend List: TG/DMR ID' % (k + 1), row[2])
+            self.friends += got.values()
 
     def exists(self, pic):
         return os.path.exists(os.path.join(self.source, 'pictures', pic + '.png'))
@@ -1017,18 +1290,23 @@ class Sample:
         if full in SHOWS:
             return self.names_of(SHOWS[full][0])
         if full in ('APRS: Enter Your Sending Text', 'APRS: APRS Map Icon') and self.exports.get('APRS'):
-            return {self.exports['APRS'][0][APRS[full[6:]][0]]}      # longer than its box, or a line under the letters
+            return set(self.exports['APRS'][0][APRS[full[6:]][0]:][:1])      # longer than its box, or a line under the letters
         return {'Channel: Scan List': self.names_of('ScanList'), 'Channel: Receive Group List': self.names_of('ReceiveGroupCallList'),
                 'Channel: Radio ID': self.names_of('RadioIDList'), 'Zone: A Channel': self.names_of('Channel'),
                 'Zone: B Channel': self.names_of('Channel'), 'Scan List: Priority Channel 1': self.names_of('Channel'),
-                'Scan List: Priority Channel 2': self.names_of('Channel'), 'GPS Roaming: Zone': self.names_of('Zone')}.get(full, ())
+                'Scan List: Priority Channel 2': self.names_of('Channel'), 'GPS Roaming: Zone': self.names_of('Zone'), 'GPS Roaming, tab ddd.ddddd: Zone': self.names_of('Zone')}.get(full, ())
 
     def put_number(self, pic, v):
         """Which of the 16 records the 5Tone window shows."""
         f = '5Tone Setting: Information ID NO.'
         n = {}
-        self.put(n, f, pic, f, v.pop(f))
-        return int(n[f]) if not isinstance(n[f], tuple) else 0
+        self.put(n, f, pic, f, v.pop(f, Unread('no number')))
+        t = n.get(f)
+        if isinstance(t, str) and t.isdigit() and 1 <= int(t) <= 16:
+            return int(t)
+        if not isinstance(t, tuple):
+            self.trouble(pic, 'no number of the 5Tone record: the picture is not used')
+        return None
 
 
 def table(rows):
@@ -1120,6 +1398,8 @@ def number_of(name, row, k):
 # what a box shows if the line that it names isn't there, by the pictures; see the rules
 def numbered(n, lines):
     """A box with the numbers of the lines that are there: the number, or the first one if it isn't there."""
+    if lines is None:
+        return ['-', 'N15']
     if not lines:
         return ''
     n = n if n in lines else min(lines)
@@ -1131,12 +1411,12 @@ class Named:
 
     def __init__(self, sam, decode):
         X = sam.exports
-        at = lambda n: [int(r[0]) for r in X.get(n, [])]
+        at = lambda n: [int(r[0]) for r in X[n]] if n in X else None              # None: no such export
+        texts = lambda n: {int(r[0]): r[1] for r in X[n]} if n in X else None
+        X = {n: [r for r in rows if r and r[0].isdigit()] for n, rows in X.items() if n != 'GPSRoaming'}
         self.dtmf, self.two, self.five = at('DTMFEncode'), at('2ToneEncode'), at('5ToneEncode')
         self.decode = decode                       # lines of the table 2Tone decode, or None
-        self.zones = {int(r[0]): r[1] for r in X.get('Zone', [])}
-        self.sms = {int(r[0]): r[1] for r in X.get('PrefabricatedSMS', [])}
-        self.state = {int(r[0]): r[1] for r in X.get('HotKey_State', [])}
+        self.zones, self.sms, self.state = texts('Zone'), texts('PrefabricatedSMS'), texts('HotKey_State')
         self.channels = {(r[1], r[2]) for r in X.get('Channel', [])}
 
     def lines(self, f, text):
@@ -1145,15 +1425,15 @@ class Named:
                           'Channel: 2TONE Decode') and text.isdigit():
             return {'text': text, 'lines': [int(text)]}
         if text and f in ('GPS Roaming: Zone', 'GPS Roaming, tab ddd.ddddd: Zone'):
-            return {'text': text, 'lines': [k for k, v in self.zones.items() if v == text]}
+            return {'text': text, 'lines': [k for k, v in self.zones.items() if v == text] if self.zones is not None else None}
         return text
 
 
-def alert(kind, c):
+def alert(kind, c, digital):
     """Only a person has the other choices; a group shows None for them."""
     if kind == 'Private Call' or c == 'None':
         return c
-    return 'None' if (kind, c) == ('Group Call', 'Online Alert') else ['-', 'N14']
+    return 'None' if c == 'Online Alert' and (kind == 'Group Call' or digital and kind == 'All Call') else ['-', 'N14']
 
 
 def by_window(name, r, d, N):
@@ -1164,7 +1444,7 @@ def by_window(name, r, d, N):
         d['Channel: 5Tone ID'] = numbered(int(r[18]), N.five)
         for f, c in (('Channel: R5toneBot', 47), ('Channel: R5ToneEot', 48)):
             n = int(r[c])                          # counted from 0; 100: customize
-            d[f] = 'customize' if n == 100 or not N.five else numbered(n + 1, N.five)
+            d[f] = 'customize' if n == 100 or N.five == [] else numbered(n + 1, N.five)
         d['Channel: 2TONE Decode'] = ['-', 'N7'] if N.decode is None else numbered(int(r[34]), N.decode)
         if r[15] == 'Off' and 'Optional Signal' in r[14]:
             d['Channel: Squelch Mode'] = 'Carrier'                    # not offered without an Optional Signal
@@ -1172,23 +1452,21 @@ def by_window(name, r, d, N):
             d['Channel: Squelch Mode'] = ['-', 'N14']
         if (r[45], r[36]) in (('1', 'On'), ('2', 'Off'), ('3', 'Off')):
             d['Channel: DMR MODE'] = ['-', 'N14']
-        if r[31] == 'On' and r[4] != 'D-Digital' and d['Channel: DMR MODE'] == 'DMO/simplex':
-            d['Channel: Talk Around(Simplex)'] = ['-', 'N14']
     elif name == 'ContactTalkGroups':
-        d['Contact/Talk Groups: Call Alert'] = alert(r[3], r[4])
+        d['Contact/Talk Groups: Call Alert'] = alert(r[3], r[4], False)
     elif name == 'DigitalContactList':
-        d['Digital Contact List 1: Call Alert'] = alert(r[8], r[9])
+        d['Digital Contact List 1: Call Alert'] = alert(r[8], r[9], True)
     elif name == 'Zone' and r[8] == '' and r[2]:
         first = {n for n, f in N.channels if (r[2] == n or r[2].startswith(n + '|')) and f == r[3].split('|')[0]}
         d['Zone: B Channel'] = next(iter(first)) if len(first) == 1 else ['-', 'N11']
     elif name == 'GPSRoaming':
         k = int(r[1]) + 1                          # the export counts the lines from 0
-        d['GPS Roaming: Zone'] = {'text': N.zones[k], 'lines': [k]} if k in N.zones else ''
+        d['GPS Roaming: Zone'] = ['-', 'N15'] if N.zones is None else {'text': N.zones[k], 'lines': [k]} if k in N.zones else ''
     elif name == 'HotKey_HotKey':
         if r[8] in ('Group Call', 'Person Call', 'All Call') and r[4] == 'Off':
             d['Hot Key: Digi Call Type'] = 'Off'
         texts = {'Hot Text': N.sms, 'State Information': N.state}.get(r[8], {})
-        d['Hot Key: Content'] = 'Off' if r[9] == '0' else texts.get(int(r[9]), ['-', 'N14'])
+        d['Hot Key: Content'] = 'Off' if r[9] == '0' else ['-', 'N15'] if texts is None else texts.get(int(r[9]), ['-', 'N14'])
 
 
 def derived(name, rows, choices, inches, named):
@@ -1202,14 +1480,21 @@ def derived(name, rows, choices, inches, named):
                       for f, rule in DEGREES.items()})
             if inches is not None:
                 d['GPS Roaming: Radius'] = feet(r[10]) if inches else r[10]
-        by_window(name, r, d, named)
+        try:
+            by_window(name, r, d, named)
+        except (ValueError, IndexError):           # a cell that no open sample has: its own rules can't be used
+            d.update({first + ': ' + f: ['-', 'N13'] for f in OWN.get(name, ()) if first + ': ' + f in d})
         out[str(number_of(name, r, k))] = d
     return out
 
 
 def feet(m):
-    """Metres as the window shows them with Inch System: 1000 is 3281."""
-    return str((int(m) * 328084 * 2 + 100000) // 200000)
+    """Metres as the window shows them with Inch System: 1000 is 3281. The pictures allow a foot of 0.3048 m and the usual
+    figure 3.28084 (and none shorter). Where the two give different numbers nothing shows which one the CPS has."""
+    if not (m.isascii() and m.isdigit()):
+        return ['-', 'N13']
+    exact, usual = (int(m) * 20000 + 3048) // 6096, (int(m) * 656168 + 100000) // 200000
+    return str(exact) if exact == usual else ['-', 'N18']
 
 
 def member_lines(sam, name):
@@ -1217,6 +1502,8 @@ def member_lines(sam, name):
     ch, out = sam.exports, {}
     where = {}
     target = MEMBERS[name]
+    if target not in ch:                            # no such export: only how many there are
+        return {r[0]: {'number': None if name == 'RoamingZone' else len(r[3].split('|')) if r[2] else 0} for r in ch.get(name, [])}
     for r in ch.get(target, []):
         key = {'Channel': (r[1], r[2], r[3]) if target == 'Channel' else None,
                'ContactTalkGroups': (r[2], r[1]) if target == 'ContactTalkGroups' else None,
@@ -1289,26 +1576,39 @@ def expected(sam, base):
     if sam.name == sam.own:
         out['sha256'], out['bytes'] = sam.rec['sha256'], sam.rec['size']
     rows = {n: table(r) for n, r in X.items()}
-    changed = {n for n in X if ground['exports'].get(n) != rows[n][0]}
+    changed = {n for n in X if ground['exports'].get(n) != rows[n][0]} | {n for n in EXPORTS if n not in X}
+    out['no_export'] = [n for n in EXPORTS if n not in X]
+    for n in out['no_export']:
+        sam.trouble(sam.name, 'no export of the list ' + n)
     seen = sam.seen
-    out['window_export'], out['compared'], out['waiting'] = [], {}, []
+    out['window_export'], out['compared'] = [], {}
 
     # the frequency mode
     band = [s['step'][2] for s in sam.steps if s['step'][0] == 'band']
     out['mode'] = MODES[band[-1]] if band else MODE
     title = sam.rec.get('title')
+    title = title[-1] if isinstance(title, list) and title else title
     out['code'] = int(''.join(c for c in out['mode'] if c.isdigit())[-6:])
-    if title:
-        out['range'] = title[-1][title[-1].index(':') + 1:].rstrip(']')
+    if isinstance(title, str) and ':' in title:
+        out['range'] = title[title.index(':') + 1:].rstrip(']')
     elif sam.own.startswith('baseline'):
         out['range'] = None
+    else:
+        sam.trouble(sam.name, 'the record has no title of the main window: the range of the frequency mode is not compared')
+        out['range'] = ['-', 'N11']
 
     # fields that are there once
+    def set_by_steps(f, key):
+        hit = {g for (k, _), v in win.items() if k == key for g in v}
+        return f[len(font.windows[key]['name']) + 2:] in hit or bool(CHANGED_BY.get(f, set()) & hit)
+
     def reason(f, key):
         if other & {'program'}:
             return ['-', 'N7']
         if f in ground['survey']:
             return ['-', 'N12']
+        if set_by_steps(f, key):
+            return ['-', 'N19']
         if NEEDS.get(f, set()) & changed:
             return ['-', 'N2']
         v = ground['fields'].get(f)
@@ -1335,13 +1635,13 @@ def expected(sam, base):
             v = safe(rule, r, 'APRS: ' + f, ch)
             w = F.get('APRS: ' + f)
             if ('aprs/', 1) in seen:
-                v = judge(sam, out, sam.pictures['aprs/', 1], 'APRS: ' + f, w, v, 'export')
+                v = judge(sam, out, where_shown(sam, 'aprs/', 1, 'APRS: ' + f), 'APRS: ' + f, w, v, 'export')
             F['APRS: ' + f] = v
     against_untouched(sam, ground, win, lists, other, changed, reason, out)
     for f, (l, c) in SHOWS.items():
         v = F.get(f)
         if isinstance(v, str) and v not in NO_LINE:
-            at = [int(r[0]) for r in X.get(l, []) if shown_as(l, c, r) == v]
+            at = [int(r[0]) for r in X[l] if shown_as(l, c, r) == v] if l in X else None
             F[f] = {'text': v, 'lines': at}
     out['fields'] = F
 
@@ -1355,7 +1655,7 @@ def expected(sam, base):
     for n, r in X.items():
         if n in EMPTY_EXPORT:
             if r:
-                raise BadExport('%s: %s has lines' % (sam.name, n))
+                sam.trouble(sam.name, 'the export %s has lines, which it never had; they are not compared' % n)
             continue
         out['exports'][n] = rows[n][0]
         out['texts'][rows[n][0]] = rows[n][1]
@@ -1387,7 +1687,7 @@ def expected(sam, base):
                     if isinstance(got.get(f), tuple):
                         row[f] = got[f]
                     elif f in got:
-                        row[f] = judge(sam, out, sam.pictures[key, k], f, got[f], row[f], 'export')
+                        row[f] = judge(sam, out, where_shown(sam, key, k, f), f, got[f], row[f], 'export')
                 elif f in got:
                     row[f] = got[f]
                 elif n not in lists and 'program' not in other and before.get(k) == r and (key, k) not in win \
@@ -1431,7 +1731,7 @@ def expected(sam, base):
                 else:
                     row[f] = {'text': v, 'lines': ([None] if v == 'Off' and v in at else []) + at.get(v, []), 'gone': v != 'Off' and v not in at}
     v = out['fields'].get('Alarm Setting: Analog Emergency ID')
-    if isinstance(v, str) and v:
+    if isinstance(v, str) and v.isdigit():
         out['fields']['Alarm Setting: Analog Emergency ID'] = {'text': v, 'lines': [int(v)]}
 
     # 5Tone: 16 records, one at a time in the window
@@ -1441,7 +1741,7 @@ def expected(sam, base):
         k = s['step']
         if k[0] == 'window' and k[1] == '5tone':
             n = [e[1] for e in s.get('entered', []) if e[0] == 'Information ID NO.']
-            used.add(int(n[0]) if n and isinstance(n[0], str) else n[0][0] + 1 if n else 0)
+            used.add(int(n[0]) if n and isinstance(n[0], str) and n[0].isdigit() else n[0][0] + 1 if n and isinstance(n[0], list) else 0)
     for k in range(1, 17):
         got = {f: v for f, v in seen.get(('5tone/', k), {}).items() if f in INFORMATION}
         if got:
@@ -1474,18 +1774,24 @@ def decode_lines(sam, ground, other, band):
     if sam.tables is not None:
         full.update({str(k): v for k, v in sam.tables.items()})
     elif '2tone-decode' in other:
-        raise Unread(sam.name + ': no picture of the table 2Tone decode')
+        sam.trouble(sam.name, 'the table 2Tone decode was changed, and there is no picture of it')
+        return ['-', 'N17']
     if band and ground['decode'] and sam.tables is None:
         return ['-', 'N7']
     return {k: v for k, v in full.items() if any(x != '' for x in v.values())}
 
 
+def where_shown(sam, key, row, f):
+    return sam.shown_in.get((key, row, f)) or sam.pictures[key, row]
+
+
 def judge(sam, out, pic, f, v, e, source):
     """The value of a field that a picture shows as v and that the rules expect as e. The picture counts.
     Both are compared, and a difference is listed."""
-    if isinstance(v, tuple):                               # not read: people have to
-        out['waiting'].append((pic, f))
+    if v is None or isinstance(v, tuple):                  # not in the picture, or not read yet: that is on the list
         return e
+    if isinstance(v, list):
+        return v
     if e is None or isinstance(e, list):
         return v
     t = e['text'] if isinstance(e, dict) else e
@@ -1494,7 +1800,7 @@ def judge(sam, out, pic, f, v, e, source):
     if v == t or isinstance(t, str) and isinstance(v, str) and t.strip(' ') and v.strip(' ') == t.strip(' '):
         return e                                           # nobody sees a space at an end
     n[1] += 1
-    out['window_export'].append((pic, f, v, t))
+    out['window_export'].append((pic, f, v, t, 'picture'))
     return v
 
 
@@ -1526,7 +1832,7 @@ def against_untouched(sam, ground, win, lists, other, changed, reason, out):
             if hit & CHANGED_BY.get(f, set()):
                 out['moved'] = out.get('moved', 0) + 1
                 continue
-            judge(sam, out, sam.pictures[key, row], f, v, e, 'untouched')
+            judge(sam, out, where_shown(sam, key, row, f), f, v, e, 'untouched')
 
 
 def compare_windows(sam, n, d, out, named):
@@ -1539,10 +1845,10 @@ def compare_windows(sam, n, d, out, named):
         for f, v in got.items():
             if D is None:                                  # a line that the export doesn't have is empty
                 if n == 'HotKey_State':
-                    judge(sam, out, sam.pictures[key, row], f, v, '', 'export')
+                    judge(sam, out, where_shown(sam, key, row, f), f, v, '', 'export')
                 continue
             if f in D:
-                w = judge(sam, out, sam.pictures[key, row], 'line %d, %s' % (row, f) if key[:7] == 'hotkey/' else f, v, D[f],
+                w = judge(sam, out, where_shown(sam, key, row, f), 'line %d, %s' % (row, f) if key[:7] == 'hotkey/' else f, v, D[f],
                           'rule' if f.split(': ', 1)[1] in own else 'export')
                 D[f] = named.lines(f, w) if isinstance(w, str) else w
 
@@ -1555,22 +1861,23 @@ def evidence(sam, ground, out):
         v = ground['fields'].get(f)
         if v is not None:
             was[f] = v['text'] if isinstance(v, dict) else v
-    k = 0
+    k, there = 0, sam.numbered(sam.own + '-entered-')
+    opened = sum(s['step'][0] in ('window', 'look') for s in sam.steps)
     for s in sam.steps:
+        k += s['step'][0] in ('window', 'look')
         if s['step'][0] != 'window':
             continue
         key = s['step'][1] + '/' + str(s['step'][2] or '')
         g = sam.font.windows.get(key)
         wanted = [e[0] for e in s.get('entered', []) if g and g['name'] + ': ' + e[0] in SHOWS]
-        pic, k = '%s-entered-%d' % (sam.own, k), k + 1
-        p = sam.png(pic) if wanted else None
+        p = sam.png(there[k - 1]) if wanted and len(there) == opened else None
         if p:
             for f in wanted:
                 full = g['name'] + ': ' + f
                 try:
                     L, st = levels(p[2], g['boxes'][f])
                     was[full] = line(sam.font, L, st, names=sam.box_names(full))[0]
-                except Unread:
+                except Exception:
                     was[full] = None
     old = channels_before(sam, ground)
     now = {int(r[0]): r for r in sam.exports.get('Channel', [])}
@@ -1698,6 +2005,8 @@ def one_for_untouched(job):
             continue
         first = font.windows[key]['name'] + ': '
         for f, v in got.items():
+            if isinstance(v, list):
+                continue
             if f[len(first):] not in hit and not isinstance(v, tuple) and not (f in INFORMATION and row != 1):
                 out['votes'].append((key, row, f, v))
     return out
@@ -1758,7 +2067,8 @@ def untouched(folder, target):
     sam.font, sam.folder, sam.source, sam.name, sam.own = font, folder, folder, 'baseline-filled', 'baseline-filled'
     sam.rec = load(os.path.join(folder, 'records', 'baseline-filled.json'))
     settle_record(sam.rec)
-    sam.steps, sam.exports, sam.readings, sam.differs, sam.used = steps(sam.rec), {}, {}, [], set()
+    sam.steps, sam.exports = steps(sam.rec), {}
+    sam.begin()
     sam.read()
     g = ground['filled']
     for (key, row), got in sam.seen.items():
@@ -1791,9 +2101,12 @@ def start(letters):
     FONT[:] = [Letters(letters)]
 
 
+JOBS = [3]
+
+
 def pool(job, work):
-    n = max(1, min(4, os.cpu_count() or 1))
-    if n == 1 or len(work) < 8:
+    n = max(1, min(JOBS[0], os.cpu_count() or 1))
+    if n == 1 or len(work) < 4:
         start(LETTERS)
         yield from map(job, work)
         return
@@ -1801,8 +2114,18 @@ def pool(job, work):
         yield from p.imap(job, work, chunksize=max(1, min(16, len(work) // 40)))
 
 
+class Stop(Exception):
+    """The table can't be made with these arguments or files."""
+
+
+BASELINES = ('baseline-new', 'baseline-filled')       # they lie in the same folders and are no samples
+
+
 def sample_names(folder):
-    return sorted(n for n in os.listdir(os.path.join(folder, 'exports')) if os.path.isdir(os.path.join(folder, 'exports', n)))
+    d = os.path.join(folder, 'exports')
+    if not os.path.isdir(d):
+        raise Stop('no folder ' + d)
+    return sorted(n for n in os.listdir(d) if os.path.isdir(os.path.join(d, n)) and n not in BASELINES and not n.startswith(('.', '__')))
 
 
 def sha(path):
@@ -1811,51 +2134,57 @@ def sha(path):
 
 def spelled(v):
     """A value as people write it into a table of readings."""
-    return '[x]' if v is True else '[ ]' if v is False else '(empty)' if v == '' else v
+    return '[x]' if v is True else '[ ]' if v is False else '(empty)' if v == '' else '(not shown)' if v is NOT_SHOWN else v
 
 
-def readings(path):
-    """Tab separated: picture, field, text. [x] and [ ] for ticks, (empty) for an empty box, lines with # are remarks."""
-    out = {}
-    for l in open(path, encoding='utf-8'):
-        l = l.rstrip('\n')
+MARKS = {'[x]': True, '[X]': True, '[ ]': False, '[]': False, '(empty)': '', '(not shown)': NOT_SHOWN}
+
+
+def readings(path, folder):
+    """Tab separated: picture, field, text, and perhaps the SHA-256 of the picture. [x] and [ ] for ticks, (empty) for an
+    empty box, (not shown) for something that the picture doesn't have; lines with # are remarks, a line without a text isn't
+    read yet. Returns the readings and those that aren't used: they are of another picture, or can't be of this field."""
+    font, out, wrong = FONT[0], {}, []
+    ticks = {g['name'] + ': ' + f for g in font.windows.values() for f in g['ticks']}
+    for i, l in enumerate(open(path, encoding='utf-8-sig')):
+        l = l.rstrip('\r\n')
         if not l.strip() or l.startswith(('#', '<!--')):
             continue
         p = l.split('\t')
-        if len(p) != 3:
-            raise SystemExit('%s: not three columns: %r' % (path, l))
-        k, v = (p[0].removesuffix('.png'), p[1]), {'[x]': True, '[ ]': False, '(empty)': ''}.get(p[2], p[2])
-        if out.get(k, v) != v:
-            raise SystemExit('%s: two readings of %s, %s' % (path, *k))
-        out[k] = v
-    return out
+        if len(p) not in (3, 4):
+            raise Stop('%s, line %d: not picture, field and text with a tab between them' % (path, i + 1))
+        if p[2] == '' or p[:2] == ['picture', 'field']:
+            continue
+        k, v = (p[0].strip().removesuffix('.png'), p[1].strip()), MARKS.get(p[2], p[2])
+        file = os.path.join(folder, 'pictures', k[0] + '.png')
+        if len(p) == 4 and p[3].strip() and (not os.path.exists(file) or sha(file) != p[3].strip()):
+            wrong.append((os.path.basename(path),) + k + ('read from another picture of this name',))
+        elif v is not NOT_SHOWN and isinstance(v, bool) != (k[1] in ticks):
+            wrong.append((os.path.basename(path),) + k + ('a tick is [x] or [ ], another field a text',))
+        elif k in out and out[k] != v:
+            raise Stop('%s, line %d: a second reading of %s, %s' % (path, i + 1, *k))
+        else:
+            out[k] = v
+    return out, wrong
 
 
 def one_expected(job):
-    folder, name, records, prefix, base, read = job
-    sam = Sample(FONT[0], folder, name, records, prefix, read)
-    sam.read()
-    ground = {b: dict(g, typed={(k[0], k[1]): v for k, v in g['typed']}) for b, g in base.items()}
-    x = expected(sam, ground)
-    x['differs'] = sam.differs
+    """One sample. An error in it doesn't touch the others."""
+    folder, name, records, prefix, base, read, third = job
+    sam = None
+    try:
+        sam = Sample(FONT[0], folder, name, records, prefix, read, third)
+        sam.read()
+        ground = {b: dict(g, typed={(k[0], k[1]): v for k, v in g['typed']}) for b, g in base.items()}
+        x = expected(sam, ground)
+    except Exception as e:
+        at = e.__traceback__
+        while at.tb_next:
+            at = at.tb_next
+        x = {'sample': name, 'failed': '%s: %s (%s, line %d)' % (type(e).__name__, str(e)[:200], at.tb_frame.f_code.co_name, at.tb_lineno)}
+    x['differs'], x['unread'], x['troubles'], x['used'], x['clicks'] = (
+        sam.differs, sam.unread, sam.troubles, sorted(sam.used), sam.clicks) if sam else ([], [], [], [], [])
     return x
-
-
-def waiting(x):
-    """Pictures of a sample with a value that nobody has read: (picture, field)"""
-    out = []
-    for f, v in x['fields'].items():
-        if isinstance(v, tuple) and v[0] == '?':
-            out.append((v[1], f))
-    for n, L in x['lines'].items():
-        for k, row in (L.items() if isinstance(L, dict) else ()):
-            for f, v in row.items():
-                if isinstance(v, tuple) and v[0] == '?':
-                    out.append((v[1], 'line %s, %s' % (k, f) if n == '2Tone decode' else f))
-    out += [w for w in x['waiting'] if w not in out]
-    if not (x['friends'] and x['friends'][0] == '-'):
-        out += [(v[1], 'line %d, Friend List: TG/DMR ID' % (i + 1)) for i, v in enumerate(x['friends']) if isinstance(v, tuple)]
-    return out
 
 
 def settle(x):
@@ -1868,43 +2197,53 @@ def settle(x):
 
 def make(args):
     folder, target = args['folder'], args['out']
+    start(LETTERS)
     os.makedirs(target, exist_ok=True)
     done = os.path.join(target, 'expected.jsonl')
-    for f in ('expected.jsonl', 'expected.sha256'):
+    for f in ('expected.jsonl', 'expected.sha256', 'expected.jsonl.part'):
         if os.path.exists(os.path.join(target, f)):
             os.remove(os.path.join(target, f))
-    sets = [readings(p) for p in args['reading']]
-    third = readings(args['third']) if args['third'] else {}
-    names = [n for n in sample_names(folder) if not args['only'] or n in args['only']]
-    if args['count'] is not None and len(names) != args['count']:
-        raise SystemExit('%d samples, not %d' % (len(names), args['count']))
+    where = args['records'] or folder
+    sets, not_used = [], []
+    for p in args['reading']:
+        good, wrong = readings(p, where)
+        sets.append(good)
+        not_used += wrong
+    third, wrong = readings(args['third'], where) if args['third'] else ({}, [])
+    not_used += wrong
+    every = sample_names(folder)
+    names = [n for n in every if not args['only'] or n in args['only']]
+    if args['count'] is not None and len(names) != args['count'] or not names:
+        raise Stop('%d samples%s' % (len(names), ', not %d' % args['count'] if args['count'] is not None else ''))
     base = load(args['untouched'])
     prefix = args['prefix']
-    agreed, apart, once = {}, [], []
-    for k in sorted(set().union(*sets) if sets else ()):
+    agreed, apart, once = {}, set(), set()
+    for k in set().union(*sets) if sets else ():
         v = [s[k] for s in sets if k in s]
         if len(v) == 2 and v[0] == v[1]:
             agreed[k] = v[0]
         elif len(v) == 2 and k in third and third[k] in v:
             agreed[k] = third[k]
         elif len(v) == 2:
-            apart.append(k)
+            apart.add(k)
         elif args['open']:
             agreed[k] = v[0]
         else:
-            once.append(k)
+            once.add(k)
     own = lambda n: n[len(prefix):] if prefix and n.startswith(prefix) else n
+    # a picture belongs to the sample with the longest name that it begins with
+    known = {own(n) for n in every}
     mine = {}
-    for k, v in agreed.items():
-        mine.setdefault(k[0], {})[k] = v
-    work = []
-    for n in names:
-        r = {}
-        for p, d in mine.items():
-            if p.startswith(own(n) + '-'):
-                r.update(d)
-        work.append((folder, n, args['records'], prefix, base, r))
-    unread, differs, wx, texts, total, moved, compared = [], [], [], set(), 0, 0, {}
+    for k in set(agreed) | set(third):
+        parts = k[0].split('-')
+        n = next(('-'.join(parts[:i]) for i in range(len(parts) - 1, 0, -1) if '-'.join(parts[:i]) in known), None)
+        m = mine.setdefault(n, ({}, {}))
+        if k in agreed:
+            m[0][k] = agreed[k]
+        if k in third:
+            m[1][k] = third[k]
+    work = [(folder, n, args['records'], prefix, base) + mine.get(own(n), ({}, {})) for n in names]
+    unread, differs, wx, texts, total, moved, compared, troubles, failed, used, clicks = [], [], [], set(), 0, 0, {}, [], [], set(), []
     tmp = done + '.part'
     with open(tmp, 'w', encoding='utf-8', errors='surrogatepass') as f:
         say = lambda o: f.write(json.dumps(o, ensure_ascii=False, sort_keys=True, separators=(',', ':')) + '\n')
@@ -1912,14 +2251,19 @@ def make(args):
              'script': sha(os.path.abspath(__file__)), 'untouched': sha(args['untouched']), 'reasons': REASONS})
         for x in pool(one_expected, work):
             total += 1
-            unread += [(x['sample'],) + tuple(k) for k in waiting(x)]
-            x.pop('waiting')
+            unread += [(x['sample'],) + tuple(k) for k in x.pop('unread')]
+            troubles += [(x['sample'],) + tuple(k) for k in x.pop('troubles')]
+            differs += [(x['sample'],) + tuple(d) for d in x.pop('differs')]
+            clicks += [(x['sample'],) + tuple(d) for d in x.pop('clicks')]
+            used |= {tuple(k) for k in x.pop('used')}
+            if 'failed' in x:
+                failed.append((x['sample'], x['failed']))
+                continue
             moved += x.pop('moved', 0)
             for source, L in x.pop('compared').items():
                 for field, (a, b) in L.items():
                     n = compared.setdefault((source, field), [0, 0])
                     n[0], n[1] = n[0] + a, n[1] + b
-            differs += [(x['sample'],) + tuple(d) for d in x.pop('differs')]
             wx += [(x['sample'],) + tuple(d) for d in x.pop('window_export')]
             settle(x)
             for k, t in x.pop('texts').items():
@@ -1927,23 +2271,40 @@ def make(args):
                     texts.add(k)
                     say({'kind': 'rows', 'sha256': k, 'rows': json.loads(t)})
             say(dict(x, kind='sample'))
+    waiting = {u[1:] for u in unread}
+    not_used += [('',) + k + ('nobody has to read it',) for k in sorted((set(agreed) - used) | ((apart | once) - waiting))
+                 if not args['only'] and not args['open']]
+    font = FONT[0]
+    troubles += [('', k[0], '%s: people read something that is not in the list of this box' % k[1]) for k in sorted(used)
+                 if k in agreed and k[1] in font.choices and agreed[k] not in font.choices[k[1]] and agreed[k] not in ('', NOT_SHOWN)]
+    hashes = {p: sha(q) if os.path.exists(q) else '' for p in {u[1] for u in unread} for q in [os.path.join(where, 'pictures', p + '.png')]}
+    once, apart = sorted(once & waiting), sorted(apart & waiting)
     listing(target, 'unread.tsv', ('sample', 'picture', 'field'), unread)
+    listing(target, 'to-read.tsv', ('picture', 'field', 'text', 'SHA-256 of the picture'), [(p, f, '', hashes[p]) for _, p, f in unread])
     listing(target, 'one-reading-only.tsv', ('picture', 'field'), once)
     listing(target, 'readings-differ.tsv', ('picture', 'field', 'first', 'second'),
             [k + tuple(spelled(s[k]) for s in sets) for k in apart])
+    listing(target, 'readings-not-used.tsv', ('table', 'picture', 'field', 'why'), not_used)
     listing(target, 'script-and-reading-differ.tsv', ('sample', 'picture', 'field', 'what', 'one', 'other'), differs)
-    listing(target, 'picture-and-rule-differ.tsv', ('sample', 'picture', 'field', 'picture', 'rule'), wx)
+    listing(target, 'picture-and-rule-differ.tsv', ('sample', 'picture', 'field', 'picture', 'rule', 'expected'), wx)
+    listing(target, 'changed-by-a-click.tsv', ('sample', 'picture', 'field', 'picture', 'before OK', 'why'),
+            [c[:4] + ('-' if c[4] is None else c[4], c[5]) for c in clicks])
     listing(target, 'compared-with-pictures.tsv', ('source', 'field', 'compared', 'differ'),
             [k + (str(a), str(b)) for k, (a, b) in sorted(compared.items())])
+    listing(target, 'troubles.tsv', ('sample', 'where', 'what'), troubles)
+    listing(target, 'samples-not-done.tsv', ('sample', 'error'), failed)
     print('%d samples; %d values not read; %d read once only; %d read differently; %d where script and reading differ; '
           '%d where picture and rule differ' % (total, len(unread), len(once), len(apart), len(differs), len(wx)))
     print('%d values of a rule compared with a picture: %s; %d not compared, because a field that changes them was set' % (
           sum(a for a, _ in compared.values()),
           ', '.join('%d %s' % (sum(a for (s, _), (a, _) in compared.items() if s == q), q) for q in ('export', 'rule', 'untouched')), moved))
-    if (unread or once or apart or differs) and not args['open']:
+    print('%d fields of pictures that a click had changed (changed-by-a-click.tsv)' % len(clicks))
+    print('%d troubles that did not stop anything (troubles.tsv); %d readings not used; %d samples not done' % (
+          len(troubles), len(not_used), len(failed)))
+    if failed or (unread or differs) and not args['open']:
         os.remove(tmp)
         print('The table is not finished.')
-        return 1
+        return 2 if failed else 1
     os.replace(tmp, done)
     print('expected.jsonl', sha(done))
     open(os.path.join(target, 'expected.sha256'), 'w').write(sha(done) + '  expected.jsonl\n')
@@ -1954,7 +2315,7 @@ def listing(target, name, head, rows):
     with open(os.path.join(target, name), 'w', encoding='utf-8', errors='backslashreplace') as f:
         f.write('\t'.join(head) + '\n')
         for r in rows:
-            f.write('\t'.join(str(spelled(c)) for c in r) + '\n')
+            f.write('\t'.join(str(spelled(c) if name != 'to-read.tsv' else c) for c in r) + '\n')
 
 
 def main(argv):
@@ -1964,7 +2325,7 @@ def main(argv):
         return 0
     if len(argv) >= 4 and argv[1] == 'table':
         a = {'folder': argv[2], 'out': argv[3], 'untouched': None, 'records': None, 'prefix': '', 'reading': [], 'third': None,
-             'only': [], 'open': False, 'count': None}
+             'only': [], 'open': False, 'count': None, 'jobs': None}
         i = 4
         while i < len(argv):
             k = argv[i][2:]
@@ -1976,10 +2337,15 @@ def main(argv):
             if isinstance(a[k], list):
                 a[k].append(argv[i + 1])
             else:
-                a[k] = int(argv[i + 1]) if k == 'count' else argv[i + 1]
+                a[k] = int(argv[i + 1]) if k in ('count', 'jobs') else argv[i + 1]
             i += 2
         if i == len(argv) and a['untouched'] and (a['open'] or len(a['reading']) in (0, 2)):
-            return make(a)
+            JOBS[0] = a['jobs'] or JOBS[0]
+            try:
+                return make(a)
+            except (Stop, OSError, ValueError) as e:
+                print('the table cannot be made: %s' % e, file=sys.stderr)
+                return 2
     print(__doc__, file=sys.stderr)
     return 2
 

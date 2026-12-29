@@ -3,24 +3,28 @@
 
 # AnyTone AT-D578UV `.rdt`: the rules of the check
 
-These are the rules by which `anytone-rdt-d578uv-expect.py` makes the table of expected values and `anytone-rdt-d578uv-check.py` compares it with what the decoder says. They are meant to be enough to write the same check again. "Plan" is `anytone-rdt-d578uv-plan.md`, "departure 13" is section 13 of `anytone-rdt-d578uv-deviations.md`, "notes" is `anytone-rdt-d578uv-bundle-notes.md`. A name with a number at its end, such as `wanted-08-b-35`, is a picture of a window that was opened again, unless something else is said. "Before OK" is a picture that was taken before the window was confirmed; it is only named as support.
+These are the rules by which `anytone-rdt-d578uv-expect.py` makes the table of expected values and `anytone-rdt-d578uv-check.py` compares it with what the decoder says. They are meant to be enough to write the same check again. "Plan" is `anytone-rdt-d578uv-plan.md`, "departure 13" is section 13 of `anytone-rdt-d578uv-deviations.md`, "notes" is `anytone-rdt-d578uv-bundle-notes.md`. The "first set" are the samples `random-01` to `random-24` and `edited-01` to `edited-12` that departure 17 opened. A name with a number at its end, such as `wanted-08-b-35`, is a picture of a window that was opened again, unless something else is said. "Before OK" is a picture that was taken before the window was confirmed; it is only named as support.
 
 ## The order of the work
 
 1. `expect.py untouched MAIN UNTOUCHED.json`: once, from the open samples of the main build.
-2. `expect.py table FOLDER OUT --untouched UNTOUCHED.json --count N`: for the samples to be checked, from their exports, records and pictures. No `.rdt` file, layout or decoder is needed or opened (departure 14).
-3. If it says that something wasn't read, two people read the pictures in `OUT/unread.tsv`, without seeing each other's table. Step 2 again with `--reading A.tsv --reading B.tsv`; where they differ, a third one reads, `--third C.tsv`. Only when nothing is left does the script write `expected.jsonl`.
-4. The SHA-256 of `expected.jsonl` is committed (departure 14, number 4).
-5. `check.py expected.jsonl SAMPLES LAYOUT DECODE REPORT DIFFERENCES`: once.
+2. `expect.py table FOLDER OUT --untouched UNTOUCHED.json --count N`: for the samples to be checked, from their exports, records and pictures. No `.rdt` file, layout or decoder is needed or opened (departure 14). Every build has its own `FOLDER` and `OUT`. N is the number of samples without the baselines `baseline-new` and `baseline-filled`, which may lie in the same folders: 36 for the main build, 12 for each of the other two.
+3. Exit code 0: `expected.jsonl` is written. Exit code 1: something has to be read. Two people fill in a copy of `OUT/to-read.tsv` each, without seeing the other's. Step 2 again with `--reading A.tsv --reading B.tsv`; where they differ (`readings-differ.tsv`), or both differ from the script (`script-and-reading-differ.tsv`), a third one reads, `--third C.tsv`. Only when nothing is left does the script write `expected.jsonl`. A first reading can bring new places: when the number of a 5Tone record is known, for example. Exit code 2: it can't be made with these files; the message says why.
+4. Look at `OUT/troubles.tsv`, `picture-and-rule-differ.tsv`, `changed-by-a-click.tsv` and `readings-not-used.tsv`. They stop nothing. They are named together with the result, without values.
+5. The SHA-256 of `expected.jsonl` is committed (departure 14, number 4).
+6. `check.py expected.jsonl SAMPLES LAYOUT DECODE REPORT DIFFERENCES`: once for each build. Before the first file is decoded it looks whether it can finish at all, see "What passes".
+
+All paths may be relative. Both scripts work with three processes; `--jobs N` changes that and nothing in the result.
 
 ## What passes
 
-- The check passes if there is no wrong value in any sample, and if there is no file that the table doesn't name (plan, "Pass rule": "The check passes if every one of the held-back samples was read and there isn't a single wrong value"). Exit code 0: passed. 1: not passed. 2: the check could not be made.
+- The check passes if there is no wrong value in any sample, and if there is no file that the table doesn't name (plan, "Pass rule": "The check passes if every one of the held-back samples was read and there isn't a single wrong value"). Exit code 0: passed. 1: not passed. 2: the check could not be made; then no file was compared and there is no report, so it can be started again when the cause is gone.
+- Exit code 2 is given before anything is decoded if: an `.rdt` file that the table names is missing or has another SHA-256 than the record; there is an `.rdt` file that the table doesn't name (the two baselines and files with other endings don't matter); the table is damaged, or was made with `--open`; the layout or the decoder isn't there; the report can't be written. The script also makes, from the table alone, the output that a decoder without a mistake would have for each sample, and compares it. If that isn't without a wrong value, the table or the script has a mistake, and nothing is decoded either.
 - Two texts are equal if every letter is, spaces and small and capital letters too. A number is compared as the text that the CPS shows. No tolerance (plan: "as exact text or exact number. No tolerance, no trimming and no letter case ignored").
 - A tick is `true` or `false`, never a text.
 - Something that is missing in the output (list, field, column, record, member) is a wrong value, and so is something that is there and not expected (plan: "that there are **no more** records or members than expected").
 - A field for which fewer than two different values were compared, in all samples together, counts as not checked (plan, last sentence of the pass rule). It doesn't change passed or not passed; the report lists it.
-- The decoder is run on each file by itself, in a new empty folder, with the file under the name `file.rdt`. These are wrong values, and the sample then has no others: the file is missing; its SHA-256 isn't the one of the record; the decoder refuses it; it ends with a code other than 0; it hasn't ended after 300 seconds; it wrote nothing; what it wrote isn't a JSON object of the described form, or has a key twice.
+- The decoder is run on each file by itself, in a new empty folder, with the file under the name `file.rdt`. These are wrong values, and the sample then has no others: the decoder refuses the file; it ends with a code other than 0; it hasn't ended after 300 seconds; it wrote nothing; what it wrote isn't a JSON object of the described form, or has a key twice.
 
 ## Where the expected value comes from
 
@@ -38,7 +42,7 @@ What the text about the decoder's output, the layout or the decoder says is no s
 
 ### The open samples and the rules
 
-`check-test.py` makes this comparison with all open samples of the three builds that have pictures, and fails if there is one difference or one box that nobody has read. The files that another build has opened and exported are compared with the pictures of the main build as well. Its output has the number of pictures compared, for each field with a rule of its own and for all others together. Left out of it are only the fields that change because another field of the same window was set (the value before is no expectation then; the picture is taken as it is):
+`check-test.py` makes this comparison with all open samples of the three builds that have pictures, and with the first set by the procedure for held-back samples, and fails if there is one difference or one box that nobody has read. The files that another build has opened and exported are compared with the pictures of the main build as well. Its output has the number of pictures compared, for each field with a rule of its own and for all others together. Left out of it are only the fields that change because another field of the same window was set (the value before is no expectation then; the picture is taken as it is):
 
 | field | changes with |
 |---|---|
@@ -48,6 +52,25 @@ What the text about the decoder's output, the layout or the decoder says is no s
 | 5Tone Setting: Information Decoding Response | Information Function Option |
 | Alarm Setting: Analog Emergency ID | Analog ENI Type Select |
 | DTMF Setting: PTT ID Pause Time[s] | Auto Reset Time[s] |
+
+### Pictures that show a window after a click
+
+Every picture of a window opened again was taken after the script that made the samples had clicked into its boxes, to copy their texts (`texts` in the record). In nearly all pictures that changes nothing: 63,062 fields that a record of the first set or of the open samples of the main build names under `same` have the same value in the picture before OK, but two. A click can change another field, though. One such picture is no rule. The expected value is what the window shows when it is opened. A picture is not used for a field, and the field is in `changed-by-a-click.tsv`, only if one of these two signs is there:
+
+| sign | what is expected | why | where |
+|---|---|---|---|
+| The record names the field under `same` (it looked as before OK), but the picture before OK shows another value. The pictures before OK have to be there for all windows of the sample | what the picture before OK shows | the record compared the field when the window had just been opened, before the clicks; so the change came between that and the picture | Channel: Talk Around(Simplex) in `wanted-08-alias-37` and `random-13-30`: the export has `On`, it is ticked before OK, and not ticked in the picture. In both the box Transmit Frequency was used last, and the two frequencies differ. In `random-11-32` and `random-16-32` it was used last too, the frequencies are equal, and the tick is there |
+| A contact has Call Type `All Call` in the export and another one in the picture, and the box TG/DMR ID was used last | Call Type, TG/DMR ID and Call Alert as the window shows this exported line, by the tables below | with `All Call` this box is grey and can't be used; that it was used shows that the picture has a state after a change of the Call Type | Digital Contact List 1 in `edited-02-0`, in all three builds: the picture has `Group Call`, an empty box with the caret in it, and `None`. Before OK it has `All Call` and a grey ID; the export has `All Call` and an ID. All other pictures of a contact with `All Call` have it so, with a grey ID, for example `random-05-69` |
+
+In every other case a picture that differs from the rule counts, and is listed as such a difference.
+
+### Tables
+
+The tables of the windows Hot Key and 2Tone and the list of friends have pictures of their own. A sample can have many of them, and the numbers in their names run through all windows. So **the content says which table a picture shows**: the size of the picture and the lines between its columns. The number in the name, the order and the record are not used for that; if the record says something else, that is a trouble on the list. The number of a line is read in its first column. If one number can't be read, the lines above and below it say it, for they follow each other. If two pictures show the same line, both have to show the same; otherwise people look at both, and if they do differ the value isn't compared (N16).
+
+### When something can't be read, or is missing
+
+A place that can't be read never stops the rest. It goes to people, by itself: one box, one tick, one cell. If the file of a picture is damaged, or shows another window or table than the record says, all of its places go to people, who can answer `(not shown)`. If the record names a picture that isn't there, the window counts as not opened again. If an export is missing or damaged (no text at all, a broken end, lines without a number or with the same one), its list isn't compared, and neither is what a box shows of it (N15). A field that a step set, and that no picture shows afterwards, isn't compared if no export has it (N19). Each missing, damaged or strange file is in `troubles.tsv`; the values that aren't compared are in the report of the check.
 
 ### Fields named in a record under `other`, `changed` or `passed_over`
 
@@ -106,14 +129,18 @@ Departure 15: only for a field, or a condition of a field, that `unknown_when` o
 | the same for Channel: DTMF ID, 2Tone ID and 5Tone ID | the exported list has lines, but not the one with the number in the cell |
 | the same for Hot Key: Content | the cell has a number other than 0, and the exported list of the messages or of the state information has no such line |
 | "if it names a line that doesn't exist in list Channel and the line has no members" (Zone: B Channel) | the exported name of the channel isn't in the exported channels any more, and the cell with the members of this zone is empty |
-| "if it has `A` and X is B ...: no picture shows that" | the cells of the exported line: the field has A, and every other part of the condition is there too. If one part can't be found in the cells, the condition isn't met. This is for Channel: Squelch Mode, DMR MODE and Talk Around(Simplex), for Call Alert in both lists of contacts, and for Hot Key: Digi Call Type. Whether it is true that no picture shows it isn't asked here |
+| "if it has `A` and X is B ...: no picture shows that" | the cells of the exported line: the field has A, and every other part of the condition is there too. If one part can't be found in the cells, the condition isn't met. This is for Channel: Squelch Mode, DMR MODE and Talk Around(Simplex), for Call Alert in both lists of contacts, and for Hot Key: Digi Call Type. Whether it is true that no picture shows it isn't asked here. See "By the code or the text that the condition names" below |
 | "in line 1, if the file has no record of it" (AM Air: Name) | the record: line 1 of the list was deleted and not written again afterwards, and the export lists a line 1 all the same (`edit-am-delete-1`, `edit-am-delete-1-2`) |
 | "if there is no zone" | the export has no zone |
 | "in line k, if there is no line k in list Channel" (Hot Key, column 6) | the exported channels have no line k |
 | "... or its number of letters doesn't fit" (AES, Encryption Key) | the record: the window was confirmed and no key typed (N10) |
 | "... has the code 0 and the text n9 isn't empty" (5Tone, Information Function Name) | a function name was typed into this record, and the picture shows the option Squelch Off |
 
-Conditions about something that only the file has are never accepted, because no export, record or picture can show them: "if the code ... isn't one of those given", "has none of the codes", "if there is a control character", "is too large for 3 figures", "has more than 7 figures", "if one of the bytes behind it isn't 0". If the decoder says "unknown" for one of them, it is a wrong value.
+**By the code or the text that the condition names.** A condition is met if the export, the record or a picture shows the code or the text that it names; never by the decoder alone. If none of them shows it, the "unknown" is a wrong value. This matters for DMR MODE in the condition of Talk Around(Simplex): "Channel: DMR MODE ... is 0 (DMO/simplex)". The condition names the code 0, and the export has this code in column 45. So the export shows that it is met, with Simplex `On` and with `Off`. With `Off` the window has another word for the same code, `Repeater`; that doesn't change it. The value stays listed with its sample and counts as not solved, not as right.
+
+The check as it was frozen refused this: in its first run over the first set it called 3 such values in main and 1 in each of the other two builds wrong (`random-02` line 2, `random-03` line 3, `random-22` line 2; `random-03` line 3). The reason was a mistake in the check. It compared the word that the window shows for the line with the name that the condition has behind the code. It was changed because of what the export shows and what section 15 says, and was asked and confirmed before the second freeze. All other conditions in this table were looked at in the same way: in each of them the export has the very text that the condition names (Channel Type, Squelch Mode, Optional Signal, CTCSS/DCS Decode, Simplex, Call Type, Call Alert, Call Object, Digi Call Type), so nothing else changed.
+
+Conditions about something that only the file has are never accepted, because no export, record or picture can show them: "if the code ... isn't one of those given", "has none of the codes", "if there is a control character", "is too large for 3 figures", "has more than 7 figures", "if one of the bytes behind it isn't 0". If the decoder says "unknown" for one of them, it is a wrong value. This holds too where the export has a text that no sample had before, as APRS, column 52, in the first set: "if the code isn't one of those given" names no code, and the export has the letter and not the code. Otherwise every value that the layout doesn't know would be excused by not knowing it.
 
 ## Reasons for "not compared"
 
@@ -135,44 +162,45 @@ This list is closed (departure 15). Each case is counted in the report, and name
 | N12 | untouched, and no picture or export of an open sample shows it untouched; only the survey names it |
 | N13 | the export has a text here that no rule turns into the words of the window, and the window was not opened again |
 | N14 | the export has a cell for which no picture of an open sample shows what the window makes of it, and the window was not opened again |
+| N15 | the CPS exported no such list, or its file cannot be read |
+| N16 | two pictures of the same place show different things, also to those who read them |
+| N17 | the table was changed, and the record has no picture of it afterwards |
+| N18 | metres shown as feet: 0.3048 m to a foot and the figure 3.28084 give different numbers, and no picture shows this one |
+| N19 | the sample set the field, or one that changes it, and no picture shows the window afterwards |
 
-N8 can't occur in a held-back sample: there the table isn't finished as long as something is unread.
+N8 can't occur in a held-back sample: there the table isn't finished as long as something is unread. N15 to N17 and N19 don't occur in any sample so far.
 
 ## Fields that have a rule of their own
 
-"Pictures" is the number of pictures of windows opened again, in the open samples of the three builds that have them, that show the case. In all of them the window shows what the rule says.
+"Pictures" is the number of pictures of windows opened again that show the case, in the open samples of the three builds that have them; behind a `+` those of the first set, all three builds together. In all of them the window shows what the rule says.
 
 ### Channel
 
 | field | the cell of the export | the window shows | pictures | no picture shows; taken over from |
 |---|---|---|---|---|
-| DTMF ID, 2Tone ID, 5Tone ID (columns 16, 17, 18) | the number of a line that the list DTMFEncode, 2ToneEncode or 5ToneEncode has | this number | 820 for each, as `single-channel-2Tone_ID-a-0` | |
-| | any number, and the list is empty | an empty box | 199 for each, as `single-channel-APRS_RX-a-0`, `needed-channel-08-0` | |
+| DTMF ID, 2Tone ID, 5Tone ID (columns 16, 17, 18) | the number of a line that the list DTMFEncode, 2ToneEncode or 5ToneEncode has | this number | 820 + 124 for DTMF ID, 820 + 142 for each of the others, as `single-channel-2Tone_ID-a-0` | |
+| | any number, and the list is empty | an empty box | 199 for each, + 18 for DTMF ID, as `single-channel-APRS_RX-a-0`, `needed-channel-08-0` | |
 | | a number that the list doesn't have, though it has others | the first line of the list | none | the same case of R5toneBot and 2TONE Decode; before OK also in `wanted-08-c-entered-38` |
-| R5toneBot, R5ToneEot (columns 47, 48) | n, and 5ToneEncode has the line n + 1: this column counts from 0 | n + 1 | 799 and 801, as `single-channel-2TONE_Decode-a-0` | |
+| R5toneBot, R5ToneEot (columns 47, 48) | n, and 5ToneEncode has the line n + 1: this column counts from 0 | n + 1 | 799 and 801, + 142 for each, as `single-channel-2TONE_Decode-a-0` | |
 | | 100 | `customize` | 7 and 6, as `single-channel-R5toneBot-b-0`, `single-channel-R5ToneEot-b-0`, `wanted-08-b-36` | |
 | | any, and 5ToneEncode is empty | `customize` | 199, as `single-channel-APRS_RX-a-0` | |
 | | a line that isn't there, in front of the first one | the first line of the list | 14 and 13, as `wanted-08-alias-35`, `wanted-08-amateur-36`, `wanted-08-e-35` | |
 | | a line that isn't there, behind the first one | the first line of the list | none | a line in front of the first one, the row above |
 | 2TONE Decode (column 34) | the number of a line that the table 2Tone decode has | this number | 14, as `single-channel-2TONE_Decode-a-0` and `-b-0` | |
-| | 0, or a line that isn't there, and the table has others | its first line | 806 with 0, as `wanted-08-b-35`, `wanted-08-e-35` | any other number: from 0 |
-| | any, and the table is empty | an empty box | 199, as `needed-channel-08-0` | |
+| | 0, or a line that isn't there, and the table has others | its first line | 806 + 108 with 0, as `wanted-08-b-35`, `wanted-08-e-35` | any other number: from 0 |
+| | any, and the table is empty | an empty box | 199 + 34, as `needed-channel-08-0`, `edited-01-9` | |
 | Decode Tone, Encode Tone (columns 7, 8) | `Off` | no box. The text is `Off` | 774 and 779, as `single-channel-2Tone_ID-b-0` | |
-| Squelch Mode (column 14) | a mode with `Optional Signal` in its name; column 15 (Optional Signal) is `Off` | `Carrier` | `wanted-08-c-35`, `wanted-08-commercial-8-35`: D-Digital, `CTC/DCS\|Optional Signal` and `CTC/DCS&Optional Signal` | `Optional Signal`, and the other three channel types: from these two. The survey fits: the last three modes are offered only with an Optional Signal |
+| Squelch Mode (column 14) | a mode with `Optional Signal` in its name; column 15 (Optional Signal) is `Off` | `Carrier` | 2 + 6. D-Digital: `wanted-08-c-35`, `random-06-30` with `CTC/DCS\|Optional Signal`, `wanted-08-commercial-8-35`, `random-20-30` with `CTC/DCS&Optional Signal`. A-Analog: `edited-07-12` with `CTC/DCS&Optional Signal`. A+D TX A: `edited-04-12` with `Optional Signal` | D+A TX D: from the other three. The survey fits: the last three modes are offered only with an Optional Signal |
 | | not `Carrier`, column 15 isn't `Off` or the mode is `CTCSS/DCS`; column 7 (CTCSS/DCS Decode) is `Off` | not compared, N14 | none | |
-| | any other | the cell | 1,017, as `wanted-08-a-35`, `wanted-08-amateur-35`, `wanted-08-b-35`, `wanted-08-b-37`, `single-channel-Squelch_Mode-a-0` | a mode with a channel type that no picture has it with: from the same mode in another channel type. For `CTCSS/DCS` with Optional Signal `Off` on D-Digital: from the other three types |
-| DMR MODE (columns 45, 36) | 0 with column 36 (Simplex) `Off`; or 1 with `Off` | `Repeater` | 115 and 113, as `single-channel-APRS_RX-a-0` and `-b-0` | |
-| | 0 with `On` | `DMO/simplex` | 729, as `single-channel-2Tone_ID-a-0` | |
-| | 2 with `On` | `DCDM/Double Slot` | 28, as `single-channel-DMR_MODE-a-0` | |
-| | 3 with `On` | `DCDM TS split` | 34, as `single-channel-DMR_MODE-b-0` | |
+| | any other | the cell | 1,017 + 136, as `wanted-08-a-35`, `wanted-08-amateur-35`, `wanted-08-b-35`, `wanted-08-b-37`, `single-channel-Squelch_Mode-a-0` | a mode with a channel type that no picture has it with: from the same mode in another channel type. `CTCSS/DCS` with Optional Signal `Off` is shown with all four types, D-Digital in `random-11-32` |
+| DMR MODE (columns 45, 36) | 0 with column 36 (Simplex) `Off`; or 1 with `Off` | `Repeater` | 115 + 19 and 113 + 20, as `single-channel-APRS_RX-a-0` and `-b-0` | |
+| | 0 with `On` | `DMO/simplex` | 729 + 29, as `single-channel-2Tone_ID-a-0` | |
+| | 2 with `On` | `DCDM/Double Slot` | 28 + 36, as `single-channel-DMR_MODE-a-0` | |
+| | 3 with `On` | `DCDM TS split` | 34 + 38, as `single-channel-DMR_MODE-b-0` | |
 | | 1 with `On`, 2 or 3 with `Off` | not compared, N14 | none; no open sample has it | |
-| Talk Around(Simplex) (column 31) | `Off` | not ticked | 1,000 | |
-| | `On`, D-Digital | ticked | 16, as `pair-12-a-0`, `single-channel-Talk_Around_Simplex-a-0` and `-b-0` | with DMR MODE 2 or 3: from 0 and 1 |
-| | `On`, A-Analog, and DMR MODE isn't `DMO/simplex` | ticked | `wanted-08-d-36`, `wanted-08-amateur-36` | with DMR MODE 3; and the types A+D TX A and D+A TX D: from these two |
-| | `On`, not D-Digital, and DMR MODE is `DMO/simplex` | not compared, N14 | one, `wanted-08-alias-37`, and it doesn't decide | see below |
-| Band Width (column 6) | as the cell | as the cell | 1,019 | `25K` is only shown with A-Analog (194 pictures). With the other three types: from A-Analog |
-
-In `wanted-08-alias-37` the tick isn't there, although the export has `On` and the record names the field under `same`, as in the picture before OK, `wanted-08-alias-entered-44`, where it is ticked. Between the opening of the window and the picture a box of the same window was clicked to read its text, and the same thing happens before OK in `wanted-08-amateur-entered-38` and `-39`. So this picture doesn't show for certain what the window says when it is opened. The sample itself is compared with its picture, as every picture is; for lines without a picture the case isn't compared.
+| Talk Around(Simplex) (column 31) | `Off` | not ticked | 1,000 + 93 | |
+| | `On` | ticked, with every channel type and every DMR MODE | D-Digital: 16 + 5, as `pair-12-a-0`, `single-channel-Talk_Around_Simplex-a-0`, `random-09-30`. A-Analog: `wanted-08-d-36`, `wanted-08-amateur-36`, + 19, as `edited-10-9` and `random-01-31` (0 with Simplex `On`), `random-02-31` (0 with `Off`), `random-23-30` (1), `edited-06-1` (2), `random-04-31` (3). A+D TX A: + 13, as `edited-04-12` and `random-09-32` (0 with `On`), `random-03-32` (0 with `Off`), `edited-05-12` (2), `random-14-32` (3). D+A TX D: + 11, as `random-16-30` (0 with `On`), `random-04-30` (1), `random-08-30` (2), `random-15-32` (3) | A+D TX A with 1; D+A TX D with 0 and Simplex `Off`; D-Digital with 2: from all the others. Two pictures show it not ticked, `wanted-08-alias-37` and `random-13-30`: see "Pictures that show a window after a click" |
+| Band Width (column 6) | as the cell | as the cell | 1,019 + 142 | `25K` is only shown with A-Analog (194 + 48 pictures). With the other three types: from A-Analog |
 
 No picture shows Channel VFO A or B, lines 4001 and 4002. For all fields of the window they are taken over from the other channels.
 
@@ -184,16 +212,18 @@ No picture shows Channel VFO A or B, lines 4001 and 4002. For all fields of the 
 
 | field | the cell of the export | the window shows | pictures | no picture shows; taken over from |
 |---|---|---|---|---|
-| Contact/Talk Groups: Call Alert (column 4) | any, Call Type `Private Call` | the cell | 29, as `wanted-08-alias-67`, `wanted-08-alias-68` | |
-| | `None` | `None` | 55 with `Group Call`, 8 with `All Call`, as `single-contact-Name-a-0`, `wanted-08-a-66` | |
-| | `Online Alert`, `Group Call` | `None` | 25, as `single-contact-Call_Alert-a-0`, `wanted-08-b-68` | |
+| Contact/Talk Groups: Call Alert (column 4) | any, Call Type `Private Call` | the cell | 29 + 55, as `wanted-08-alias-67`, `wanted-08-alias-68` | |
+| | `None` | `None` | 55 + 30 with `Group Call`, 8 + 27 with `All Call`, as `single-contact-Name-a-0`, `wanted-08-a-66` | |
+| | `Online Alert`, `Group Call` | `None` | 25 + 15, as `single-contact-Call_Alert-a-0`, `wanted-08-b-68` | |
 | | another choice with `Group Call`; not `None` with `All Call` | not compared, N14 | none | |
-| Digital Contact List 1: Call Alert (column 9) | the same four cases | the same | 108; 47 and 1; 7, as `wanted-17-window-1`, `wanted-08-amateur-72`; none | |
-| Zone: B Channel (columns 8, 2, 3) | a name | the name | 119, as `single-zone-B_Channel-a-0` | |
+| Digital Contact List 1: Call Alert (column 9) | the first three of these cases | the same | 108 + 39; 47 + 40 and 1 + 15; 7 + 17, as `wanted-17-window-1`, `wanted-08-amateur-72` | |
+| | `Online Alert`, `All Call` | `None` | + 9, as `random-05-69`, `random-07-70`, `random-16-70`, `random-17-71`, `random-23-70`; not counted `edited-02-0`, a state after a click | |
+| | another choice with `Group Call`; `Ring` or `Online Reminder` with `All Call` | not compared, N14 | none | |
+| Zone: B Channel (columns 8, 2, 3) | a name | the name | 119 + 118, as `single-zone-B_Channel-a-0` | |
 | | empty, and the zone has members | the first member | 12, as `wanted2-02-a-after-01`, `wanted2-03-b-after-00`, `wanted2-04-b-after-10` | |
 | GPS Roaming: Zone (column 1) | n, and the zone n + 1 is there: this column counts from 0 | the name of zone n + 1 | 415, as `single-gpsdeg-East_or_West-a-0` | |
 | | n, and there is no zone n + 1 | an empty box | 37, as `wanted-08-a-60`, `wanted-08-alias-59`, `wanted-08-alias-60` | |
-| GPS Roaming: Radius (column 10) | metres | with Distance Unit `Inch System` feet: metres times 3.28084, rounded half up; otherwise the cell. If the unit isn't known: not compared | notes, number 9: "1000 meters became 3281 feet"; all pictures of the window | |
+| GPS Roaming: Radius (column 10) | metres | with Distance Unit `Inch System` feet: metres divided by 0.3048, rounded half up; otherwise the cell. If the unit isn't known: not compared (N2). If metres times 3.28084 gives another number: not compared (N18) | notes, number 9: "1000 meters became 3281 feet"; 79 pictures in feet, open samples and first set. They say: rounded, not cut off, and between 3.2808394 (`random-17-56`) and 3.2808418 (`random-10-56`) feet to a metre. The foot of the standards (1 foot is 0.3048 m) and the usual figure 3.28084 both fit, shorter figures don't | the two give different numbers for 46 of the numbers up to 30000, such as 12500; no picture shows one of them |
 
 ### Hot Key
 
@@ -202,8 +232,8 @@ The keys are shown in one table; every cell in a picture of it is compared, for 
 | field | the cell of the export | the window shows | pictures | no picture shows; taken over from |
 |---|---|---|---|---|
 | Digi Call Type (column 8) | `Group Call`, `Person Call` or `All Call`, and column 4 (Call Object) is `Off` | `Off` | `wanted-03-contact-a-keys-0`, lines 2 and 5: `Group Call` | `Person Call` and `All Call`: from `Group Call` |
-| | `Call Tip`, `Hot Text`, `State Information` | the cell, whatever the Call Object is | 56, of them without a Call Object `wanted-08-c-keys-0`, line 11, and `wanted-08-b-keys-0` | |
-| | any other | the cell | 28 with a call, as `wanted-04-a-keys-0`; `Off` in more than 2,200 cells | |
+| | `Call Tip`, `Hot Text`, `State Information` | the cell, whatever the Call Object is | 56 + 96, of them without a Call Object `wanted-08-c-keys-0`, line 11, and `wanted-08-b-keys-0` | |
+| | any other | the cell | 28 + 17 with a call, as `wanted-04-a-keys-0`; `Off` in more than 2,200 cells | |
 | Content (column 9) | 0 | `Off` | more than 2,300 cells, as `wanted-04-a-keys-0` | |
 | | n, Digi Call Type `Hot Text` | the text of line n of Prefabricated SMS | 9, as `wanted-04-d-keys-0`, `cell-hotkey-content-2-40-1-table` | |
 | | n, Digi Call Type `State Information` | the text of line n of the state information | 9, as `wanted-04-d-keys-0`, `cell-hotkey-content-4-40-1-table` | |
@@ -532,7 +562,7 @@ Fields of these lists that only the window has:
 The CPS draws its texts with one font, and always in the same way. `anytone-rdt-d578uv-expect-letters.json` has the picture of each letter, column by column, taken from open samples whose text the export or the record gives, and for each window the places of its fields. The script draws a text with these letters and compares it with the field, dot by dot, in all three colours. It takes the text only if every dot is equal and no other text gives the same dots. It never takes the nearest one. If a dot is different, a letter isn't in the file, or two texts would look the same, the field goes to `unread.tsv`.
 
 - Black letters on white, grey letters on white (greyed out) and white letters on blue (chosen) are read in the same way.
-- A box that is too narrow for its text shows only its beginning. Then the text has to be one that this box can show, by the exports or the list of its choices, and only one of them may begin so.
+- A box that is too narrow for its text shows only its beginning. Then the text has to be one that this box can show, by the exports or the list of its choices, and only one of them may begin so. If several do, and the export has one of them in the cell behind this box, it is that one.
 - A tick is read only if its box looks exactly like a ticked or an empty one.
 - A box with several lines (Prefabricated SMS: Content) is read line by line, 16 dots each. Where a line ends, the text of the record says whether there is a space. It has to have the same letters otherwise.
 - Next to CTCSS/DCS Decode and Encode, the box for the tone is there only if the choice beside it isn't `Off`. Where there is no frame of a box, the text of the field is `Off`; the box beside it has to say so too.
@@ -540,15 +570,15 @@ The CPS draws its texts with one font, and always in the same way. `anytone-rdt-
 
 ### By people
 
-You get `unread.tsv`: the name of a picture and of a field. The picture is `pictures/<name>.png`; the name of the field is `Window: Field`.
+You get `to-read.tsv`: the name of a picture, the name of a field, an empty column for the text, and the SHA-256 of the picture. The picture is `pictures/<name>.png`; the name of the field is `Window: Field`. Each build has its own form and its own folder of pictures: the builds have pictures with the same names, and the SHA-256 says which one was read. A reading with the SHA-256 of another picture isn't used, and is listed.
 
 1. Open the picture as it is, then enlarge it without smoothing, four times or more. The title of the window is the part of the name in front of the colon; `Optional Setting` has tabs, there it is the tab.
 2. Find the label with the name of the field. The value is in the box to the right of it. In tables the name says `line k`: the row whose first column shows k. In the list of friends k counts from the top. In the tables of the Hot Key window the first column shows k; the name of the column stands above it. In a box with several lines, write the lines one behind the other, with a space between them if the next word would not have fitted into the line.
-3. Write one line into your table: picture, field, text, with a tab between them. Copy the first two from `unread.tsv`.
-4. Write exactly what stands there, with small and capital letters, also if it looks misspelt (one list has `Transpond+Backgound`). Don't correct, don't guess, don't look at other files, don't ask the other reader.
-5. An empty box is `(empty)`. A tick is `[x]`, a box without one `[ ]`. Grey text counts like black. White text on blue is only marked.
+3. Write the text into the third column. Leave the other columns as they are. A tab stands between the columns.
+4. Write exactly what stands there, with small and capital letters, also if it looks misspelt (one list has `Transpond+Backgound`). Don't correct, don't guess, don't look at other files, don't ask the other reader. If the place is too narrow for the text, write what can be seen of it.
+5. An empty box is `(empty)`. A tick is `[x]`, a box without one `[ ]`. Grey text counts like black. White text on blue is only marked. If the picture doesn't have this place at all, because it shows another window or fewer lines, write `(not shown)`.
 6. Look twice at: `0` (narrow) and `O` (round), `1`, `l`, `I` and `|`, `5` and `S`, `8` and `B`, `VV` and `W`, `rn` and `m`, `,` and `.`, `;` and `:`, `'` and `"`. Compare with the same letter elsewhere in the picture.
-7. If you can't tell, leave the line out. The script then says that it is missing.
+7. If you can't tell, leave the third column empty. The script then says that it is missing.
 
 ### Spaces
 

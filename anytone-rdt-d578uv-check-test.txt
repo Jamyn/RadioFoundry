@@ -4,27 +4,29 @@
 AnyTone D578UV .rdt: test of the check, with open samples
 
 SHA-256
-  237060c969ff0a949db2ca2b410856a8ab7734906963ebc972642ed182abe7de  anytone-rdt-d578uv-check.py
-  464a6bec4decf070714d07e1ff978afe63c872014e1b6a23f5e428658d942106  anytone-rdt-d578uv-expect.py
+  990b97bdd3b7c487c5dab825cecd30a8b516aa85cc5da035d63a5f816235e553  anytone-rdt-d578uv-check.py
+  0008835a7e3c39cbc553d4ea54bb2d608a4416cd8574fa45487005dd4d56fae4  anytone-rdt-d578uv-expect.py
   0fa5b59ce81191d932a85d2ebe41c29aebd949b4bf46a78ebb5aff9a59262ae9  anytone-rdt-d578uv-expect-letters.json
-  740f47101ce41cd144cdc5c81c20f85dd396ceb0d68956fd650ccf7edbf059c6  anytone-rdt-d578uv-check-test.py
+  dbe5716130e859c1897a5b33c2585a787f00bb9ea2c904804a96fa91b0184974  anytone-rdt-d578uv-check-test.py
   9b53f0f705114f2e4973047d6b06973b646b929a93574c91ce25a08566e45b2f  anytone-rdt-d578uv-layout.json
   a7204843ccd139c19b48a123eba58567e31ac55c65133d30b383e0d22e3115af  anytone-rdt-d578uv-decode.py
   3fb539f2136cacdf2e737df97584b95fd04c856eb60e52a9202c9108bb2f2f2a  untouched values (not published)
   c5fc27604f3d54383f63169a81d1196c94e812613140ac0d424f23923cf894c0  readings by eye (not published)
+  60de49b36d49b4b3c577c96271fcd4ae61a6375bd54752abb93ffd0a5324b996  readings by eye, first set (not published)
 
 == All open samples of every build ==
 The plan asks that the check passes on them. Where it does not, the decoder and the CPS differ; the check is not adapted to that.
 
-main, table 13b8eb08775c40c68a823857ee791d3024f24c5bcf608557912e96d580ba508f
+main, table 5e902256eb2744d4bb0bde60c6bede3337ede53a601559c1780cb93c37ec6d9f
     4200 samples, 4200 of them without a wrong value
     17449768 values compared, 0 wrong
     159613 values unknown and not solved
     717273 values not compared
     0 samples where the decoder has notes
+  ok      main: no sample left out, no missing or strange file, no reading that is not used
     0 values of pictures that neither the script nor anybody has read
     0 values where the script and the reading by eye differ
-    227763 expected values compared with the picture that shows the same field: 111986 from an export, 11768 from a rule for a field that can differ from its cell, 104009 of fields that nobody touched; in 681 fields
+    227764 expected values compared with the picture that shows the same field: 111986 from an export, 11769 from a rule for a field that can differ from its cell, 104009 of fields that nobody touched; in 681 fields
         Channel: 2TONE Decode: 667
         Channel: 2Tone ID: 667
         Channel: 5Tone ID: 667
@@ -33,7 +35,7 @@ main, table 13b8eb08775c40c68a823857ee791d3024f24c5bcf608557912e96d580ba508f
         Channel: R5ToneEot: 667
         Channel: R5toneBot: 667
         Channel: Squelch Mode: 667
-        Channel: Talk Around(Simplex): 666
+        Channel: Talk Around(Simplex): 667
         Contact/Talk Groups: Call Alert: 100
         Digital Contact List 1: Call Alert: 145
         GPS Roaming: Radius: 347
@@ -87,17 +89,18 @@ main, table 13b8eb08775c40c68a823857ee791d3024f24c5bcf608557912e96d580ba508f
         line 8, Hot Key: Digi Call Type: 98
         line 9, Hot Key: Content: 98
         line 9, Hot Key: Digi Call Type: 98
-  ok      no expected value of main differs from a picture: 227763 compared, 0 differ
+  ok      no expected value of main differs from a picture: 227764 compared, 0 differ
   ok      every picture of main is read
     11 fields with fewer than two different values, so not checked: 5Tone information: number of records, APRS, column 63, APRS: number of records, APRS: place, Channel, column 28, Friend List: place, GPSRoaming: number of records, HotKey_HotKey: number of records, HotKey_QuickCall: number of records, Other: Language, ScanList, column 5
   ok      the check passes on all of main: exit code 0
 
-second, table 250ec466ce341e7b0eb7769e01ffd27fff942d216c8e8edb7a8678936fc2e758
+second, table 475e9694cf73be59fbf942e9db92cad2fbe6eb86d46038399179401e41e61caa
     1424 samples, 1424 of them without a wrong value
     4273965 values compared, 0 wrong
     42580 values unknown and not solved
     108191 values not compared
     0 samples where the decoder has notes
+  ok      second: no sample left out, no missing or strange file, no reading that is not used
     0 values of pictures that neither the script nor anybody has read
     0 values where the script and the reading by eye differ
     46284 expected values compared with the picture that shows the same field: 21261 from an export, 2279 from a rule for a field that can differ from its cell, 22744 of fields that nobody touched; in 531 fields
@@ -120,12 +123,13 @@ second, table 250ec466ce341e7b0eb7769e01ffd27fff942d216c8e8edb7a8678936fc2e758
     131 fields with fewer than two different values, so not checked: 5Tone information: number of records, APRS, column 100, APRS, column 101, APRS, column 102, APRS, column 103, APRS, column 104, APRS, column 105, APRS, column 106, APRS, column 107, APRS, column 108, APRS, column 109, APRS, column 11, APRS, column 110, APRS, column 111, APRS, column 112, APRS, column 113, APRS, column 114, APRS, column 115, APRS, column 116, APRS, column 117, APRS, column 118, APRS, column 119, APRS, column 120, APRS, column 121, APRS, column 122, APRS, column 123, APRS, column 124, APRS, column 125, APRS, column 126, APRS, column 127, APRS, column 128, APRS, column 129, APRS, column 130, APRS, column 131, APRS, column 132, APRS, column 133, APRS, column 134, APRS, column 135, APRS, column 136, APRS, column 137, APRS, column 138, APRS, column 139, APRS, column 140, APRS, column 141, APRS, column 142, APRS, column 143, APRS, column 144, APRS, column 145, APRS, column 146, APRS, column 147, APRS, column 148, APRS, column 149, APRS, column 150, APRS, column 151, APRS, column 152, APRS, column 153, APRS, column 154, APRS, column 155, APRS, column 156, APRS, column 157, APRS, column 158, APRS, column 159, APRS, column 44, APRS, column 45, APRS, column 56, APRS, column 63, APRS, column 64, APRS, column 65, APRS, column 66, APRS, column 67, APRS, column 68, APRS, column 69, APRS, column 7, APRS, column 70, APRS, column 71, APRS, column 72, APRS, column 73, APRS, column 74, APRS, column 75, APRS, column 76, APRS, column 77, APRS, column 78, APRS, column 79, APRS, column 80, APRS, column 81, APRS, column 82, APRS, column 83, APRS, column 84, APRS, column 85, APRS, column 86, APRS, column 87, APRS, column 88, APRS, column 89, APRS, column 90, APRS, column 91, APRS, column 92, APRS, column 93, APRS, column 94, APRS, column 95, APRS, column 96, APRS, column 97, APRS, column 98, APRS, column 99, APRS: East or West Hemisphere, APRS: North or South, APRS: number of records, APRS: place, Channel, column 28, Friend List: number of records, GPSRoaming: number of records, Hot Key: Call Object, Hot Key: Call Type, Hot Key: Content, Hot Key: Digi Call Type, Hot Key: Mode, HotKey_HotKey, column 1, HotKey_HotKey, column 3, HotKey_HotKey, column 4, HotKey_HotKey, column 5, HotKey_HotKey, column 7, HotKey_HotKey, column 8, HotKey_HotKey, column 9, HotKey_HotKey: number of records, HotKey_QuickCall, column 1, HotKey_QuickCall, column 2, HotKey_QuickCall: number of records, Other: Language, Power-on: Power-on Display, line 1, Power-on: Power-on Display, line 2, Record: Record Function, ScanList, column 5
   ok      the check passes on all of second: exit code 0
 
-control, table 730cd721c2c824a171fb613aa473f436fd38a47bd1cfb1f237e27a10fc25fbc7
+control, table b8d4c19ca1aff96df12cafb287408ed80f4de102515c8bf01b86432acb68d6b7
     292 samples, 292 of them without a wrong value
     896522 values compared, 0 wrong
     8851 values unknown and not solved
     45588 values not compared
     0 samples where the decoder has notes
+  ok      control: no sample left out, no missing or strange file, no reading that is not used
     0 values of pictures that neither the script nor anybody has read
     0 values where the script and the reading by eye differ
     9129 expected values compared with the picture that shows the same field: 5342 from an export, 968 from a rule for a field that can differ from its cell, 2819 of fields that nobody touched; in 361 fields
@@ -144,12 +148,13 @@ control, table 730cd721c2c824a171fb613aa473f436fd38a47bd1cfb1f237e27a10fc25fbc7
     605 fields with fewer than two different values, so not checked: 2Tone Setting: 1st Tone Duration[s], 2Tone Setting: 2nd Tone Duration[s], 2Tone Setting: Auto Reset Time[s], 2Tone Setting: Gap Time[ms], 2Tone Setting: Long Tone Duration[s], 2Tone Setting: Side Tone, 5Tone Setting: 5TONE Dec Units 1, 5Tone Setting: 5TONE Dec Units 2, 5Tone Setting: 5TONE Dec Units 3, 5Tone Setting: 5TONE Dec Units 4, 5Tone Setting: 5TONE Dec Units 5, 5Tone Setting: 5TONE Dec Units 6, 5Tone Setting: 5TONE Dec Units 7, 5Tone Setting: Auto Reset Time[s], 5Tone Setting: BOT Encode ID, 5Tone Setting: BOT Standard, 5Tone Setting: BOT Time Of Tone[ms], 5Tone Setting: Decode Standard, 5Tone Setting: Decode Time[ms], 5Tone Setting: Decoding Response, 5Tone Setting: Disp AnyId, 5Tone Setting: EOT Encode ID, 5Tone Setting: EOT Standard, 5Tone Setting: EOT Time Of Tone[ms], 5Tone Setting: First Tone Length[ms], 5Tone Setting: Information Decoding Response, 5Tone Setting: Information Function Name, 5Tone Setting: Information Function Option, 5Tone Setting: Information ID, 5Tone Setting: PTT ID Pause Time[s], 5Tone Setting: Pretime[ms], 5Tone Setting: Self ID, 5Tone Setting: Side Tone, 5Tone Setting: Stop Time Length[ms], 5Tone Setting: Time Of Decode Tone[ms], 5Tone Setting: Time-Lapse After Encode[ms], 5Tone information: number of records, AM/FM: AM VFO/MEM, AM/FM: AM Work Channel, AM/FM: AM/FM Function, AM/FM: Am SqLevel, AM/FM: AmOffset, AM/FM: FM Monitor, AM/FM: FM VFO/MEM, AM/FM: FM Work Channel, APRS, column 0, APRS, column 1, APRS, column 10, APRS, column 100, APRS, column 101, APRS, column 102, APRS, column 103, APRS, column 104, APRS, column 105, APRS, column 106, APRS, column 107, APRS, column 108, APRS, column 109, APRS, column 11, APRS, column 110, APRS, column 111, APRS, column 112, APRS, column 113, APRS, column 114, APRS, column 115, APRS, column 116, APRS, column 117, APRS, column 118, APRS, column 119, APRS, column 12, APRS, column 120, APRS, column 121, APRS, column 122, APRS, column 123, APRS, column 124, APRS, column 125, APRS, column 126, APRS, column 127, APRS, column 128, APRS, column 129, APRS, column 13, APRS, column 130, APRS, column 131, APRS, column 132, APRS, column 133, APRS, column 134, APRS, column 135, APRS, column 136, APRS, column 137, APRS, column 138, APRS, column 139, APRS, column 14, APRS, column 140, APRS, column 141, APRS, column 142, APRS, column 143, APRS, column 144, APRS, column 145, APRS, column 146, APRS, column 147, APRS, column 148, APRS, column 149, APRS, column 15, APRS, column 150, APRS, column 151, APRS, column 152, APRS, column 153, APRS, column 154, APRS, column 155, APRS, column 156, APRS, column 157, APRS, column 158, APRS, column 159, APRS, column 16, APRS, column 160, APRS, column 161, APRS, column 162, APRS, column 163, APRS, column 164, APRS, column 165, APRS, column 166, APRS, column 167, APRS, column 168, APRS, column 169, APRS, column 17, APRS, column 170, APRS, column 171, APRS, column 172, APRS, column 173, APRS, column 174, APRS, column 175, APRS, column 176, APRS, column 18, APRS, column 19, APRS, column 2, APRS, column 20, APRS, column 21, APRS, column 22, APRS, column 23, APRS, column 24, APRS, column 25, APRS, column 26, APRS, column 27, APRS, column 28, APRS, column 29, APRS, column 30, APRS, column 31, APRS, column 32, APRS, column 33, APRS, column 34, APRS, column 35, APRS, column 36, APRS, column 37, APRS, column 38, APRS, column 39, APRS, column 4, APRS, column 40, APRS, column 41, APRS, column 42, APRS, column 43, APRS, column 44, APRS, column 45, APRS, column 46, APRS, column 47, APRS, column 48, APRS, column 49, APRS, column 5, APRS, column 50, APRS, column 51, APRS, column 52, APRS, column 53, APRS, column 54, APRS, column 55, APRS, column 56, APRS, column 57, APRS, column 6, APRS, column 61, APRS, column 62, APRS, column 63, APRS, column 64, APRS, column 65, APRS, column 66, APRS, column 67, APRS, column 68, APRS, column 69, APRS, column 7, APRS, column 70, APRS, column 71, APRS, column 72, APRS, column 73, APRS, column 74, APRS, column 75, APRS, column 76, APRS, column 77, APRS, column 78, APRS, column 79, APRS, column 8, APRS, column 80, APRS, column 81, APRS, column 82, APRS, column 83, APRS, column 84, APRS, column 85, APRS, column 86, APRS, column 87, APRS, column 88, APRS, column 89, APRS, column 9, APRS, column 90, APRS, column 91, APRS, column 92, APRS, column 93, APRS, column 94, APRS, column 95, APRS, column 96, APRS, column 97, APRS, column 98, APRS, column 99, APRS: APRS Auto TX Interval[s], APRS: APRS Map Icon, APRS: APRS Symbol Table, APRS: APRS TG 1, APRS: APRS TG 2, APRS: APRS TG 3, APRS: APRS TG 4, APRS: APRS TG 5, APRS: APRS TG 6, APRS: APRS TG 7, APRS: APRS TG 8, APRS: APRS TX Tone, APRS: Ana AprsTx, APRS: AprsDisTime, APRS: Call Type 1, APRS: Call Type 2, APRS: Call Type 3, APRS: Call Type 4, APRS: Call Type 5, APRS: Call Type 6, APRS: Call Type 7, APRS: Call Type 8, APRS: Digipeater Path, APRS: East or West Hemisphere, APRS: Enter Your Sending Text, APRS: ITEM, APRS: Latitude, APRS: Longitude, APRS: MESSAGE, APRS: MIC-E, APRS: Manual TX Interval[s], APRS: NMEA REPORT, APRS: North or South, APRS: OBJECT, APRS: OTHER, APRS: PASS ALL, APRS: POSITION, APRS: Prewave Time[ms], APRS: Repeater Activation Delay[ms], APRS: Report Channel 1, APRS: Report Channel 2, APRS: Report Channel 3, APRS: Report Channel 4, APRS: Report Channel 5, APRS: Report Channel 6, APRS: Report Channel 7, APRS: Report Channel 8, APRS: Report Slot 1, APRS: Report Slot 2, APRS: Report Slot 3, APRS: Report Slot 4, APRS: Report Slot 5, APRS: Report Slot 6, APRS: Report Slot 7, APRS: Report Slot 8, APRS: STATUS REPORT, APRS: Support For Roaming, APRS: TOCALL, APRS: TOCALL SSID, APRS: Transmission Frequency1[MHz], APRS: Transmission Frequency2[MHz], APRS: Transmission Frequency3[MHz], APRS: Transmission Frequency4[MHz], APRS: Transmission Frequency5[MHz], APRS: Transmission Frequency6[MHz], APRS: Transmission Frequency7[MHz], APRS: Transmission Frequency8[MHz], APRS: Transmit Delay[ms], APRS: Transmit Power, APRS: WX REPORT, APRS: Your Call Sign, APRS: Your SSID, APRS: number of records, APRS: place, Alarm Setting: Analog Alarm Time[s], Alarm Setting: Analog Duration of RX[s], Alarm Setting: Analog Duration of TX[s], Alarm Setting: Analog ENI Type Select, Alarm Setting: Analog Emergency Cycle, Alarm Setting: Analog Emergency ID, Alarm Setting: Digital Alarm Time[s], Alarm Setting: Digital Duration of RX[s], Alarm Setting: Digital Duration of TX[s], Alarm Setting: Digital Emergency Cycle, Alarm Setting: Digital Emergency ENI Send Select, Alarm Setting: Digital TG/DMR ID, Alarm Setting: Receive Alarm, Alarm Setting: Work Alone Response, Alarm Setting: Work Alone Response Time, Alarm Setting: Work Alone Warning Time, Alert Tone 1: Call All Tone, Fifth Tone Frequency[Hz], Alert Tone 1: Call All Tone, Fifth Tone Period[10ms], Alert Tone 1: Call All Tone, First Tone Frequency[Hz], Alert Tone 1: Call All Tone, First Tone Period[10ms], Alert Tone 1: Call All Tone, Fourth Tone Frequency[Hz], Alert Tone 1: Call All Tone, Fourth Tone Period[10ms], Alert Tone 1: Call All Tone, Second Tone Frequency[Hz], Alert Tone 1: Call All Tone, Second Tone Period[10ms], Alert Tone 1: Call All Tone, Third Tone Frequency[Hz], Alert Tone 1: Call All Tone, Third Tone Period[10ms], Alert Tone 1: Call End Tone, Fifth Tone Frequency[Hz], Alert Tone 1: Call End Tone, Fifth Tone Period[10ms], Alert Tone 1: Call End Tone, First Tone Frequency[Hz], Alert Tone 1: Call End Tone, First Tone Period[10ms], Alert Tone 1: Call End Tone, Fourth Tone Frequency[Hz], Alert Tone 1: Call End Tone, Fourth Tone Period[10ms], Alert Tone 1: Call End Tone, Second Tone Frequency[Hz], Alert Tone 1: Call End Tone, Second Tone Period[10ms], Alert Tone 1: Call End Tone, Third Tone Frequency[Hz], Alert Tone 1: Call End Tone, Third Tone Period[10ms], Alert Tone: Ana Idle Channel Tone, Alert Tone: Call Alert, Alert Tone: Call Permit Tone, Fifth Tone Frequency[Hz], Alert Tone: Call Permit Tone, Fifth Tone Period[10ms], Alert Tone: Call Permit Tone, First Tone Frequency[Hz], Alert Tone: Call Permit Tone, First Tone Period[10ms], Alert Tone: Call Permit Tone, Fourth Tone Frequency[Hz], Alert Tone: Call Permit Tone, Fourth Tone Period[10ms], Alert Tone: Call Permit Tone, Second Tone Frequency[Hz], Alert Tone: Call Permit Tone, Second Tone Period[10ms], Alert Tone: Call Permit Tone, Third Tone Frequency[Hz], Alert Tone: Call Permit Tone, Third Tone Period[10ms], Alert Tone: Call Reset Tone, Fifth Tone Frequency[Hz], Alert Tone: Call Reset Tone, Fifth Tone Period[10ms], Alert Tone: Call Reset Tone, First Tone Frequency[Hz], Alert Tone: Call Reset Tone, First Tone Period[10ms], Alert Tone: Call Reset Tone, Fourth Tone Frequency[Hz], Alert Tone: Call Reset Tone, Fourth Tone Period[10ms], Alert Tone: Call Reset Tone, Second Tone Frequency[Hz], Alert Tone: Call Reset Tone, Second Tone Period[10ms], Alert Tone: Call Reset Tone, Third Tone Frequency[Hz], Alert Tone: Call Reset Tone, Third Tone Period[10ms], Alert Tone: Digi Call ResetTone, Alert Tone: Digi Idle Channel Tone, Alert Tone: Idle Channel Tone, Fifth Tone Frequency[Hz], Alert Tone: Idle Channel Tone, Fifth Tone Period[10ms], Alert Tone: Idle Channel Tone, First Tone Frequency[Hz], Alert Tone: Idle Channel Tone, First Tone Period[10ms], Alert Tone: Idle Channel Tone, Fourth Tone Frequency[Hz], Alert Tone: Idle Channel Tone, Fourth Tone Period[10ms], Alert Tone: Idle Channel Tone, Second Tone Frequency[Hz], Alert Tone: Idle Channel Tone, Second Tone Period[10ms], Alert Tone: Idle Channel Tone, Third Tone Frequency[Hz], Alert Tone: Idle Channel Tone, Third Tone Period[10ms], Alert Tone: Key Tone, Alert Tone: SMS Alert, Alert Tone: Startup Sound, Alert Tone: Talk Permit, Alert Tone: plug-in recording tone, Auto repeater: Auto Repeater(UHF), Auto repeater: Auto Repeater(VHF), Auto repeater: Auto Roaming at Fixed Time[m], Auto repeater: Max Freq Of Auto Repeater(UHF), Auto repeater: Max Freq Of Auto Repeater(VHF), Auto repeater: Min Freq Of Auto Repeater(UHF), Auto repeater: Min Freq Of Auto Repeater(VHF), Auto repeater: Out of Range Notify(Times), Auto repeater: Rep Cc Limit, Auto repeater: Rep Slot PathA, Auto repeater: Rep Slot PathB, Auto repeater: Repeater Check, Auto repeater: Repeater Check Reconnections, Auto repeater: Repeater Out of Range Notify, Auto repeater: Repeater check Interval Set, Auto repeater: Repeater mode, Auto repeater: Roaming Effect Wait[s], BT: BT + int mic, BT: BT + int spk, BT: BT Hold Time, BT: BT MIC Gain, BT: BT On/Off, BT: BT Ptt Hold, BT: BT RX Delay, BT: BT Spk Gain, BT: Backlight Duration, BT: Bt Synchronization ShutDown Host, BT: Bt Vol A, BT: Bt Vol B, BT: Handset Long Key1 P1, BT: Handset Long Key1 P2, BT: Handset Long Key1 P3, BT: Handset Long Key2 P1, BT: Handset Long Key2 P2, BT: Handset Long Key2 P3, BT: Handset Mic Gain, BT: Handset Short Key P1, BT: Handset Short Key P2, BT: Handset Short Key P3, BT: Ptt Sleep Time, BT: Rx Noise Reduction Level, BT: Tx Noise Reduction Level, BT: UpDn Kind, BT: VoxDelay, BT: VoxLevel, Channel, column 10, Channel, column 17, Channel, column 18, Channel, column 19, Channel, column 28, Channel, column 29, Channel, column 34, Channel, column 38, Channel, column 39, Channel, column 41, Channel, column 42, Channel, column 44, Channel, column 47, Channel, column 48, Channel, column 51, Channel: AES Digital Encryption, Channel: ARC4 Encryption Code, Channel: Analog APRS PTT Mode, Channel: Analog APRS Report Freq, Channel: Correct Frequency[Hz], Channel: Custom Scrambler, Channel: Digital APRS PTT Mode, Channel: Digital APRS Report Channel, Channel: Digital Encryption, Channel: Exclude Channel From Roaming, Channel: PTT ID, Channel: SMS Forbid, Channel: TX Interrupt, DTMF Setting: Auto Reset Time[s], DTMF Setting: D Code Pause, DTMF Setting: DTMF Interval Character, DTMF Setting: DTMF Self ID, DTMF Setting: DTMF Transmitting Time, DTMF Setting: Decoding Response, DTMF Setting: First Digit Time[ms], DTMF Setting: Group Code, DTMF Setting: M10, DTMF Setting: M11, DTMF Setting: M12, DTMF Setting: M13, DTMF Setting: M14, DTMF Setting: M15, DTMF Setting: M16, DTMF Setting: M4, DTMF Setting: M5, DTMF Setting: M6, DTMF Setting: M7, DTMF Setting: M8, DTMF Setting: M9, DTMF Setting: PTT ID, DTMF Setting: PTT ID Ending(EOT), DTMF Setting: PTT ID Pause Time[s], DTMF Setting: PTT ID Starting(BOT), DTMF Setting: Pretime[ms], DTMF Setting: Remotely Kill, DTMF Setting: Remotely Stun, DTMF Setting: Side Tone, DTMF Setting: Time-Lapse After Encode[ms], DTMFEncode, column 1, Digital Contact List 1: Call Type, Digital Func: Digital Monitor CC, Digital Func: Digital Monitor ID, Digital Func: Digital Remote Stun&Kill, Digital Func: Filter Own ID In MissCall, Digital Func: Group Call Hold Time, Digital Func: Manual Dial -Group TG Hold Time, Digital Func: Manual Dial -Private TG Hold Time, Digital Func: Monitor Slot Hold, Digital Func: Private Call Hold Time, Digital Func: Remote Monitor, Digital Func: SMS Format, Digital Func: TX preamble duration, Digital Func: Voice header repetitions, DigitalContactList, column 8, Display: A Channel Name Color, Display: A Zone Name Colour, Display: B Channel Name Color, Display: B Zone Name Colour, Display: Backlight Delay of TX[s], Display: Brightness, Display: CH Switching Keeps Last Caller, Display: Call Display Mode, Display: Call End Prompt Box, Display: Call Sign Display Color, Display: Date Display Format, Display: Display Channel Number, Display: Display Current Contact, Display: Display channel type, Display: Display color code, Display: Display time slot, Display: Last Caller, Display: Menu Exit Time[s], Display: Separate display, Display: Show Last Call On Launch, Display: Standby BK Picture, Display: Standby Char Color, Display: Time Display, Display: Volume Bar, Friend List: number of records, GPS/Ranging: Distance Unit, GPS/Ranging: GPS Roaming, GPS/Ranging: Get GPS Positioning, GPS/Ranging: Ranging Interval[s], GPS/Ranging: Time Zone, GPSRoaming: number of records, Hot Key: Call Object, Hot Key: Call Type, Hot Key: Content, Hot Key: Digi Call Type, Hot Key: Mode, HotKey_HotKey, column 1, HotKey_HotKey, column 3, HotKey_HotKey, column 4, HotKey_HotKey, column 5, HotKey_HotKey, column 6, HotKey_HotKey, column 7, HotKey_HotKey, column 8, HotKey_HotKey, column 9, HotKey_HotKey: number of records, HotKey_QuickCall, column 1, HotKey_QuickCall, column 2, HotKey_QuickCall: number of records, Key Function: Key Lock, Key Function: Keyboard Lock, Key Function: Long Key P1, Key Function: Long Key P2, Key Function: Long Key P3, Key Function: Long Key P4, Key Function: Long Key P5, Key Function: Long Key P6, Key Function: Long Key PA, Key Function: Long Key PB, Key Function: Long Key PC, Key Function: Long Key PD, Key Function: Long Key Push(CH selector), Key Function: Long Key Time[s], Key Function: Short Key P1, Key Function: Short Key P2, Key Function: Short Key P3, Key Function: Short Key P4, Key Function: Short Key P5, Key Function: Short Key P6, Key Function: Short Key PA, Key Function: Short Key PB, Key Function: Short Key PC, Key Function: Short Key PD, Key Function: Short Key Push(CH selector), Key Function: Side Key Lock, Other: Address Book Is Sent With Its Own Code, Other: Analog Call Hold Time[s], Other: Encryption Type, Other: Fan Open, Other: Frequency Step, Other: HandOpMode, Other: Language, Other: Microphone Speaker Path, Other: SQL Level(A), Other: SQL Level(B), Other: Speaker Mode, Other: TBST, Other: TOT, Other: TOT Predict, Other: TOT rekey time[s], Other: Weather Alarm, Other: Weather Channel, Power Save: Auto Shutdown, Power Save: Auto Shutdown Type, Power-on: Default Startup Channel, Power-on: Power-on Display, line 1, Power-on: Power-on Display, line 2, Power-on: Power-on Interface, Power-on: Startup Channel A, Power-on: Startup Channel B, Record: Record Function, STE: STE Type Of CTCSS, STE: STE When No Signal, STE: Ste Time, Scan List: Digi Group Hold Times, Scan List: Digi Pri Hold Times, ScanList, column 5, Talk Alias Settings: Alias Data Format, Talk Alias Settings: Alias Display Priority, VFO Scan: VFO Scan End Freq(UHF), VFO Scan: VFO Scan End Freq(VHF), VFO Scan: VFO Scan Start Freq(UHF), VFO Scan: VFO Scan Start Freq(VHF), VFO Scan: VFO Scan Type, Volume/Audio: Ana Mic Gain, Volume/Audio: Digi Mic Gain, Volume/Audio: Enhanced Sound Quality, Volume/Audio: Maximum Volume, Work Mode: VF/MR(A), Work Mode: VF/MR(B)
   ok      the check passes on all of control: exit code 0
 
-opened-by-second, table 100d012257a006175d20823ca2df44502ad4163f858e0add5d827f010508dd15
+opened-by-second, table d4bafab8c10393e0521339b077d5acd20f2b26129141c9b070c8ec79bef5f570
     781 samples, 781 of them without a wrong value
     6574703 values compared, 0 wrong
     55487 values unknown and not solved
     478545 values not compared
     0 samples where the decoder has notes
+  ok      opened-by-second: no sample left out, no missing or strange file, no reading that is not used
     0 values of pictures that neither the script nor anybody has read
     0 values where the script and the reading by eye differ
     11584 expected values compared with the picture that shows the same field: 7239 from an export, 1084 from a rule for a field that can differ from its cell, 3261 of fields that nobody touched; in 358 fields
@@ -170,12 +175,13 @@ opened-by-second, table 100d012257a006175d20823ca2df44502ad4163f858e0add5d827f01
     503 fields with fewer than two different values, so not checked: 2Tone Setting: 1st Tone Duration[s], 2Tone Setting: 2nd Tone Duration[s], 2Tone Setting: Auto Reset Time[s], 2Tone Setting: Gap Time[ms], 2Tone Setting: Long Tone Duration[s], 2Tone Setting: Side Tone, 5Tone Setting: 5TONE Dec Units 1, 5Tone Setting: 5TONE Dec Units 2, 5Tone Setting: 5TONE Dec Units 3, 5Tone Setting: 5TONE Dec Units 4, 5Tone Setting: 5TONE Dec Units 5, 5Tone Setting: 5TONE Dec Units 6, 5Tone Setting: 5TONE Dec Units 7, 5Tone Setting: Auto Reset Time[s], 5Tone Setting: BOT Encode ID, 5Tone Setting: BOT Standard, 5Tone Setting: BOT Time Of Tone[ms], 5Tone Setting: Decode Standard, 5Tone Setting: Decode Time[ms], 5Tone Setting: Decoding Response, 5Tone Setting: Disp AnyId, 5Tone Setting: EOT Encode ID, 5Tone Setting: EOT Standard, 5Tone Setting: EOT Time Of Tone[ms], 5Tone Setting: First Tone Length[ms], 5Tone Setting: Information Decoding Response, 5Tone Setting: PTT ID Pause Time[s], 5Tone Setting: Pretime[ms], 5Tone Setting: Self ID, 5Tone Setting: Side Tone, 5Tone Setting: Stop Time Length[ms], 5Tone Setting: Time Of Decode Tone[ms], 5Tone Setting: Time-Lapse After Encode[ms], 5Tone information: number of records, AM/FM: AM VFO/MEM, AM/FM: AM Work Channel, AM/FM: AM/FM Function, AM/FM: Am SqLevel, AM/FM: AmOffset, AM/FM: FM Monitor, AM/FM: FM VFO/MEM, AM/FM: FM Work Channel, APRS, column 0, APRS, column 1, APRS, column 10, APRS, column 103, APRS, column 109, APRS, column 11, APRS, column 111, APRS, column 115, APRS, column 12, APRS, column 121, APRS, column 127, APRS, column 13, APRS, column 133, APRS, column 139, APRS, column 14, APRS, column 145, APRS, column 15, APRS, column 151, APRS, column 157, APRS, column 16, APRS, column 160, APRS, column 161, APRS, column 162, APRS, column 163, APRS, column 164, APRS, column 165, APRS, column 166, APRS, column 167, APRS, column 168, APRS, column 169, APRS, column 17, APRS, column 170, APRS, column 171, APRS, column 172, APRS, column 173, APRS, column 174, APRS, column 175, APRS, column 176, APRS, column 18, APRS, column 19, APRS, column 2, APRS, column 20, APRS, column 21, APRS, column 22, APRS, column 23, APRS, column 24, APRS, column 25, APRS, column 26, APRS, column 27, APRS, column 28, APRS, column 29, APRS, column 30, APRS, column 31, APRS, column 32, APRS, column 33, APRS, column 34, APRS, column 35, APRS, column 36, APRS, column 37, APRS, column 38, APRS, column 39, APRS, column 4, APRS, column 40, APRS, column 41, APRS, column 42, APRS, column 43, APRS, column 44, APRS, column 45, APRS, column 46, APRS, column 47, APRS, column 49, APRS, column 5, APRS, column 51, APRS, column 52, APRS, column 53, APRS, column 56, APRS, column 57, APRS, column 6, APRS, column 61, APRS, column 62, APRS, column 63, APRS, column 67, APRS, column 7, APRS, column 73, APRS, column 79, APRS, column 8, APRS, column 85, APRS, column 9, APRS, column 91, APRS, column 97, APRS: APRS Auto TX Interval[s], APRS: APRS Map Icon, APRS: APRS Symbol Table, APRS: APRS TG 1, APRS: APRS TG 2, APRS: APRS TG 3, APRS: APRS TG 4, APRS: APRS TG 5, APRS: APRS TG 6, APRS: APRS TG 7, APRS: APRS TG 8, APRS: APRS TX Tone, APRS: Ana AprsTx, APRS: AprsDisTime, APRS: Call Type 1, APRS: Call Type 2, APRS: Call Type 3, APRS: Call Type 4, APRS: Call Type 5, APRS: Call Type 6, APRS: Call Type 7, APRS: Call Type 8, APRS: East or West Hemisphere, APRS: ITEM, APRS: Latitude, APRS: Longitude, APRS: MESSAGE, APRS: MIC-E, APRS: Manual TX Interval[s], APRS: NMEA REPORT, APRS: North or South, APRS: OBJECT, APRS: OTHER, APRS: PASS ALL, APRS: POSITION, APRS: Prewave Time[ms], APRS: Repeater Activation Delay[ms], APRS: Report Channel 1, APRS: Report Channel 2, APRS: Report Channel 3, APRS: Report Channel 4, APRS: Report Channel 5, APRS: Report Channel 6, APRS: Report Channel 7, APRS: Report Channel 8, APRS: Report Slot 1, APRS: Report Slot 2, APRS: Report Slot 3, APRS: Report Slot 4, APRS: Report Slot 5, APRS: Report Slot 6, APRS: Report Slot 7, APRS: Report Slot 8, APRS: STATUS REPORT, APRS: Support For Roaming, APRS: TOCALL SSID, APRS: Transmission Frequency1[MHz], APRS: Transmission Frequency2[MHz], APRS: Transmission Frequency3[MHz], APRS: Transmission Frequency4[MHz], APRS: Transmission Frequency5[MHz], APRS: Transmission Frequency6[MHz], APRS: Transmission Frequency7[MHz], APRS: Transmission Frequency8[MHz], APRS: Transmit Delay[ms], APRS: Transmit Power, APRS: WX REPORT, APRS: Your SSID, APRS: number of records, APRS: place, Alarm Setting: Analog Alarm Time[s], Alarm Setting: Analog Duration of RX[s], Alarm Setting: Analog Duration of TX[s], Alarm Setting: Analog ENI Type Select, Alarm Setting: Analog Emergency Cycle, Alarm Setting: Analog Emergency ID, Alarm Setting: Digital Alarm Time[s], Alarm Setting: Digital Duration of RX[s], Alarm Setting: Digital Duration of TX[s], Alarm Setting: Digital Emergency Cycle, Alarm Setting: Digital Emergency ENI Send Select, Alarm Setting: Digital TG/DMR ID, Alarm Setting: Receive Alarm, Alarm Setting: Work Alone Response, Alarm Setting: Work Alone Response Time, Alarm Setting: Work Alone Warning Time, Alert Tone 1: Call All Tone, Fifth Tone Frequency[Hz], Alert Tone 1: Call All Tone, Fifth Tone Period[10ms], Alert Tone 1: Call All Tone, First Tone Frequency[Hz], Alert Tone 1: Call All Tone, First Tone Period[10ms], Alert Tone 1: Call All Tone, Fourth Tone Frequency[Hz], Alert Tone 1: Call All Tone, Fourth Tone Period[10ms], Alert Tone 1: Call All Tone, Second Tone Frequency[Hz], Alert Tone 1: Call All Tone, Second Tone Period[10ms], Alert Tone 1: Call All Tone, Third Tone Frequency[Hz], Alert Tone 1: Call All Tone, Third Tone Period[10ms], Alert Tone 1: Call End Tone, Fifth Tone Frequency[Hz], Alert Tone 1: Call End Tone, Fifth Tone Period[10ms], Alert Tone 1: Call End Tone, First Tone Frequency[Hz], Alert Tone 1: Call End Tone, First Tone Period[10ms], Alert Tone 1: Call End Tone, Fourth Tone Frequency[Hz], Alert Tone 1: Call End Tone, Fourth Tone Period[10ms], Alert Tone 1: Call End Tone, Second Tone Frequency[Hz], Alert Tone 1: Call End Tone, Second Tone Period[10ms], Alert Tone 1: Call End Tone, Third Tone Frequency[Hz], Alert Tone 1: Call End Tone, Third Tone Period[10ms], Alert Tone: Ana Idle Channel Tone, Alert Tone: Call Alert, Alert Tone: Call Permit Tone, Fifth Tone Frequency[Hz], Alert Tone: Call Permit Tone, Fifth Tone Period[10ms], Alert Tone: Call Permit Tone, First Tone Frequency[Hz], Alert Tone: Call Permit Tone, First Tone Period[10ms], Alert Tone: Call Permit Tone, Fourth Tone Frequency[Hz], Alert Tone: Call Permit Tone, Fourth Tone Period[10ms], Alert Tone: Call Permit Tone, Second Tone Frequency[Hz], Alert Tone: Call Permit Tone, Second Tone Period[10ms], Alert Tone: Call Permit Tone, Third Tone Frequency[Hz], Alert Tone: Call Permit Tone, Third Tone Period[10ms], Alert Tone: Call Reset Tone, Fifth Tone Frequency[Hz], Alert Tone: Call Reset Tone, Fifth Tone Period[10ms], Alert Tone: Call Reset Tone, First Tone Frequency[Hz], Alert Tone: Call Reset Tone, First Tone Period[10ms], Alert Tone: Call Reset Tone, Fourth Tone Frequency[Hz], Alert Tone: Call Reset Tone, Fourth Tone Period[10ms], Alert Tone: Call Reset Tone, Second Tone Frequency[Hz], Alert Tone: Call Reset Tone, Second Tone Period[10ms], Alert Tone: Call Reset Tone, Third Tone Frequency[Hz], Alert Tone: Call Reset Tone, Third Tone Period[10ms], Alert Tone: Digi Call ResetTone, Alert Tone: Digi Idle Channel Tone, Alert Tone: Idle Channel Tone, Fifth Tone Frequency[Hz], Alert Tone: Idle Channel Tone, Fifth Tone Period[10ms], Alert Tone: Idle Channel Tone, First Tone Frequency[Hz], Alert Tone: Idle Channel Tone, First Tone Period[10ms], Alert Tone: Idle Channel Tone, Fourth Tone Frequency[Hz], Alert Tone: Idle Channel Tone, Fourth Tone Period[10ms], Alert Tone: Idle Channel Tone, Second Tone Frequency[Hz], Alert Tone: Idle Channel Tone, Second Tone Period[10ms], Alert Tone: Idle Channel Tone, Third Tone Frequency[Hz], Alert Tone: Idle Channel Tone, Third Tone Period[10ms], Alert Tone: Key Tone, Alert Tone: SMS Alert, Alert Tone: Startup Sound, Alert Tone: Talk Permit, Alert Tone: plug-in recording tone, Auto repeater: Auto Repeater(UHF), Auto repeater: Auto Repeater(VHF), Auto repeater: Auto Roaming at Fixed Time[m], Auto repeater: Max Freq Of Auto Repeater(UHF), Auto repeater: Max Freq Of Auto Repeater(VHF), Auto repeater: Min Freq Of Auto Repeater(UHF), Auto repeater: Min Freq Of Auto Repeater(VHF), Auto repeater: Out of Range Notify(Times), Auto repeater: Rep Cc Limit, Auto repeater: Rep Slot PathA, Auto repeater: Rep Slot PathB, Auto repeater: Repeater Check, Auto repeater: Repeater Check Reconnections, Auto repeater: Repeater Out of Range Notify, Auto repeater: Repeater check Interval Set, Auto repeater: Repeater mode, Auto repeater: Roaming Effect Wait[s], BT: BT + int mic, BT: BT + int spk, BT: BT Hold Time, BT: BT MIC Gain, BT: BT On/Off, BT: BT Ptt Hold, BT: BT RX Delay, BT: BT Spk Gain, BT: Backlight Duration, BT: Bt Synchronization ShutDown Host, BT: Bt Vol A, BT: Bt Vol B, BT: Handset Long Key1 P1, BT: Handset Long Key1 P2, BT: Handset Long Key1 P3, BT: Handset Long Key2 P1, BT: Handset Long Key2 P2, BT: Handset Long Key2 P3, BT: Handset Mic Gain, BT: Handset Short Key P1, BT: Handset Short Key P2, BT: Handset Short Key P3, BT: Ptt Sleep Time, BT: Rx Noise Reduction Level, BT: Tx Noise Reduction Level, BT: UpDn Kind, BT: VoxDelay, BT: VoxLevel, Channel, column 16, Channel, column 28, Channel, column 29, Channel, column 34, Channel, column 38, Channel, column 51, Channel: AES Digital Encryption, Channel: ARC4 Encryption Code, Channel: Analog APRS PTT Mode, Channel: Analog APRS Report Freq, Channel: Custom Scrambler, Channel: Digital Encryption, Channel: SMS Forbid, Channel: TX Interrupt, DTMF Setting: Auto Reset Time[s], DTMF Setting: D Code Pause, DTMF Setting: DTMF Interval Character, DTMF Setting: DTMF Self ID, DTMF Setting: DTMF Transmitting Time, DTMF Setting: Decoding Response, DTMF Setting: First Digit Time[ms], DTMF Setting: Group Code, DTMF Setting: M10, DTMF Setting: M11, DTMF Setting: M12, DTMF Setting: M13, DTMF Setting: M14, DTMF Setting: M15, DTMF Setting: M16, DTMF Setting: M4, DTMF Setting: M5, DTMF Setting: M6, DTMF Setting: M7, DTMF Setting: M8, DTMF Setting: M9, DTMF Setting: PTT ID, DTMF Setting: PTT ID Ending(EOT), DTMF Setting: PTT ID Pause Time[s], DTMF Setting: PTT ID Starting(BOT), DTMF Setting: Pretime[ms], DTMF Setting: Remotely Kill, DTMF Setting: Remotely Stun, DTMF Setting: Side Tone, DTMF Setting: Time-Lapse After Encode[ms], DTMFEncode, column 1, Digital Contact List 1: Call Type, Digital Func: Digital Monitor CC, Digital Func: Digital Monitor ID, Digital Func: Digital Remote Stun&Kill, Digital Func: Filter Own ID In MissCall, Digital Func: Group Call Hold Time, Digital Func: Manual Dial -Group TG Hold Time, Digital Func: Manual Dial -Private TG Hold Time, Digital Func: Monitor Slot Hold, Digital Func: Private Call Hold Time, Digital Func: Remote Monitor, Digital Func: SMS Format, Digital Func: TX preamble duration, Digital Func: Voice header repetitions, DigitalContactList, column 8, Display: A Channel Name Color, Display: A Zone Name Colour, Display: B Channel Name Color, Display: B Zone Name Colour, Display: Backlight Delay of TX[s], Display: Brightness, Display: CH Switching Keeps Last Caller, Display: Call Display Mode, Display: Call End Prompt Box, Display: Call Sign Display Color, Display: Date Display Format, Display: Display Channel Number, Display: Display Current Contact, Display: Display channel type, Display: Display color code, Display: Display time slot, Display: Last Caller, Display: Menu Exit Time[s], Display: Separate display, Display: Show Last Call On Launch, Display: Standby BK Picture, Display: Standby Char Color, Display: Time Display, Display: Volume Bar, Frequency Mode, Frequency Mode: number, Frequency Mode: range, Friend List: number of records, GPS/Ranging: Distance Unit, GPS/Ranging: GPS Roaming, GPS/Ranging: Get GPS Positioning, GPS/Ranging: Ranging Interval[s], GPS/Ranging: Time Zone, GPSRoaming: number of records, Hot Key: Call Object, Hot Key: Call Type, Hot Key: Content, Hot Key: Digi Call Type, Hot Key: Mode, HotKey_HotKey, column 1, HotKey_HotKey, column 3, HotKey_HotKey, column 4, HotKey_HotKey, column 5, HotKey_HotKey, column 7, HotKey_HotKey, column 8, HotKey_HotKey, column 9, HotKey_HotKey: number of records, HotKey_QuickCall, column 1, HotKey_QuickCall, column 2, HotKey_QuickCall: number of records, Key Function: Key Lock, Key Function: Keyboard Lock, Key Function: Long Key P1, Key Function: Long Key P2, Key Function: Long Key P3, Key Function: Long Key P4, Key Function: Long Key P5, Key Function: Long Key P6, Key Function: Long Key PA, Key Function: Long Key PB, Key Function: Long Key PC, Key Function: Long Key PD, Key Function: Long Key Push(CH selector), Key Function: Long Key Time[s], Key Function: Short Key P1, Key Function: Short Key P2, Key Function: Short Key P3, Key Function: Short Key P4, Key Function: Short Key P5, Key Function: Short Key P6, Key Function: Short Key PA, Key Function: Short Key PB, Key Function: Short Key PC, Key Function: Short Key PD, Key Function: Short Key Push(CH selector), Key Function: Side Key Lock, Other: Address Book Is Sent With Its Own Code, Other: Analog Call Hold Time[s], Other: Encryption Type, Other: Fan Open, Other: Frequency Step, Other: HandOpMode, Other: Language, Other: Microphone Speaker Path, Other: SQL Level(A), Other: SQL Level(B), Other: Speaker Mode, Other: TBST, Other: TOT, Other: TOT Predict, Other: TOT rekey time[s], Other: Weather Alarm, Other: Weather Channel, Power Save: Auto Shutdown, Power Save: Auto Shutdown Type, Power-on: Default Startup Channel, Power-on: Power-on Display, line 1, Power-on: Power-on Display, line 2, Power-on: Power-on Interface, Power-on: Startup Channel A, Power-on: Startup Channel B, Record: Record Function, STE: STE Type Of CTCSS, STE: STE When No Signal, STE: Ste Time, Scan List: Digi Group Hold Times, Scan List: Digi Pri Hold Times, ScanList, column 5, Talk Alias Settings: Alias Data Format, Talk Alias Settings: Alias Display Priority, VFO Scan: VFO Scan End Freq(UHF), VFO Scan: VFO Scan End Freq(VHF), VFO Scan: VFO Scan Start Freq(UHF), VFO Scan: VFO Scan Start Freq(VHF), VFO Scan: VFO Scan Type, Volume/Audio: Ana Mic Gain, Volume/Audio: Digi Mic Gain, Volume/Audio: Enhanced Sound Quality, Volume/Audio: Maximum Volume, Work Mode: VF/MR(A), Work Mode: VF/MR(B)
   ok      the check passes on all of opened-by-second: exit code 0
 
-opened-by-control, table dda83c97c769eca13b62f84738c4275f822b2bd1a5b16d3e788043222990f582
+opened-by-control, table 0727fe13828cc775f5b66368adc04cfcfbf098633bcbc36e98ae32ff74b11042
     781 samples, 781 of them without a wrong value
     6574703 values compared, 0 wrong
     55487 values unknown and not solved
     478545 values not compared
     0 samples where the decoder has notes
+  ok      opened-by-control: no sample left out, no missing or strange file, no reading that is not used
     0 values of pictures that neither the script nor anybody has read
     0 values where the script and the reading by eye differ
     11584 expected values compared with the picture that shows the same field: 7239 from an export, 1084 from a rule for a field that can differ from its cell, 3261 of fields that nobody touched; in 358 fields
@@ -197,6 +203,248 @@ opened-by-control, table dda83c97c769eca13b62f84738c4275f822b2bd1a5b16d3e7880432
   ok      the check passes on all of opened-by-control: exit code 0
 
 Read by eye: 684 values, in 547 fields.
+
+== The first set of held-back samples, by the procedure for held-back samples ==
+Every build by itself, without --open, with --count, the baselines not counted, every value read by eye given as both readings. Where the check does not pass, the decoder and the CPS differ.
+
+first-set/main, table 849153a1e30be94660f2333cd993f77ee4317c864ff0fa330dcfa7a9cbe6f379
+    36 samples, 21 of them without a wrong value
+    670827 values compared, 15 wrong
+    6851 values unknown and not solved
+    62804 values not compared
+    0 samples where the decoder has notes
+  ok      first-set/main without readings: no table, and people are asked for just what was read by eye: 1 values
+  ok      first-set/main: no sample left out, no missing or strange file, no reading that is not used
+    0 values of pictures that neither the script nor anybody has read
+    0 values where the script and the reading by eye differ
+    13562 expected values compared with the picture that shows the same field: 11221 from an export, 2331 from a rule for a field that can differ from its cell, 10 of fields that nobody touched; in 314 fields
+        Channel: 2TONE Decode: 88
+        Channel: 2Tone ID: 88
+        Channel: 5Tone ID: 88
+        Channel: DMR MODE: 88
+        Channel: DTMF ID: 88
+        Channel: R5ToneEot: 88
+        Channel: R5toneBot: 88
+        Channel: Squelch Mode: 88
+        Channel: Talk Around(Simplex): 88
+        Contact/Talk Groups: Call Alert: 81
+        Digital Contact List 1: Call Alert: 76
+        GPS Roaming: Radius: 76
+        GPS Roaming: Zone: 76
+        Zone: B Channel: 78
+        line 1, Hot Key: Content: 24
+        line 1, Hot Key: Digi Call Type: 24
+        line 10, Hot Key: Content: 24
+        line 10, Hot Key: Digi Call Type: 24
+        line 11, Hot Key: Content: 24
+        line 11, Hot Key: Digi Call Type: 24
+        line 12, Hot Key: Content: 24
+        line 12, Hot Key: Digi Call Type: 24
+        line 13, Hot Key: Content: 24
+        line 13, Hot Key: Digi Call Type: 24
+        line 14, Hot Key: Content: 24
+        line 14, Hot Key: Digi Call Type: 24
+        line 15, Hot Key: Content: 24
+        line 15, Hot Key: Digi Call Type: 24
+        line 16, Hot Key: Content: 24
+        line 16, Hot Key: Digi Call Type: 24
+        line 17, Hot Key: Content: 24
+        line 17, Hot Key: Digi Call Type: 24
+        line 18, Hot Key: Content: 24
+        line 18, Hot Key: Digi Call Type: 24
+        line 19, Hot Key: Content: 24
+        line 19, Hot Key: Digi Call Type: 24
+        line 2, Hot Key: Content: 24
+        line 2, Hot Key: Digi Call Type: 24
+        line 20, Hot Key: Content: 24
+        line 20, Hot Key: Digi Call Type: 24
+        line 21, Hot Key: Content: 24
+        line 21, Hot Key: Digi Call Type: 24
+        line 22, Hot Key: Content: 24
+        line 22, Hot Key: Digi Call Type: 24
+        line 23, Hot Key: Content: 24
+        line 23, Hot Key: Digi Call Type: 24
+        line 24, Hot Key: Content: 24
+        line 24, Hot Key: Digi Call Type: 24
+        line 3, Hot Key: Content: 24
+        line 3, Hot Key: Digi Call Type: 24
+        line 4, Hot Key: Content: 24
+        line 4, Hot Key: Digi Call Type: 24
+        line 5, Hot Key: Content: 24
+        line 5, Hot Key: Digi Call Type: 24
+        line 6, Hot Key: Content: 24
+        line 6, Hot Key: Digi Call Type: 24
+        line 7, Hot Key: Content: 24
+        line 7, Hot Key: Digi Call Type: 24
+        line 8, Hot Key: Content: 24
+        line 8, Hot Key: Digi Call Type: 24
+        line 9, Hot Key: Content: 24
+        line 9, Hot Key: Digi Call Type: 24
+  ok      no expected value of first-set/main differs from a picture: 13562 compared, 0 differ
+  ok      every picture of first-set/main is read
+    17 fields with fewer than two different values, so not checked: 5Tone information: number of records, APRS, column 44, APRS, column 45, APRS, column 56, APRS, column 63, APRS: number of records, APRS: place, Channel, column 28, Channel, column 34, GPSRoaming: number of records, Hot Key: Content, HotKey_HotKey, column 9, HotKey_HotKey: number of records, HotKey_QuickCall, column 2, HotKey_QuickCall: number of records, Other: Language, ScanList, column 5
+    wrong: APRS, column 52: unknown, but the layout does not name it, or nothing shows that its condition is met, 15 values in 15 samples, for example edited-10
+  FAILED  the check passes on all of first-set/main: exit code 1
+
+first-set/second, table e1a7d206225aa12a7db0881220bc64c99d4e8c270e62444f48f6efe676e15a20
+    12 samples, 7 of them without a wrong value
+    207719 values compared, 5 wrong
+    2078 values unknown and not solved
+    19098 values not compared
+    0 samples where the decoder has notes
+  ok      first-set/second without readings: no table, and people are asked for just what was read by eye: 1 values
+  ok      first-set/second: no sample left out, no missing or strange file, no reading that is not used
+    0 values of pictures that neither the script nor anybody has read
+    0 values where the script and the reading by eye differ
+    3768 expected values compared with the picture that shows the same field: 3134 from an export, 634 from a rule for a field that can differ from its cell, 0 of fields that nobody touched; in 311 fields
+        Channel: 2TONE Decode: 27
+        Channel: 2Tone ID: 27
+        Channel: 5Tone ID: 27
+        Channel: DMR MODE: 27
+        Channel: DTMF ID: 27
+        Channel: R5ToneEot: 27
+        Channel: R5toneBot: 27
+        Channel: Squelch Mode: 27
+        Channel: Talk Around(Simplex): 27
+        Contact/Talk Groups: Call Alert: 23
+        Digital Contact List 1: Call Alert: 22
+        GPS Roaming: Radius: 19
+        GPS Roaming: Zone: 19
+        Zone: B Channel: 20
+        line 1, Hot Key: Content: 6
+        line 1, Hot Key: Digi Call Type: 6
+        line 10, Hot Key: Content: 6
+        line 10, Hot Key: Digi Call Type: 6
+        line 11, Hot Key: Content: 6
+        line 11, Hot Key: Digi Call Type: 6
+        line 12, Hot Key: Content: 6
+        line 12, Hot Key: Digi Call Type: 6
+        line 13, Hot Key: Content: 6
+        line 13, Hot Key: Digi Call Type: 6
+        line 14, Hot Key: Content: 6
+        line 14, Hot Key: Digi Call Type: 6
+        line 15, Hot Key: Content: 6
+        line 15, Hot Key: Digi Call Type: 6
+        line 16, Hot Key: Content: 6
+        line 16, Hot Key: Digi Call Type: 6
+        line 17, Hot Key: Content: 6
+        line 17, Hot Key: Digi Call Type: 6
+        line 18, Hot Key: Content: 6
+        line 18, Hot Key: Digi Call Type: 6
+        line 19, Hot Key: Content: 6
+        line 19, Hot Key: Digi Call Type: 6
+        line 2, Hot Key: Content: 6
+        line 2, Hot Key: Digi Call Type: 6
+        line 20, Hot Key: Content: 6
+        line 20, Hot Key: Digi Call Type: 6
+        line 21, Hot Key: Content: 6
+        line 21, Hot Key: Digi Call Type: 6
+        line 22, Hot Key: Content: 6
+        line 22, Hot Key: Digi Call Type: 6
+        line 23, Hot Key: Content: 6
+        line 23, Hot Key: Digi Call Type: 6
+        line 24, Hot Key: Content: 6
+        line 24, Hot Key: Digi Call Type: 6
+        line 3, Hot Key: Content: 6
+        line 3, Hot Key: Digi Call Type: 6
+        line 4, Hot Key: Content: 6
+        line 4, Hot Key: Digi Call Type: 6
+        line 5, Hot Key: Content: 6
+        line 5, Hot Key: Digi Call Type: 6
+        line 6, Hot Key: Content: 6
+        line 6, Hot Key: Digi Call Type: 6
+        line 7, Hot Key: Content: 6
+        line 7, Hot Key: Digi Call Type: 6
+        line 8, Hot Key: Content: 6
+        line 8, Hot Key: Digi Call Type: 6
+        line 9, Hot Key: Content: 6
+        line 9, Hot Key: Digi Call Type: 6
+  ok      no expected value of first-set/second differs from a picture: 3768 compared, 0 differ
+  ok      every picture of first-set/second is read
+    24 fields with fewer than two different values, so not checked: 5Tone information: number of records, AM/FM: AM VFO/MEM, APRS, column 44, APRS, column 45, APRS, column 56, APRS, column 63, APRS: number of records, APRS: place, Auto repeater: Auto Roaming Start Condition, Channel, column 28, Channel, column 29, Channel, column 34, Channel: AES Digital Encryption, Frequency Mode, Frequency Mode: number, Frequency Mode: range, GPSRoaming: number of records, Hot Key: Content, HotKey_HotKey, column 9, HotKey_HotKey: number of records, HotKey_QuickCall, column 2, HotKey_QuickCall: number of records, Other: Language, ScanList, column 5
+    wrong: APRS, column 52: unknown, but the layout does not name it, or nothing shows that its condition is met, 5 values in 5 samples, for example edited-10
+  FAILED  the check passes on all of first-set/second: exit code 1
+
+first-set/control, table e1a7d206225aa12a7db0881220bc64c99d4e8c270e62444f48f6efe676e15a20
+    12 samples, 7 of them without a wrong value
+    207719 values compared, 5 wrong
+    2078 values unknown and not solved
+    19098 values not compared
+    0 samples where the decoder has notes
+  ok      first-set/control without readings: no table, and people are asked for just what was read by eye: 1 values
+  ok      first-set/control: no sample left out, no missing or strange file, no reading that is not used
+    0 values of pictures that neither the script nor anybody has read
+    0 values where the script and the reading by eye differ
+    3768 expected values compared with the picture that shows the same field: 3134 from an export, 634 from a rule for a field that can differ from its cell, 0 of fields that nobody touched; in 311 fields
+        Channel: 2TONE Decode: 27
+        Channel: 2Tone ID: 27
+        Channel: 5Tone ID: 27
+        Channel: DMR MODE: 27
+        Channel: DTMF ID: 27
+        Channel: R5ToneEot: 27
+        Channel: R5toneBot: 27
+        Channel: Squelch Mode: 27
+        Channel: Talk Around(Simplex): 27
+        Contact/Talk Groups: Call Alert: 23
+        Digital Contact List 1: Call Alert: 22
+        GPS Roaming: Radius: 19
+        GPS Roaming: Zone: 19
+        Zone: B Channel: 20
+        line 1, Hot Key: Content: 6
+        line 1, Hot Key: Digi Call Type: 6
+        line 10, Hot Key: Content: 6
+        line 10, Hot Key: Digi Call Type: 6
+        line 11, Hot Key: Content: 6
+        line 11, Hot Key: Digi Call Type: 6
+        line 12, Hot Key: Content: 6
+        line 12, Hot Key: Digi Call Type: 6
+        line 13, Hot Key: Content: 6
+        line 13, Hot Key: Digi Call Type: 6
+        line 14, Hot Key: Content: 6
+        line 14, Hot Key: Digi Call Type: 6
+        line 15, Hot Key: Content: 6
+        line 15, Hot Key: Digi Call Type: 6
+        line 16, Hot Key: Content: 6
+        line 16, Hot Key: Digi Call Type: 6
+        line 17, Hot Key: Content: 6
+        line 17, Hot Key: Digi Call Type: 6
+        line 18, Hot Key: Content: 6
+        line 18, Hot Key: Digi Call Type: 6
+        line 19, Hot Key: Content: 6
+        line 19, Hot Key: Digi Call Type: 6
+        line 2, Hot Key: Content: 6
+        line 2, Hot Key: Digi Call Type: 6
+        line 20, Hot Key: Content: 6
+        line 20, Hot Key: Digi Call Type: 6
+        line 21, Hot Key: Content: 6
+        line 21, Hot Key: Digi Call Type: 6
+        line 22, Hot Key: Content: 6
+        line 22, Hot Key: Digi Call Type: 6
+        line 23, Hot Key: Content: 6
+        line 23, Hot Key: Digi Call Type: 6
+        line 24, Hot Key: Content: 6
+        line 24, Hot Key: Digi Call Type: 6
+        line 3, Hot Key: Content: 6
+        line 3, Hot Key: Digi Call Type: 6
+        line 4, Hot Key: Content: 6
+        line 4, Hot Key: Digi Call Type: 6
+        line 5, Hot Key: Content: 6
+        line 5, Hot Key: Digi Call Type: 6
+        line 6, Hot Key: Content: 6
+        line 6, Hot Key: Digi Call Type: 6
+        line 7, Hot Key: Content: 6
+        line 7, Hot Key: Digi Call Type: 6
+        line 8, Hot Key: Content: 6
+        line 8, Hot Key: Digi Call Type: 6
+        line 9, Hot Key: Content: 6
+        line 9, Hot Key: Digi Call Type: 6
+  ok      no expected value of first-set/control differs from a picture: 3768 compared, 0 differ
+  ok      every picture of first-set/control is read
+    24 fields with fewer than two different values, so not checked: 5Tone information: number of records, AM/FM: AM VFO/MEM, APRS, column 44, APRS, column 45, APRS, column 56, APRS, column 63, APRS: number of records, APRS: place, Auto repeater: Auto Roaming Start Condition, Channel, column 28, Channel, column 29, Channel, column 34, Channel: AES Digital Encryption, Frequency Mode, Frequency Mode: number, Frequency Mode: range, GPSRoaming: number of records, Hot Key: Content, HotKey_HotKey, column 9, HotKey_HotKey: number of records, HotKey_QuickCall, column 2, HotKey_QuickCall: number of records, Other: Language, ScanList, column 5
+    wrong: APRS, column 52: unknown, but the layout does not name it, or nothing shows that its condition is met, 5 values in 5 samples, for example edited-10
+  FAILED  the check passes on all of first-set/control: exit code 1
+
+Read by eye: 3 values, in 1 fields.
 
 == The check passes when everything is right ==
 Sample wanted-08-b. For this and the next parts, 0 values of its table that are known to differ were set to what the decoder says.
@@ -312,6 +560,153 @@ Each time the exit code has to be 1, and the altered value among those named as 
               3 no value here
   ok      no copy is left over
 
+== Several pictures of tables in one sample ==
+  ok      first-set-main: 24 samples have more than one, and all of them have lines of 2Tone, Decode
+  ok      first-set-second: 6 samples have more than one, and all of them have lines of 2Tone, Decode
+  ok      first-set-control: 6 samples have more than one, and all of them have lines of 2Tone, Decode
+  ok      the pictures of 2Tone, Decode and of the first table exchanged: the same table of expected values: 2 troubles noted
+  ok      those of 2Tone, Decode and of the last table of the keys exchanged: the same table of expected values: 2 troubles noted
+  ok      the numbers of three lines of 2Tone, Decode cannot be read: the same table of expected values: 0 troubles noted
+  ok      a table more, which the record does not name: the same table of expected values: 2 troubles noted
+  ok      a picture of a window among the tables: the same table of expected values: 1 troubles noted
+
+== One unreadable value in each kind of picture ==
+Sample random-23 of the first set, by itself, made as a held-back sample is made. A few red dots are drawn into one place of a picture; no text of the CPS has them.
+  ok      without any damage the table is made
+  ok      2tone/, line 1, a box (2Tone Setting: 1st Tone Duration[s]): it alone is listed; when two have read it the table is the same as without the damage
+  ok      2tone/, line 1, a tick (2Tone Setting: Side Tone): it alone is listed; when two have read it the table is the same as without the damage
+  ok      5tone/, line 1, a box (5Tone Setting: Auto Reset Time[s]): it alone is listed; when two have read it the table is the same as without the damage
+  ok      5tone/, number of the record (5Tone Setting: Information ID NO.): it alone is listed; when two have read it the table is the same as without the damage
+  ok      aes/, line 1, a box (AES Encryption Code: Encryption Id): it alone is listed; when two have read it the table is the same as without the damage
+  ok      alarm/, line 1, a box (Alarm Setting: Analog Alarm Time[s]): it alone is listed; when two have read it the table is the same as without the damage
+  ok      alias/, line 1, a box (Talk Alias Settings: Alias Data Format): it alone is listed; when two have read it the table is the same as without the damage
+  ok      am/, line 1, a box (AM Air: Frequency[MHz]): it alone is listed; when two have read it the table is the same as without the damage
+  ok      aprs/, line 1, a box (APRS: APRS Auto TX Interval[s]): it alone is listed; when two have read it the table is the same as without the damage
+  ok      arc4/, line 1, a box (ARC4 Encryption Code: No.): it alone is listed; when two have read it the table is the same as without the damage
+  ok      book/, line 1, a box (Analog Address Book: Name): it alone is listed; when two have read it the table is the same as without the damage
+  ok      channel/, line 1, a box (Channel: 2TONE Decode): it alone is listed; when two have read it the table is the same as without the damage
+  ok      code/, line 1, a box (Encryption Code: Encryption Id): it alone is listed; when two have read it the table is the same as without the damage
+  ok      contact/, line 1, a box (Contact/Talk Groups: Call Alert): it alone is listed; when two have read it the table is the same as without the damage
+  ok      digital/, line 1, a box (Digital Contact List 1: Call Alert): it alone is listed; when two have read it the table is the same as without the damage
+  ok      dtmf/, line 1, a box (DTMF Setting: Auto Reset Time[s]): it alone is listed; when two have read it the table is the same as without the damage
+  ok      fm/, line 1, a box (FM: Frequency[MHz]): it alone is listed; when two have read it the table is the same as without the damage
+  ok      gpsdeg/, line 4, a box (GPS Roaming, tab ddd.ddddd: East or West): it alone is listed; when two have read it the table is the same as without the damage
+  ok      gpsroam/, line 1, a box (GPS Roaming: East or West): it alone is listed; when two have read it the table is the same as without the damage
+  ok      group/, line 1, a box (Receive Group Call List: Receive Group Name): it alone is listed; when two have read it the table is the same as without the damage
+  ok      offset/, line 1, a box (Auto Repeater Offset Frequencys: Offset Frequency[MHz]): it alone is listed; when two have read it the table is the same as without the damage
+  ok      optional/AM/FM, line 1, a box (AM/FM: AM VFO/MEM): it alone is listed; when two have read it the table is the same as without the damage
+  ok      optional/Alert Tone, line 1, a box (Alert Tone: Ana Idle Channel Tone): it alone is listed; when two have read it the table is the same as without the damage
+  ok      optional/Alert Tone 1, line 1, a box (Alert Tone 1: Call All Tone, Fifth Tone Frequency[Hz]): it alone is listed; when two have read it the table is the same as without the damage
+  ok      optional/Auto repeater, line 1, a box (Auto repeater: Auto Repeater A): it alone is listed; when two have read it the table is the same as without the damage
+  ok      optional/BT, line 1, a box (BT: BT + int mic): it alone is listed; when two have read it the table is the same as without the damage
+  ok      optional/Digital Func, line 1, a box (Digital Func: Digital Monitor): it alone is listed; when two have read it the table is the same as without the damage
+  ok      optional/Display, line 1, a box (Display: A Channel Name Color): it alone is listed; when two have read it the table is the same as without the damage
+  ok      optional/GPS/Ranging, line 1, a box (GPS/Ranging: Distance Unit): it alone is listed; when two have read it the table is the same as without the damage
+  ok      optional/Key Function, line 1, a box (Key Function: Forced Lock Key): it alone is listed; when two have read it the table is the same as without the damage
+  ok      optional/Other, line 1, a box (Other: Address Book Is Sent With Its Own Code): it alone is listed; when two have read it the table is the same as without the damage
+  ok      optional/Power Save, line 1, a box (Power Save: Auto Shutdown): it alone is listed; when two have read it the table is the same as without the damage
+  ok      optional/Power-on, line 1, a box (Power-on: Default Startup Channel): it alone is listed; when two have read it the table is the same as without the damage
+  ok      optional/Power-on, one letter (Power-on: Power-on Display, line 1): it alone is listed; when two have read it the table is the same as without the damage
+  ok      optional/Record, line 1, a box (Record: Record Function): it alone is listed; when two have read it the table is the same as without the damage
+  ok      optional/STE, line 1, a box (STE: STE Type Of CTCSS): it alone is listed; when two have read it the table is the same as without the damage
+  ok      optional/VFO Scan, line 1, a box (VFO Scan: VFO Scan End Freq(UHF)): it alone is listed; when two have read it the table is the same as without the damage
+  ok      optional/Volume/Audio, line 1, a box (Volume/Audio: Ana Mic Gain): it alone is listed; when two have read it the table is the same as without the damage
+  ok      optional/Work Mode, line 1, a box (Work Mode: Choose Working Mode): it alone is listed; when two have read it the table is the same as without the damage
+  ok      radioid/, line 1, a box (Radio ID List: Radio ID): it alone is listed; when two have read it the table is the same as without the damage
+  ok      roamch/, line 1, a box (Roaming Channel: Color Code): it alone is listed; when two have read it the table is the same as without the damage
+  ok      roamzone/, line 1, a box (Roaming Zone: Roaming Zone Name): it alone is listed; when two have read it the table is the same as without the damage
+  ok      scan/, line 1, a box (Scan List: Digi Group Hold Times): it alone is listed; when two have read it the table is the same as without the damage
+  ok      sms/, line 1, a box (Prefabricated SMS: Content): it alone is listed; when two have read it the table is the same as without the damage
+  ok      zone/, line 1, a box (Zone: A Channel): it alone is listed; when two have read it the table is the same as without the damage
+  ok      list of friends, an ID (line 1, Friend List: TG/DMR ID): it alone is listed; when two have read it the table is the same as without the damage
+  ok      table Hot Key, a cell (line 1, Hot Key: Mode): it alone is listed; when two have read it the table is the same as without the damage
+  ok      table Hot Key, a name (line 1, Hot Key: Call Object): it alone is listed; when two have read it the table is the same as without the damage
+  ok      table 2Tone, Decode, a cell (line 1, 2Tone decode: 1st Tone Frequency[Hz]): it alone is listed; when two have read it the table is the same as without the damage
+  ok      table State Information, a cell (line 1, Hot Key: State Information): it alone is listed; when two have read it the table is the same as without the damage
+  ok      97 places at the same time, in every picture of a window and in every kind of table: just these are listed: 97 listed
+  ok      the form to-read.tsv, filled in: the table is the same as without the damage: 0 listed
+  ok      the file of a picture is cut off: channel: all its places go to people; then the table is the same: 58 values listed, 1 troubles
+  ok      the same: 5Tone: all its places go to people; then the table is the same: 33 values listed, 1 troubles
+  ok      the same: table 2Tone, Decode: all its places go to people; then the table is the same: 64 values listed, 1 troubles
+  ok      the same: table Hot Key: all its places go to people; then the table is the same: 144 values listed, 1 troubles
+  ok      the same: list of friends: all its places go to people; then the table is the same: 22 values listed, 1 troubles
+  ok      it is empty: APRS: all its places go to people; then the table is the same: 78 values listed, 1 troubles
+  ok      there is no such file: channel: it is noted, and the table is made without it: 0 values listed, 1 troubles
+  ok      there is no such file: table 2Tone, Decode: it is noted, and the table is made without it: 0 values listed, 2 troubles
+  ok      there is no such file: list of friends: it is noted, and the table is made without it: 0 values listed, 1 troubles
+
+== Pictures that show a window after a click ==
+    first-set-main: edited-02-0, Digital Contact List 1: Call Type
+    first-set-main: edited-02-0, Digital Contact List 1: TG/DMR ID
+    first-set-main: edited-02-0, Digital Contact List 1: Call Alert
+    first-set-main: random-13-30, Channel: Talk Around(Simplex)
+  ok      first-set-main: what is expected there is what the window shows for the exported line: 4 fields
+    first-set-second: edited-02-0, Digital Contact List 1: Call Type
+    first-set-second: edited-02-0, Digital Contact List 1: TG/DMR ID
+    first-set-second: edited-02-0, Digital Contact List 1: Call Alert
+  ok      first-set-second: what is expected there is what the window shows for the exported line: 3 fields
+    first-set-control: edited-02-0, Digital Contact List 1: Call Type
+    first-set-control: edited-02-0, Digital Contact List 1: TG/DMR ID
+    first-set-control: edited-02-0, Digital Contact List 1: Call Alert
+  ok      first-set-control: what is expected there is what the window shows for the exported line: 3 fields
+
+== Files and folders that are not as they should be ==
+  ok      the check of this one sample, strict: it ends, and has a report: 1 wrong values
+  ok      the two baselines beside the samples: the same result as without
+  ok      another kind of file beside them: the same result as without
+  ok      an .rdt file that the table does not name: nothing is decoded, no report, exit code 2
+  ok      the file is missing: nothing is decoded, no report, exit code 2
+  ok      one bit of the file is changed: nothing is decoded, no report, exit code 2
+  ok      the table is damaged, no lines of samples: exit code 2, no report
+  ok      the table is damaged, the first line gone: exit code 2, no report
+  ok      the table is damaged, cut off in the last line: exit code 2, no report
+  ok      the table is damaged, the rows of a list gone: exit code 2, no report
+  ok      a table that was made with --open is refused without it
+  ok      the check with relative paths: the same result
+  ok      the table with relative paths: the same
+  ok      a sample whose name begins with "fresh-": the same table
+  ok      folders of the baselines and hidden ones, and a file, beside the exports of the sample: the same table
+  ok      another number of samples than --count: exit code 2
+  ok      a reading of a picture of the same name in another build: it is not used, and that is listed
+  ok      a reading that nobody needs, a line with headings, a name with .png: they stop nothing: 1 not used
+  ok      no export of 2ToneEncode: the table is made, and the check ends with a result without another wrong value: 0 values for people, 1 troubles noted
+  ok      no export of 5ToneEncode: the table is made, and the check ends with a result without another wrong value: 0 values for people, 1 troubles noted
+  ok      no export of AESEncryptionCode: the table is made, and the check ends with a result without another wrong value: 0 values for people, 1 troubles noted
+  ok      no export of AMAir: the table is made, and the check ends with a result without another wrong value: 0 values for people, 1 troubles noted
+  ok      no export of APRS: the table is made, and the check ends with a result without another wrong value: 0 values for people, 1 troubles noted
+  ok      no export of ARC4EncryptionCode: the table is made, and the check ends with a result without another wrong value: 0 values for people, 1 troubles noted
+  ok      no export of AnalogAddressBook: the table is made, and the check ends with a result without another wrong value: 0 values for people, 1 troubles noted
+  ok      no export of AutoRepeaterOffsetFrequencys: the table is made, and the check ends with a result without another wrong value: 0 values for people, 1 troubles noted
+  ok      no export of Channel: the table is made, and the check ends with a result without another wrong value: 0 values for people, 1 troubles noted
+  ok      no export of ContactTalkGroups: the table is made, and the check ends with a result without another wrong value: 40 values for people, 1 troubles noted
+  ok      no export of DTMFEncode: the table is made, and the check ends with a result without another wrong value: 0 values for people, 1 troubles noted
+  ok      no export of DigitalContactList: the table is made, and the check ends with a result without another wrong value: 0 values for people, 1 troubles noted
+  ok      no export of FM: the table is made, and the check ends with a result without another wrong value: 0 values for people, 1 troubles noted
+  ok      no export of GPSRoaming: the table is made, and the check ends with a result without another wrong value: 0 values for people, 1 troubles noted
+  ok      no export of HotKey_HotKey: the table is made, and the check ends with a result without another wrong value: 0 values for people, 1 troubles noted
+  ok      no export of HotKey_QuickCall: the table is made, and the check ends with a result without another wrong value: 0 values for people, 1 troubles noted
+  ok      no export of HotKey_State: the table is made, and the check ends with a result without another wrong value: 0 values for people, 1 troubles noted
+  ok      no export of PrefabricatedSMS: the table is made, and the check ends with a result without another wrong value: 0 values for people, 1 troubles noted
+  ok      no export of RadioIDList: the table is made, and the check ends with a result without another wrong value: 0 values for people, 1 troubles noted
+  ok      no export of ReceiveGroupCallList: the table is made, and the check ends with a result without another wrong value: 0 values for people, 1 troubles noted
+  ok      no export of RoamingChannel: the table is made, and the check ends with a result without another wrong value: 0 values for people, 1 troubles noted
+  ok      no export of RoamingZone: the table is made, and the check ends with a result without another wrong value: 0 values for people, 1 troubles noted
+  ok      no export of ScanList: the table is made, and the check ends with a result without another wrong value: 0 values for people, 1 troubles noted
+  ok      no export of Zone: the table is made, and the check ends with a result without another wrong value: 2 values for people, 1 troubles noted
+  ok      no export of any list: the table is made, and the check ends with a result without another wrong value: 42 values for people, 24 troubles noted
+  ok      the export of Zone is cut off: the table is made, and the check ends with a result without another wrong value: 2 values for people, 2 troubles noted
+  ok      the file of the export of Zone is empty: the table is made, and the check ends with a result without another wrong value: 2 values for people, 2 troubles noted
+  ok      no line in the exports of Zone, DTMFEncode and RoamingChannel: the table is made, and the check ends with a result: 161 more wrong values, as Other: Priority Zone A; 2 values for people, 0 troubles noted
+  ok      no line in any export: the table is made, and the check ends with a result: 499 more wrong values, as AM/FM: AM Work Channel; 42 values for people, 0 troubles noted
+  ok      windows were opened whose lines are gone: the table is made, and the check ends with a result: 20 more wrong values, as APRS: Report Channel 8; 0 values for people, 0 troubles noted
+  ok      the record has no texts, no "same" and no "other": the table is made, and the check ends with a result without another wrong value: 0 values for people, 0 troubles noted
+  ok      the record names a window that no open sample has: the table is made, and the check ends with a result without another wrong value: 0 values for people, 1 troubles noted
+  ok      the record names no window that was opened again: the table is made, and the check ends with a result without another wrong value: 0 values for people, 23 troubles noted
+  ok      no picture at all: the table is made, and the check ends with a result without another wrong value: 0 values for people, 93 troubles noted
+
+== Samples mixed with each other, and damaged at random ==
+  ok      60 of them: none stops the script
+
 == Conditions for "unknown" that the export has to show ==
   ok      18 lines that meet a condition are accepted, and none with one of its cells changed
   ok      every condition of this kind in the layout is reached (12)
@@ -336,4 +731,4 @@ Each time the exit code has to be 1, and the altered value among those named as 
   ok      a sample missing: no table
   All of this was done in a folder that has exports, records and pictures only: no .rdt file, no layout, no decoder.
 
-0 tests failed
+3 tests failed: the check passes on all of first-set/main; the check passes on all of first-set/second; the check passes on all of first-set/control

@@ -3,7 +3,7 @@
 # Copyright (c) 2026 The RadioFoundry Authors
 """Compares what the decoder says about .rdt files with a table of expected values.
 
-  anytone-rdt-d578uv-check.py EXPECTED.jsonl SAMPLES LAYOUT.json DECODE.py REPORT.txt DIFFERENCES.txt [--open]
+  anytone-rdt-d578uv-check.py EXPECTED.jsonl SAMPLES LAYOUT.json DECODE.py REPORT.txt DIFFERENCES.txt [--open] [--jobs N]
 
 EXPECTED.jsonl is what anytone-rdt-d578uv-expect.py makes, SAMPLES a folder with
 one NAME.rdt for each sample of the table. The rules are in
@@ -11,8 +11,13 @@ anytone-rdt-d578uv-check-rules.md. REPORT.txt can be published: it has names of
 samples, fields and lists, places and numbers, but no values. DIFFERENCES.txt
 has the values that differ, and can't.
 
-Exit code: 0 passed, 1 not passed, 2 the check could not be made.
---open: for open samples, whose table may have values that nobody has read.
+Exit code: 0 passed, 1 not passed, 2 the check could not be made. Files and table
+are looked at first: if a file is missing, isn't the one of its record or isn't
+in the table, or if the table can't be used, the script says so and ends with 2
+before the decoder has run once, and there is no report. The two baselines and
+files that are no .rdt files may lie in SAMPLES; they are left alone.
+--open: for open samples, whose table may have values that nobody has read, and
+which may be a part of the folder. --jobs: how many processes, 3 if not given.
 """
 import collections
 import hashlib
@@ -26,12 +31,15 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SECONDS = 300                                   # for one file
+JOBS = 3
+BASELINES = ('baseline-new', 'baseline-filled')
 
 # lists whose records name records of another list by their line
 MEMBERS = ('Zone', 'ScanList', 'ReceiveGroupCallList', 'RoamingZone')
 WITHOUT_EXPORT = ('5Tone information', 'Friend List', 'Encryption Code', '2Tone decode')
 TABLES = ('APRS', 'GPSRoaming', 'HotKey_QuickCall', 'AES Encryption Code', 'ARC4 Encryption Code')
 NOT_SPELLED = 'Commercial Mode 000013'          # the survey breaks the line in the middle of this name
+EMPTY = ('AESEncryptionCode', 'ARC4EncryptionCode')     # always exported without a line
 NO_TEXT = ('AES Encryption Code', 'ARC4 Encryption Code')
 
 # Conditions under which the layout may say "unknown", and what of the exports, records or pictures has to show
@@ -58,8 +66,8 @@ def tone_kind(c):
 
 
 def dmr_mode(r):
-    return {('0', 'On'): 'DMO/simplex', ('0', 'Off'): 'Repeater'}.get((r[45], r[36])) or {
-        '1': 'Repeater', '2': 'DCDM/Double Slot', '3': 'DCDM TS split'}.get(r[45])
+    """The name of the code in the cell. A condition is about the code: with 0 and Simplex Off the window says "Repeater"."""
+    return {'0': 'DMO/simplex', '1': 'Repeater', '2': 'DCDM/Double Slot', '3': 'DCDM TS split'}.get(r[45])
 
 
 # what the export has for a field that a condition names
@@ -269,19 +277,23 @@ class Check:
         # fields that are there once
         have = d['fields']
         self.names('fields', '', x['fields'], have)
-        channels = {row[0] for row in self.rows[x['exports']['Channel']]}
-        zones = self.rows[x['exports']['Zone']]
+        channels = {row[0] for row in self.exported_rows(x, 'Channel')}
+        zones = self.exported_rows(x, 'Zone')
         for k in sorted(x['fields']):
             if k in have:
-                shown = ([MISSING] if k in x['gone'] else []) + ([NO_ZONE] if not zones and k.startswith('Power-on: Startup Channel') else [])
+                shown = ([MISSING] if k in x['gone'] else []) + ([NO_ZONE] if not zones and 'Zone' not in x.get('no_export', ()) and k.startswith('Power-on: Startup Channel') else [])
                 self.value(k, '', x['fields'][k], have[k], shown)
         # lists and tables
-        expected = set(x['exports']) | set(WITHOUT_EXPORT) | set(NO_TEXT)
+        gone = set(x.get('no_export', ()))                  # the CPS gave nothing to compare these lists with
+        expected = set(x['exports']) | set(WITHOUT_EXPORT) | set(NO_TEXT) | gone - set(EMPTY)
         self.names('lists', '', expected - set(TABLES), d['lists'])
         self.names('tables', '', expected & set(TABLES), d['tables'])
         for n in sorted(expected):
             t = (d['tables'] if n in TABLES else d['lists']).get(n)
             if t is None:
+                continue
+            if n in gone:
+                r.skipped.append(('list ' + n, '', 'N15'))
                 continue
             if not isinstance(t, dict) or not isinstance(t.get('lines'), list) or not all(isinstance(l, dict) for l in t['lines']):
                 r.bad('list ' + n, '', 'another form')
@@ -294,6 +306,9 @@ class Check:
                 self.unexported(x, n, t['lines'])
         n = d.get('notes')
         r.notes = len(n) if isinstance(n, list) else 1
+
+    def exported_rows(self, x, n):
+        return self.rows[x['exports'][n]] if n in x['exports'] else []
 
     def number(self, field, place, want, have):
         if type(have) is not int or have != want:
@@ -382,7 +397,7 @@ class Check:
         out = [Cells(n, row)]
         if any([n, k, c] in x['gone_cells'] for c in REFERENCE.get(f, ())):
             out.append(MISSING)
-        lines = lambda other: {r[0] for r in self.rows[x['exports'][other]]}
+        lines = lambda other: {r[0] for r in self.exported_rows(x, other)}
         if f in NAMES:                                     # the cell has a number, and the list has others but not this one
             other, c = NAMES[f]
             if lines(other) and row[c] not in lines(other):
@@ -511,8 +526,63 @@ def one(job):
 def compare(x, d, r):
     try:
         Check(SHARED['when'], SHARED['choices'], SHARED['rows'], r).sample(x, d)
-    except (AttributeError, KeyError, TypeError, IndexError) as e:
+    except Exception as e:                      # with the answer that perfect() makes from the same table there is none
         r.bad('file', '', 'the output of the decoder has another form (%s)' % type(e).__name__)
+
+
+def perfect(x, rows, choices):
+    """What a decoder without a mistake would say about this sample, made from the table alone."""
+    def value(v):
+        if isinstance(v, list):
+            return 'not compared'
+        if isinstance(v, dict):
+            return {'text': v['text'], 'line': next(k for k in v['lines'] if k is not None)} if any(
+                k is not None for k in v.get('lines') or ()) else v['text']
+        return v
+    fields = lambda d: {f: value(v) for f, v in d.items()}
+    d = {'file': {'bytes': x.get('bytes'), 'frequency_mode': {'code': x['code'], 'name': x['mode'], 'range': value(x.get('range'))}},
+         'fields': fields(x['fields']), 'lists': {}, 'tables': {}, 'notes': []}
+    for n in set(x['exports']) | set(WITHOUT_EXPORT) | set(NO_TEXT) | set(x.get('no_export', ())) - set(EMPTY):
+        lines = []
+        if n == 'Friend List':
+            f = [v for v in x['friends']] if x['friends'][:1] != ['-'] else []
+            lines = [{'line': i + 1, 'fields': {'Friend List: TG/DMR ID': v}} for i, v in enumerate(f)]
+        elif n in x['exports']:
+            words = rows[x['derived_' + n]] if 'derived_' + n in x else {}
+            only, members = x['lines'].get(n, {}), rows[x['members'][n]] if n in MEMBERS else {}
+            for i, row in enumerate(rows[x['exports'][n]]):
+                k = i + 1 if n in ('APRS', 'GPSRoaming') else int(row[0])
+                w = dict(words.get(str(k), {}))
+                w.update(only.get(str(k), {}))
+                for f in ONLY_WINDOW.get(n, ()):
+                    w.setdefault(f, ['-', 'N1'])
+                if n == 'GPSRoaming':
+                    w.setdefault('GPS Roaming: Radius', ['-', 'N2'])
+                l = {'line': k, 'export': list(row), 'fields': fields(w)}
+                if n in MEMBERS:
+                    m = members[row[0]]
+                    there = set(m.get('there', ()))
+                    l['members'] = [q[0] if q else next(j for j in range(1, 9999) if j not in there) for q in m['lines']] if 'lines' in m \
+                        else [1] * (m['number'] or 0)
+                lines.append(l)
+        elif isinstance(x['lines'].get(n), dict):
+            lines = [{'line': int(k), 'fields': fields(x['lines'][n][k])} for k in sorted(x['lines'][n], key=int)]
+        d['tables' if n in TABLES else 'lists'][n] = {'header': None, 'lines': lines}
+    return d
+
+
+def rehearse(line):
+    """The errors that the check finds in the perfect answer; they would be errors of the table or of this script."""
+    x = json.loads(line)
+    r = Result(x['sample'])
+    try:
+        d = json.loads(json.dumps(perfect(x, SHARED['rows'], SHARED['choices'])))
+        Check(SHARED['when'], SHARED['choices'], SHARED['rows'], r).sample(x, d)
+        # a member with a name that no line has can't be right, whatever the decoder says; that is known and no error here
+        wrong = [w for w in r.wrong if not w[0].endswith(': members')]
+        return ['%s: %s, %s: %s' % (x['sample'], f, place, what) for f, place, what, _, _ in wrong[:3]]
+    except Exception as e:
+        return ['%s: %s: %s' % (x['sample'], type(e).__name__, e)]
 
 
 def choices_file():
@@ -542,17 +612,47 @@ def run(table, samples, layout, decoder, report, differences, is_open):
         raise ValueError('the table does not have the samples that it names')
     if head.get('open') and not is_open:
         raise ValueError('this table is one of open samples; values can be missing')
-    there = sorted(n[:-4] for n in os.listdir(samples) if n.endswith('.rdt'))
+    if len(set(names)) != len(names):
+        raise ValueError('the table names a sample twice')
+    if not os.path.isfile(decoder) or not os.path.isfile(layout):
+        raise ValueError('no such file: %s' % (layout if os.path.isfile(decoder) else decoder))
+    json.load(open(layout, encoding='utf-8'))
+    for f in (report, differences):
+        os.makedirs(os.path.dirname(os.path.abspath(f)), exist_ok=True)
+        open(f, 'w').close()                    # not after hours that it can't be written
+        os.remove(f)
+    there = {n[:-4] for n in os.listdir(samples) if n.endswith('.rdt')}
+    wrong = ['%s: there is no such file' % n for n in names if n not in there]
+    if not is_open:
+        for l in lines:
+            x = json.loads(l)
+            if x['sample'] in there and x.get('sha256') != sha(os.path.join(samples, x['sample'] + '.rdt')):
+                wrong.append('%s: the file is not the one of the record' % x['sample'])
+        wrong += ['%s: the table does not name this file' % n for n in sorted(there - set(names)) if n not in BASELINES]
+    if wrong and not is_open:
+        raise ValueError('wrong files, nothing was decoded:\n  ' + '\n  '.join(wrong))
     choices = json.load(open(choices_file(), encoding='utf-8'))['choices']
+    jobs = max(1, min(JOBS, os.cpu_count() or 1, len(lines)))
     with tempfile.TemporaryDirectory() as folder:
-        jobs = [(l, samples, layout, decoder, folder) for l in lines]
-        with multiprocessing.Pool(min(4, os.cpu_count() or 1), begin, (table, layout, choices)) as p:
-            results = p.map(one, jobs, chunksize=max(1, min(16, len(jobs) // 20)))
-    extra = sorted(set(there) - set(names)) if not is_open else []
-    return write(head, results, extra, table, layout, decoder, report, differences)
+        work = [(l, samples, layout, decoder, folder) for l in lines]
+        size = max(1, min(16, len(work) // 20))
+        if jobs == 1:
+            begin(table, layout, choices)
+            bad = sum(map(rehearse, lines), [])
+        else:
+            p = multiprocessing.Pool(jobs, begin, (table, layout, choices))
+            bad = sum(p.imap(rehearse, lines, chunksize=size), [])
+        if bad:
+            raise ValueError('the table cannot be used, nothing was decoded:\n  ' + '\n  '.join(bad[:40]))
+        if jobs == 1:
+            results = list(map(one, work))
+        else:
+            with p:
+                results = p.map(one, work, chunksize=size)
+    return write(head, results, table, layout, decoder, report, differences)
 
 
-def write(head, results, extra, table, layout, decoder, report, differences):
+def write(head, results, table, layout, decoder, report, differences):
     compared, values = collections.Counter(), collections.defaultdict(set)
     wrong, unknown, skipped = [], collections.defaultdict(list), collections.defaultdict(list)
     for r in results:
@@ -570,7 +670,7 @@ def write(head, results, extra, table, layout, decoder, report, differences):
             f.write('\t'.join([s, field, place, what, json.dumps(a, ensure_ascii=False), json.dumps(b, ensure_ascii=False)]) + '\n')
     fields = sorted(set(compared) | {w[1] for w in wrong} | set(unknown) | {f for _, f in skipped})
     never = [f for f in fields if len(values[f]) < 2]
-    passed = not wrong and not extra and len(results) > 0
+    passed = not wrong and len(results) == len(head['samples']) > 0
     out = ['# SPDX-License-Identifier: MIT', '# Copyright (c) 2026 The RadioFoundry Authors', '',
            'AnyTone D578UV .rdt: check of the decoder against expected values', '',
            'SHA-256']
@@ -587,8 +687,6 @@ def write(head, results, extra, table, layout, decoder, report, differences):
     if len(results) <= 60:
         out.append('Samples: ' + ', '.join(r.name for r in results))
         out.append('')
-    if extra:
-        out += ['Files that the table does not name: %d' % len(extra)] + ['  ' + n for n in extra] + ['']
     if any(r.notes for r in results):
         n = [r.name for r in results if r.notes]
         out += ['Samples where the decoder has notes: ' + ', '.join(n[:40]) + (' and %d more' % (len(n) - 40) if len(n) > 40 else ''), '']
@@ -634,18 +732,24 @@ def write(head, results, extra, table, layout, decoder, report, differences):
 
 
 def main(argv):
+    global JOBS
+    argv = list(argv)
+    if '--jobs' in argv[:-1]:
+        i = argv.index('--jobs')
+        JOBS = int(argv[i + 1]) if argv[i + 1].isdigit() else JOBS
+        del argv[i:i + 2]
     is_open = '--open' in argv
     a = [x for x in argv[1:] if x != '--open']
     if len(a) != 6:
         print(__doc__, file=sys.stderr)
         return 2
-    table, samples, layout, decoder, report, differences = a
+    table, samples, layout, decoder, report, differences = [os.path.abspath(p) for p in a]
     for f in (report, differences):
         if os.path.exists(f):
             os.remove(f)
     try:
-        return run(table, samples, os.path.abspath(layout), os.path.abspath(decoder), report, differences, is_open)
-    except (OSError, ValueError, KeyError) as e:
+        return run(table, samples, layout, decoder, report, differences, is_open)
+    except Exception as e:
         print('the check could not be made: %s' % e, file=sys.stderr)
         return 2
 

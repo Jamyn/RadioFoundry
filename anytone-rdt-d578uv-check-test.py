@@ -3,12 +3,14 @@
 # Copyright (c) 2026 The RadioFoundry Authors
 """Tests anytone-rdt-d578uv-check.py and -expect.py with open samples.
 
-  anytone-rdt-d578uv-check-test.py BUNDLE UNTOUCHED.json READINGS.tsv WORK OUT.txt
+  anytone-rdt-d578uv-check-test.py BUNDLE UNTOUCHED.json READINGS.tsv READINGS-FIRST-SET.tsv WORK OUT.txt
 
-BUNDLE is the folder with main, second, control, opened-by-second and
-opened-by-control, the layout and the decoder. UNTOUCHED.json is made by
-"anytone-rdt-d578uv-expect.py untouched", READINGS.tsv has the values that were
-read by eye. All paths may be relative. WORK gets the tables and the values that differ; they are not to
+BUNDLE is the folder with main, second, control, opened-by-second,
+opened-by-control and first-set, the layout and the decoder. UNTOUCHED.json is
+made by "anytone-rdt-d578uv-expect.py untouched", the two tables of readings have
+the values that were read by eye. The first set of held-back samples goes through
+the procedure for held-back samples. Never more than three processes work at the
+same time. All paths may be relative. WORK gets the tables and the values that differ; they are not to
 be published. OUT.txt can be published: it has no value of a sample.
 
 Exit code: 0 if the check failed where it has to and passed where it has to.
@@ -19,11 +21,15 @@ import copy
 import hashlib
 import importlib.util
 import json
+import multiprocessing
 import os
 import random
+import shutil
+import struct
 import subprocess
 import sys
 import tempfile
+import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CHECK = os.path.join(HERE, 'anytone-rdt-d578uv-check.py')
@@ -44,6 +50,7 @@ def module(path, name):
 
 
 C = module(CHECK, 'check')
+E = module(EXPECT, 'expect')
 OUT = []
 FAILED = []
 
@@ -89,10 +96,10 @@ class Table:
         self.rows[h] = rows
         (x[where] if where else x)[key] = h
 
-    def write(self, path, x):
+    def write(self, path, x, is_open=True):
         need = set(x['exports'].values()) | set(x['members'].values()) | {v for k, v in x.items() if k.startswith('derived_')}
         with open(path, 'w', encoding='utf-8', errors='surrogatepass') as f:
-            head = dict(self.head, samples=[x['sample']], open=True)
+            head = dict(self.head, samples=[x['sample']], open=is_open)
             for o in [head] + [{'kind': 'rows', 'sha256': h, 'rows': self.rows[h]} for h in sorted(need)] + [dict(x, kind='sample')]:
                 # the rows' lines begin with their kind in this order of the keys too
                 o = dict(sorted(o.items()))
@@ -107,17 +114,33 @@ class Bench:
         self.decoder = os.path.join(bundle, 'anytone-rdt-d578uv-decode.py')
         self.work = work
 
-    def run(self, table, x, rdt, decoder=None, whole=False):
+    def run(self, table, x, rdt, decoder=None, strict=False, files=None, lines=None, relative=False, refuse=False):
+        """strict: as for held-back samples. files: {name: content or None} to put beside the sample, or to take away.
+        lines: changes the lines of the table. refuse: a table of open samples, and no --open."""
         with tempfile.TemporaryDirectory(dir=self.work) as d:
             t, s = os.path.join(d, 'table.jsonl'), os.path.join(d, 'samples')
             os.mkdir(s)
-            table.write(t, x)
+            table.write(t, x, not strict)
+            if lines:
+                with open(t, encoding='utf-8', errors='surrogatepass') as f:
+                    l = lines(f.read().split('\n')[:-1])
+                with open(t, 'w', encoding='utf-8', errors='surrogatepass') as f:
+                    f.write('\n'.join(l))
             if rdt is not None:
                 with open(os.path.join(s, x['sample'] + '.rdt'), 'wb') as f:
                     f.write(rdt)
+            for f, b in (files or {}).items():
+                if b is None:
+                    os.remove(os.path.join(s, f))
+                else:
+                    with open(os.path.join(s, f), 'wb') as g:
+                        g.write(b)
             rep, dif = os.path.join(d, 'report'), os.path.join(d, 'differences')
-            p = subprocess.run([sys.executable, '-I', CHECK, t, s, self.layout, decoder or self.decoder, rep, dif, '--open'],
-                               stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            a = [CHECK, t, s, self.layout, decoder or self.decoder, rep, dif]
+            if relative:
+                a = [os.path.relpath(p, self.work) for p in a]
+            p = subprocess.run([sys.executable, '-I'] + a + ['--jobs', '1'] + ([] if strict or refuse else ['--open']),
+                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=self.work)
             wrong = None
             if os.path.exists(dif):
                 rows = [l.split('\t') for l in open(dif, encoding='utf-8').read().split('\n')[1:] if l]
@@ -284,6 +307,7 @@ def altered_values(table, x):
     one('position', 'two members of a zone exchanged', 'Zone: members', lambda y: table.set_rows(y, 'members', 'Zone', m2))
     m3 = copy.deepcopy(m)
     m3[z]['number'] += 1
+    m3[z]['lines'].append(m3[z]['lines'][-1])
     one('number of members', 'one member more in a zone', 'Zone: number of members', lambda y: table.set_rows(y, 'members', 'Zone', m3))
 
     def move(rows):
@@ -414,26 +438,43 @@ def one_set(job):
     """Table and check of all samples of one build"""
     bundle, folder, target, more, untouched, readings, bench = job
     base = os.path.join(bundle, folder)
-    extra = ['--records', os.path.join(bundle, 'main')] + more if more else []
-    a = subprocess.run([sys.executable, '-I', EXPECT, 'table', base, target, '--untouched', untouched, '--open', '--reading', readings] + extra,
-                       stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    way = [] if isinstance(more, int) else ['--open']
+    extra = ['--count', str(more), '--reading', readings, '--reading', readings] if isinstance(more, int) else (
+        ['--reading', readings] + (['--records', os.path.join(bundle, 'main')] + more if more else []))
+    make = lambda *extra: subprocess.run([sys.executable, '-I', EXPECT, 'table', base, target, '--untouched', untouched, *way, *extra],
+                                         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    first = None
+    if isinstance(more, int):                   # first without readings, to see what people are asked for
+        a = make('--count', str(more))
+        first = a.returncode, sorted(tuple(l.split('\t')[1:3]) for l in open(os.path.join(target, 'unread.tsv'), encoding='utf-8').read().split('\n')[1:] if l)
+    a = make(*extra)
     if a.returncode:
-        return folder, None, a.stderr[-2000:], None
+        return folder, None, a.stdout[-1000:] + a.stderr[-1000:], None
     b = subprocess.run([sys.executable, '-I', CHECK, os.path.join(target, 'expected.jsonl'), os.path.join(base, 'samples'), bench.layout, bench.decoder,
-                        os.path.join(target, 'report.txt'), os.path.join(target, 'differences.tsv'), '--open'],
+                        os.path.join(target, 'report.txt'), os.path.join(target, 'differences.tsv')] + way,
                        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-    return folder, b.returncode, b.stderr[-2000:], a.stdout
+    return folder, b.returncode, b.stderr[-2000:], first
 
 
-def open_samples(bundle, untouched, readings, work, bench):
+def open_samples(bundle, untouched, readings, readings_first, work, bench):
+    """All sets, one after the other; for each of them the scripts use three processes"""
+    a = whole_sets(bundle, untouched, readings, work, bench, SETS, '== All open samples of every build ==',
+                   'The plan asks that the check passes on them. Where it does not, the decoder and the CPS differ; the check is not adapted to that.')
+    whole_sets(bundle, untouched, readings_first, work, bench, FIRST, '== The first set of held-back samples, by the procedure for held-back samples ==',
+               'Every build by itself, without --open, with --count, the baselines not counted, every value read by eye given as both readings. '
+               'Where the check does not pass, the decoder and the CPS differ.')
+    return a
+
+
+def whole_sets(bundle, untouched, readings, work, bench, sets, title, remark):
     say()
-    say('== All open samples of every build ==')
-    say('The plan asks that the check passes on them. Where it does not, the decoder and the CPS differ; the check is not adapted to that.')
-    work_list = [(bundle, folder, os.path.join(work, name), more, untouched, readings, bench) for name, folder, more in SETS]
-    with concurrent.futures.ThreadPoolExecutor(2) as two:
-        results = list(two.map(one_set, work_list))
+    say(title)
+    say(remark)
+    work_list = [(bundle, folder, os.path.join(work, name), more, untouched, readings, bench) for name, folder, more in sets]
+    results = map(one_set, work_list)
     passed = True
-    for (folder, code, error, made), job in zip(results, work_list):
+    by_eye = [l.rstrip('\n').split('\t') for l in open(readings, encoding='utf-8') if l.strip() and not l.startswith(('#', '<!--'))]
+    for (folder, code, error, first), job in zip(results, work_list):
         passed = passed and code == 0
         if code is None or not os.path.exists(os.path.join(job[2], 'report.txt')):
             test(folder, False, 'the table or the check could not be made: ' + error[-300:])
@@ -445,7 +486,13 @@ def open_samples(bundle, untouched, readings, work, bench):
         for l in lines:
             if l[:1].isdigit() and l.split(' ', 1)[1].startswith(('samples', 'values')):
                 say('    ' + l)
-        unread = open(os.path.join(job[2], 'unread.tsv'), encoding='utf-8').read().count('\n') - 1
+        if first is not None:
+            test('%s without readings: no table, and people are asked for just what was read by eye' % folder,
+                 first == (1, sorted({tuple(l[:2]) for l in by_eye})), '%d values' % len(first[1]))
+        size = lambda f: open(os.path.join(job[2], f), encoding='utf-8').read().count('\n') - 1
+        test('%s: no sample left out, no missing or strange file, no reading that is not used' % folder,
+             not size('samples-not-done.tsv') and not size('troubles.tsv') and not size('readings-not-used.tsv'))
+        unread = size('unread.tsv')
         differ = open(os.path.join(job[2], 'script-and-reading-differ.tsv'), encoding='utf-8').read().count('\n') - 1
         say('    %d values of pictures that neither the script nor anybody has read' % unread)
         say('    %d values where the script and the reading by eye differ' % differ)
@@ -477,16 +524,15 @@ def open_samples(bundle, untouched, readings, work, bench):
             say('    wrong: %s: %s, %d values in %d samples, for example %s' % (f, what, n, len(where[f, what]), min(where[f, what])))
         test('the check passes on all of %s' % folder, code == 0, 'exit code %d' % code)
     say()
-    by_eye = [l for l in open(readings, encoding='utf-8') if l.strip() and not l.startswith('#')]
-    say('Read by eye: %d values, in %d fields.' % (len(by_eye), len({l.split('\t')[1].split(', ', 1)[-1] if l.split('\t')[1].startswith('line ') else l.split('\t')[1] for l in by_eye})))
+    say('Read by eye: %d values, in %d fields.' % (len(by_eye), len({l[1].split(', ', 1)[-1] if l[1].startswith('line ') else l[1] for l in by_eye})))
     return passed
 
 
 # (field, list, cells of a line that meet a condition of the layout, by column)
 MET = (
-    ('Channel: Talk Around(Simplex)', 'Channel', {31: 'On', 45: '0', 36: 'On', 4: 'A-Analog'}),
-    ('Channel: Talk Around(Simplex)', 'Channel', {31: 'On', 45: '0', 36: 'On', 4: 'A+D TX A'}),
-    ('Channel: Talk Around(Simplex)', 'Channel', {31: 'On', 45: '0', 36: 'On', 4: 'D+A TX D'}),
+    ('Channel: Talk Around(Simplex)', 'Channel', {31: 'On', 45: '0', 4: 'A-Analog'}),
+    ('Channel: Talk Around(Simplex)', 'Channel', {31: 'On', 45: '0', 4: 'A+D TX A'}),
+    ('Channel: Talk Around(Simplex)', 'Channel', {31: 'On', 45: '0', 4: 'D+A TX D'}),
     ('Channel: Squelch Mode', 'Channel', {14: 'CTCSS/DCS', 7: 'Off'}),
     ('Channel: Squelch Mode', 'Channel', {14: 'CTCSS/DCS', 15: 'Off', 4: 'D-Digital'}),
     ('Channel: Squelch Mode', 'Channel', {14: 'Optional Signal', 15: 'Off'}),
@@ -633,11 +679,500 @@ def table_tests(bundle, untouched, work):
         say('  All of this was done in a folder that has exports, records and pictures only: no .rdt file, no layout, no decoder.')
 
 
+# ---------------------------------------------------------------- the first set of held-back samples, and what can go wrong with a set
+
+FIRST = (('first-set-main', os.path.join('first-set', 'main'), 36), ('first-set-second', os.path.join('first-set', 'second'), 12),
+         ('first-set-control', os.path.join('first-set', 'control'), 12))
+EVERY = 'random-23'                     # it has a picture of every window, twelve of tables, and lines in every list
+STATE = 'cell-hotkey-state-1'           # an open sample with the one kind of table that no sample of the first set has
+RED = b'\xff\0\0'
+
+
+def paint(source, target, spots):
+    """A copy of a picture with some red dots, which no text of the CPS has."""
+    w, h, rows = E.picture(source)
+    rows = [bytearray(r) for r in rows]
+    for x, y in spots:
+        for a, b in ((0, 0), (1, 1), (2, 2)):
+            rows[y + b][3 * (x + a):3 * (x + a) + 3] = RED
+    part = lambda t, d: struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d))
+    if os.path.lexists(target):
+        os.remove(target)
+    with open(target, 'wb') as f:
+        f.write(b'\x89PNG\r\n\x1a\n' + part(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0))
+                + part(b'IDAT', zlib.compress(b''.join(b'\0' + bytes(r) for r in rows), 1)) + part(b'IEND', b''))
+
+
+class Folder:
+    """A folder with one sample, whose files can be altered."""
+
+    def __init__(self, bundle, work, name=EVERY, folder=os.path.join('first-set', 'main')):
+        self.name, self.base = name, os.path.join(bundle, folder)
+        self.at = tempfile.mkdtemp(dir=work)
+        for d in ('exports', 'records', 'pictures', os.path.join('exports', name)):
+            os.mkdir(os.path.join(self.at, d))
+        for f in os.listdir(os.path.join(self.base, 'exports', name)):
+            os.symlink(os.path.join(self.base, 'exports', name, f), os.path.join(self.at, 'exports', name, f))
+        os.symlink(os.path.join(self.base, 'records', name + '.json'), os.path.join(self.at, 'records', name + '.json'))
+        for p in os.listdir(os.path.join(self.base, 'pictures')):
+            if p.startswith(name + '-'):
+                os.symlink(os.path.join(self.base, 'pictures', p), self.picture(p[:-4]))
+
+    def picture(self, p):
+        return os.path.join(self.at, 'pictures', p + '.png')
+
+    def paint(self, spots):
+        """spots: [(picture, x, y)]"""
+        by = collections.defaultdict(list)
+        for p, x, y in spots:
+            by[p].append((x, y))
+        for p, l in by.items():
+            paint(os.path.join(self.base, 'pictures', p + '.png'), self.picture(p), l)
+
+    def replace(self, path, data):
+        path = os.path.join(self.at, path)
+        os.remove(path)
+        if data is not None:
+            with open(path, 'wb') as f:
+                f.write(data)
+
+    def export(self, n):
+        return os.path.join('exports', self.name, n + '.CSV')
+
+    def make(self, untouched, *readings, more=(), out='out', cwd=None, relative=False):
+        """Exit code, the sample and its rows, and the lists that were written; strict, as for a held-back set"""
+        out = os.path.join(self.at, out)
+        way = (lambda p: os.path.relpath(p, cwd)) if relative else (lambda p: p)
+        a = [sys.executable, '-I', way(EXPECT), 'table', way(self.at), way(out), '--untouched', way(untouched), '--count', '1', '--jobs', '1']
+        for r in readings:
+            a += ['--reading', way(r)]
+        p = subprocess.run(a + list(more), stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, cwd=cwd)
+        lists = {f[:-4]: [tuple(l.split('\t')) for l in open(os.path.join(out, f), encoding='utf-8').read().split('\n')[1:] if l]
+                 for f in os.listdir(out) if f.endswith('.tsv')} if os.path.isdir(out) else {}
+        there = os.path.join(out, 'expected.jsonl')
+        return p.returncode, Table(there, {self.name}) if os.path.exists(there) else None, lists
+
+    def reading(self, name, rows):
+        path = os.path.join(self.at, name)
+        with open(path, 'w', encoding='utf-8') as f:
+            f.writelines('\t'.join(r) + '\n' for r in rows)
+        return path
+
+    def gone(self):
+        shutil.rmtree(self.at)
+
+
+def everything_read(bundle, name=EVERY, folder=os.path.join('first-set', 'main')):
+    """The sample as the script reads it, and every value of its pictures: {(picture, field): value}"""
+    if not E.FONT:
+        E.start(E.LETTERS)
+    got = {}
+
+    class Listening(E.Sample):
+        def put(self, out, where, pic, field, v, text=None, seen_of=None):
+            super().put(out, where, pic, field, v, text, seen_of)
+            got[pic, field] = v
+    sam = Listening(E.FONT[0], os.path.join(bundle, folder), name)
+    sam.read()
+    return sam, got
+
+
+def spots_of(sam):
+    """{what it is: (picture, field in the list for people, x, y)}: one box and one tick of every picture of a window,
+    and one cell of every kind of table"""
+    out, windows = {}, E.FONT[0].windows
+    for (key, row), pic in sorted(sam.pictures.items()):
+        if key in ('hotkey/keys', 'hotkey/state'):
+            continue
+        g = windows[key]
+        shown = sam.seen[key, row]
+        for f, (a, b, c, d) in sorted(g['boxes'].items()):
+            full = g['name'] + ': ' + f
+            if full in E.KEYS or full not in shown or full in ('Channel: CTCSS/DCS Decode', 'Channel: CTCSS/DCS Encode') or (
+                    'Tone' in f and shown[full] == 'Off'):
+                continue
+            out['%s, line %s, a box' % (key, row)] = pic, full, (a + c) // 2, b + 8
+            break
+        for f, (x, y) in sorted(g['ticks'].items()):
+            out['%s, line %s, a tick' % (key, row)] = pic, g['name'] + ': ' + f, x + 4, y + 4
+            break
+        if key == 'optional/Power-on':
+            out[key + ', one letter'] = pic, 'Power-on: Power-on Display, line 1', 330, 160
+        if key == '5tone/':
+            a, b, c, d = g['boxes']['Information ID NO.']
+            out[key + ', number of the record'] = pic, '5Tone Setting: Information ID NO.', (a + c) // 2, b + 8
+    for pic, kind in sam.table_pictures():
+        if kind == 'decode':
+            out['table 2Tone, Decode, a cell'] = pic, 'line 1, 2Tone decode: 1st Tone Frequency[Hz]', 97, 101
+        elif kind == 'keys':
+            out['table Hot Key, a cell'] = pic, 'line 1, Hot Key: Mode', 118, 101
+            out['table Hot Key, a name'] = pic, 'line 1, Hot Key: Call Object', 347, 101
+        elif kind == 'state':
+            out['table State Information, a cell'] = pic, 'line 1, Hot Key: State Information', 200, 101
+        elif kind == 'friends':
+            out['list of friends, an ID'] = pic, 'line 1, Friend List: TG/DMR ID', 295, 8
+    return out
+
+
+def same_table(a, b, name=EVERY):
+    return a is not None and b is not None and a.samples[name] == b.samples[name]
+
+
+def unreadable_tests(bundle, untouched, work, jobs):
+    """What can't be read is on the list for people, alone, and the table with their reading is the same as without the damage"""
+    say()
+    say('== One unreadable value in each kind of picture ==')
+    say('Sample %s of the first set, by itself, made as a held-back sample is made. A few red dots are drawn into one place of a picture; no text of the CPS has them.' % EVERY)
+    state, more = everything_read(bundle, STATE, 'main')
+    sam, values = everything_read(bundle)
+    values.update(more)
+    spots = spots_of(sam)
+    plain = Folder(bundle, work)
+    code, right, lists = plain.make(untouched)
+    test('without any damage the table is made', code == 0 and right is not None and not lists['unread'])
+    plain.gone()
+    kinds = {}
+    for what, s in spots.items():                       # one of each kind by itself; all of them together below
+        kinds.setdefault(('a tick' if what.endswith('a tick') else what if 'line' not in what else
+                          what.split(', ')[0] + ', a box'), (what, s))
+    for f in ('sms/', 'am/', 'aprs/', 'channel/', 'optional/GPS/Ranging'):
+        what = next(w for w in spots if w.startswith(f) and w.endswith('a box'))
+        kinds.setdefault(f + ', a box', (what, spots[what]))
+    where = {q[0]: (STATE, 'main') for q in more}
+    for w, s in spots_of(state).items():
+        if w.startswith('table State'):
+            kinds[w] = w, s
+    d = Folder(bundle, work, STATE, 'main')
+    others = {STATE: d.make(untouched)[1], EVERY: right}
+    d.gone()
+    answer = lambda q: (q[0], q[1], E.spelled(values[q[0], q[1]]))
+
+    def alone(job):
+        what, (pic, field, x, y) = job
+        d = Folder(bundle, work, *where.get(pic, ()))
+        d.paint([(pic, x, y)])
+        code, made, lists = d.make(untouched)
+        first = code == 1 and made is None and [l[1:3] for l in lists['unread']] == [(pic, field)] and not lists['samples-not-done']
+        r = d.reading('a.tsv', [answer((pic, field))])
+        code, made, lists = d.make(untouched, r, r)
+        d.gone()
+        return first, code == 0 and same_table(made, others[d.name], d.name), [l[1:3] for l in lists['unread']][:3]
+    for (what, s), (first, second, more) in zip(kinds.values(), jobs.map(alone, kinds.values())):
+        test('%s (%s): it alone is listed; when two have read it the table is the same as without the damage' % (what, s[1]), first and second,
+             '' if first and second else '%s %s %s' % (first, second, more))
+
+    d = Folder(bundle, work)
+    d.paint([(p, x, y) for p, _, x, y in spots.values()])
+    code, made, lists = d.make(untouched)
+    want = {(p, f) for p, f, _, _ in spots.values()}
+    test('%d places at the same time, in every picture of a window and in every kind of table: just these are listed' % len(want),
+         code == 1 and made is None and {l[1:3] for l in lists['unread']} == want,
+         '%d listed' % len(lists['unread']))
+    form = [l[:2] + (answer(l)[2],) + l[3:4] for l in lists['to-read']]
+    r = d.reading('a.tsv', form)
+    code, made, lists = d.make(untouched, r, r)
+    test('the form to-read.tsv, filled in: the table is the same as without the damage', code == 0 and same_table(made, right), '%d listed' % len(lists['unread']))
+    d.gone()
+
+    def whole(job):
+        what, pics, change, code_wanted = job
+        d = Folder(bundle, work)
+        for p in pics:
+            data = open(os.path.join(d.base, 'pictures', p + '.png'), 'rb').read()
+            d.replace(os.path.join('pictures', p + '.png'), change(data))
+        code, made, lists = d.make(untouched)
+        there = {l[1] for l in lists['unread']}
+        again = None
+        if code == 1:
+            r = d.reading('a.tsv', [l[:2] + (E.spelled(values[l[:2]]) if l[:2] in values else '(not shown)',) + l[3:4] for l in lists['to-read']])
+            again, made, _ = d.make(untouched, r, r)
+        d.gone()
+        return code == code_wanted and (code == 0 or there == set(pics)) and bool(lists['troubles']) and (
+            again is None or again == 0 and same_table(made, right)) and not lists['samples-not-done'], '%d values listed, %d troubles' % (len(lists['unread']), len(lists['troubles']))
+    by = {}
+    for (key, row), pic in sam.pictures.items():
+        by.setdefault(key, pic)
+    tables = {k: p for p, k in sam.table_pictures()}
+    cut, none = (lambda b: b[:len(b) // 2]), (lambda b: None)
+    todo = [('the file of a picture is cut off: channel', [by['channel/']], cut, 1), ('the same: 5Tone', [by['5tone/']], cut, 1),
+            ('the same: table 2Tone, Decode', [tables['decode']], cut, 1), ('the same: table Hot Key', [tables['keys']], cut, 1),
+            ('the same: list of friends', [tables['friends']], cut, 1), ('it is empty: APRS', [by['aprs/']], lambda b: b'', 1),
+            ('there is no such file: channel', [by['channel/']], none, 0), ('there is no such file: table 2Tone, Decode', [tables['decode']], none, 0),
+            ('there is no such file: list of friends', [tables['friends']], none, 0)]
+    for (what, _, _, wanted), (right_one, more) in zip(todo, jobs.map(whole, todo)):
+        test(what + (': all its places go to people; then the table is the same' if wanted else ': it is noted, and the table is made without it'), right_one, more)
+
+
+def several_tables(bundle, untouched, work, jobs):
+    """Samples with several pictures of tables, whatever their number and order are"""
+    say()
+    say('== Several pictures of tables in one sample ==')
+    for name, folder, _ in FIRST:
+        t, many = os.path.join(work, name, 'expected.jsonl'), []
+        base = os.path.join(bundle, folder, 'pictures')
+        for f in os.listdir(base):
+            if f.endswith('-table-1.png'):
+                many.append(f[:-len('-table-1.png')])
+        table = Table(t, set(many))
+        good = [n for n in many if table.samples[n]['lines']['2Tone decode'] and isinstance(table.samples[n]['lines']['2Tone decode'], dict)]
+        test('%s: %d samples have more than one, and all of them have lines of 2Tone, Decode' % (name, len(many)), many and len(good) == len(many))
+    sam, values = everything_read(bundle)
+    tables = [p for p, k in sam.table_pictures() if k != 'friends']
+    of = {k: p for p, k in sam.table_pictures()}
+    plain = Folder(bundle, work)
+    _, right, _ = plain.make(untouched)
+    plain.gone()
+
+    def moved(job):
+        what, change = job
+        d = Folder(bundle, work)
+        change(d)
+        code, made, lists = d.make(untouched)
+        d.gone()
+        return code == 0 and same_table(made, right), '%d troubles noted' % len(lists['troubles'])
+
+    def exchange(a, b):
+        def change(d):
+            x, y = (open(os.path.join(d.base, 'pictures', p + '.png'), 'rb').read() for p in (a, b))
+            d.replace(os.path.join('pictures', a + '.png'), y)
+            d.replace(os.path.join('pictures', b + '.png'), x)
+        return change
+
+    def one_more(d):
+        n = '%s-table-%d' % (EVERY, len(tables))
+        os.symlink(os.path.join(d.base, 'pictures', of['decode'] + '.png'), d.picture(n))
+
+    def stranger(d):
+        os.symlink(os.path.join(d.base, 'pictures', sam.pictures['channel/', 1] + '.png'), d.picture('%s-table-%d' % (EVERY, len(tables))))
+    first = tables[0]
+    todo = [('the pictures of 2Tone, Decode and of the first table exchanged', exchange(of['decode'], first if first != of['decode'] else tables[1])),
+            ('those of 2Tone, Decode and of the last table of the keys exchanged', exchange(of['decode'], [p for p, k in sam.table_pictures() if k == 'keys'][-1])),
+            ('the numbers of three lines of 2Tone, Decode cannot be read', lambda d: d.paint([(of['decode'], x, 101 + 19 * k) for k in (0, 4, 11) for x in (36, 40, 44)])),
+            ('a table more, which the record does not name', one_more), ('a picture of a window among the tables', stranger)]
+    for (what, _), (ok, more) in zip(todo, jobs.map(moved, todo)):
+        test(what + ': the same table of expected values', ok, more)
+
+
+MIXES = 60
+
+
+def mixed(job):
+    """One sample whose record, exports and pictures are mixed with those of another one, and damaged; an error that gets out of the script, or None"""
+    bundle, untouched, seed = job
+    if not E.FONT:
+        E.start(E.LETTERS)
+    if 'ground' not in C.SHARED:
+        C.SHARED['ground'] = {b: dict(g, typed={(k[0], k[1]): v for k, v in g['typed']}) for b, g in json.load(open(untouched, encoding='utf-8')).items()}
+    folder, rnd = os.path.join(bundle, 'first-set', 'main'), random.Random('mixed %d' % seed)
+    names = E.sample_names(folder)
+    name = rnd.choice(names)
+    sam = E.Sample(E.FONT[0], folder, name)
+    X, again = sam.exports, sam.rec['read_again']
+    for _ in range(rnd.randrange(1, 4)):
+        n, what = rnd.choice(sorted(X)), rnd.randrange(6)
+        if what == 0:
+            other = E.Sample(E.FONT[0], folder, rnd.choice(names)).exports
+            for n in rnd.sample(sorted(X), min(len(X), rnd.choice((1, 3, 10)))):
+                X[n] = other.get(n, [])
+        elif what == 1:
+            X[n] = []
+        elif what == 2:
+            X.pop(n)
+        elif what == 3 and X[n]:
+            X[n] = [list(r) for r in X[n]]
+            for _ in range(3):
+                r = rnd.choice(X[n])
+                r[rnd.randrange(len(r))] = rnd.choice(('', 'Off', 'None', '0', '-1', '99999', 'strange \u20ac', '1.5', 'A|B'))
+        elif what == 4:
+            for x in rnd.sample(again, min(len(again), 5)):
+                for k in ('texts', 'same', 'other'):
+                    x.pop(k, None)
+        elif X[n]:
+            X[n] = list(X[n])
+            X[n].pop(rnd.randrange(len(X[n])))
+    real = sam.png
+
+    def png(p):
+        q, v = rnd.random(), real(p)
+        if q < .08 or not v:
+            return None if q < .05 else (1, 1, [bytes(3)])
+        if q < .4:
+            rows = [bytearray(r) for r in v[2]]
+            for _ in range(40):
+                y, x = rnd.randrange(v[1]), rnd.randrange(v[0])
+                rows[y][3 * x:3 * x + 3] = RED
+            return v[0], v[1], [bytes(r) for r in rows]
+        return v
+    sam.png = png
+    try:
+        sam.strange_exports()
+        sam.read()
+        x = E.expected(sam, C.SHARED['ground'])
+        E.settle(x)
+        json.dumps(x)
+    except Exception as e:
+        return '%d, %s: %s' % (seed, name, type(e).__name__)
+
+
+def mixed_tests(bundle, untouched):
+    """Samples as nobody has thought of them: no error may get out, for that would stop the table"""
+    say()
+    say('== Samples mixed with each other, and damaged at random ==')
+    with multiprocessing.Pool(3) as p:
+        out = [r for r in p.imap_unordered(mixed, [(bundle, untouched, i) for i in range(MIXES)]) if r]
+    test('%d of them: none stops the script' % MIXES, not out, '; '.join(sorted(out)))
+
+
+def after_a_click(bundle, work):
+    """Pictures that show a window after a click of the script that made the samples"""
+    say()
+    say('== Pictures that show a window after a click ==')
+    for name, folder, _ in FIRST:
+        rows = [l.split('\t') for l in open(os.path.join(work, name, 'changed-by-a-click.tsv'), encoding='utf-8').read().split('\n')[1:] if l]
+        for s, pic, field, *_ in rows:
+            say('    %s: %s, %s' % (name, pic, field))
+        names = {r[0] for r in rows}
+        t = Table(os.path.join(work, name, 'expected.jsonl'), names)
+        good = True
+        for s, pic, field, *_ in rows:
+            x = t.samples[s]
+            k = str(json.load(open(os.path.join(bundle, folder, 'records', s + '.json'), encoding='utf-8'))['read_again'][int(pic.rsplit('-', 1)[1])]['row'])
+            n = 'Channel' if field.startswith('Channel') else 'DigitalContactList' if field.startswith('Digital') else 'ContactTalkGroups'
+            cells = next(r for r in t.rows[x['exports'][n]] if r[0] == k)
+            col = {'Channel: Talk Around(Simplex)': (31, lambda c: c == 'On'), 'Digital Contact List 1: Call Type': (8, str), 'Digital Contact List 1: TG/DMR ID': (1, str),
+                   'Digital Contact List 1: Call Alert': (9, lambda c: 'None')}.get(field)
+            good = good and col is not None and t.rows[x['derived_' + n]][k][field] == col[1](cells[col[0]])
+        test('%s: what is expected there is what the window shows for the exported line' % name, good and bool(rows), '%d fields' % len(rows))
+
+
+def set_tests(bundle, untouched, work, bench, jobs):
+    """What a folder of samples can have in it besides, or lack"""
+    say()
+    say('== Files and folders that are not as they should be ==')
+    d = Folder(bundle, work)
+    code, table, _ = d.make(untouched)
+    x = table.samples[EVERY]
+    data = open(os.path.join(bundle, 'first-set', 'main', 'samples', EVERY + '.rdt'), 'rb').read()
+    code, wrong, report = bench.run(table, x, data, strict=True)
+    normal = wrong
+    test('the check of this one sample, strict: it ends, and has a report', code in (0, 1) and report.rstrip().endswith('PASSED'), '%d wrong values' % len(wrong))
+    for what, change, wanted in (
+            ('the two baselines beside the samples', {'baseline-new.rdt': data, 'baseline-filled.rdt': data}, (0, 1)),
+            ('another kind of file beside them', {'list.txt': b'x', 'a.rdt.part': b'x'}, (0, 1)),
+            ('an .rdt file that the table does not name', {'another.rdt': data}, (2,)),
+            ('the file is missing', {EVERY + '.rdt': None}, (2,)),
+            ('one bit of the file is changed', {EVERY + '.rdt': data[:-1] + bytes([data[-1] ^ 1])}, (2,))):
+        code, wrong, report = bench.run(table, x, data, strict=True, files=change)
+        test(what + (': nothing is decoded, no report, exit code 2' if 2 in wanted else ': the same result as without'),
+             code in wanted and (code == 2 and wrong is None and not report or code != 2 and wrong == normal))
+    for what, change in (('no lines of samples', lambda l: l[:-1]), ('the first line gone', lambda l: l[1:]), ('cut off in the last line', lambda l: l[:-1] + [l[-1][:len(l[-1]) // 2]]),
+                         ('the rows of a list gone', lambda l: l[:1] + l[2:])):
+        code, wrong, report = bench.run(table, x, data, strict=True, lines=change)
+        test('the table is damaged, %s: exit code 2, no report' % what, code == 2 and wrong is None and not report)
+    code, wrong, report = bench.run(table, x, data, strict=False, refuse=True)
+    test('a table that was made with --open is refused without it', code == 2 and not report)
+
+    code, wrong, report = bench.run(table, x, data, strict=True, relative=True)
+    test('the check with relative paths: the same result', code in (0, 1) and wrong == normal)
+    code, made, _ = d.make(untouched, cwd=os.path.dirname(d.at), relative=True, out='out2')
+    test('the table with relative paths: the same', code == 0 and same_table(made, table))
+    # the same sample under a name as the second set has them
+    new = 'fresh-' + EVERY
+    f = Folder(bundle, work)
+    for k in ('exports', 'records', 'pictures'):
+        for p in os.listdir(os.path.join(f.at, k)):
+            os.rename(os.path.join(f.at, k, p), os.path.join(f.at, k, 'fresh-' + p))
+    r = json.load(open(os.path.join(f.at, 'records', new + '.json'), encoding='utf-8'))
+    os.remove(os.path.join(f.at, 'records', new + '.json'))
+    with open(os.path.join(f.at, 'records', new + '.json'), 'w', encoding='utf-8') as g:
+        json.dump(dict(r, id=new), g)
+    f.name = new
+    code, made, _ = f.make(untouched)
+    test('a sample whose name begins with "fresh-": the same table', code == 0 and dict(made.samples[new], sample=EVERY) == x)
+    f.gone()
+    for p in ('baseline-new', 'baseline-filled', '.hidden', '__MACOSX'):
+        os.mkdir(os.path.join(d.at, 'exports', p))
+    open(os.path.join(d.at, 'exports', 'Thumbs.db'), 'w').close()
+    code, made, _ = d.make(untouched)
+    test('folders of the baselines and hidden ones, and a file, beside the exports of the sample: the same table', code == 0 and same_table(made, table))
+    code, made, _ = d.make(untouched, more=('--count', '2'))
+    test('another number of samples than --count: exit code 2', code == 2 and made is None)
+    d.gone()
+
+    sam, values = everything_read(bundle)
+    pic, field, px, py = next(s for w, s in spots_of(sam).items() if w.startswith('radioid/') and w.endswith('a box'))
+    d = Folder(bundle, work)
+    d.paint([(pic, px, py)])
+    text = E.spelled(values[pic, field])
+    other = d.reading('other.tsv', [(pic, field, text, C.sha(os.path.join(d.base, 'pictures', pic + '.png')))])     # the picture of this name in another build
+    code, made, lists = d.make(untouched, other, other)
+    test('a reading of a picture of the same name in another build: it is not used, and that is listed', code == 1 and made is None and len(lists['readings-not-used']) == 2
+         and [l[1:3] for l in lists['unread']] == [(pic, field)])
+    a = d.reading('a.tsv', [('picture', 'field', 'text'), (pic + '.png', field, text), (pic, 'RadioID: No such field', 'x')])
+    code, made, lists = d.make(untouched, a, a)
+    test('a reading that nobody needs, a line with headings, a name with .png: they stop nothing', code == 0 and same_table(made, table), '%d not used' % len(lists['readings-not-used']))
+    d.gone()
+
+    def lack(job):
+        what, change, fair = job
+        d = Folder(bundle, work)
+        change(d)
+        code, made, lists = d.make(untouched)
+        asked = len(lists.get('unread', ()))
+        if code == 1:                                   # a name that is cut off in its box, and no export that completes it
+            r = d.reading('a.tsv', [l[:2] + (E.spelled(values[l[:2]]),) + l[3:4] for l in lists['to-read']])
+            code, made, lists = d.make(untouched, r, r)
+        d.gone()
+        if code or made is None:
+            return False, 'exit code %d, %d not done' % (code, len(lists.get('samples-not-done', ())))
+        code, wrong, report = bench.run(made, made.samples[EVERY], data, strict=True)
+        more = [w for w in wrong or () if w not in normal]
+        return code in (0, 1) and not (fair and more), '%s%d values for people, %d troubles noted' % (
+            '%d more wrong values, as %s; ' % (len(more), more[0][0]) if more else '', asked, len(lists['troubles']))
+    raw = lambda d, n: open(os.path.join(d.base, 'exports', EVERY, n + '.CSV'), 'rb').read()
+
+    def without(*names):
+        return lambda d: [d.replace(d.export(n), None) for n in names]
+
+    def last_gone(*names):
+        def change(d):
+            for n in names:
+                head, *lines = raw(d, n).split(b'\r\n')[:-1]
+                d.replace(d.export(n), b'\r\n'.join([head] + lines[:-1]) + b'\r\n')
+        return change
+
+    def no_lines(*names):
+        return lambda d: [d.replace(d.export(n), raw(d, n).split(b'\r\n')[0] + b'\r\n') for n in names]
+
+    def record(change):
+        def do(d):
+            r = json.load(open(os.path.join(d.base, 'records', EVERY + '.json'), encoding='utf-8'))
+            change(r)
+            d.replace(os.path.join('records', EVERY + '.json'), json.dumps(r).encode())
+        return do
+    lists_ = sorted(sam.exports)
+    def no_pictures(d):
+        for p in os.listdir(os.path.join(d.at, 'pictures')):
+            os.remove(os.path.join(d.at, 'pictures', p))
+    todo = [('no export of %s' % n, without(n), True) for n in lists_] + [
+        ('no export of any list', without(*lists_), True), ('the export of Zone is cut off', lambda d: d.replace(d.export('Zone'), raw(d, 'Zone')[:-20]), True),
+        ('the file of the export of Zone is empty', lambda d: d.replace(d.export('Zone'), b''), True),
+        ('no line in the exports of Zone, DTMFEncode and RoamingChannel', no_lines('Zone', 'DTMFEncode', 'RoamingChannel'), False),
+        ('no line in any export', no_lines(*[n for n in lists_ if n not in E.EMPTY_EXPORT]), False),
+        ('windows were opened whose lines are gone', last_gone('Channel', 'Zone', 'ScanList', 'ContactTalkGroups', 'AMAir', 'RadioIDList'), False),
+        ('the record has no texts, no "same" and no "other"', record(lambda r: [x.pop(k, None) for x in r['read_again'] for k in ('texts', 'same', 'other')]), True),
+        ('the record names a window that no open sample has', record(lambda r: r['read_again'].append({'window': 'another', 'tab': '', 'row': 1, 'no': None, 'same': [], 'other': [], 'texts': {}})), True),
+        ('the record names no window that was opened again', record(lambda r: r.update(read_again=[])), True),
+        ('no picture at all', no_pictures, True)]
+    for (what, _, fair), (ok, more) in zip(todo, jobs.map(lack, todo)):
+        test(what + ': the table is made, and the check ends with a result' + (' without another wrong value' if fair else ''), ok, more)
+
+
 def main(argv):
-    if len(argv) != 6:
+    if len(argv) != 7:
         print(__doc__, file=sys.stderr)
         return 2
-    bundle, untouched, readings, work, target = [os.path.abspath(p) for p in argv[1:]]      # the decoder runs in another folder
+    bundle, untouched, readings, readings_first, work, target = [os.path.abspath(p) for p in argv[1:]]      # the decoder runs in another folder
     os.makedirs(work, exist_ok=True)
     bench = Bench(bundle, work)
     layout = json.load(open(bench.layout, encoding='utf-8'))
@@ -650,11 +1185,12 @@ def main(argv):
     say('SHA-256')
     for p in (CHECK, EXPECT, C.choices_file(), os.path.abspath(__file__), bench.layout, bench.decoder):
         say('  %s  %s' % (C.sha(p), os.path.basename(p)))
-    for p, n in ((untouched, 'untouched values (not published)'), (readings, 'readings by eye (not published)')):
+    for p, n in ((untouched, 'untouched values (not published)'), (readings, 'readings by eye (not published)'),
+                 (readings_first, 'readings by eye, first set (not published)')):
         say('  %s  %s' % (C.sha(p), n))
 
-    with concurrent.futures.ThreadPoolExecutor(4) as jobs:
-        all_pass = open_samples(bundle, untouched, readings, work, bench)
+    with concurrent.futures.ThreadPoolExecutor(3) as jobs:
+        all_pass = open_samples(bundle, untouched, readings, readings_first, work, bench)
         table = Table(os.path.join(work, 'main', 'expected.jsonl'), {RICH, FILLED, COLUMN})
         files = {n: open(os.path.join(bundle, 'main', 'samples', n + '.rdt'), 'rb').read() for n in (RICH, FILLED, COLUMN)}
         C.SHARED.update(rows=table.rows, choices=json.load(open(C.choices_file(), encoding='utf-8'))['choices'], when=conditions(layout))
@@ -757,6 +1293,11 @@ def main(argv):
                 for g in got:
                     at = [(q[2], g[0] - q[0]) for q in parts if q[0] <= g[0] < q[1]]
                     f.write('\t'.join(map(str, (g[0], '%02x>%02x' % (files[n][g[0]], g[1]), g[2], g[3], at))) + '\n')
+        several_tables(bundle, untouched, work, jobs)
+        unreadable_tests(bundle, untouched, work, jobs)
+        after_a_click(bundle, work)
+        set_tests(bundle, untouched, work, bench, jobs)
+        mixed_tests(bundle, untouched)
     condition_tests(layout)
     picture_tests(bundle, untouched, work)
     table_tests(bundle, untouched, work)
