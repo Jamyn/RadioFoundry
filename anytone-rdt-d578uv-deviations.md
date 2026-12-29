@@ -209,6 +209,19 @@ None of this depends on what the decoder says. In every other case the picture c
 
 This was decided after the differences in the first set were known, and before anybody opened a sample of the second set. In these cases the last picture is no longer the judge, so a mistake that shows only there wouldn't be found.
 
+## 19. One number drawn again, and what the second set doesn't cover (2026-12-29)
+
+`fresh-random-03` couldn't be made in the first run of the second set. It failed in all three builds, on both runners, twice in each job, at the same step: the window of the Analog Address Book refuses a number that another line has already, and the random number was one of those. The plan asks for random valid values, and this one isn't valid. The script now draws such a number again, by itself, from a generator of its own. The sample keeps its name, its seed, its steps and all other values, and no other sample of either set has such a number. This was done by the Planner, who doesn't know the format, before anybody opened a sample of the second set. It was then made in all three builds on two runners, with the same SHA-256.
+
+The plan promises some edits for the held-back samples that the script can't be relied on to make. This was so in the first set too:
+
+- **Inserted records:** the CPS inserts something only if a line of that list was cut or copied before in the same sample. No sample of the second set has such a case, so the held-back check says nothing about inserted records. Open samples have them.
+- Moved records are there in Channel and Contact/Talk Groups. In the other lists the CPS has no such function, and the keys do nothing.
+- Some edits meet an empty line and do nothing. At least three of the eight in each sample have an effect.
+- Lists other than Channel begin at line 1 without gaps, and get gaps only from the edits.
+
+Call signs, DCS tones, frequencies, short numbers and choices of lists come from small pools, so some of these values are also in older samples. No codeplug, no seed and no longer text or number is.
+
 ## What these departures change
 
-The pass rule is less strict for one field, and the claim says so (section 10). For a long key that is greyed out, the rule decides against a sentence of the known exceptions (section 13). A picture is set aside for a field where the record shows that the field changed before the picture was taken (section 18). Otherwise nothing changes in how strict the pass rule is, in the samples that are held back, or in what may be claimed. The claim also says that open samples were added twice after the first round of the derivation (sections 11 and 12). The claim is about the frozen layout and its decoder (section 9). It names every field, and every condition of a field, for which the layout says "unknown" (section 15). It says that the check was made with a second set of held-back samples, after the first one had been opened without a result (section 17). It names the pictures that were set aside (section 18).
+The pass rule is less strict for one field, and the claim says so (section 10). For a long key that is greyed out, the rule decides against a sentence of the known exceptions (section 13). A picture is set aside for a field where the record shows that the field changed before the picture was taken (section 18). Otherwise nothing changes in how strict the pass rule is, in the samples that are held back, or in what may be claimed. The claim also says that open samples were added twice after the first round of the derivation (sections 11 and 12). The claim is about the frozen layout and its decoder (section 9). It names every field, and every condition of a field, for which the layout says "unknown" (section 15). It says that the check was made with a second set of held-back samples, after the first one had been opened without a result (section 17). It names the pictures that were set aside (section 18). It says that no held-back sample has an inserted record (section 19).
