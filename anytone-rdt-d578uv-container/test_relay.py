@@ -49,6 +49,7 @@ class T(unittest.TestCase):
         s.assertIsNone(s.why({'anytone-rdt-d578uv-y.ps1':b'# digit fetched; curl.exe https://img.yfisher.com/a.zip','anytone-rdt-d578uv-y.md':b'see https://github.com/a/b'}))
         for w in ('ref: main','repository: a/b','fetch-depth: 0'): s.assertIn('checkout',relay.workflow(GOOD.replace('273ba90b1\n','273ba90b1\n        with: {'+w+'}\n')))
         for x in (b'git fetch origin x',b"run(['git', 'clone', u])",b'curl.exe https://raw.githubusercontent.com/a',b'https://github.com/a/b/raw/c',b'gh api repos'): s.assertIn('repository',s.why({'anytone-rdt-d578uv-x.ps1':x}))
+    def test_other_commits_escaped(s): s.assertIn('repository',relay.workflow(GOOD.replace('echo ${{ matrix.group }} ${{ github.sha }}','"g\\u0069t fetch origin x"')))
     def test_other_branch(s): s.assertIn('only on push',relay.workflow(GOOD.replace(relay.BRANCH,'evidence/anytone-rdt-d578uv-other')))
     def test_keys_that_look_like_booleans(s):
         job='    runs-on: {}\n    timeout-minutes: 5\n    steps:\n      - run: echo\n'; bad=job.format('self-hosted'); ok=job.format('windows-2025')

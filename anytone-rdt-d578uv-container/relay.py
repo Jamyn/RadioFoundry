@@ -17,7 +17,7 @@ ACTIONS={'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1','actions/up
     'actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333','actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8'}
 EXPRESSION=re.compile(r"(matrix|needs|steps|runner|env|strategy)\.[A-Za-z0-9_.-]+|github\.(sha|run_id|run_number|run_attempt|ref_name|job)|fromJSON\(needs\.[A-Za-z0-9_.-]+\)")
 # a job may only see the commit that started it: other branches of this public repository can hold what the planner must not know
-REACH=re.compile(rb'\bgit(\.exe)?[\'"]?[\s,]+[\'"]?(fetch|clone|pull|remote|ls-remote|archive|submodule)\b|github\.com|githubusercontent|ghcr\.io|\bgh(\.exe)?\s+(api|repo|run|release)\b',re.I); CODE={'.py','.ps1','.sh','.yml',''}
+REACH=re.compile(rb'\bgit(\.exe)?[\'"]?[\s,]+[\'"]?(fetch|clone|pull|remote|ls-remote|archive|submodule)\b|github\.com|githubusercontent|ghcr\.io|\bgh(\.exe)?\s+(api|repo|run|release)\b|GITHUB_(SERVER_URL|API_URL|REPOSITORY)',re.I)     # a help, not a wall: the commits and logs are read too
 SIZE=30_000_000
 def strings(x):
     if isinstance(x,dict):
@@ -71,6 +71,7 @@ def workflow(text):
     if not isinstance(on,dict) or set(on)!={'push'} or (on['push'] or {}).get('branches')!=[BRANCH] or not on['push'].get('paths'): return f'it must start only on push, to {BRANCH}, with a list of paths'
     for x in strings(w):                     # the parsed text, so that no escape hides anything
         if re.search(r'secrets|github\s*\.\s*token|github\s*\[|GITHUB_TOKEN|toJSON',x,re.I): return 'secrets or the token'
+        if REACH.search(x.encode()): return 'must not reach for a repository'
         for e in re.findall(r'\$\{\{(.*?)\}\}',x,re.S):
             if not EXPRESSION.fullmatch(e.strip()): return f'expression {e.strip()[:60]}'
         if x.count('${{')!=len(re.findall(r'\$\{\{.*?\}\}',x,re.S)): return 'an open expression'
@@ -105,7 +106,7 @@ def refuse(repo,old,new):
             if len(d)>5_000_000: return f'{p}: over 5 MB'
             if b'\0' in d: return f'{p}: not text'
             if WORDS.search(d): return f'{p}: words that must not be public'
-            if pathlib.Path(p).suffix.lower() in CODE and REACH.search(d): return f'{p}: must not reach for a repository'
+            if not p.endswith('.md') and REACH.search(d): return f'{p}: must not reach for a repository'
             if p.startswith('.github/'):
                 why=workflow(d.decode())
                 if why: return f'{p}: {why}'
