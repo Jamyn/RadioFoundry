@@ -525,8 +525,8 @@ Export columns are only named where no field of a window is.
 |---|---|---|
 | 0 ... 1 |  | number of the line, less 1 |
 | 2 ... 5 |  | Channel: Receive Frequency |
-| 6 |  | Channel: Talk Around(Simplex) |
-| 7 ... 10 |  | Channel: Talk Around(Simplex) |
+| 6 |  | export column "Transmit Frequency" |
+| 7 ... 10 |  | export column "Transmit Frequency" |
 | 11 |  | Channel: Channel Type; Channel: Squelch Mode; Channel: Talk Around(Simplex) |
 | 12 |  | Channel: Transmit Power |
 | 13 |  | Channel: Band Width |
@@ -567,7 +567,7 @@ Export columns are only named where no field of a window is.
 |---|---|---|
 | 0 |  | Channel: 2TONE Decode |
 | 1 |  | Channel: Ranging |
-| 2 |  | Channel: DMR MODE |
+| 2 |  | Channel: DMR MODE; Channel: Talk Around(Simplex) |
 | 3 |  | Channel: Analog APRS PTT Mode |
 | 4 |  | Channel: Digital APRS PTT Mode |
 | 5 |  | Channel: APRS Report Type |
@@ -1258,7 +1258,7 @@ nothing known
 | APRS TG 8 | n122 + 61, 3 bytes: number | sure | export, column "Aprs Tg8" | 39 | `single-aprs-APRS_TG_8-a`, `single-aprs-APRS_TG_8-b`, ... 39 in all |
 | APRS TX Tone | n106 + 12: 0 = `Off`, 1 = `On` | sure | export, column "APRS TX Tone" (other words than the window) | 2 | `single-aprs-APRS_TX_Tone-a`, `single-aprs-APRS_TX_Tone-b`, ... 88 in all |
 | Ana AprsTx | n122 + 380: 0 = `Narrow`, 1 = `Wide` | sure | window | 2 | `single-aprs-Ana_AprsTx-a`, `single-aprs-Ana_AprsTx-b`, ... 88 in all |
-| Aprs Alt Data | depends on n122 + 381 (APRS: Aprs Alt Data unit): 0: n122 + 367, 2 bytes: number; 1: n122 + 367, 2 bytes: number x 381/1250, rounded (a foot is 0.3048 m) | sure | window | 47 | `single-aprs-Aprs_Alt_Data-a`, `single-aprs-Aprs_Alt_Data-b`, ... 51 in all |
+| Aprs Alt Data | depends on n122 + 381 (APRS: Aprs Alt Data unit): 0: n122 + 367, 2 bytes: number; 1: n122 + 367, 2 bytes: number x 381/1250, rounded (a foot is 0.3048 m); unknown where another number comes out if a half is rounded up or down or the factor is calculated with fewer decimals (0.304799990 to 0.304803706; the samples allow 0.3047870 to 0.3048151) | sure | window | 47 | `single-aprs-Aprs_Alt_Data-a`, `single-aprs-Aprs_Alt_Data-b`, ... 51 in all |
 | Aprs Alt Data unit | n122 + 381: 0 = `Feet`, 1 = `Meter` | sure | window | 2 | `single-aprs-Aprs_Alt_Data_unit-a`, `single-aprs-Aprs_Alt_Data_unit-b`, ... 101 in all |
 | AprsDisTime | n122 + 366: 0 ... 12 = `3S`, `4S` ... `15S`, 13 = `Infinity` | sure | window | 14 | `single-aprs-AprsDisTime-a`, `single-aprs-AprsDisTime-b`, ... 87 in all |
 | CTCSS | n106 + 7: see row of choices 1 | sure | export, column "CTCSS" (other words than the window) | 51 | `single-aprs-CTCSS-a`, `single-aprs-CTCSS-b`, ... 92 in all |
@@ -1942,7 +1942,7 @@ Fields of the window:
 | Squelch Mode | n58 + 33: 0 = `Carrier`, 1 = `CTCSS/DCS`, 2 = `Optional Signal`, 3 = `CTC/DCS&Optional Signal`, 4 = `CTC/DCS\|Optional Signal`. **What the box shows depends on another setting.** It shows just this for: `Carrier` always; `CTCSS/DCS` if Channel: CTCSS/DCS Decode in n58 + 18 is not 0 (Off); `Optional Signal` and `CTC/DCS&Optional Signal` and `CTC/DCS\|Optional Signal` if Channel: CTCSS/DCS Decode in n58 + 18 is not 0 (Off) and Channel: Optional Signal in n58 + 36 is not 0 (Off). It shows **`Carrier`** instead of `Optional Signal` and `CTC/DCS&Optional Signal` and `CTC/DCS\|Optional Signal` if Channel: CTCSS/DCS Decode in n58 + 18 is not 0 (Off) and Channel: Optional Signal in n58 + 36 is 0 (Off). No picture shows `Carrier` if Channel: Optional Signal in n58 + 36 is not 0 (Off) and Channel: Channel Type in n58 + 11 is one of 1 (D-Digital), 2 (A+D TX A), 3 (D+A TX D); `CTCSS/DCS` and `Optional Signal` if Channel: CTCSS/DCS Decode in n58 + 18 is not 0 (Off) and Channel: Optional Signal in n58 + 36 is not 0 (Off) and Channel: Channel Type in n58 + 11 is one of 2 (A+D TX A), 3 (D+A TX D); `Optional Signal` if Channel: CTCSS/DCS Decode in n58 + 18 is not 0 (Off) and Channel: Optional Signal in n58 + 36 is 0 (Off) and Channel: Channel Type in n58 + 11 is one of 0 (A-Analog), 1 (D-Digital), 3 (D+A TX D); `CTC/DCS&Optional Signal` and `CTC/DCS\|Optional Signal` if Channel: CTCSS/DCS Decode in n58 + 18 is not 0 (Off) and Channel: Channel Type in n58 + 11 is one of 2 (A+D TX A), 3 (D+A TX D); `CTC/DCS\|Optional Signal` if Channel: CTCSS/DCS Decode in n58 + 18 is not 0 (Off) and Channel: Optional Signal in n58 + 36 is 0 (Off) and Channel: Channel Type in n58 + 11 is one of 0 (A-Analog), 2 (A+D TX A), 3 (D+A TX D): taken over from the pictures with the other choices of these settings, which change nothing where pictures show them. Else: unknown | sure | window, column "Squelch Mode" (other words than the window) | 7 | `single-channel-Squelch_Mode-a`, `single-channel-Squelch_Mode-b`, ... 49 in all |
 | TDMA Adaptive | n58 + 43: 1 = ticked, 0 = not ticked | sure | export, column "TDMA Adaptive" | 2 | `single-channel-TDMA_Adaptive-a`, `single-channel-TDMA_Adaptive-b`, ... 38 in all |
 | TX Interrupt | n60 + 15: 0 = `Off`, 1 = `Low priority`, 2 = `High priority` | sure | window | 3 | `single-channel-TX_Interrupt-a`, `single-channel-TX_Interrupt-b`, ... 78 in all |
-| Talk Around(Simplex) | n58 + 17: 1 = ticked, 0 = not ticked. **What the box shows depends on another setting.** It shows just this for: a tick if the distance in n58 + 7, 4 bytes (`Channel: Transmit Frequency`) is not more than 4737500 (47.37500 MHz; it is 0 if n58 + 6 is 0); no tick always. No picture shows a tick if the distance in n58 + 7, 4 bytes (`Channel: Transmit Frequency`) is not more than 4737500 (47.37500 MHz; it is 0 if n58 + 6 is 0) and Channel: Channel Type in n58 + 11 is 1 (D-Digital) and Channel: DMR MODE in n60 + 17 is 2 (DCDM/Double Slot); a tick if the distance in n58 + 7, 4 bytes (`Channel: Transmit Frequency`) is not more than 4737500 (47.37500 MHz; it is 0 if n58 + 6 is 0) and Channel: Channel Type in n58 + 11 is 2 (A+D TX A) and Channel: DMR MODE in n60 + 17 is 1 (Repeater); no tick if the distance in n58 + 7, 4 bytes (`Channel: Transmit Frequency`) is more than 4737500 (47.37500 MHz; it is 0 if n58 + 6 is 0) and Channel: Channel Type in n58 + 11 is one of 0 (A-Analog), 1 (D-Digital), 3 (D+A TX D) and Channel: DMR MODE in n60 + 17 is one of 2 (DCDM/Double Slot), 3 (DCDM TS split); no tick if the distance in n58 + 7, 4 bytes (`Channel: Transmit Frequency`) is more than 4737500 (47.37500 MHz; it is 0 if n58 + 6 is 0) and Channel: Channel Type in n58 + 11 is one of 2 (A+D TX A), 3 (D+A TX D) and Channel: DMR MODE in n60 + 17 is one of 0 (DMO/simplex), 2 (DCDM/Double Slot); no tick if the distance in n58 + 7, 4 bytes (`Channel: Transmit Frequency`) is more than 4737500 (47.37500 MHz; it is 0 if n58 + 6 is 0) and Channel: Channel Type in n58 + 11 is 3 (D+A TX D): taken over from the pictures with the other choices of these settings, which change nothing where pictures show them. Else: unknown | sure | window, column "Talk Around(Simplex)" (other words than the window) | 2 | `single-channel-Talk_Around_Simplex-a`, `single-channel-Talk_Around_Simplex-b`, ... 43 in all |
+| Talk Around(Simplex) | n58 + 17: 1 = ticked, 0 = not ticked. **What the box shows:** just this, whatever the other settings of the line are, as far as pictures show it. No picture shows a tick and no tick if export column "DMR MODE" in n60 + 17 is one of 2, 3 and export column "Simplex" in n60 + 2 is 0 (Off); a tick and no tick if export column "DMR MODE" in n60 + 17 is 1 and export column "Simplex" in n60 + 2 is 1 (On); a tick if Channel: Channel Type in n58 + 11 is 1 (D-Digital) and export column "DMR MODE" in n60 + 17 is one of 1, 2 and export column "Simplex" in n60 + 2 is 1 (On); a tick if Channel: Channel Type in n58 + 11 is 2 (A+D TX A) and export column "DMR MODE" in n60 + 17 is one of 1, 2, 3 and export column "Simplex" in n60 + 2 is 0 (Off); a tick and no tick if Channel: Channel Type in n58 + 11 is 3 (D+A TX D) and export column "DMR MODE" in n60 + 17 is one of 0, 2, 3 and export column "Simplex" in n60 + 2 is 0 (Off): taken over from the pictures with the other choices of these settings, which change nothing where pictures show them. Set aside, because the record says that the window that was opened again looked as before OK, and its picture doesn't (deviations, section 18): `random-13-30` (line 1): not ticked, before OK (`random-13-entered-30`) ticked; `wanted-08-alias-37` (line 3): not ticked, before OK (`wanted-08-alias-entered-43`) ticked | sure | window, column "Talk Around(Simplex)" (other words than the window) | 2 | `single-channel-Talk_Around_Simplex-a`, `single-channel-Talk_Around_Simplex-b`, ... 43 in all |
 | Transmit Frequency | A (n58 + 2, 4 bytes: number x 1/100000, written with 5 decimals) plus or minus B (n58 + 7, 4 bytes: number x 1/100000, written with 5 decimals); sign: n58 + 6: 0 = `0`, 1 = `+`, 2 = `-`; 0 = just A. Written with 5 decimals | sure | export, column "Transmit Frequency" | 29 | `single-channel-Transmit_Frequency-a`, `single-channel-Transmit_Frequency-b`, ... 20 in all |
 | Transmit Power | n58 + 12: 0 = `Low`, 1 = `Mid`, 2 = `High`, 3 = `Turbo` | sure | export, column "Transmit Power" | 4 | `single-channel-Transmit_Power-a`, `single-channel-Transmit_Power-b`, ... 95 in all |
 | Work Alone | n58 + 46: 1 = ticked, 0 = not ticked | sure | export, column "Work Alone" | 2 | `single-channel-Work_Alone-a`, `single-channel-Work_Alone-b`, ... 45 in all |
@@ -2274,7 +2274,7 @@ Export:
 | column | name | where and how | how sure | values seen |
 |---|---|---|---|---|
 | 1 | No. | the line number of the record | sure | 100 |
-| 2 | Frequency[MHz] | n124 + 2, 3 bytes: number x 1/100000, written with 4 decimals | sure | 692 |
+| 2 | Frequency[MHz] | n124 + 2, 3 bytes: number x 1/100000, written with 4 decimals (a number that needs more is unknown: no sample has one) | sure | 692 |
 | 3 | Scan | n124 + 1: 0 = `0`, 1 = `1` | sure | 2 |
 | 4 | Name | the 16 bytes that stand behind the list for the record: letters up to the first 0; the export adds that 0 and fills up with spaces to 16 bytes. The n-th exported line gets the bytes of line n, not of the n-th record | sure | 1014 |
 
@@ -2499,7 +2499,7 @@ Fields of the window:
 | Longtitude Minute | n127 + 7, 2 bytes: each a number of 2 figures, with `.` between | 12 | sure | export, column "Longtitude Minute" and "Longtitude Minute1" (other words than the window) | 96 | `single-gpsroam-Longtitude_Minute-a`, `single-gpsroam-Longtitude_Minute-b`, ... 40 in all |
 | North or South | n127 + 5: 0 = `N`, 1 = `S` | 12 | sure | export, column "North or South" (other words than the window) | 2 | `single-gpsroam-North_or_South-a`, `single-gpsroam-North_or_South-b`, ... 89 in all |
 | OnOff | n127 + 0: 0 = `Off`, 1 = `On` | 12 | sure | export, column "OnOff" (other words than the window) | 2 | `single-gpsroam-OnOff-a`, `single-gpsroam-OnOff-b`, ... 89 in all |
-| Radius | n127 + 10, 2 bytes: number; if n122 + 457 is 1 (GPS/Ranging: Distance Unit: `Inch System`) the window shows it times 10000/3048, rounded to a whole number, and the export shows it as it is | 12 | sure | export, column "Radius(Meter)" (other words than the window) | 59 | `single-gpsroam-Radius-a`, `single-gpsroam-Radius-b`, ... 31 in all |
+| Radius | n127 + 10, 2 bytes: number; if n122 + 457 is 1 (GPS/Ranging: Distance Unit: `Inch System`) the window shows it times 10000/3048, rounded to a whole number, and the export shows it as it is; unknown where the factor with fewer decimals (3.2808398 to 3.28084; the pictures allow 3.2808394 to 3.2808418) gives another number | 12 | sure | export, column "Radius(Meter)" (in metres; the window can show feet) | 94 | `single-gpsroam-Radius-a`, `single-gpsroam-Radius-b`, ... 39 in all |
 | Zone | n127 + 1: a line number of list Zone, less 1; shown is column "Zone Name" of that line; a line that doesn't exist: an empty box; an empty list: an empty box | 12 | sure | window, column "Zone" (other words than the window) | 8 | `single-gpsroam-Zone-a`, ... 42 in all |
 | East or West | n127 + 9: 0 = `E`, 1 = `W` | 12 | sure | export, column "East or West" (other words than the window) | 2 | `single-gpsdeg-East_or_West-a`, `single-gpsdeg-East_or_West-b`, ... 89 in all |
 | Latitude Degree | n127 + 2: whole degrees d, n127 + 3: whole minutes m, n127 + 4: hundredths of a minute h; shown is d + (m + h/100)/60 with 5 decimals | 12 | sure | export, column "Latitude Degree" and "Latitude Minute" and "Latitude Minute1" (other words than the window) | 98 | `single-gpsdeg-Latitude_Degree-a`, `single-gpsdeg-Latitude_Degree-b`, ... 40 in all |
@@ -2729,7 +2729,7 @@ A reader has to give these as unknown, not guess them. This is the whole list: w
 | APRS: APRS Symbol Table | if there is a control character in n112 + 0 |
 | APRS: APRS TX Tone | if the code in n106 + 12 isn't one of those given |
 | APRS: Ana AprsTx | if the code in n122 + 380 isn't one of those given |
-| APRS: Aprs Alt Data | if n122 + 381 (APRS: Aprs Alt Data unit) has none of the codes 0, 1 |
+| APRS: Aprs Alt Data | if n122 + 381 is 1 (APRS: Aprs Alt Data unit) and the number in n122 + 367, 2 bytes gives different whole numbers times 0.304799990 and times 0.304803706, both rounded, or exactly a half: 189 of the numbers up to 9999. With exactly a half: 625, 1875, 3125, 4375, 5625, 6875, 8125, 9375; the smallest of the others is 812. The samples leave open how a half is rounded and with how many decimals the CPS has the factor; if n122 + 381 (APRS: Aprs Alt Data unit) has none of the codes 0, 1 |
 | APRS: Aprs Alt Data unit | if the code in n122 + 381 isn't one of those given |
 | APRS: AprsDisTime | if the code in n122 + 366 isn't one of those given |
 | APRS: CTCSS | if the code in n106 + 7 isn't one of those given |
@@ -3057,7 +3057,7 @@ A reader has to give these as unknown, not guess them. This is the whole list: w
 | Channel: Squelch Mode | if it has `CTCSS/DCS` or `Optional Signal` or `CTC/DCS&Optional Signal` or `CTC/DCS\|Optional Signal` and Channel: CTCSS/DCS Decode in n58 + 18 is 0 (Off): no picture shows it; if the code in n58 + 33 isn't one of those given |
 | Channel: TDMA Adaptive | if the code in n58 + 43 isn't one of those given |
 | Channel: TX Interrupt | if the code in n60 + 15 isn't one of those given |
-| Channel: Talk Around(Simplex) | if it has a tick and the distance in n58 + 7, 4 bytes (`Channel: Transmit Frequency`) is more than 4737500 (47.37500 MHz; it is 0 if n58 + 6 is 0): the pictures differ: no tick in random-13 (line 1), wanted-08-alias (line 3); a tick in random-06 (line 3), random-10 (line 1); if the code in n58 + 17 isn't one of those given |
+| Channel: Talk Around(Simplex) | if the code in n58 + 17 isn't one of those given |
 | Channel: Transmit Frequency | if the code in n58 + 6 isn't one of those given |
 | Channel: Transmit Power | if the code in n58 + 12 isn't one of those given |
 | Channel: Work Alone | if the code in n58 + 46 isn't one of those given |
@@ -3100,6 +3100,7 @@ A reader has to give these as unknown, not guess them. This is the whole list: w
 | Roaming Channel: Color Code | if the code in n116 + 10 isn't one of those given |
 | Roaming Channel: Slot | if the code in n116 + 11 isn't one of those given |
 | RoamingZone, column "Roaming Channel Member" | if it names a line that doesn't exist in list RoamingChannel |
+| AMAir, column "Frequency[MHz]" | if the number in n124 + 2, 3 bytes times 1/100000 needs more than 4 decimals: no sample has that |
 | AMAir, column "Scan" | if the code in n124 + 1 isn't one of those given |
 | AM Air: Scan | if the code in n124 + 1 isn't one of those given |
 | APRS, column "APRS TG" | if one of the 1 bytes behind it (from n122 + 6) isn't 0: only 2 values were seen, and it may be longer |
@@ -3144,6 +3145,7 @@ A reader has to give these as unknown, not guess them. This is the whole list: w
 | GPS Roaming: Longtitude Degree | if the code in n127 + 6 isn't one of those given |
 | GPS Roaming: North or South | if the code in n127 + 5 isn't one of those given |
 | GPS Roaming: OnOff | if the code in n127 + 0 isn't one of those given |
+| GPS Roaming: Radius | if n122 + 457 is 1 (GPS/Ranging: Distance Unit: `Inch System`) and the number in n127 + 10, 2 bytes gives different whole numbers times 3.2808398 and times 3.28084, both rounded: 88 of the numbers up to 30000, the smallest is 12500. The pictures leave open how many decimals the factor has |
 | GPS Roaming, tab ddd.ddddd: East or West | if the code in n127 + 9 isn't one of those given |
 | GPS Roaming, tab ddd.ddddd: North or South | if the code in n127 + 5 isn't one of those given |
 | HotKey_QuickCall, column "Operation Type" | if the code in n44 + 0 isn't one of those given; if the code in n46 + 0 isn't one of those given; if the code in n48 + 0 isn't one of those given; if the code in n50 + 0 isn't one of those given |

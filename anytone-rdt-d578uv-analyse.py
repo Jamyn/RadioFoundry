@@ -11,7 +11,7 @@ Nothing about the format is known to this script: no position, size, count, code
 
  1. The general encodings that it tries (section ENCODINGS).
  2. Names and choices of fields, read from the survey in the bundle; which list a drop-down shows, in the words of the survey (table PHRASES); what the samples hold, from their records and exports.
- 3. A few facts that are only in pictures, in the plan, or in the coordinates of a table, in tables that name their source: WINDOWS, POWER_ON, TYPED, UNTOUCHED, COMES_BACK, GONE, WORDS, SHOWS_NUMBER, LIST_BY, OTHER_UNIT, NO_RECORD, PHRASES, LINES, SHOWN_AS, EXPORT_OF, LIST_NAMES, and the functions cells_2tone and cells_hotkey. None of them holds a place or a size;
+ 3. A few facts that are only in pictures, in the plan, or in the coordinates of a table, in tables that name their source: WINDOWS, POWER_ON, TYPED, UNTOUCHED, COMES_BACK, GONE, WORDS, SHOWS_NUMBER, LIST_BY, OTHER_UNIT, IN_FEET, NO_RECORD, PHRASES, LINES, SHOWN, BEFORE_OK, SHOWN_AS, EXPORT_OF, LIST_NAMES, and the functions cells_2tone and cells_hotkey. None of them holds a place or a size;
     UNTOUCHED only says what a window shows for a box that was never touched, the code is taken from the baselines.
 
 Step 1, structure: all samples are read side by side from the left. Where samples that differ from their baseline in one thing get longer or shorter, something of variable length begins. Every general kind of such a thing is tried there; one is taken only if, behind it, the samples are the same as their
@@ -53,8 +53,10 @@ WORDS = {('AM/FM', 'FM VFO/MEM'): ['MEM', 'VFO'], ('AM/FM', 'AM VFO/MEM'): ['MEM
 SHOWS_NUMBER = {('AM/FM', 'FM Work Channel'), ('AM/FM', 'AM Work Channel'), ('Alarm Setting', 'Analog Emergency ID')}
 # source: pictures wanted-08-e-83.png, -c-82.png, -commercial-8-83.png, single-alarm-Receive_Alarm-b-entered-0.png (ENI type "None": an empty box), wanted-06-a-5.png (DTMF: 2), single-alarm-Analog_ENI_Type_Select-b-0.png (5Tone: 1), wanted-08-amateur-83.png (5Tone: 5; lines 1 to 4 of the 5Tone codes are empty there): another choice of the window says which list the box shows
 LIST_BY = {('Alarm Setting', 'Analog Emergency ID'): ('Analog ENI Type Select', {'None': None, 'DTMF': 'DTMFEncode', '5Tone': '5ToneEncode'}, {'single-alarm-Analog_ENI_Type_Select-b': '1', 'wanted-08-amateur': '5'})}
-# source: pictures wanted-08-a-60.png (24242), -alias-60.png (5269), -amateur-60.png (11102), -b-60.png (6526), -d-60.png (27159), -e-59.png (6467): what the box Radius shows where Distance Unit is "Inch System", for 7389, 1606, 3384, 1989, 8278 and 1971 in the export; with the other unit it shows what the export has. A foot is 0.3048 m (public standard)
+# source: public standard: a foot is 0.3048 m. The box Radius shows feet where Distance Unit is "Inch System", else what the export has
 OTHER_UNIT = {('GPS Roaming', 'Radius'): (('GPS/Ranging', 'Distance Unit'), 'Inch System', (10000, 3048))}
+# source: the pictures named, all of the main build that show the box Radius in feet: what it shows -> pictures/<name>.png
+IN_FEET = {('GPS Roaming', 'Radius'): {'210': 'random-19-55', '912': 'random-06-56', '1611': 'wanted-08-commercial-8-59', '1644': 'random-07-55', '1745': 'wanted-08-a-59', '2260': 'random-10-56', '2277': 'random-10-55', '3156': 'random-15-54', '3209': 'random-19-56', '3694': 'random-06-54', '5269': 'wanted-08-alias-60', '5768': 'random-04-55', '6467': 'wanted-08-e-59', '6526': 'wanted-08-b-60', '7753': 'random-09-56 wanted-08-d-59', '8632': 'random-16-56', '9147': 'random-23-54', '9514': 'random-02-56', '9738': 'random-16-55', '10098': 'wanted-08-b-59', '10591': 'wanted-08-c-59', '10866': 'random-17-54', '11102': 'wanted-08-amateur-60', '11191': 'random-24-56', '12096': 'wanted-08-amateur-59', '12336': 'random-06-55', '12480': 'random-12-54', '13173': 'random-04-56', '13963': 'wanted-08-e-60', '14226': 'random-16-54', '14272': 'random-24-54', '14573': 'random-24-55', '15121': 'random-12-55', '15282': 'random-02-55', '17388': 'random-02-54', '18163': 'random-17-55', '18609': 'wanted-08-commercial-8-60', '21378': 'random-04-54', '23114': 'random-23-55', '23583': 'random-09-55', '23602': 'random-19-54', '23622': 'random-15-55', '23694': 'random-09-54', '24078': 'random-10-54', '24242': 'wanted-08-a-60', '24990': 'random-07-56', '26969': 'random-17-56', '27018': 'random-23-56', '27159': 'wanted-08-d-60', '27628': 'random-15-56', '27867': 'random-07-54', '28340': 'random-12-56', '28363': 'wanted-08-alias-59', '28448': 'wanted-08-c-60'}}
 # source: picture single-5tone-Pretime_ms-b-0.png: the boxes under Information ID NO. for a number that has no record; the survey: 16 of them
 NO_RECORD = {'5Tone information': (16, {'Information Function Option': 'Squelch Off', 'Information Decoding Response': 'None', 'Information ID': '', 'Information Function Name': ''})}
 
@@ -267,8 +269,10 @@ SHOWN = {
         '582.2': 'wanted-08-a-2tone-decode-0:9',
     },
 }
-# source: the same pictures: which other settings of the record have to be looked at. (the ones that the text depends on: 'zero' if only 0 or not 0 counts, 'far' if it counts how far a frequency is from the other one, 'gap' if it counts whether a line in front of this one is missing; settings that change nothing in the pictures: only named where no picture has one of their choices)
-DEPENDS = {('Channel', 'DMR MODE'): ([('Simplex', '')], []), ('Channel', 'Squelch Mode'): ([('CTCSS/DCS Decode', 'zero'), ('Optional Signal', 'zero')], ['Channel Type']), ('Channel', 'Talk Around(Simplex)'): ([('Transmit Frequency', 'far')], ['Channel Type', 'DMR MODE']),
+# source: the pictures named, taken before OK; deviations, section 18: where the window that was opened again was found to look the same as before OK and its picture shows something else, the picture before OK counts. What a record has to say for that is looked up in before_ok(); that no other picture shows something else than the one before OK in such a case was found by comparing all of them (part 8 of the self-test does it too)
+BEFORE_OK = {('Channel', 'Talk Around(Simplex)'): {'ticked': 'random-13-entered-30 wanted-08-alias-entered-43'}}
+# source: the same pictures: which other settings of the record have to be looked at. (the ones that the text depends on: 'zero' if only 0 or not 0 counts, 'gap' if it counts whether a line in front of this one is missing; settings that change nothing in the pictures: only named where no picture has one of their choices)
+DEPENDS = {('Channel', 'DMR MODE'): ([('Simplex', '')], []), ('Channel', 'Squelch Mode'): ([('CTCSS/DCS Decode', 'zero'), ('Optional Signal', 'zero')], ['Channel Type']), ('Channel', 'Talk Around(Simplex)'): ([], ['Channel Type', 'DMR MODE', 'Simplex']),
            ('Contact/Talk Groups', 'Call Alert'): ([('Call Type', '')], []), ('Digital Contact List 1', 'Call Alert'): ([('Call Type', '')], []), ('Digital Contact List 1', 'Call Type'): ([('', 'gap')], []), ('Digital Contact List 1', 'TG/DMR ID'): ([('Call Type', ''), ('', 'gap')], []), ('Hot Key', 'Digi Call Type'): ([('Call Object', 'zero')], [])}
 CONTENT_BY = {('Hot Key', 'Content'): 'Digi Call Type'}   # this one says from which list the text is
 
@@ -432,6 +436,22 @@ class Sample:
     pass
 
 
+def before_ok(rc, name):
+    """(picture of a window that was opened again, field) -> the picture before OK, where the record has the sign of section 18 of the deviations: the field is named under "same", has no entry in "texts", and the last step that set it for this line doesn't name it as "changed" by a later entry"""
+    out, n, sets = {}, -1, {}
+    for st in rc['steps']:
+        if isinstance(st, dict) and st.get('step') and st['step'][0] in ('window', 'look'):   # bundle notes: "window number n of the sample"
+            n += 1
+            for f in st.get('entered') or []:
+                sets[(*map(str, st['step'][1:4]), str(f[0]))] = n, st.get('changed') or []
+    for k, w in enumerate(rc.get('read_again') or []):
+        for f in {f for q, f in BEFORE_OK if q == WINDOWS.get(w.get('window'))} & {f for f in w.get('same') or [] if isinstance(f, str)}:
+            n, changed = sets.get((w['window'], w.get('tab', ''), str(w['row']), f), (None, ()))
+            if n is not None and f not in changed and f not in (w.get('texts') or {}):
+                out['%s-%d' % (name, k), f] = '%s-entered-%d' % (name, n)
+    return out
+
+
 def load(job):
     root, name, SV = job
     s = Sample()
@@ -448,6 +468,7 @@ def load(job):
     s.pics = {'%s-%d' % (name, k): (w['window'], w['row']) for k, w in enumerate(rc.get('read_again') or []) if 'window' in w and w.get('row') != 'table'}   # picture -> which line of which list
     s.pics = {k: (w, (rc['read_again'][int(k[len(name) + 1:])].get('no') or 0) + 1 if w == '5tone' else row) for k, (w, row) in s.pics.items()}
     s.pics.update({os.path.basename(w['picture'])[:-4]: (w['window'], w['row']) for w in rc.get('shown') or []})
+    s.before = before_ok(rc, name)
     s.touched = {(st['step'][2] if st['step'][1] == 'optional' else WINDOWS[st['step'][1]], st['step'][3], f[0]) for st in rc['steps'] if s.base and isinstance(st, dict) and 'entered' in st and st['step'][0] == 'window' for f in st['entered']}
     s.pipe = any(isinstance(v, str) and (v == '' or '|' in v) for v in s.win.values())   # an empty name, or one with the sign that the exports put between members: they can't be counted there
     s.visited = {st['step'][1] for st in rc['steps'] if isinstance(st, dict) and 'step' in st and st['step'][0] in ('window', 'cells', 'press')} if s.base else set()
@@ -1821,6 +1842,7 @@ class Fields:
                 for name, m in (('a foot is 0.3048 m', Fraction(3048, 10000)), ('a foot is 0.3048 m', Fraction(10000, 3048))):   # public standard
                     x = dict(e, mul=[m.numerator, m.denominator], conversion=name, seen=len({v for _, v in part[other]}))
                     if all(show(code(vec, x) * m, 0) == v for vec, v in part[other]):
+                        x['open'] = dict(open_factors([(code(vec, x), int(v)) for vec, v in part[other]], m), up_to=int(re.search(r'from \d+ to (\d+)', self.SV[key[0]][key[1]]['text']).group(1)))
                         f['enc'] = {'as': 'case', 'at': sel['at'], 'w': 1, 'cases': {str(main): e, str(other): x}, 'by': ': '.join(k2)}
                         self.log('  %s: depends on %s' % (key, k2))
 
@@ -1998,6 +2020,24 @@ class Record:
 
     def __init__(self, vec, tree, place, lines, own):
         self.vec, self.tree, self.place, self.lines, self.own = vec, tree, place, lines, own   # own: place -> Record of the same list
+
+
+def open_factors(pairs, exact):
+    """Whole numbers that are others times a known factor, rounded: which factors give all of them? A program can multiply by the factor or divide by its inverse, and have either with all its decimals, or cut off or rounded to fewer: the smallest and the largest of these that the pairs allow. And how is a half rounded? Both ways are left if no pair has one"""
+    pairs = [(a, b) for a, b in pairs if a]
+    low, high = max((b - Fraction(1, 2)) / a for a, b in pairs), min((b + Fraction(1, 2)) / a for a, b in pairs)
+    short = lambda x: [Fraction(int(x * 10**k + up), 10**k) for k in range(13) for up in (0, Fraction(1, 2))]
+    fits = [x for x in [exact] + short(exact) + [1 / y for y in short(1 / exact) if y] if low < x < high]
+    if exact not in fits:
+        raise SystemExit('the samples don\'t fit the factor %s' % float(exact))
+    halves = {b > a * exact for a, b in pairs if (a * exact) % 1 == Fraction(1, 2)}
+    pair = lambda x: [x.numerator, x.denominator]
+    return {'from': pair(min(fits)), 'to': pair(max(fits)), 'samples_allow': [show(low, 7), show(high, 7)], 'half': [w for w, up in (('up', True), ('down', False)) if up in halves or not halves]}
+
+
+def possible(c, u):
+    """the whole numbers that can be shown for c with what open_factors() left"""
+    return {int(x + Fraction(1, 2)) if w == 'up' else -int(-(x - Fraction(1, 2)) // 1) for k in ('from', 'to') for x in [c * Fraction(*u[k])] for w in u['half']}
 
 
 def value(e, r, file=None):
@@ -2579,6 +2619,10 @@ class Columns:
                 s2 = self.fl.fields[key]['enc']
                 other = {k: v for k, v in rows.items() if value(s2, Record(self.S[k[0]].vec, None, None, None, None)) == text}
                 rows = {k: v for k, v in rows.items() if k not in other}
+                for t, names in IN_FEET[w, f].items():
+                    for n, (_, row) in ((s.name, s.pics[p]) for p in names.split() for s in self.S.values() if p in s.pics):
+                        if other.setdefault((n, row), t) != t:
+                            raise SystemExit('%s: %s: the picture of %s and its record differ' % (w, f, n))
             col, over = self.exported(l, f, rows)
             keep = {k: v for k, v in rows.items() if k not in over}
             ref, res = self.fl.window_field(w, f, keep, vecs, ch, visited, setters)
@@ -2598,7 +2642,9 @@ class Columns:
             x.update(table=l, step=step, first=1, lines=T['lines'])
             if col and other:
                 e = dict(move(T['fields'][col]['enc'], -a0), other_unit={'if': dict({q: s2[q] for q in ('at', 'w', 'mask') if q in s2}, code=s2['texts'].index(text) + s2['first']), 'mul': list(m), 'by': ': '.join(key), 'text': text, 'seen': len(other)})
-                if all(value(e, Record(vecs[k], None, None, None, None), self.S[k[0]].vec) == v for k, v in other.items()):
+                line_of = lambda k: self.S[k[0]].vec[a0 + (k[1] - 1) * step:a0 + k[1] * step]
+                e['other_unit'].update(open_factors([(Fraction(value(e, Record(line_of(k), None, None, None, None))), int(v)) for k, v in other.items()], Fraction(*m)), up_to=int(re.search(r'from \d+ to (\d+)', self.fl.SV[w][f]['text']).group(1)))
+                if all(value(e, Record(line_of(k), None, None, None, None), self.S[k[0]].vec) == v for k, v in other.items()):
                     x['enc'], x['facts'] = e, {**keep, **other}
             if x['enc']:
                 x['enc'] = move(x['enc'], a0)
@@ -3291,7 +3337,7 @@ class Layout:
 
     def rounded(self, e, l, lines, step):
         for x in parts_of(e):
-            if x['as'] == 'number' and ('figures' in x or x['decimals'] is not None and Fraction(*x['mul']) * 10 ** x['decimals'] % 1):
+            if x['as'] == 'number' and 'no_finer' not in x and ('figures' in x or x['decimals'] is not None and Fraction(*x['mul']) * 10 ** x['decimals'] % 1):
                 for k in range(lines):
                     self.coarse.append((l, x['at'] + k * step, x['w'], x.get('figures'), x['decimals']))
             elif x['as'] == 'number':
@@ -3301,6 +3347,7 @@ class Layout:
     def place(self, e, l=None, lines=1, step=0, top=True):
         if e is None:
             return None
+        e = self.too_fine(e, l, lines, step)
         if top:
             for i, mask, cond in self.users(e):
                 for k in range(lines):
@@ -3328,6 +3375,14 @@ class Layout:
             out['holds'] = {'at': list(self.fl.lists[e['list']]['where'][0]), 'w': self.fl.width(l), 'order': 'little', 'first': 0}
             del out['key'], out['column']
         return out
+
+    def too_fine(self, e, l, lines, step):
+        """a number with fewer decimals than the file can have, and all codes of the samples need no more: what the CPS does with others isn't known"""
+        if e['as'] != 'number' or e['decimals'] is None or any(k in e for k in ('figures', 'conversion', 'other_unit')) or Fraction(*e['mul']) * 10**e['decimals'] % 1 == 0:
+            return e
+        vecs = [s.vec for s in self.S.values()] if l is None else [v for s in self.S.values() for v, _ in s.recs[l]]
+        exact = all((code(v, move(e, k * step) if k else e) * Fraction(*e['mul']) + Fraction(*e['add'])) * 10**e['decimals'] % 1 == 0 for v in vecs for k in range(lines))
+        return dict(e, no_finer=True) if exact else e
 
     def run(self):
         fl, co = self.fl, self.co
@@ -3944,7 +3999,8 @@ class Boxes:
         self.no_record = {}
         for key, shown in SHOWN.items():
             f, l, step = self.find(key)
-            facts, there = [], []
+            facts, there, aside = [], [], []
+            before = {p: t for t, names in BEFORE_OK.get(key, {}).items() for p in names.split()}
             for text, names in shown.items():
                 for name in names.split():
                     s, row = self.picture(key, name)
@@ -3954,9 +4010,19 @@ class Boxes:
                         there.append((row, text))
                         continue
                     vec, tree = self.record(s, l)[row] if l else (s.vec, s.tree)
-                    facts.append((s, row, vec, tree, text, name, step * (row - 1)))
+                    p = s.before.get((name, key[1]))
+                    if before.get(p, text) != text:
+                        aside.append({'picture': name, 'line': row, 'shows': text, 'before_ok': p, 'showed': before[p]})
+                    facts.append((s, row, vec, tree, before.get(p, text), name, step * (row - 1)))
             if there:
                 self.no_record[key] = there
+            self.aside = {x['picture'] for x in aside}
+            left = [p for p in before if p not in {x['before_ok'] for x in aside} and p[:p.index('-entered-')] in self.S]
+            if left:
+                raise SystemExit('%s: %s: no picture is set aside for %s' % (*key, ', '.join(left)))
+            if aside:
+                f['set_aside'] = sorted(aside, key=lambda x: x['picture'])
+                self.log('  %s: %s: set aside: %s' % (*key, ', '.join(x['picture'] for x in f['set_aside'])))
             e = self.place_of(f, l)
             ref = (self.fl.fields.get(key) or {}).get('ref')
             kind = e['as'] if e else None
@@ -3973,7 +4039,7 @@ class Boxes:
                 f['judge'] = 'window'
                 continue
             alike = key in DEPENDS and f.get('same_words') is True and f['enc']['of']['as'] != 'tick' and not any('shows' in r for r in f['enc']['rules'])
-            f['judge'], f['pictures'] = 'export' if alike else 'window', [x[5] for x in facts][:1] + [x[5] for x in facts][-2:]
+            f['judge'], f['pictures'] = 'export' if alike else 'window', [x[5] for x in facts if x[5] not in self.aside][:1] + [x[5] for x in facts if x[5] not in self.aside][-2:]
             if l and isinstance(f.get('column'), int):
                 f['same_words'] = alike
             if 'columns' in f:
@@ -4177,10 +4243,11 @@ class Boxes:
         x = f['enc'] if f and f['enc'] else next((c['enc'] for k, c in enumerate(self.out['lists'][l]['columns']) if (k == f.get('column') if f else c['name'] == name)), None)   # some settings have only a column of the export
         if not x:
             raise Unsettled('%s, on which it depends, has no place' % name)
-        if kind == 'far':
-            if x['as'] != 'sum':
-                raise Unsettled('%s isn\'t kept as a distance' % name)
-            return {'by': '%s: %s' % (key[0], name), 'kind': kind, 'enc': x['plus'], 'none': {'at': x['sign']['at'], 'w': x['sign'].get('w', 1), 'codes': [int(c) for c, t in x['sign']['codes'].items() if t == '0']}, 'texts': {}}
+        if f and x['as'] == 'shown_by' and isinstance(f.get('column'), int) and f.get('same_words') is False:   # the words of its window aren't always those of the code: those of the export are
+            c = self.out['lists'][l]['columns'][f['column']]
+            e = c['enc']
+            words = {k: show(k * Fraction(*e['mul']) + Fraction(*e['add']), e['decimals']) for k in self.texts(x['of'])} if e['as'] == 'number' else self.texts(e)
+            return {'by': 'export column "%s"' % c['name'], 'kind': kind, 'enc': e, 'texts': words}
         x = x['of'] if x['as'] == 'shown_by' else x
         if x['as'] == 'case':
             x = next(y for y in x['cases'].values() if y['as'] == 'ref')
@@ -4190,13 +4257,8 @@ class Boxes:
         """what this record has for the setting: its code, or 0 and 1"""
         if d['kind'] == 'gap':
             return int(sum(p < row for p in self.record(s, l)) != row - 1)
-        if d['kind'] == 'far':
-            return int(self.distance(d, l, vec) > d['limit'])
         c = self.code(d['enc'], l, vec)
         return int(c != 0) if d['kind'] else c
-
-    def distance(self, d, l, vec):
-        return 0 if self.code(d['none'], l, vec) in d['none']['codes'] else self.code(d['enc'], l, vec)
 
     def depends(self, key, e, l, facts):
         by, others = DEPENDS[key]
@@ -4214,14 +4276,6 @@ class Boxes:
             if own == '*' and text == show(self.code(e, l, vec) * Fraction(*e['mul']) + Fraction(*e['add']), e['decimals']):
                 text = own
             met.append((own, text, s, row, vec))
-        for d in dims:
-            if d['kind'] == 'far':   # up to where does every picture show the box as the file has it?
-                odd = [self.distance(d, l, vec) for own, text, s, row, vec in met if text != own]
-                if not odd:
-                    raise Unsettled('all pictures are alike')
-                d['limit'] = max((x for own, text, s, row, vec in met for x in [self.distance(d, l, vec)] if text == own and any(own == o and t != own for o, t, *_ in met) and x < min(odd)), default=None)
-                if d['limit'] is None:
-                    raise Unsettled('no picture with a smaller distance')
         domain = [(0, 1) if d['kind'] else tuple(sorted(d['texts'])) for d in dims]
         everything = list(itertools.product(*domain))
         cell = lambda s, row, vec, dims: tuple(self.state(d, s, row, l, vec) for d in dims)
@@ -4236,10 +4290,7 @@ class Boxes:
         shows, why = {}, {}   # (own text, values of the other settings) -> text, or why it isn't known
         for (own, c), ts in seen.items():
             if len(ts) > 1:
-                if not any(d['kind'] == 'far' and x for d, x in zip(dims, c)):
-                    raise SystemExit('%s: %s: the settings don\'t explain it: %s with %s: %s' % (*key, own, c, {t: sorted(x)[:3] for t, x in ts.items()}))
-                why[own, c] = 'the pictures differ: ' + '; '.join('%s in %s' % (own_text(t), ', '.join(sorted({'%s (line %d)' % r for r in x})[:4])) for t, x in sorted(ts.items(), key=str))
-                continue
+                raise SystemExit('%s: %s: the settings don\'t explain it: %s with %s: %s' % (*key, own, c, {t: sorted(x)[:3] for t, x in ts.items()}))
             t, x = next(iter(ts.items()))
             if t != own and len(some[c, t]) < 2:
                 why[own, c] = 'only one record shows it, with %s: %s' % (own_text(t) if t else 'an empty box', '%s (line %d)' % min(x))
@@ -4258,7 +4309,7 @@ class Boxes:
         domain2 = domain + [tuple(sorted(d['texts'])) for d in more]
         for s in self.S.values():
             there = self.record(s, l)
-            for row in {p for w, p in s.pics.values() if WINDOWS.get(w) == key[0]} & set(there):
+            for row in {p for n, (w, p) in s.pics.items() if WINDOWS.get(w) == key[0] and n not in self.aside} & set(there):
                 vec = there[row][0]
                 pictured.add((own_of(s, row, vec), cell(s, row, vec, wide)))
         over = [(o, c + g) for o, c in shows for g in itertools.product(*domain2[len(dims):]) if (o, c + g) not in pictured]
@@ -4296,9 +4347,6 @@ class Boxes:
         for d, all_, x in zip(dims, domain, sides):
             if len(x) < len(all_) and d['kind'] == 'gap':
                 out.append({'by': d['by'], 'is': 'missing' if x == (1,) else 'there', 'list': d['list']})
-            elif len(x) < len(all_) and d['kind'] == 'far':
-                e = d['enc']
-                out.append({'by': d['by'], 'at': e['at'], 'w': e.get('w', 1), 'is': 'more' if x == (1,) else 'not more', 'than': d['limit'], 'text': show(d['limit'] * Fraction(*e['mul']) + Fraction(*e['add']), e['decimals']), 'none': d['none']})
             elif len(x) < len(all_):
                 e = d['enc']
                 codes = [0] if d['kind'] else list(x)
@@ -4528,8 +4576,10 @@ def way(e, L=None):
             t += ' + %s' % Fraction(*e['add'])
         if e['decimals']:
             t += ', written with %d decimals' % e['decimals']
+        if e.get('no_finer'):
+            t += ' (a number that needs more is unknown: no sample has one)'
         if e.get('conversion'):
-            t += ', rounded (%s)' % e['conversion']
+            t += ', rounded (%s)' % e['conversion'] + ('; unknown where another number comes out if a half is rounded %s or the factor is calculated with fewer decimals (%s to %s; the samples allow %s to %s)' % (' or '.join(e['open']['half']), *(show(Fraction(*e['open'][k]), 9) for k in ('from', 'to')), *e['open']['samples_allow']) if 'open' in e else '')
         if e.get('figures'):
             t += ', rounded to %d figures, then filled with zeros' % e['figures']
         if e.get('within'):
@@ -4540,7 +4590,7 @@ def way(e, L=None):
             t += '; only if the %d byte%s behind it %s 0, else unknown' % (e['zero_behind'], *(('s', 'are') if e['zero_behind'] > 1 else ('', 'is')))
         if e.get('other_unit'):
             u = e['other_unit']
-            t += '; if %s is %d (%s: `%s`) the window shows it times %s, rounded to a whole number, and the export shows it as it is' % (at_text(u['if']['at'], 1, u['if'].get('mask')), u['if']['code'], u['by'], u['text'], '%d/%d' % tuple(u['mul']))
+            t += '; if %s is %d (%s: `%s`) the window shows it times %s, rounded to a whole number, and the export shows it as it is; unknown where the factor with fewer decimals (%s to %s; the pictures allow %s to %s) gives another number' % (at_text(u['if']['at'], 1, u['if'].get('mask')), u['if']['code'], u['by'], u['text'], '%d/%d' % tuple(u['mul']), *(float(Fraction(*u[k])) for k in ('from', 'to')), *u['samples_allow'])
         return t + words()
     if a == 'units':
         return where + ': number x %s Hz, written in%s with %d decimals below %s, else in%s with %d decimals' % (Fraction(*e['mul']), e['small'][0], e['small'][2], e['below'], e['large'][0], e['large'][2])
@@ -4600,7 +4650,10 @@ def way(e, L=None):
         when = lambda r: (' if ' + ' and '.join(met_text(w) for w in r['where'])) if r['where'] else ' always'
         same = '; '.join('%s%s' % (' and '.join(own_text(t) for t in r['own']), when(r)) for r in e['rules'] if 'shows' not in r)
         other = '; '.join('**%s** instead of %s%s' % (own_text(r['shows']), ' and '.join(own_text(t) for t in r['own']), when(r)) for r in e['rules'] if 'shows' in r)
-        return way(e['of'], L) + '. **What the box shows depends on another setting.** It shows just this for: ' + same + ('. It shows ' + other if other else '') + ('. No picture shows ' + '; '.join('%s%s' % (' and '.join(own_text(t) for t in r['own']), when(r)) for r in e['taken_over']) + ': taken over from the pictures with the other choices of these settings, which change nothing where pictures show them' if e.get('taken_over') else '') + '. Else: unknown'
+        head = '. **What the box shows depends on another setting.** It shows just this for: ' + same + ('. It shows ' + other if other else '')
+        if not other and not e['not_seen']:
+            head = '. **What the box shows:** just this, whatever the other settings of the line are, as far as pictures show it'
+        return way(e['of'], L) + head + ('. No picture shows ' + '; '.join('%s%s' % (' and '.join(own_text(t) for t in r['own']), when(r)) for r in e['taken_over']) + ': taken over from the pictures with the other choices of these settings, which change nothing where pictures show them' if e.get('taken_over') else '') + ('. Else: unknown' if other or e['not_seen'] else '')
     if a == 'table_line':
         t = where + ': 0 = `%s`; else ' % e['lead'][0]
         if e['means'] == ['line']:
@@ -4613,9 +4666,7 @@ def met_text(w):
     """a condition of a rule in words"""
     if w['is'] in ('missing', 'there'):
         return 'a line in front of it is missing (one with a smaller number has no record in the file)' if w['is'] == 'missing' else 'no line in front of it is missing'
-    if 'than' in w:
-        return 'the distance in %s (`%s`) is %s than %d (%s MHz; it is 0 if %s is %s)' % (at_text(w['at'], w['w']), w['by'], w['is'], w['than'], w['text'], at_text(w['none']['at'], w['none']['w']), ' or '.join(map(str, w['none']['codes'])))
-    have = ', '.join('%d%s' % (c, ' (%s)' % w['texts'][str(c)] if str(c) in w['texts'] else '') for c in w['codes'])
+    have = ', '.join('%d%s' % (c, ' (%s)' % w['texts'][str(c)] if w['texts'].get(str(c), str(c)) != str(c) else '') for c in w['codes'])
     return '%s in %s is %s' % (w['by'], at_text(w['at'], w['w'], w.get('mask')), ('not ' if w['is'] == 'not' else '') + (have if len(w['codes']) < 2 else 'one of ' + have))
 
 
@@ -4669,14 +4720,27 @@ def unknown_when(L):
             top = e['from'][0] if 'from' in e else w
             if any(c not in have for c in range(top) if c & m == c):
                 add(name, 'if the code in %s isn\'t one of those given' % at)
+        if 'no_finer' in e:
+            add(name, 'if the number in %s times %s needs more than %d decimals: no sample has that' % (at, '%d/%d' % tuple(e['mul']), e['decimals']))
         if 'within' in e:
             add(name, 'if the number in %s has more than %d figures and is more than %d off from the rounded one' % (at, e['figures'], e['within']))
+        if 'other_unit' in e:
+            u = e['other_unit']
+            odd = [c for c in range(u['up_to'] + 1) if len(possible(c, u)) > 1]
+            add(name, 'if %s is %d (%s: `%s`) and the number in %s gives different whole numbers times %s and times %s, both rounded: %d of the numbers up to %d, the smallest is %d. The pictures leave open how many decimals the factor has' % (at_text(u['if']['at'], 1, u['if'].get('mask')), u['if']['code'], u['by'], u['text'], at, *(float(Fraction(*u[k])) for k in ('from', 'to')), len(odd), u['up_to'], odd[0]))
         if 'zero_behind' in e:
             add(name, 'if one of the %d bytes behind it (from %s) isn\'t 0: only %d values were seen, and it may be longer' % (e['zero_behind'], at_text([e['at'][0], e['at'][1] + e['w']]), e['seen']))
         if a in ('octal', 'hex') and (max(map(int, e['behind'])) + (8 if a == 'octal' else 16) ** e['figures']) < w:
             add(name, 'if the number in %s is too large for %d figures' % (at, e['figures']))
         if a == 'chars':
             add(name, 'if there is a control character in %s%s' % (at, ', or its number of letters doesn\'t fit' if e['side'] == 'last' else ''))
+        if a == 'case' and 'open' in str(e):
+            for c, x in e['cases'].items():
+                if 'open' in x:
+                    u = x['open']
+                    odd = [n for n in range(u['up_to'] + 1) if len(possible(n, u)) > 1]
+                    half = [n for n in odd if n * Fraction(*x['mul']) % 1 == Fraction(1, 2)]
+                    add(name, 'if %s is %s (%s) and the number in %s gives different whole numbers times %s and times %s, both rounded, or exactly a half: %d of the numbers up to %d. With exactly a half: %s; the smallest of the others is %d. The samples leave open how a half is rounded and with how many decimals the CPS has the factor' % (at, c, e['by'], at_text(x['at'], x['w']), *(show(Fraction(*u[k]), 9) for k in ('from', 'to')), len(odd), u['up_to'], ', '.join(map(str, half)), min(set(odd) - set(half))))
         if a == 'case' and any(str(c) not in e['cases'] for c in range(256) if c & e.get('mask', 255) == c):
             add(name, 'if %s%s has none of the codes %s' % (at, ' (%s)' % e['by'] if e.get('by') else '', ', '.join(e['cases'])))
         if a == 'shown_by':
@@ -4925,7 +4989,9 @@ def layout_text(L):
                     t = way(c['enc'], L)
                 note = ', column "%s"%s' % (c['name'], '' if f.get('same_words', True) else ' (other words than the window)')
             elif f.get('columns') or f.get('column'):
-                note = ', column ' + ' and '.join('"%s"' % c for c in f.get('columns') or [f['column']]) + ('' if f.get('same_words', True) else ' (other words than the window)')
+                note = ', column ' + ' and '.join('"%s"' % c for c in f.get('columns') or [f['column']]) + ('' if f.get('same_words', True) else ' (in metres; the window can show feet)' if e and 'other_unit' in e else ' (other words than the window)')
+            if f.get('set_aside'):
+                t += '. Set aside, because the record says that the window that was opened again looked as before OK, and its picture doesn\'t (deviations, section 18): ' + '; '.join('`%s` (line %d): %s, before OK (`%s`) %s' % tuple(x[k] for k in ('picture', 'line', 'shows', 'before_ok', 'showed')) for x in f['set_aside'])
             rows.append((f['field'], where(f) if e is None and 'always_seen' in f else shorten(t), f['sure'], judges[f['judge']] + note, '%d' % f['values_seen'], ', '.join(code(s) if not s.startswith('...') else s for s in f.get('samples', [])) or 'all exports of the list'))
         return rows
     head = ['field', 'where and how', 'how sure', 'judged by', 'values seen', 'samples that show it']

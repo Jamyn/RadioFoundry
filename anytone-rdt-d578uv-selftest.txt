@@ -29,7 +29,7 @@ Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by
    Prefabricated SMS: Content: 1, for example text-sms-Content-empty, line 1: window "", reader null
 
    Notes of the reader about unexpected bytes: 0
-   Fields that both a window and an export show: 307 different pairs of window value and export text. Left out here, because the box depends on more than the text of the export (part 8 compares them with the pictures): Channel: 2TONE Decode, Channel: 2Tone ID, Channel: 5Tone ID, Channel: DMR MODE, Channel: DTMF ID, Channel: R5ToneEot, Channel: R5toneBot, Channel: Squelch Mode, Channel: Talk Around(Simplex), Contact/Talk Groups: Call Alert, Digital Contact List 1: Call Alert, Hot Key: Content, Hot Key: Digi Call Type, Zone: B Channel
+   Fields that both a window and an export show: 309 different pairs of window value and export text. Left out here, because the box depends on more than the text of the export (part 8 compares them with the pictures): Channel: 2TONE Decode, Channel: 2Tone ID, Channel: 5Tone ID, Channel: DMR MODE, Channel: DTMF ID, Channel: R5ToneEot, Channel: R5toneBot, Channel: Squelch Mode, Contact/Talk Groups: Call Alert, Digital Contact List 1: Call Alert, Hot Key: Content, Hot Key: Digi Call Type, Zone: B Channel
       export with two values of the window: 0 
       window with two values of the export: 0 
       numbers that differ by more than their last decimal: 0 
@@ -72,7 +72,6 @@ Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by
    Channel: Busy Lock/TX Permit: 112
    Channel: Receive Group List: 3
    Channel: Squelch Mode: 40
-   Channel: Talk Around(Simplex): 4
    Contact/Talk Groups: Call Alert: 132
    Digital Contact List 1: Call Alert: 83
    HotKey_HotKey, column 7 Call Object TG/DMR ID: 135687
@@ -97,10 +96,10 @@ Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by
    Channel: Squelch Mode: 7, what the box has for 'CTC/DCS|Optional Signal' with these other settings: no picture shows it
    Channel: Squelch Mode: 16, what the box has for 'CTCSS/DCS' with these other settings: no picture shows it
    Channel: Squelch Mode: 12, what the box has for 'Optional Signal' with these other settings: no picture shows it
-   Channel: Talk Around(Simplex): 1153, what the box has for True with these other settings: the pictures differ: no tick in random-N (line N), wanted-N-alias (line N); a tick in random-N (line N), random-N (line N)
    Digital Contact List 1: Call Alert: 1, what the box has for 'Ring' with these other settings: no picture shows it
    Digital Contact List 1: Call Type: 3, what the box has for 'All Call' with these other settings: only one record shows it, with `Group Call`: edited-N (line N)
    Digital Contact List 1: TG/DMR ID: 3, what the box has for 'N' with these other settings: only one record shows it, with an empty box: edited-N (line N)
+   GPS Roaming: Radius: 3, the samples leave open whether the CPS shows N or N here (rounding)
    HotKey_HotKey, column "Call Object TG/DMR ID": 135804, not in the file: the CPS exports this line from line N of Channel, which doesn't exist
    Other: Language: 7544, no place in the file was found for it
    ScanList, column "Scan Mode": 17064, not found in the samples
@@ -1036,6 +1035,9 @@ Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by
 8. What the pictures show
 
    Pictures of windows and tables that were opened again: main (first set) 2285, second (first set) 609, control (first set) 609, main 9103, second 1344, control 212. Compared: 291942 boxes, 109528 cells of tables, 5628 letters of the power-on display, 39584 ticks
+   Set aside by the sign of the deviations, section 18 (the record says that the field looked as before OK, and the picture shows another value than the one before OK; the value before OK is expected): 2 of 52152 boxes that were compared with the picture before OK
+      main/random-13-30.png, Channel: Talk Around(Simplex), line 1: the box shows: not ticked; before OK (random-13-entered-30.png): ticked
+      main/wanted-08-alias-37.png, Channel: Talk Around(Simplex), line 3: the box shows: not ticked; before OK (wanted-08-alias-entered-43.png): ticked
    Fields of windows seen in a picture: 556. In no picture, or only in one that can't be compared: AES Encryption Code: Encryption Key; ARC4 Encryption Code: Encryption ID; Encryption Code: Encryption Key; Friend List: TG/DMR ID; Prefabricated SMS: Content
    Boxes that can't be read (colours of another kind): APRS: Digipeater Path: 1, APRS: Enter Your Sending Text: 1, GPS/Ranging: GPS Template Text: 1, Roaming Channel: Name: 1
    Pictures of a line whose record is gone (the window opens with a new line): 344
@@ -1048,12 +1050,35 @@ Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by
    d) Drawings that are wider or narrower than the letters of the text: 0
       ink of 8983 different texts in boxes: 8398 within 2 of the sum of their letters
       Drawings with more or less ink than the letters of the text: 0
-   e) The box shows something and the reader says "unknown": Channel: Talk Around(Simplex): 4 (for example main/random-06-32.png); Digital Contact List 1: Call Type: 3 (for example main/edited-02-0.png); Digital Contact List 1: TG/DMR ID: 3 (for example main/edited-02-0.png); Other: Language: 498 (for example main/random-01-19.png)
+   e) The box shows something and the reader says "unknown": Digital Contact List 1: Call Type: 3 (for example main/edited-02-0.png); Digital Contact List 1: TG/DMR ID: 3 (for example main/edited-02-0.png); Other: Language: 498 (for example main/random-01-19.png)
    f) Would a wrong text be noticed? 4000 drawings, each with other texts:
       a letter changed: 3765 noticed, 235 not
       a letter missing: 3844 noticed, 7 not
       another text of the same field: 3971 noticed, 29 not
       one decimal more: 582 noticed, 0 not
       the number of the line instead of the text: 2149 noticed, 1 not
+
+9. Numbers that the CPS calculates and rounds
+
+   Altitude in metres (the file has feet): 36 different numbers that a window showed
+      feet times 0.3048, a half goes up: fits all
+      the same, a half goes down: fits all
+      feet divided by 3.28084: fits all
+      feet divided by 3.2808: fits all
+      feet divided by 3.281: wrong for 2
+      feet times 0.305: wrong for 24
+      feet times 0.3048, cut off: wrong for 19
+      numbers from 1 to 9999 for which the ways that fit differ: 189; the reader says "unknown" for 189 (625, 812, 1104, 1291, 1583, 1770, 1875, 1957, 2062 ...); otherwise than it should: 0 
+   Radius in feet (the file has metres): 54 different numbers that a window showed
+      metres divided by 0.3048, a half goes up: fits all
+      the same, a half goes down: fits all
+      metres times 3.28084: fits all
+      metres times 3.28084, a half goes down: fits all
+      metres times 3.2808398: fits all
+      metres times 3.2808: wrong for 10
+      metres times 3.281: wrong for 32
+      metres divided by 0.3048, cut off: wrong for 29
+      numbers from 1 to 30000 for which the ways that fit differ: 88; the reader says "unknown" for 88 (12500, 12881, 13262, 13643, 14024, 14170, 14405, 14551, 14786 ...); otherwise than it should: 0 
+   AM Air: Frequency[MHz], five decimals in the file and four shown: last figure in the samples: 0 (15610 times). The reader, for 1000 numbers: ending in 0: 100 given, 0 unknown; others: 0 given, 900 unknown
 
 Result: passed

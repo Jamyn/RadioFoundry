@@ -60,7 +60,7 @@ AWAY = 'Record: Record Function'
 READ_WRONG = [(('Channel', 'DMR MODE'), {'Repeater': 'DMO/simplex', 'DMO/simplex': 'Repeater'}, 'the two texts change places'), (('Channel', 'DTMF ID'), {'2': '4'}, 'stop'), (('GPS Roaming', 'Zone'), {'ZONE ALPHA': 'ZONE GAMMA', 'ZONE GAMMA': 'ZONE ALPHA'}, 'stop'),
               (('Zone', 'B Channel'), {'STORK 13': 'STORK 14'}, 'stop'), (('Hot Key', 'Content'), {'STATE NO 4': 'Hot text number 3', 'Hot text number 3': 'STATE NO 4'}, 'stop'), (('ARC4 Encryption Code', 'No.'), {'Off': 'None'}, 'the other word'),
               (('2Tone decode', '2nd Tone Frequency[Hz]'), {'': '-'}, 'the other word'), (('Channel', 'R5toneBot'), {'customize': 'own'}, 'the other word'), (('Contact/Talk Groups', 'Call Alert'), {'None': 'Ring', 'Ring': 'None'}, 'another rule for each'),
-              (('Channel', 'Talk Around(Simplex)'), {'ticked': 'not ticked', 'not ticked': 'ticked'}, 'no rule'), (('Digital Contact List 1', 'TG/DMR ID'), {'16777215': '16777216'}, 'the other number')]
+              (('Channel', 'Talk Around(Simplex)'), {'ticked': 'not ticked', 'not ticked': 'ticked'}, 'stop'), (('Digital Contact List 1', 'TG/DMR ID'), {'16777215': '16777216'}, 'the other number')]
 
 
 def read_wrong(A, say):

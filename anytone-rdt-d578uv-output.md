@@ -64,7 +64,6 @@ These boxes don't always show the text that the export has for the line. `fields
 |---|---|---|
 | Channel: DMR MODE | the text for the code in `export[45]`; but for `0` it is `Repeater` if `export[36]` (Simplex) is `Off`, and `DMO/simplex` if it is `On` | 1 with Simplex `On`; 2 or 3 with Simplex `Off` (no export has that either) |
 | Channel: Squelch Mode | the text of the export; but `Optional Signal`, `CTC/DCS&Optional Signal` and `CTC/DCS\|Optional Signal` show as `Carrier` if CTCSS/DCS Decode is set and Optional Signal is `Off` | everything but `Carrier` with CTCSS/DCS Decode `Off` |
-| Channel: Talk Around(Simplex) | ticked for `On`, not ticked for `Off` | `On`, if Receive Frequency and Transmit Frequency are more than 47.375 MHz apart: of four pictures two show it ticked and two not |
 | Contact/Talk Groups: Call Alert | the text of the export; but `Online Alert` shows as `None` for a `Group Call` | `Ring` for a `Group Call` or `All Call`, `Online Alert` for an `All Call` |
 | Digital Contact List 1: Call Alert | the text of the export; but `Online Alert` shows as `None` for a `Group Call` or an `All Call` | `Ring` and `Online Reminder` for a `Group Call` or `All Call` |
 | Digital Contact List 1: Call Type; Digital Contact List 1: TG/DMR ID | the text of the export | an `All Call`, if a line in front of it is missing (a smaller line number that isn't in the file). The one picture of such a line shows `Group Call` and an empty TG/DMR ID, though file and export have `All Call` and `16777215` |
@@ -73,6 +72,8 @@ These boxes don't always show the text that the export has for the line. `fields
 | 5Tone Setting: Information Function Name | the text in the file; but always empty if Information Function Option is `Msg Group` | a text in the file with `Squelch Off` |
 | ARC4 Encryption Code: No. | the number; for 0 `Off` | |
 | 2Tone decode: 2nd Tone Frequency[Hz] | the frequency; for 0 the cell is empty | |
+
+Channel: Talk Around(Simplex) isn't in this table: it is ticked for `On` and not ticked for `Off`, whatever the other settings are. Two pictures show `On` without the tick (`wanted-08-alias-37`, `random-13-30`). They are set aside: the record says that the opened window looked as before OK, and the pictures before OK have the tick (deviations, section 18).
 
 No picture of any sample shows the window of the lines 4001 and 4002 of Channel (Channel VFO A and B). Their `fields` are taken over from the other channels.
 
@@ -154,7 +155,7 @@ Column 0 of an export (`No.`, `Key` ...) is the line number.
 
 ## Fields, and what each is compared with
 
-"export" means: compare the cell that is named here with the cell of the CSV export, exactly. The value in `fields` is the same in the words of the window; where the two aren't letter by letter the same, the table says "other words than in `fields`". A tick is `true` or `false` in `fields` and a word or number in the export (`On`, `1` ...); that isn't said at each. "window" means: compare the value in `fields` with what the window shows (for a choice `text`, for a tick whether it is ticked). "as typed": neither shows it; compare with what was typed. **GPS Roaming: Radius** is in `fields` as the window shows it: in feet, if "GPS/Ranging: Distance Unit" is `Inch System`. The export has it in metres always; that is the last cell of `export`. "window; the export has ..." means: compare `fields` with the window. The cell of the export says something else and is compared for itself, as all cells of all exports are. How a value was typed isn't always how it comes back: an "Encryption Code: Encryption Key" is always given with 4 figures (typed `432`: `0432`), an "ARC4 Encryption Code: Encryption ID" with 10, filled with zeros in front.
+"export" means: compare the cell that is named here with the cell of the CSV export, exactly. The value in `fields` is the same in the words of the window; where the two aren't letter by letter the same, the table says "other words than in `fields`". A tick is `true` or `false` in `fields` and a word or number in the export (`On`, `1` ...); that isn't said at each. "window" means: compare the value in `fields` with what the window shows (for a choice `text`, for a tick whether it is ticked). "as typed": neither shows it; compare with what was typed. **GPS Roaming: Radius** is in `fields` as the window shows it: in feet, if "GPS/Ranging: Distance Unit" is `Inch System`. The export has it in metres always; that is the last cell of `export`. In feet it is another number, not the same one in other words; for some numbers of metres it is unknown (see "Fields that may be unknown"). "window; the export has ..." means: compare `fields` with the window. The cell of the export says something else and is compared for itself, as all cells of all exports are. How a value was typed isn't always how it comes back: an "Encryption Code: Encryption Key" is always given with 4 figures (typed `432`: `0432`), an "ARC4 Encryption Code: Encryption ID" with 10, filled with zeros in front.
 
 | field | where | kind | compared with | how sure |
 |---|---|---|---|---|
@@ -700,7 +701,7 @@ Column 0 of an export (`No.`, `Key` ...) is the line number.
 | GPS Roaming: Longtitude Minute | `tables`, GPSRoaming | text | export: `export[8]`, `export[9]` (other words than in `fields`) | sure |
 | GPS Roaming: North or South | `tables`, GPSRoaming | choice | export: `export[3]` (other words than in `fields`) | sure |
 | GPS Roaming: OnOff | `tables`, GPSRoaming | choice | export: `export[0]` (other words than in `fields`) | sure |
-| GPS Roaming: Radius | `tables`, GPSRoaming | text | export: `export[10]` (other words than in `fields`) | sure |
+| GPS Roaming: Radius | `tables`, GPSRoaming | text | export: `export[10]` (in metres; `fields` has feet if Distance Unit is `Inch System`) | sure |
 | GPS Roaming: Zone | `tables`, GPSRoaming | line | window; the export has its own words in `export[1]` | sure |
 | GPS Roaming, tab ddd.ddddd: East or West | `tables`, GPSRoaming | choice | export: `export[5]` (other words than in `fields`) | sure |
 | GPS Roaming, tab ddd.ddddd: Latitude Degree | `tables`, GPSRoaming | text | export: `export[2]`, `export[6]`, `export[7]` (other words than in `fields`) | sure |
@@ -754,6 +755,9 @@ The layout has the whole list, field by field, with each condition: `unknown_whe
 - 5Tone Setting: Information Function Name with "Squelch Off", if there is a text in the file. In all samples it is empty.
 - AES Encryption Code: Encryption Key, if its number of letters is 0: the window was confirmed without a key.
 - Startup Channel A and B, if there is no zone at all.
-- A code that no sample has. This is a sign of a damaged file, or of a setting that can't be made in the CPS.
+- GPS Roaming: Radius with Distance Unit `Inch System`, if the metres times 3.2808398 and times 3.28084, both rounded, are different numbers: 88 of the numbers up to 30000, the smallest is 12500. The pictures don't tell with how many decimals the CPS has the factor. The cell in `export`, in metres, is known always.
+- APRS: Aprs Alt Data with the unit `Meter`, for some numbers of feet in the file: 189 of the numbers up to 9999, among them 625, 1875, 3125, 4375, 5625, 6875, 8125, 9375, which are exactly half a metre more than a whole number. The window shows the feet times 0.3048, rounded, or divided by 3.28084 or 3.2808; the samples fit all of these, and don't show how a half is rounded. Where they give different metres, the value is unknown. A number that was typed in metres is never one of these; they can be there if feet were typed and the unit was changed afterwards.
+- AMAir, column `Frequency[MHz]`, if the frequency in the file needs more than the 4 decimals of the export. No sample has that.
+- A code that no sample has. The layout names this at each field ("if the code in ... isn't one of those given"). The file can be damaged then; but it can also be a choice or a letter that the CPS takes and that no sample has.
 
 Fields that are called "likely" above are given like others; what isn't settled is in anytone-rdt-d578uv-layout.md.

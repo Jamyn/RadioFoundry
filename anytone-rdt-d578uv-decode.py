@@ -300,10 +300,13 @@ class File:
         """a condition on another setting of the same line"""
         if w['is'] in ('missing', 'there'):   # is a line in front of this one missing?
             return (sum(p < r['place'] for p in self.lists[w['list']]) < r['place'] - 1) == (w['is'] == 'missing')
-        if 'than' in w:   # a distance, which counts as 0 with some codes of a second byte
-            far = self.code(w, r) > w['than'] and self.code(w['none'], r) not in w['none']['codes']
-            return far == (w['is'] == 'more')
         return (self.code(w, r) in w['codes']) == (w['is'] == 'in')
+
+    def one_result(self, v, u):
+        """The CPS shows a number times a factor, rounded. The samples leave open how many decimals the factor has, and perhaps how a half is rounded: do all ways give the same number?"""
+        ways = {int(x + Fraction(1, 2)) if w == 'up' else -int(-(x - Fraction(1, 2)) // 1) for k in ('from', 'to') for x in [v * Fraction(*u[k])] for w in u['half']}
+        if len(ways) > 1:
+            raise Unknown('the samples leave open whether the CPS shows %s here (rounding)' % ' or '.join(map(str, sorted(ways))))
 
     def missing(self, e, r):
         """the line that a cell names, if it isn't there and the cell shows a fixed text for it"""
@@ -352,7 +355,12 @@ class File:
                 raise Unknown('the bytes behind the number aren\'t 0; no sample has that')
             u = e.get('other_unit')
             if u and self.code(u['if']) == u['if']['code']:   # a setting of the file says in which unit the window shows it
+                self.one_result(v, u)
                 v *= Fraction(*u['mul'])
+            if 'open' in e:
+                self.one_result(c, e['open'])
+            if e.get('no_finer') and (v * 10**e['decimals']).denominator != 1:
+                raise Unknown('code %d needs more than %d decimals; no sample shows what the CPS makes of that' % (c, e['decimals']))
             if 'within' in e and abs(figures(v, e['figures']) - v) > e['within'] * Fraction(*e['mul']):
                 raise Unknown('code %d has more than %d figures; no sample shows what the CPS makes of that' % (c, e['figures']))
             t = decimals(figures(v, e.get('figures')), e['decimals'])

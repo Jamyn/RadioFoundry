@@ -5796,7 +5796,26 @@
       ],
       "decimals": 0,
       "seen": 34,
-      "conversion": "a foot is 0.3048 m"
+      "conversion": "a foot is 0.3048 m",
+      "open": {
+       "from": [
+        25000,
+        82021
+       ],
+       "to": [
+        1250,
+        4101
+       ],
+       "samples_allow": [
+        "0.3047870",
+        "0.3048151"
+       ],
+       "half": [
+        "up",
+        "down"
+       ],
+       "up_to": 9999
+      }
      }
     },
     "by": "APRS: Aprs Alt Data unit"
@@ -31461,98 +31480,98 @@
       "rules": [
        {
         "own": [
-         true
+         true,
+         false
+        ],
+        "where": []
+       }
+      ],
+      "not_seen": [],
+      "seen": 34,
+      "taken_over": [
+       {
+        "own": [
+         true,
+         false
         ],
         "where": [
          {
-          "by": "Channel: Transmit Frequency",
+          "by": "export column \"DMR MODE\"",
           "at": [
-           "n58",
-           7
+           "n60",
+           17
           ],
-          "w": 4,
-          "is": "not more",
-          "than": 4737500,
-          "text": "47.37500",
-          "none": {
-           "at": [
-            "n58",
-            6
-           ],
-           "w": 1,
-           "codes": [
-            0
-           ]
+          "w": 1,
+          "is": "in",
+          "codes": [
+           2,
+           3
+          ],
+          "texts": {
+           "2": "2",
+           "3": "3"
+          }
+         },
+         {
+          "by": "export column \"Simplex\"",
+          "at": [
+           "n60",
+           2
+          ],
+          "w": 1,
+          "is": "in",
+          "codes": [
+           0
+          ],
+          "texts": {
+           "0": "Off"
           }
          }
         ]
        },
        {
         "own": [
+         true,
          false
         ],
-        "where": []
-       }
-      ],
-      "not_seen": [
-       {
-        "own": [
-         true
-        ],
         "where": [
          {
-          "by": "Channel: Transmit Frequency",
+          "by": "export column \"DMR MODE\"",
           "at": [
-           "n58",
-           7
+           "n60",
+           17
           ],
-          "w": 4,
-          "is": "more",
-          "than": 4737500,
-          "text": "47.37500",
-          "none": {
-           "at": [
-            "n58",
-            6
-           ],
-           "w": 1,
-           "codes": [
-            0
-           ]
-          }
-         }
-        ],
-        "why": "the pictures differ: no tick in random-13 (line 1), wanted-08-alias (line 3); a tick in random-06 (line 3), random-10 (line 1)"
-       }
-      ],
-      "seen": 34,
-      "taken_over": [
-       {
-        "own": [
-         true
-        ],
-        "where": [
-         {
-          "by": "Channel: Transmit Frequency",
-          "at": [
-           "n58",
-           7
+          "w": 1,
+          "is": "in",
+          "codes": [
+           1
           ],
-          "w": 4,
-          "is": "not more",
-          "than": 4737500,
-          "text": "47.37500",
-          "none": {
-           "at": [
-            "n58",
-            6
-           ],
-           "w": 1,
-           "codes": [
-            0
-           ]
+          "texts": {
+           "1": "1"
           }
          },
+         {
+          "by": "export column \"Simplex\"",
+          "at": [
+           "n60",
+           2
+          ],
+          "w": 1,
+          "is": "in",
+          "codes": [
+           1
+          ],
+          "texts": {
+           "1": "On"
+          }
+         }
+        ]
+       },
+       {
+        "own": [
+         true
+        ],
+        "where": [
          {
           "by": "Channel: Channel Type",
           "at": [
@@ -31569,7 +31588,7 @@
           }
          },
          {
-          "by": "Channel: DMR MODE",
+          "by": "export column \"DMR MODE\"",
           "at": [
            "n60",
            17
@@ -31577,10 +31596,27 @@
           "w": 1,
           "is": "in",
           "codes": [
+           1,
            2
           ],
           "texts": {
-           "2": "DCDM/Double Slot"
+           "1": "1",
+           "2": "2"
+          }
+         },
+         {
+          "by": "export column \"Simplex\"",
+          "at": [
+           "n60",
+           2
+          ],
+          "w": 1,
+          "is": "in",
+          "codes": [
+           1
+          ],
+          "texts": {
+           "1": "On"
           }
          }
         ]
@@ -31590,27 +31626,6 @@
          true
         ],
         "where": [
-         {
-          "by": "Channel: Transmit Frequency",
-          "at": [
-           "n58",
-           7
-          ],
-          "w": 4,
-          "is": "not more",
-          "than": 4737500,
-          "text": "47.37500",
-          "none": {
-           "at": [
-            "n58",
-            6
-           ],
-           "w": 1,
-           "codes": [
-            0
-           ]
-          }
-         },
          {
           "by": "Channel: Channel Type",
           "at": [
@@ -31627,7 +31642,7 @@
           }
          },
          {
-          "by": "Channel: DMR MODE",
+          "by": "export column \"DMR MODE\"",
           "at": [
            "n60",
            17
@@ -31635,166 +31650,39 @@
           "w": 1,
           "is": "in",
           "codes": [
-           1
-          ],
-          "texts": {
-           "1": "Repeater"
-          }
-         }
-        ]
-       },
-       {
-        "own": [
-         false
-        ],
-        "where": [
-         {
-          "by": "Channel: Transmit Frequency",
-          "at": [
-           "n58",
-           7
-          ],
-          "w": 4,
-          "is": "more",
-          "than": 4737500,
-          "text": "47.37500",
-          "none": {
-           "at": [
-            "n58",
-            6
-           ],
-           "w": 1,
-           "codes": [
-            0
-           ]
-          }
-         },
-         {
-          "by": "Channel: Channel Type",
-          "at": [
-           "n58",
-           11
-          ],
-          "w": 1,
-          "is": "in",
-          "codes": [
-           0,
            1,
-           3
-          ],
-          "texts": {
-           "0": "A-Analog",
-           "1": "D-Digital",
-           "3": "D+A TX D"
-          }
-         },
-         {
-          "by": "Channel: DMR MODE",
-          "at": [
-           "n60",
-           17
-          ],
-          "w": 1,
-          "is": "in",
-          "codes": [
            2,
            3
           ],
           "texts": {
-           "2": "DCDM/Double Slot",
-           "3": "DCDM TS split"
-          }
-         }
-        ]
-       },
-       {
-        "own": [
-         false
-        ],
-        "where": [
-         {
-          "by": "Channel: Transmit Frequency",
-          "at": [
-           "n58",
-           7
-          ],
-          "w": 4,
-          "is": "more",
-          "than": 4737500,
-          "text": "47.37500",
-          "none": {
-           "at": [
-            "n58",
-            6
-           ],
-           "w": 1,
-           "codes": [
-            0
-           ]
+           "1": "1",
+           "2": "2",
+           "3": "3"
           }
          },
          {
-          "by": "Channel: Channel Type",
-          "at": [
-           "n58",
-           11
-          ],
-          "w": 1,
-          "is": "in",
-          "codes": [
-           2,
-           3
-          ],
-          "texts": {
-           "2": "A+D TX A",
-           "3": "D+A TX D"
-          }
-         },
-         {
-          "by": "Channel: DMR MODE",
+          "by": "export column \"Simplex\"",
           "at": [
            "n60",
-           17
-          ],
-          "w": 1,
-          "is": "in",
-          "codes": [
-           0,
            2
           ],
+          "w": 1,
+          "is": "in",
+          "codes": [
+           0
+          ],
           "texts": {
-           "0": "DMO/simplex",
-           "2": "DCDM/Double Slot"
+           "0": "Off"
           }
          }
         ]
        },
        {
         "own": [
+         true,
          false
         ],
         "where": [
-         {
-          "by": "Channel: Transmit Frequency",
-          "at": [
-           "n58",
-           7
-          ],
-          "w": 4,
-          "is": "more",
-          "than": 4737500,
-          "text": "47.37500",
-          "none": {
-           "at": [
-            "n58",
-            6
-           ],
-           "w": 1,
-           "codes": [
-            0
-           ]
-          }
-         },
          {
           "by": "Channel: Channel Type",
           "at": [
@@ -31808,6 +31696,40 @@
           ],
           "texts": {
            "3": "D+A TX D"
+          }
+         },
+         {
+          "by": "export column \"DMR MODE\"",
+          "at": [
+           "n60",
+           17
+          ],
+          "w": 1,
+          "is": "in",
+          "codes": [
+           0,
+           2,
+           3
+          ],
+          "texts": {
+           "0": "0",
+           "2": "2",
+           "3": "3"
+          }
+         },
+         {
+          "by": "export column \"Simplex\"",
+          "at": [
+           "n60",
+           2
+          ],
+          "w": 1,
+          "is": "in",
+          "codes": [
+           0
+          ],
+          "texts": {
+           "0": "Off"
           }
          }
         ]
@@ -31818,8 +31740,24 @@
      "judge": "window",
      "column": 31,
      "same_words": false,
+     "set_aside": [
+      {
+       "picture": "random-13-30",
+       "line": 1,
+       "shows": "not ticked",
+       "before_ok": "random-13-entered-30",
+       "showed": "ticked"
+      },
+      {
+       "picture": "wanted-08-alias-37",
+       "line": 3,
+       "shows": "not ticked",
+       "before_ok": "wanted-08-alias-entered-43",
+       "showed": "ticked"
+      }
+     ],
      "pictures": [
-      "random-13-30",
+      "random-19-30",
       "single-channel-Talk_Around_Simplex-b-0",
       "wanted-08-amateur-36"
      ]
@@ -35519,7 +35457,8 @@
        1
       ],
       "decimals": 4,
-      "seen": 692
+      "seen": 692,
+      "no_finer": true
      },
      "values_seen": 692,
      "sure": "sure"
@@ -40534,11 +40473,11 @@
     {
      "window": "GPS Roaming",
      "field": "Radius",
-     "values_seen": 59,
+     "values_seen": 94,
      "samples": [
       "single-gpsroam-Radius-a",
       "single-gpsroam-Radius-b",
-      "... 31 in all"
+      "... 39 in all"
      ],
      "enc": {
       "as": "number",
@@ -40573,7 +40512,24 @@
        ],
        "by": "GPS/Ranging: Distance Unit",
        "text": "Inch System",
-       "seen": 19
+       "seen": 55,
+       "from": [
+        16404199,
+        5000000
+       ],
+       "to": [
+        82021,
+        25000
+       ],
+       "samples_allow": [
+        "3.2808394",
+        "3.2808418"
+       ],
+       "half": [
+        "up",
+        "down"
+       ],
+       "up_to": 30000
       }
      },
      "sure": "sure",
@@ -42310,6 +42266,10 @@
   ],
   [
    "APRS: Aprs Alt Data",
+   "if n122 + 381 is 1 (APRS: Aprs Alt Data unit) and the number in n122 + 367, 2 bytes gives different whole numbers times 0.304799990 and times 0.304803706, both rounded, or exactly a half: 189 of the numbers up to 9999. With exactly a half: 625, 1875, 3125, 4375, 5625, 6875, 8125, 9375; the smallest of the others is 812. The samples leave open how a half is rounded and with how many decimals the CPS has the factor"
+  ],
+  [
+   "APRS: Aprs Alt Data",
    "if n122 + 381 (APRS: Aprs Alt Data unit) has none of the codes 0, 1"
   ],
   [
@@ -43726,10 +43686,6 @@
   ],
   [
    "Channel: Talk Around(Simplex)",
-   "if it has a tick and the distance in n58 + 7, 4 bytes (`Channel: Transmit Frequency`) is more than 4737500 (47.37500 MHz; it is 0 if n58 + 6 is 0): the pictures differ: no tick in random-13 (line 1), wanted-08-alias (line 3); a tick in random-06 (line 3), random-10 (line 1)"
-  ],
-  [
-   "Channel: Talk Around(Simplex)",
    "if the code in n58 + 17 isn't one of those given"
   ],
   [
@@ -43917,6 +43873,10 @@
    "if it names a line that doesn't exist in list RoamingChannel"
   ],
   [
+   "AMAir, column \"Frequency[MHz]\"",
+   "if the number in n124 + 2, 3 bytes times 1/100000 needs more than 4 decimals: no sample has that"
+  ],
+  [
    "AMAir, column \"Scan\"",
    "if the code in n124 + 1 isn't one of those given"
   ],
@@ -44091,6 +44051,10 @@
   [
    "GPS Roaming: OnOff",
    "if the code in n127 + 0 isn't one of those given"
+  ],
+  [
+   "GPS Roaming: Radius",
+   "if n122 + 457 is 1 (GPS/Ranging: Distance Unit: `Inch System`) and the number in n127 + 10, 2 bytes gives different whole numbers times 3.2808398 and times 3.28084, both rounded: 88 of the numbers up to 30000, the smallest is 12500. The pictures leave open how many decimals the factor has"
   ],
   [
    "GPS Roaming, tab ddd.ddddd: East or West",
