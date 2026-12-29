@@ -91,6 +91,24 @@ The plan says that for Encryption Key of Encryption Code the text counts that wa
 
 For this field alone, the typed text is filled with zeros in front to four digits and then compared exactly. This was decided after the open samples were looked at, and before the layout is frozen or anyone has looked into a held-back sample. The claim says: keys of Encryption Code are given with four digits; the file doesn't record whether zeros in front were typed.
 
+## 11. Open samples are added after the first round of the derivation (2026-12-29)
+
+The plan has all open samples made before the derivation begins. The first round of the derivation, made from those samples alone, left questions open. Its files aren't on the branch yet, but their hashes are, in `anytone-rdt-d578uv-first-result.sha256`, committed before any of the new samples. What is asked for is in `anytone-rdt-d578uv-samples-wanted.md`, 19 numbers with about 88 samples. This section is committed before the first of them is made, also before a pilot tries their steps.
+
+The open questions, by their numbers in that text:
+
+- Fields that name a record of another list: what the CPS shows when lines are missing in that list (1), when lines are deleted or moved after the choice (2), when the chosen record itself is deleted (3), and for DTMF codes, offset frequencies and report channels behind empty lines (6).
+- Tables and lists of which only a few lines were ever set: hot keys (4), AES and ARC4 lines whose numbers aren't in order (5), standards of 5Tone (12), the decode table of 2Tone (13), Analog Quick Call (14), Friend List (18).
+- Numbers and texts that were set to a few values only: VFO Scan frequencies with five decimals (7), the altitude in two units (9), texts at their full length and one letter less (15), and at other lengths (16).
+- Settings that affect each other: long keys that a short key greys out (10), Busy Lock/TX Permit with each Channel Type (11), "All Call" in the digital contact list (17), columns of the APRS import that no window shows (19).
+- Whether all of this still holds when every field is set at once (8).
+
+What stays and what changes:
+
+- **Held-back samples:** nothing. Their script, their files, their hashes and their number stay as they are, and none was opened for this. The planner wrote their script and so knows their values; the derivation doesn't. The new samples have seeds and values of their own. A test compares the two scripts: no codeplug, no seed and no typed text of four or more letters or digits occurs in both, apart from the texts of the shared baselines and lists of choices. The new samples of number 8 fill every field at random because that text asks for it. That says nothing about a held-back value.
+- **Pass rule:** nothing. The new samples are open samples like the others, and are made and accepted by the same steps: two runners in opposite order, the same SHA-256, and records, exports and pictures of both. Only the main build is used, as these questions are about the format and not about the builds.
+- **Claims:** what may be claimed from the held-back check stays the same. But it can't be said that the layout comes from the samples of the plan alone, or that one round was enough. The text of the claim has to say that open samples were added after a first round, and which. A question that the CPS doesn't let anyone answer stays open, and is listed as that.
+
 ## What these departures change
 
-The pass rule is less strict for one field, and the claim says so (section 10). Otherwise nothing changes in how strict the pass rule is, in the samples that are held back, or in what may be claimed. The claim is about the frozen layout and its decoder (section 9).
+The pass rule is less strict for one field, and the claim says so (section 10). Otherwise nothing changes in how strict the pass rule is, in the samples that are held back, or in what may be claimed. The claim also says that open samples were added after the first round of the derivation (section 11). The claim is about the frozen layout and its decoder (section 9).
