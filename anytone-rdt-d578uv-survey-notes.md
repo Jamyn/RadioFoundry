@@ -74,7 +74,7 @@ Every list has the same menu under the right mouse button: Copy (Ctrl+C), Cut (C
 
 ## Tables inside windows
 
-- Hot Key: Analog Quick Call (4 lines: Operation Type, Call ID), State Information (32 lines of text), Hot Key (24 lines: Hot Key 1 to 6 and Fun Key with a key; Mode Call or Menu; Menu SMS, New SMS, Hot Text, Received SMS, Send SMS, Contact List, Manual Dial, Call Log, Dialed Call,
+- Hot Key: Analog Quick Call (4 lines: Operation Type, Call ID), State Information (32 lines of text), Hot Key (24 lines: Hot Key 1 to 6 and Fun Key with a key; Mode Call or Menu; Menu Off, SMS, New SMS, Hot Text, Received SMS, Send SMS, Contact List, Manual Dial, Call Log, Dialed Call,
   Received Call, Missed Call, Zone, Radio Set; Call Type Off, Analog, Digital; Call Object, for a digital call chosen in a window of its own; Digi Call Type; Content).
 - 2Tone Setting: the encode table (24 lines: 1st and 2nd tone, name) and, on its second tab, the decode table (1st and 2nd tone; response None, Beep Tone, Beep Tone & Respond; name).
 - 5Tone Setting: the encode table (100 lines: ID, standard, time of a tone, name).

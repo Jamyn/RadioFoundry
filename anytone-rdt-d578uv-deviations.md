@@ -109,6 +109,14 @@ What stays and what changes:
 - **Pass rule:** nothing. The new samples are open samples like the others, and are made and accepted by the same steps: two runners in opposite order, the same SHA-256, and records, exports and pictures of both. Only the main build is used, as these questions are about the format and not about the builds.
 - **Claims:** what may be claimed from the held-back check stays the same. But it can't be said that the layout comes from the samples of the plan alone, or that one round was enough. The text of the claim has to say that open samples were added after a first round, and which. A question that the CPS doesn't let anyone answer stays open, and is listed as that.
 
+What was made: 89 samples in run 52488916040, commit 76bca08, on 2026-12-29, after pilots whose files don't count. Both runners made each of them at the first attempt with the same SHA-256, and the baselines have the hashes that they had before. With them there are 4183 open samples. These requests couldn't be done as they were written, because the CPS doesn't let them:
+
+- An analog channel as Report Channel (6): only digital channels are offered.
+- Remotely Kill and Remotely Stun with 16 and 15 letters (15): the boxes take 14, so the samples have 14 and 13.
+- A fourth choice of Busy Lock/TX Permit on A-Analog and A+D TX A (11): there are three.
+- Call Alert of an All Call contact, set in the window (17): it is greyed out. By import it is there.
+- Decoding Response of the information records (16): it can be chosen with Call All, and is greyed out with Emergency Alarm, Msg Group, Remotely Kill and Remotely Stun. And IDs of one digit can't all differ in 16 records.
+
 ## What these departures change
 
 The pass rule is less strict for one field, and the claim says so (section 10). Otherwise nothing changes in how strict the pass rule is, in the samples that are held back, or in what may be claimed. The claim also says that open samples were added after the first round of the derivation (section 11). The claim is about the frozen layout and its decoder (section 9).
