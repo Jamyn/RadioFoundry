@@ -277,14 +277,15 @@ class Samples(unittest.TestCase):
             for st in x['steps']:
                 if st[0] == 'import': s.assertTrue(all(r[2][:1] in 'QZ' for r in st[1].get('DigitalContactList', [])), x['id'])
     def test_steps_that_the_cps_refuses(s):
-        """lines that aren't in view, a second All Call in a list of the held-back samples, a function name that can't be typed"""
+        """lines that aren't in view, a second All Call in a list of the held-back samples, a number that the address book has already, a function name that can't be typed"""
         P = importlib.import_module('anytone-rdt-d578uv-samples')
         for x in s.open + s.held + s.fresh:
-            calls = {}
+            calls = {}; book = {int(q[0]): int(q[1]) for st in x['steps'] if st[0] == 'import' for q in st[1].get('AnalogAddressBook', []) if q[1].isdigit()}
             for st in x['steps']:
                 if st[0] == 'edit': s.assertTrue(1 <= st[2] <= 41, x['id'])
                 if st[0] != 'window': continue
                 v = dict(map(tuple, ((a, str(b)) for a, b in st[4])))
+                if st[1] == 'book' and v.get('Number', '').isdigit() and x['group'].endswith(('random', 'edited')): s.assertFalse(int(v['Number']) in [n for row, n in book.items() if row != st[3]], x['id']); book[st[3]] = int(v['Number'])
                 if 'Information Function Name' in v and v['Information Function Name'] != '': s.assertNotIn(v.get('Information Function Option', 'Squelch Off'), ('Squelch Off', '[0, 7]'), x['id'])
                 if st[1] in ('contact', 'digital') and v.get('Call Type') in ('All Call', '[2, 3]'): calls[st[1]] = calls.get(st[1], 0) + 1
             if x['group'].endswith(('random', 'edited')): s.assertTrue(all(n < 2 for n in calls.values()), x['id'])

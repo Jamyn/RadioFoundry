@@ -1,5 +1,5 @@
-# The second set of samples that are held back: all of them by the main build, six of each kind by each of the other two, on two runners in opposite order.
+# The sample of the second set that the run before couldn't make, by all three builds, on two runners in opposite order.
 # kind  groups  of each group  jobs  build  build that opens the files afterwards
-held2 all all 12 main none
-held2 all 6 3 second none
-held2 all 6 3 control none
+held2 ids=fresh-random-03 all 1 main none
+held2 ids=fresh-random-03 all 1 second none
+held2 ids=fresh-random-03 all 1 control none

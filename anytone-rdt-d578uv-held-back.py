@@ -81,15 +81,25 @@ EDITS = [('Channel', 'delete'), ('Channel', 'ctrl', 'u'), ('Channel', 'ctrl', 'i
 FIRST = ('', lambda n: f'D578UV held back {n}', lambda n: f'D578UV edited {n}')
 AGAIN = {('random', 2): 2, ('random', 4): 2, ('random', 5): 3, ('random', 8): 2, ('random', 9): 2, ('random', 10): 2, ('random', 20): 2, ('random', 21): 2, ('random', 22): 2, ('edited', 1): 3, ('edited', 11): 2}      # samples of the second set that take a later seed, since a long number or a text of the one before also comes up in the first set or in an open sample. That is the only reason to pass over a seed; a test looks for it
 SECOND = ('fresh-', lambda n: f'D578UV held back, second set, {n}, {AGAIN.get(("random", n), 1)}', lambda n: f'D578UV edited, second set, {n}, {AGAIN.get(("edited", n), 1)}')
+def allowed(steps, seed):
+    """the window of the analog address book refuses a number that another line of the list has already. Such a number is drawn again, by itself, so that all other values of the sample stay as they were drawn"""
+    r = random.Random(seed + ', number again'); have = {int(x[0]): int(x[1]) for st in steps if st[0] == 'import' for x in st[1].get('AnalogAddressBook', [])}
+    for st in steps:
+        if st[0] == 'window' and st[1] == 'book':
+            for i, (label, v) in enumerate(st[4]):
+                if label != 'Number': continue
+                while int(v) in {n for row, n in have.items() if row != st[3]}: v = V.TEXTS['book']['Number']['random'](r)
+                have[st[3]] = int(v); st[4][i] = type(st[4][i])((label, v))
+    return steps
 def samples(which=FIRST):
     out = []; front, plain, changed = which
     for n in range(1, 25):
         r = random.Random(plain(n)); steps = ([['band', 0, 13]] if n % 6 == 0 else []) + [['import', lines(r)], aprs(r)] + windows(r) + cells(r); steps.append(['friend', [x[1] for x in r.sample(next(s[1] for s in steps if s[0] == 'import')['DigitalContactList'][3:], 1)], []])
         if n % 5 == 0: steps.append(['operation', 'talker_alias', 'All Checked'])
-        out.append(S.sample(front + 'random', f'{n:02}', 'new', *steps))
+        out.append(S.sample(front + 'random', f'{n:02}', 'new', *allowed(steps, plain(n))))
     for n in range(1, 13):
         r = random.Random(changed(n)); steps = [['import', lines(r)], aprs(r)] + r.sample(windows(r), 12)
         for node, *keys in r.sample(EDITS, 8): steps.append(['edit', node, r.randint(1, 5), *keys])
         node = r.choice(('Channel', 'Contact/Talk Groups', 'Roaming Channel')); steps += [['edit', node, 1, 'ctrl', 'c'], ['edit', node, 40, 'ctrl', 'v'], ['reopen'], S.soft('channel', 1, [('Channel Name', V.word(r, 3, 16)), ('Color Code', str(r.randint(0, 15)))])]
-        out.append(S.sample(front + 'edited', f'{n:02}', 'new', *steps))
+        out.append(S.sample(front + 'edited', f'{n:02}', 'new', *allowed(steps, changed(n))))
     return out
