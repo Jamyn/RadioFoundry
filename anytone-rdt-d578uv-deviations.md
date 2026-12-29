@@ -194,6 +194,21 @@ After the freeze the held-back samples were decrypted, but the table of expected
 
 The pass rule stays the same. The claim is about the second frozen layout and the second set, and it says that a first set was opened before without a result.
 
+## 18. A picture that doesn't show the window as it was opened (2026-12-29)
+
+By the plan and section 16, the picture of the window that was opened again is the judge of a field. The script that made the samples does this with each window: it opens it, chooses the tab or the record, and compares every field that the sample set with how it looked before OK. It has two looks from then, taken one Tab apart, because a box that has the focus looks different; the second one is saved as the picture before OK. If a field looks like neither, the script presses Tab and compares the fields that are left once more. If there are still some, it presses Tab again. Then it takes the picture. Only after that does it click into boxes to copy their texts. So no box is clicked for its text before the picture, but the focus can have moved.
+
+In two samples a field that nobody touched differs between the comparison and the picture: the tick of Talk Around(Simplex) in `wanted-08-alias`, line 3, and in `random-13`, line 1. The record says that it looked the same as before OK, when the tick was there, and the picture that was taken a moment later doesn't have it. The comparison of the script does tell these two apart. Why the tick goes isn't known; other windows kept it after the same steps. A picture is set aside for a field if all of this is true, and only then:
+
+- The record of the window names the field under `same`. The field has no entry in `texts`, and the step that set it doesn't name it under `changed`.
+- The picture before OK, the last one of a step that set this field for this window, tab, line and record, shows another value than the picture of the window that was opened again.
+
+Then the value of the picture before OK is expected: it is what the opened window showed when its fields were compared.
+
+None of this depends on what the decoder says. In every other case the picture counts, as before, also where it contradicts a rule or the export. That holds for line 3 of Digital Contact List 1 in `edited-02` too: the record names Call Type under `other`, so nothing shows that the opened window ever looked different from its picture. Each picture that is set aside is listed with its sample and field, and these cases are named with the result of the check.
+
+This was decided after the differences in the first set were known, and before anybody opened a sample of the second set. In these cases the last picture is no longer the judge, so a mistake that shows only there wouldn't be found.
+
 ## What these departures change
 
-The pass rule is less strict for one field, and the claim says so (section 10). For a long key that is greyed out, the rule decides against a sentence of the known exceptions (section 13). Otherwise nothing changes in how strict the pass rule is, in the samples that are held back, or in what may be claimed. The claim also says that open samples were added twice after the first round of the derivation (sections 11 and 12). The claim is about the frozen layout and its decoder (section 9). It names every field, and every condition of a field, for which the layout says "unknown" (section 15). It says that the check was made with a second set of held-back samples, after the first one had been opened without a result (section 17).
+The pass rule is less strict for one field, and the claim says so (section 10). For a long key that is greyed out, the rule decides against a sentence of the known exceptions (section 13). A picture is set aside for a field where the record shows that the field changed before the picture was taken (section 18). Otherwise nothing changes in how strict the pass rule is, in the samples that are held back, or in what may be claimed. The claim also says that open samples were added twice after the first round of the derivation (sections 11 and 12). The claim is about the frozen layout and its decoder (section 9). It names every field, and every condition of a field, for which the layout says "unknown" (section 15). It says that the check was made with a second set of held-back samples, after the first one had been opened without a result (section 17). It names the pictures that were set aside (section 18).
