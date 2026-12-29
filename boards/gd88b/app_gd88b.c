@@ -24,6 +24,7 @@
 #include "rx2/rx2_dmr.h"
 #endif
 #if CONFIG_DMR
+#include "rx2/rx2_call.h"
 #include "dmr_glue.h"
 #endif
 #include "debuglink/dlog.h"
@@ -85,19 +86,10 @@ static void dmr_stop(void)
 	}
 }
 
-// The call stack on the channel's color code and slot, playing calls to the talk group, the listen list or our ID
 static bool dmr_start(const rx2_tune_t *t)
 {
 	dmr_call_config_t cfg;
-	dmr_call_config_default(&cfg);
-	cfg.own_id = t->own_id;
-	cfg.cc = (uint8_t)(t->color_code & 0x0Fu);
-	cfg.ts = t->timeslot == 2u ? 2u : 1u;
-	cfg.talk_target.id = t->talk_group;
-	cfg.talk_target.private_call = false;
-	memcpy(groups, t->groups, sizeof(groups));
-	cfg.listen.groups = groups;
-	cfg.listen.group_count = t->group_count <= RX2_GROUPS ? t->group_count : RX2_GROUPS;
+	rx2_call_config(t, groups, &cfg);
 	dmr_call_configure(&cfg);
 	if (!dmr_on) {
 		dmr_on = dmr_call_start();

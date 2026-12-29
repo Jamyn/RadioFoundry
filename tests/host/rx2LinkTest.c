@@ -226,6 +226,9 @@ static void test_payloads(void)
 	t.rx_tone.value = 0x13;
 	t.color_code = 1;
 	t.timeslot = 2;
+	t.sfr_rx = 3;
+	t.sfr_rx_sync = 4;
+	t.sfr_cc = 7;
 	t.own_id = 9990001u;
 	t.talk_group = 91;
 	t.group_count = RX2_GROUPS;

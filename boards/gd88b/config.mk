@@ -8,6 +8,8 @@
 CONFIG_FM ?= y
 CONFIG_SUBTONE ?= y
 CONFIG_DMR ?= y
+# The user role only: the second receiver hears a single frequency repeater as SFR receive says (rx2-link.md 2.1)
+CONFIG_SFR ?= $(CONFIG_DMR)
 # Peek and poke through A (debuglink.md 3.24), with B's debug link server (board.mk, GD88B_DEBUG)
 CONFIG_DEBUG_MEM ?= $(if $(filter 0,$(GD88B_DEBUG)),n,y)
 BOARD_UNSUPPORTED += DMR_PRIVACY	# B has no display, keys or host port to use it: SoC A runs it on the bursts B hands over
@@ -38,7 +40,6 @@ BOARD_UNSUPPORTED += CPS_OPENFW	# B has no host port, only the link to A (UART3)
 BOARD_UNSUPPORTED += CPS_FAST	# B has no host port, only the link to A (UART3)
 BOARD_UNSUPPORTED += HOTSPOT	# B has no host port, only the link to A (UART3)
 BOARD_UNSUPPORTED += HOTSPOT_SPLIT	# B has no host port, only the link to A (UART3)
-BOARD_UNSUPPORTED += SFR	# B has no transmitter
 BOARD_UNSUPPORTED += VFO	# B has no display or keys: SoC A runs the user interface
 BOARD_UNSUPPORTED += SCAN	# B has no display or keys: SoC A runs the user interface
 BOARD_UNSUPPORTED += DUAL_WATCH	# B has no display or keys: SoC A runs the user interface

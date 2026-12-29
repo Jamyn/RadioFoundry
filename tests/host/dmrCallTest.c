@@ -12,6 +12,8 @@
 #include "dmr/sfr.h"
 #include "dmr/dmrData.h"
 #include "sim/dmr_sim_modem.h"
+#include "rx2/rx2_call.h"
+#include "rx2/rx2_link.h"
 #include "dmr/dmrPrivacy.h"
 #include "dmr/ambe/ambeFec.h"
 #include "dmr/fec/dmrFec.h"
@@ -6591,6 +6593,67 @@ static void test_sfr_user(void)
 
 // An encrypted call through a single frequency repeater, on a modem that decodes one copy: found as the repeat alone or
 // the talker's copy alone, it is decrypted from its first burst for every receive mode, also with its headers missed
+// The second receiver of a radio with two SoCs, from the settings the link carries (rx2_pack_tune) to the voice played:
+// an SFR with inbound TS1 and the repeat on TS2
+static void rx2_setup(const rx2_tune_t *t)
+{
+	static uint32_t groups[RX2_GROUPS];
+	uint8_t p[RX2_PAYLOAD_MAX];
+	rx2_tune_t got;
+	dmr_call_config_t c;
+
+	CHECK(rx2_unpack_tune(p, rx2_pack_tune(t, p), &got));
+	rx2_call_config(&got, groups, &c);
+	setup(&c);
+}
+
+static void test_rx2_sfr_user(void)
+{
+	uint8_t lc[9];
+	rx2_tune_t t = { .mode = RADIO_MODE_DMR, .color_code = 1, .timeslot = 2, .own_id = OWN_ID, .talk_group = TG_LIST };
+
+	mk_lc(lc, DMR_FLCO_GROUP_VOICE, TG_LIST, 9997030);
+
+	// Without the SFR user mode (another SoC's older firmware, or a build without it) the slot alone brings the repeat
+	rx2_setup(&t);
+	sfr_rx_call(lc, 2, 0);
+	CHECK(sink_log.begins == 1 && sink_log.frames == 36 && sink_log.losts == 0);
+
+	for (uint8_t mode = DMR_SFR_RX_REPEATER; mode <= DMR_SFR_RX_DUALPATH; mode++) {
+		t.sfr_rx = (uint8_t)(mode + 1u);
+		t.sfr_rx_sync = DMR_SYNC_TS2;
+		t.sfr_cc = 1;
+		// The talker out of range: the repeat plays
+		rx2_setup(&t);
+		sfr_rx_call(lc, 2, 0);
+		run_ms(500);
+		CHECK(sink_log.begins == 1 && sink_log.ends == 1 && sink_log.frames == 36);
+		// Both copies: one call, each frame once
+		rx2_setup(&t);
+		sfr_rx_call(lc, 2, -1);
+		run_ms(500);
+		CHECK(sink_log.begins == 1 && sink_log.ends == 1 && sink_log.frames == 36);
+		// The talker lost after his headers: the repeat goes on, whole
+		rx2_setup(&t);
+		sfr_rx_call(lc, 2, 3);
+		run_ms(500);
+		CHECK(sink_log.begins == 1 && sink_log.frames == 36);
+	}
+
+	// An ERDM repeater with a color code of its own: the stack hears both, so the modem passes every color code
+	t.color_code = 5;
+	t.sfr_rx = DMR_SFR_RX_REPEATER + 1u;
+	t.sfr_rx_sync = DMR_SYNC_BS;
+	t.sfr_cc = 1;
+	rx2_setup(&t);
+	CHECK(sim.cfg.cc == 1 && sim.cc_filter == -1);
+	for (int h = 0; h < 3; h++) {
+		rx_header(lc, 5, 0, DMR_SYNC_BS, false);
+		run_ms(60);
+	}
+	CHECK(sink_log.begins == 1);
+}
+
 static void test_sfr_user_crypt(void)
 {
 	static const uint8_t info[10] = { 0x25, 0x10, 0x05, 0xCD, 0x65, 0x54, 0xE0, 0x00, 0x00, 0x01 };
@@ -7124,6 +7187,7 @@ int main(void)
 	test_gps_lc();
 	test_gps_call();
 	test_sfr_user();
+	test_rx2_sfr_user();
 	test_sfr_user_crypt();
 	test_sfr_missed_sync_expires_slot_timing();
 #if CONFIG_SFR

@@ -174,7 +174,7 @@ so (the debug link's `dual.both`).
 
 | Event | What happens |
 |---|---|
-| Start, a new pair, a new selection | The second receiver gets the channel not selected: its frequency, mode, bandwidth, RX tone and squelch level (the channel's own, else the radio's default; not a change for now); DMR: color code, timeslot, our ID, the talk group and the RX group list's groups (up to 16). The main receiver tunes the selected one |
+| Start, a new pair, a new selection | The second receiver gets the channel not selected: its frequency, mode, bandwidth, RX tone and squelch level (the channel's own, else the radio's default; not a change for now); DMR: color code, timeslot (the talk contact's override, else the channel's; for an SFR user the repeat's color code and timeslot, with the SFR receive setting), our ID, the talk group and the RX group list's groups (up to 16). The main receiver tunes the selected one |
 | Its settings change (a codeplug edit, the default squelch) | Sent again every 2 s; the link drops repeats |
 | Audio | The selected channel's always wins. The second receiver has the speaker only while the main one plays nothing (FM squelch closed, no DMR call) and the radio isn't transmitting |
 | PTT | On the selected channel, where the main receiver already is. The second receiver keeps listening; its audio is muted while the radio transmits |

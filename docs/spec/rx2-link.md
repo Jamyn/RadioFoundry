@@ -50,15 +50,21 @@ A5 5A  len  type  seq  payload[len]  crc_hi crc_lo
 | 6 | 1 | squelch level, 0 = open to 9 = tight. B opens at the radio core's noise threshold for the level, with its hysteresis (`radio/radio_squelch.h`), so both receivers open on the same signal |
 | 7 | 1 | RX tone type (`tone_type_t`) |
 | 8 | 2 | RX tone value (`subtone_t.value`) |
-| 10 | 1 | DMR color code |
-| 11 | 1 | DMR timeslot (1, 2) |
+| 10 | 1 | DMR color code to hear. An SFR user: the repeat's |
+| 11 | 1 | DMR timeslot to hear (1, 2). An SFR user: the repeat's, the slot other than the inbound one |
 | 12 | 4 | our DMR ID |
 | 16 | 4 | the channel's talk group, 0 = none |
 | 20 | 1 | n, the RX group list's groups (0 to 16) |
-| 21 | 4 | reserved, 0 |
+| 21 | 1 | an SFR user ([sfr.md](sfr.md) 4): the `sfr_rx` setting + 1. 0 = an ordinary channel |
+| 22 | 1 | an SFR user: the sync of the repeat (`dmr_sync_family_t`) |
+| 23 | 1 | an SFR user: the inbound color code |
+| 24 | 1 | reserved, 0 |
 | 25 | 4 n | the groups |
 
-On DMR, B decodes the calls itself. It plays a call to one of the groups, to the talk group, or a private call to our ID.
+On DMR, B decodes the calls itself. It plays a call to one of the groups, to the talk group, or a private call to our ID
+(`core/rx2/rx2_call.c` makes the call stack's settings from the message). As an SFR user, it plays the copies that the
+`sfr_rx` setting names. A B without the SFR user mode ignores bytes 21 to 23 and hears the repeat only, from the color
+code and timeslot.
 
 ### 2.2 STATUS
 

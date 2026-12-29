@@ -18,6 +18,7 @@
 #include "radio/battery.h"
 #include "dmr/call/dmr_call.h"
 #include "dmr/call/dmr_lc.h"
+#include "dmr/sfr.h"
 #include "dmr/ambe/ambeVoice.h"
 #include "sim/dmr_sim_modem.h"
 #include "settings/settings.h"
@@ -355,7 +356,7 @@ bool codeplug_zone(uint16_t i, zone_t *out)
 	*out = i == 0 ? zone : zone2;
 	return true;
 }
-static const contact_t contacts[] = { { "Local", 9, CONTACT_GROUP, 0 }, { "Net", 99, CONTACT_GROUP, 0 } };
+static contact_t contacts[] = { { "Local", 9, CONTACT_GROUP, 0 }, { "Net", 99, CONTACT_GROUP, 0 } };
 uint32_t codeplug_dmr_id(void) { return 9996543; }
 // The settings area holds only the Settings > Sound tone keys here: one-byte bools, -1 absent (kv_tone_set)
 static int16_t kv_tone[CODEPLUG_KEY_TX_DENY_TONE - CODEPLUG_KEY_CALL_END_TONE + 1] = { -1, -1, -1, -1 };
@@ -3475,6 +3476,81 @@ static void test_dual_rx2(void)
 	board.rx2 = NULL;
 }
 
+// The second receiver gets the timeslot and color code the main one would hear the channel on: the talk contact's
+// timeslot override, and for an SFR user the repeat's
+static void test_dual_rx2_slot(void)
+{
+	const radio_dual_ref_t home = { false, 0, 0 }, dmr = { false, 0, 5 }, vfo = { true, 0, 0 };
+	const channel_t ch = chans[6];
+	const contact_t talk = contacts[0];
+
+	start();
+	memset(&r2, 0, sizeof(r2));
+	r2.up = true;
+	board.rx2 = &fake_rx2;
+
+	// The override, of a private contact too
+	contacts[0].timeslot = 2;
+	dual(home, dmr, 0);
+	CHECK(sm.view.rx2 && r2.t.timeslot == 2 && r2.t.talk_group == 9 && r2.t.sfr_rx == 0);
+	contacts[0].type = CONTACT_PRIVATE;
+	dual(home, dmr, 0);
+	CHECK(r2.t.timeslot == 2 && r2.t.talk_group == 0);
+	contacts[0].type = CONTACT_GROUP;
+
+	// An SFR user: the slot other than the inbound one, whatever the channel's timeslot and the contact's override say
+	for (int k = 0; k < 8; k++) {
+		const uint8_t in = (k & 1) != 0 ? 2 : 1;
+		const sfrChannelSettings_t set = { .role = SFR_ROLE_USER_STANDARD, .inboundSlot = in - 1u };
+
+		chans[6].timeslot = (k & 2) != 0 ? 2 : 1;
+		contacts[0].timeslot = (k & 4) != 0 ? in : 0;
+		sfrChannelEncode(&set, &chans[6].sfr_flag1, &chans[6].sfr_a, &chans[6].sfr_b);
+		dual(home, dmr, 0);
+		CHECK(sm.view.rx2 && r2.t.timeslot == 3 - in && r2.t.color_code == 1);
+		CHECK(r2.t.sfr_rx == DMR_SFR_RX_REPEATER + 1 && r2.t.sfr_cc == 1 &&
+		      r2.t.sfr_rx_sync == (in == 1 ? DMR_SYNC_TS2 : DMR_SYNC_TS1));
+	}
+	contacts[0].timeslot = 0;
+	chans[6].timeslot = 1;
+
+	// A change of the SFR receive setting follows
+	sm.set.sfr_rx = DMR_SFR_RX_DUALPATH;
+	run(RADIO_RX2_REFRESH_MS + 100);
+	CHECK(r2.t.sfr_rx == DMR_SFR_RX_DUALPATH + 1);
+	sm.set.sfr_rx = DMR_SFR_RX_REPEATER;
+
+	// An ERDM repeater with a color code of its own
+	const sfrChannelSettings_t erdm = { .role = SFR_ROLE_USER_ERDM, .outboundCCSet = true, .outboundCC = 5 };
+	sfrChannelEncode(&erdm, &chans[6].sfr_flag1, &chans[6].sfr_a, &chans[6].sfr_b);
+	dual(home, dmr, 0);
+	CHECK(r2.t.color_code == 5 && r2.t.sfr_cc == 1 && r2.t.timeslot == 2 && r2.t.sfr_rx_sync == DMR_SYNC_BS);
+
+	// A repeater role is an ordinary channel in dual watch, and so is a user role on two frequencies
+	const sfrChannelSettings_t rpt = { .role = SFR_ROLE_RPT_STANDARD };
+	sfrChannelEncode(&rpt, &chans[6].sfr_flag1, &chans[6].sfr_a, &chans[6].sfr_b);
+	dual(home, dmr, 0);
+	CHECK(r2.t.timeslot == 1 && r2.t.color_code == 1 && r2.t.sfr_rx == 0);
+	const sfrChannelSettings_t user = { .role = SFR_ROLE_USER_STANDARD };
+	sfrChannelEncode(&user, &chans[6].sfr_flag1, &chans[6].sfr_a, &chans[6].sfr_b);
+	chans[6].tx_hz = chans[6].rx_hz + 5000000;
+	dual(home, dmr, 0);
+	CHECK(r2.t.timeslot == 1 && r2.t.sfr_rx == 0);
+	chans[6] = ch;
+
+	// The VFO's own role
+	const channel_t vfo_ch = sm.vfo_ch;
+	sm.vfo_ch = chans[6];
+	sfrChannelEncode(&user, &sm.vfo_ch.sfr_flag1, &sm.vfo_ch.sfr_a, &sm.vfo_ch.sfr_b);
+	dual(home, vfo, 0);
+	CHECK(sm.view.rx2 && r2.t.mode == RADIO_MODE_DMR && r2.t.timeslot == 2 && r2.t.sfr_rx == DMR_SFR_RX_REPEATER + 1);
+	dual_stop();
+	sm.vfo_ch = vfo_ch;
+
+	contacts[0] = talk;
+	board.rx2 = NULL;
+}
+
 // A second receiver that only senses its DMR channel (rx2_status_t.sense): on its carrier, with the selected channel
 // quiet, the main receiver goes there to decode, holds the call, and comes back after the wait
 static void test_dual_rx2_sense(void)
@@ -6264,6 +6340,7 @@ int main(void)
 	test_dual_stop_monitor();
 	test_dual_requests();
 	test_dual_rx2();
+	test_dual_rx2_slot();
 	test_dual_rx2_sense();
 	test_dual_rx2_talk();
 #endif

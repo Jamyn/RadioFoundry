@@ -5503,6 +5503,9 @@ static bool rx2_settings(radio_sm_t *sm, uint8_t i, rx2_tune_t *t)
 			uint16_t talk = codeplug_channel_talk_contact(&ch);
 			if (talk != 0 && codeplug_contact(talk, &c)) {
 				t->talk_group = c.type == CONTACT_PRIVATE ? 0 : c.id;
+				if (c.timeslot != 0) {
+					t->timeslot = c.timeslot;	// its override, as in dmr_configure
+				}
 			}
 			if (ch.listen_list != 0 && codeplug_listen_list(ch.listen_list, &list)) {
 				for (uint8_t k = 0; k < list.count && t->group_count < RX2_GROUPS; k++) {
@@ -5512,6 +5515,22 @@ static bool rx2_settings(radio_sm_t *sm, uint8_t i, rx2_tune_t *t)
 				}
 			}
 		}
+#if CONFIG_SFR
+		// A user of a single frequency repeater: the repeat is on the other slot (sfr.md 4), whatever slot the channel
+		// or the contact names. A receiver without the SFR user mode hears it by these two alone
+		sfrConfig_t sc;
+		if (sfrRoleIsUser(radio_sfr_channel(&ch, &sc))) {
+			uint8_t in_ts, tx_sync;
+			int8_t cc2;
+			radio_sfr_user(&sc, &in_ts, &tx_sync, &t->sfr_rx_sync, &cc2);
+			t->timeslot = in_ts == 2 ? 1 : 2;
+			t->sfr_cc = t->color_code;
+			if (cc2 >= 0) {
+				t->color_code = (uint8_t)cc2;
+			}
+			t->sfr_rx = (uint8_t)(sm->set.sfr_rx + 1u);
+		}
+#endif
 	}
 #endif
 	return true;

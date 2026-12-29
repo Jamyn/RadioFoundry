@@ -22,8 +22,11 @@ typedef struct {
 	uint8_t bw;		// radio_bw_t
 	uint8_t squelch;	// 0 = open .. 9 = tight, as the main receiver's
 	subtone_t rx_tone;	// FM
-	uint8_t color_code;	// DMR
-	uint8_t timeslot;	// DMR: 1 or 2
+	uint8_t color_code;	// DMR; an SFR user: the repeat's
+	uint8_t timeslot;	// DMR: 1 or 2; an SFR user: the repeat's, not the inbound one
+	uint8_t sfr_rx;		// DMR: a single frequency repeater's user hears dmr_sfr_rx_t + 1; 0 = an ordinary channel
+	uint8_t sfr_rx_sync;	// ... the repeat's sync (dmr_sync_family_t)
+	uint8_t sfr_cc;		// ... the inbound color code, the talker's own copy's
 	uint8_t group_count;	// DMR: entries used in groups[]
 	uint32_t own_id;	// DMR: our ID (private calls to it are ours)
 	uint32_t talk_group;	// DMR: the channel's talk group, 0 = none (a private contact)

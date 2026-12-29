@@ -117,7 +117,7 @@ static uint16_t get16(const uint8_t *p)
 	return (uint16_t)(p[0] | p[1] << 8);
 }
 
-// rx_hz 4, mode, bw, squelch, tone type, tone value 2, cc, ts, own_id 4, talk_group 4, count, reserved 4 = 25
+// rx_hz 4, mode, bw, squelch, tone type, tone value 2, cc, ts, own_id 4, talk_group 4, count, SFR 3, reserved 1 = 25
 uint8_t rx2_pack_tune(const rx2_tune_t *t, uint8_t *out)
 {
 	uint8_t n = t->group_count > RX2_GROUPS ? (uint8_t)RX2_GROUPS : t->group_count;
@@ -134,6 +134,9 @@ uint8_t rx2_pack_tune(const rx2_tune_t *t, uint8_t *out)
 	put32(&out[12], t->own_id);
 	put32(&out[16], t->talk_group);
 	out[20] = n;
+	out[21] = t->sfr_rx;
+	out[22] = t->sfr_rx_sync;
+	out[23] = t->sfr_cc;
 	for (uint8_t i = 0; i < n; i++) {
 		put32(&out[RX2_TUNE_FIXED + 4u * i], t->groups[i]);
 	}
@@ -157,6 +160,9 @@ bool rx2_unpack_tune(const uint8_t *p, uint8_t len, rx2_tune_t *t)
 	t->own_id = get32(&p[12]);
 	t->talk_group = get32(&p[16]);
 	t->group_count = p[20];
+	t->sfr_rx = p[21];
+	t->sfr_rx_sync = p[22];
+	t->sfr_cc = p[23];
 	for (uint8_t i = 0; i < t->group_count; i++) {
 		t->groups[i] = get32(&p[RX2_TUNE_FIXED + 4u * i]);
 	}
