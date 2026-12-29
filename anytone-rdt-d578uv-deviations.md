@@ -170,6 +170,19 @@ The plan allows "unknown" only for fields that the written format named as unkno
 - Each of these cases is listed with its sample and counts as not solved. The claim names the field and the condition.
 - A value for which there is nothing to compare with is listed as not compared. The reasons for which this is allowed are a closed list in the rules of the check, made before the layout is frozen. A field that is never compared counts as not checked and isn't part of the claim.
 
+## 16. What is expected where a window and the export differ (2026-12-29)
+
+After the layout and the decoder were corrected (section 14, number 2), the whole test of the checker was run again. The first differences were gone, but the check and the decoder now differed in other fields. In these the CPS itself shows one text in the window and writes another one into the export.
+
+The plan compares every value with what came back, "export, or window read again". It doesn't say which one counts for the field of a window when the two differ. The first rules of the check chose the export for both and listed the places where a picture shows something else. The decoder gives both: the cell of the export, and the field as the window shows it. So from now on both are compared, each with its own source:
+
+- A cell of an export is compared with the export, as before.
+- A field of a window is compared with the picture of the window that was opened again. Where a sample has no such picture, the rule that the pictures of the open samples show is used. If no picture shows a case, it is named as taken over, or it isn't compared, with a reason from the closed list.
+- The author of the check looks at each of these fields in the pictures and corrects the rules where the pictures say so, not where only the decoder says so. If the decoder is wrong, the rule stays, and the difference goes to the Deriver.
+- This happens before the layout, the decoder and the check are frozen, and before any held-back sample is decrypted. The output of the test with the old rules is committed before they are changed.
+
+No comparison is dropped by this. But this was decided after the difference was known, and both the decoder and the rules of the check were corrected with the open samples, each after a difference to the other. That they agree on the open samples is therefore not independent evidence. The held-back samples are.
+
 ## What these departures change
 
 The pass rule is less strict for one field, and the claim says so (section 10). For a long key that is greyed out, the rule decides against a sentence of the known exceptions (section 13). Otherwise nothing changes in how strict the pass rule is, in the samples that are held back, or in what may be claimed. The claim also says that open samples were added twice after the first round of the derivation (sections 11 and 12). The claim is about the frozen layout and its decoder (section 9). It names every field, and every condition of a field, for which the layout says "unknown" (section 15).
