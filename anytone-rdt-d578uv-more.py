@@ -134,17 +134,26 @@ def full_texts():
     return out + [wanted(15, 'import', 'new', ['import', long])]
 def other_texts():
     """number 16: many short texts together, at four lengths. Every second one is empty in the last sample"""
-    out = []; options = ['Call All', 'Emergency Alarm', 'Msg Group', 'Remotely Kill', 'Remotely Stun']
+    out = []; turns = ['Call All', 'Emergency Alarm', 'Msg Group']
     for q, (x, size) in enumerate((('one', lambda m, i: 1), ('half', lambda m, i: (m + 1) // 2), ('less', lambda m, i: max(m - 1, 1)), ('every-second', lambda m, i: m if i % 2 == 0 else 0))):
-        k = iter(range(200)); d = lambda m: (lambda i: tone_id(i + 3 * q, size(m, i)))(next(k)); t = lambda m: (lambda i: letters(i + 9 * q, size(m, i)))(next(k)); ident = lambda m: d(m)
-        steps = [win('5tone', 1, ('Information ID NO.', '16'), ('Information ID', tone_id(5 + q, max(size(7, 0), 1))), ('Information Function Option', 'Remotely Wake Up'), ('Information Function Name', letters(40 + q, size(7, 0))))]
+        k = iter(range(200)); r = random.Random(f'D578UV wanted, other texts, {x}'); used = set(); t = lambda m: (lambda i: letters(i + 9 * q, size(m, i)))(next(k))
+        def d(n):
+            """n digits, none twice in a row. No ID comes twice, but for those of one digit, of which there are ten only"""
+            while n:
+                v = ''
+                while len(v) < n: v += r.choice([c for c in '1234567890' if c != v[-1:]])
+                if v not in used or n == 1 and len(used) > 9: used.add(v); return v
+            return ''
+        n7 = size(7, 0); own, wake, kill, stun = (d(n7) for _ in range(4))      # the CPS wants the own ID and those of Wake Up, Kill and Stun to differ
+        steps = [win('5tone', 1, ('Information ID NO.', '16'), ('Information ID', wake), ('Information Function Option', 'Remotely Wake Up'), ('Information Function Name', letters(40 + q, n7))),
+            win('5tone', 1, ('Self ID', own), ('BOT Encode ID', d(size(12, 0))), ('EOT Encode ID', '1223' if q == 1 else d(size(12, 1))))]      # one ID with a digit twice in a row
         for no in range(1, 16):
-            i = d(7); name = t(7)
-            if q == 3: i = tone_id(no, 7) if no % 3 else ''; name = letters(no, 7) if no % 3 == 1 else ''      # there is no name without an ID
-            steps.append(['window', '5tone', '', 1, [['Information ID NO.', str(no)], ['Information ID', i]] + ([['Information Function Option', options[(no + q) % 5]], ['Information Decoding Response', at((no + q) % 3)], ['Information Function Name', name]] if i else []), 'soft'])      # some options grey the response out
-        steps[1:1] = [win('5tone', 1, ('Self ID', d(7)), ('BOT Encode ID', d(12)), ('EOT Encode ID', '1223' if q == 1 else d(12)))]      # one ID with a digit twice in a row
-        steps += [win('dtmf', 1, ('DTMF Self ID', '123'[:size(3, 0)]), ('PTT ID Starting(BOT)', d(16)), ('PTT ID Ending(EOT)', d(16))), win('aprs', 1, ('TOCALL', ('Q', 'QZ0', 'QZ01Q', 'QZ012Z')[q]), ('Your Call Sign', ('Z', 'ZZ3', 'ZZ3ZZ', '')[q]), ('APRS Symbol Table', '\\/AB'[q]), ('APRS Map Icon', '->[&'[q])),
-            tab('Power-on', ('Power-on Interface', 'Custom Char'), ('Power-on Password', 'On'), ('Power-on Password Char', d(8)))]; a, b = t(14), t(14); steps.append(['press', 'optional', 'Power-on', 1, *[y for text, h in ((a, 163), (b, 180)) if text for y in ([331, h], {'type': text})]]); out.append(wanted(16, x, 'new', *steps))
+            option = {1 + q: 'Remotely Kill', 7 + q: 'Remotely Stun'}.get(no, turns[no % 3]); i = kill if no == 1 + q else stun if no == 7 + q else None; name = t(7)
+            if q == 3: i = i or (d(7) if no % 2 else ''); name = letters(no, 7) if i and no % 4 != 1 else ''      # there is no name without an ID
+            else: i = i or d(n7)
+            steps.append(['window', '5tone', '', 1, [['Information ID NO.', str(no)], ['Information ID', i]] + ([['Information Function Option', option], ['Information Decoding Response', {'any': round(r.random() * 0.99, 4)}], ['Information Function Name', name]] if i else []), 'soft'])      # some options grey the response out, others offer two or three
+        steps += [win('dtmf', 1, ('DTMF Self ID', '123'[:size(3, 0)]), ('PTT ID Starting(BOT)', d(size(16, 0))), ('PTT ID Ending(EOT)', d(size(16, 1)))), win('aprs', 1, ('TOCALL', ('Q', 'QZ0', 'QZ01Q', 'QZ012Z')[q]), ('Your Call Sign', ('Z', 'ZZ3', 'ZZ3ZZ', '')[q]), ('APRS Symbol Table', '\\/AB'[q]), ('APRS Map Icon', '->[&'[q])),
+            tab('Power-on', ('Power-on Interface', 'Custom Char'), ('Power-on Password', 'On'), ('Power-on Password Char', d(size(8, 0))))]; a, b = t(14), t(14); steps.append(['press', 'optional', 'Power-on', 1, *[y for text, h in ((a, 163), (b, 180)) if text for y in ([331, h], {'type': text})]]); out.append(wanted(16, x, 'new', *steps))
     return out
 # ---- numbers 18 and 19: the friend list, and columns of the APRS import that no window shows
 def friends():

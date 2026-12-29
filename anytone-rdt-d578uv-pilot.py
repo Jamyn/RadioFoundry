@@ -458,7 +458,7 @@ def p_wanted(c, part):
     """the samples of anytone-rdt-d578uv-more.py but for number 8, made once, one part of them in each job; or those with this name"""
     P = importlib.import_module('anytone-rdt-d578uv-samples'); ids = [x['id'] for x in P.wanted()]
     if 'of' in part: i, n = map(int, part.split('of')); ids = [x for x in ids if 'wanted-08' not in x][i::n]
-    elif part == 'changed': ids = [x for x in ids if re.match('wanted-(03-[fa]m-a|04-[abe]|14-2tone|15-(full|less)|16-)', x)]
+    elif part == 'changed': ids = [x for x in ids if re.match('wanted-16-', x)]
     else: ids = [x for x in ids if x == 'wanted-08-' + part.replace('8', '-8')]
     p_make(c, 'open', '0of1', 'all', groups='ids=' + ','.join(ids))
 def prepared(c, name):

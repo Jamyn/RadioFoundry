@@ -520,8 +520,8 @@ class Cps:
         if not q: return None
         a, b, x, y = W.rect(q); n = round((y - b - 2) / 16); time.sleep(0.08); press('esc'); time.sleep(0.1)
         if n < 2: return None                               # nothing to choose: the only line is empty or held already
-        if n < 8 or (name, label) == ('gpsroam', 'Zone'): return [int(u * n), n]      # Home and End only move the text cursor in the list of zones, so one of the 8 lines that show is taken
-        n = len(s.walk(w, f)); return [int(u * n), n]
+        if n < 8 or (name, label) == ('gpsroam', 'Zone'): return [min(int(u * n), n - 1), n]      # Home and End only move the text cursor in the list of zones, so one of the 8 lines that show is taken
+        n = len(s.walk(w, f)); return [min(int(u * n), n - 1), n]
     def ok(s, w):
         """presses OK and waits until the window is gone; gives what the CPS says"""
         s.button(w, 'OK'); until(lambda: not U.IsWindow(w) or not U.IsWindowVisible(w) or len(s.windows()) > 1, 6); said = s.said(); until(lambda: not U.IsWindowVisible(w), 3)
