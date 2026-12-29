@@ -16,6 +16,8 @@ WORDS=re.compile(rb'PRIVATE KEY|/home/|C:\\Users\\(?!runneradmin)|sk-ant|ghp_|gh
 ACTIONS={'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1','actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9',
     'actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333','actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8'}
 EXPRESSION=re.compile(r"(matrix|needs|steps|runner|env|strategy)\.[A-Za-z0-9_.-]+|github\.(sha|run_id|run_number|run_attempt|ref_name|job)|fromJSON\(needs\.[A-Za-z0-9_.-]+\)")
+# a job may only see the commit that started it: other branches of this public repository can hold what the planner must not know
+REACH=re.compile(rb'\bgit(\.exe)?[\'"]?[\s,]+[\'"]?(fetch|clone|pull|remote|ls-remote|archive|submodule)\b|github\.com|githubusercontent|ghcr\.io|\bgh(\.exe)?\s+(api|repo|run|release)\b',re.I); CODE={'.py','.ps1','.sh','.yml',''}
 SIZE=30_000_000
 def strings(x):
     if isinstance(x,dict):
@@ -80,6 +82,7 @@ def workflow(text):
         for s in j.get('steps') or [{'uses':'none'}]:
             u=s.get('uses')
             if u and u not in ACTIONS: return f'action {u}'
+            if u and u.startswith('actions/checkout@') and s.get('with'): return 'checkout takes the commit that started the run, without options'
         if 'uses' in j: return f'{n} calls another workflow'
     return None
 def refuse(repo,old,new):
@@ -102,6 +105,7 @@ def refuse(repo,old,new):
             if len(d)>5_000_000: return f'{p}: over 5 MB'
             if b'\0' in d: return f'{p}: not text'
             if WORDS.search(d): return f'{p}: words that must not be public'
+            if pathlib.Path(p).suffix.lower() in CODE and REACH.search(d): return f'{p}: must not reach for a repository'
             if p.startswith('.github/'):
                 why=workflow(d.decode())
                 if why: return f'{p}: {why}'

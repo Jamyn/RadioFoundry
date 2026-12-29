@@ -45,6 +45,10 @@ class T(unittest.TestCase):
         s.assertIsNone(relay.workflow(GOOD))
         for a,b in (('contents: read','contents: write'),('windows-2025','self-hosted'),('    timeout-minutes: 5\n',''),('actions/checkout','other/thing'),('3d3c42e5aac5ba805825da76410c181273ba90b1','v7'),('  push:','  pull_request_target:'),('    paths: [anytone-rdt-d578uv-x.ps1]\n',''),('steps:','env: {A: "${{ secrets.X }}"}\n    steps:'),('steps:','env: {A: "${{ s\\u0065crets.X }}"}\n    steps:'),('steps:','env: {A: "${{ SECRETS.X }}"}\n    steps:'),('github.sha','github.token'),('github.sha',"github['token']"),('github.sha','toJSON(github)'),('github.sha','inputs.x'),('echo ${{ matrix.group }}','!!binary JHt7IHNlY3JldHMuWCB9fQ=='),('contents: read','&a contents: read'),('runs-on: windows-2025','runs-on: self-hosted\n    runs-on: windows-2025'),('timeout-minutes: 5','timeout-minutes: 2026-01-01'),('    steps:','    permissions: {packages: write}\n    steps:')):
             with s.subTest(b): s.assertIsNotNone(relay.workflow(GOOD.replace(a,b)))
+    def test_other_commits(s):
+        for w in ('ref: main','repository: a/b','fetch-depth: 0'): s.assertIn('checkout',relay.workflow(GOOD.replace('273ba90b1\n','273ba90b1\n        with: {'+w+'}\n')))
+        for x in (b'git fetch origin x',b"run(['git', 'clone', u])",b'curl.exe https://raw.githubusercontent.com/a',b'https://github.com/a/b/raw/c',b'gh api repos'): s.assertIn('repository',s.why({'anytone-rdt-d578uv-x.ps1':x}))
+        s.assertIsNone(s.why({'anytone-rdt-d578uv-y.ps1':b'# digit fetched; curl.exe https://img.yfisher.com/a.zip','anytone-rdt-d578uv-y.md':b'see https://github.com/a/b'}))
     def test_other_branch(s): s.assertIn('only on push',relay.workflow(GOOD.replace(relay.BRANCH,'evidence/anytone-rdt-d578uv-other')))
     def test_keys_that_look_like_booleans(s):
         job='    runs-on: {}\n    timeout-minutes: 5\n    steps:\n      - run: echo\n'; bad=job.format('self-hosted'); ok=job.format('windows-2025')
