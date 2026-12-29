@@ -5,10 +5,12 @@
 Makes samples with the CPS. Each sample starts from a baseline file that is opened first, then its steps are done in the windows or by the CPS's import, and it is saved.
 Then the baseline is opened, the sample is opened again, saved a second time, exported, and the windows of its steps are read again. A .rdt file is only ever hashed, counted and compared as a whole.
 A window or message that isn't expected ends the sample: it is noted as failed, the CPS is started anew and the next sample follows."""
-import hashlib, importlib, json, os, shutil, subprocess, sys, threading, time, traceback
+import hashlib, importlib, json, os, re, shutil, subprocess, sys, threading, time, traceback
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); C = importlib.import_module('anytone-rdt-d578uv-cps'); W = C.W; F = C.F; T = C.T; K = C.K; G = importlib.import_module('anytone-rdt-d578uv-lists')
 ALL = ('gps', 'bluetooth', 'record', 'aprs', 'aprsrx', 'am', 'handset')
 KEYS = {('aes', 'Encryption Key'), ('arc4', 'Encryption ID'), ('code', 'Encryption Key')}      # their windows open with an empty box, so they can't be read again
+GRIDS = {'5tone': dict(window='5tone', tab=None, y=411, shows=7, lines=100, x=dict(id=276, standard=473, time=587, name=681)), '2tone': dict(window='2tone', tab=None, y=103, shows=12, lines=24, x=dict(first=388, second=477, name=566)), '2tone-decode': dict(window='2tone', tab=[320, 44], y=103, shows=12, lines=16, x=dict(first=97, second=180, response=295, name=480)),
+    'state': dict(window='hotkey', tab=[401, 43], y=103, shows=24, lines=32, x=dict(text=200)), 'quick': dict(window='hotkey', tab=[140, 43], y=103, shows=4, lines=4, x=dict(type=98, id=174)), 'keys': dict(window='hotkey', tab=[661, 43], y=103, shows=24, lines=24, x=dict(mode=118, menu=194, call=270, object=345, digi=420, content=640))}      # tables inside windows: the middle of the first line and of each column, how many lines show, and how many there are
 def digest(path): d = open(path, 'rb').read(); return dict(sha256=hashlib.sha256(d).hexdigest(), size=len(d))
 def png(p): return W.png(p.w, p.h, p.rgb)
 def record_no(values):
@@ -45,7 +47,7 @@ class Maker:
             if soft:
                 f = c.field(w, table, label)
                 if not f or f[0] == 'off' or (f[0] in ('check', 'text', 'area') and not label.startswith('5TONE Dec') and c.greyed(w, f) and not time.sleep(0.12) and c.greyed(w, f)): passed.append(label); continue
-            if isinstance(v, dict): v = c.any(w, table, label, v['any'])
+            if isinstance(v, dict): v = c.any(w, table, label, v['any']) if 'any' in v else c.nth(w, table, label, v['at'])
             if v is None: passed.append(label); continue
             try:
                 if soft and isinstance(v, list) and v[1] <= 8 and f[0] == 'combo':
@@ -75,6 +77,42 @@ class Maker:
         if tab: c.at(w, *tab); time.sleep(0.3)
         for x, y, v in cells: said += c.cell(w, x, y, v)
         c.at(w, *tab) if tab else None; time.sleep(0.3); looks = {(x, y): c.crop(w, ('', x - 28, y - 6, 56, 13, None)) for x, y, _ in cells}; said += c.ok(w); s.tables.append((name, tab, looks)); return dict(said=said)
+    def pages(s, w, g, last):
+        """pictures of a table inside a window from its first line to the last one that matters"""
+        c = s.c; x = next(iter(g['x'].values())); c.at(w, x, g['y']); C.press('ctrl', 'home'); time.sleep(0.25); out = [c.picture(w)]; bottom = g['shows']
+        while bottom < last: _, bottom = c.grid(w, g, min(bottom + g['shows'], last), bottom); time.sleep(0.2); out.append(c.picture(w))
+        return out
+    def do_table(s, grid, rows):
+        """lines of a table inside a window, from the top down: each is its number and the values by column"""
+        c = s.c; g = GRIDS[grid]; w = c.open(g['window']); said = []; entered = []; bottom = g['shows']
+        if g['tab']: c.at(w, *g['tab']); time.sleep(0.3)
+        for line, cells in rows:
+            for col, v in cells.items():
+                y, bottom = c.grid(w, g, line, bottom, col)
+                try: a, took = c.entry(w, g['x'][col], y, v)
+                except C.Crash: raise
+                except C.Stop as e: raise C.Stop(f'{grid}, line {line}, {col} = {v!a}: {e}')
+                said += a; entered.append([line, col, v, took])
+        looks = s.pages(w, g, rows[-1][0])
+        for i, p in enumerate(looks): open(f'{s.out}\\pictures\\{s.now}-entered-{grid}-{i}.png', 'wb').write(png(p))
+        said += c.ok(w); s.grids[grid] = (max(rows[-1][0], s.grids.get(grid, (0,))[0]), looks); return dict(cells=entered, said=said)
+    def do_look(s, name, tab, row):
+        """opens a window, takes its picture and closes it without OK. At the end it is opened again"""
+        c = s.c; w = c.open(name, row)
+        if tab: c.tab(w, tab)
+        time.sleep(0.3); open(f'{s.out}\\pictures\\{s.now}-entered-{len(s.looks)}.png', 'wb').write(png(c.picture(w))); c.shut(); s.looks.append((name, tab, row, None, {})); return {}
+    def do_exchange(s, kind, column=None, value=None):
+        """exports the codeplug and imports one of its lists again, as it is or with one value changed"""
+        d = f'{s.tmp}\\out{s.n}'; q = f'{s.tmp}\\in{s.n}'; s.n += 1; s.c.exports(d); os.makedirs(q); a, b = f'{d}\\{kind}.CSV', f'{q}\\{kind}.CSV'; shutil.copy(a, b); old = None
+        if column is not None:
+            rows = G.read(a); raw = open(a, 'rb').read().decode('cp1252'); lines = raw.split('\r\n'); i = rows[0].index(column); cells = [q for q, _ in re.findall(r'("(?:[^"]|"")*"|[^,"]*)(,|$)', lines[1])][:len(rows[1])]; old = rows[1][i]
+            if [x[1:-1].replace('""', '"') if x[:1] == '"' else x for x in cells] != rows[1] or lines[1] != ','.join(cells): raise C.Stop('the export has another form')
+            cells[i] = cells[i].replace(old, value) if old else '"' * ('"' in cells[i]) + value + '"' * ('"' in cells[i]); lines[1] = ','.join(cells); open(b, 'wb').write('\r\n'.join(lines).encode('cp1252')); new = G.read(b); diff = [(j, u, v) for r, t in zip(rows, new) for j, (u, v) in enumerate(zip(r, t)) if u != v]
+            if diff != [(i, old, value)] and not (old == value and not diff): raise C.Stop(f'more was changed: {diff}')
+        open(q + '\\all.LST', 'w', encoding='cp1252', newline='').write(f'1\r\n{G.FILES.index(kind)},"{kind}.CSV"\r\n'); s.written.append(q); return dict(before=old, said=s.c.imports(q + '\\all.LST'))
+    def do_far(s, node, *keys):
+        """goes to the last line of a list and presses keys there"""
+        c = s.c; c.node(node); time.sleep(0.3); c.line(1, double=False); time.sleep(0.2); C.press('ctrl', 'end'); time.sleep(0.5); C.press(*keys); time.sleep(0.5); said = c.said(); W.shot(f'{s.out}\\pictures\\{s.now}-far.png'); return dict(said=said)
     def do_friend(s, numbers, out=()):
         """adds these DMR IDs to the Friend List; then takes out the lines given by their place"""
         c = s.c; w = c.open('friend'); said = []; area = ('', 340, 52, 430, 380, None)
@@ -127,7 +165,7 @@ class Maker:
     def base(s, name, steps):
         """makes a baseline once in this job; later it is only opened"""
         if name not in s.bases:
-            s.now = 'baseline-' + name; p = f'{s.tmp}\\{name}.rdt'; s.written, s.looks, s.tables, s.friends, s.texts = [], [], [], None, {}
+            s.now = 'baseline-' + name; p = f'{s.tmp}\\{name}.rdt'; s.written, s.looks, s.tables, s.friends, s.texts, s.grids = [], [], [], None, {}, {}
             s.fresh()
             if name != 'new': s.clean(*s.bases['new'][:2])
             log = []; s.log = log
@@ -138,7 +176,7 @@ class Maker:
         return s.bases[name]
     def sample(s, x, base_steps):
         """makes one sample and reads it back; gives its record"""
-        began = time.time(); path, base, _ = s.base(x['base'], base_steps); s.now = x['id']; s.written, s.looks, s.tables, s.friends, s.texts = [], [], [], None, {}; s.clean(path, base); r = dict(id=x['id'], base=x['base'], base_sha256=base['sha256'], steps=[]); s.c.asked_on.clear()
+        began = time.time(); path, base, _ = s.base(x['base'], base_steps); s.now = x['id']; s.written, s.looks, s.tables, s.friends, s.texts, s.grids = [], [], [], None, {}, {}; s.clean(path, base); r = dict(id=x['id'], base=x['base'], base_sha256=base['sha256'], steps=[]); s.c.asked_on.clear()
         c = s.c; s.log = r['steps']
         for st in x['steps']: r['steps'].append(dict(step=st, **s.step(*st)))
         p = f"{s.out}\\samples\\{x['id']}.rdt"; s.c.save(p); r.update(digest(p)); r['like_base'] = r['sha256'] == base['sha256']; title = W.text(s.c.main); made = time.time()
@@ -149,7 +187,7 @@ class Maker:
         """the last DCS codes that were chosen in channel windows have to be those of the export, unless the channel has none now or was moved"""
         want = {}
         for what, *a in steps:
-            if what in ('import', 'edit', 'menu', 'new', 'open', 'last', 'default-channel'): want = {}
+            if what in ('import', 'edit', 'menu', 'far', 'exchange', 'new', 'open', 'last', 'default-channel'): want = {}
             elif what == 'window' and a[0] == 'channel': want.update({(str(a[2]), l): v for l, v in a[3] if l in ('Decode Tone', 'Encode Tone')})
         if not want: return
         rows = G.read(e + '\\Channel.CSV'); head = rows[0]; got = {r[0]: r for r in rows[1:]}
@@ -180,6 +218,12 @@ class Maker:
             c.shut(); out.append(dict(window=window, tab=tab, row=row, no=no, same=sorted(same), other=sorted(left), texts=kept))
         if s.friends:
             c = s.c; w = c.open('friend'); c.at(w, 200, 69); time.sleep(0.2); q = c.crop(w, ('', 340, 52, 430, 380, None)); open(f'{s.out}\\pictures\\{name}-friends.png', 'wb').write(png(q)); same = F.alike(q, s.friends); c.shut(); out.append(dict(window='friend', tab='', row='table', same=['friends'] * same, other=['friends'] * (not same)))
+        for grid, (last, looks) in s.grids.items():
+            c = s.c; g = GRIDS[grid]; w = c.open(g['window'])
+            if g['tab']: c.at(w, *g['tab']); time.sleep(0.3)
+            now = s.pages(w, g, last); c.shut(); same = [i for i, (p, q) in enumerate(zip(now, looks)) if F.alike(p, q)]
+            for i, p in enumerate(now): open(f'{s.out}\\pictures\\{name}-{grid}-{i}.png', 'wb').write(png(p))
+            out.append(dict(window=g['window'], tab=grid, row='table', same=same, other=[i for i in range(len(looks)) if i not in same]))
         for i, (window, tab, looks) in enumerate(s.tables):
             c = s.c; w = c.open(window)
             if tab: c.at(w, *tab); time.sleep(0.3)
@@ -198,8 +242,9 @@ def some(samples, few):
 def notes(r):
     """what of a sample came back otherwise than it was entered, for whoever checks the samples"""
     texts = [(e[0], e[1], e[2], kept) for s in r['steps'] if s.get('entered') for e in {e[0]: e for e in s['entered']}.values() if len(e) > 2 for kept in [next((w['texts'].get(e[0]) for w in r['read_again'] if [w['window'], w['tab'], w['row']] == s['step'][1:4] and w.get('no') == record_no(s['step'][4]) and e[0] in w.get('texts', {})), None)] if not e[1] == e[2] == kept]
+    cells = [e for s in r['steps'] for e in s.get('cells', ()) if isinstance(e[2], str) and e[2] != e[3]]
     said = [s.get('said') for s in r['steps'] if s.get('said')]; other = [(w['window'], w['tab'], w['row'], w['other']) for w in r['read_again'] if w['other']]; passed = [(s['step'][1:4], s['passed_over']) for s in r['steps'] if s.get('passed_over')]; changed = [(s['step'][1:4], s['changed']) for s in r['steps'] if s.get('changed')]
-    return [f'{r["id"]}\t{k}\t{ascii(v)}' for k, v in (('said', said), ('asked', r['asked']), ('text: field, typed, taken, kept', texts), ('other', other), ('import', r['import_differs'][:60]), ('passed', passed), ('changed before OK', changed), ('like the baseline', r['like_base']), ('saved again', None if r['saved_again_same'] else 'differs')) if v]
+    return [f'{r["id"]}\t{k}\t{ascii(v)}' for k, v in (('said', said), ('asked', r['asked']), ('text: field, typed, taken, kept', texts), ('table: line, column, typed, taken', cells), ('other', other), ('import', r['import_differs'][:60]), ('passed', passed), ('changed before OK', changed), ('like the baseline', r['like_base']), ('saved again', None if r['saved_again_same'] else 'differs')) if v]
 def other_build(m, then, out):
     """takes the CPS off with its own uninstaller, installs another build, opens every file with it and saves it again. Gives rows for the table"""
     m.c.close(); here = os.path.dirname(os.path.abspath(__file__)); subprocess.run([os.path.join(os.path.dirname(m.exe), 'unins000.exe'), '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART'])

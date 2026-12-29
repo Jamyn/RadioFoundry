@@ -85,6 +85,19 @@ class Refused(unittest.TestCase):
     def test_menu(s):
         b = Box(['x'], 0); b.known = set(range(2, 70)); b.main = 1
         for i in (27, 31, 32, 37, 42, 43, 46, 47, 99): s.assertRaises(C.Stop, b.menu, i)
+class Grids(unittest.TestCase):
+    def test_grid(s):
+        """a line of a table inside a window is found where it shows, also when the table has to scroll for it"""
+        M = importlib.import_module('anytone-rdt-d578uv-make')
+        for g in M.GRIDS.values():
+            for lines in ([1, 2, g['shows']], [2, g['lines']], range(1, g['lines'] + 1), [g['lines']]):
+                b = Box(['x'], 0); at = dict(top=1, line=1); old = C.press
+                def click(w, x, y, **k): at['line'] = at['top'] + (y - g['y']) // 19
+                def key(*n, times=1): s.assertEqual(n, ('down',)); at['line'] += 1; at['top'] = max(at['top'], at['line'] - g['shows'] + 1)
+                b.at = click; C.press = key; bottom = g['shows']
+                try:
+                    for line in lines: y, bottom = b.grid(1, g, line, bottom); b.at(1, 0, y); s.assertEqual(at['line'], line)
+                finally: C.press = old
 class Pictures(unittest.TestCase):
     def test_not_equal_to_nothing(s): s.assertFalse(F.Picture(1, 1, b'abc') == None); s.assertTrue(F.Picture(1, 1, b'abc') == F.Picture(1, 1, b'abc'))
 class Samples(unittest.TestCase):
@@ -93,7 +106,7 @@ class Samples(unittest.TestCase):
     def setUpClass(k): k.S = importlib.import_module('anytone-rdt-d578uv-samples'); k.M = importlib.import_module('anytone-rdt-d578uv-make'); k.open, k.held = k.S.samples('open'), k.S.samples('held')
     def value(s, name, label, v, where):
         T, K, V = s.S.T, s.S.K, s.S.V; known = {t for c in (T.OPTIONAL.get(name) or T.WINDOWS[name]).values() for t in c.values()}; s.assertIn(label, known, where)
-        if isinstance(v, dict): s.assertTrue(0 <= v['any'] < 1.001, where); return
+        if isinstance(v, dict): s.assertTrue(isinstance(v['at'], int) if 'at' in v else 0 <= v['any'] < 1.001, where); return
         if isinstance(v, list): s.assertTrue(len(v) == 2 and 0 <= v[0] < v[1], (where, label, v)); return
         c = K.CHOICES.get(name, {}).get(label)
         if isinstance(v, bool): s.assertIn(label, V.TICKS, where)
@@ -109,6 +122,11 @@ class Samples(unittest.TestCase):
             elif st[0] == 'import':
                 for n, rows in st[1].items():
                     s.assertTrue(all(len(r) == len(s.S.G.HEAD[n]) and all(isinstance(q, str) for q in r) for r in rows), (x['id'], n)); ''.join(q for r in rows for q in r).encode('cp1252')
+            elif st[0] == 'look': s.assertTrue(st[1] in s.S.T.PLACES and (st[1] != 'optional' or st[2] in s.S.T.OPTIONAL), x['id'])
+            elif st[0] == 'exchange': s.assertEqual(st[1], 'APRS'); s.assertTrue(len(st) == 2 or s.S.G.HEAD['APRS'].count(st[2]) == 1, x['id'])
+            elif st[0] == 'far': s.assertEqual(st[1], 'Channel')
+            elif st[0] == 'table':
+                g = s.M.GRIDS[st[1]]; s.assertTrue(all(1 <= line <= g['lines'] and cells and set(cells) <= set(g['x']) for line, cells in st[2]) and [line for line, _ in st[2]] == sorted(line for line, _ in st[2]), (x['id'], st[1]))
             elif st[0] == 'menu': s.assertIn(st[1], ('Channel', 'Contact/Talk Groups')); s.assertIn(st[3], ('Copy', 'Insert(Paste)'))
             elif st[0] == 'edit': s.assertIn(st[1], C.COMMON + C.DIGITAL + C.ANALOG + ['AM Air', 'Digital Contact List 1']); s.assertNotIn(st[1], C.REFUSED_NODES)
     def test_all(s):
@@ -131,8 +149,8 @@ class Samples(unittest.TestCase):
     def test_corrected(s):
         """a correction leaves every other sample as it was made in the run of commit 030ebb3, and all samples that are held back"""
         import hashlib, json
-        P = importlib.import_module('anytone-rdt-d578uv-samples'); new, more = P.corrected(); names = {x['id'] for x in more}; h = lambda xs: hashlib.sha256(json.dumps(xs).encode()).hexdigest(); s.assertTrue(all(x['id'] in names for x in s.open[-len(more):]))
-        s.assertEqual(h([x for x in s.open if x['id'] not in names | set(new)]), 'bd977929cef2b98adda9c9c7e5fc2442b2f4092afb7cfedf93e0cab0eb0f96fe'); s.assertEqual(h(s.held), '216073c1b0cf5692823faf92e347bbc1dc3ed8ee77e65007fcda0e4f72492197')
+        P = importlib.import_module('anytone-rdt-d578uv-samples'); new, more = P.corrected(); names = {x['id'] for x in more}; late = {x['id'] for x in P.wanted()}; first = [x for x in s.open if x['id'] not in late]; s.assertEqual(s.open[:len(first)], first); h = lambda xs: hashlib.sha256(json.dumps(xs).encode()).hexdigest(); s.assertTrue(all(x['id'] in names for x in first[-len(more):]))
+        s.assertEqual(h([x for x in first if x['id'] not in names | set(new)]), 'bd977929cef2b98adda9c9c7e5fc2442b2f4092afb7cfedf93e0cab0eb0f96fe'); s.assertEqual(h(s.held), '216073c1b0cf5692823faf92e347bbc1dc3ed8ee77e65007fcda0e4f72492197')
     def test_jobs(s):
         J = importlib.import_module('anytone-rdt-d578uv-jobs'); a = J.jobs('open all all 2 main none\nheld all 6 1 second none'); s.assertEqual(len(a), 6); b = J.jobs('open ids=x-1,y-2 all 1 main none forward\nopen ids=x-1,y-2 all 1 main second'); s.assertEqual([j['name'] for j in b], ['open-main-again-1of1-forward', 'open-main_second-named-1of1-forward', 'open-main_second-named-1of1-backward'])
         for bad in ('open all all 1 main none forward', 'open ids=x all 1 main none sideways', 'open all all 1 other none'):
@@ -168,9 +186,19 @@ class Samples(unittest.TestCase):
         for d, _, fs in os.walk(Q.HERE + '/anytone-rdt-d578uv-signed-tables'):
             for f in fs:
                 for r in Q.rows(f'{d}/{f}'): signed.setdefault((f, r['sample']), set()).update((r['sha256'], r.get('other_sha256')))
-        for name, want in (('open-main', {x['id'] for x in s.open} | more), ('held-back-main', {x['id'] for x in s.held} | {'baseline-new'}), ('open-second', None), ('open-control', None), ('open-main_second', None), ('open-main_control', None), ('held-back-second', None), ('held-back-control', None)):
+        late = {x['id'] for x in s.open if x['group'] == 'wanted'}; late = late if not late & {r['sample'] for r in Q.rows(f'{Q.HERE}/anytone-rdt-d578uv-hashes-open-main.tsv')} else set()      # not made yet
+        for name, want in (('open-main', {x['id'] for x in s.open} - late | more), ('held-back-main', {x['id'] for x in s.held} | {'baseline-new'}), ('open-second', None), ('open-control', None), ('open-main_second', None), ('open-main_control', None), ('held-back-second', None), ('held-back-control', None)):
             f = f'anytone-rdt-d578uv-hashes-{name}.tsv'; rs = Q.rows(f'{Q.HERE}/{f}'); s.assertEqual({r['result'] for r in rs}, {'same'}); s.assertEqual(len(rs), len({r['sample'] for r in rs})); s.assertTrue(want is None or {r['sample'] for r in rs} == want, name)
             for r in rs: s.assertIn(r['sha256'], signed[f, r['sample']])
+    def test_wanted_apart(s):
+        """the samples that were added late share no codeplug, no seed, no text of four or more signs with a letter in it and no number of six or more digits with the samples that are held back, but for the texts of the baselines and the choices of lists. Values of the held-back samples are never printed"""
+        import pathlib, re
+        def texts(q):
+            if isinstance(q, str): return set(re.split(r'\|', q)) | {q}
+            return set().union(*map(texts, q.values() if isinstance(q, dict) else q)) if isinstance(q, (dict, list, tuple)) else set()
+        P = s.S; late = [x for x in s.open if x['group'] == 'wanted']; s.assertTrue(late); s.assertFalse(any(re.search(r'(random|edited)-\d', x['id']) for x in late)); known = texts(list(P.BASES.values())) | texts(P.K.CHOICES) | texts(P.G.HEAD) | {l for q in P.K.CHOICES.values() for l in q} | texts([list(map(list, P.V.fields()))]) | texts([P.G.aprs()]) | {str(v) for q in P.COLUMNS.values() for v in q} | set(C.COMMON + C.DIGITAL + C.ANALOG) | {'AM Air', 'Digital Contact List 1', 'All Checked'}
+        ours, theirs = (({t for x in xs for st in x['steps'] for t in texts(st[1:]) if re.search('[A-Za-z]', t) and len(t) > 3 or re.fullmatch(r'\d{6,}', t)} - known) for xs in (late, s.held)); s.assertEqual(len({t for t in ours & theirs if t not in ('ctrl', 'delete', 'soft', 'talker_alias')}), 0); held = [st[1] for x in s.held for st in x['steps'] if st[0] == 'import']; s.assertFalse(any(st[1] in held for x in late for st in x['steps'] if st[0] == 'import'))
+        source = lambda n: set(re.findall(r"f'D578UV [^']*'", pathlib.Path(__file__).with_name(f'anytone-rdt-d578uv-{n}.py').read_text(encoding='utf-8'))); s.assertTrue(source('more') and source('held-back')); s.assertFalse(source('more') & source('held-back'))
     def test_shares(s):
         for back in (False, True): s.assertEqual(sorted(x['id'] for i in range(7) for x in s.M.share(s.open, (i, 7), back)), sorted(x['id'] for x in s.open))
         last = [[bool([1 for st in x['steps'] if st[0] == 'default-channel']) for x in s.M.share(s.open, (i, 7), back)] for i in range(7) for back in (False, True)]; s.assertTrue(all(q == sorted(q) for q in last) and any(map(any, last)))

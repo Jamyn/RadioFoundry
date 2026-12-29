@@ -328,7 +328,7 @@ def p_make(c, what, part, few, then='none', groups='all'):
     """some samples with the sample maker itself. The files are deleted, the records, exports and pictures are kept"""
     import shutil, subprocess
     c.close(); here = os.path.dirname(os.path.abspath(__file__)); out = D + '\\make'; r = subprocess.run([sys.executable, '-I', here + '\\anytone-rdt-d578uv-make.py', sys.argv[1], f'{c.out}\\machine.json', out, what, groups, part.replace('of', '/'), 'forward', few, then], capture_output=True, text=True, errors='replace', env={**os.environ, 'MINUTES': '44'}); say(ascii(r.stdout).replace('\\n', '\n')); say(ascii(r.stderr[-1500:]))
-    for d in ('records', 'pictures', 'table', 'failed', 'notes'):
+    for d in ('records', 'pictures', 'table', 'failed', 'notes', 'exports'):
         if os.path.isdir(f'{out}\\{d}'): shutil.copytree(f'{out}\\{d}', f'{c.out}/{d}', dirs_exist_ok=True)
     if r.returncode: raise C.Stop('the sample maker ended with an error')
     c.start()
@@ -452,6 +452,66 @@ def p_defaults(c, k):
             C.press('up') if moved else None; time.sleep(0.05); done += 1
             if c.said(): say(name, label, 'a box came up')
         say(name, done); c.shut()
+def p_wanted(c, part):
+    """the samples of anytone-rdt-d578uv-more.py but for number 8, made once, one part of them in each job; or those with this name"""
+    P = importlib.import_module('anytone-rdt-d578uv-samples'); ids = [x['id'] for x in P.wanted()]
+    if 'of' in part: i, n = map(int, part.split('of')); ids = [x for x in ids if 'wanted-08' not in x][i::n]
+    else: ids = [x for x in ids if x == 'wanted-08-' + part.replace('8', '-8')]
+    p_make(c, 'open', '0of1', 'all', groups='ids=' + ','.join(ids))
+def prepared(c, name):
+    """the sample maker with its baselines, for tries that go through its steps"""
+    M = importlib.import_module('anytone-rdt-d578uv-make'); P = importlib.import_module('anytone-rdt-d578uv-samples'); c.close(); m = M.Maker(sys.argv[1], D + '\\' + name); m.out = c.out + '\\' + name; [os.makedirs(f'{m.out}\\{d}') for d in ('samples', 'exports', 'pictures', 'records')]; m.now = name; m.start(); m.c.out = c.out
+    for b in ('new', 'filled'): m.base(b, P.BASES[b])
+    m.now = name; m.written, m.looks, m.tables, m.friends, m.texts, m.grids = [], [], [], None, {}, {}; return M, P, m
+def p_tables(c):
+    """the tables inside windows: how they scroll, how long they are, what each cell takes, how a line is emptied, and whether a cell can be read by the clipboard"""
+    M, P, m = prepared(c, 'tables'); m.clean(*m.bases['new'][:2]); c = m.c; long = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'; digits = '1234567890' * 6
+    def opened(grid): g = M.GRIDS[grid]; w = c.open(g['window']); c.at(w, *g['tab']) if g['tab'] else None; time.sleep(0.4); return g, w
+    for grid, cols in (('5tone', dict(id=digits, name=long, standard=[14, 15], time=[70, 71])), ('2tone', dict(first='1234.56', second='99999', name=long)), ('2tone-decode', dict(first='1234.56', second='99999', response=[2, 3], name=long)), ('state', dict(text=long))):
+        g, w = opened(grid)
+        for col, v in cols.items(): tried(c, f'{grid}-{col}', lambda: c.entry(w, g['x'][col], g['y'], v))
+        c.at(w, next(iter(g['x'].values())), g['y']); C.clipboard(True); C.press('ctrl', 'c'); time.sleep(0.1); say(grid, 'a cell by the clipboard', ascii(C.clipboard())); c.keep(grid); C.press('ctrl', 'end'); time.sleep(0.4); c.keep(f'{grid}-end')
+        if c.windows(): say(tried(c, f'{grid}-ok', lambda: c.ok(w)))
+        g, w = opened(grid); c.keep(f'{grid}-again'); y, b = c.grid(w, g, g['shows'] + 3, g['shows']); c.keep(f'{grid}-scrolled'); say(grid, 'line', g['shows'] + 3, 'at', y); tried(c, f'{grid}-far', lambda: c.entry(w, next(iter(g['x'].values())), y, '1000' if grid != 'state' else 'FAR')); c.keep(f'{grid}-far'); c.shut()
+    for i, v in enumerate(('0', '1', '99.9', '287.9', '288', '299.9', '300', '3000', '3000.1', '4999', '5000', '5000.5', '9999')):
+        g, w = opened('2tone-decode'); tried(c, f'tone-{v}', lambda: c.entry(w, g['x']['first'], g['y'], v)); tried(c, f'tone-{v}-2', lambda: c.entry(w, g['x']['second'], g['y'], v)); c.keep(f'tone-{v}'); say(tried(c, f'tone-{v}-ok', lambda: c.ok(w)))
+    for col in ('name', 'second', 'first'):
+        g, w = opened('2tone-decode'); tried(c, f'emptied-{col}', lambda: c.entry(w, g['x'][col], g['y'], '')); c.keep(f'emptied-{col}'); tried(c, f'emptied-{col}-ok', lambda: c.ok(w)); g, w = opened('2tone-decode'); c.keep(f'emptied-{col}-again'); c.shut()
+def p_hotlists(c):
+    """what the lists of a hot key offer for each kind of contact, and for an analog call"""
+    M, P, m = prepared(c, 'hot'); m.clean(*m.bases['filled'][:2]); c = m.c; xs = {x['id']: x for x in P.wanted()}; st = xs['wanted-04-d']['steps'][0]; m.do_import(st[1]); names = sorted([r[2] for r in P.FILLED['ContactTalkGroups']] + [r[2] for r in st[1]['ContactTalkGroups']]); g = M.GRIDS['keys']; m.step(*xs['wanted-04-a']['steps'][1])
+    def drop(w, col, name):
+        c.at(w, g['x'][col], g['y']); time.sleep(0.1); c.at(w, g['x'][col], g['y'], double=True); time.sleep(0.4); q = c.list(); c.keep(name); r = W.rect(q) if q else None; C.press('esc'); time.sleep(0.2); return r and (r[3] - r[1] - 2) / 16
+    for who in ('PERSON IOTA', 'TG KAPPA', 'ALL DELTA', 'PERSON OMEGA'):
+        for k in range(5):
+            w = c.open('hotkey'); c.at(w, *g['tab']); time.sleep(0.3); slug = who.replace(' ', '-')
+            for col, v in (('mode', [0, 2]), ('call', [2, 3]), ('object', {'contact': names.index(who) + 1})): tried(c, f'{slug}-{k}-{col}', lambda: c.entry(w, g['x'][col], g['y'], v))
+            if k == 0: say(who, 'offers', tried(c, f'{slug}-digi', lambda: drop(w, 'digi', f'{slug}-digi')))
+            if tried(c, f'{slug}-{k}', lambda: c.entry(w, g['x']['digi'], g['y'], {'at': k})): say(who, k, 'content', tried(c, f'{slug}-{k}-content', lambda: drop(w, 'content', f'{slug}-{k}-content')))
+            c.shut()
+    w = c.open('hotkey'); c.at(w, *g['tab']); time.sleep(0.3); tried(c, 'analog', lambda: (c.entry(w, g['x']['mode'], g['y'], [0, 2]), c.entry(w, g['x']['call'], g['y'], [1, 3]))); say('analog offers', tried(c, 'analog-object', lambda: drop(w, 'object', 'analog-object'))); c.shut()
+def p_offered(c):
+    """what the lists that depend on others offer when lines are missing, and whether the text of such a box can be read by the clipboard; Busy Lock/TX Permit for each Channel Type, and Call Alert for each Call Type"""
+    M, P, m = prepared(c, 'offered'); xs = {x['id']: x for x in P.wanted()}; c = m.c
+    def fields(name, row, tab, labels, note):
+        w = c.open(name, row); c.tab(w, tab) if tab else None; time.sleep(0.2); table = tab or name
+        for l in labels:
+            def f():
+                q = c.field(w, table, l); n = c.count(w, q) if q and q[0] == 'combo' else q and q[0]; c.at(w, *q[5]) if q and q[0] == 'combo' else None; time.sleep(0.3); W.shot(f'{c.out}/{note}-{P.slug(l)}.png'); C.press('esc'); time.sleep(0.2); return n, ascii(c.text_in(w, q)) if q and q[0] == 'combo' else None
+            tried(c, f'{note} {l}', f)
+            if not c.windows(): w = c.open(name, row); c.tab(w, tab) if tab else None
+        c.shut()
+    m.clean(*m.bases['filled'][:2]); c = m.c; x = xs['wanted-01-a']; m.now = 'offered'
+    for st in x['steps'][:13]: m.step(*st)
+    fields('channel', 1, '', ('Scan List', 'Receive Group List'), 'gone'); fields('channel', 2, '', ('Scan List', 'Receive Group List'), 'gone-analog'); fields('optional', 1, 'Other', ('Priority Zone A', 'Priority Zone B'), 'gone'); m.do_window('optional', 'Power-on', 1, [['Default Startup Channel', 'On'], ['Startup Zone A', {'at': 1}], ['Startup Zone B', {'at': 2}]])
+    fields('optional', 1, 'Power-on', ('Startup Zone A', 'Startup Channel A', 'Startup Zone B', 'Startup Channel B'), 'gone'); m.do_window('optional', 'Work Mode', 1, [['Display mode', 'Frequency']]); fields('optional', 1, 'Work Mode', ('VF/MR(A)', 'MEM Zone(A)', 'VF/MR(B)', 'MEM Zone(B)'), 'gone'); fields('optional', 1, 'Auto repeater', ('Roaming Zone', 'Auto Repeater(UHF)'), 'gone')
+    m.clean(*m.bases['new'][:2]); c = m.c; steps = xs['wanted-06-a']['steps']
+    for st in steps[:-3]: m.step(*st)
+    m.do_window('alarm', '', 1, [['Analog Emergency Alarm', 'Both'], ['Analog ENI Type Select', 'DTMF'], ['Analog Emergency ENI Send Select', 'Assigned Channel'], ['Digital Emergency ENI Send Select', 'Assigned Channel']]); fields('alarm', 1, '', ('Analog Emergency ID', 'Analog Emergency Channel', 'Digital Emergency Channel'), 'gaps'); fields('optional', 1, 'Auto repeater', ('Auto Repeater(UHF)', 'Auto Repeater(VHF)'), 'gaps'); fields('aprs', 1, '', ('Report Channel 1', 'Report Channel 8'), 'gaps')
+    w = c.open('aprs'); f = c.field(w, 'aprs', 'Report Channel 1'); rows = tried(c, 'report channels', lambda: c.walk(w, f)); say('report channels', rows and len(rows)); open(f'{c.out}/report-channels.png', 'wb').write(L.sheet(rows)) if rows else None; c.shut()
+    for i, kind in enumerate(K.CHOICES['channel']['Channel Type']): m.do_window('channel', '', 1, [['Channel Type', kind]]); fields('channel', 1, '', ('Busy Lock/TX Permit',), f'type-{i}')
+    m.step(*xs['wanted-17-window']['steps'][0]); c = m.c
+    for i in range(3): m.do_window('digital', '', 2, [['Call Type', [i, 3]]]); fields('digital', 2, '', ('Call Alert',), f'digital-{i}')
 def main():
     exe, out, what = sys.argv[1:4]; os.makedirs(out, exist_ok=True); os.makedirs(D, exist_ok=True); sys.stdout = L.Tee(open(out + '/said.txt', 'w', encoding='utf-8')); say('screen:', C.screen(1920, 1080)); c = C.Cps(exe, out)
     def late(): say('too late: stopped by the clock'); W.shot(out + '/too-late.png'); c.p.kill(); os._exit(4)

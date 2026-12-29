@@ -354,6 +354,39 @@ class Cps:
             else: s.item(q, *value)
         else: s.clear(); type_text(value)
         press('tab'); time.sleep(0.15); return s.said()
+    def grid(s, w, g, line, bottom, col=None):
+        """brings a line of a table inside a window into view, further down than the one before: (its height in the window, the last line that shows now)"""
+        x = g['x'][col or next(iter(g['x']))]; last = g['y'] + 19 * (g['shows'] - 1)
+        if line <= bottom: return last - 19 * (bottom - line), bottom
+        s.at(w, x, last); time.sleep(0.1)
+        for _ in range(line - bottom): press('down'); time.sleep(0.04)
+        time.sleep(0.15); return last, line
+    def entry(s, w, x, y, value):
+        """gives a cell of a table a value, like cell, and tells what it took: the text that stands in the cell then, or which choice of how many"""
+        s.at(w, x, y); time.sleep(0.1); s.at(w, x, y, double=True); time.sleep(0.25)
+        if isinstance(value, dict) and 'contact' in value: s.contact(value['contact']); took = value
+        elif isinstance(value, str):
+            s.clear(); type_text(value); time.sleep(0.05); press('home'); press('shift', 'end'); clipboard(True); press('ctrl', 'c'); time.sleep(0.08); took = clipboard()
+        else:
+            q = until(s.list, 1.5)
+            if not q: raise Stop('no list in the cell')
+            _, a, _, b = W.rect(q); n = round((b - a - 2) / 16); i, of = (value['at'], None) if isinstance(value, dict) else value      # a list shows 8 lines at most
+            if of and min(of, 8) != n: raise Stop(f'the list has {n} choices, not {of}')
+            if i < 0 and n < 8: i += n
+            if n < 8 and not 0 <= i < n: raise Stop(f'the list has {n} choices only')
+            if n < 8: s.item(q, i, n)
+            else: press('home'); press('down', times=i); press('enter'); time.sleep(0.1)
+            took = [i, of or n]
+        press('tab'); time.sleep(0.15); return s.said(), took
+    def nth(s, w, name, label, i):
+        """choice i of a list whose length depends on the codeplug, from the end if i is negative: (number, how many)"""
+        f = s.field(w, name, label)
+        if not f or f[0] != 'combo': raise Stop(f'{label} is not a list that can be used now')
+        n = s.count(w, f)
+        if n >= 8: n = len(s.walk(w, f))
+        k = i if i >= 0 else n + i
+        if not 0 <= k < n: raise Stop(f'{label} has {n} choices only')
+        return [k, n]
     def friend(s, number):
         """in the open Friend List window: looks for a DMR ID and takes the contact over"""
         w = s.windows()[0]; s.at(w, 200, 69); s.clear(); type_text(number); time.sleep(0.1); s.button(w, 'Search'); said = s.said(); s.at(w, 80, 172); time.sleep(0.2); s.button(w, 'Add'); return said + s.said()
