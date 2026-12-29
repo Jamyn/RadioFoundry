@@ -25,7 +25,7 @@ A file is refused when: it is shorter than its parts need or has bytes left at t
 
 | key | type | content |
 |---|---|---|
-| `file` | object | `bytes` (number): size of the file. `signature` (list of texts): the fixed texts. `frequency_mode`: `code` (number), `name` (text: the mode as the CPS names it), `range` (text shown with it, or `null` if no sample shows it) |
+| `file` | object | `bytes` (number): size of the file. `signature` (list of texts): the fixed texts. `frequency_mode`: `code` (number), `name` (text: the mode as the CPS names it), `range` (the text that the title of the main window has for it, between the first `:` in the brackets and the `]`, exactly: the modes 4 and 5 have a line break in it, `\r\n` in JSON, where the others have a space; all modes of the samples have a range. `null` would mean that no sample shows it) |
 | `fields` | object | every field that is there once: `"Window: Field"` -> value. Names are those of the coverage table |
 | `lists` | object | every list that grows: name -> `header`, `lines`, sometimes `not_exported` |
 | `tables` | object | every table with a fixed number of lines: name -> `header`, `lines` |
@@ -47,10 +47,32 @@ A file is refused when: it is shorter than its parts need or has bytes left at t
 | Work Mode: MEM Zone(B) | the name | unknown: only (A) was seen in this state. When the chosen zone is deleted, the CPS writes the first line that is there into the file, as for (A) |
 | Auto repeater: Auto Repeater(UHF), (VHF) | `Off`, or the offset frequency as it is exported | unknown |
 | Channel: ARC4 Encryption Code, AES Digital Encryption | `Off`, or the No. or Encryption Id that stands on the line | unknown |
+| Channel: DTMF ID, 2Tone ID, 5Tone ID | the NUMBER of the line in DTMFEncode, 2ToneEncode, 5ToneEncode | unknown, if the list has other lines. If it is empty, the box is empty |
+| Channel: 2TONE Decode | the NUMBER of the line in 2Tone decode | the first line that is there; also for 0 in the file, which is no line at all (`missing_line` is 0 then). If the list is empty, the box is empty |
+| Channel: R5toneBot, R5ToneEot | the NUMBER of the line in 5ToneEncode, or `customize` | the first line that is there. If the list is empty: `customize` |
+| GPS Roaming: Zone | the name of the zone (the export has its number, counted from 0) | the box is empty |
 
 `choice` counts what is offered when the codeplug is opened. The CPS offered all channels, not only the digital ones, for a Report Channel in the baseline `filled` as long as nothing was imported; nothing in the file tells that. `text` and `line` are the same either way.
 
-In the columns of an export: a channel whose scan list isn't there has `None`. A zone whose B Channel names a channel that isn't there has empty cells for it and its two frequencies; the box B Channel of the window shows the first member of the zone then. `fields` has what the export has.
+In the columns of an export: a channel whose scan list isn't there has `None`. A zone whose B Channel names a channel that isn't there has empty cells for it and its two frequencies; the box B Channel of the window shows the first member of the zone then, and `fields` has that. No sample shows the box A Channel in this state; it is unknown then.
+
+## Boxes that depend on a second setting
+
+These boxes don't always show the text that the export has for the line. `fields` has what the box shows, and `export` what the export has. Where no picture shows a case, `fields` has unknown; the layout names each one.
+
+| field | what the box shows | unknown |
+|---|---|---|
+| Channel: DMR MODE | the text for the code in `export[45]`; but for `0` it is `Repeater` if `export[36]` (Simplex) is `Off`, and `DMO/simplex` if it is `On` | 1 with Simplex `On`; 2 or 3 with Simplex `Off` (no export has that either) |
+| Channel: Squelch Mode | the text of the export; but `CTC/DCS&Optional Signal` and `CTC/DCS\|Optional Signal` show as `Carrier` if Optional Signal is `Off` and Channel Type is `D-Digital` | these two with Optional Signal `Off` and another Channel Type; `CTCSS/DCS` with Optional Signal `Off` and `D-Digital`; `Optional Signal` with Optional Signal `Off`; everything but `Carrier` with CTCSS/DCS Decode `Off` |
+| Channel: Talk Around(Simplex) | ticked for `On`, not ticked for `Off` | `On` with `0` in `export[45]` (DMR MODE) and another Channel Type than `D-Digital`: one picture shows it not ticked |
+| Contact/Talk Groups: Call Alert; Digital Contact List 1: Call Alert | the text of the export; but `Online Alert` shows as `None` for a `Group Call` | `Ring` and `Online Reminder` for a `Group Call` or `All Call`, `Online Alert` for an `All Call` |
+| Hot Key: Digi Call Type | the text of the export; but `Group Call` shows as `Off` if Call Object is `Off` | `Person Call` and `All Call` with Call Object `Off` |
+| Hot Key: Content | for the number 0: `Off`. Else with Digi Call Type `Hot Text` the text of that line of PrefabricatedSMS, with `State Information` that of HotKey_State. The export has the number | a line that isn't there; another number than 0 with another type |
+| 5Tone Setting: Information Function Name | the text in the file; but always empty if Information Function Option is `Msg Group` | a text in the file with `Squelch Off` |
+| ARC4 Encryption Code: No. | the number; for 0 `Off` | |
+| 2Tone decode: 2nd Tone Frequency[Hz] | the frequency; for 0 the cell is empty | |
+
+No picture of any sample shows the window of the lines 4001 and 4002 of Channel (Channel VFO A and B). Their `fields` are taken over from the other channels.
 
 **Other: Language is always unknown.** The drop-down has one choice, so no sample can show where it stands in the file. The same goes for three columns of the exports that never changed; see "Fields that may be unknown".
 
@@ -78,7 +100,7 @@ A line of a list:
 | key | content |
 |---|---|
 | `line` | the line number that the CPS shows, counted from 1. Gaps are possible |
-| `in_file` | `true`: there is a record. `false`: the file has no record for it, and the CPS shows or exports the line anyway (hot keys that were never touched; line 1 of AMAir; the lines of `5Tone information`, of which the window always has 16: these have only `fields`) |
+| `in_file` | `true`: there is a record. `false`: the file has no record for it, and the CPS shows or exports the line anyway (hot keys that were never touched; line 1 of AMAir; the lines of `5Tone information`, of which the window always has 16: these have only `fields`). `fields` has the words of the window on these lines too. For the hot keys pictures show them. For line 1 of AMAir none does: Frequency and Scan are the cells of the export in the words that the window has on the other lines, and Name is unknown |
 | `export` | only for lists with an export: the cells of the line in the CSV export in the order of `header`, exactly the texts between the quotes |
 | `missing_lines` | only if a cell of `export` names a line that isn't there and the CPS exports a fixed text for it (for example Scan List of a channel: `None`; Contact of a channel, or B Channel of a zone with its two frequencies: empty): column, counted from 0, as a text -> the line number that is in the file |
 | `fields` | what the window shows for the line: `"Window: Field"` -> value |
@@ -130,7 +152,7 @@ Column 0 of an export (`No.`, `Key` ...) is the line number.
 
 ## Fields, and what each is compared with
 
-"export" means: compare the cell that is named here with the cell of the CSV export, exactly. The value in `fields` is the same in the words of the window; where the words differ, that is said. "window" means: there is no export, or the export says something else; compare the value in `fields` with what the window shows (for a choice `text`, for a tick whether it is ticked). "as typed": neither shows it; compare with what was typed. **GPS Roaming: Radius** is in `fields` as the window shows it: in feet, if "GPS/Ranging: Distance Unit" is `Inch System`. The export has it in metres always; that is the last cell of `export`. **A channel's field that the export has in other words** (numbers instead of names, or counted from 0) is in `fields` as the export has it, except where "other words" is said. How a value was typed isn't always how it comes back: an "Encryption Code: Encryption Key" is always given with 4 figures (typed `432`: `0432`), an "ARC4 Encryption Code: Encryption ID" with 10, filled with zeros in front.
+"export" means: compare the cell that is named here with the cell of the CSV export, exactly. The value in `fields` is the same in the words of the window; where the two aren't letter by letter the same, the table says "other words than in `fields`". A tick is `true` or `false` in `fields` and a word or number in the export (`On`, `1` ...); that isn't said at each. "window" means: compare the value in `fields` with what the window shows (for a choice `text`, for a tick whether it is ticked). "as typed": neither shows it; compare with what was typed. **GPS Roaming: Radius** is in `fields` as the window shows it: in feet, if "GPS/Ranging: Distance Unit" is `Inch System`. The export has it in metres always; that is the last cell of `export`. "window; the export has ..." means: compare `fields` with the window. The cell of the export says something else and is compared for itself, as all cells of all exports are. How a value was typed isn't always how it comes back: an "Encryption Code: Encryption Key" is always given with 4 figures (typed `432`: `0432`), an "ARC4 Encryption Code: Encryption ID" with 10, filled with zeros in front.
 
 | field | where | kind | compared with | how sure |
 |---|---|---|---|---|
@@ -176,50 +198,50 @@ Column 0 of an export (`No.`, `Key` ...) is the line number.
 | AM/FM: FM Monitor | `fields` | choice | window | sure |
 | AM/FM: FM VFO/MEM | `fields` | choice | window | sure |
 | AM/FM: FM Work Channel | `fields` | line | window | sure |
-| APRS: APRS Auto TX Interval[s] | `fields` | choice | export: `tables`, APRS, column "APRS Auto TX Interval[s]" | sure |
-| APRS: APRS Map Icon | `fields` | text | export: `tables`, APRS, column "APRS Map Icon" | sure |
-| APRS: APRS Symbol Table | `fields` | text | export: `tables`, APRS, column "APRS Symbol Table" | sure |
-| APRS: APRS TG 1 | `fields` | text | export: `tables`, APRS, column "Aprs Tg1" | sure |
-| APRS: APRS TG 2 | `fields` | text | export: `tables`, APRS, column "Aprs Tg2" | sure |
-| APRS: APRS TG 3 | `fields` | text | export: `tables`, APRS, column "Aprs Tg3" | sure |
-| APRS: APRS TG 4 | `fields` | text | export: `tables`, APRS, column "Aprs Tg4" | sure |
-| APRS: APRS TG 5 | `fields` | text | export: `tables`, APRS, column "Aprs Tg5" | sure |
-| APRS: APRS TG 6 | `fields` | text | export: `tables`, APRS, column "Aprs Tg6" | sure |
-| APRS: APRS TG 7 | `fields` | text | export: `tables`, APRS, column "Aprs Tg7" | sure |
-| APRS: APRS TG 8 | `fields` | text | export: `tables`, APRS, column "Aprs Tg8" | sure |
-| APRS: APRS TX Tone | `fields` | choice | export: `tables`, APRS, column "APRS TX Tone" | sure |
+| APRS: APRS Auto TX Interval[s] | `fields` | choice | export: `tables`, APRS, `export[1]` "APRS Auto TX Interval[s]" (other words than in `fields`) | sure |
+| APRS: APRS Map Icon | `fields` | text | export: `tables`, APRS, `export[53]` "APRS Map Icon" | sure |
+| APRS: APRS Symbol Table | `fields` | text | export: `tables`, APRS, `export[52]` "APRS Symbol Table" | sure |
+| APRS: APRS TG 1 | `fields` | text | export: `tables`, APRS, `export[14]` "Aprs Tg1" | sure |
+| APRS: APRS TG 2 | `fields` | text | export: `tables`, APRS, `export[18]` "Aprs Tg2" | sure |
+| APRS: APRS TG 3 | `fields` | text | export: `tables`, APRS, `export[22]` "Aprs Tg3" | sure |
+| APRS: APRS TG 4 | `fields` | text | export: `tables`, APRS, `export[26]` "Aprs Tg4" | sure |
+| APRS: APRS TG 5 | `fields` | text | export: `tables`, APRS, `export[30]` "Aprs Tg5" | sure |
+| APRS: APRS TG 6 | `fields` | text | export: `tables`, APRS, `export[34]` "Aprs Tg6" | sure |
+| APRS: APRS TG 7 | `fields` | text | export: `tables`, APRS, `export[38]` "Aprs Tg7" | sure |
+| APRS: APRS TG 8 | `fields` | text | export: `tables`, APRS, `export[42]` "Aprs Tg8" | sure |
+| APRS: APRS TX Tone | `fields` | choice | export: `tables`, APRS, `export[47]` "APRS TX Tone" (other words than in `fields`) | sure |
 | APRS: Ana AprsTx | `fields` | choice | window | sure |
 | APRS: Aprs Alt Data | `fields` | text | window | sure |
 | APRS: Aprs Alt Data unit | `fields` | choice | window | sure |
 | APRS: AprsDisTime | `fields` | choice | window | sure |
-| APRS: CTCSS | `fields` | choice | export: `tables`, APRS, column "CTCSS" | sure |
-| APRS: Call Type 1 | `fields` | choice | export: `tables`, APRS, column "Call Type1" | sure |
-| APRS: Call Type 2 | `fields` | choice | export: `tables`, APRS, column "Call Type2" | sure |
-| APRS: Call Type 3 | `fields` | choice | export: `tables`, APRS, column "Call Type3" | sure |
-| APRS: Call Type 4 | `fields` | choice | export: `tables`, APRS, column "Call Type4" | sure |
-| APRS: Call Type 5 | `fields` | choice | export: `tables`, APRS, column "Call Type5" | sure |
-| APRS: Call Type 6 | `fields` | choice | export: `tables`, APRS, column "Call Type6" | sure |
-| APRS: Call Type 7 | `fields` | choice | export: `tables`, APRS, column "Call Type7" | sure |
-| APRS: Call Type 8 | `fields` | choice | export: `tables`, APRS, column "Call Type8" | sure |
-| APRS: DCS | `fields` | choice | export: `tables`, APRS, column "DCS" | sure |
-| APRS: Digipeater Path | `fields` | text | export: `tables`, APRS, column "Enter Your Sending Text" | sure |
-| APRS: East or West Hemisphere | `fields` | choice | export: `tables`, APRS, column "East or West Hemisphere" | sure |
-| APRS: Enter Your Sending Text | `fields` | text | export: `tables`, APRS, column "Enter Your Sending Text" | sure |
-| APRS: Fixed Location Beacon | `fields` | choice | export: `tables`, APRS, column "Fixed Location Beacon" | sure |
-| APRS: ITEM | `fields` | tick | export: `tables`, APRS, column "ITEM" | sure |
-| APRS: Latitude | `fields` | text | export: `tables`, APRS, column "LatiDegree" and "LatiMinInt" and "LatiMinMark" | sure |
-| APRS: Longitude | `fields` | text | export: `tables`, APRS, column "LongtiDegree" and "LongtiMinInt" and "LongtiMinMark" | sure |
-| APRS: MESSAGE | `fields` | tick | export: `tables`, APRS, column "MESSAGE" | sure |
-| APRS: MIC-E | `fields` | tick | export: `tables`, APRS, column "MIC-E" | sure |
-| APRS: Manual TX Interval[s] | `fields` | choice | export: `tables`, APRS, column "Manual TX Interval[s]" | sure |
-| APRS: NMEA REPORT | `fields` | tick | export: `tables`, APRS, column "NMEA REPORT" | sure |
-| APRS: North or South | `fields` | choice | export: `tables`, APRS, column "North or South" | sure |
-| APRS: OBJECT | `fields` | tick | export: `tables`, APRS, column "OBJECT" | sure |
-| APRS: OTHER | `fields` | tick | export: `tables`, APRS, column "OTHER" | sure |
+| APRS: CTCSS | `fields` | choice | export: `tables`, APRS, `export[59]` "CTCSS" (other words than in `fields`) | sure |
+| APRS: Call Type 1 | `fields` | choice | export: `tables`, APRS, `export[15]` "Call Type1" (other words than in `fields`) | sure |
+| APRS: Call Type 2 | `fields` | choice | export: `tables`, APRS, `export[19]` "Call Type2" (other words than in `fields`) | sure |
+| APRS: Call Type 3 | `fields` | choice | export: `tables`, APRS, `export[23]` "Call Type3" (other words than in `fields`) | sure |
+| APRS: Call Type 4 | `fields` | choice | export: `tables`, APRS, `export[27]` "Call Type4" (other words than in `fields`) | sure |
+| APRS: Call Type 5 | `fields` | choice | export: `tables`, APRS, `export[31]` "Call Type5" (other words than in `fields`) | sure |
+| APRS: Call Type 6 | `fields` | choice | export: `tables`, APRS, `export[35]` "Call Type6" (other words than in `fields`) | sure |
+| APRS: Call Type 7 | `fields` | choice | export: `tables`, APRS, `export[39]` "Call Type7" (other words than in `fields`) | sure |
+| APRS: Call Type 8 | `fields` | choice | export: `tables`, APRS, `export[43]` "Call Type8" (other words than in `fields`) | sure |
+| APRS: DCS | `fields` | choice | export: `tables`, APRS, `export[60]` "DCS" (other words than in `fields`) | sure |
+| APRS: Digipeater Path | `fields` | text | export: `tables`, APRS, `export[54]` "Digipeater Path" | sure |
+| APRS: East or West Hemisphere | `fields` | choice | export: `tables`, APRS, `export[11]` "East or West Hemisphere" (other words than in `fields`) | sure |
+| APRS: Enter Your Sending Text | `fields` | text | export: `tables`, APRS, `export[55]` "Enter Your Sending Text" | sure |
+| APRS: Fixed Location Beacon | `fields` | choice | export: `tables`, APRS, `export[3]` "Fixed Location Beacon" (other words than in `fields`) | sure |
+| APRS: ITEM | `fields` | tick | export: `tables`, APRS, `export[163]` "ITEM" | sure |
+| APRS: Latitude | `fields` | text | export: `tables`, APRS, `export[4]` "LatiDegree", `export[5]` "LatiMinInt", `export[6]` "LatiMinMark" (other words than in `fields`) | sure |
+| APRS: Longitude | `fields` | text | export: `tables`, APRS, `export[8]` "LongtiDegree", `export[9]` "LongtiMinInt", `export[10]` "LongtiMinMark" (other words than in `fields`) | sure |
+| APRS: MESSAGE | `fields` | tick | export: `tables`, APRS, `export[164]` "MESSAGE" | sure |
+| APRS: MIC-E | `fields` | tick | export: `tables`, APRS, `export[161]` "MIC-E" | sure |
+| APRS: Manual TX Interval[s] | `fields` | choice | export: `tables`, APRS, `export[0]` "Manual TX Interval[s]" | sure |
+| APRS: NMEA REPORT | `fields` | tick | export: `tables`, APRS, `export[166]` "NMEA REPORT" | sure |
+| APRS: North or South | `fields` | choice | export: `tables`, APRS, `export[7]` "North or South" (other words than in `fields`) | sure |
+| APRS: OBJECT | `fields` | tick | export: `tables`, APRS, `export[162]` "OBJECT" | sure |
+| APRS: OTHER | `fields` | tick | export: `tables`, APRS, `export[168]` "OTHER" | sure |
 | APRS: PASS ALL | `fields` | choice | window | sure |
-| APRS: POSITION | `fields` | tick | export: `tables`, APRS, column "POSITION" | sure |
-| APRS: Prewave Time[ms] | `fields` | choice | export: `tables`, APRS, column "Prewave Time[ms]" | sure |
-| APRS: Repeater Activation Delay[ms] | `fields` | choice | export: `tables`, APRS, column "Repeater Activation Delay[ms]" | sure |
+| APRS: POSITION | `fields` | tick | export: `tables`, APRS, `export[160]` "POSITION" | sure |
+| APRS: Prewave Time[ms] | `fields` | choice | export: `tables`, APRS, `export[61]` "Prewave Time[ms]" | sure |
+| APRS: Repeater Activation Delay[ms] | `fields` | choice | export: `tables`, APRS, `export[46]` "Repeater Activation Delay[ms]" (other words than in `fields`) | sure |
 | APRS: Report Channel 1 | `fields` | line | window | sure |
 | APRS: Report Channel 2 | `fields` | line | window | sure |
 | APRS: Report Channel 3 | `fields` | line | window | sure |
@@ -228,32 +250,32 @@ Column 0 of an export (`No.`, `Key` ...) is the line number.
 | APRS: Report Channel 6 | `fields` | line | window | sure |
 | APRS: Report Channel 7 | `fields` | line | window | sure |
 | APRS: Report Channel 8 | `fields` | line | window | sure |
-| APRS: Report Slot 1 | `fields` | choice | export: `tables`, APRS, column "slot1" | sure |
-| APRS: Report Slot 2 | `fields` | choice | export: `tables`, APRS, column "slot2" | sure |
-| APRS: Report Slot 3 | `fields` | choice | export: `tables`, APRS, column "slot3" | sure |
-| APRS: Report Slot 4 | `fields` | choice | export: `tables`, APRS, column "slot4" | sure |
-| APRS: Report Slot 5 | `fields` | choice | export: `tables`, APRS, column "slot5" | sure |
-| APRS: Report Slot 6 | `fields` | choice | export: `tables`, APRS, column "slot6" | sure |
-| APRS: Report Slot 7 | `fields` | choice | export: `tables`, APRS, column "slot7" | sure |
-| APRS: Report Slot 8 | `fields` | choice | export: `tables`, APRS, column "slot8" | sure |
-| APRS: STATUS REPORT | `fields` | tick | export: `tables`, APRS, column "STATUS REPORT" | sure |
-| APRS: Send Sub Tone | `fields` | choice | export: `tables`, APRS, column "Send Sub Tone" | sure |
-| APRS: Support For Roaming | `fields` | choice | export: `tables`, APRS, column "Support For Roaming" | sure |
-| APRS: TOCALL | `fields` | text | export: `tables`, APRS, column "Enter Your Sending Text" | sure |
-| APRS: TOCALL SSID | `fields` | choice | export: `tables`, APRS, column "TOCALL SSID   (default is 0)" | sure |
-| APRS: Transmission Frequency1[MHz] | `fields` | text | export: `tables`, APRS, column "Transmission Frequency0" | sure |
-| APRS: Transmission Frequency2[MHz] | `fields` | text | export: `tables`, APRS, column "Transmission Frequency1" | sure |
-| APRS: Transmission Frequency3[MHz] | `fields` | text | export: `tables`, APRS, column "Transmission Frequency2" | sure |
-| APRS: Transmission Frequency4[MHz] | `fields` | text | export: `tables`, APRS, column "Transmission Frequency3" | sure |
-| APRS: Transmission Frequency5[MHz] | `fields` | text | export: `tables`, APRS, column "Transmission Frequency4" | sure |
-| APRS: Transmission Frequency6[MHz] | `fields` | text | export: `tables`, APRS, column "Transmission Frequency5" | sure |
-| APRS: Transmission Frequency7[MHz] | `fields` | text | export: `tables`, APRS, column "Transmission Frequency6" | sure |
-| APRS: Transmission Frequency8[MHz] | `fields` | text | export: `tables`, APRS, column "Transmission Frequency7" | sure |
-| APRS: Transmit Delay[ms] | `fields` | choice | export: `tables`, APRS, column "Transmit Delay[ms]" | sure |
-| APRS: Transmit Power | `fields` | choice | export: `tables`, APRS, column "Transmit Power" | sure |
-| APRS: WX REPORT | `fields` | tick | export: `tables`, APRS, column "WX REPORT" | sure |
-| APRS: Your Call Sign | `fields` | text | export: `tables`, APRS, column "Enter Your Sending Text" | sure |
-| APRS: Your SSID | `fields` | choice | export: `tables`, APRS, column "Your SSID" | sure |
+| APRS: Report Slot 1 | `fields` | choice | export: `tables`, APRS, `export[13]` "slot1" (other words than in `fields`) | sure |
+| APRS: Report Slot 2 | `fields` | choice | export: `tables`, APRS, `export[17]` "slot2" (other words than in `fields`) | sure |
+| APRS: Report Slot 3 | `fields` | choice | export: `tables`, APRS, `export[21]` "slot3" (other words than in `fields`) | sure |
+| APRS: Report Slot 4 | `fields` | choice | export: `tables`, APRS, `export[25]` "slot4" (other words than in `fields`) | sure |
+| APRS: Report Slot 5 | `fields` | choice | export: `tables`, APRS, `export[29]` "slot5" (other words than in `fields`) | sure |
+| APRS: Report Slot 6 | `fields` | choice | export: `tables`, APRS, `export[33]` "slot6" (other words than in `fields`) | sure |
+| APRS: Report Slot 7 | `fields` | choice | export: `tables`, APRS, `export[37]` "slot7" (other words than in `fields`) | sure |
+| APRS: Report Slot 8 | `fields` | choice | export: `tables`, APRS, `export[41]` "slot8" (other words than in `fields`) | sure |
+| APRS: STATUS REPORT | `fields` | tick | export: `tables`, APRS, `export[167]` "STATUS REPORT" | sure |
+| APRS: Send Sub Tone | `fields` | choice | export: `tables`, APRS, `export[58]` "Send Sub Tone" (other words than in `fields`) | sure |
+| APRS: Support For Roaming | `fields` | choice | export: `tables`, APRS, `export[2]` "Support For Roaming" (other words than in `fields`) | sure |
+| APRS: TOCALL | `fields` | text | export: `tables`, APRS, `export[48]` "TOCALL" | sure |
+| APRS: TOCALL SSID | `fields` | choice | export: `tables`, APRS, `export[49]` "TOCALL SSID   (default is 0)" (other words than in `fields`) | sure |
+| APRS: Transmission Frequency1[MHz] | `fields` | text | export: `tables`, APRS, `export[169]` "Transmission Frequency0" (other words than in `fields`) | sure |
+| APRS: Transmission Frequency2[MHz] | `fields` | text | export: `tables`, APRS, `export[170]` "Transmission Frequency1" (other words than in `fields`) | sure |
+| APRS: Transmission Frequency3[MHz] | `fields` | text | export: `tables`, APRS, `export[171]` "Transmission Frequency2" (other words than in `fields`) | sure |
+| APRS: Transmission Frequency4[MHz] | `fields` | text | export: `tables`, APRS, `export[172]` "Transmission Frequency3" (other words than in `fields`) | sure |
+| APRS: Transmission Frequency5[MHz] | `fields` | text | export: `tables`, APRS, `export[173]` "Transmission Frequency4" (other words than in `fields`) | sure |
+| APRS: Transmission Frequency6[MHz] | `fields` | text | export: `tables`, APRS, `export[174]` "Transmission Frequency5" (other words than in `fields`) | sure |
+| APRS: Transmission Frequency7[MHz] | `fields` | text | export: `tables`, APRS, `export[175]` "Transmission Frequency6" (other words than in `fields`) | sure |
+| APRS: Transmission Frequency8[MHz] | `fields` | text | export: `tables`, APRS, `export[176]` "Transmission Frequency7" (other words than in `fields`) | sure |
+| APRS: Transmit Delay[ms] | `fields` | choice | export: `tables`, APRS, `export[57]` "Transmit Delay[ms]" | sure |
+| APRS: Transmit Power | `fields` | choice | export: `tables`, APRS, `export[62]` "Transmit Power" (other words than in `fields`) | sure |
+| APRS: WX REPORT | `fields` | tick | export: `tables`, APRS, `export[165]` "WX REPORT" | sure |
+| APRS: Your Call Sign | `fields` | text | export: `tables`, APRS, `export[50]` "Your Call Sign" | sure |
+| APRS: Your SSID | `fields` | choice | export: `tables`, APRS, `export[51]` "Your SSID" (other words than in `fields`) | sure |
 | Alarm Setting: Analog Alarm Time[s] | `fields` | choice | window | sure |
 | Alarm Setting: Analog Duration of RX[s] | `fields` | choice | window | sure |
 | Alarm Setting: Analog Duration of TX[s] | `fields` | choice | window | sure |
@@ -556,11 +578,11 @@ Column 0 of an export (`No.`, `Key` ...) is the line number.
 | Hot Key: Menu | `lists`, HotKey_HotKey | text | export: `export[2]` | sure |
 | Hot Key: Call Type | `lists`, HotKey_HotKey | text | export: `export[3]` | sure |
 | Hot Key: Call Object | `lists`, HotKey_HotKey | text | export: `export[4]` | sure |
-| Hot Key: Digi Call Type | `lists`, HotKey_HotKey | text | export: `export[8]` | sure |
-| Hot Key: Content | `lists`, HotKey_HotKey | text | export: `export[9]` | sure |
-| Channel: 2TONE Decode | `lists`, Channel | text | export: `export[34]` | sure |
-| Channel: 2Tone ID | `lists`, Channel | text | export: `export[17]` | sure |
-| Channel: 5Tone ID | `lists`, Channel | text | export: `export[18]` | sure |
+| Hot Key: Digi Call Type | `lists`, HotKey_HotKey | text | window; the export has its own words in `export[8]` | sure |
+| Hot Key: Content | `lists`, HotKey_HotKey | text | window; the export has its own words in `export[9]` | sure |
+| Channel: 2TONE Decode | `lists`, Channel | line | window; the export has its own words in `export[34]` | sure |
+| Channel: 2Tone ID | `lists`, Channel | line | window; the export has its own words in `export[17]` | sure |
+| Channel: 5Tone ID | `lists`, Channel | line | window; the export has its own words in `export[18]` | sure |
 | Channel: AES Digital Encryption | `lists`, Channel | line | window | sure |
 | Channel: APRS RX | `lists`, Channel | tick | export: `export[37]` | sure |
 | Channel: APRS Report Type | `lists`, Channel | choice | export: `export[40]` | sure |
@@ -581,8 +603,8 @@ Column 0 of an export (`No.`, `Key` ...) is the line number.
 | Channel: Correct Frequency[Hz] | `lists`, Channel | text | export: `export[42]` | sure |
 | Channel: Custom CTCSS | `lists`, Channel | text | export: `export[33]` | sure |
 | Channel: Custom Scrambler | `lists`, Channel | choice | window | sure |
-| Channel: DMR MODE | `lists`, Channel | choice | export: `export[45]` (other words than in `fields`) | sure |
-| Channel: DTMF ID | `lists`, Channel | text | export: `export[16]` | sure |
+| Channel: DMR MODE | `lists`, Channel | choice | window; the export has its own words in `export[45]` | sure |
+| Channel: DTMF ID | `lists`, Channel | line | window; the export has its own words in `export[16]` | sure |
 | Channel: DataACK Disable | `lists`, Channel | tick | export: `export[46]` | sure |
 | Channel: Decode Tone | `lists`, Channel | text | export: `export[7]` | sure |
 | Channel: Digital APRS PTT Mode | `lists`, Channel | choice | export: `export[39]` | sure |
@@ -595,8 +617,8 @@ Column 0 of an export (`No.`, `Key` ...) is the line number.
 | Channel: Optional Signal | `lists`, Channel | choice | export: `export[15]` | sure |
 | Channel: PTT ID | `lists`, Channel | choice | export: `export[19]` | sure |
 | Channel: PTT Prohibit | `lists`, Channel | tick | export: `export[24]` | sure |
-| Channel: R5ToneEot | `lists`, Channel | text | export: `export[48]` | sure |
-| Channel: R5toneBot | `lists`, Channel | text | export: `export[47]` | sure |
+| Channel: R5ToneEot | `lists`, Channel | line | window; the export has its own words in `export[48]` | sure |
+| Channel: R5toneBot | `lists`, Channel | line | window; the export has its own words in `export[47]` | sure |
 | Channel: Radio ID | `lists`, Channel | text | export: `export[12]` | sure |
 | Channel: Random key | `lists`, Channel | choice | window | sure |
 | Channel: Ranging | `lists`, Channel | tick | export: `export[35]` | sure |
@@ -609,17 +631,17 @@ Column 0 of an export (`No.`, `Key` ...) is the line number.
 | Channel: Scrambler Set | `lists`, Channel | choice | window | sure |
 | Channel: Send Talker Alias | `lists`, Channel | tick | export: `export[50]` | sure |
 | Channel: Slot | `lists`, Channel | choice | export: `export[21]` (other words than in `fields`) | sure |
-| Channel: Squelch Mode | `lists`, Channel | text | export: `export[14]` | sure |
+| Channel: Squelch Mode | `lists`, Channel | text | window; the export has its own words in `export[14]` | sure |
 | Channel: TDMA Adaptive | `lists`, Channel | tick | export: `export[27]` | sure |
 | Channel: TX Interrupt | `lists`, Channel | choice | window | sure |
-| Channel: Talk Around(Simplex) | `lists`, Channel | tick | export: `export[31]` | sure |
+| Channel: Talk Around(Simplex) | `lists`, Channel | tick | window; the export has its own words in `export[31]` | sure |
 | Channel: Transmit Frequency | `lists`, Channel | text | export: `export[3]` | sure |
 | Channel: Transmit Power | `lists`, Channel | choice | export: `export[5]` | sure |
 | Channel: Work Alone | `lists`, Channel | tick | export: `export[32]` | sure |
 | Radio ID List: Radio ID | `lists`, RadioIDList | text | export: `export[1]` | sure |
 | Radio ID List: Radio ID Name | `lists`, RadioIDList | text | export: `export[2]` | sure |
 | Zone: A Channel | `lists`, Zone | text | export: `export[5]` | sure |
-| Zone: B Channel | `lists`, Zone | text | export: `export[8]` | sure |
+| Zone: B Channel | `lists`, Zone | text | window; the export has its own words in `export[8]` | sure |
 | Zone: Zone Hide | `lists`, Zone | tick | export: `export[11]` | sure |
 | Zone: Zone Name | `lists`, Zone | text | export: `export[1]` | sure |
 | Scan List: Digi Group Hold Times | `lists`, ScanList | choice | window | sure |
@@ -635,11 +657,11 @@ Column 0 of an export (`No.`, `Key` ...) is the line number.
 | Scan List: Scan List Name | `lists`, ScanList | text | export: `export[1]` | sure |
 | Analog Address Book: Name | `lists`, AnalogAddressBook | text | export: `export[2]` | sure |
 | Analog Address Book: Number | `lists`, AnalogAddressBook | text | export: `export[1]` | sure |
-| Contact/Talk Groups: Call Alert | `lists`, ContactTalkGroups | text | export: `export[4]` | sure |
+| Contact/Talk Groups: Call Alert | `lists`, ContactTalkGroups | text | window; the export has its own words in `export[4]` | sure |
 | Contact/Talk Groups: Call Type | `lists`, ContactTalkGroups | choice | export: `export[3]` | sure |
 | Contact/Talk Groups: Name | `lists`, ContactTalkGroups | text | export: `export[2]` | sure |
 | Contact/Talk Groups: TG/DMR ID | `lists`, ContactTalkGroups | text | export: `export[1]` | sure |
-| Digital Contact List 1: Call Alert | `lists`, DigitalContactList | text | export: `export[9]` | sure |
+| Digital Contact List 1: Call Alert | `lists`, DigitalContactList | text | window; the export has its own words in `export[9]` | sure |
 | Digital Contact List 1: Call Type | `lists`, DigitalContactList | choice | export: `export[8]` | sure |
 | Digital Contact List 1: City | `lists`, DigitalContactList | text | export: `export[4]` | sure |
 | Digital Contact List 1: Country | `lists`, DigitalContactList | text | export: `export[6]` | sure |
@@ -669,19 +691,19 @@ Column 0 of an export (`No.`, `Key` ...) is the line number.
 | AM Air: Frequency[MHz] | `lists`, AMAir | text | export: `export[1]` (other words than in `fields`) | sure |
 | AM Air: Name | `lists`, AMAir | text | window | sure |
 | AM Air: Scan | `lists`, AMAir | choice | export: `export[2]` (other words than in `fields`) | sure |
-| GPS Roaming: East or West | `tables`, GPSRoaming | choice | export: `export[5]` | sure |
+| GPS Roaming: East or West | `tables`, GPSRoaming | choice | export: `export[5]` (other words than in `fields`) | sure |
 | GPS Roaming: Latitude Degree | `tables`, GPSRoaming | choice | export: `export[2]` | sure |
-| GPS Roaming: Latitude Minute | `tables`, GPSRoaming | text | export: `export[6]`, `export[7]` | sure |
+| GPS Roaming: Latitude Minute | `tables`, GPSRoaming | text | export: `export[6]`, `export[7]` (other words than in `fields`) | sure |
 | GPS Roaming: Longtitude Degree | `tables`, GPSRoaming | choice | export: `export[4]` | sure |
-| GPS Roaming: Longtitude Minute | `tables`, GPSRoaming | text | export: `export[8]`, `export[9]` | sure |
-| GPS Roaming: North or South | `tables`, GPSRoaming | choice | export: `export[3]` | sure |
-| GPS Roaming: OnOff | `tables`, GPSRoaming | choice | export: `export[0]` | sure |
-| GPS Roaming: Radius | `tables`, GPSRoaming | text | export: `export[10]` | sure |
-| GPS Roaming: Zone | `tables`, GPSRoaming | text | export: `export[1]` | sure |
-| GPS Roaming, tab ddd.ddddd: East or West | `tables`, GPSRoaming | choice | export: `export[5]` | sure |
-| GPS Roaming, tab ddd.ddddd: Latitude Degree | `tables`, GPSRoaming | text | export: `export[2]`, `export[6]`, `export[7]` | sure |
-| GPS Roaming, tab ddd.ddddd: Longtitude Degree | `tables`, GPSRoaming | text | export: `export[4]`, `export[8]`, `export[9]` | sure |
-| GPS Roaming, tab ddd.ddddd: North or South | `tables`, GPSRoaming | choice | export: `export[3]` | sure |
+| GPS Roaming: Longtitude Minute | `tables`, GPSRoaming | text | export: `export[8]`, `export[9]` (other words than in `fields`) | sure |
+| GPS Roaming: North or South | `tables`, GPSRoaming | choice | export: `export[3]` (other words than in `fields`) | sure |
+| GPS Roaming: OnOff | `tables`, GPSRoaming | choice | export: `export[0]` (other words than in `fields`) | sure |
+| GPS Roaming: Radius | `tables`, GPSRoaming | text | export: `export[10]` (other words than in `fields`) | sure |
+| GPS Roaming: Zone | `tables`, GPSRoaming | line | window; the export has its own words in `export[1]` | sure |
+| GPS Roaming, tab ddd.ddddd: East or West | `tables`, GPSRoaming | choice | export: `export[5]` (other words than in `fields`) | sure |
+| GPS Roaming, tab ddd.ddddd: Latitude Degree | `tables`, GPSRoaming | text | export: `export[2]`, `export[6]`, `export[7]` (other words than in `fields`) | sure |
+| GPS Roaming, tab ddd.ddddd: Longtitude Degree | `tables`, GPSRoaming | text | export: `export[4]`, `export[8]`, `export[9]` (other words than in `fields`) | sure |
+| GPS Roaming, tab ddd.ddddd: North or South | `tables`, GPSRoaming | choice | export: `export[3]` (other words than in `fields`) | sure |
 | AES Encryption Code: Encryption Id | `tables`, AES Encryption Code | text | window | sure |
 | AES Encryption Code: Encryption Key | `tables`, AES Encryption Code | text | as typed | sure |
 | ARC4 Encryption Code: Encryption ID | `tables`, ARC4 Encryption Code | text | as typed | sure |
@@ -725,6 +747,8 @@ The layout has the whole list, field by field, with each condition: `unknown_whe
 - VFO Scan: the four frequencies, if they have more than 7 figures (the window rounds to 7, so the CPS doesn't write such a number itself).
 - APRS, columns `APRS TG` and `Transmission Frequency [MHz]`, which no window shows: only two values of each were seen; if they are larger than fits the bytes that were seen in use, they are unknown.
 - A line that doesn't exist, where the table above says so, or that a cell of an export names and for which no sample shows what the CPS exports. No window was opened, and nothing exported, in such a state.
+- The cases of the table "Boxes that depend on a second setting".
+- AM Air: Name on line 1, if the file has no record of it.
 - 5Tone Setting: Information Function Name with "Squelch Off", if there is a text in the file. In all samples it is empty.
 - AES Encryption Code: Encryption Key, if its number of letters is 0: the window was confirmed without a key.
 - Startup Channel A and B, if there is no zone at all.

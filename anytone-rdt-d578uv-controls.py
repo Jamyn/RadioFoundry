@@ -9,8 +9,9 @@ files:   in every file three bytes are put in near the beginning, two bytes of s
 records: in all records the names of two settings are exchanged, the values of a third are shuffled among its samples, and all samples of a fourth are taken away. The first two have to change places, the others must not be found.
 fewer:   every second sample is taken away, but for those of the groups single, text, number, cell, needed and program: many texts were only ever set in one or two of these, and without them the analysis can't know that a text stands there (it then stops or loses its way; that was tried).
          What is still found should be the same, or be marked as likely. Then the samples that were taken away are read with the layout found without them.
+pictures: the texts that were read from the pictures (table SHOWN of the analysis) are changed in several ways, one after the other. A wrong text has to stop the analysis, a text that is changed everywhere has to change the layout.
 """
-import sys, os, re, json, random, gc, io, collections, difflib, importlib.util
+import sys, os, re, json, copy, random, gc, io, collections, difflib, importlib.util
 from multiprocessing import get_context
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -54,6 +55,33 @@ SHUFFLE = 'Work Mode: VF/MR(A)'
 AWAY = 'Record: Record Function'
 
 
+# (window, field), {text: the text put in its place}, what has to happen
+READ_WRONG = [(('Channel', 'DMR MODE'), {'Repeater': 'DMO/simplex', 'DMO/simplex': 'Repeater'}, 'the two texts change places'), (('Channel', 'DTMF ID'), {'2': '4'}, 'stop'), (('GPS Roaming', 'Zone'), {'ZONE ALPHA': 'ZONE GAMMA', 'ZONE GAMMA': 'ZONE ALPHA'}, 'stop'),
+              (('Zone', 'B Channel'), {'STORK 13': 'STORK 14'}, 'stop'), (('Hot Key', 'Content'), {'STATE NO 4': 'Hot text number 3', 'Hot text number 3': 'STATE NO 4'}, 'stop'), (('ARC4 Encryption Code', 'No.'), {'Off': 'None'}, 'the other word'),
+              (('2Tone decode', '2nd Tone Frequency[Hz]'), {'': '-'}, 'the other word'), (('Channel', 'R5toneBot'), {'customize': 'own'}, 'the other word'), (('Contact/Talk Groups', 'Call Alert'), {'None': 'Ring', 'Ring': 'None'}, 'another rule for each')]
+
+
+def read_wrong(A, say):
+    """lets the step run with each of the changed tables before it runs with the right one"""
+    right, run = A.SHOWN, A.Boxes.run
+
+    def several(self):
+        for key, change, should in READ_WRONG:
+            A.SHOWN = {k: {change.get(t, t): p for t, p in v.items()} if k == key else v for k, v in right.items()}
+            trial = A.Boxes(self.layout, copy.deepcopy(self.out))
+            trial.log = lambda *a: None
+            try:
+                run(trial)
+                e = trial.find(key)[0]['enc']
+                got = 'found: ' + ('; '.join('%s%s -> %s' % (' or '.join(map(str, r['own'])), ''.join(', %s %s %s' % (w['by'], 'not' if w['is'] == 'not' else 'is', '/'.join(w['texts'].get(str(c), str(c)) for c in w['codes'])) for w in r['where']), r.get('shows', 'the same')) for r in e['rules']) if 'rules' in e else json.dumps({k: e[k] for k in ('words', 'empty') if k in e}, ensure_ascii=False))
+            except SystemExit as x:
+                got = 'stopped: ' + str(x)[:160]
+            say.append('%s: %s with %s; has to happen: %s; %s' % (*key, ', '.join('`%s` read as `%s`' % x for x in change.items()), should, got[:600]))
+        A.SHOWN = right
+        run(self)
+    A.Boxes.run = several
+
+
 def experiment(x):
     kind, root, path = x
     gc.disable()
@@ -89,6 +117,8 @@ def experiment(x):
         S = [s for s in S if (w, 1, f) not in s.win]
         say.append('%s: %d samples taken away' % (AWAY, n - len(S)))
         say.append('%s: the values of %d samples shuffled' % (SHUFFLE, len(some)))
+    if kind == 'pictures':
+        read_wrong(A, say)
     if kind == 'fewer':
         n = len(S)
         keep = ('single', 'text', 'number', 'cell', 'needed', 'program', 'baseline')
@@ -100,6 +130,9 @@ def experiment(x):
         new = A.derive(S, SV, lines, root, lambda *a: log.write(' '.join(map(str, a)) + '\n'))
     except SystemExit as e:
         return kind, say + ['the analysis stopped: %s' % e, '' if 'CONTROL_LOG' in os.environ else log.getvalue()[-300:]]
+    if kind == 'pictures':
+        plain = lambda x: json.dumps({k: v for k, v in x.items() if k != 'builds'}, sort_keys=True)
+        return kind, say + ['with the right table again the layout is %s' % ('the same as before' if plain(json.loads(json.dumps(new))) == plain(old) else 'ANOTHER ONE')]
     # parts of the file are numbered in their order: if one isn't found, all behind it have other numbers. So they are matched by their kinds, in the order of the file
     every = lambda L: [x for n in L['structure'] for x in [n] + n.get('item', []) + n.get('then', [])]
     ids = lambda L: [x['id'] for x in every(L)]
@@ -115,7 +148,7 @@ def experiment(x):
 
     def plain(e, back=back):
         if isinstance(e, dict):
-            return {k: plain(v, back) for k, v in e.items() if k not in ('seen', 'place_shown_by', 'gone_shown_by', 'beyond_shown_by', 'within', 'taken_from', 'untouched')}
+            return {k: plain(v, back) for k, v in e.items() if k not in ('seen', 'place_shown_by', 'gone_shown_by', 'beyond_shown_by', 'within', 'taken_from', 'taken_over', 'untouched')}
         if isinstance(e, list) and len(e) == 2 and e[0] in back and isinstance(e[1], int):
             return [back[e[0]], e[1]]
         return [plain(x, back) for x in e] if isinstance(e, list) else back.get(e, e) if isinstance(e, str) else e
@@ -197,10 +230,10 @@ def leaves(x, name=''):
 
 
 def main(argv):
-    if len(argv) not in (3, 4):
+    if len(argv) < 3 or set(argv[3:]) - {'files', 'records', 'fewer', 'pictures'}:
         print(__doc__, file=sys.stderr)
         return 2
-    jobs = [(k, argv[1], argv[2]) for k in (argv[3:] or ['files', 'records', 'fewer'])]
+    jobs = [(k, argv[1], argv[2]) for k in (argv[3:] or ['files', 'records', 'fewer', 'pictures'])]
     print('SPDX-License-Identifier: MIT\nCopyright (c) 2026 The RadioFoundry Authors\n\nControls of the analysis, made by anytone-rdt-d578uv-controls.py. Settings used: change places %s; codes raised %s; names exchanged %s; shuffled %s; taken away %s.' % (' / '.join(SWAP), RAISE, ' / '.join(EXCHANGE), SHUFFLE, AWAY))
     with get_context('spawn').Pool(3) as pool:   # each needs about a gigabyte of memory
         for kind, say in pool.imap(experiment, jobs):

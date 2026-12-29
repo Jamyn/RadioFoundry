@@ -26,20 +26,20 @@ Of the 552 fields 550 are sure, 1 are likely, 1 are unknown.
 
 | code | mode | range shown |
 |---|---|---|
-| 0 | Commercial Europe Mode:00000 | UHF{400 - 480 MHz} VHF{136 - 174 MHz} |
-| 1 | Commercial US Mode:000001 | UHF{400 - 480 MHz} VHF{136 - 174 MHz} |
-| 2 | Mode:000002 | UHF{430 - 440 MHz} VHF{144 - 146 MHz} |
-| 3 | Amateur Europe Mode:000003 | UHF{Rx(400 - 480 MHz) Tx(430 - 440 MHz)} VHF{Rx(136 - 174 MHz) Tx(144 - 146 MHz)} |
-| 4 | Band4 Mode:000004 | not known |
-| 5 | Band5 Mode:000005 | not known |
-| 7 | Amateur US Mode:000007 | UHF{Rx(400 - 480 MHz) Tx(420 - 450 MHz)} VHF{Rx(136 - 174 MHz) VHF Tx(144 - 148 MHz)} |
-| 8 | Commercial Mode:000008 | UHF{400 - 470 MHz} VHF{136 - 174 MHz} |
-| 10 | Amateur Australia / Canada Mode:000010 | UHF{Rx(400 - 480 MHz) Tx(430 - 450 MHz)} VHF{Rx(136 - 174 MHz) Tx(144 - 148 MHz)} |
-| 11 | Band11 Mode:000011 | UHF{400 - 520 MHz} VHF{136 - 174 MHz} |
-| 13 | Commercial Mode:000013 | UHF{Rx(400 - 480 MHz) Tx(403 - 470 MHz)} VHF{136 - 174 MHz} |
-| 16 | Amateur Thailand Mode:000016 | UHF{430 - 440 MHz} VHF{144 - 147 MHz} |
-| 17 | Commercial Thailand Mode:000017 | UHF{Rx(430 - 440 MHz) Tx(Off)} VHF{136 - 174 MHz} |
-| 18 | Band19 Mode:000018 | UHF{Rx(400 - 480 MHz) Tx(420 - 450 MHz)}  MHF{Rx(220 - 225 MHz) Tx(222 - 225 MHz)} VHF{Rx(136 - 174 MHz) Tx(144 - 148MHz)} |
+| 0 | Commercial Europe Mode:00000 | `UHF{400 - 480 MHz} VHF{136 - 174 MHz}` |
+| 1 | Commercial US Mode:000001 | `UHF{400 - 480 MHz} VHF{136 - 174 MHz}` |
+| 2 | Mode:000002 | `UHF{430 - 440 MHz} VHF{144 - 146 MHz}` |
+| 3 | Amateur Europe Mode:000003 | `UHF{Rx(400 - 480 MHz) Tx(430 - 440 MHz)} VHF{Rx(136 - 174 MHz) Tx(144 - 146 MHz)}` |
+| 4 | Band4 Mode:000004 | `UHF{434 - 438 MHz}`, CR LF, `VHF{144 - 146 MHz}` |
+| 5 | Band5 Mode:000005 | `UHF{434 - 447 MHz}`, CR LF, `VHF{144 - 146 MHz}` |
+| 7 | Amateur US Mode:000007 | `UHF{Rx(400 - 480 MHz) Tx(420 - 450 MHz)} VHF{Rx(136 - 174 MHz) VHF Tx(144 - 148 MHz)}` |
+| 8 | Commercial Mode:000008 | `UHF{400 - 470 MHz} VHF{136 - 174 MHz}` |
+| 10 | Amateur Australia / Canada Mode:000010 | `UHF{Rx(400 - 480 MHz) Tx(430 - 450 MHz)} VHF{Rx(136 - 174 MHz) Tx(144 - 148 MHz)}` |
+| 11 | Band11 Mode:000011 | `UHF{400 - 520 MHz} VHF{136 - 174 MHz}` |
+| 13 | Commercial Mode:000013 | `UHF{Rx(400 - 480 MHz) Tx(403 - 470 MHz)} VHF{136 - 174 MHz}` |
+| 16 | Amateur Thailand Mode:000016 | `UHF{430 - 440 MHz} VHF{144 - 147 MHz}` |
+| 17 | Commercial Thailand Mode:000017 | `UHF{Rx(430 - 440 MHz) Tx(Off)} VHF{136 - 174 MHz}` |
+| 18 | Band19 Mode:000018 | `UHF{Rx(400 - 480 MHz) Tx(420 - 450 MHz)}  MHF{Rx(220 - 225 MHz) Tx(222 - 225 MHz)} VHF{Rx(136 - 174 MHz) Tx(144 - 148MHz)}` |
 
 **Builds.** The files of the other builds of the CPS were compared byte by byte with those of the main build that have the same name (`opened-by-...`: the build opened a file of the main build and saved it again; it is compared with the file as it was before):
 
@@ -512,10 +512,10 @@ Export columns are only named where no field of a window is.
 | 1 |  | export column "Mode" |
 | 2 |  | export column "Menu" |
 | 3 |  | export column "Call Type"; export column "Call Object"; export column "Call Object Call Type"; export column "Digi Call Type" |
-| 4 ... 5 |  | export column "Call Object"; export column "Call Object Call Type"; export column "Digi Call Type" |
+| 4 ... 5 |  | Hot Key: Digi Call Type |
 | 4 |  | export column "Call Object" |
-| 6 |  | export column "Content" |
-| 7 |  | export column "" |
+| 6 |  | Hot Key: Digi Call Type; Hot Key: Content |
+| 7 |  | Hot Key: Content |
 
 ### n58 (in each record of Channel, 48 bytes)
 
@@ -525,14 +525,14 @@ Export columns are only named where no field of a window is.
 | 2 ... 5 |  | Channel: Receive Frequency |
 | 6 |  | export column "Transmit Frequency" |
 | 7 ... 10 |  | export column "Transmit Frequency" |
-| 11 |  | Channel: Channel Type |
+| 11 |  | Channel: Channel Type; Channel: Squelch Mode; Channel: Talk Around(Simplex) |
 | 12 |  | Channel: Transmit Power |
 | 13 |  | Channel: Band Width |
 | 14 |  | Channel: Reverse |
 | 15 |  | Channel: PTT Prohibit |
 | 16 |  | Channel: Call Confirmation |
 | 17 |  | Channel: Talk Around(Simplex) |
-| 18 |  | Channel: CTCSS/DCS Decode |
+| 18 |  | Channel: CTCSS/DCS Decode; Channel: Squelch Mode |
 | 19 |  | export column "CTCSS/DCS Decode" |
 | 20 ... 21 |  | export column "CTCSS/DCS Decode" |
 | 22 |  | Channel: CTCSS/DCS Encode |
@@ -543,13 +543,13 @@ Export columns are only named where no field of a window is.
 | 30 |  | export column "Radio ID" |
 | 31 |  | Channel: PTT ID |
 | 32 |  | export column "Busy Lock/TX Permit" |
-| 33 |  | export column "Squelch Mode" |
+| 33 |  | Channel: Squelch Mode |
 | 34 |  | export column "Scan List" |
 | 35 |  | export column "Receive Group List" |
-| 36 |  | Channel: Optional Signal |
-| 37 |  | export column "2Tone ID" |
-| 38 |  | export column "5Tone ID" |
-| 39 |  | export column "DTMF ID" |
+| 36 |  | Channel: Optional Signal; Channel: Squelch Mode |
+| 37 |  | Channel: 2Tone ID |
+| 38 |  | Channel: 5Tone ID |
+| 39 |  | Channel: DTMF ID |
 | 40 |  | Channel: Color Code |
 | 41 |  | Channel: Slot |
 | 42 |  | export column "TDMA" |
@@ -563,9 +563,9 @@ Export columns are only named where no field of a window is.
 
 | byte | bits | what |
 |---|---|---|
-| 0 |  | export column "2TONE Decode" |
+| 0 |  | Channel: 2TONE Decode |
 | 1 |  | Channel: Ranging |
-| 2 |  | export column "Simplex" |
+| 2 |  | Channel: DMR MODE |
 | 3 |  | Channel: Analog APRS PTT Mode |
 | 4 |  | Channel: Digital APRS PTT Mode |
 | 5 |  | Channel: APRS Report Type |
@@ -579,14 +579,14 @@ Export columns are only named where no field of a window is.
 | 14 |  | Channel: BT Hands Free |
 | 15 |  | Channel: TX Interrupt |
 | 16 |  | Channel: Exclude Channel From Roaming |
-| 17 |  | Channel: DMR MODE |
+| 17 |  | Channel: DMR MODE; Channel: Talk Around(Simplex) |
 | 18 |  | Channel: Digital Encryption |
 | 19 |  | Channel: Multiple key |
 | 20 |  | Channel: Random key |
 | 21 |  | Channel: SMS Forbid |
 | 22 |  | Channel: DataACK Disable |
-| 23 |  | export column "R5toneBot" |
-| 24 |  | export column "R5ToneEot" |
+| 23 |  | Channel: R5toneBot |
+| 24 |  | Channel: R5ToneEot |
 | 25 |  | Channel: Auto Scan |
 | 26 |  | Channel: Send Talker Alias |
 | 27 ... 28 |  | constant 0000 in all samples, meaning unknown |
@@ -612,7 +612,7 @@ Export columns are only named where no field of a window is.
 | byte | bits | what |
 |---|---|---|
 | 0 ... 1 |  | export column "A Channel"; export column "A Channel RX Frequency"; export column "A Channel TX Frequency" |
-| 2 ... 3 |  | export column ""; export column "B Channel RX Frequency"; export column "B Channel TX Frequency" |
+| 2 ... 3 |  | Zone: B Channel |
 
 ### n70 (in each record of Zone, behind it, 1 byte)
 
@@ -657,8 +657,8 @@ Export columns are only named where no field of a window is.
 | 0 ... 2 |  | Contact/Talk Groups: TG/DMR ID |
 | 3 ... 4 |  | number of the line |
 | 5 | 0f | constant 00 in all samples, meaning unknown |
-| 5 | 30 | Contact/Talk Groups: Call Type |
-| 5 | c0 | export column "Call Alert" |
+| 5 | 30 | Contact/Talk Groups: Call Alert; Contact/Talk Groups: Call Type |
+| 5 | c0 | Contact/Talk Groups: Call Alert |
 
 ### n84 (in each record of DigitalContactList, 6 bytes)
 
@@ -667,14 +667,14 @@ Export columns are only named where no field of a window is.
 | 0 ... 2 |  | Digital Contact List 1: TG/DMR ID |
 | 3 ... 4 |  | number of the line |
 | 5 | 0f | constant 00 in all samples, meaning unknown |
-| 5 | 30 | Digital Contact List 1: Call Type |
-| 5 | c0 | export column "Call Alert" |
+| 5 | 30 | Digital Contact List 1: Call Alert; Digital Contact List 1: Call Type |
+| 5 | c0 | Digital Contact List 1: Call Alert |
 
 ### n87 (in each record of Friend List, 3 bytes)
 
 | byte | bits | what |
 |---|---|---|
-| 0 ... 1 |  | Friend List: TG/DMR ID |
+| 0 ... 1 |  | Digital Contact List 1: Call Alert; Friend List: TG/DMR ID |
 | 2 |  | constant 00 in all samples, meaning unknown |
 
 ### n89 (in each record of PrefabricatedSMS, 1 byte)
@@ -1243,7 +1243,7 @@ nothing known
 
 | field | where and how | how sure | judged by | values seen | samples that show it |
 |---|---|---|---|---|---|
-| APRS Auto TX Interval[s] | n106 + 11: 0 = `Off`, 1 ... 255 = `60`, `75` ... `3870` | sure | export, column "APRS Auto TX Interval[s]" | 256 | `single-aprs-APRS_Auto_TX_Interval_s-a`, `single-aprs-APRS_Auto_TX_Interval_s-b`, ... 266 in all |
+| APRS Auto TX Interval[s] | n106 + 11: 0 = `Off`, 1 ... 255 = `60`, `75` ... `3870` | sure | export, column "APRS Auto TX Interval[s]" (other words than the window) | 256 | `single-aprs-APRS_Auto_TX_Interval_s-a`, `single-aprs-APRS_Auto_TX_Interval_s-b`, ... 266 in all |
 | APRS Map Icon | n112 + 1: one letter | sure | export, column "APRS Map Icon" | 8 | `single-aprs-APRS_Map_Icon-a`, `single-aprs-APRS_Map_Icon-b`, ... 15 in all |
 | APRS Symbol Table | n112 + 0: one letter | sure | export, column "APRS Symbol Table" | 9 | `single-aprs-APRS_Symbol_Table-a`, `single-aprs-APRS_Symbol_Table-b`, ... 15 in all |
 | APRS TG 1 | n122 + 33, 3 bytes: number | sure | export, column "Aprs Tg1" | 12 | `single-aprs-APRS_TG_1-a`, `single-aprs-APRS_TG_1-b`, ... 12 in all |
@@ -1254,39 +1254,39 @@ nothing known
 | APRS TG 6 | n122 + 53, 3 bytes: number | sure | export, column "Aprs Tg6" | 12 | `single-aprs-APRS_TG_6-a`, `single-aprs-APRS_TG_6-b`, ... 12 in all |
 | APRS TG 7 | n122 + 57, 3 bytes: number | sure | export, column "Aprs Tg7" | 12 | `single-aprs-APRS_TG_7-a`, `single-aprs-APRS_TG_7-b`, ... 12 in all |
 | APRS TG 8 | n122 + 61, 3 bytes: number | sure | export, column "Aprs Tg8" | 12 | `single-aprs-APRS_TG_8-a`, `single-aprs-APRS_TG_8-b`, ... 12 in all |
-| APRS TX Tone | n106 + 12: 0 = `Off`, 1 = `On` | sure | export, column "APRS TX Tone" | 2 | `single-aprs-APRS_TX_Tone-a`, `single-aprs-APRS_TX_Tone-b`, ... 61 in all |
+| APRS TX Tone | n106 + 12: 0 = `Off`, 1 = `On` | sure | export, column "APRS TX Tone" (other words than the window) | 2 | `single-aprs-APRS_TX_Tone-a`, `single-aprs-APRS_TX_Tone-b`, ... 61 in all |
 | Ana AprsTx | n122 + 380: 0 = `Narrow`, 1 = `Wide` | sure | window | 2 | `single-aprs-Ana_AprsTx-a`, `single-aprs-Ana_AprsTx-b`, ... 61 in all |
 | Aprs Alt Data | depends on n122 + 381 (APRS: Aprs Alt Data unit): 0: n122 + 367, 2 bytes: number; 1: n122 + 367, 2 bytes: number x 381/1250, rounded (a foot is 0.3048 m) | sure | window | 20 | `single-aprs-Aprs_Alt_Data-a`, `single-aprs-Aprs_Alt_Data-b`, ... 24 in all |
 | Aprs Alt Data unit | n122 + 381: 0 = `Feet`, 1 = `Meter` | sure | window | 2 | `single-aprs-Aprs_Alt_Data_unit-a`, `single-aprs-Aprs_Alt_Data_unit-b`, ... 74 in all |
 | AprsDisTime | n122 + 366: 0 ... 12 = `3S`, `4S` ... `15S`, 13 = `Infinity` | sure | window | 14 | `single-aprs-AprsDisTime-a`, `single-aprs-AprsDisTime-b`, ... 61 in all |
-| CTCSS | n106 + 7: see row of choices 1 | sure | export, column "CTCSS" | 51 | `single-aprs-CTCSS-a`, `single-aprs-CTCSS-b`, ... 65 in all |
-| Call Type 1 | n122 + 65: 0 = `Private Call`, 1 = `Group Call`, 2 = `All Call` | sure | export, column "Call Type1" | 3 | `single-aprs-Call_Type_1-a`, `single-aprs-Call_Type_1-b`, ... 61 in all |
-| Call Type 2 | n122 + 66: 0 = `Private Call`, 1 = `Group Call`, 2 = `All Call` | sure | export, column "Call Type2" | 3 | `single-aprs-Call_Type_2-a`, `single-aprs-Call_Type_2-b`, ... 61 in all |
-| Call Type 3 | n122 + 67: 0 = `Private Call`, 1 = `Group Call`, 2 = `All Call` | sure | export, column "Call Type3" | 3 | `single-aprs-Call_Type_3-a`, `single-aprs-Call_Type_3-b`, ... 61 in all |
-| Call Type 4 | n122 + 68: 0 = `Private Call`, 1 = `Group Call`, 2 = `All Call` | sure | export, column "Call Type4" | 3 | `single-aprs-Call_Type_4-a`, `single-aprs-Call_Type_4-b`, ... 61 in all |
-| Call Type 5 | n122 + 69: 0 = `Private Call`, 1 = `Group Call`, 2 = `All Call` | sure | export, column "Call Type5" | 3 | `single-aprs-Call_Type_5-a`, `single-aprs-Call_Type_5-b`, ... 61 in all |
-| Call Type 6 | n122 + 70: 0 = `Private Call`, 1 = `Group Call`, 2 = `All Call` | sure | export, column "Call Type6" | 3 | `single-aprs-Call_Type_6-a`, `single-aprs-Call_Type_6-b`, ... 61 in all |
-| Call Type 7 | n122 + 71: 0 = `Private Call`, 1 = `Group Call`, 2 = `All Call` | sure | export, column "Call Type7" | 3 | `single-aprs-Call_Type_7-a`, `single-aprs-Call_Type_7-b`, ... 61 in all |
-| Call Type 8 | n122 + 72: 0 = `Private Call`, 1 = `Group Call`, 2 = `All Call` | sure | export, column "Call Type8" | 3 | `single-aprs-Call_Type_8-a`, `single-aprs-Call_Type_8-b`, ... 61 in all |
-| DCS | n106 + 8, 2 bytes: see row of choices 2 | sure | export, column "DCS" | 512 | `single-aprs-DCS-a`, `single-aprs-DCS-b`, ... 526 in all |
-| Digipeater Path | the text n111 | sure | export, column "Enter Your Sending Text" | 19 | `single-aprs-Digipeater_Path-a`, `single-aprs-Digipeater_Path-b`, ... 19 in all |
-| East or West Hemisphere | n106 + 21: 0 = `E`, 1 = `W` | sure | export, column "East or West Hemisphere" | 2 | `single-aprs-East_or_West_Hemisphere-a`, `single-aprs-East_or_West_Hemisphere-b`, ... 13 in all |
+| CTCSS | n106 + 7: see row of choices 1 | sure | export, column "CTCSS" (other words than the window) | 51 | `single-aprs-CTCSS-a`, `single-aprs-CTCSS-b`, ... 65 in all |
+| Call Type 1 | n122 + 65: 0 = `Private Call`, 1 = `Group Call`, 2 = `All Call` | sure | export, column "Call Type1" (other words than the window) | 3 | `single-aprs-Call_Type_1-a`, `single-aprs-Call_Type_1-b`, ... 61 in all |
+| Call Type 2 | n122 + 66: 0 = `Private Call`, 1 = `Group Call`, 2 = `All Call` | sure | export, column "Call Type2" (other words than the window) | 3 | `single-aprs-Call_Type_2-a`, `single-aprs-Call_Type_2-b`, ... 61 in all |
+| Call Type 3 | n122 + 67: 0 = `Private Call`, 1 = `Group Call`, 2 = `All Call` | sure | export, column "Call Type3" (other words than the window) | 3 | `single-aprs-Call_Type_3-a`, `single-aprs-Call_Type_3-b`, ... 61 in all |
+| Call Type 4 | n122 + 68: 0 = `Private Call`, 1 = `Group Call`, 2 = `All Call` | sure | export, column "Call Type4" (other words than the window) | 3 | `single-aprs-Call_Type_4-a`, `single-aprs-Call_Type_4-b`, ... 61 in all |
+| Call Type 5 | n122 + 69: 0 = `Private Call`, 1 = `Group Call`, 2 = `All Call` | sure | export, column "Call Type5" (other words than the window) | 3 | `single-aprs-Call_Type_5-a`, `single-aprs-Call_Type_5-b`, ... 61 in all |
+| Call Type 6 | n122 + 70: 0 = `Private Call`, 1 = `Group Call`, 2 = `All Call` | sure | export, column "Call Type6" (other words than the window) | 3 | `single-aprs-Call_Type_6-a`, `single-aprs-Call_Type_6-b`, ... 61 in all |
+| Call Type 7 | n122 + 71: 0 = `Private Call`, 1 = `Group Call`, 2 = `All Call` | sure | export, column "Call Type7" (other words than the window) | 3 | `single-aprs-Call_Type_7-a`, `single-aprs-Call_Type_7-b`, ... 61 in all |
+| Call Type 8 | n122 + 72: 0 = `Private Call`, 1 = `Group Call`, 2 = `All Call` | sure | export, column "Call Type8" (other words than the window) | 3 | `single-aprs-Call_Type_8-a`, `single-aprs-Call_Type_8-b`, ... 61 in all |
+| DCS | n106 + 8, 2 bytes: see row of choices 2 | sure | export, column "DCS" (other words than the window) | 512 | `single-aprs-DCS-a`, `single-aprs-DCS-b`, ... 526 in all |
+| Digipeater Path | the text n111 | sure | export, column "Digipeater Path" | 19 | `single-aprs-Digipeater_Path-a`, `single-aprs-Digipeater_Path-b`, ... 19 in all |
+| East or West Hemisphere | n106 + 21: 0 = `E`, 1 = `W` | sure | export, column "East or West Hemisphere" (other words than the window) | 2 | `single-aprs-East_or_West_Hemisphere-a`, `single-aprs-East_or_West_Hemisphere-b`, ... 13 in all |
 | Enter Your Sending Text | the text n113 | sure | export, column "Enter Your Sending Text" | 19 | `single-aprs-Enter_Your_Sending_Text-a`, `single-aprs-Enter_Your_Sending_Text-b`, ... 19 in all |
-| Fixed Location Beacon | n106 + 13: 0 = `Off`, 1 = `On` | sure | export, column "Fixed Location Beacon" | 2 | `single-aprs-East_or_West_Hemisphere-a`, `single-aprs-East_or_West_Hemisphere-b`, `single-aprs-Fixed_Location_Beacon-a`, ... 83 in all |
+| Fixed Location Beacon | n106 + 13: 0 = `Off`, 1 = `On` | sure | export, column "Fixed Location Beacon" (other words than the window) | 2 | `single-aprs-East_or_West_Hemisphere-a`, `single-aprs-East_or_West_Hemisphere-b`, `single-aprs-Fixed_Location_Beacon-a`, ... 83 in all |
 | ITEM | n122 + 374: 1 = ticked, 0 = not ticked | sure | export, column "ITEM" | 2 | `single-aprs-ITEM-a`, `single-aprs-ITEM-b`, ... 10 in all |
-| Latitude | n106 + 14: whole degrees d, n106 + 15: whole minutes m, n106 + 16: hundredths of a minute h; shown is d + (m + h/100)/60 with 5 decimals | sure | export, column "LatiMinMark" | 5 | `single-aprs-Latitude-a`, `single-aprs-Latitude-b`, ... 5 in all |
-| Longitude | n106 + 18: whole degrees d, n106 + 19: whole minutes m, n106 + 20: hundredths of a minute h; shown is d + (m + h/100)/60 with 5 decimals | sure | export, column "LongtiMinMark" | 5 | `single-aprs-Longitude-a`, `single-aprs-Longitude-b`, ... 5 in all |
+| Latitude | n106 + 14: whole degrees d, n106 + 15: whole minutes m, n106 + 16: hundredths of a minute h; shown is d + (m + h/100)/60 with 5 decimals | sure | export, column "LatiDegree" and "LatiMinInt" and "LatiMinMark" (other words than the window) | 5 | `single-aprs-Latitude-a`, `single-aprs-Latitude-b`, ... 5 in all |
+| Longitude | n106 + 18: whole degrees d, n106 + 19: whole minutes m, n106 + 20: hundredths of a minute h; shown is d + (m + h/100)/60 with 5 decimals | sure | export, column "LongtiDegree" and "LongtiMinInt" and "LongtiMinMark" (other words than the window) | 5 | `single-aprs-Longitude-a`, `single-aprs-Longitude-b`, ... 5 in all |
 | MESSAGE | n122 + 375: 1 = ticked, 0 = not ticked | sure | export, column "MESSAGE" | 2 | `single-aprs-MESSAGE-a`, `single-aprs-MESSAGE-b`, ... 10 in all |
 | MIC-E | n122 + 372: 1 = ticked, 0 = not ticked | sure | export, column "MIC-E" | 2 | `single-aprs-MIC_E-a`, `single-aprs-MIC_E-b`, ... 10 in all |
 | Manual TX Interval[s] | n106 + 10: 0 ... 255 = `0`, `1` ... `255` | sure | export, column "Manual TX Interval[s]" | 256 | `single-aprs-Manual_TX_Interval_s-a`, `single-aprs-Manual_TX_Interval_s-b`, ... 266 in all |
 | NMEA REPORT | n122 + 377: 1 = ticked, 0 = not ticked | sure | export, column "NMEA REPORT" | 2 | `single-aprs-NMEA_REPORT-a`, `single-aprs-NMEA_REPORT-b`, ... 10 in all |
-| North or South | n106 + 17: 0 = `N`, 1 = `S` | sure | export, column "North or South" | 2 | `single-aprs-North_or_South-a`, `single-aprs-North_or_South-b`, ... 15 in all |
+| North or South | n106 + 17: 0 = `N`, 1 = `S` | sure | export, column "North or South" (other words than the window) | 2 | `single-aprs-North_or_South-a`, `single-aprs-North_or_South-b`, ... 15 in all |
 | OBJECT | n122 + 373: 1 = ticked, 0 = not ticked | sure | export, column "OBJECT" | 2 | `single-aprs-OBJECT-a`, `single-aprs-OBJECT-b`, ... 10 in all |
 | OTHER | n122 + 379: 1 = ticked, 0 = not ticked | sure | export, column "OTHER" | 2 | `single-aprs-OTHER-a`, `single-aprs-OTHER-b`, ... 10 in all |
 | PASS ALL | n122 + 414: 0 = `Off`, 1 = `On` | sure | window | 2 | `single-aprs-PASS_ALL-a`, `single-aprs-PASS_ALL-b`, ... 61 in all |
 | POSITION | n122 + 371: 1 = ticked, 0 = not ticked | sure | export, column "POSITION" | 2 | `single-aprs-POSITION-a`, `single-aprs-POSITION-b`, ... 10 in all |
 | Prewave Time[ms] | n114 + 1: 0 ... 255 = `0`, `10` ... `2550` | sure | export, column "Prewave Time[ms]" | 256 | `single-aprs-Prewave_Time_ms-a`, `single-aprs-Prewave_Time_ms-b`, ... 266 in all |
-| Repeater Activation Delay[ms] | n122 + 32: 0 = `Off`, 1 ... 10 = `100`, `200` ... `1000` | sure | export, column "Repeater Activation Delay[ms]" | 11 | `single-aprs-Repeater_Activation_Delay_ms-a`, `single-aprs-Repeater_Activation_Delay_ms-b`, ... 61 in all |
+| Repeater Activation Delay[ms] | n122 + 32: 0 = `Off`, 1 ... 10 = `100`, `200` ... `1000` | sure | export, column "Repeater Activation Delay[ms]" (other words than the window) | 11 | `single-aprs-Repeater_Activation_Delay_ms-a`, `single-aprs-Repeater_Activation_Delay_ms-b`, ... 61 in all |
 | Report Channel 1 | n122 + 7, 2 bytes: a line number of list Channel; 0 = `Current Channel`; shown is column "Channel Name" of that line; offered are only lines whose Channel Type begins with `D`, lines 4001 and 4002 by their type like the others; a line that doesn't exist or isn't offered: `Current Channel`; an empty list: an empty box | sure | window | 11 | `single-aprs-Report_Channel_1-a`, `single-aprs-Report_Channel_1-b`, ... 11 in all |
 | Report Channel 2 | n122 + 9, 2 bytes: a line number of list Channel; 0 = `Current Channel`; shown is column "Channel Name" of that line; offered are only lines whose Channel Type begins with `D`, lines 4001 and 4002 by their type like the others; a line that doesn't exist or isn't offered: `Current Channel`; an empty list: an empty box | sure | window | 11 | `single-aprs-Report_Channel_2-a`, `single-aprs-Report_Channel_2-b`, ... 11 in all |
 | Report Channel 3 | n122 + 11, 2 bytes: a line number of list Channel; 0 = `Current Channel`; shown is column "Channel Name" of that line; offered are only lines whose Channel Type begins with `D`, lines 4001 and 4002 by their type like the others; a line that doesn't exist or isn't offered: `Current Channel`; an empty list: an empty box | sure | window | 11 | `single-aprs-Report_Channel_3-a`, `single-aprs-Report_Channel_3-b`, ... 11 in all |
@@ -1295,32 +1295,32 @@ nothing known
 | Report Channel 6 | n122 + 17, 2 bytes: a line number of list Channel; 0 = `Current Channel`; shown is column "Channel Name" of that line; offered are only lines whose Channel Type begins with `D`, lines 4001 and 4002 by their type like the others; a line that doesn't exist or isn't offered: `Current Channel`; an empty list: an empty box | sure | window | 10 | `single-aprs-Report_Channel_6-a`, `single-aprs-Report_Channel_6-b`, ... 10 in all |
 | Report Channel 7 | n122 + 19, 2 bytes: a line number of list Channel; 0 = `Current Channel`; shown is column "Channel Name" of that line; offered are only lines whose Channel Type begins with `D`, lines 4001 and 4002 by their type like the others; a line that doesn't exist or isn't offered: `Current Channel`; an empty list: an empty box | sure | window | 11 | `single-aprs-Report_Channel_7-a`, `single-aprs-Report_Channel_7-b`, ... 11 in all |
 | Report Channel 8 | n122 + 21, 2 bytes: a line number of list Channel; 0 = `Current Channel`; shown is column "Channel Name" of that line; offered are only lines whose Channel Type begins with `D`, lines 4001 and 4002 by their type like the others; a line that doesn't exist or isn't offered: `Current Channel`; an empty list: an empty box | sure | window | 9 | `single-aprs-Report_Channel_8-a`, `single-aprs-Report_Channel_8-b`, ... 10 in all |
-| Report Slot 1 | n122 + 24: 0 = `Channel Slot`, 1 = `Slot1`, 2 = `Slot2` | sure | export, column "slot1" | 3 | `single-aprs-Report_Slot_1-a`, `single-aprs-Report_Slot_1-b`, ... 61 in all |
-| Report Slot 2 | n122 + 25: 0 = `Channel Slot`, 1 = `Slot1`, 2 = `Slot2` | sure | export, column "slot2" | 3 | `single-aprs-Report_Slot_2-a`, `single-aprs-Report_Slot_2-b`, ... 61 in all |
-| Report Slot 3 | n122 + 26: 0 = `Channel Slot`, 1 = `Slot1`, 2 = `Slot2` | sure | export, column "slot3" | 3 | `single-aprs-Report_Slot_3-a`, `single-aprs-Report_Slot_3-b`, ... 61 in all |
-| Report Slot 4 | n122 + 27: 0 = `Channel Slot`, 1 = `Slot1`, 2 = `Slot2` | sure | export, column "slot4" | 3 | `single-aprs-Report_Slot_4-a`, `single-aprs-Report_Slot_4-b`, ... 61 in all |
-| Report Slot 5 | n122 + 28: 0 = `Channel Slot`, 1 = `Slot1`, 2 = `Slot2` | sure | export, column "slot5" | 3 | `single-aprs-Report_Slot_5-a`, `single-aprs-Report_Slot_5-b`, ... 61 in all |
-| Report Slot 6 | n122 + 29: 0 = `Channel Slot`, 1 = `Slot1`, 2 = `Slot2` | sure | export, column "slot6" | 3 | `single-aprs-Report_Slot_6-a`, `single-aprs-Report_Slot_6-b`, ... 61 in all |
-| Report Slot 7 | n122 + 30: 0 = `Channel Slot`, 1 = `Slot1`, 2 = `Slot2` | sure | export, column "slot7" | 3 | `single-aprs-Report_Slot_7-a`, `single-aprs-Report_Slot_7-b`, ... 61 in all |
-| Report Slot 8 | n122 + 31: 0 = `Channel Slot`, 1 = `Slot1`, 2 = `Slot2` | sure | export, column "slot8" | 3 | `single-aprs-Report_Slot_8-a`, `single-aprs-Report_Slot_8-b`, ... 61 in all |
+| Report Slot 1 | n122 + 24: 0 = `Channel Slot`, 1 = `Slot1`, 2 = `Slot2` | sure | export, column "slot1" (other words than the window) | 3 | `single-aprs-Report_Slot_1-a`, `single-aprs-Report_Slot_1-b`, ... 61 in all |
+| Report Slot 2 | n122 + 25: 0 = `Channel Slot`, 1 = `Slot1`, 2 = `Slot2` | sure | export, column "slot2" (other words than the window) | 3 | `single-aprs-Report_Slot_2-a`, `single-aprs-Report_Slot_2-b`, ... 61 in all |
+| Report Slot 3 | n122 + 26: 0 = `Channel Slot`, 1 = `Slot1`, 2 = `Slot2` | sure | export, column "slot3" (other words than the window) | 3 | `single-aprs-Report_Slot_3-a`, `single-aprs-Report_Slot_3-b`, ... 61 in all |
+| Report Slot 4 | n122 + 27: 0 = `Channel Slot`, 1 = `Slot1`, 2 = `Slot2` | sure | export, column "slot4" (other words than the window) | 3 | `single-aprs-Report_Slot_4-a`, `single-aprs-Report_Slot_4-b`, ... 61 in all |
+| Report Slot 5 | n122 + 28: 0 = `Channel Slot`, 1 = `Slot1`, 2 = `Slot2` | sure | export, column "slot5" (other words than the window) | 3 | `single-aprs-Report_Slot_5-a`, `single-aprs-Report_Slot_5-b`, ... 61 in all |
+| Report Slot 6 | n122 + 29: 0 = `Channel Slot`, 1 = `Slot1`, 2 = `Slot2` | sure | export, column "slot6" (other words than the window) | 3 | `single-aprs-Report_Slot_6-a`, `single-aprs-Report_Slot_6-b`, ... 61 in all |
+| Report Slot 7 | n122 + 30: 0 = `Channel Slot`, 1 = `Slot1`, 2 = `Slot2` | sure | export, column "slot7" (other words than the window) | 3 | `single-aprs-Report_Slot_7-a`, `single-aprs-Report_Slot_7-b`, ... 61 in all |
+| Report Slot 8 | n122 + 31: 0 = `Channel Slot`, 1 = `Slot1`, 2 = `Slot2` | sure | export, column "slot8" (other words than the window) | 3 | `single-aprs-Report_Slot_8-a`, `single-aprs-Report_Slot_8-b`, ... 61 in all |
 | STATUS REPORT | n122 + 378: 1 = ticked, 0 = not ticked | sure | export, column "STATUS REPORT" | 2 | `single-aprs-STATUS_REPORT-a`, `single-aprs-STATUS_REPORT-b`, ... 10 in all |
-| Send Sub Tone | n106 + 6: 0 = `Off`, 1 = `CTC`, 2 = `DCS` | sure | export, column "Send Sub Tone" | 3 | `single-aprs-Send_Sub_Tone-a`, `single-aprs-Send_Sub_Tone-b`, ... 69 in all |
-| Support For Roaming | n122 + 23: 0 = `Off`, 1 = `On` | sure | export, column "Support For Roaming" | 2 | `single-aprs-Support_For_Roaming-a`, `single-aprs-Support_For_Roaming-b`, ... 61 in all |
-| TOCALL | the text n107 | sure | export, column "Enter Your Sending Text" | 14 | `single-aprs-TOCALL-a`, `single-aprs-TOCALL-b`, ... 15 in all |
-| TOCALL SSID | n108 + 0: 0 ... 15 = `0`, `-1` ... `-15` | sure | export, column "TOCALL SSID   (default is 0)" | 16 | `single-aprs-TOCALL_SSID-a`, `single-aprs-TOCALL_SSID-b`, ... 61 in all |
-| Transmission Frequency1[MHz] | n122 + 382, 4 bytes: number x 1/100000, written with 5 decimals | sure | export, column "Transmission Frequency0" | 12 | `single-aprs-Transmission_Frequency1_MHz-a`, `single-aprs-Transmission_Frequency1_MHz-b`, ... 12 in all |
-| Transmission Frequency2[MHz] | n122 + 386, 4 bytes: number x 1/100000, written with 5 decimals | sure | export, column "Transmission Frequency1" | 12 | `single-aprs-Transmission_Frequency2_MHz-a`, `single-aprs-Transmission_Frequency2_MHz-b`, ... 12 in all |
-| Transmission Frequency3[MHz] | n122 + 390, 4 bytes: number x 1/100000, written with 5 decimals | sure | export, column "Transmission Frequency2" | 12 | `single-aprs-Transmission_Frequency3_MHz-a`, `single-aprs-Transmission_Frequency3_MHz-b`, ... 12 in all |
-| Transmission Frequency4[MHz] | n122 + 394, 4 bytes: number x 1/100000, written with 5 decimals | sure | export, column "Transmission Frequency3" | 12 | `single-aprs-Transmission_Frequency4_MHz-a`, `single-aprs-Transmission_Frequency4_MHz-b`, ... 12 in all |
-| Transmission Frequency5[MHz] | n122 + 398, 4 bytes: number x 1/100000, written with 5 decimals | sure | export, column "Transmission Frequency4" | 12 | `single-aprs-Transmission_Frequency5_MHz-a`, `single-aprs-Transmission_Frequency5_MHz-b`, ... 12 in all |
-| Transmission Frequency6[MHz] | n122 + 402, 4 bytes: number x 1/100000, written with 5 decimals | sure | export, column "Transmission Frequency5" | 12 | `single-aprs-Transmission_Frequency6_MHz-a`, `single-aprs-Transmission_Frequency6_MHz-b`, ... 12 in all |
-| Transmission Frequency7[MHz] | n122 + 406, 4 bytes: number x 1/100000, written with 5 decimals | sure | export, column "Transmission Frequency6" | 12 | `single-aprs-Transmission_Frequency7_MHz-a`, `single-aprs-Transmission_Frequency7_MHz-b`, ... 12 in all |
-| Transmission Frequency8[MHz] | n122 + 410, 4 bytes: number x 1/100000, written with 5 decimals | sure | export, column "Transmission Frequency7" | 12 | `single-aprs-Transmission_Frequency8_MHz-a`, `single-aprs-Transmission_Frequency8_MHz-b`, ... 12 in all |
+| Send Sub Tone | n106 + 6: 0 = `Off`, 1 = `CTC`, 2 = `DCS` | sure | export, column "Send Sub Tone" (other words than the window) | 3 | `single-aprs-Send_Sub_Tone-a`, `single-aprs-Send_Sub_Tone-b`, ... 69 in all |
+| Support For Roaming | n122 + 23: 0 = `Off`, 1 = `On` | sure | export, column "Support For Roaming" (other words than the window) | 2 | `single-aprs-Support_For_Roaming-a`, `single-aprs-Support_For_Roaming-b`, ... 61 in all |
+| TOCALL | the text n107 | sure | export, column "TOCALL" | 14 | `single-aprs-TOCALL-a`, `single-aprs-TOCALL-b`, ... 15 in all |
+| TOCALL SSID | n108 + 0: 0 ... 15 = `0`, `-1` ... `-15` | sure | export, column "TOCALL SSID   (default is 0)" (other words than the window) | 16 | `single-aprs-TOCALL_SSID-a`, `single-aprs-TOCALL_SSID-b`, ... 61 in all |
+| Transmission Frequency1[MHz] | n122 + 382, 4 bytes: number x 1/100000, written with 5 decimals | sure | export, column "Transmission Frequency0" (other words than the window) | 12 | `single-aprs-Transmission_Frequency1_MHz-a`, `single-aprs-Transmission_Frequency1_MHz-b`, ... 12 in all |
+| Transmission Frequency2[MHz] | n122 + 386, 4 bytes: number x 1/100000, written with 5 decimals | sure | export, column "Transmission Frequency1" (other words than the window) | 12 | `single-aprs-Transmission_Frequency2_MHz-a`, `single-aprs-Transmission_Frequency2_MHz-b`, ... 12 in all |
+| Transmission Frequency3[MHz] | n122 + 390, 4 bytes: number x 1/100000, written with 5 decimals | sure | export, column "Transmission Frequency2" (other words than the window) | 12 | `single-aprs-Transmission_Frequency3_MHz-a`, `single-aprs-Transmission_Frequency3_MHz-b`, ... 12 in all |
+| Transmission Frequency4[MHz] | n122 + 394, 4 bytes: number x 1/100000, written with 5 decimals | sure | export, column "Transmission Frequency3" (other words than the window) | 12 | `single-aprs-Transmission_Frequency4_MHz-a`, `single-aprs-Transmission_Frequency4_MHz-b`, ... 12 in all |
+| Transmission Frequency5[MHz] | n122 + 398, 4 bytes: number x 1/100000, written with 5 decimals | sure | export, column "Transmission Frequency4" (other words than the window) | 12 | `single-aprs-Transmission_Frequency5_MHz-a`, `single-aprs-Transmission_Frequency5_MHz-b`, ... 12 in all |
+| Transmission Frequency6[MHz] | n122 + 402, 4 bytes: number x 1/100000, written with 5 decimals | sure | export, column "Transmission Frequency5" (other words than the window) | 12 | `single-aprs-Transmission_Frequency6_MHz-a`, `single-aprs-Transmission_Frequency6_MHz-b`, ... 12 in all |
+| Transmission Frequency7[MHz] | n122 + 406, 4 bytes: number x 1/100000, written with 5 decimals | sure | export, column "Transmission Frequency6" (other words than the window) | 12 | `single-aprs-Transmission_Frequency7_MHz-a`, `single-aprs-Transmission_Frequency7_MHz-b`, ... 12 in all |
+| Transmission Frequency8[MHz] | n122 + 410, 4 bytes: number x 1/100000, written with 5 decimals | sure | export, column "Transmission Frequency7" (other words than the window) | 12 | `single-aprs-Transmission_Frequency8_MHz-a`, `single-aprs-Transmission_Frequency8_MHz-b`, ... 12 in all |
 | Transmit Delay[ms] | n106 + 5: 0 ... 255 = `0`, `20` ... `5100` | sure | export, column "Transmit Delay[ms]" | 256 | `single-aprs-Transmit_Delay_ms-a`, `single-aprs-Transmit_Delay_ms-b`, ... 266 in all |
-| Transmit Power | n114 + 0: 0 = `Low`, 1 = `Mid`, 2 = `High`, 3 = `Turbo` | sure | export, column "Transmit Power" | 4 | `single-aprs-Transmit_Power-a`, `single-aprs-Transmit_Power-b`, ... 61 in all |
+| Transmit Power | n114 + 0: 0 = `Low`, 1 = `Mid`, 2 = `High`, 3 = `Turbo` | sure | export, column "Transmit Power" (other words than the window) | 4 | `single-aprs-Transmit_Power-a`, `single-aprs-Transmit_Power-b`, ... 61 in all |
 | WX REPORT | n122 + 376: 1 = ticked, 0 = not ticked | sure | export, column "WX REPORT" | 2 | `single-aprs-WX_REPORT-a`, `single-aprs-WX_REPORT-b`, ... 10 in all |
-| Your Call Sign | the text n109 | sure | export, column "Enter Your Sending Text" | 15 | `single-aprs-Your_Call_Sign-a`, `single-aprs-Your_Call_Sign-b`, ... 15 in all |
-| Your SSID | n110 + 0: 0 ... 15 = `0`, `-1` ... `-15` | sure | export, column "Your SSID" | 16 | `single-aprs-Your_SSID-a`, `single-aprs-Your_SSID-b`, ... 61 in all |
+| Your Call Sign | the text n109 | sure | export, column "Your Call Sign" | 15 | `single-aprs-Your_Call_Sign-a`, `single-aprs-Your_Call_Sign-b`, ... 15 in all |
+| Your SSID | n110 + 0: 0 ... 15 = `0`, `-1` ... `-15` | sure | export, column "Your SSID" (other words than the window) | 16 | `single-aprs-Your_SSID-a`, `single-aprs-Your_SSID-b`, ... 61 in all |
 
 ### Alarm Setting
 
@@ -1330,7 +1330,7 @@ nothing known
 | Analog Duration of RX[s] | n43 + 53: 1 ... 255 = `1`, `2` ... `255` | sure | window | 255 | `single-alarm-Analog_Duration_of_RX_s-a`, `single-alarm-Analog_Duration_of_RX_s-b`, ... 265 in all |
 | Analog Duration of TX[s] | n43 + 52: 1 ... 255 = `1`, `2` ... `255` | sure | window | 255 | `single-alarm-Analog_Duration_of_TX_s-a`, `single-alarm-Analog_Duration_of_TX_s-b`, ... 265 in all |
 | Analog ENI Type Select | n43 + 49: 0 = `None`, 1 = `DTMF`, 2 = `5Tone` | sure | window | 3 | `single-alarm-Analog_ENI_Type_Select-a`, `single-alarm-Analog_ENI_Type_Select-b`, `single-alarm-Analog_Emergency_ID-a`, ... 38 in all |
-| Analog Emergency Alarm | n43 + 48: 0 = `Alarm`, 1 = `Transpond+Background`, 2 = `Transpond+Alarm`, 3 = `Both` | sure | window | 4 | `single-alarm-Analog_Duration_of_RX_s-a`, `single-alarm-Analog_Duration_of_RX_s-b`, `single-alarm-Analog_Duration_of_TX_s-a`, ... 358 in all |
+| Analog Emergency Alarm | n43 + 48: 0 = `Alarm`, 1 = `Transpond+Backgound`, 2 = `Transpond+Alarm`, 3 = `Both` | sure | window | 4 | `single-alarm-Analog_Duration_of_RX_s-a`, `single-alarm-Analog_Duration_of_RX_s-b`, `single-alarm-Analog_Duration_of_TX_s-a`, ... 358 in all |
 | Analog Emergency Channel | n43 + 54, 2 bytes: a line number of list Channel, less 1; shown is column "Channel Name" of that line; offered are only lines whose Channel Type begins with `A`, without lines 4001 and 4002; a line that doesn't exist or isn't offered: the first line that is offered; an empty list: an empty box | sure | window | 7 | `single-alarm-Analog_Emergency_Channel-a`, `single-alarm-Analog_Emergency_Channel-b`, ... 24 in all |
 | Analog Emergency Cycle | n43 + 57: 0 = `Continuous`, 1 ... 255 = `1`, `2` ... `255` | sure | window | 256 | `single-alarm-Analog_Emergency_Cycle-a`, `single-alarm-Analog_Emergency_Cycle-b`, ... 266 in all |
 | Analog Emergency ENI Send Select | n43 + 56: 0 = `Assigned Channel`, 1 = `Selected Channel` | sure | window | 2 | `single-alarm-Analog_Emergency_Channel-a`, `single-alarm-Analog_Emergency_Channel-b`, `single-alarm-Analog_Emergency_ENI_Send_Select-a`, ... 88 in all |
@@ -1339,7 +1339,7 @@ nothing known
 | Digital Call Type | n43 + 70: 0 = `Private Call`, 1 = `Group Call`, 2 = `All Call` | sure | window | 3 | `single-alarm-Digital_Call_Type-a`, `single-alarm-Digital_Call_Type-b`, ... 65 in all |
 | Digital Duration of RX[s] | n43 + 63: 1 ... 255 = `1`, `2` ... `255` | sure | window | 255 | `single-alarm-Digital_Duration_of_RX_s-a`, `single-alarm-Digital_Duration_of_RX_s-b`, ... 266 in all |
 | Digital Duration of TX[s] | n43 + 62: 1 ... 255 = `1`, `2` ... `255` | sure | window | 255 | `single-alarm-Digital_Duration_of_TX_s-a`, `single-alarm-Digital_Duration_of_TX_s-b`, ... 266 in all |
-| Digital Emergency Alarm | n43 + 58: 0 = `Alarm`, 1 = `Transpond+Background`, 2 = `Transpond+NoLocalAlarm`, 3 = `Transpond+LocalAlarm` | sure | window | 4 | `single-alarm-Digital_Emergency_Alarm-a`, `single-alarm-Digital_Emergency_Alarm-b`, ... 65 in all |
+| Digital Emergency Alarm | n43 + 58: 0 = `Alarm`, 1 = `Transpond+Backgound`, 2 = `Transpond+NoLocalAlarm`, 3 = `Transpond+LocalAlarm` | sure | window | 4 | `single-alarm-Digital_Emergency_Alarm-a`, `single-alarm-Digital_Emergency_Alarm-b`, ... 65 in all |
 | Digital Emergency Channel | n43 + 59, 2 bytes: a line number of list Channel, less 1; shown is column "Channel Name" of that line; offered are only lines whose Channel Type begins with `D`, without lines 4001 and 4002; a line that doesn't exist or isn't offered: unknown; an empty list: an empty box | sure | window | 12 | `single-alarm-Digital_Emergency_Channel-a`, `single-alarm-Digital_Emergency_Channel-b`, ... 42 in all |
 | Digital Emergency Cycle | n43 + 65: 0 = `Continuous`, 1 ... 255 = `1`, `2` ... `255` | sure | window | 256 | `single-alarm-Digital_Emergency_Cycle-a`, `single-alarm-Digital_Emergency_Cycle-b`, ... 266 in all |
 | Digital Emergency ENI Send Select | n43 + 64: 0 = `Assigned Channel`, 1 = `Selected Channel` | sure | window | 2 | `single-alarm-Digital_Emergency_Channel-a`, `single-alarm-Digital_Emergency_Channel-b`, `single-alarm-Digital_Emergency_ENI_Send_Select-a`, ... 98 in all |
@@ -1727,7 +1727,7 @@ Fields of the window:
 | field | where and how | how sure | judged by | values seen | samples that show it |
 |---|---|---|---|---|---|
 | Information Decoding Response | n7 + 2: 0 = `None`, 1 = `Beep Tone`, 2 = `Beep Tone & Respond` | sure | window | 5 | `single-5tone-Information_Decoding_Response-a`, `single-5tone-Information_Decoding_Response-b`, ... 17 in all |
-| Information Function Name | depends on n7 + 1 (5Tone Setting: Information Function Option): 0: the text n9, which is empty in all samples (if it isn't: unknown); 1: the text n9; 2: the text n9; 3: the text n9; 4: the text n9; 5: the text n9; 6: the text n8 | sure | window | 78 | `single-5tone-Information_Function_Name-a`, `single-5tone-Information_Function_Name-b`, ... 32 in all |
+| Information Function Name | depends on n7 + 1 (5Tone Setting: Information Function Option): 0: the text n9, which is empty in all samples (if it isn't: unknown); 1: the text n9; 2: the text n9; 3: the text n9; 4: the text n9; 5: the text n9; 6: always an empty text | sure | window | 78 | `single-5tone-Information_Function_Name-a`, `single-5tone-Information_Function_Name-b`, ... 32 in all |
 | Information Function Option | n7 + 1: 0 = `Squelch Off`, 1 = `Call All`, 2 = `Emergency Alarm`, 3 = `Remotely Kill`, 4 = `Remotely Stun`, 5 = `Remotely Wake Up`, 6 = `Msg Group` | sure | window | 7 | `single-5tone-Information_Function_Name-a`, `single-5tone-Information_Function_Name-b`, `single-5tone-Information_Function_Option-a`, ... 45 in all |
 | Information ID | the text n8 | sure | window | 56 | `single-5tone-Information_Decoding_Response-a`, `single-5tone-Information_Decoding_Response-b`, `single-5tone-Information_Function_Name-a`, ... 52 in all |
 
@@ -1790,6 +1790,8 @@ Fields of the window:
 
 Part n55, records of n56. At most 24 records in a sample; highest line in a sample: 24. Number of the line: n56 + 0, less 1. The CPS exports these lines even if they aren't in the file, with texts of its own: line 1: `1`, `Menu`, `SMS`, `Analog`, `Off`, (empty), (as for a line that is there, see below), (empty), `Off`, `0`; line 2: `2`, `Menu`, `New SMS`, `Analog`, `Off`, (empty), (as for a line that is there, see below), (empty), `Off`, `0`; line 3: `3`, `Menu`, `Hot Text`, `Analog`, `Off`, (empty), (as for a line that is there, see below), (empty), `Off`, `0`; line 4: `4`, `Menu`, `Received SMS`, `Analog`, `Off`, (empty), (as for a line that is there, see below), (empty), `Off`, `0`; line 5: `5`, `Menu`, `Send SMS`, `Analog`, `Off`, (empty), (as for a line that is there, see below), (empty), `Off`, `0`; line 6: `6`, `Menu`, `Contact List`, `Analog`, `Off`, (empty), (as for a line that is there, see below), (empty), `Off`, `0`; line 7: `7`, `Menu`, `Manual Dial`, `Analog`, `Off`, (empty), (as for a line that is there, see below), (empty), `Off`, `0`; line 8: `8`, `Menu`, `Call Log`, `Analog`, `Off`, (empty), (as for a line that is there, see below), (empty), `Off`, `0`; line 9: `9`, `Menu`, `Dialed Call`, `Analog`, `Off`, (empty), (as for a line that is there, see below), (empty), `Off`, `0`; line 10: `10`, `Menu`, `Received Call`, `Analog`, `Off`, (empty), (as for a line that is there, see below), (empty), `Off`, `0`; line 11: `11`, `Menu`, `Missed Call`, `Analog`, `Off`, (empty), (as for a line that is there, see below), (empty), `Off`, `0`; line 12: `12`, `Menu`, `Zone`, `Analog`, `Off`, (empty), (as for a line that is there, see below), (empty), `Off`, `0`; line 13: `13`, `Menu`, `Radio Set`, `Analog`, `Off`, (empty), (as for a line that is there, see below), (empty), `Off`, `0`; line 14: `14`, `Menu`, `SMS`, `Analog`, `Off`, (empty), (as for a line that is there, see below), (empty), `Off`, `0`; line 15: `15`, `Menu`, `New SMS`, `Analog`, `Off`, (empty), (as for a line that is there, see below), (empty), `Off`, `0`; line 16: `16`, `Menu`, `Hot Text`, `Analog`, `Off`, (empty), (as for a line that is there, see below), (empty), `Off`, `0`; line 17: `17`, `Menu`, `Received SMS`, `Analog`, `Off`, (empty), (as for a line that is there, see below), (empty), `Off`, `0`; line 18: `18`, `Menu`, `Send SMS`, `Analog`, `Off`, (empty), (as for a line that is there, see below), (empty), `Off`, `0`; line 19: `19`, `Menu`, `Contact List`, `Analog`, `Off`, (empty), (as for a line that is there, see below), (empty), `Off`, `0`; line 20: `20`, `Menu`, `Manual Dial`, `Analog`, `Off`, (empty), (as for a line that is there, see below), (empty), `Off`, `0`; line 21: `21`, `Menu`, `Call Log`, `Analog`, `Off`, (empty), (as for a line that is there, see below), (empty), `Off`, `0`; line 22: `22`, `Menu`, `Dialed Call`, `Analog`, `Off`, (empty), (as for a line that is there, see below), (empty), `Off`, `0`; line 23: `23`, `Menu`, `Received Call`, `Analog`, `Off`, (empty), (as for a line that is there, see below), (empty), `Off`, `0`; line 24: `24`, `Menu`, `Missed Call`, `Analog`, `Off`, (empty), (as for a line that is there, see below), (empty), `Off`, `0`.
 
+**The lines that aren't in the file, in the words of the window:** Hot Key: Mode `Menu` (the words of the export, which the pictures show too); Hot Key: Menu `SMS` or `New SMS` or `Hot Text` or `Received SMS` or `Send SMS` or `Contact List` or `Manual Dial` or `Call Log` or `Dialed Call` or `Received Call` or `Missed Call` or `Zone` or `Radio Set` (the words of the export, which the pictures show too); Hot Key: Call Type `Analog` (the words of the export, which the pictures show too); Hot Key: Call Object `Off` (the words of the export, which the pictures show too); Hot Key: Digi Call Type `Off` (as in the pictures); Hot Key: Content `Off` (as in the pictures).
+
 Export:
 
 | column | name | where and how | how sure | values seen |
@@ -1813,12 +1815,14 @@ Fields of the window:
 | Menu | n56 + 2: 0 = `Off`, 1 = `SMS`, 2 = `New SMS`, 3 = `Hot Text`, 4 = `Received SMS`, 5 = `Send SMS`, 6 = `Contact List`, 7 = `Manual Dial`, 8 = `Call Log`, 9 = `Dialed Call`, 10 = `Received Call`, 11 = `Missed Call`, 12 = `Zone`, 13 = `Radio Set` | sure | export, column "Menu" | 14 | all exports of the list |
 | Call Type | n56 + 3: 0 = `Off`, 1 = `Analog`, 2 = `Digital` | sure | export, column "Call Type" | 3 | all exports of the list |
 | Call Object | depends on n56 + 3: 0: always `Off`; 1: n56 + 4: 0 = `Off`, 1 ... 4 = `QuickCall 1`, `QuickCall 2` ... `QuickCall 4`; 2: n56 + 4, 2 bytes: a line number of list ContactTalkGroups; shown is column "Name"; 0 = `Off` | sure | export, column "Call Object" | 58 | all exports of the list |
-| Digi Call Type | n56 + 6: 0 = `Off`, 1 = `Group Call`, 2 = `Person Call`, 3 = `All Call`, 4 = `Hot Text`, 5 = `Call Tip`, 6 = `State Information` | sure | export, column "Content" | 7 | all exports of the list |
-| Content | n56 + 7: number | sure | export, column "" | 4 | all exports of the list |
+| Digi Call Type | n56 + 6: 0 = `Off`, 1 = `Group Call`, 2 = `Person Call`, 3 = `All Call`, 4 = `Hot Text`, 5 = `Call Tip`, 6 = `State Information`. **What the box shows depends on another setting.** It shows just this for: `Off` and `Hot Text` and `Call Tip` and `State Information` always; `Group Call` and `Person Call` and `All Call` if Hot Key: Call Object in n56 + 4, 2 bytes is not 0 (Off). It shows **`Off`** instead of `Group Call` if Hot Key: Call Object in n56 + 4, 2 bytes is 0 (Off). Else: unknown | sure | window, column "Content" (other words than the window) | 7 | all exports of the list |
+| Content | depends on n56 + 6 (Hot Key: Digi Call Type): 0: n56 + 7: 0 = `Off`; 1: n56 + 7: 0 = `Off`; 2: n56 + 7: 0 = `Off`; 3: n56 + 7: 0 = `Off`; 4: n56 + 7: a line number of list PrefabricatedSMS; shown is column "Text"; 0 = `Off`; 5: n56 + 7: 0 = `Off`; 6: n56 + 7: a line number of list HotKey_State; shown is column "State Content"; 0 = `Off` | sure | window, column "" (other words than the window) | 4 | all exports of the list |
 
 ### Channel
 
 Part n57, records of n58 + n59 + n60. At most 4002 records in a sample; highest line in a sample: 4002. Number of the line: n58 + 0, 2 bytes, less 1.
+
+**No picture shows the window for lines 4001 and 4002 (Channel VFO A and B).** What is given for them is taken over from the other channels: the same codes stand in the same bytes, and the export writes them in the same way.
 
 Export:
 
@@ -1882,9 +1886,9 @@ Fields of the window:
 
 | field | where and how | how sure | judged by | values seen | samples that show it |
 |---|---|---|---|---|---|
-| 2TONE Decode | n60 + 0: number | sure | export, column "2TONE Decode" | 3 | `single-channel-2TONE_Decode-a`, `single-channel-2TONE_Decode-b`, ... 17 in all |
-| 2Tone ID | n58 + 37: number + 1 | sure | export, column "2Tone ID" | 4 | `single-channel-2Tone_ID-a`, `single-channel-2Tone_ID-b`, ... 18 in all |
-| 5Tone ID | n58 + 38: number + 1 | sure | export, column "5Tone ID" | 6 | `single-channel-5Tone_ID-a`, `single-channel-5Tone_ID-b`, ... 20 in all |
+| 2TONE Decode | n60 + 0: a line number of list 2Tone decode; shown is the number of the line; a line that doesn't exist: the first line that is there; an empty list: an empty box | sure | window, column "2TONE Decode" (other words than the window) | 3 | `single-channel-2TONE_Decode-a`, `single-channel-2TONE_Decode-b`, ... 17 in all |
+| 2Tone ID | n58 + 37: a line number of list 2ToneEncode, less 1; shown is the number of the line; a line that doesn't exist: unknown; an empty list: an empty box | sure | window, column "2Tone ID" (other words than the window) | 4 | `single-channel-2Tone_ID-a`, `single-channel-2Tone_ID-b`, ... 18 in all |
+| 5Tone ID | n58 + 38: a line number of list 5ToneEncode, less 1; shown is the number of the line; a line that doesn't exist: unknown; an empty list: an empty box | sure | window, column "5Tone ID" (other words than the window) | 6 | `single-channel-5Tone_ID-a`, `single-channel-5Tone_ID-b`, ... 20 in all |
 | AES Digital Encryption | n58 + 45: 0 = `Off`; else the line of table AES Encryption Code; shown is its "Encryption Id"; lines with number 0 aren't offered | sure | window | 4 | `single-channel-AES_Digital_Encryption-a`, `single-channel-AES_Digital_Encryption-b`, ... 57 in all |
 | APRS RX | n58 + 44: 1 = ticked, 0 = not ticked | sure | export, column "APRS RX" | 2 | `single-channel-APRS_RX-a`, `single-channel-APRS_RX-b`, ... 18 in all |
 | APRS Report Type | n60 + 5: 0 = `Off`, 1 = `Analog`, 2 = `Digital` | sure | export, column "APRS Report Type" | 3 | `single-channel-APRS_Report_Type-a`, `single-channel-APRS_Report_Type-b`, `single-channel-Analog_APRS_PTT_Mode-a`, ... 104 in all |
@@ -1904,9 +1908,9 @@ Fields of the window:
 | Compander | n60 + 13: 1 = ticked, 0 = not ticked | sure | window | 2 | `single-channel-Compander-a`, `single-channel-Compander-b`, ... 18 in all |
 | Correct Frequency[Hz] | n60 + 7: number x 10 | sure | export, column "Correct Frequency[Hz]" | 23 | `single-channel-Correct_Frequency_Hz-a`, `single-channel-Correct_Frequency_Hz-b`, ... 12 in all |
 | Custom CTCSS | n58 + 26, 2 bytes: number x 1/10, written with 1 decimals | sure | export, column "Custom CTCSS" | 22 | `single-channel-Custom_CTCSS-a`, `single-channel-Custom_CTCSS-b`, ... 14 in all |
-| Custom Scrambler | n60 + 12: 0 ... 28 = `1.3k`, `1.4k` ... `4.1k` | sure | window | 29 | `single-channel-Custom_Scrambler-a`, `single-channel-Custom_Scrambler-b`, ... 35 in all |
-| DMR MODE | n60 + 17: 0 = `DMO/simplex`, 1 = `Repeater`, 2 = `DCDM/Double Slot`, 3 = `DCDM TS split` | sure | export, column "DMR MODE" (other words than the window) | 4 | `single-channel-DMR_MODE-a`, `single-channel-DMR_MODE-b`, ... 73 in all |
-| DTMF ID | n58 + 39: number + 1 | sure | export, column "DTMF ID" | 6 | `single-channel-DTMF_ID-a`, `single-channel-DTMF_ID-b`, ... 13 in all |
+| Custom Scrambler | n60 + 12: 0 ... 6 = `1.3k`, `1.4k` ... `1.9k`, 7 = `2k`, 8 ... 16 = `2.1k`, `2.2k` ... `2.9k`, 17 = `3k`, 18 ... 26 = `3.1k`, `3.2k` ... `3.9k`, 27 = `4k`, 28 = `4.1k` | sure | window | 29 | `single-channel-Custom_Scrambler-a`, `single-channel-Custom_Scrambler-b`, ... 35 in all |
+| DMR MODE | n60 + 17: 0 = `DMO/simplex`, 1 = `Repeater`, 2 = `DCDM/Double Slot`, 3 = `DCDM TS split`. **What the box shows depends on another setting.** It shows just this for: `DMO/simplex` and `DCDM/Double Slot` and `DCDM TS split` if export column "Simplex" in n60 + 2 is 1 (On); `Repeater` if export column "Simplex" in n60 + 2 is 0 (Off). It shows **`Repeater`** instead of `DMO/simplex` if export column "Simplex" in n60 + 2 is 0 (Off). Else: unknown | sure | window, column "DMR MODE" (other words than the window) | 4 | `single-channel-DMR_MODE-a`, `single-channel-DMR_MODE-b`, ... 73 in all |
+| DTMF ID | n58 + 39: a line number of list DTMFEncode, less 1; shown is the number of the line; a line that doesn't exist: unknown; an empty list: an empty box | sure | window, column "DTMF ID" (other words than the window) | 6 | `single-channel-DTMF_ID-a`, `single-channel-DTMF_ID-b`, ... 13 in all |
 | DataACK Disable | n60 + 22: 1 = ticked, 0 = not ticked | sure | export, column "DataACK Disable" | 2 | `single-channel-DataACK_Disable-a`, `single-channel-DataACK_Disable-b`, ... 14 in all |
 | Decode Tone | depends on n58 + 18: see row of choices 12 | sure | export, column "CTCSS/DCS Decode" | 10 | `single-channel-Decode_Tone-a`, `single-channel-Decode_Tone-b`, ... 10 in all |
 | Digital APRS PTT Mode | n60 + 4: 0 = `Off`, 1 = `On` | sure | export, column "Digital APRS PTT Mode" | 2 | `single-channel-Digital_APRS_PTT_Mode-a`, `single-channel-Digital_APRS_PTT_Mode-b`, ... 24 in all |
@@ -1919,8 +1923,8 @@ Fields of the window:
 | Optional Signal | n58 + 36: 0 = `Off`, 1 = `DTMF`, 2 = `2Tone`, 3 = `5Tone` | sure | export, column "Optional Signal" | 4 | `single-channel-2TONE_Decode-a`, `single-channel-2TONE_Decode-b`, `single-channel-2Tone_ID-a`, ... 128 in all |
 | PTT ID | n58 + 31: 0 = `Off`, 1 = `Start`, 2 = `End`, 3 = `Start&End` | sure | export, column "PTT ID" | 4 | `single-channel-PTT_ID-a`, `single-channel-PTT_ID-b`, ... 18 in all |
 | PTT Prohibit | n58 + 15: 1 = ticked, 0 = not ticked | sure | export, column "PTT Prohibit" | 2 | `single-channel-PTT_Prohibit-a`, `single-channel-PTT_Prohibit-b`, ... 14 in all |
-| R5ToneEot | n60 + 24: number | sure | export, column "R5ToneEot" | 7 | `single-channel-R5ToneEot-a`, `single-channel-R5ToneEot-b`, ... 20 in all |
-| R5toneBot | n60 + 23: number | sure | export, column "R5toneBot" | 7 | `single-channel-R5toneBot-a`, `single-channel-R5toneBot-b`, ... 20 in all |
+| R5ToneEot | n60 + 24: a line number of list 5ToneEncode, less 1; 100 = `customize`; shown is the number of the line; a line that doesn't exist: the first line that is there; an empty list: `customize` | sure | window, column "R5ToneEot" (other words than the window) | 7 | `single-channel-R5ToneEot-a`, `single-channel-R5ToneEot-b`, ... 20 in all |
+| R5toneBot | n60 + 23: a line number of list 5ToneEncode, less 1; 100 = `customize`; shown is the number of the line; a line that doesn't exist: the first line that is there; an empty list: `customize` | sure | window, column "R5toneBot" (other words than the window) | 7 | `single-channel-R5toneBot-a`, `single-channel-R5toneBot-b`, ... 20 in all |
 | Radio ID | n58 + 30: a line number of list RadioIDList, less 1; shown is column "Name"; no such line: an empty text | sure | export, column "Radio ID" | 14 | `single-channel-Radio_ID-a`, `single-channel-Radio_ID-b`, ... 68 in all |
 | Random key | n60 + 20: 0 = `Off`, 1 = `On` | sure | window | 2 | `single-channel-Random_key-a`, `single-channel-Random_key-b`, ... 58 in all |
 | Ranging | n60 + 1: 1 = ticked, 0 = not ticked | sure | export, column "Ranging" | 2 | `single-channel-Ranging-a`, `single-channel-Ranging-b`, ... 14 in all |
@@ -1930,13 +1934,13 @@ Fields of the window:
 | SMS Confirmation | n60 + 10: 1 = ticked, 0 = not ticked | sure | export, column "SMS Confirmation" | 2 | `single-channel-SMS_Confirmation-a`, `single-channel-SMS_Confirmation-b`, ... 14 in all |
 | SMS Forbid | n60 + 21: 0 = `Off`, 1 = `On` | sure | window | 2 | `single-channel-SMS_Forbid-a`, `single-channel-SMS_Forbid-b`, ... 61 in all |
 | Scan List | n58 + 34: a line number of list ScanList, less 1; shown is column "Scan List Name"; 255 = `None`; no such line: `None` | sure | export, column "Scan List" | 25 | `single-channel-Scan_List-a`, `single-channel-Scan_List-b`, ... 73 in all |
-| Scrambler Set | n60 + 11: 0 = `Off`, 1 ... 9 = `3.3k`, `3.2k` ... `2.5k`, 10 = `4.095k`, 11 = `3.458k`, 12 = `customize` | sure | window | 13 | `single-channel-Custom_Scrambler-a`, `single-channel-Custom_Scrambler-b`, `single-channel-Scrambler_Set-a`, ... 98 in all |
+| Scrambler Set | n60 + 11: 0 = `Off`, 1 = `3.3k`, 2 = `3.2k`, 3 = `3.1k`, 4 = `3k`, 5 ... 9 = `2.9k`, `2.8k` ... `2.5k`, 10 = `4.095k`, 11 = `3.458k`, 12 = `customize` | sure | window | 13 | `single-channel-Custom_Scrambler-a`, `single-channel-Custom_Scrambler-b`, `single-channel-Scrambler_Set-a`, ... 98 in all |
 | Send Talker Alias | n60 + 26: 1 = ticked, 0 = not ticked | sure | export, column "Send Talker Alias" | 2 | `single-channel-Send_Talker_Alias-a`, `single-channel-Send_Talker_Alias-b`, ... 13 in all |
 | Slot | n58 + 41: 0 = `Slot1`, 1 = `Slot2` | sure | export, column "Slot" (other words than the window) | 2 | `single-channel-Slot-a`, `single-channel-Slot-b`, ... 69 in all |
-| Squelch Mode | n58 + 33: 0 = `Carrier`, 1 = `CTCSS/DCS`, 2 = `Optional Signal`, 3 = `CTC/DCS&Optional Signal`, 4 = `CTC/DCS\|Optional Signal` | sure | export, column "Squelch Mode" | 7 | `single-channel-Squelch_Mode-a`, `single-channel-Squelch_Mode-b`, ... 20 in all |
+| Squelch Mode | n58 + 33: 0 = `Carrier`, 1 = `CTCSS/DCS`, 2 = `Optional Signal`, 3 = `CTC/DCS&Optional Signal`, 4 = `CTC/DCS\|Optional Signal`. **What the box shows depends on another setting.** It shows just this for: `Carrier` always; `CTCSS/DCS` if Channel: CTCSS/DCS Decode in n58 + 18 is not 0 (Off) and Channel: Channel Type in n58 + 11 is one of 0 (A-Analog), 2 (A+D TX A), 3 (D+A TX D); `CTCSS/DCS` and `Optional Signal` and `CTC/DCS&Optional Signal` and `CTC/DCS\|Optional Signal` if Channel: CTCSS/DCS Decode in n58 + 18 is not 0 (Off) and Channel: Optional Signal in n58 + 36 is not 0 (Off). It shows **`Carrier`** instead of `CTC/DCS&Optional Signal` and `CTC/DCS\|Optional Signal` if Channel: CTCSS/DCS Decode in n58 + 18 is not 0 (Off) and Channel: Optional Signal in n58 + 36 is 0 (Off) and Channel: Channel Type in n58 + 11 is 1 (D-Digital). No picture shows `Carrier` if Channel: Optional Signal in n58 + 36 is not 0 (Off) and Channel: Channel Type in n58 + 11 is one of 1 (D-Digital), 2 (A+D TX A), 3 (D+A TX D); `Carrier` if Channel: CTCSS/DCS Decode in n58 + 18 is not 0 (Off) and Channel: Channel Type in n58 + 11 is 3 (D+A TX D); `CTCSS/DCS` and `Optional Signal` if Channel: CTCSS/DCS Decode in n58 + 18 is not 0 (Off) and Channel: Optional Signal in n58 + 36 is not 0 (Off) and Channel: Channel Type in n58 + 11 is one of 2 (A+D TX A), 3 (D+A TX D); `CTC/DCS&Optional Signal` and `CTC/DCS\|Optional Signal` if Channel: CTCSS/DCS Decode in n58 + 18 is not 0 (Off) and Channel: Optional Signal in n58 + 36 is not 0 (Off) and Channel: Channel Type in n58 + 11 is one of 1 (D-Digital), 2 (A+D TX A), 3 (D+A TX D): taken over from the pictures with the other values of the same settings. Else: unknown | sure | window, column "Squelch Mode" (other words than the window) | 7 | `single-channel-Squelch_Mode-a`, `single-channel-Squelch_Mode-b`, ... 20 in all |
 | TDMA Adaptive | n58 + 43: 1 = ticked, 0 = not ticked | sure | export, column "TDMA Adaptive" | 2 | `single-channel-TDMA_Adaptive-a`, `single-channel-TDMA_Adaptive-b`, ... 14 in all |
 | TX Interrupt | n60 + 15: 0 = `Off`, 1 = `Low priority`, 2 = `High priority` | sure | window | 3 | `single-channel-TX_Interrupt-a`, `single-channel-TX_Interrupt-b`, ... 58 in all |
-| Talk Around(Simplex) | n58 + 17: 1 = ticked, 0 = not ticked | sure | export, column "Talk Around(Simplex)" | 2 | `single-channel-Talk_Around_Simplex-a`, `single-channel-Talk_Around_Simplex-b`, ... 13 in all |
+| Talk Around(Simplex) | n58 + 17: 1 = ticked, 0 = not ticked. **What the box shows depends on another setting.** It shows just this for: a tick if Channel: DMR MODE in n60 + 17 is not 0 (DMO/simplex); a tick if Channel: Channel Type in n58 + 11 is 1 (D-Digital); no tick always. No picture shows a tick if Channel: DMR MODE in n60 + 17 is not 0 (DMO/simplex) and Channel: Channel Type in n58 + 11 is one of 2 (A+D TX A), 3 (D+A TX D): taken over from the pictures with the other values of the same settings. Else: unknown | sure | window, column "Talk Around(Simplex)" (other words than the window) | 2 | `single-channel-Talk_Around_Simplex-a`, `single-channel-Talk_Around_Simplex-b`, ... 13 in all |
 | Transmit Frequency | A (n58 + 2, 4 bytes: number x 1/100000, written with 5 decimals) plus or minus B (n58 + 7, 4 bytes: number x 1/100000, written with 5 decimals); sign: n58 + 6: 0 = `0`, 1 = `+`, 2 = `-`; 0 = just A. Written with 5 decimals | sure | export, column "Transmit Frequency" | 29 | `single-channel-Transmit_Frequency-a`, `single-channel-Transmit_Frequency-b`, ... 20 in all |
 | Transmit Power | n58 + 12: 0 = `Low`, 1 = `Mid`, 2 = `High`, 3 = `Turbo` | sure | export, column "Transmit Power" | 4 | `single-channel-Transmit_Power-a`, `single-channel-Transmit_Power-b`, ... 65 in all |
 | Work Alone | n58 + 46: 1 = ticked, 0 = not ticked | sure | export, column "Work Alone" | 2 | `single-channel-Work_Alone-a`, `single-channel-Work_Alone-b`, ... 14 in all |
@@ -1986,7 +1990,7 @@ Fields of the window:
 | field | where and how | how sure | judged by | values seen | samples that show it |
 |---|---|---|---|---|---|
 | A Channel | n67 + 0, 2 bytes: a line number of list Channel, less 1; shown is column "Channel Name" | sure | export, column "A Channel" | 29 | `single-zone-A_Channel-a`, `single-zone-A_Channel-b`, ... 71 in all |
-| B Channel | n67 + 2, 2 bytes: a line number of list Channel, less 1; shown is column "Channel Name"; no such line: an empty text | sure | export, column "" | 29 | `single-zone-B_Channel-a`, `single-zone-B_Channel-b`, ... 69 in all |
+| B Channel | n67 + 2, 2 bytes: a line number of list Channel, less 1; shown is column "Channel Name"; no such line: the first of the members in n66, 2 bytes each: a line number of list Channel, less 1; shown is column "Channel Name" of each in their order, with `\|` between; no such line: an empty text | sure | window, column "" (other words than the window) | 29 | `single-zone-B_Channel-a`, `single-zone-B_Channel-b`, ... 69 in all |
 | Zone Hide | n70 + 0: 1 = ticked, 0 = not ticked | sure | export, column "Zone Hide" | 2 | `single-zone-Zone_Hide-a`, `single-zone-Zone_Hide-b`, ... 10 in all |
 | Zone Name | the text n68 | sure | export, column "Zone Name" | 35 | `single-zone-Zone_Name-a`, `single-zone-Zone_Name-b`, ... 19 in all |
 
@@ -2070,7 +2074,7 @@ Fields of the window:
 
 | field | where and how | how sure | judged by | values seen | samples that show it |
 |---|---|---|---|---|---|
-| Call Alert | n81 + 5, bits c0: 0 = `None`, 64 = `Ring`, 128 = `Online Alert` | sure | export, column "Call Alert" | 4 | `sweep-contact-private-alert-1`, `sweep-contact-private-alert-3`, `sweep-windows-002`, ... 43 in all |
+| Call Alert | n81 + 5, bits c0: 0 = `None`, 64 = `Ring`, 128 = `Online Alert`. **What the box shows depends on another setting.** It shows just this for: `None` always; `Ring` and `Online Alert` if Contact/Talk Groups: Call Type in n81 + 5, bits 30 is 0 (Private Call). It shows **`None`** instead of `Online Alert` if Contact/Talk Groups: Call Type in n81 + 5, bits 30 is 16 (Group Call). Else: unknown | sure | window, column "Call Alert" (other words than the window) | 4 | `sweep-contact-private-alert-1`, `sweep-contact-private-alert-3`, `sweep-windows-002`, ... 43 in all |
 | Call Type | n81 + 5, bits 30: 0 = `Private Call`, 16 = `Group Call`, 32 = `All Call` | sure | export, column "Call Type" | 3 | `single-contact-Call_Type-a`, ... 43 in all |
 | Name | text 1 of the packed texts n82 | sure | export, column "Name" | 36 | `single-contact-Name-a`, `single-contact-Name-b`, ... 23 in all |
 | TG/DMR ID | n81 + 0, 3 bytes: number | sure | export, column "Radio ID" | 19 | `single-contact-TG_DMR_ID-a`, `single-contact-TG_DMR_ID-b`, ... 12 in all |
@@ -2098,7 +2102,7 @@ Fields of the window:
 
 | field | where and how | how sure | judged by | values seen | samples that show it |
 |---|---|---|---|---|---|
-| Call Alert | n84 + 5, bits c0: 0 = `None`, 64 = `Ring`, 128 = `Online Alert`; `Online Alert` turns into `Online Reminder` if the line is in Friend List | sure | export, column "Call Alert" | 4 | `single-digital-Call_Alert-a`, `single-digital-Call_Alert-b`, ... 62 in all |
+| Call Alert | n84 + 5, bits c0: 0 = `None`, 64 = `Ring`, 128 = `Online Alert`; `Online Alert` turns into `Online Reminder` if the line is in Friend List. **What the box shows depends on another setting.** It shows just this for: `None` always; `Ring` and `Online Alert` and `Online Reminder` if Digital Contact List 1: Call Type in n84 + 5, bits 30 is 0 (Private Call). It shows **`None`** instead of `Online Alert` if Digital Contact List 1: Call Type in n84 + 5, bits 30 is 16 (Group Call). Else: unknown | sure | window, column "Call Alert" (other words than the window) | 4 | `single-digital-Call_Alert-a`, `single-digital-Call_Alert-b`, ... 62 in all |
 | Call Type | n84 + 5, bits 30: 0 = `Private Call`, 16 = `Group Call`, 32 = `All Call` | sure | export, column "Call Type" | 3 | `single-digital-Call_Type-a`, ... 44 in all |
 | City | text 2 of the packed texts n85 | sure | export, column "City" | 35 | `single-digital-City-a`, `single-digital-City-b`, ... 19 in all |
 | Country | text 5 of the packed texts n85 | sure | export, column "Country" | 35 | `single-digital-Country-a`, `single-digital-Country-b`, ... 19 in all |
@@ -2210,7 +2214,7 @@ Fields of the window:
 | field | where and how | how sure | judged by | values seen | samples that show it |
 |---|---|---|---|---|---|
 | Response | n102 + 5: 0 = `None`, 1 = `Beep Tone`, 2 = `Beep Tone & Respond` | sure | window | 3 | `cell-2tone-decode-answer-1`, `cell-2tone-decode-answer-2`, `cell-2tone-decode-answer-9`, ... 17 in all |
-| 2nd Tone Frequency[Hz] | n102 + 3, 2 bytes: number x 1/10, written with 1 decimals | sure | window | 84 | `cell-2tone-decode-second-1`, `cell-2tone-decode-second-2`, `cell-2tone-decode-second-9`, ... 17 in all |
+| 2nd Tone Frequency[Hz] | n102 + 3, 2 bytes: number x 1/10, written with 1 decimals; 0 = an empty text | sure | window | 84 | `cell-2tone-decode-second-1`, `cell-2tone-decode-second-2`, `cell-2tone-decode-second-9`, ... 17 in all |
 | Name | the text n103 | sure | window | 84 | `cell-2tone-decode-name-1`, `cell-2tone-decode-name-2`, `cell-2tone-decode-name-9`, ... 17 in all |
 | 1st Tone Frequency[Hz] | n102 + 1, 2 bytes: number x 1/10, written with 1 decimals | sure | window | 85 | `cell-2tone-decode-answer-1`, `cell-2tone-decode-answer-2`, `cell-2tone-decode-answer-9`, ... 29 in all |
 
@@ -2260,6 +2264,8 @@ Fields of the window:
 ### AMAir
 
 Part n123, records of n124. At most 101 records in a sample; highest line in a sample: 101. Number of the line: n124 + 0, less 1. 16 bytes for each record stand in a row of its own, part n125. They hold a text up to the first 0; behind it there are only zeros in all samples. Record 101 is in every file, though the CPS neither shows nor exports it (unknown what it is for). The CPS exports these lines even if they aren't in the file, with texts of its own: line 1: `1`, `108.0000`, `1`, (as for a line that is there, see below).
+
+**The lines that aren't in the file, in the words of the window:** AM Air: Frequency[MHz] `108.00000` (the words of the window are taken over from the other lines of the list (single-am-Frequency_MHz-a, single-am-Frequency_MHz-b): no picture shows such a line); AM Air: Name unknown (no picture shows such a line); AM Air: Scan `Add` (the words of the window are taken over from the other lines of the list (single-am-Scan-a, single-am-Scan-b): no picture shows such a line).
 
 Export:
 
@@ -2484,19 +2490,19 @@ Fields of the window:
 
 | field | where and how | step | how sure | judged by | values seen | samples that show it |
 |---|---|---|---|---|---|---|
-| East or West | n127 + 9: 0 = `E`, 1 = `W` | 12 | sure | export | 2 | `single-gpsroam-East_or_West-a`, `single-gpsroam-East_or_West-b`, ... 61 in all |
-| Latitude Degree | n127 + 2: 0 ... 90 = `0`, `1` ... `90` | 12 | sure | export | 91 | `single-gpsroam-Latitude_Degree-a`, `single-gpsroam-Latitude_Degree-b`, ... 266 in all |
-| Latitude Minute | n127 + 3, 2 bytes: each a number of 2 figures, with `.` between | 12 | sure | export | 19 | `single-gpsroam-Latitude_Minute-a`, `single-gpsroam-Latitude_Minute-b`, ... 12 in all |
-| Longtitude Degree | n127 + 6: 0 ... 180 = `0`, `1` ... `180` | 12 | sure | export | 181 | `single-gpsroam-Longtitude_Degree-a`, `single-gpsroam-Longtitude_Degree-b`, ... 266 in all |
-| Longtitude Minute | n127 + 7, 2 bytes: each a number of 2 figures, with `.` between | 12 | sure | export | 20 | `single-gpsroam-Longtitude_Minute-a`, `single-gpsroam-Longtitude_Minute-b`, ... 12 in all |
-| North or South | n127 + 5: 0 = `N`, 1 = `S` | 12 | sure | export | 2 | `single-gpsroam-North_or_South-a`, `single-gpsroam-North_or_South-b`, ... 61 in all |
-| OnOff | n127 + 0: 0 = `Off`, 1 = `On` | 12 | sure | export | 2 | `single-gpsroam-OnOff-a`, `single-gpsroam-OnOff-b`, ... 61 in all |
-| Radius | n127 + 10, 2 bytes: number; if n122 + 457 is 1 (GPS/Ranging: Distance Unit: `Inch System`) the window shows it times 10000/3048, rounded to a whole number, and the export shows it as it is | 12 | sure | export | 9 | `single-gpsroam-Radius-a`, `single-gpsroam-Radius-b`, ... 8 in all |
-| Zone | n127 + 1: number | 12 | sure | export | 3 | `single-gpsroam-Zone-a`, ... 39 in all |
-| East or West | n127 + 9: 0 = `E`, 1 = `W` | 12 | sure | export | 2 | `single-gpsdeg-East_or_West-a`, `single-gpsdeg-East_or_West-b`, ... 61 in all |
-| Latitude Degree | n127 + 2: whole degrees d, n127 + 3: whole minutes m, n127 + 4: hundredths of a minute h; shown is d + (m + h/100)/60 with 5 decimals | 12 | sure | export | 20 | `single-gpsdeg-Latitude_Degree-a`, `single-gpsdeg-Latitude_Degree-b`, ... 12 in all |
-| Longtitude Degree | n127 + 6: whole degrees d, n127 + 7: whole minutes m, n127 + 8: hundredths of a minute h; shown is d + (m + h/100)/60 with 5 decimals | 12 | sure | export | 20 | `single-gpsdeg-Longtitude_Degree-a`, `single-gpsdeg-Longtitude_Degree-b`, ... 12 in all |
-| North or South | n127 + 5: 0 = `N`, 1 = `S` | 12 | sure | export | 2 | `single-gpsdeg-North_or_South-a`, `single-gpsdeg-North_or_South-b`, ... 61 in all |
+| East or West | n127 + 9: 0 = `E`, 1 = `W` | 12 | sure | export, column "East or West" (other words than the window) | 2 | `single-gpsroam-East_or_West-a`, `single-gpsroam-East_or_West-b`, ... 61 in all |
+| Latitude Degree | n127 + 2: 0 ... 90 = `0`, `1` ... `90` | 12 | sure | export, column "Latitude Degree" | 91 | `single-gpsroam-Latitude_Degree-a`, `single-gpsroam-Latitude_Degree-b`, ... 266 in all |
+| Latitude Minute | n127 + 3, 2 bytes: each a number of 2 figures, with `.` between | 12 | sure | export, column "Latitude Minute" and "Latitude Minute1" (other words than the window) | 19 | `single-gpsroam-Latitude_Minute-a`, `single-gpsroam-Latitude_Minute-b`, ... 12 in all |
+| Longtitude Degree | n127 + 6: 0 ... 180 = `0`, `1` ... `180` | 12 | sure | export, column "Longtitude Degree" | 181 | `single-gpsroam-Longtitude_Degree-a`, `single-gpsroam-Longtitude_Degree-b`, ... 266 in all |
+| Longtitude Minute | n127 + 7, 2 bytes: each a number of 2 figures, with `.` between | 12 | sure | export, column "Longtitude Minute" and "Longtitude Minute1" (other words than the window) | 20 | `single-gpsroam-Longtitude_Minute-a`, `single-gpsroam-Longtitude_Minute-b`, ... 12 in all |
+| North or South | n127 + 5: 0 = `N`, 1 = `S` | 12 | sure | export, column "North or South" (other words than the window) | 2 | `single-gpsroam-North_or_South-a`, `single-gpsroam-North_or_South-b`, ... 61 in all |
+| OnOff | n127 + 0: 0 = `Off`, 1 = `On` | 12 | sure | export, column "OnOff" (other words than the window) | 2 | `single-gpsroam-OnOff-a`, `single-gpsroam-OnOff-b`, ... 61 in all |
+| Radius | n127 + 10, 2 bytes: number; if n122 + 457 is 1 (GPS/Ranging: Distance Unit: `Inch System`) the window shows it times 10000/3048, rounded to a whole number, and the export shows it as it is | 12 | sure | export, column "Radius(Meter)" (other words than the window) | 9 | `single-gpsroam-Radius-a`, `single-gpsroam-Radius-b`, ... 8 in all |
+| Zone | n127 + 1: a line number of list Zone, less 1; shown is column "Zone Name" of that line; a line that doesn't exist: an empty box; an empty list: an empty box | 12 | sure | window, column "Zone" (other words than the window) | 3 | `single-gpsroam-Zone-a`, ... 39 in all |
+| East or West | n127 + 9: 0 = `E`, 1 = `W` | 12 | sure | export, column "East or West" (other words than the window) | 2 | `single-gpsdeg-East_or_West-a`, `single-gpsdeg-East_or_West-b`, ... 61 in all |
+| Latitude Degree | n127 + 2: whole degrees d, n127 + 3: whole minutes m, n127 + 4: hundredths of a minute h; shown is d + (m + h/100)/60 with 5 decimals | 12 | sure | export, column "Latitude Degree" and "Latitude Minute" and "Latitude Minute1" (other words than the window) | 20 | `single-gpsdeg-Latitude_Degree-a`, `single-gpsdeg-Latitude_Degree-b`, ... 12 in all |
+| Longtitude Degree | n127 + 6: whole degrees d, n127 + 7: whole minutes m, n127 + 8: hundredths of a minute h; shown is d + (m + h/100)/60 with 5 decimals | 12 | sure | export, column "Longtitude Degree" and "Longtitude Minute" and "Longtitude Minute1" (other words than the window) | 20 | `single-gpsdeg-Longtitude_Degree-a`, `single-gpsdeg-Longtitude_Degree-b`, ... 12 in all |
+| North or South | n127 + 5: 0 = `N`, 1 = `S` | 12 | sure | export, column "North or South" (other words than the window) | 2 | `single-gpsdeg-North_or_South-a`, `single-gpsdeg-North_or_South-b`, ... 61 in all |
 
 ### HotKey_QuickCall
 
@@ -2530,7 +2536,7 @@ Fields of the window:
 | field | where and how | step | how sure | judged by | values seen | samples that show it |
 |---|---|---|---|---|---|---|
 | Encryption ID | n127 + 385, 10 bytes: letters; a shorter text was filled up in front with byte 30 and is shown with them | 11 | sure | as typed | 44 | `single-arc4-Encryption_ID-a`, `single-arc4-Encryption_ID-b`, ... 15 in all |
-| No. | n127 + 384: number | 11 | sure | window | 41 | `single-arc4-No-a`, `single-arc4-No-b`, ... 16 in all |
+| No. | n127 + 384: number; 0 = `Off` | 11 | sure | window | 41 | `single-arc4-No-a`, `single-arc4-No-b`, ... 16 in all |
 
 ## Long rows of choices
 
@@ -2970,7 +2976,8 @@ A reader has to give these as unknown, not guess them. This is the whole list: w
 | Hot Key: Menu | if the code in n56 + 2 isn't one of those given |
 | Hot Key: Call Type | if the code in n56 + 3 isn't one of those given |
 | Hot Key: Call Object | if n56 + 3 has none of the codes 0, 1, 2; if the code in n56 + 4 isn't one of those given; if it names a line that doesn't exist in list ContactTalkGroups |
-| Hot Key: Digi Call Type | if the code in n56 + 6 isn't one of those given |
+| Hot Key: Digi Call Type | if it has `Person Call` or `All Call` and Hot Key: Call Object in n56 + 4, 2 bytes is 0 (Off): no picture shows that; if the code in n56 + 6 isn't one of those given |
+| Hot Key: Content | if n56 + 6 (Hot Key: Digi Call Type) has none of the codes 0, 1, 2, 3, 4, 5, 6; if the code in n56 + 7 isn't one of those given; if it names a line that doesn't exist in list PrefabricatedSMS; if it names a line that doesn't exist in list HotKey_State |
 | Channel, column "Transmit Frequency" | if the code in n58 + 6 isn't one of those given |
 | Channel, column "Channel Type" | if the code in n58 + 11 isn't one of those given |
 | Channel, column "Transmit Power" | if the code in n58 + 12 isn't one of those given |
@@ -3003,6 +3010,8 @@ A reader has to give these as unknown, not guess them. This is the whole list: w
 | Channel, column "Auto Scan" | if the code in n60 + 25 isn't one of those given |
 | Channel, column "Send Talker Alias" | if the code in n60 + 26 isn't one of those given |
 | Channel, column "ex_emg_kind" | if the code in n60 + 31 isn't one of those given |
+| Channel: 2Tone ID | if it names a line of list 2ToneEncode that doesn't exist (and the list has others) |
+| Channel: 5Tone ID | if it names a line of list 5ToneEncode that doesn't exist (and the list has others) |
 | Channel: AES Digital Encryption | if it names a line of table AES Encryption Code that has no number |
 | Channel: APRS RX | if the code in n58 + 44 isn't one of those given |
 | Channel: APRS Report Type | if the code in n60 + 5 isn't one of those given |
@@ -3014,13 +3023,14 @@ A reader has to give these as unknown, not guess them. This is the whole list: w
 | Channel: Band Width | if the code in n58 + 13 isn't one of those given |
 | Channel: Busy Lock/TX Permit | if n58 + 11 has none of the codes 0, 1, 2, 3; if the code in n58 + 32 isn't one of those given |
 | Channel: CTCSS/DCS Decode | if the code in n58 + 18 isn't one of those given |
-| Channel: CTCSS/DCS Encode | if the code in n58 + 22 isn't one of those given; if n58 + 22 has none of the codes 0, 1, 2; if the code in n58 + 23 isn't one of those given; if the number in n58 + 24, 2 bytes is too large for 3 figures |
+| Channel: CTCSS/DCS Encode | if the code in n58 + 22 isn't one of those given |
 | Channel: Call Confirmation | if the code in n58 + 16 isn't one of those given |
 | Channel: Channel Type | if the code in n58 + 11 isn't one of those given |
 | Channel: Color Code | if the code in n58 + 40 isn't one of those given |
 | Channel: Compander | if the code in n60 + 13 isn't one of those given |
 | Channel: Custom Scrambler | if the code in n60 + 12 isn't one of those given |
-| Channel: DMR MODE | if the code in n60 + 17 isn't one of those given |
+| Channel: DMR MODE | if it has `Repeater` and export column "Simplex" in n60 + 2 is 1 (On): no picture shows that; if it has `DCDM/Double Slot` or `DCDM TS split` and export column "Simplex" in n60 + 2 is 0 (Off): no picture shows that; if the code in n60 + 17 isn't one of those given |
+| Channel: DTMF ID | if it names a line of list DTMFEncode that doesn't exist (and the list has others) |
 | Channel: DataACK Disable | if the code in n60 + 22 isn't one of those given |
 | Channel: Decode Tone | if n58 + 18 has none of the codes 0, 1, 2; if the code in n58 + 19 isn't one of those given; if the number in n58 + 20, 2 bytes is too large for 3 figures |
 | Channel: Digital APRS PTT Mode | if the code in n60 + 4 isn't one of those given |
@@ -3042,10 +3052,10 @@ A reader has to give these as unknown, not guess them. This is the whole list: w
 | Channel: Scrambler Set | if the code in n60 + 11 isn't one of those given |
 | Channel: Send Talker Alias | if the code in n60 + 26 isn't one of those given |
 | Channel: Slot | if the code in n58 + 41 isn't one of those given |
-| Channel: Squelch Mode | if the code in n58 + 33 isn't one of those given |
+| Channel: Squelch Mode | if it has `CTCSS/DCS` or `Optional Signal` or `CTC/DCS&Optional Signal` or `CTC/DCS\|Optional Signal` and Channel: CTCSS/DCS Decode in n58 + 18 is 0 (Off): no picture shows that; if it has `CTCSS/DCS` and Channel: Optional Signal in n58 + 36 is 0 (Off) and Channel: Channel Type in n58 + 11 is 1 (D-Digital): no picture shows that; if it has `Optional Signal` and Channel: Optional Signal in n58 + 36 is 0 (Off): no picture shows that; if it has `CTC/DCS&Optional Signal` or `CTC/DCS\|Optional Signal` and Channel: Optional Signal in n58 + 36 is 0 (Off) and Channel: Channel Type in n58 + 11 is one of 0 (A-Analog), 2 (A+D TX A), 3 (D+A TX D): no picture shows that; if the code in n58 + 33 isn't one of those given |
 | Channel: TDMA Adaptive | if the code in n58 + 43 isn't one of those given |
 | Channel: TX Interrupt | if the code in n60 + 15 isn't one of those given |
-| Channel: Talk Around(Simplex) | if the code in n58 + 17 isn't one of those given |
+| Channel: Talk Around(Simplex) | if it has a tick and Channel: DMR MODE in n60 + 17 is 0 (DMO/simplex) and Channel: Channel Type in n58 + 11 is one of 0 (A-Analog), 2 (A+D TX A), 3 (D+A TX D): no picture shows that; if the code in n58 + 17 isn't one of those given |
 | Channel: Transmit Frequency | if the code in n58 + 6 isn't one of those given |
 | Channel: Transmit Power | if the code in n58 + 12 isn't one of those given |
 | Channel: Work Alone | if the code in n58 + 46 isn't one of those given |
@@ -3054,6 +3064,7 @@ A reader has to give these as unknown, not guess them. This is the whole list: w
 | Zone, column "A Channel TX Frequency" | if it names a line that doesn't exist in list Channel |
 | Zone, column "Zone Hide" | if the code in n70 + 0 isn't one of those given |
 | Zone: A Channel | if it names a line that doesn't exist in list Channel |
+| Zone: B Channel | if it names a line that doesn't exist in list Channel and the line has no members |
 | Zone: Zone Hide | if the code in n70 + 0 isn't one of those given |
 | ScanList, column "Scan Mode" | always: no place in the file was found for it |
 | ScanList, column "Priority Channel Select" | if the code in n74 + 1 isn't one of those given |
@@ -3072,11 +3083,11 @@ A reader has to give these as unknown, not guess them. This is the whole list: w
 | Scan List: Revert Channel | if the code in n74 + 6 isn't one of those given |
 | ContactTalkGroups, column "Call Type" | if the code in n81 + 5, bits 30 isn't one of those given |
 | ContactTalkGroups, column "Call Alert" | if the code in n81 + 5, bits c0 isn't one of those given |
-| Contact/Talk Groups: Call Alert | if the code in n81 + 5, bits c0 isn't one of those given |
+| Contact/Talk Groups: Call Alert | if it has `Ring` and Contact/Talk Groups: Call Type in n81 + 5, bits 30 is one of 16 (Group Call), 32 (All Call): no picture shows that; if it has `Online Alert` and Contact/Talk Groups: Call Type in n81 + 5, bits 30 is 32 (All Call): no picture shows that; if the code in n81 + 5, bits c0 isn't one of those given |
 | Contact/Talk Groups: Call Type | if the code in n81 + 5, bits 30 isn't one of those given |
 | DigitalContactList, column "Call Type" | if the code in n84 + 5, bits 30 isn't one of those given |
 | DigitalContactList, column "Call Alert" | if the code in n84 + 5, bits c0 isn't one of those given |
-| Digital Contact List 1: Call Alert | if the code in n84 + 5, bits c0 isn't one of those given |
+| Digital Contact List 1: Call Alert | if it has `Ring` or `Online Reminder` and Digital Contact List 1: Call Type in n84 + 5, bits 30 is one of 16 (Group Call), 32 (All Call): no picture shows that; if it has `Online Alert` and Digital Contact List 1: Call Type in n84 + 5, bits 30 is 32 (All Call): no picture shows that; if the code in n84 + 5, bits c0 isn't one of those given |
 | Digital Contact List 1: Call Type | if the code in n84 + 5, bits 30 isn't one of those given |
 | Friend List: TG/DMR ID | if it names a line that doesn't exist in list DigitalContactList |
 | FM, column "Scan" | if the code in n92 + 1 isn't one of those given |
@@ -3135,6 +3146,7 @@ A reader has to give these as unknown, not guess them. This is the whole list: w
 | HotKey_QuickCall, column "Operation Type" | if the code in n44 + 0 isn't one of those given; if the code in n46 + 0 isn't one of those given; if the code in n48 + 0 isn't one of those given; if the code in n50 + 0 isn't one of those given |
 | AES Encryption Code: Encryption Key | if there is a control character in n122 + 524, 64 bytes, or its number of letters doesn't fit |
 | ARC4 Encryption Code: Encryption ID | if there is a control character in n127 + 385, 10 bytes |
+| AM Air: Name | in line 1, if the file has no record of it: no sample shows it |
 
 ## What depends on other parts
 

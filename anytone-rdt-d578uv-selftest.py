@@ -5,13 +5,14 @@
 
     python3 anytone-rdt-d578uv-selftest.py /bundle LAYOUT.json > anytone-rdt-d578uv-selftest.txt
 
-A third argument chooses parts, for example 1 (compare) or 67 (the comparison itself, damaged files); without it all are done.
+A third argument chooses parts, for example 1 (compare), 67 (the comparison itself, damaged files) or 8 (pictures); without it all are done.
 
 It reads the records and exports in its own way and shares no code with anytone-rdt-d578uv-analyse.py. The reader is anytone-rdt-d578uv-decode.py beside this file, used through its function decode(), and through its command line in the last part.
-What counts (plan and bundle notes): the export; where there is none, the window that was opened again (`read_again`, or the texts of its boxes in `shown`); for the three keys the text that was typed. Exact text, nothing trimmed.
+What counts (plan and bundle notes): the export; where there is none, the window that was opened again (`read_again`, or the texts of its boxes in `shown`); for the three keys the text that was typed. Exact text, nothing trimmed. Where the text of a record and the picture of the same box don't agree, the picture counts: it is the window itself.
+Part 8 reads the pictures of all windows and tables that were opened again, without any of the reader's words: it compares drawings, not letters. The same drawing has to go with the same text, an empty box with an empty text, a tick with a tick, and the width of a drawing with the sum of the widths of its letters, which it learns from all of them.
 Exit code 0: no difference that isn't listed as explained, and all tests of the comparison passed; 1 otherwise.
 """
-import sys, os, re, json, copy, random, hashlib, tempfile, subprocess, collections, importlib.util
+import sys, os, re, json, copy, zlib, random, hashlib, tempfile, itertools, subprocess, collections, importlib.util
 from multiprocessing import Pool
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -63,6 +64,25 @@ PICTURES = {
     **{('wanted-08-' + n, k): ('GPS Roaming', line, {'Radius': v}) for n, k, line, v in (('alias', 60, 12, '5269'), ('amateur', 60, 16, '11102'), ('b', 60, 20, '6526'), ('d', 60, 16, '27159'), ('e', 59, 7, '6467'))},
 }
 
+for _k, _line in [(('wanted-16-every-second', 12), 11)] + [(('wanted-16-' + n, k), k - 1) for n, ks in (('half', (6, 12, 15)), ('less', (3, 6, 9, 12, 15)), ('one', (3, 6, 9, 12, 15))) for k in ks]:   # Msg Group: the box is empty; the record has the text of the box Information ID there
+    PICTURES[_k] = ('5Tone Setting', _line, {'Information Function Option': 'Msg Group', 'Information Function Name': ''})
+PICTURES['wanted-18-c', 0] = ('Digital Contact List 1', 3, {'Call Alert': 'Online Reminder'})
+for _k in (('wanted-08-alias', 83), ('wanted-08-b', 82)):   # so in the picture; the record has the word that was looked for in the drop-down, in the spelling of the survey
+    PICTURES[_k][2]['Analog Emergency Alarm'] = 'Transpond+Backgound'
+
+
+def pictures_count(name, facts):
+    """where a record has another text than its picture, the picture counts: [(field, line, record, picture)]"""
+    got = []
+    for (n, k), (w, line, boxes_) in PICTURES.items():
+        if n == name:
+            for f, t in boxes_.items():
+                have = facts.get((w + ': ' + f, line))
+                if isinstance(have, str) and have != t:
+                    got.append((w + ': ' + f, line, '%s-%d.png' % (n, k), have, t))
+                    facts[w + ': ' + f, line] = t
+    return got
+
 
 def seen_in_pictures(name, out):
     """(field, line, picture, box, reader) for the values above"""
@@ -73,6 +93,10 @@ def seen_in_pictures(name, out):
                 g = find(out, w + ': ' + f, line)
                 got.append((w + ': ' + f, line, '%s-%d.png' % (n, k), t, g['text'] if isinstance(g, dict) and 'text' in g else g))
     return got
+
+
+# Words that the survey writes in another way than the box (pictures sweep-windows-003-16, sweep-windows-002-16; whole numbers that it leaves out in a row are found by part 8)
+IN_THE_BOX = {('Alarm Setting: Analog Emergency Alarm', 'Transpond+Background'): 'Transpond+Backgound', ('Alarm Setting: Digital Emergency Alarm', 'Transpond+Background'): 'Transpond+Backgound'}
 
 
 def survey(root):
@@ -98,7 +122,7 @@ def survey(root):
                 if r:
                     out[-int(r.group(4))], out[-int(r.group(4)) + 1] = r.group(1), r.group(2)
             if len(out) == int(k.group(1)):
-                texts[name] = out
+                texts[name] = [IN_THE_BOX.get((name, t), t) for t in out]
     return texts, new
 
 
@@ -351,6 +375,32 @@ def together(out):
     return got
 
 
+def columns_named(out):
+    """(field, does the layout say that the export has the same words?, has it?, example) for every field with a column of an export"""
+    got = {}
+    single = [(f, out['fields'], out['tables']['APRS'], out['tables']['APRS']['lines'][0]) for f in LAYOUT['fields'] if f.get('column')]
+    for f, values, x, r in single + [(f, r.get('fields', {}), out[part][l], r) for part in ('lists', 'tables') for l, y in LAYOUT[part].items() for f in y.get('fields', []) if isinstance(f.get('column'), int) or f.get('columns') for r in out[part][l]['lines']]:
+        k = f['window'] + ': ' + f['field']
+        v = values.get(k)
+        if v is None or isinstance(v, bool) or isinstance(v, dict) and 'unknown' in v or 'export' not in r:
+            continue
+        cells = [r['export'][f['column']]] if isinstance(f.get('column'), int) else [r['export'][x['header'].index(c)] for c in f.get('columns') or [f['column']]]
+        t = v['text'] if isinstance(v, dict) else v
+        key = k, f.get('same_words', True), [t] == cells
+        if key not in got:
+            got[key] = '%s: `fields` has %s, the export %s' % (k, show(t), ', '.join(map(show, cells)))
+    return got
+
+
+def range_shown(root, st, name, out):
+    """the title of the main window has the range of the frequency mode; its line breaks count"""
+    p = os.path.join(root, st, 'records', name + '.json')
+    title = (json.load(open(p, encoding='utf-8')).get('title') or [''])[-1] if os.path.exists(p) else ''
+    m = re.match(r'[^\[]*\[[^:\]]*:([^\]]*)\]', title)
+    have = out['file']['frequency_mode']
+    return [] if not m else [(have['code'], m.group(1), have['range'])]
+
+
 def expected(root, st, name):
     d = os.path.join(root, st, 'exports', name)
     E = {f[:-4]: rows(os.path.join(d, f)) for f in sorted(os.listdir(d)) if f.upper().endswith('.CSV')} if os.path.isdir(d) else {}
@@ -384,7 +434,10 @@ def job(x):
     out = reader.decode(LAYOUT, open(os.path.join(ROOT, st, 'samples', name + '.rdt'), 'rb').read())
     out = json.loads(json.dumps(out))
     E, facts, lost, cells, friends = expected(ROOT, st, name)
-    return st, name, *compare(out, E, facts, cells, friends, JUDGE, TEXTS), lost, len(E), len(facts), sum(isinstance(v, dict) and 'shown' in v for v in facts.values()), collections.Counter(k[0] for k, v in facts.items() if isinstance(v, dict) and v.get('all')), out['notes'], together(out), seen_in_pictures(name, out) if st == 'main' else [], unknowns(out)
+    other = pictures_count(name, facts) if st == 'main' else []
+    seen = {True: {}, False: {}, 'names': set(), 'all': set()}
+    lines_without_record(st, name, out, seen)
+    return (other, columns_named(out), range_shown(ROOT, st, name, out), seen), st, name, *compare(out, E, facts, cells, friends, JUDGE, TEXTS), lost, len(E), len(facts), sum(isinstance(v, dict) and 'shown' in v for v in facts.values()), collections.Counter(k[0] for k, v in facts.items() if isinstance(v, dict) and v.get('all')), out['notes'], together(out), seen_in_pictures(name, out) if st == 'main' else [], unknowns(out)
 
 
 def start(root, layout):
@@ -394,6 +447,457 @@ def start(root, layout):
     every = LAYOUT['fields'] + [f for part in ('lists', 'tables') for l in LAYOUT[part].values() for f in l.get('fields', [])]
     JUDGE = {f['window'] + ': ' + f['field']: f['judge'] for f in every}
 
+
+# ---------------------------------------------------------------- what the pictures show
+
+def _at(head, text):
+    """'93: 36 Scan | 60 Name || t117: ...' -> heading, {'93,36': 'Scan' ...}"""
+    out = {}
+    for col in text.split(' || ') if text else ():
+        x, rest = col.split(': ', 1)
+        for one in rest.split(' | '):
+            y, f = one.split(' ', 1)
+            out['%s,%s' % (x, y)] = f
+    return head, out
+
+
+# Where the boxes are in the pictures of the windows (read off the pictures; "t": a tick): (window, tab) of the records -> heading -> left edge: upper edge and field. The keys that open with an empty box, and the letters of the power-on display, aren't in it.
+PLACES = {
+    ('2tone', ''): _at('2Tone Setting', '247: 78 1st Tone Duration[s] | 110 2nd Tone Duration[s] | 142 Long Tone Duration[s] | 174 Gap Time[ms] | 206 Auto Reset Time[s] || t144: 260 Side Tone'),
+    ('5tone', ''): _at('5Tone Setting', '50: 649 BOT Standard || 146: 649 BOT Time Of Tone[ms] || 162: 609 BOT Encode ID || 210: 65 Self ID | 89 Decode Standard | 113 Decoding Response | 137 Time Of Decode Tone[ms] | 161 Decode Time[ms] | 249 Pretime[ms] | 273 Auto Reset Time[s] | 297 Time-Lapse After Encode[ms] | 321 PTT ID Pause Time[s] || 410: 649 EOT Standard || 498: 249 First Tone Length[ms] | 273 Stop Code | 297 Stop Time Length[ms] | 321 First Tone Length After Stop[ms] || 506: 649 EOT Time Of Tone[ms] || 522: 609 EOT Encode ID || 546: 113 Information Function Option | 137 Information Decoding Response | 161 Information ID | 185 Information Function Name || t131: 208 Disp AnyId || t211: 187 5TONE Dec Units 1 || t227: 187 5TONE Dec Units 2 || t243: 187 5TONE Dec Units 3 || t259: 187 5TONE Dec Units 4 || t275: 187 5TONE Dec Units 5 || t291: 187 5TONE Dec Units 6 || t307: 187 5TONE Dec Units 7 || t627: 287 Side Tone'),
+    ('aes', ''): _at('AES Encryption Code', '109: 47 Encryption Id'),
+    ('alarm', ''): _at('Alarm Setting', '189: 60 Analog Emergency Alarm | 84 Analog ENI Type Select | 108 Analog Emergency ID | 132 Analog Alarm Time[s] | 156 Analog Duration of TX[s] | 180 Analog Duration of RX[s] | 204 Analog Emergency ENI Send Select | 228 Analog Emergency Channel | 252 Analog Emergency Cycle | 340 Work Alone Response Time | 364 Work Alone Warning Time | 388 Work Alone Response || 597: 60 Digital Emergency Alarm | 84 Digital Alarm Time[s] | 108 Digital Duration of TX[s] | 132 Digital Duration of RX[s] | 156 Digital Emergency ENI Send Select | 180 Digital Emergency Channel | 204 Digital Emergency Cycle | 228 Digital TG/DMR ID | 252 Digital Call Type || t478: 282 Receive Alarm'),
+    ('alias', ''): _at('Talk Alias Settings', '181: 84 Alias Display Priority | 108 Alias Data Format'),
+    ('am', ''): _at('AM Air', '93: 36 Frequency[MHz] | 60 Scan | 84 Name'),
+    ('aprs', ''): _at('APRS', '197: 44 Manual TX Interval[s] | 68 APRS Auto TX Interval[s] | 92 Support For Roaming | 116 Fixed Location Beacon | 140 Aprs Alt Data unit | 164 AprsDisTime | 428 APRS TX Tone | 452 TOCALL | 476 TOCALL SSID | 500 Your Call Sign | 524 Your SSID | 548 APRS Symbol Table | 572 APRS Map Icon | 596 Digipeater Path | 623 Enter Your Sending Text || 205: 244 Latitude | 268 North or South | 308 Longitude | 332 East or West Hemisphere || 261: 140 Aprs Alt Data || 445: 68 Report Channel 1 | 92 Report Channel 2 | 116 Report Channel 3 | 140 Report Channel 4 | 164 Report Channel 5 | 188 Report Channel 6 | 212 Report Channel 7 | 236 Report Channel 8 || 501: 316 Transmission Frequency1[MHz] | 340 Transmission Frequency4[MHz] | 364 Transmission Frequency7[MHz] | 452 Transmit Delay[ms] | 476 Send Sub Tone | 500 CTCSS | 524 DCS | 548 Prewave Time[ms] | 572 Transmit Power || 557: 620 Ana AprsTx || 581: 68 Report Slot 1 | 92 Report Slot 2 | 116 Report Slot 3 | 140 Report Slot 4 | 164 Report Slot 5 | 188 Report Slot 6 | 212 Report Slot 7 | 236 Report Slot 8 || 645: 260 Repeater Activation Delay[ms] || 717: 68 APRS TG 1 | 92 APRS TG 2 | 116 APRS TG 3 | 140 APRS TG 4 | 164 APRS TG 5 | 188 APRS TG 6 | 212 APRS TG 7 | 236 APRS TG 8 || 757: 316 Transmission Frequency2[MHz] | 340 Transmission Frequency5[MHz] | 364 Transmission Frequency8[MHz] || 829: 68 Call Type 1 | 92 Call Type 2 | 116 Call Type 3 | 140 Call Type 4 | 164 Call Type 5 | 188 Call Type 6 | 212 Call Type 7 | 236 Call Type 8 || 973: 364 PASS ALL || 1005: 316 Transmission Frequency3[MHz] | 340 Transmission Frequency6[MHz] || t957: 434 POSITION | 458 MIC-E | 482 OBJECT | 506 ITEM | 530 MESSAGE | 554 WX REPORT | 578 NMEA REPORT | 602 STATUS REPORT | 626 OTHER'),
+    ('arc4', ''): _at('ARC4 Encryption Code', '114: 73 No.'),
+    ('book', ''): _at('Analog Address Book', '93: 52 Number | 76 Name'),
+    ('channel', ''): _at('Channel', '157: 36 Channel Name || 165: 76 Receive Frequency | 100 Transmit Frequency | 124 Correct Frequency[Hz] | 156 Channel Type | 180 Transmit Power | 204 Band Width | 228 Busy Lock/TX Permit | 252 Scan List | 276 APRS Report Type | 300 Analog APRS PTT Mode | 324 Digital APRS PTT Mode | 348 Digital APRS Report Channel | 396 DMR MODE | 420 Analog APRS Report Freq | 516 CTCSS/DCS Decode | 540 CTCSS/DCS Encode | 564 Squelch Mode | 588 Optional Signal | 612 DTMF ID | 636 2Tone ID | 660 5Tone ID | 684 PTT ID || 181: 372 Exclude Channel From Roaming || 309: 516 Decode Tone | 540 Encode Tone || 453: 156 Radio ID | 180 Color Code | 204 Slot | 228 Receive Group List | 252 Digital Encryption | 276 Extend Encryption Type | 300 ARC4 Encryption Code | 324 AES Digital Encryption | 348 Random key | 377 Multiple key | 404 TX Interrupt | 428 SMS Forbid || 501: 636 R5toneBot | 660 R5ToneEot || 509: 516 Scrambler Set | 540 Custom Scrambler || 541: 588 2TONE Decode | 612 Custom CTCSS || t318: 458 Send Talker Alias | 482 TDMA Adaptive || t326: 78 PTT Prohibit | 102 APRS RX || t430: 458 Call Confirmation | 482 SMS Confirmation || t438: 78 Talk Around(Simplex) | 102 Work Alone || t462: 570 Compander || t526: 102 DataACK Disable || t542: 570 Reverse || t550: 458 Ranging | 482 BT Hands Free || t574: 78 Auto Scan'),
+    ('code', ''): _at('Encryption Code', '117: 52 Encryption Id'),
+    ('contact', ''): _at('Contact/Talk Groups', '141: 52 Name | 76 Call Type | 100 TG/DMR ID | 124 Call Alert'),
+    ('digital', ''): _at('Digital Contact List 1', '141: 52 Name | 76 Call Type | 100 TG/DMR ID | 124 Call Alert | 204 City | 228 Repeater Number | 252 State/Prov | 276 Country | 300 Remarks'),
+    ('dtmf', ''): _at('DTMF Setting', '61: 404 PTT ID Starting(BOT) | 444 PTT ID Ending(EOT) | 492 Remotely Kill | 532 Remotely Stun || 181: 44 DTMF Transmitting Time | 68 DTMF Self ID | 92 DTMF Interval Character | 116 Group Code | 140 Decoding Response | 164 First Digit Time[ms] | 188 Pretime[ms] | 212 Auto Reset Time[s] | 236 Time-Lapse After Encode[ms] | 260 PTT ID Pause Time[s] | 284 D Code Pause || 413: 60 M1 | 84 M2 | 108 M3 | 132 M4 | 156 M5 | 180 M6 | 204 M7 | 228 M8 | 252 M9 | 276 M10 | 300 M11 | 324 M12 | 348 M13 | 372 M14 | 396 M15 | 420 M16 || t102: 330 Side Tone | 354 PTT ID'),
+    ('fm', ''): _at('FM', '101: 44 Frequency[MHz] | 68 Scan'),
+    ('gpsdeg', ''): _at('GPS Roaming, tab ddd.ddddd', '277: 156 Latitude Degree | 180 North or South | 220 Longtitude Degree | 244 East or West'),
+    ('gpsroam', ''): _at('GPS Roaming', '253: 52 OnOff | 84 Zone | 348 Radius || 317: 156 Latitude Degree | 180 Latitude Minute | 204 North or South | 228 Longtitude Degree | 252 Longtitude Minute | 276 East or West'),
+    ('group', ''): _at('Receive Group Call List', '213: 44 Receive Group Name'),
+    ('offset', ''): _at('Auto Repeater Offset Frequencys', '125: 92 Offset Frequency[MHz]'),
+    ('optional', 'AM/FM'): _at('AM/FM', '333: 136 AM/FM Function | 160 FM VFO/MEM | 184 FM Work Channel | 208 FM Monitor || 341: 272 AM VFO/MEM | 312 AM Work Channel | 352 AmOffset | 384 Am SqLevel'),
+    ('optional', 'Alert Tone'): _at('Alert Tone', '157: 400 Call Permit Tone, First Tone Frequency[Hz] | 424 Call Permit Tone, Second Tone Frequency[Hz] | 448 Call Permit Tone, Third Tone Frequency[Hz] | 472 Call Permit Tone, Fourth Tone Frequency[Hz] | 496 Call Permit Tone, Fifth Tone Frequency[Hz] || 197: 136 SMS Alert | 160 Call Alert | 184 Digi Call ResetTone | 208 Talk Permit | 232 Key Tone | 256 Digi Idle Channel Tone | 280 Startup Sound | 304 Ana Idle Channel Tone || 245: 400 Call Permit Tone, First Tone Period[10ms] | 424 Call Permit Tone, Second Tone Period[10ms] | 448 Call Permit Tone, Third Tone Period[10ms] | 472 Call Permit Tone, Fourth Tone Period[10ms] | 496 Call Permit Tone, Fifth Tone Period[10ms] || 509: 216 Idle Channel Tone, First Tone Frequency[Hz] | 240 Idle Channel Tone, Second Tone Frequency[Hz] | 264 Idle Channel Tone, Third Tone Frequency[Hz] | 288 Idle Channel Tone, Fourth Tone Frequency[Hz] | 312 Idle Channel Tone, Fifth Tone Frequency[Hz] | 400 Call Reset Tone, First Tone Frequency[Hz] | 424 Call Reset Tone, Second Tone Frequency[Hz] | 448 Call Reset Tone, Third Tone Frequency[Hz] | 472 Call Reset Tone, Fourth Tone Frequency[Hz] | 496 Call Reset Tone, Fifth Tone Frequency[Hz] || 541: 136 plug-in recording tone || 597: 216 Idle Channel Tone, First Tone Period[10ms] | 240 Idle Channel Tone, Second Tone Period[10ms] | 264 Idle Channel Tone, Third Tone Period[10ms] | 288 Idle Channel Tone, Fourth Tone Period[10ms] | 312 Idle Channel Tone, Fifth Tone Period[10ms] | 400 Call Reset Tone, First Tone Period[10ms] | 424 Call Reset Tone, Second Tone Period[10ms] | 448 Call Reset Tone, Third Tone Period[10ms] | 472 Call Reset Tone, Fourth Tone Period[10ms] | 496 Call Reset Tone, Fifth Tone Period[10ms]'),
+    ('optional', 'Alert Tone 1'): _at('Alert Tone 1', '157: 180 Call End Tone, First Tone Frequency[Hz] | 204 Call End Tone, Second Tone Frequency[Hz] | 228 Call End Tone, Third Tone Frequency[Hz] | 252 Call End Tone, Fourth Tone Frequency[Hz] | 276 Call End Tone, Fifth Tone Frequency[Hz] || 245: 180 Call End Tone, First Tone Period[10ms] | 204 Call End Tone, Second Tone Period[10ms] | 228 Call End Tone, Third Tone Period[10ms] | 252 Call End Tone, Fourth Tone Period[10ms] | 276 Call End Tone, Fifth Tone Period[10ms] || 493: 180 Call All Tone, First Tone Frequency[Hz] | 204 Call All Tone, Second Tone Frequency[Hz] | 228 Call All Tone, Third Tone Frequency[Hz] | 252 Call All Tone, Fourth Tone Frequency[Hz] | 276 Call All Tone, Fifth Tone Frequency[Hz] || 581: 180 Call All Tone, First Tone Period[10ms] | 204 Call All Tone, Second Tone Period[10ms] | 228 Call All Tone, Third Tone Period[10ms] | 252 Call All Tone, Fourth Tone Period[10ms] | 276 Call All Tone, Fifth Tone Period[10ms]'),
+    ('optional', 'Auto repeater'): _at('Auto repeater', '205: 136 Auto Repeater A | 160 Auto Repeater B | 184 Auto Repeater(UHF) | 208 Auto Repeater(VHF) | 232 Repeater Check | 256 Repeater check Interval Set | 280 Repeater Check Reconnections | 304 Repeater Out of Range Notify | 328 Out of Range Notify(Times) | 352 Auto Roaming | 376 Auto Roaming Start Condition | 400 Auto Roaming at Fixed Time[m] | 424 Roaming Effect Wait[s] | 448 Roaming Zone || 549: 136 Min Freq Of Auto Repeater(VHF) | 160 Max Freq Of Auto Repeater(VHF) | 184 Min Freq Of Auto Repeater(UHF) | 208 Max Freq Of Auto Repeater(UHF) | 232 Repeater mode | 256 Rep Cc Limit | 304 Rep Slot PathA | 328 Rep Slot PathB'),
+    ('optional', 'BT'): _at('BT', '165: 160 BT On/Off | 184 BT + int mic | 208 BT + int spk | 232 BT MIC Gain | 256 BT Spk Gain | 280 BT Hold Time | 304 BT RX Delay | 328 BT Ptt Hold | 352 Ptt Sleep Time | 403 VoxLevel | 427 VoxDelay | 456 Bt Vol A | 480 Bt Vol B || 525: 144 Handset Short Key P1 | 168 Handset Short Key P2 | 192 Handset Short Key P3 | 216 Handset Long Key1 P1 | 240 Handset Long Key1 P2 | 264 Handset Long Key1 P3 | 288 Handset Long Key2 P1 | 312 Handset Long Key2 P2 | 336 Handset Long Key2 P3 | 360 Handset Mic Gain | 408 Backlight Duration | 432 UpDn Kind | 456 Rx Noise Reduction Level | 480 Tx Noise Reduction Level | 504 Bt Synchronization ShutDown Host'),
+    ('optional', 'Digital Func'): _at('Digital Func', '333: 136 Group Call Hold Time | 160 Private Call Hold Time | 189 Manual Dial -Group TG Hold Time | 216 Manual Dial -Private TG Hold Time | 240 Voice header repetitions | 264 TX preamble duration | 288 Filter Own ID In MissCall | 312 Digital Remote Stun&Kill | 336 Digital Monitor | 360 Digital Monitor CC | 384 Digital Monitor ID | 408 Monitor Slot Hold | 432 Remote Monitor | 456 SMS Format'),
+    ('optional', 'Display'): _at('Display', '205: 136 Brightness | 184 Backlight Delay of TX[s] | 208 Menu Exit Time[s] | 232 Time Display | 256 Last Caller | 280 Call Display Mode | 304 Call Sign Display Color | 328 Call End Prompt Box | 352 Display Channel Number | 376 Display Current Contact | 400 Standby Char Color | 424 Standby BK Picture | 448 Show Last Call On Launch | 472 Separate display | 496 CH Switching Keeps Last Caller || 541: 136 A Channel Name Color | 160 B Channel Name Color | 184 A Zone Name Colour | 208 B Zone Name Colour | 232 Display channel type | 256 Display time slot | 280 Display color code | 304 Date Display Format | 328 Volume Bar'),
+    ('optional', 'GPS/Ranging'): _at('GPS/Ranging', '213: 280 GPS Template Text || 333: 136 GPS | 160 Get GPS Positioning | 184 Time Zone | 208 Ranging Interval[s] | 232 Distance Unit | 256 GPS Template Information | 336 GPS Mode | 360 GPS Roaming'),
+    ('optional', 'Key Function'): _at('Key Function', '205: 136 Key Lock | 160 Short Key P1 | 184 Short Key P2 | 208 Short Key P3 | 232 Short Key P4 | 256 Short Key P5 | 280 Short Key P6 | 304 Short Key PA | 328 Short Key PB | 352 Short Key PC | 376 Short Key PD | 400 Short Key Push(CH selector) | 424 Knob Lock | 448 Keyboard Lock | 472 Side Key Lock | 496 Forced Lock Key | 520 Long Key Time[s] || 549: 160 Long Key P1 | 184 Long Key P2 | 208 Long Key P3 | 232 Long Key P4 | 256 Long Key P5 | 280 Long Key P6 | 304 Long Key PA | 328 Long Key PB | 352 Long Key PC | 376 Long Key PD | 400 Long Key Push(CH selector)'),
+    ('optional', 'Other'): _at('Other', '229: 136 Address Book Is Sent With Its Own Code | 160 TOT | 184 TOT rekey time[s] | 208 TOT Predict | 232 Language | 256 Frequency Step | 280 SQL Level(A) | 304 SQL Level(B) | 328 TBST | 352 Analog Call Hold Time[s] | 400 Priority Zone A | 424 Priority Zone B | 496 Weather Alarm || 549: 136 Microphone Speaker Path | 160 Fan Open | 184 Speaker Mode | 208 Encryption Type | 232 Weather Channel | 256 HandOpMode'),
+    ('optional', 'Power Save'): _at('Power Save', '333: 136 Auto Shutdown | 160 Auto Shutdown Type'),
+    ('optional', 'Power-on'): _at('Power-on', '325: 128 Power-on Interface | 208 Power-on Password | 232 Power-on Password Char | 272 Default Startup Channel | 296 Startup Zone A | 320 Startup Channel A | 344 Startup Zone B | 368 Startup Channel B'),
+    ('optional', 'Record'): _at('Record', '333: 136 Record Function'),
+    ('optional', 'STE'): _at('STE', '333: 136 STE Type Of CTCSS | 160 STE When No Signal | 184 Ste Time'),
+    ('optional', 'VFO Scan'): _at('VFO Scan', '333: 136 VFO Scan Type | 160 VFO Scan Start Freq(UHF) | 184 VFO Scan End Freq(UHF) | 208 VFO Scan Start Freq(VHF) | 232 VFO Scan End Freq(VHF)'),
+    ('optional', 'Volume/Audio'): _at('Volume/Audio', '333: 136 Maximum Volume | 160 Digi Mic Gain | 184 Enhanced Sound Quality | 208 Ana Mic Gain'),
+    ('optional', 'Work Mode'): _at('Work Mode', '333: 136 Display mode | 160 VF/MR(A) | 184 MEM Zone(A) | 208 VF/MR(B) | 232 MEM Zone(B) | 256 Main Channel Set | 280 Sub-Channel Mode | 304 Choose Working Mode'),
+    ('radioid', ''): _at('Radio ID List', '101: 52 Radio ID | 76 Radio ID Name'),
+    ('roamch', ''): _at('Roaming Channel', '133: 68 Receive Frequency | 92 Transmit Frequency | 116 Name | 140 Color Code | 164 Slot'),
+    ('roamzone', ''): _at('Roaming Zone', '237: 36 Roaming Zone Name'),
+    ('scan', ''): _at('Scan List', '245: 36 Scan List Name || 357: 452 Priority Channel Select | 476 Priority Channel 1 | 500 Priority Channel 2 | 524 Revert Channel | 548 Look Back Time A[s] | 572 Look Back Time B[s] | 596 Dropout Delay Time[s] | 620 Dwell Time[s] | 644 Digi Group Hold Times | 668 Digi Pri Hold Times'),
+    ('zone', ''): _at('Zone', '117: 60 Zone Name || 477: 44 A Channel | 68 B Channel || t117: 94 Zone Hide'),
+}
+LETTERS_AT = {('optional', 'Power-on', 325 + 16 * k, y): ('Power-on: Power-on Display, line %d' % n, k) for k in range(14) for n, y in ((1, 152), (2, 176))}   # one box for each letter
+FRAME, BLUE = b'\x69\x69\x69', b'\x00\x78\xd4'
+
+
+def shades(*v):
+    """grey values of the text on its ground, from none to full -> 0 ... 6; anything else: 255"""
+    t = bytearray([255] * 256)
+    for k, x in enumerate(v):
+        t[x] = k
+    return bytes(t)
+
+
+ON_WHITE = [shades(255, 219, 182, 144, 102, 58, 0), shades(255, 240, 225, 209, 193, 177, 160), shades(240, 206, 171, 135, 96, 54, 0), shades(240, 225, 212, 199, 186, 173, 160), shades(240, 219, 199, 177, 155, 132, 109)]   # black, grey, both on a grey ground, grey in a table
+MARKED = shades(0, 58, 102, 144, 182, 219, 255), shades(120, 144, 168, 190, 212, 234, 255), shades(212, 219, 226, 234, 241, 247, 255)   # white on blue: red, green, blue
+
+
+def png(path):
+    """rows of red, green, blue"""
+    b, p, d = open(path, 'rb').read(), 8, []
+    while p < len(b):
+        n, t = int.from_bytes(b[p:p + 4], 'big'), b[p + 4:p + 8]
+        if t == b'IHDR':
+            w, h, bpp = int.from_bytes(b[p + 8:p + 12], 'big'), int.from_bytes(b[p + 12:p + 16], 'big'), {2: 3, 6: 4}[b[p + 17]]
+        elif t == b'IDAT':
+            d.append(b[p + 8:p + 8 + n])
+        p += 12 + n
+    raw, s, out = zlib.decompress(b''.join(d)), w * bpp, []
+    before = bytearray(s)
+    for y in range(h):
+        kind, r = raw[y * (s + 1)], bytearray(raw[y * (s + 1) + 1:(y + 1) * (s + 1)])
+        if kind == 1:
+            for c in range(bpp):
+                r[c::bpp] = bytes(x & 255 for x in itertools.accumulate(r[c::bpp]))
+        elif kind == 2:
+            r = bytearray((a + b) & 255 for a, b in zip(r, before))
+        elif kind == 3:
+            for i in range(s):
+                r[i] = (r[i] + ((r[i - bpp] if i >= bpp else 0) + before[i] >> 1)) & 255
+        elif kind == 4:
+            for i in range(s):
+                a, u, c = (r[i - bpp] if i >= bpp else 0), before[i], (before[i - bpp] if i >= bpp else 0)
+                e = a + u - c
+                r[i] = (r[i] + min((abs(e - a), 0, a), (abs(e - u), 1, u), (abs(e - c), 2, c))[2]) & 255
+        before = r
+        out.append(bytes(r) if bpp == 3 else b''.join(bytes(r[i:i + 3]) for i in range(0, s, 4)))
+    return w, h, out
+
+
+def boxes(R, w, h):
+    """(inner left and upper edge, width, height) of all boxes with a sunken frame"""
+    nine = FRAME * 9
+    for y in range(1, h - 8):
+        r = R[y]
+        a = r.find(nine)
+        while a >= 0:
+            if a % 3:
+                a = r.find(nine, a + 1)
+                continue
+            x = e = a // 3
+            while r[3 * e:3 * e + 3] == FRAME:
+                e += 1
+            if R[y - 1][a:a + 3] != FRAME:
+                d = y
+                while d < h and R[d][a:a + 3] == FRAME:
+                    d += 1
+                if d - y >= 9:
+                    yield x + 1, y + 1, e - x - 1, d - y - 1
+            a = r.find(nine, 3 * e)
+
+
+def drawing(R, x, y, w, h):
+    """(first column, columns, first row, shades) of what is written there; None: not a text; '' if nothing is"""
+    rows = [R[k][3 * x:3 * (x + w)].replace(b'\xff\x87\x2b', BLUE) for k in range(y, y + h)]   # the text cursor turns the colours round
+    blue = [k for k, r in enumerate(rows) if BLUE * 2 in r]
+    if blue:
+        a, b = min(rows[k].find(BLUE) for k in blue) // 3 * 3, max(rows[k].rfind(BLUE) for k in blue) + 3
+        got = []
+        for k, r in enumerate(rows):
+            line = bytearray(3 * w)
+            if blue[0] <= k <= blue[-1]:
+                for c in range(3):
+                    line[a + c:b:3] = r[a + c:b:3].translate(MARKED[c])
+            got.append(bytes(line))
+        if any(255 in r for r in got):
+            return None
+    else:
+        for t in ON_WHITE:
+            got = [r.translate(t) for r in rows]
+            if not any(255 in r for r in got):
+                break
+        else:
+            return None
+    there = [k for k, r in enumerate(got) if any(r)]
+    if not there:
+        return ''
+    a = min(next(i for i, v in enumerate(got[k]) if v) for k in there) // 3
+    b = max(len(got[k].rstrip(b'\0')) - 1 for k in there) // 3 + 1
+    if b - a == 1 and len(there) > 12:
+        return ''   # only the text cursor
+    return a, b - a, there[0], b'|'.join(got[k][3 * a:3 * b] for k in range(there[0], there[-1] + 1))
+
+
+def grid(R, w, h):
+    """lines of a table: its cells as (left edge, upper edge, width, height)"""
+    long = []
+    for y in range(h):
+        m = max(re.finditer(rb'\0{180,}', R[y]), key=lambda m: m.end() - m.start(), default=None) if bytes(180) in R[y] else None
+        if m and m.start() % 3 == 0 and m.end() - m.start() < 3 * (w - 20):
+            long.append((y, m.start() // 3, m.end() // 3))
+    rows = [(a, b) for a, b in zip([long[0]] + long, long) if 14 <= b[0] - a[0] <= 26 and b[2] - b[1] > 100] if long else []
+    if not rows:
+        return []
+    a, b = min(r[1][1] for r in rows), min(w, max(r[1][2] for r in rows))
+    edges = [c for c in range(a, b) if sum(R[y][3 * c:3 * c + 3] == b'\0\0\0' for r in rows for y in (r[0][0] + 3, r[1][0] - 3)) > 1.2 * len(rows)]
+    edges += [b] if edges[-1] < b - 8 else []
+    return [[(u + 2, top[0] + 2, v - u - 3, end[0] - top[0] - 3) for u, v in zip(edges, edges[1:]) if v - u > 8] for top, end in rows]
+
+
+# the tables in the pictures, by the left edges of their columns (read off the pictures): list, fields or columns of the export; what an empty line shows
+GRIDS = {(55, 138, 221, 368): ('lists', '2Tone decode', ['2Tone decode: 1st Tone Frequency[Hz]', '2Tone decode: 2nd Tone Frequency[Hz]', '2Tone decode: Response', '2Tone decode: Name'], ['', '', '', '']),
+         (80, 156, 232, 308, 384, 460): ('lists', 'HotKey_HotKey', ['Hot Key: ' + f for f in ('Mode', 'Menu', 'Call Type', 'Call Object', 'Digi Call Type', 'Content')], None),
+         (60,): ('lists', 'HotKey_State', ['Hot Key: State Information'], ['']), (60, 136): ('tables', 'HotKey_QuickCall', [1, 2], None), (132, 419, 526, 646): ('lists', '5ToneEncode', [1, 2, 3, 4], ['', 'ZVEI1', '70', '']), (343, 432, 521): ('lists', '2ToneEncode', [1, 2, 3], ['', '', ''])}
+
+
+def look(x):
+    """all pictures of one sample: [(kind, field, what the reader says, drawing, cut off?, where)]"""
+    st, name, pics, more = x
+    out = reader.decode(LAYOUT, open(os.path.join(ROOT, st, 'samples', name + '.rdt'), 'rb').read())
+    plain = lambda v: v if not isinstance(v, dict) else None if 'unknown' in v else v['text']
+    got, short = [], lambda d: d and (d[1], hashlib.md5(b'%d,%d|' % (d[1], d[2]) + d[3]).hexdigest(), (d[2], d[3].count(b'|')))
+    by_line = {(k, r['line']): v for part in ('lists', 'tables') for l in out[part].values() for r in l['lines'] for k, v in r.get('fields', {}).items()}
+    for p, win, tab, row, no in pics:
+        w, h, R = png(os.path.join(ROOT, st, 'pictures', p))
+        head, at = PLACES.get((win, tab), ('', {}))
+        for bx, by, bw, bh in boxes(R, w, h) if (win, tab) in PLACES else ():
+            if (win, tab, bx, by) in LETTERS_AT:
+                f, k = LETTERS_AT[win, tab, bx, by]
+                t = plain(out['fields'][f])
+                got.append(('letter', f, None if t is None else t[k:k + 1], short(drawing(R, bx, by, bw, bh)), False, p))
+                continue
+            tick = bw <= 12 and bh <= 12
+            f = at.get(('t' if tick else '') + '%d,%d' % (bx, by))
+            if not f:
+                continue
+            f = head + ': ' + f
+            line = (no or 0) + 1 if f.startswith('5Tone Setting: Information') else row
+            if f in out['fields']:
+                v = out['fields'][f]
+            elif (f, line) in by_line:
+                v = by_line[f, line]
+            else:
+                got.append(('no line', f, None, None, False, p))   # its record is gone: the window opens with a new line
+                continue
+            if tick:
+                a = b''.join(R[y][3 * bx:3 * (bx + bw)] for y in range(by, by + bh))
+                got.append(('tick', f, None if isinstance(v, dict) else v, b'\0\0\0' in a or b'\xa0\xa0\xa0' * 2 in a, False, p))
+                continue
+            if bh > 26:
+                continue   # a text of several lines
+            arrow = R[by + 1][3 * (bx + bw - 17):3 * (bx + bw - 17) + 3] == b'\xe3' * 3
+            room = bw - (18 if arrow else 0)
+            d = drawing(R, bx, by, room, bh)
+            if d and bh == 21 and not arrow:
+                d = d[0], d[1], d[2] - 1, d[3]
+            got.append(('box', f, plain(v), short(d), bool(d) and (d[0] + d[1] >= room - 3 or d[0] <= 0), p))
+        for k, cells in enumerate(grid(R, w, h) if (win, tab) not in PLACES or win in ('5tone', '2tone') else ()):
+            kind = GRIDS.get(tuple(c[0] - 2 for c in cells))
+            if kind is None:
+                got.append(('no grid', p, None, None, False, p))
+                break
+            part, l, fields, new = kind
+            r = next((r for r in out[part][l]['lines'] if r['line'] == k + 1), None)
+            if r is None and new is None:
+                got.append(('no line', l, None, None, False, p))
+                continue
+            for c, (x0, y0, cw, ch) in enumerate(cells):
+                v = new[c] if r is None else r['export'][fields[c]] if isinstance(fields[c], int) else r['fields'][fields[c]]
+                d = drawing(R, x0, y0, cw, ch)
+                got.append(('cell', '%s, line %d' % (fields[c] if isinstance(fields[c], str) else '%s, column %d' % (l, fields[c] + 1), k + 1), plain(v), short(d), bool(d) and (d[0] + d[1] >= cw - 3 or d[0] <= 0 or d[3].count(b'|') > 13 or -cw), p))   # -cw: a text with spaces that is wider goes on in a second line, which can't be seen
+    return st, name, got
+
+
+def all_pictures(root):
+    """(set, sample, [(picture, window, tab, row, number)], None) for everything that was opened again"""
+    for st in SETS:
+        d = os.path.join(root, st, 'pictures')
+        if not os.path.isdir(d):
+            continue
+        there, used, jobs = set(os.listdir(d)), set(), {}
+        for name in (f[:-4] for f in sorted(os.listdir(os.path.join(root, st, 'samples')))):
+            p = os.path.join(root, st, 'records', name + '.json')
+            rec = json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}
+            for k, r in enumerate(rec.get('read_again') or []):
+                q = '%s-%d.png' % (name, k)
+                if q in there and 'window' in r and r.get('row') != 'table':
+                    jobs.setdefault(name, []).append((q, r['window'], r.get('tab', ''), r['row'], r.get('no')))
+            for r in rec.get('shown') or []:
+                jobs.setdefault(name, []).append((r['picture'], r['window'], r['tab'], r['row'], None))
+            jobs.setdefault(name, [])
+        used = {q[0] for x in jobs.values() for q in x}
+        for q in sorted(there - used):
+            m = re.match(r'(.+)-(table|keys|quick|state|2tone-decode)-(\d+)\.png$', q)
+            if m and '-entered' not in q and not (m.group(2) in ('state', '2tone-decode') and m.group(3) != '0'):   # their second picture is scrolled
+                name = max((n for n in jobs if q.startswith(n + '-')), key=len, default=None)
+                if name:
+                    jobs[name].append((q, 'table', '', None, None))
+        for name, x in jobs.items():
+            if x:
+                yield st, name, x, None
+
+
+def letters_wide(texts):
+    """how wide is each letter? From all texts and the widths of their drawings (least squares). In front of the first letter and behind the last one the room isn't drawn"""
+    names = sorted({(k, c) for t, _ in texts for k, c in [('any', c) for c in t] + [('first', t[0]), ('last', t[-1])]})
+    I, N = {n: i for i, n in enumerate(names)}, len(names)
+    A, B = [[0.0] * N for _ in range(N)], [0.0] * N
+    for i in range(N):
+        A[i][i] = 0.001
+    for t, w in texts:
+        r = collections.Counter([I['any', c] for c in t] + [I['first', t[0]], I['last', t[-1]]])
+        for i, a in r.items():
+            B[i] += a * w
+            for j, b in r.items():
+                A[i][j] += a * b
+    for i in range(N):
+        top = A[i]
+        for j in range(i + 1, N):
+            f = A[j][i] / top[i]
+            if f:
+                row = A[j]
+                for k in range(i, N):
+                    row[k] -= f * top[k]
+                B[j] -= f * B[i]
+    X = [0.0] * N
+    for i in range(N - 1, -1, -1):
+        X[i] = (B[i] - sum(A[i][k] * X[k] for k in range(i + 1, N))) / A[i][i]
+    return {n: X[i] for n, i in I.items()}
+
+
+def off(wide, t, w):
+    """by how many pixels is a drawing wider than its text? None: a letter that isn't known"""
+    names = [('any', c) for c in t] + [('first', t[0]), ('last', t[-1])]
+    return w - sum(wide[n] for n in names) if all(n in wide for n in names) else None
+
+
+def learn(texts):
+    """the widths of the letters, without the texts that don't fit"""
+    good = texts
+    for limit in (12, 4, 2, 2):
+        wide = letters_wide(good)
+        good = [x for x in texts if abs(off(wide, *x) or 0) < limit and all(n in wide for n in [('first', x[0][0])])]
+    return letters_wide(good)
+
+
+# source: this picture, looked at: the sign "_" lies on the lowest line of its box, and the edge of the box covers it
+LOOKED_AT = {('main', 'wanted-08-a-82.png', 'APRS: APRS Map Icon')}
+ROOM = 2.5   # pixels; with the right texts nearly all are off by less than 1
+
+
+def pictures_part(root, pool, say):
+    """compares every box of every picture with the reader; True if something is wrong"""
+    jobs = sorted(all_pictures(root), key=lambda x: -len(x[2]))
+    bad, n, kinds, silent, noline, blind = False, collections.Counter(), collections.Counter(), collections.defaultdict(list), collections.Counter(), collections.Counter()
+    empty, ticks, drawn = collections.defaultdict(list), collections.defaultdict(list), {'box': collections.defaultdict(lambda: collections.defaultdict(list)), 'cell': collections.defaultdict(lambda: collections.defaultdict(list)), 'letter': collections.defaultdict(lambda: collections.defaultdict(list))}
+    every, fields, later = [], set(), []
+
+    def put(kind, field, t, d, edge, where):
+        drawn[kind][d][t, edge].append(where)
+        every.append((kind, field, t, d, edge))
+    for st, name, got in pool.imap(look, jobs, chunksize=4):
+        n[st] += len({x[5] for x in got})
+        for kind, f, v, d, edge, p in got:
+            field, where = re.sub(r', line \d+$', '', f) if kind == 'cell' else f, '%s/%s, %s' % (st, p, f)
+            if kind == 'no line':
+                noline[f] += 1
+                continue
+            if kind == 'no grid':
+                blind[f] += 1
+                continue
+            fields.add(field)
+            kinds[kind] += 1
+            if v is None:
+                silent[field].append(where)
+            elif d is None:
+                blind[field] += 1
+            elif kind == 'tick':
+                if v is not d:
+                    ticks[field].append((where, 'ticked' if d else 'not ticked'))
+            elif not d or not v.strip():
+                if bool(d) != bool(v.strip()) and (st, p, f) not in LOOKED_AT:
+                    empty[field].append((where, v, 'nothing' if not d else 'something'))
+            elif kind == 'cell':
+                later.append((kind, field, v.strip(), d, edge, where))
+            else:
+                put(kind, field, v.strip(), d, edge, where)
+    wide = learn(sorted({(t, d[0]) for d, x in drawn['box'].items() for t, edge in x if not edge}))
+    for kind, field, t, d, edge, where in later:   # the letters of the tables are those of the boxes
+        o = off(wide, t, -edge)
+        put(kind, field, t, d, edge is True or ' ' in t and o is not None and o < 3, where)
+    say('   Pictures of windows and tables that were opened again: %s. Compared: %s' % (', '.join('%s %d' % x for x in n.items()), ', '.join('%d %s' % (v, {'box': 'boxes', 'tick': 'ticks', 'cell': 'cells of tables', 'letter': 'letters of the power-on display'}[k]) for k, v in sorted(kinds.items()))))
+    say('   Fields of windows seen in a picture: %d. In no picture, or only in one that can\'t be compared: %s' % (len(fields), '; '.join(sorted(k for k in JUDGE if k not in fields and k.split(', letter')[0] not in fields)) or 'none'))
+    say('   Boxes that can\'t be read (colours of another kind): %s' % (', '.join('%s: %d' % x for x in sorted(blind.items())) or 'none'))
+    say('   Pictures of a line whose record is gone (the window opens with a new line): %d' % sum(noline.values()))
+
+    def told(title, x, line):
+        nonlocal bad
+        total = sum(map(len, x.values()))
+        say('   %s: %d' % (title, total))
+        for k, v in sorted(x.items()):
+            say('      %s: %d, for example %s' % (k, len(v), line(v[0])))
+        bad |= bool(total)
+    told('a) Something is in the box and the reader gives an empty text, or the other way round', empty, lambda v: '%s: the reader says %s, the box shows %s' % (v[0], show(v[1]), v[2]))
+    told('b) Ticks that are otherwise', ticks, lambda v: '%s: the box is %s' % v)
+    two, narrow = collections.defaultdict(list), collections.defaultdict(list)
+    for kind, D in drawn.items():
+        for d, x in D.items():
+            texts = {t: v for (t, edge), v in x.items() if not edge}
+            if len(texts) > 1:
+                most = max(sorted(texts), key=lambda t: len(texts[t]))
+                for t, v in sorted(texts.items()):
+                    if t != most:
+                        two[v[0].split(', ', 1)[1].split(', line')[0]] += [(w, t, most, texts[most][0]) for w in v]
+    told('c) One drawing for which the reader gives different texts (the one that it gives most often stands behind)', two, lambda v: '%s: %s, but %s in %s' % (v[0], show(v[1]), show(v[2]), v[3]))
+    size = collections.defaultdict(lambda: collections.defaultdict(list))   # (kind, text, columns, rows) -> drawings
+    for kind, D in drawn.items():
+        for d, x in D.items():
+            for (t, edge), v in x.items():
+                if not edge:
+                    size[kind, t, d[0], d[2]][d] += v
+    other = collections.defaultdict(list)
+    for (kind, t, *_), x in size.items():
+        most = max(sorted(x), key=lambda d: len(x[d]))
+        for d, v in x.items():
+            if d != most:
+                other[v[0].split(', ', 1)[1].split(', line')[0]] += [(w, t, x[most][0]) for w in v]
+    told('   One text with different drawings of the same size', other, lambda v: '%s: %s; otherwise in %s' % (v[0], show(v[1]), v[2]))
+    for kind in ('box', 'cell'):
+        T = sorted({(t, d[0]) for d, x in drawn[kind].items() for t, edge in x if not edge})
+        for d, x in drawn[kind].items():
+            for (t, edge), v in x.items():
+                if not edge:
+                    o = off(wide, t, d[0])
+                    if o is None or abs(o) > ROOM:
+                        narrow[v[0].split(', ', 1)[1].split(', line')[0]] += [(w, t, o) for w in v]
+        close = [abs(off(wide, *x) or 0) for x in T]
+        say('      widths of %d different texts in %s: %d within 1 pixel of the sum of their letters, %d within %s' % (len(T), {'box': 'boxes', 'cell': 'tables'}[kind], sum(o <= 1 for o in close), sum(o <= ROOM for o in close), ROOM))
+    told('d) Drawings that are wider or narrower than the letters of the text', narrow, lambda v: '%s: %s, %s' % (v[0], show(v[1]), 'letters seen nowhere else' if v[2] is None else '%+.0f pixels' % v[2]))
+    say('   e) The box shows something and the reader says "unknown": ' + ('; '.join('%s: %d (for example %s)' % (k, len(v), v[0].split(',')[0]) for k, v in sorted(silent.items())) or 'none'))
+
+    # would another text be noticed?
+    rnd, tried = random.Random(3), collections.defaultdict(lambda: [0, 0])
+    of_field = collections.defaultdict(set)
+    for kind, f, v, d, edge in every:
+        if not edge and kind != 'letter':
+            of_field[f].add(v)
+    pick = sorted({x for x in every if x[0] != 'letter' and not x[4]})
+    for kind, f, v, d, edge in rnd.sample(pick, min(4000, len(pick))):
+        others = sorted(of_field[f] - {v})
+        k = rnd.randrange(len(v))
+        change = {'another text of the same field': rnd.choice(others) if others else None, 'a letter missing': v[:k] + v[k + 1:], 'a letter changed': v[:k] + rnd.choice([c for c in 'aeKW38' if c != v[k]]) + v[k + 1:], 'one decimal more': v + '0' if re.match(r'\d+\.\d+$', v) else None, 'the number of the line instead of the text': str(rnd.randrange(0, 5)) if not v.isdigit() else None}
+        for what, t in change.items():
+            if t and t.strip() and t.strip() != v:
+                t = t.strip()
+                o = off(wide, t, d[0])
+                known = {u for (u, edge), w in drawn[kind][d].items() if not edge and len(w) > 1} - {t}
+                like = size.get((kind, t, d[0], d[2]))   # the same text in another box, as large, but drawn in another way
+                tried[what][0 if known or like and d not in like or o is None or abs(o) > ROOM else 1] += 1
+    say('   f) Would a wrong text be noticed? 4000 drawings, each with other texts:')
+    for what, (a, b) in sorted(tried.items()):
+        say('      %s: %d noticed, %d not' % (what, a, b))
+    bad |= any(a < 4 * b for a, b in tried.values())   # a letter for another one of the same width isn't noticed where the drawing is seen only once; such texts were typed, and the records have them
+    return bad
+
+
+def lines_without_record(st, name, out, seen):
+    """words of `fields` on lines that the file doesn't have, and those of the others"""
+    def form(v):
+        if isinstance(v, bool):
+            return 'tick'
+        if isinstance(v, dict):
+            return 'unknown' if 'unknown' in v else ('object', re.sub(r'\d', '9', v['text']))
+        return 'text', re.sub(r'\d', '9', v)
+    for part in ('lists', 'tables'):
+        for l, x in out[part].items():
+            if part == 'tables' or all(r['in_file'] for r in x['lines']) and len(x['lines']) > 500:
+                continue   # all lines are in the file, and there are others to compare with
+            for r in x['lines']:
+                there = r.get('in_file', True)
+                for k, v in r.get('fields', {}).items():
+                    f, y = form(v), seen[there].setdefault((l, k), {})
+                    if f not in y:
+                        y[f] = '%s/%s, line %d: %s' % (st, name, r['line'], show(v))
+                seen['all' if there else 'names'].add((l, tuple(sorted(r.get('fields', {})))))
 
 # ---------------------------------------------------------------- the comparison itself, and damaged files
 
@@ -519,7 +1023,7 @@ def main(argv):
         print(__doc__, file=sys.stderr)
         return 2
     root, layout = argv[1], argv[2]
-    parts = argv[3] if len(argv) == 4 else '1234567'
+    parts = argv[3] if len(argv) == 4 else '12345678'
     start(root, layout)
     bad = False
     print('SPDX-License-Identifier: MIT\nCopyright (c) 2026 The RadioFoundry Authors\n')
@@ -530,7 +1034,19 @@ def main(argv):
     wrong, over, unknown, lost, notes = collections.defaultdict(list), collections.defaultdict(list), collections.Counter(), collections.Counter(), []
     with Pool(os.cpu_count(), start, (root, layout)) as pool:
         pictures, said, names = [], collections.Counter(), collections.Counter()
-        for st, name, w, seen, u, o, lo, ne, nf, ns, na, no, pairs, pics, un in pool.imap(job, jobs, chunksize=16):
+        contradicted, columns, ranges, lines = [], {}, collections.defaultdict(collections.Counter), {True: {}, False: {}, 'names': set(), 'all': set()}
+        for (other, cols, rng, ls), st, name, w, seen, u, o, lo, ne, nf, ns, na, no, pairs, pics, un in pool.imap(job, jobs, chunksize=16):
+            contradicted += other
+            for k, v in cols.items():
+                columns.setdefault(k, '%s/%s: %s' % (st, name, v))
+            for code, a, b in rng:
+                ranges[code][a, b] += 1
+            for t in (True, False):
+                for k, v in ls[t].items():
+                    for f, e in v.items():
+                        lines[t].setdefault(k, {}).setdefault(f, e)
+            lines['names'] |= ls['names']
+            lines['all'] |= ls['all']
             total[st].update(files=1, exports=ne, entries=nf, shown=ns, **{'with exports': ne > 0})
             for a, b, c in w:
                 wrong[a.split(', line')[0]].append((st, name, a, b, c))
@@ -548,6 +1064,8 @@ def main(argv):
         print('1. Files read and compared\n')
         for st, c in total.items():
             print('   %-17s %s: %d files, all read; %d of them with exports (%d lists); %d entries in windows compared%s' % (st, SETS[st], c['files'], c['with exports'], c['exports'], c['entries'], ', %d of them as the text that a box showed when the file was open again' % c['shown'] if c['shown'] else ''))
+        apart = sorted({x[0] for x in both} & set(NOT_ONE_TO_ONE))
+        both = {x for x in both if x[0] not in NOT_ONE_TO_ONE}
         print('\n2. Values that differ\n')
         n = 0
         for k, x in sorted(wrong.items()):
@@ -562,7 +1080,7 @@ def main(argv):
         for k, x in sorted(over.items()):
             print('   %s: %d, for example %s, line %s: window %s, reader %s' % (k, len(x), *x[0]))
         print('\n   Notes of the reader about unexpected bytes: %d' % len(notes))
-        print('   Fields that both a window and an export show: %d different pairs of window value and export text.' % len(both))
+        print('   Fields that both a window and an export show: %d different pairs of window value and export text. Left out here, because the box depends on more than the text of the export (part 8 compares them with the pictures): %s' % (len(both), ', '.join(apart)))
         for key in ('export', 'window'):
             by = collections.defaultdict(set)
             for k, t_, v, words in both:
@@ -574,6 +1092,27 @@ def main(argv):
         odd = sorted(x for x in both if x[1] == 'number' and x[2] != 'as in the export')
         print('      numbers that differ by more than their last decimal: %d %s' % (len(odd), odd[:5] if odd else ''))
         bad |= bool(odd)
+        print('   Texts of a record that the picture of the same box contradicts (table PICTURES; the picture counts): %d%s' % (len(contradicted), ''.join('\n      %s, line %s, %s: the record has %s, the box shows %s' % (*x[:3], show(x[3]), show(x[4])) for x in contradicted)))
+        n = {c: sum(x.values()) for c, x in ranges.items()}
+        odd = [(c, a, b, k) for c, x in sorted(ranges.items()) for (a, b), k in x.items() if a != b]
+        print('   Range of the frequency mode against the title of the window: %d titles, %d modes; %d otherwise %s' % (sum(n.values()), len(n), sum(x[3] for x in odd), odd or ''))
+        bad |= bool(odd)
+        by = collections.defaultdict(dict)
+        for (k, says, is_), e in columns.items():
+            by[k, says][is_] = e
+        odd = sorted(x[False] if says else x[True] for (k, says), x in by.items() if (False in x if says else False not in x))
+        print('   Fields with a column of an export: %d; the layout says for each whether the words are the same, and that is wrong for %d' % (len(by), len(odd)))
+        for x in odd:
+            print('      ' + x)
+        bad |= bool(odd)
+        odd = [(k, v) for k, x in sorted(lines[False].items()) for f, v in x.items() if f != 'unknown' and f not in lines[True].get(k, {}) and k in lines[True]]
+        gone = [(l, names) for l, names in sorted(lines['names']) if {n for m, n in lines['all'] if m == l} and (l, names) not in lines['all']]
+        print('   Lines that the CPS shows and that have no record: fields with a value of a form that no line with a record has: %d; lists whose lines then have other fields: %d' % (len(odd), len(gone)))
+        for k, v in odd:
+            print('      %s: %s; with a record for example %s' % (k[1], v, next(iter(lines[True][k].values()))))
+        for l, names in gone:
+            print('      %s: only %s' % (l, ', '.join(names)))
+        bad |= bool(odd or gone)
         print('\n3. Not compared\n')
         print('   Fields for which the reader said "unknown" or gave a text where the record has only the number of a choice (then the export is what is compared):')
         for k, x in sorted(unknown.items()):
@@ -676,8 +1215,15 @@ def main(argv):
             codes = [run(layout, half, res), os.path.exists(res), run(layout, os.path.join(d, 'none'), res), run(layout), run(layout, good, res), os.path.exists(res)]
         print('   On the command line: half a file gives exit code %d and %s OUT.json; a file that isn\'t there %d; a wrong call %d; a good file %d' % (codes[0], 'an' if codes[1] else 'no', codes[2], codes[3], codes[4]))
         bad |= codes != [1, False, 2, 2, 0, True]
+        print('\n8. What the pictures show\n')
+        if '8' in parts:
+            bad |= pictures_part(root, pool, print)
     print('\nResult: ' + ('NOT PASSED' if bad else 'passed'))
     return 1 if bad else 0
+
+
+# source: the pictures: these boxes show a line of a list as it is when the file is opened, or a text that another setting of the line changes
+NOT_ONE_TO_ONE = {'Channel: ' + f for f in ('DTMF ID', '2Tone ID', '5Tone ID', '2TONE Decode', 'R5toneBot', 'R5ToneEot', 'DMR MODE', 'Squelch Mode', 'Talk Around(Simplex)')} | {'Contact/Talk Groups: Call Alert', 'Digital Contact List 1: Call Alert', 'Zone: B Channel', 'Hot Key: Content', 'Hot Key: Digi Call Type'}
 
 
 # differences that something in the samples explains: none are left

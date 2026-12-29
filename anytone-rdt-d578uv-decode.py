@@ -391,9 +391,19 @@ class File:
             if str(c) in e['words']:
                 return e['words'][str(c)]
             t = self.cell(e['list'], c + 1 - e['first'], e['column'])
+            if t is None and 'else' in e:   # the box shows the first member then
+                there = [n for n in self.members(e['else'], r) if n in self.lists[e['list']]]
+                if there:
+                    return self.cell(e['list'], there[0], e['else']['column'])
             if t is None and e['missing'] is None:
                 raise Unknown('line %d of %s doesn\'t exist' % (c + 1 - e['first'], e['list']))
             return e['missing'] if t is None else t
+        if a == 'shown_by':   # the box doesn't always show the text that belongs to the code: another setting says when
+            t = self.value(e['of'], r)
+            for rule in e['rules']:
+                if any(t is x or t == x for x in rule['own']) and all((self.code(w, r) in w['codes']) == (w['is'] == 'in') for w in rule['where']):
+                    return rule.get('shows', t)
+            raise Unknown('no sample shows what the box has for %r with these other settings' % t)
         if a == 'refs':
             out = []
             for n in self.members(e, r):
@@ -479,6 +489,9 @@ class File:
                 return {'choice': None, 'text': e['text']}
         if e['as'] == 'line':
             return self.line(e, self.code(e, r))
+        if e['as'] == 'shown_by' and e['of']['as'] == 'choice':
+            t = self.value(e, r)
+            return {'choice': e['of']['texts'].index(t), 'text': t}
         if e['as'] == 'member':
             c = self.code(e, r)
             if str(c) in e['words']:
@@ -510,7 +523,7 @@ class File:
         T = self.L['tables'][e['table']]
         g = next(f for f in T['fields'] if f['field'] == e['shown'])
         no = {k + 1: self.value(moved(g['enc'], k * g['step'])) for k in range(T['lines'])}
-        offered = [k for k in no if no[k] != '0']
+        offered = [k for k in no if self.code(moved(g['enc'], (k - 1) * g['step']))]
         got = []
         for how in e['means']:
             k = c if how == 'line' else next((k for k in offered if no[k] == str(c)), None) if how == 'number' else offered[c - 1] if c <= len(offered) else None
@@ -545,15 +558,17 @@ class File:
             missing = {'missing_line': n}   # the file names this line, but it isn't offered; what follows is what the box shows then
             if e.get('gone') and e['gone'] != 'first':
                 w = e['gone']
-            elif not there:
-                return {'choice': None, 'text': '', **missing}   # nothing to choose: an empty box
+            elif not there and e.get('empty'):
+                w = e['empty']
+            elif not there or e.get('gone') == '':
+                return {'choice': None, 'text': '', **missing}   # nothing to choose, or nothing chosen: an empty box
             elif e.get('gone') == 'first':
                 n = there[0]
             else:
                 raise Unknown('line %d of %s %s' % (n, e['list'], 'isn\'t one that is offered here' if n in self.lists[e['list']] else 'doesn\'t exist'))
         if w is not None:
             return {'choice': e['lead'].index(w) if w in e['lead'] else len(e['lead']) + len(there) + e['tail'].index(w), 'text': w, **missing}
-        return {'choice': len(e['lead']) + there.index(n), 'text': self.cell(e['list'], n, e['shown']), 'list': e['list'], 'line': n, **missing}
+        return {'choice': len(e['lead']) + there.index(n), 'text': str(n) if e['shown'] == 0 else self.cell(e['list'], n, e['shown']), 'list': e['list'], 'line': n, **missing}
 
 
 def figures(v, n):
@@ -602,7 +617,7 @@ def decode(layout, data):
             if 'columns' in l:
                 if 'always' in r:
                     x['export'] = [get(F.value, c['enc'], r) if v == 'record' else v for c, v in zip(l['columns'], r['always'])]
-                    x['fields'] = {f['window'] + ': ' + f['field']: x['export'][f['column']] for f in l['fields'] if 'column' in f}
+                    x['fields'] = dict(l['always_fields'][str(p)])
                 else:
                     x['export'] = [get(F.value, c['enc'], r) for c in l['columns']]
                     gone = {str(k): n for k, n in ((k, F.missing(c['enc'], r)) for k, c in enumerate(l['columns'])) if n is not None}

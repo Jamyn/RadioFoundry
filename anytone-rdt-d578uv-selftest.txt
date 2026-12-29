@@ -22,35 +22,48 @@ Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by
    Channel: Color Code: 10, for example sweep-windows-001, line 1: window [13, 16], reader {"choice": 12, "text": "12"}
    Channel: Custom CTCSS: 2, for example number-channel-Custom_CTCSS-high, line 1: window "260.0", reader "251.1"
    Contact/Talk Groups: Call Type: 31, for example pair-39-a-then-b, line 2: window "All Call", reader {"choice": 1, "text": "Group Call"}
-   Digital Contact List 1: Call Alert: 1, for example wanted-18-c, line 3: window "Online Alert", reader "Online Reminder"
    Digital Contact List 1: Call Type: 19, for example single-digital-Call_Type-b, line 3: window "All Call", reader {"choice": 1, "text": "Group Call"}
    GPS Roaming: Radius: 1, for example number-gpsroam-Radius-low, line 1: window "1", reader "10"
    Prefabricated SMS: Content: 1, for example text-sms-Content-empty, line 1: window "", reader null
-   Zone: B Channel: 12, for example wanted2-02-a, line 3: window {"text": "STORK 13", "shown": true}, reader ""
    Zone: Zone Name: 1, for example text-zone-Zone_Name-empty, line 1: window "Zone 1", reader null
 
    Notes of the reader about unexpected bytes: 0
-   Fields that both a window and an export show: 1389 different pairs of window value and export text.
+   Fields that both a window and an export show: 1383 different pairs of window value and export text. Left out here, because the box depends on more than the text of the export (part 8 compares them with the pictures): Channel: 2TONE Decode, Channel: 2Tone ID, Channel: 5Tone ID, Channel: DMR MODE, Channel: DTMF ID, Channel: R5ToneEot, Channel: R5toneBot, Channel: Squelch Mode, Channel: Talk Around(Simplex), Contact/Talk Groups: Call Alert, Digital Contact List 1: Call Alert, Hot Key: Content, Hot Key: Digi Call Type, Zone: B Channel
       export with two values of the window: 0 
       window with two values of the export: 0 
       numbers that differ by more than their last decimal: 0 
+   Texts of a record that the picture of the same box contradicts (table PICTURES; the picture counts): 17
+      Alarm Setting: Analog Emergency Alarm, line 1, wanted-08-alias-83.png: the record has "Transpond+Background", the box shows "Transpond+Backgound"
+      Alarm Setting: Analog Emergency Alarm, line 1, wanted-08-b-82.png: the record has "Transpond+Background", the box shows "Transpond+Backgound"
+      5Tone Setting: Information Function Name, line 11, wanted-16-every-second-12.png: the record has "1GJM5SV", the box shows ""
+      5Tone Setting: Information Function Name, line 5, wanted-16-half-6.png: the record has "3QTW", the box shows ""
+      5Tone Setting: Information Function Name, line 11, wanted-16-half-12.png: the record has "9UXA", the box shows ""
+      5Tone Setting: Information Function Name, line 14, wanted-16-half-15.png: the record has "2JMP", the box shows ""
+      5Tone Setting: Information Function Name, line 2, wanted-16-less-3.png: the record has "9UXA3G", the box shows ""
+      5Tone Setting: Information Function Name, line 5, wanted-16-less-6.png: the record has "2JMP6V", the box shows ""
+      5Tone Setting: Information Function Name, line 8, wanted-16-less-9.png: the record has "5YBE9K", the box shows ""
+      5Tone Setting: Information Function Name, line 11, wanted-16-less-12.png: the record has "8NQT2Z", the box shows ""
+      5Tone Setting: Information Function Name, line 14, wanted-16-less-15.png: the record has "1CFI5O", the box shows ""
+      5Tone Setting: Information Function Name, line 2, wanted-16-one-3.png: the record has "1", the box shows ""
+      5Tone Setting: Information Function Name, line 5, wanted-16-one-6.png: the record has "4", the box shows ""
+      5Tone Setting: Information Function Name, line 8, wanted-16-one-9.png: the record has "7", the box shows ""
+      5Tone Setting: Information Function Name, line 11, wanted-16-one-12.png: the record has "0", the box shows ""
+      5Tone Setting: Information Function Name, line 14, wanted-16-one-15.png: the record has "3", the box shows ""
+      Digital Contact List 1: Call Alert, line 3, wanted-18-c-0.png: the record has "Online Alert", the box shows "Online Reminder"
+   Range of the frequency mode against the title of the window: 5916 titles, 14 modes; 0 otherwise 
+   Fields with a column of an export: 150; the layout says for each whether the words are the same, and that is wrong for 0
+   Lines that the CPS shows and that have no record: fields with a value of a form that no line with a record has: 0; lists whose lines then have other fields: 0
 
 3. Not compared
 
    Fields for which the reader said "unknown" or gave a text where the record has only the number of a choice (then the export is what is compared):
    APRS, column 64 : 7478
    Channel, column 29 AES Digital Encryption: 152885
-   Channel: 2TONE Decode: 19
-   Channel: 2Tone ID: 20
-   Channel: 5Tone ID: 22
    Channel: Busy Lock/TX Permit: 25
-   Channel: DTMF ID: 15
-   Channel: R5ToneEot: 22
-   Channel: R5toneBot: 22
    Channel: Squelch Mode: 5
+   Channel: Talk Around(Simplex): 1
    Contact/Talk Groups: Call Alert: 47
    Digital Contact List 1: Call Alert: 43
-   GPS Roaming: Zone: 40
    HotKey_HotKey, column 7 Call Object TG/DMR ID: 134792
    Other: Language: 12
    Scan List: Priority Channel 1: 21
@@ -61,17 +74,24 @@ Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by
    Zone: B Channel: 80
    Entries that came back otherwise and that only a picture shows (left out here): 5Tone Setting: Stop Code: 6, 5Tone Setting: Stop Time Length[ms]: 6, AM Air: Scan: 1, AM/FM: AM Work Channel: 6, AM/FM: Am SqLevel: 2, AM/FM: AmOffset: 2, AM/FM: FM Monitor: 2, AM/FM: FM Work Channel: 3, APRS: Report Channel 1: 4, APRS: Report Channel 2: 2, APRS: Report Channel 3: 3, APRS: Report Channel 4: 3, APRS: Report Channel 5: 4, APRS: Report Channel 6: 3, APRS: Report Channel 7: 2, APRS: Report Channel 8: 3, Alarm Setting: Analog Duration of RX[s]: 1, Alarm Setting: Analog Duration of TX[s]: 1, Alarm Setting: Analog ENI Type Select: 1, Alarm Setting: Analog Emergency Channel: 7, Alarm Setting: Analog Emergency ID: 5, Alarm Setting: Digital Emergency Channel: 4, Auto repeater: Roaming Zone: 8, BT: Handset Long Key1 P1: 1, BT: Handset Long Key1 P2: 1, BT: Handset Long Key1 P3: 1, BT: Handset Long Key2 P1: 1, BT: Handset Long Key2 P2: 1, BT: Handset Long Key2 P3: 1, Channel: 2Tone ID: 1, Channel: 5Tone ID: 5, Channel: AES Digital Encryption: 1, Channel: ARC4 Encryption Code: 2, Channel: Analog APRS PTT Mode: 7, Channel: Analog APRS Report Freq: 3, Channel: Busy Lock/TX Permit: 16, Channel: Channel Name: 1, Channel: Custom Scrambler: 11, Channel: DTMF ID: 1, Channel: Digital APRS PTT Mode: 3, Channel: Digital APRS Report Channel: 3, Channel: Digital Encryption: 3, Channel: Multiple key: 5, Channel: R5ToneEot: 5, Channel: R5toneBot: 5, Channel: Radio ID: 10, Channel: Random key: 5, Channel: Receive Group List: 18, Channel: Scan List: 25, Channel: Send Talker Alias: 1, Channel: Squelch Mode: 4, Channel: Talk Around(Simplex): 1, Contact/Talk Groups: Call Alert: 26, Contact/Talk Groups: Name: 1, DTMF Setting: PTT ID Pause Time[s]: 184, Digital Contact List 1: Call Alert: 7, Digital Contact List 1: Name: 1, GPS Roaming: Radius: 10, GPS Roaming: Zone: 31, GPS/Ranging: GPS Roaming: 6, Key Function: Long Key P1: 1, Key Function: Long Key P2: 1, Key Function: Long Key P3: 1, Key Function: Long Key P4: 1, Key Function: Long Key P5: 1, Key Function: Long Key P6: 1, Key Function: Long Key PA: 1, Key Function: Long Key PB: 1, Key Function: Long Key PC: 1, Key Function: Long Key PD: 1, Other: Priority Zone A: 11, Other: Priority Zone B: 8, Power-on: Startup Channel A: 9, Power-on: Startup Channel B: 7, Power-on: Startup Zone A: 10, Power-on: Startup Zone B: 6, Radio ID List: Radio ID Name: 1, Receive Group Call List: Receive Group Name: 1, Roaming Zone: Roaming Zone Name: 1, Scan List: Priority Channel 1: 6, Scan List: Priority Channel 2: 6, Scan List: Revert Channel: 3, Scan List: Scan List Name: 1, Work Mode: MEM Zone(A): 7, Work Mode: MEM Zone(B): 2, Work Mode: VF/MR(A): 4, Work Mode: VF/MR(B): 4, Zone: A Channel: 2, Zone: B Channel: 3
    Entries compared by the name of the line, not by the number of the choice, because the CPS offered all channels there and not only the digital ones (the file doesn't tell which): APRS: Report Channel 1: 4, APRS: Report Channel 2: 4, APRS: Report Channel 3: 4, APRS: Report Channel 4: 4, APRS: Report Channel 5: 4, APRS: Report Channel 6: 4, APRS: Report Channel 7: 4, APRS: Report Channel 8: 4
-   Fields never compared by an entry in a window: Channel: 2TONE Decode (its column of the export is: 3 values); Channel: 2Tone ID (its column of the export is: 11 values); Channel: 5Tone ID (its column of the export is: 17 values); Channel: DTMF ID (its column of the export is: 16 values); Channel: R5ToneEot (its column of the export is: 12 values); Channel: R5toneBot (its column of the export is: 12 values); Contact/Talk Groups: Call Alert (its column of the export is: 3 values); GPS Roaming: Zone (NOT COMPARED AT ALL); Hot Key: Call Object (its column of the export is: 58 values); Hot Key: Call Type (its column of the export is: 3 values); Hot Key: Content (its column of the export is: 4 values); Hot Key: Digi Call Type (its column of the export is: 7 values); Hot Key: Menu (its column of the export is: 14 values); Hot Key: Mode (its column of the export is: 2 values); Hot Key: State Information (its column of the export is: 149 values); Other: Language (NOT COMPARED AT ALL); Power-on: Power-on Display, line 1 (NOT COMPARED AT ALL); Power-on: Power-on Display, line 2 (NOT COMPARED AT ALL)
+   Fields never compared by an entry in a window: Contact/Talk Groups: Call Alert (its column of the export is: 3 values); Hot Key: Call Object (its column of the export is: 58 values); Hot Key: Call Type (its column of the export is: 3 values); Hot Key: Content (its column of the export is: 4 values); Hot Key: Digi Call Type (its column of the export is: 7 values); Hot Key: Menu (its column of the export is: 14 values); Hot Key: Mode (its column of the export is: 2 values); Hot Key: State Information (its column of the export is: 149 values); Other: Language (NOT COMPARED AT ALL); Power-on: Power-on Display, line 1 (NOT COMPARED AT ALL); Power-on: Power-on Display, line 2 (NOT COMPARED AT ALL)
    What the reader gave as "unknown" in all files, compared or not:
    AES Encryption Code: Encryption Key: 6, the number of letters doesn't fit
+   AM Air: Name: 2, no sample shows it
    AM/FM: FM Work Channel: 21, line N of FM doesn't exist
    APRS, column "": 7484, not found in the samples
    Alarm Setting: Digital Emergency Channel: 1, line N of Channel isn't one that is offered here
    Channel, column "AES Digital Encryption": 152924, not found in the samples
+   Channel: Squelch Mode: 349, no sample shows what the box has for 'CTC/DCS&Optional Signal' with these other settings
+   Channel: Squelch Mode: 348, no sample shows what the box has for 'CTC/DCS|Optional Signal' with these other settings
+   Channel: Squelch Mode: 19, no sample shows what the box has for 'CTCSS/DCS' with these other settings
+   Channel: Squelch Mode: 355, no sample shows what the box has for 'Optional Signal' with these other settings
+   Channel: Talk Around(Simplex): 1676, no sample shows what the box has for True with these other settings
+   Digital Contact List 1: Call Alert: 1, no sample shows what the box has for 'Ring' with these other settings
    HotKey_HotKey, column "Call Object TG/DMR ID": 134909, not in the file: the CPS exports this line from line N of Channel, which doesn't exist
    Other: Language: 7484, no place in the file was found for it
    ScanList, column "Scan Mode": 16616, not found in the samples
-   Values read by eye from 52 pictures (table PICTURES in this script): 212, of which the reader gives another one for 0; it says "unknown" for Other: Language: 2
+   Values read by eye from 67 pictures (table PICTURES in this script): 243, of which the reader gives another one for 0; it says "unknown" for Other: Language: 2
 
 4. A new codeplug and what the survey says about it ("New: ...")
 
@@ -119,7 +139,7 @@ Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by
       254  5Tone Setting: First Tone Length After Stop[ms]
       257  5Tone Setting: First Tone Length[ms]
         5  5Tone Setting: Information Decoding Response
-       78  5Tone Setting: Information Function Name
+       68  5Tone Setting: Information Function Name
        13  5Tone Setting: Information Function Option
        57  5Tone Setting: Information ID
        74  5Tone Setting: PTT ID Pause Time[s]
@@ -599,6 +619,9 @@ Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by
         2  Channel, column 7 Band Width
      1076  Channel, column 8 CTCSS/DCS Decode
      1076  Channel, column 9 CTCSS/DCS Encode
+        3  Channel: 2TONE Decode
+        4  Channel: 2Tone ID
+        6  Channel: 5Tone ID
         4  Channel: AES Digital Encryption
         2  Channel: APRS RX
         6  Channel: APRS Report Type
@@ -621,6 +644,7 @@ Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by
        22  Channel: Custom CTCSS
        31  Channel: Custom Scrambler
         7  Channel: DMR MODE
+        6  Channel: DTMF ID
         2  Channel: DataACK Disable
        10  Channel: Decode Tone
         2  Channel: Digital APRS PTT Mode
@@ -633,6 +657,8 @@ Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by
         8  Channel: Optional Signal
         6  Channel: PTT ID
         2  Channel: PTT Prohibit
+        7  Channel: R5ToneEot
+        7  Channel: R5toneBot
        15  Channel: Radio ID
         3  Channel: Random key
         2  Channel: Ranging
@@ -695,7 +721,7 @@ Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by
       252  DTMF Setting: Time-Lapse After Encode[ms]
        16  DTMFEncode, column 1 DTMF ID
        45  DTMFEncode, column 2 DTMF Encode
-        4  Digital Contact List 1: Call Alert
+        5  Digital Contact List 1: Call Alert
         4  Digital Contact List 1: Call Type
        35  Digital Contact List 1: City
        35  Digital Contact List 1: Country
@@ -772,6 +798,7 @@ Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by
         3  GPS Roaming: North or South
         3  GPS Roaming: OnOff
         9  GPS Roaming: Radius
+        3  GPS Roaming: Zone
         3  GPS/Ranging: Distance Unit
         4  GPS/Ranging: GPS
         5  GPS/Ranging: GPS Mode
@@ -959,7 +986,7 @@ Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by
         2  Zone: Zone Hide
        35  Zone: Zone Name
 
-   874 in all, 0 of them with fewer than two different values
+   881 in all, 0 of them with fewer than two different values
 
 6. The comparison has to fail when the expected table is wrong
 
@@ -991,5 +1018,26 @@ Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by
       two files one behind the other: refused: 118481 bytes are left at the end
    column-all-1, 200 copies with one byte at a random place changed to a random other value: another value 175 (87.5 %), a place without known meaning 11 (5.5 %), named as without a value because of another setting 7 (3.5 %), refused 7 (3.5 %)
    On the command line: half a file gives exit code 1 and no OUT.json; a file that isn't there 2; a wrong call 2; a good file 0
+
+8. What the pictures show
+
+   Pictures of windows and tables that were opened again: main 9103, second 1344, control 212. Compared: 262717 boxes, 53220 cells of tables, 4536 letters of the power-on display, 36563 ticks
+   Fields of windows seen in a picture: 556. In no picture, or only in one that can't be compared: AES Encryption Code: Encryption Key; ARC4 Encryption Code: Encryption ID; Encryption Code: Encryption Key; Friend List: TG/DMR ID; Prefabricated SMS: Content
+   Boxes that can't be read (colours of another kind): APRS: Digipeater Path: 1, APRS: Enter Your Sending Text: 1, GPS/Ranging: GPS Template Text: 1, Roaming Channel: Name: 1
+   Pictures of a line whose record is gone (the window opens with a new line): 153
+   a) Something is in the box and the reader gives an empty text, or the other way round: 0
+   b) Ticks that are otherwise: 0
+   c) One drawing for which the reader gives different texts (the one that it gives most often stands behind): 0
+      One text with different drawings of the same size: 0
+      widths of 4534 different texts in boxes: 4526 within 1 pixel of the sum of their letters, 4534 within 2.5
+      widths of 457 different texts in tables: 457 within 1 pixel of the sum of their letters, 457 within 2.5
+   d) Drawings that are wider or narrower than the letters of the text: 0
+   e) The box shows something and the reader says "unknown": Channel: Talk Around(Simplex): 1 (for example main/wanted-08-alias-37.png); Other: Language: 461 (for example main/wanted-08-a-24.png)
+   f) Would a wrong text be noticed? 4000 drawings, each with other texts:
+      a letter changed: 3444 noticed, 556 not
+      a letter missing: 3822 noticed, 8 not
+      another text of the same field: 3929 noticed, 71 not
+      one decimal more: 343 noticed, 0 not
+      the number of the line instead of the text: 1693 noticed, 5 not
 
 Result: passed

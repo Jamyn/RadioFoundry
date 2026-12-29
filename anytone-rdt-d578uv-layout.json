@@ -1316,6 +1316,8 @@
    "1": "UHF{400 - 480 MHz} VHF{136 - 174 MHz}",
    "2": "UHF{430 - 440 MHz} VHF{144 - 146 MHz}",
    "3": "UHF{Rx(400 - 480 MHz) Tx(430 - 440 MHz)} VHF{Rx(136 - 174 MHz) Tx(144 - 146 MHz)}",
+   "4": "UHF{434 - 438 MHz}\r\nVHF{144 - 146 MHz}",
+   "5": "UHF{434 - 447 MHz}\r\nVHF{144 - 146 MHz}",
    "7": "UHF{Rx(400 - 480 MHz) Tx(420 - 450 MHz)} VHF{Rx(136 - 174 MHz) VHF Tx(144 - 148 MHz)}",
    "8": "UHF{400 - 470 MHz} VHF{136 - 174 MHz}",
    "10": "UHF{Rx(400 - 480 MHz) Tx(430 - 450 MHz)} VHF{Rx(136 - 174 MHz) Tx(144 - 148 MHz)}",
@@ -5367,7 +5369,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "APRS Auto TX Interval[s]"
+   "column": "APRS Auto TX Interval[s]",
+   "same_words": false
   },
   {
    "window": "APRS",
@@ -5391,7 +5394,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "APRS Map Icon"
+   "column": "APRS Map Icon",
+   "same_words": true
   },
   {
    "window": "APRS",
@@ -5415,7 +5419,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "APRS Symbol Table"
+   "column": "APRS Symbol Table",
+   "same_words": true
   },
   {
    "window": "APRS",
@@ -5447,7 +5452,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "Aprs Tg1"
+   "column": "Aprs Tg1",
+   "same_words": true
   },
   {
    "window": "APRS",
@@ -5479,7 +5485,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "Aprs Tg2"
+   "column": "Aprs Tg2",
+   "same_words": true
   },
   {
    "window": "APRS",
@@ -5511,7 +5518,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "Aprs Tg3"
+   "column": "Aprs Tg3",
+   "same_words": true
   },
   {
    "window": "APRS",
@@ -5543,7 +5551,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "Aprs Tg4"
+   "column": "Aprs Tg4",
+   "same_words": true
   },
   {
    "window": "APRS",
@@ -5575,7 +5584,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "Aprs Tg5"
+   "column": "Aprs Tg5",
+   "same_words": true
   },
   {
    "window": "APRS",
@@ -5607,7 +5617,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "Aprs Tg6"
+   "column": "Aprs Tg6",
+   "same_words": true
   },
   {
    "window": "APRS",
@@ -5639,7 +5650,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "Aprs Tg7"
+   "column": "Aprs Tg7",
+   "same_words": true
   },
   {
    "window": "APRS",
@@ -5671,7 +5683,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "Aprs Tg8"
+   "column": "Aprs Tg8",
+   "same_words": true
   },
   {
    "window": "APRS",
@@ -5699,7 +5712,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "APRS TX Tone"
+   "column": "APRS TX Tone",
+   "same_words": false
   },
   {
    "window": "APRS",
@@ -5931,7 +5945,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "CTCSS"
+   "column": "CTCSS",
+   "same_words": false
   },
   {
    "window": "APRS",
@@ -5960,7 +5975,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "Call Type1"
+   "column": "Call Type1",
+   "same_words": false
   },
   {
    "window": "APRS",
@@ -5989,7 +6005,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "Call Type2"
+   "column": "Call Type2",
+   "same_words": false
   },
   {
    "window": "APRS",
@@ -6018,7 +6035,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "Call Type3"
+   "column": "Call Type3",
+   "same_words": false
   },
   {
    "window": "APRS",
@@ -6047,7 +6065,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "Call Type4"
+   "column": "Call Type4",
+   "same_words": false
   },
   {
    "window": "APRS",
@@ -6076,7 +6095,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "Call Type5"
+   "column": "Call Type5",
+   "same_words": false
   },
   {
    "window": "APRS",
@@ -6105,7 +6125,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "Call Type6"
+   "column": "Call Type6",
+   "same_words": false
   },
   {
    "window": "APRS",
@@ -6134,7 +6155,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "Call Type7"
+   "column": "Call Type7",
+   "same_words": false
   },
   {
    "window": "APRS",
@@ -6163,7 +6185,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "Call Type8"
+   "column": "Call Type8",
+   "same_words": false
   },
   {
    "window": "APRS",
@@ -6702,7 +6725,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "DCS"
+   "column": "DCS",
+   "same_words": false
   },
   {
    "window": "APRS",
@@ -6722,7 +6746,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "Enter Your Sending Text"
+   "column": "Digipeater Path",
+   "same_words": true
   },
   {
    "window": "APRS",
@@ -6750,7 +6775,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "East or West Hemisphere"
+   "column": "East or West Hemisphere",
+   "same_words": false
   },
   {
    "window": "APRS",
@@ -6770,7 +6796,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "Enter Your Sending Text"
+   "column": "Enter Your Sending Text",
+   "same_words": true
   },
   {
    "window": "APRS",
@@ -6799,7 +6826,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "Fixed Location Beacon"
+   "column": "Fixed Location Beacon",
+   "same_words": false
   },
   {
    "window": "APRS",
@@ -6822,7 +6850,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "ITEM"
+   "column": "ITEM",
+   "same_words": true
   },
   {
    "window": "APRS",
@@ -6845,7 +6874,13 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "LatiMinMark"
+   "column": "LatiDegree",
+   "columns": [
+    "LatiDegree",
+    "LatiMinInt",
+    "LatiMinMark"
+   ],
+   "same_words": false
   },
   {
    "window": "APRS",
@@ -6868,7 +6903,13 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "LongtiMinMark"
+   "column": "LongtiDegree",
+   "columns": [
+    "LongtiDegree",
+    "LongtiMinInt",
+    "LongtiMinMark"
+   ],
+   "same_words": false
   },
   {
    "window": "APRS",
@@ -6891,7 +6932,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "MESSAGE"
+   "column": "MESSAGE",
+   "same_words": true
   },
   {
    "window": "APRS",
@@ -6914,7 +6956,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "MIC-E"
+   "column": "MIC-E",
+   "same_words": true
   },
   {
    "window": "APRS",
@@ -7196,7 +7239,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "Manual TX Interval[s]"
+   "column": "Manual TX Interval[s]",
+   "same_words": true
   },
   {
    "window": "APRS",
@@ -7219,7 +7263,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "NMEA REPORT"
+   "column": "NMEA REPORT",
+   "same_words": true
   },
   {
    "window": "APRS",
@@ -7247,7 +7292,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "North or South"
+   "column": "North or South",
+   "same_words": false
   },
   {
    "window": "APRS",
@@ -7270,7 +7316,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "OBJECT"
+   "column": "OBJECT",
+   "same_words": true
   },
   {
    "window": "APRS",
@@ -7293,7 +7340,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "OTHER"
+   "column": "OTHER",
+   "same_words": true
   },
   {
    "window": "APRS",
@@ -7343,7 +7391,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "POSITION"
+   "column": "POSITION",
+   "same_words": true
   },
   {
    "window": "APRS",
@@ -7625,7 +7674,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "Prewave Time[ms]"
+   "column": "Prewave Time[ms]",
+   "same_words": true
   },
   {
    "window": "APRS",
@@ -7662,7 +7712,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "Repeater Activation Delay[ms]"
+   "column": "Repeater Activation Delay[ms]",
+   "same_words": false
   },
   {
    "window": "APRS",
@@ -8159,7 +8210,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "slot1"
+   "column": "slot1",
+   "same_words": false
   },
   {
    "window": "APRS",
@@ -8188,7 +8240,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "slot2"
+   "column": "slot2",
+   "same_words": false
   },
   {
    "window": "APRS",
@@ -8217,7 +8270,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "slot3"
+   "column": "slot3",
+   "same_words": false
   },
   {
    "window": "APRS",
@@ -8246,7 +8300,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "slot4"
+   "column": "slot4",
+   "same_words": false
   },
   {
    "window": "APRS",
@@ -8275,7 +8330,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "slot5"
+   "column": "slot5",
+   "same_words": false
   },
   {
    "window": "APRS",
@@ -8304,7 +8360,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "slot6"
+   "column": "slot6",
+   "same_words": false
   },
   {
    "window": "APRS",
@@ -8333,7 +8390,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "slot7"
+   "column": "slot7",
+   "same_words": false
   },
   {
    "window": "APRS",
@@ -8362,7 +8420,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "slot8"
+   "column": "slot8",
+   "same_words": false
   },
   {
    "window": "APRS",
@@ -8385,7 +8444,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "STATUS REPORT"
+   "column": "STATUS REPORT",
+   "same_words": true
   },
   {
    "window": "APRS",
@@ -8414,7 +8474,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "Send Sub Tone"
+   "column": "Send Sub Tone",
+   "same_words": false
   },
   {
    "window": "APRS",
@@ -8442,7 +8503,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "Support For Roaming"
+   "column": "Support For Roaming",
+   "same_words": false
   },
   {
    "window": "APRS",
@@ -8462,7 +8524,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "Enter Your Sending Text"
+   "column": "TOCALL",
+   "same_words": true
   },
   {
    "window": "APRS",
@@ -8504,7 +8567,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "TOCALL SSID   (default is 0)"
+   "column": "TOCALL SSID   (default is 0)",
+   "same_words": false
   },
   {
    "window": "APRS",
@@ -8536,7 +8600,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "Transmission Frequency0"
+   "column": "Transmission Frequency0",
+   "same_words": false
   },
   {
    "window": "APRS",
@@ -8568,7 +8633,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "Transmission Frequency1"
+   "column": "Transmission Frequency1",
+   "same_words": false
   },
   {
    "window": "APRS",
@@ -8600,7 +8666,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "Transmission Frequency2"
+   "column": "Transmission Frequency2",
+   "same_words": false
   },
   {
    "window": "APRS",
@@ -8632,7 +8699,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "Transmission Frequency3"
+   "column": "Transmission Frequency3",
+   "same_words": false
   },
   {
    "window": "APRS",
@@ -8664,7 +8732,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "Transmission Frequency4"
+   "column": "Transmission Frequency4",
+   "same_words": false
   },
   {
    "window": "APRS",
@@ -8696,7 +8765,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "Transmission Frequency5"
+   "column": "Transmission Frequency5",
+   "same_words": false
   },
   {
    "window": "APRS",
@@ -8728,7 +8798,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "Transmission Frequency6"
+   "column": "Transmission Frequency6",
+   "same_words": false
   },
   {
    "window": "APRS",
@@ -8760,7 +8831,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "Transmission Frequency7"
+   "column": "Transmission Frequency7",
+   "same_words": false
   },
   {
    "window": "APRS",
@@ -9042,7 +9114,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "Transmit Delay[ms]"
+   "column": "Transmit Delay[ms]",
+   "same_words": true
   },
   {
    "window": "APRS",
@@ -9072,7 +9145,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "Transmit Power"
+   "column": "Transmit Power",
+   "same_words": false
   },
   {
    "window": "APRS",
@@ -9095,7 +9169,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "WX REPORT"
+   "column": "WX REPORT",
+   "same_words": true
   },
   {
    "window": "APRS",
@@ -9115,7 +9190,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "Enter Your Sending Text"
+   "column": "Your Call Sign",
+   "same_words": true
   },
   {
    "window": "APRS",
@@ -9157,7 +9233,8 @@
    },
    "sure": "sure",
    "judge": "export",
-   "column": "Your SSID"
+   "column": "Your SSID",
+   "same_words": false
   },
   {
    "window": "Alarm Setting",
@@ -10048,7 +10125,7 @@
     "w": 1,
     "texts": [
      "Alarm",
-     "Transpond+Background",
+     "Transpond+Backgound",
      "Transpond+Alarm",
      "Both"
     ],
@@ -11370,7 +11447,7 @@
     "w": 1,
     "texts": [
      "Alarm",
-     "Transpond+Background",
+     "Transpond+Backgound",
      "Transpond+NoLocalAlarm",
      "Transpond+LocalAlarm"
     ],
@@ -26047,8 +26124,14 @@
    "without_record": {
     "lines": 16,
     "shows": {
-     "5Tone Setting: Information Function Option": "Squelch Off",
-     "5Tone Setting: Information Decoding Response": "None",
+     "5Tone Setting: Information Function Option": {
+      "choice": 0,
+      "text": "Squelch Off"
+     },
+     "5Tone Setting: Information Decoding Response": {
+      "choice": 0,
+      "text": "None"
+     },
      "5Tone Setting: Information ID": "",
      "5Tone Setting: Information Function Name": ""
     }
@@ -26142,18 +26225,21 @@
         "seen": 5
        },
        "6": {
-        "as": "text",
-        "node": [
-         "n8"
-        ],
-        "seen": 15
+        "as": "const",
+        "text": "",
+        "seen": 17
        }
       },
       "by": "5Tone Setting: Information Function Option",
       "seen": 78
      },
      "sure": "sure",
-     "judge": "window"
+     "judge": "window",
+     "pictures": [
+      "single-5tone-Information_Function_Option-b-0",
+      "wanted-16-one-12",
+      "wanted-16-one-15"
+     ]
     },
     {
      "window": "5Tone Setting",
@@ -27104,22 +27190,444 @@
     {
      "window": "Hot Key",
      "field": "Digi Call Type",
-     "enc": null,
+     "enc": {
+      "as": "shown_by",
+      "of": {
+       "as": "table",
+       "at": [
+        "n56",
+        6
+       ],
+       "w": 1,
+       "codes": {
+        "0": "Off",
+        "1": "Group Call",
+        "2": "Person Call",
+        "3": "All Call",
+        "4": "Hot Text",
+        "5": "Call Tip",
+        "6": "State Information"
+       },
+       "seen": 7
+      },
+      "rules": [
+       {
+        "own": [
+         "Off",
+         "Hot Text",
+         "Call Tip",
+         "State Information"
+        ],
+        "where": []
+       },
+       {
+        "own": [
+         "Group Call"
+        ],
+        "where": [
+         {
+          "by": "Hot Key: Call Object",
+          "at": [
+           "n56",
+           4
+          ],
+          "w": 2,
+          "is": "in",
+          "codes": [
+           0
+          ],
+          "texts": {
+           "0": "Off"
+          }
+         }
+        ],
+        "shows": "Off"
+       },
+       {
+        "own": [
+         "Group Call",
+         "Person Call",
+         "All Call"
+        ],
+        "where": [
+         {
+          "by": "Hot Key: Call Object",
+          "at": [
+           "n56",
+           4
+          ],
+          "w": 2,
+          "is": "not",
+          "codes": [
+           0
+          ],
+          "texts": {
+           "0": "Off"
+          }
+         }
+        ]
+       }
+      ],
+      "not_seen": [
+       {
+        "own": [
+         "Person Call",
+         "All Call"
+        ],
+        "where": [
+         {
+          "by": "Hot Key: Call Object",
+          "at": [
+           "n56",
+           4
+          ],
+          "w": 2,
+          "is": "in",
+          "codes": [
+           0
+          ],
+          "texts": {
+           "0": "Off"
+          }
+         }
+        ]
+       }
+      ],
+      "seen": 56
+     },
      "column": 8,
-     "judge": "export",
+     "judge": "window",
      "sure": "sure",
-     "values_seen": 7
+     "values_seen": 7,
+     "pictures": [
+      "cell-hotkey-call-type-0-1-table-0:1",
+      "wanted-04-d-keys-0:15",
+      "wanted-08-b-keys-0:18"
+     ],
+     "same_words": false
     },
     {
      "window": "Hot Key",
      "field": "Content",
-     "enc": null,
+     "enc": {
+      "as": "case",
+      "at": [
+       "n56",
+       6
+      ],
+      "w": 1,
+      "cases": {
+       "0": {
+        "as": "table",
+        "at": [
+         "n56",
+         7
+        ],
+        "w": 1,
+        "codes": {
+         "0": "Off"
+        },
+        "seen": 1
+       },
+       "1": {
+        "as": "table",
+        "at": [
+         "n56",
+         7
+        ],
+        "w": 1,
+        "codes": {
+         "0": "Off"
+        },
+        "seen": 1
+       },
+       "2": {
+        "as": "table",
+        "at": [
+         "n56",
+         7
+        ],
+        "w": 1,
+        "codes": {
+         "0": "Off"
+        },
+        "seen": 1
+       },
+       "3": {
+        "as": "table",
+        "at": [
+         "n56",
+         7
+        ],
+        "w": 1,
+        "codes": {
+         "0": "Off"
+        },
+        "seen": 1
+       },
+       "4": {
+        "as": "ref",
+        "at": [
+         "n56",
+         7
+        ],
+        "w": 1,
+        "order": "little",
+        "list": "PrefabricatedSMS",
+        "column": 1,
+        "first": 1,
+        "words": {
+         "0": "Off"
+        },
+        "missing": null,
+        "seen": 3
+       },
+       "5": {
+        "as": "table",
+        "at": [
+         "n56",
+         7
+        ],
+        "w": 1,
+        "codes": {
+         "0": "Off"
+        },
+        "seen": 1
+       },
+       "6": {
+        "as": "ref",
+        "at": [
+         "n56",
+         7
+        ],
+        "w": 1,
+        "order": "little",
+        "list": "HotKey_State",
+        "column": 1,
+        "first": 1,
+        "words": {
+         "0": "Off"
+        },
+        "missing": null,
+        "seen": 3
+       }
+      },
+      "by": "Hot Key: Digi Call Type"
+     },
      "column": 9,
-     "judge": "export",
+     "judge": "window",
      "sure": "sure",
-     "values_seen": 4
+     "values_seen": 4,
+     "pictures": [
+      "cell-hotkey-call-type-0-1-table-0:1",
+      "wanted-04-d-keys-0:10",
+      "wanted-04-d-keys-0:15"
+     ],
+     "same_words": false
     }
-   ]
+   ],
+   "always_fields": {
+    "1": {
+     "Hot Key: Mode": "Menu",
+     "Hot Key: Menu": "SMS",
+     "Hot Key: Call Type": "Analog",
+     "Hot Key: Call Object": "Off",
+     "Hot Key: Digi Call Type": "Off",
+     "Hot Key: Content": "Off"
+    },
+    "2": {
+     "Hot Key: Mode": "Menu",
+     "Hot Key: Menu": "New SMS",
+     "Hot Key: Call Type": "Analog",
+     "Hot Key: Call Object": "Off",
+     "Hot Key: Digi Call Type": "Off",
+     "Hot Key: Content": "Off"
+    },
+    "3": {
+     "Hot Key: Mode": "Menu",
+     "Hot Key: Menu": "Hot Text",
+     "Hot Key: Call Type": "Analog",
+     "Hot Key: Call Object": "Off",
+     "Hot Key: Digi Call Type": "Off",
+     "Hot Key: Content": "Off"
+    },
+    "4": {
+     "Hot Key: Mode": "Menu",
+     "Hot Key: Menu": "Received SMS",
+     "Hot Key: Call Type": "Analog",
+     "Hot Key: Call Object": "Off",
+     "Hot Key: Digi Call Type": "Off",
+     "Hot Key: Content": "Off"
+    },
+    "5": {
+     "Hot Key: Mode": "Menu",
+     "Hot Key: Menu": "Send SMS",
+     "Hot Key: Call Type": "Analog",
+     "Hot Key: Call Object": "Off",
+     "Hot Key: Digi Call Type": "Off",
+     "Hot Key: Content": "Off"
+    },
+    "6": {
+     "Hot Key: Mode": "Menu",
+     "Hot Key: Menu": "Contact List",
+     "Hot Key: Call Type": "Analog",
+     "Hot Key: Call Object": "Off",
+     "Hot Key: Digi Call Type": "Off",
+     "Hot Key: Content": "Off"
+    },
+    "7": {
+     "Hot Key: Mode": "Menu",
+     "Hot Key: Menu": "Manual Dial",
+     "Hot Key: Call Type": "Analog",
+     "Hot Key: Call Object": "Off",
+     "Hot Key: Digi Call Type": "Off",
+     "Hot Key: Content": "Off"
+    },
+    "8": {
+     "Hot Key: Mode": "Menu",
+     "Hot Key: Menu": "Call Log",
+     "Hot Key: Call Type": "Analog",
+     "Hot Key: Call Object": "Off",
+     "Hot Key: Digi Call Type": "Off",
+     "Hot Key: Content": "Off"
+    },
+    "9": {
+     "Hot Key: Mode": "Menu",
+     "Hot Key: Menu": "Dialed Call",
+     "Hot Key: Call Type": "Analog",
+     "Hot Key: Call Object": "Off",
+     "Hot Key: Digi Call Type": "Off",
+     "Hot Key: Content": "Off"
+    },
+    "10": {
+     "Hot Key: Mode": "Menu",
+     "Hot Key: Menu": "Received Call",
+     "Hot Key: Call Type": "Analog",
+     "Hot Key: Call Object": "Off",
+     "Hot Key: Digi Call Type": "Off",
+     "Hot Key: Content": "Off"
+    },
+    "11": {
+     "Hot Key: Mode": "Menu",
+     "Hot Key: Menu": "Missed Call",
+     "Hot Key: Call Type": "Analog",
+     "Hot Key: Call Object": "Off",
+     "Hot Key: Digi Call Type": "Off",
+     "Hot Key: Content": "Off"
+    },
+    "12": {
+     "Hot Key: Mode": "Menu",
+     "Hot Key: Menu": "Zone",
+     "Hot Key: Call Type": "Analog",
+     "Hot Key: Call Object": "Off",
+     "Hot Key: Digi Call Type": "Off",
+     "Hot Key: Content": "Off"
+    },
+    "13": {
+     "Hot Key: Mode": "Menu",
+     "Hot Key: Menu": "Radio Set",
+     "Hot Key: Call Type": "Analog",
+     "Hot Key: Call Object": "Off",
+     "Hot Key: Digi Call Type": "Off",
+     "Hot Key: Content": "Off"
+    },
+    "14": {
+     "Hot Key: Mode": "Menu",
+     "Hot Key: Menu": "SMS",
+     "Hot Key: Call Type": "Analog",
+     "Hot Key: Call Object": "Off",
+     "Hot Key: Digi Call Type": "Off",
+     "Hot Key: Content": "Off"
+    },
+    "15": {
+     "Hot Key: Mode": "Menu",
+     "Hot Key: Menu": "New SMS",
+     "Hot Key: Call Type": "Analog",
+     "Hot Key: Call Object": "Off",
+     "Hot Key: Digi Call Type": "Off",
+     "Hot Key: Content": "Off"
+    },
+    "16": {
+     "Hot Key: Mode": "Menu",
+     "Hot Key: Menu": "Hot Text",
+     "Hot Key: Call Type": "Analog",
+     "Hot Key: Call Object": "Off",
+     "Hot Key: Digi Call Type": "Off",
+     "Hot Key: Content": "Off"
+    },
+    "17": {
+     "Hot Key: Mode": "Menu",
+     "Hot Key: Menu": "Received SMS",
+     "Hot Key: Call Type": "Analog",
+     "Hot Key: Call Object": "Off",
+     "Hot Key: Digi Call Type": "Off",
+     "Hot Key: Content": "Off"
+    },
+    "18": {
+     "Hot Key: Mode": "Menu",
+     "Hot Key: Menu": "Send SMS",
+     "Hot Key: Call Type": "Analog",
+     "Hot Key: Call Object": "Off",
+     "Hot Key: Digi Call Type": "Off",
+     "Hot Key: Content": "Off"
+    },
+    "19": {
+     "Hot Key: Mode": "Menu",
+     "Hot Key: Menu": "Contact List",
+     "Hot Key: Call Type": "Analog",
+     "Hot Key: Call Object": "Off",
+     "Hot Key: Digi Call Type": "Off",
+     "Hot Key: Content": "Off"
+    },
+    "20": {
+     "Hot Key: Mode": "Menu",
+     "Hot Key: Menu": "Manual Dial",
+     "Hot Key: Call Type": "Analog",
+     "Hot Key: Call Object": "Off",
+     "Hot Key: Digi Call Type": "Off",
+     "Hot Key: Content": "Off"
+    },
+    "21": {
+     "Hot Key: Mode": "Menu",
+     "Hot Key: Menu": "Call Log",
+     "Hot Key: Call Type": "Analog",
+     "Hot Key: Call Object": "Off",
+     "Hot Key: Digi Call Type": "Off",
+     "Hot Key: Content": "Off"
+    },
+    "22": {
+     "Hot Key: Mode": "Menu",
+     "Hot Key: Menu": "Dialed Call",
+     "Hot Key: Call Type": "Analog",
+     "Hot Key: Call Object": "Off",
+     "Hot Key: Digi Call Type": "Off",
+     "Hot Key: Content": "Off"
+    },
+    "23": {
+     "Hot Key: Mode": "Menu",
+     "Hot Key: Menu": "Received Call",
+     "Hot Key: Call Type": "Analog",
+     "Hot Key: Call Object": "Off",
+     "Hot Key: Digi Call Type": "Off",
+     "Hot Key: Content": "Off"
+    },
+    "24": {
+     "Hot Key: Mode": "Menu",
+     "Hot Key: Menu": "Missed Call",
+     "Hot Key: Call Type": "Analog",
+     "Hot Key: Call Object": "Off",
+     "Hot Key: Digi Call Type": "Off",
+     "Hot Key: Content": "Off"
+    }
+   },
+   "always_from": {
+    "Hot Key: Mode": "the words of the export, which the pictures show too",
+    "Hot Key: Menu": "the words of the export, which the pictures show too",
+    "Hot Key: Call Type": "the words of the export, which the pictures show too",
+    "Hot Key: Call Object": "the words of the export, which the pictures show too",
+    "Hot Key: Digi Call Type": "as in the pictures",
+    "Hot Key: Content": "as in the pictures"
+   }
   },
   "Channel": {
    "node": "n57",
@@ -28456,11 +28964,33 @@
       "single-channel-2TONE_Decode-b",
       "... 17 in all"
      ],
-     "enc": null,
+     "enc": {
+      "as": "line",
+      "at": [
+       "n60",
+       0
+      ],
+      "w": 1,
+      "order": "little",
+      "list": "2Tone decode",
+      "first": 1,
+      "shown": 0,
+      "words": {},
+      "seen": 2,
+      "gone": "first",
+      "empty": "",
+      "lead": [],
+      "tail": []
+     },
      "sure": "sure",
-     "judge": "export",
+     "judge": "window",
      "column": 34,
-     "same_words": true
+     "same_words": false,
+     "pictures": [
+      "needed-channel-08-0",
+      "wanted-08-e-35",
+      "single-channel-2TONE_Decode-b-0"
+     ]
     },
     {
      "window": "Channel",
@@ -28471,11 +29001,32 @@
       "single-channel-2Tone_ID-b",
       "... 18 in all"
      ],
-     "enc": null,
+     "enc": {
+      "as": "line",
+      "at": [
+       "n58",
+       37
+      ],
+      "w": 1,
+      "order": "little",
+      "list": "2ToneEncode",
+      "first": 0,
+      "shown": 0,
+      "words": {},
+      "seen": 7,
+      "empty": "",
+      "lead": [],
+      "tail": []
+     },
      "sure": "sure",
-     "judge": "export",
+     "judge": "window",
      "column": 17,
-     "same_words": true
+     "same_words": false,
+     "pictures": [
+      "needed-channel-08-0",
+      "wanted-08-commercial-8-35",
+      "wanted-08-amateur-35"
+     ]
     },
     {
      "window": "Channel",
@@ -28486,11 +29037,32 @@
       "single-channel-5Tone_ID-b",
       "... 20 in all"
      ],
-     "enc": null,
+     "enc": {
+      "as": "line",
+      "at": [
+       "n58",
+       38
+      ],
+      "w": 1,
+      "order": "little",
+      "list": "5ToneEncode",
+      "first": 0,
+      "shown": 0,
+      "words": {},
+      "seen": 12,
+      "empty": "",
+      "lead": [],
+      "tail": []
+     },
      "sure": "sure",
-     "judge": "export",
+     "judge": "window",
      "column": 18,
-     "same_words": true
+     "same_words": false,
+     "pictures": [
+      "needed-channel-08-0",
+      "wanted-08-c-35",
+      "wanted-08-e-35"
+     ]
     },
     {
      "window": "Channel",
@@ -29141,7 +29713,7 @@
        "1.7k",
        "1.8k",
        "1.9k",
-       "2.0k",
+       "2k",
        "2.1k",
        "2.2k",
        "2.3k",
@@ -29151,7 +29723,7 @@
        "2.7k",
        "2.8k",
        "2.9k",
-       "3.0k",
+       "3k",
        "3.1k",
        "3.2k",
        "3.3k",
@@ -29161,7 +29733,7 @@
        "3.7k",
        "3.8k",
        "3.9k",
-       "4.0k",
+       "4k",
        "4.1k"
       ],
       "first": 0,
@@ -29181,25 +29753,152 @@
      ],
      "codes_seen": 4,
      "enc": {
-      "as": "choice",
-      "at": [
-       "n60",
-       17
+      "as": "shown_by",
+      "of": {
+       "as": "choice",
+       "at": [
+        "n60",
+        17
+       ],
+       "w": 1,
+       "texts": [
+        "DMO/simplex",
+        "Repeater",
+        "DCDM/Double Slot",
+        "DCDM TS split"
+       ],
+       "first": 0,
+       "seen": 4
+      },
+      "rules": [
+       {
+        "own": [
+         "DMO/simplex"
+        ],
+        "where": [
+         {
+          "by": "export column \"Simplex\"",
+          "at": [
+           "n60",
+           2
+          ],
+          "w": 1,
+          "is": "in",
+          "codes": [
+           0
+          ],
+          "texts": {
+           "0": "Off"
+          }
+         }
+        ],
+        "shows": "Repeater"
+       },
+       {
+        "own": [
+         "DMO/simplex",
+         "DCDM/Double Slot",
+         "DCDM TS split"
+        ],
+        "where": [
+         {
+          "by": "export column \"Simplex\"",
+          "at": [
+           "n60",
+           2
+          ],
+          "w": 1,
+          "is": "in",
+          "codes": [
+           1
+          ],
+          "texts": {
+           "1": "On"
+          }
+         }
+        ]
+       },
+       {
+        "own": [
+         "Repeater"
+        ],
+        "where": [
+         {
+          "by": "export column \"Simplex\"",
+          "at": [
+           "n60",
+           2
+          ],
+          "w": 1,
+          "is": "in",
+          "codes": [
+           0
+          ],
+          "texts": {
+           "0": "Off"
+          }
+         }
+        ]
+       }
       ],
-      "w": 1,
-      "texts": [
-       "DMO/simplex",
-       "Repeater",
-       "DCDM/Double Slot",
-       "DCDM TS split"
+      "not_seen": [
+       {
+        "own": [
+         "Repeater"
+        ],
+        "where": [
+         {
+          "by": "export column \"Simplex\"",
+          "at": [
+           "n60",
+           2
+          ],
+          "w": 1,
+          "is": "in",
+          "codes": [
+           1
+          ],
+          "texts": {
+           "1": "On"
+          }
+         }
+        ]
+       },
+       {
+        "own": [
+         "DCDM/Double Slot",
+         "DCDM TS split"
+        ],
+        "where": [
+         {
+          "by": "export column \"Simplex\"",
+          "at": [
+           "n60",
+           2
+          ],
+          "w": 1,
+          "is": "in",
+          "codes": [
+           0
+          ],
+          "texts": {
+           "0": "Off"
+          }
+         }
+        ]
+       }
       ],
-      "first": 0,
-      "seen": 4
+      "seen": 30
      },
      "sure": "sure",
-     "judge": "export",
+     "judge": "window",
      "column": 45,
-     "same_words": false
+     "same_words": false,
+     "pictures": [
+      "wanted-08-alias-35",
+      "needed-channel-09-0",
+      "needed-channel-11-0"
+     ]
     },
     {
      "window": "Channel",
@@ -29210,11 +29909,32 @@
       "single-channel-DTMF_ID-b",
       "... 13 in all"
      ],
-     "enc": null,
+     "enc": {
+      "as": "line",
+      "at": [
+       "n58",
+       39
+      ],
+      "w": 1,
+      "order": "little",
+      "list": "DTMFEncode",
+      "first": 0,
+      "shown": 0,
+      "words": {},
+      "seen": 6,
+      "empty": "",
+      "lead": [],
+      "tail": []
+     },
      "sure": "sure",
-     "judge": "export",
+     "judge": "window",
      "column": 16,
-     "same_words": true
+     "same_words": false,
+     "pictures": [
+      "needed-channel-08-0",
+      "wanted-08-c-36",
+      "wanted-08-e-36"
+     ]
     },
     {
      "window": "Channel",
@@ -29572,11 +30292,37 @@
       "single-channel-R5ToneEot-b",
       "... 20 in all"
      ],
-     "enc": null,
+     "enc": {
+      "as": "line",
+      "at": [
+       "n60",
+       24
+      ],
+      "w": 1,
+      "order": "little",
+      "list": "5ToneEncode",
+      "first": 0,
+      "shown": 0,
+      "words": {
+       "100": "customize"
+      },
+      "seen": 10,
+      "gone": "first",
+      "empty": "customize",
+      "lead": [],
+      "tail": [
+       "customize"
+      ]
+     },
      "sure": "sure",
-     "judge": "export",
+     "judge": "window",
      "column": 48,
-     "same_words": true
+     "same_words": false,
+     "pictures": [
+      "edit-channel-rename-2-0",
+      "wanted-08-alias-37",
+      "wanted-08-a-37"
+     ]
     },
     {
      "window": "Channel",
@@ -29587,11 +30333,37 @@
       "single-channel-R5toneBot-b",
       "... 20 in all"
      ],
-     "enc": null,
+     "enc": {
+      "as": "line",
+      "at": [
+       "n60",
+       23
+      ],
+      "w": 1,
+      "order": "little",
+      "list": "5ToneEncode",
+      "first": 0,
+      "shown": 0,
+      "words": {
+       "100": "customize"
+      },
+      "seen": 10,
+      "gone": "first",
+      "empty": "customize",
+      "lead": [],
+      "tail": [
+       "customize"
+      ]
+     },
      "sure": "sure",
-     "judge": "export",
+     "judge": "window",
      "column": 47,
-     "same_words": true
+     "same_words": false,
+     "pictures": [
+      "edit-channel-rename-2-0",
+      "wanted-08-d-36",
+      "wanted-08-d-37"
+     ]
     },
     {
      "window": "Channel",
@@ -29880,7 +30652,7 @@
        "3.3k",
        "3.2k",
        "3.1k",
-       "3.0k",
+       "3k",
        "2.9k",
        "2.8k",
        "2.7k",
@@ -29958,7 +30730,489 @@
       "single-channel-Squelch_Mode-b",
       "... 20 in all"
      ],
-     "enc": null,
+     "enc": {
+      "as": "shown_by",
+      "of": {
+       "as": "table",
+       "at": [
+        "n58",
+        33
+       ],
+       "w": 1,
+       "codes": {
+        "0": "Carrier",
+        "1": "CTCSS/DCS",
+        "2": "Optional Signal",
+        "3": "CTC/DCS&Optional Signal",
+        "4": "CTC/DCS|Optional Signal"
+       },
+       "seen": 5
+      },
+      "rules": [
+       {
+        "own": [
+         "Carrier"
+        ],
+        "where": []
+       },
+       {
+        "own": [
+         "CTCSS/DCS"
+        ],
+        "where": [
+         {
+          "by": "Channel: CTCSS/DCS Decode",
+          "at": [
+           "n58",
+           18
+          ],
+          "w": 1,
+          "is": "not",
+          "codes": [
+           0
+          ],
+          "texts": {
+           "0": "Off"
+          }
+         },
+         {
+          "by": "Channel: Channel Type",
+          "at": [
+           "n58",
+           11
+          ],
+          "w": 1,
+          "is": "in",
+          "codes": [
+           0,
+           2,
+           3
+          ],
+          "texts": {
+           "0": "A-Analog",
+           "2": "A+D TX A",
+           "3": "D+A TX D"
+          }
+         }
+        ]
+       },
+       {
+        "own": [
+         "CTCSS/DCS",
+         "Optional Signal",
+         "CTC/DCS&Optional Signal",
+         "CTC/DCS|Optional Signal"
+        ],
+        "where": [
+         {
+          "by": "Channel: CTCSS/DCS Decode",
+          "at": [
+           "n58",
+           18
+          ],
+          "w": 1,
+          "is": "not",
+          "codes": [
+           0
+          ],
+          "texts": {
+           "0": "Off"
+          }
+         },
+         {
+          "by": "Channel: Optional Signal",
+          "at": [
+           "n58",
+           36
+          ],
+          "w": 1,
+          "is": "not",
+          "codes": [
+           0
+          ],
+          "texts": {
+           "0": "Off"
+          }
+         }
+        ]
+       },
+       {
+        "own": [
+         "CTC/DCS&Optional Signal",
+         "CTC/DCS|Optional Signal"
+        ],
+        "where": [
+         {
+          "by": "Channel: CTCSS/DCS Decode",
+          "at": [
+           "n58",
+           18
+          ],
+          "w": 1,
+          "is": "not",
+          "codes": [
+           0
+          ],
+          "texts": {
+           "0": "Off"
+          }
+         },
+         {
+          "by": "Channel: Optional Signal",
+          "at": [
+           "n58",
+           36
+          ],
+          "w": 1,
+          "is": "in",
+          "codes": [
+           0
+          ],
+          "texts": {
+           "0": "Off"
+          }
+         },
+         {
+          "by": "Channel: Channel Type",
+          "at": [
+           "n58",
+           11
+          ],
+          "w": 1,
+          "is": "in",
+          "codes": [
+           1
+          ],
+          "texts": {
+           "1": "D-Digital"
+          }
+         }
+        ],
+        "shows": "Carrier"
+       }
+      ],
+      "not_seen": [
+       {
+        "own": [
+         "CTCSS/DCS",
+         "Optional Signal",
+         "CTC/DCS&Optional Signal",
+         "CTC/DCS|Optional Signal"
+        ],
+        "where": [
+         {
+          "by": "Channel: CTCSS/DCS Decode",
+          "at": [
+           "n58",
+           18
+          ],
+          "w": 1,
+          "is": "in",
+          "codes": [
+           0
+          ],
+          "texts": {
+           "0": "Off"
+          }
+         }
+        ]
+       },
+       {
+        "own": [
+         "CTCSS/DCS"
+        ],
+        "where": [
+         {
+          "by": "Channel: Optional Signal",
+          "at": [
+           "n58",
+           36
+          ],
+          "w": 1,
+          "is": "in",
+          "codes": [
+           0
+          ],
+          "texts": {
+           "0": "Off"
+          }
+         },
+         {
+          "by": "Channel: Channel Type",
+          "at": [
+           "n58",
+           11
+          ],
+          "w": 1,
+          "is": "in",
+          "codes": [
+           1
+          ],
+          "texts": {
+           "1": "D-Digital"
+          }
+         }
+        ]
+       },
+       {
+        "own": [
+         "Optional Signal"
+        ],
+        "where": [
+         {
+          "by": "Channel: Optional Signal",
+          "at": [
+           "n58",
+           36
+          ],
+          "w": 1,
+          "is": "in",
+          "codes": [
+           0
+          ],
+          "texts": {
+           "0": "Off"
+          }
+         }
+        ]
+       },
+       {
+        "own": [
+         "CTC/DCS&Optional Signal",
+         "CTC/DCS|Optional Signal"
+        ],
+        "where": [
+         {
+          "by": "Channel: Optional Signal",
+          "at": [
+           "n58",
+           36
+          ],
+          "w": 1,
+          "is": "in",
+          "codes": [
+           0
+          ],
+          "texts": {
+           "0": "Off"
+          }
+         },
+         {
+          "by": "Channel: Channel Type",
+          "at": [
+           "n58",
+           11
+          ],
+          "w": 1,
+          "is": "in",
+          "codes": [
+           0,
+           2,
+           3
+          ],
+          "texts": {
+           "0": "A-Analog",
+           "2": "A+D TX A",
+           "3": "D+A TX D"
+          }
+         }
+        ]
+       }
+      ],
+      "seen": 32,
+      "taken_over": [
+       {
+        "own": [
+         "Carrier"
+        ],
+        "where": [
+         {
+          "by": "Channel: Optional Signal",
+          "at": [
+           "n58",
+           36
+          ],
+          "w": 1,
+          "is": "not",
+          "codes": [
+           0
+          ],
+          "texts": {
+           "0": "Off"
+          }
+         },
+         {
+          "by": "Channel: Channel Type",
+          "at": [
+           "n58",
+           11
+          ],
+          "w": 1,
+          "is": "in",
+          "codes": [
+           1,
+           2,
+           3
+          ],
+          "texts": {
+           "1": "D-Digital",
+           "2": "A+D TX A",
+           "3": "D+A TX D"
+          }
+         }
+        ]
+       },
+       {
+        "own": [
+         "Carrier"
+        ],
+        "where": [
+         {
+          "by": "Channel: CTCSS/DCS Decode",
+          "at": [
+           "n58",
+           18
+          ],
+          "w": 1,
+          "is": "not",
+          "codes": [
+           0
+          ],
+          "texts": {
+           "0": "Off"
+          }
+         },
+         {
+          "by": "Channel: Channel Type",
+          "at": [
+           "n58",
+           11
+          ],
+          "w": 1,
+          "is": "in",
+          "codes": [
+           3
+          ],
+          "texts": {
+           "3": "D+A TX D"
+          }
+         }
+        ]
+       },
+       {
+        "own": [
+         "CTCSS/DCS",
+         "Optional Signal"
+        ],
+        "where": [
+         {
+          "by": "Channel: CTCSS/DCS Decode",
+          "at": [
+           "n58",
+           18
+          ],
+          "w": 1,
+          "is": "not",
+          "codes": [
+           0
+          ],
+          "texts": {
+           "0": "Off"
+          }
+         },
+         {
+          "by": "Channel: Optional Signal",
+          "at": [
+           "n58",
+           36
+          ],
+          "w": 1,
+          "is": "not",
+          "codes": [
+           0
+          ],
+          "texts": {
+           "0": "Off"
+          }
+         },
+         {
+          "by": "Channel: Channel Type",
+          "at": [
+           "n58",
+           11
+          ],
+          "w": 1,
+          "is": "in",
+          "codes": [
+           2,
+           3
+          ],
+          "texts": {
+           "2": "A+D TX A",
+           "3": "D+A TX D"
+          }
+         }
+        ]
+       },
+       {
+        "own": [
+         "CTC/DCS&Optional Signal",
+         "CTC/DCS|Optional Signal"
+        ],
+        "where": [
+         {
+          "by": "Channel: CTCSS/DCS Decode",
+          "at": [
+           "n58",
+           18
+          ],
+          "w": 1,
+          "is": "not",
+          "codes": [
+           0
+          ],
+          "texts": {
+           "0": "Off"
+          }
+         },
+         {
+          "by": "Channel: Optional Signal",
+          "at": [
+           "n58",
+           36
+          ],
+          "w": 1,
+          "is": "not",
+          "codes": [
+           0
+          ],
+          "texts": {
+           "0": "Off"
+          }
+         },
+         {
+          "by": "Channel: Channel Type",
+          "at": [
+           "n58",
+           11
+          ],
+          "w": 1,
+          "is": "in",
+          "codes": [
+           1,
+           2,
+           3
+          ],
+          "texts": {
+           "1": "D-Digital",
+           "2": "A+D TX A",
+           "3": "D+A TX D"
+          }
+         }
+        ]
+       }
+      ]
+     },
      "sure": "sure",
      "overruled": {
       "wanted-08-c": [
@@ -29978,9 +31232,14 @@
        "Optional Signal"
       ]
      },
-     "judge": "export",
+     "judge": "window",
      "column": 14,
-     "same_words": true
+     "same_words": false,
+     "pictures": [
+      "sweep-needed-1-004-6",
+      "sweep-needed-1-003-6",
+      "wanted-08-amateur-35"
+     ]
     },
     {
      "window": "Channel",
@@ -30044,19 +31303,164 @@
       "... 13 in all"
      ],
      "enc": {
-      "as": "tick",
-      "at": [
-       "n58",
-       17
+      "as": "shown_by",
+      "of": {
+       "as": "tick",
+       "at": [
+        "n58",
+        17
+       ],
+       "w": 1,
+       "on": 1,
+       "off": 0
+      },
+      "rules": [
+       {
+        "own": [
+         true
+        ],
+        "where": [
+         {
+          "by": "Channel: DMR MODE",
+          "at": [
+           "n60",
+           17
+          ],
+          "w": 1,
+          "is": "not",
+          "codes": [
+           0
+          ],
+          "texts": {
+           "0": "DMO/simplex"
+          }
+         }
+        ]
+       },
+       {
+        "own": [
+         true
+        ],
+        "where": [
+         {
+          "by": "Channel: Channel Type",
+          "at": [
+           "n58",
+           11
+          ],
+          "w": 1,
+          "is": "in",
+          "codes": [
+           1
+          ],
+          "texts": {
+           "1": "D-Digital"
+          }
+         }
+        ]
+       },
+       {
+        "own": [
+         false
+        ],
+        "where": []
+       }
       ],
-      "w": 1,
-      "on": 1,
-      "off": 0
+      "not_seen": [
+       {
+        "own": [
+         true
+        ],
+        "where": [
+         {
+          "by": "Channel: DMR MODE",
+          "at": [
+           "n60",
+           17
+          ],
+          "w": 1,
+          "is": "in",
+          "codes": [
+           0
+          ],
+          "texts": {
+           "0": "DMO/simplex"
+          }
+         },
+         {
+          "by": "Channel: Channel Type",
+          "at": [
+           "n58",
+           11
+          ],
+          "w": 1,
+          "is": "in",
+          "codes": [
+           0,
+           2,
+           3
+          ],
+          "texts": {
+           "0": "A-Analog",
+           "2": "A+D TX A",
+           "3": "D+A TX D"
+          }
+         }
+        ]
+       }
+      ],
+      "seen": 23,
+      "taken_over": [
+       {
+        "own": [
+         true
+        ],
+        "where": [
+         {
+          "by": "Channel: DMR MODE",
+          "at": [
+           "n60",
+           17
+          ],
+          "w": 1,
+          "is": "not",
+          "codes": [
+           0
+          ],
+          "texts": {
+           "0": "DMO/simplex"
+          }
+         },
+         {
+          "by": "Channel: Channel Type",
+          "at": [
+           "n58",
+           11
+          ],
+          "w": 1,
+          "is": "in",
+          "codes": [
+           2,
+           3
+          ],
+          "texts": {
+           "2": "A+D TX A",
+           "3": "D+A TX D"
+          }
+         }
+        ]
+       }
+      ]
      },
      "sure": "sure",
-     "judge": "export",
+     "judge": "window",
      "column": 31,
-     "same_words": true
+     "same_words": false,
+     "pictures": [
+      "pair-02-a-then-b-0",
+      "single-channel-Talk_Around_Simplex-b-0",
+      "wanted-08-amateur-36"
+     ]
     },
     {
      "window": "Channel",
@@ -30128,6 +31532,10 @@
      "column": 32,
      "same_words": true
     }
+   ],
+   "never_in_window": [
+    4001,
+    4002
    ]
   },
   "RadioIDList": {
@@ -30500,11 +31908,45 @@
       "single-zone-B_Channel-b",
       "... 69 in all"
      ],
-     "enc": null,
+     "enc": {
+      "as": "ref",
+      "at": [
+       "n67",
+       2
+      ],
+      "w": 2,
+      "order": "little",
+      "list": "Channel",
+      "column": 1,
+      "first": 0,
+      "words": {},
+      "missing": null,
+      "seen": 54,
+      "seen_missing": 12,
+      "else": {
+       "as": "refs",
+       "node": "n66",
+       "step": 2,
+       "off": 0,
+       "w": 2,
+       "order": "little",
+       "list": "Channel",
+       "column": 1,
+       "first": 0,
+       "between": "|",
+       "missing": "",
+       "seen": 372
+      }
+     },
      "sure": "sure",
-     "judge": "export",
+     "judge": "window",
      "column": 8,
-     "same_words": true
+     "same_words": false,
+     "pictures": [
+      "single-zone-A_Channel-a-0",
+      "wanted2-04-a-after-09",
+      "wanted2-04-b-after-10"
+     ]
     },
     {
      "window": "Zone",
@@ -31645,11 +33087,140 @@
       "sweep-windows-002",
       "... 43 in all"
      ],
-     "enc": null,
+     "enc": {
+      "as": "shown_by",
+      "of": {
+       "as": "table",
+       "at": [
+        "n81",
+        5
+       ],
+       "w": 1,
+       "codes": {
+        "0": "None",
+        "64": "Ring",
+        "128": "Online Alert"
+       },
+       "seen": 3,
+       "mask": 192
+      },
+      "rules": [
+       {
+        "own": [
+         "None"
+        ],
+        "where": []
+       },
+       {
+        "own": [
+         "Ring",
+         "Online Alert"
+        ],
+        "where": [
+         {
+          "by": "Contact/Talk Groups: Call Type",
+          "at": [
+           "n81",
+           5
+          ],
+          "w": 1,
+          "mask": 48,
+          "is": "in",
+          "codes": [
+           0
+          ],
+          "texts": {
+           "0": "Private Call"
+          }
+         }
+        ]
+       },
+       {
+        "own": [
+         "Online Alert"
+        ],
+        "where": [
+         {
+          "by": "Contact/Talk Groups: Call Type",
+          "at": [
+           "n81",
+           5
+          ],
+          "w": 1,
+          "mask": 48,
+          "is": "in",
+          "codes": [
+           16
+          ],
+          "texts": {
+           "16": "Group Call"
+          }
+         }
+        ],
+        "shows": "None"
+       }
+      ],
+      "not_seen": [
+       {
+        "own": [
+         "Ring"
+        ],
+        "where": [
+         {
+          "by": "Contact/Talk Groups: Call Type",
+          "at": [
+           "n81",
+           5
+          ],
+          "w": 1,
+          "mask": 48,
+          "is": "in",
+          "codes": [
+           16,
+           32
+          ],
+          "texts": {
+           "16": "Group Call",
+           "32": "All Call"
+          }
+         }
+        ]
+       },
+       {
+        "own": [
+         "Online Alert"
+        ],
+        "where": [
+         {
+          "by": "Contact/Talk Groups: Call Type",
+          "at": [
+           "n81",
+           5
+          ],
+          "w": 1,
+          "mask": 48,
+          "is": "in",
+          "codes": [
+           32
+          ],
+          "texts": {
+           "32": "All Call"
+          }
+         }
+        ]
+       }
+      ],
+      "seen": 18
+     },
      "sure": "sure",
-     "judge": "export",
+     "judge": "window",
      "column": 4,
-     "same_words": true
+     "same_words": false,
+     "pictures": [
+      "wanted-08-a-66",
+      "sweep-windows-009-9",
+      "sweep-windows-015-9"
+     ]
     },
     {
      "window": "Contact/Talk Groups",
@@ -31988,7 +33559,149 @@
       "single-digital-Call_Alert-b",
       "... 62 in all"
      ],
-     "enc": null,
+     "enc": {
+      "as": "shown_by",
+      "of": {
+       "as": "listed",
+       "is": {
+        "as": "table",
+        "at": [
+         "n84",
+         5
+        ],
+        "w": 1,
+        "mask": 192,
+        "codes": {
+         "0": "None",
+         "64": "Ring",
+         "128": "Online Alert"
+        },
+        "seen": 3
+       },
+       "when": "Online Alert",
+       "listed": "Online Reminder",
+       "list": "Friend List",
+       "seen": 4,
+       "holds": {
+        "at": [
+         "n87",
+         0
+        ],
+        "w": 2,
+        "order": "little",
+        "first": 0
+       }
+      },
+      "rules": [
+       {
+        "own": [
+         "None"
+        ],
+        "where": []
+       },
+       {
+        "own": [
+         "Ring",
+         "Online Alert",
+         "Online Reminder"
+        ],
+        "where": [
+         {
+          "by": "Digital Contact List 1: Call Type",
+          "at": [
+           "n84",
+           5
+          ],
+          "w": 1,
+          "mask": 48,
+          "is": "in",
+          "codes": [
+           0
+          ],
+          "texts": {
+           "0": "Private Call"
+          }
+         }
+        ]
+       },
+       {
+        "own": [
+         "Online Alert"
+        ],
+        "where": [
+         {
+          "by": "Digital Contact List 1: Call Type",
+          "at": [
+           "n84",
+           5
+          ],
+          "w": 1,
+          "mask": 48,
+          "is": "in",
+          "codes": [
+           16
+          ],
+          "texts": {
+           "16": "Group Call"
+          }
+         }
+        ],
+        "shows": "None"
+       }
+      ],
+      "not_seen": [
+       {
+        "own": [
+         "Ring",
+         "Online Reminder"
+        ],
+        "where": [
+         {
+          "by": "Digital Contact List 1: Call Type",
+          "at": [
+           "n84",
+           5
+          ],
+          "w": 1,
+          "mask": 48,
+          "is": "in",
+          "codes": [
+           16,
+           32
+          ],
+          "texts": {
+           "16": "Group Call",
+           "32": "All Call"
+          }
+         }
+        ]
+       },
+       {
+        "own": [
+         "Online Alert"
+        ],
+        "where": [
+         {
+          "by": "Digital Contact List 1: Call Type",
+          "at": [
+           "n84",
+           5
+          ],
+          "w": 1,
+          "mask": 48,
+          "is": "in",
+          "codes": [
+           32
+          ],
+          "texts": {
+           "32": "All Call"
+          }
+         }
+        ]
+       }
+      ],
+      "seen": 17
+     },
      "sure": "sure",
      "overruled": {
       "wanted-18-c": [
@@ -31996,9 +33709,14 @@
        "Online Reminder"
       ]
      },
-     "judge": "export",
+     "judge": "window",
      "column": 9,
-     "same_words": true
+     "same_words": false,
+     "pictures": [
+      "wanted-17-window-0",
+      "single-digital-Call_Alert-a-0",
+      "sweep-windows-001-10"
+     ]
     },
     {
      "window": "Digital Contact List 1",
@@ -32752,10 +34470,18 @@
        1
       ],
       "decimals": 1,
-      "seen": 84
+      "seen": 84,
+      "words": {
+       "0": ""
+      }
      },
      "sure": "sure",
-     "judge": "window"
+     "judge": "window",
+     "pictures": [
+      "baseline-filled-table-0:1",
+      "wanted-08-a-2tone-decode-0:6",
+      "wanted-08-a-2tone-decode-0:9"
+     ]
     },
     {
      "window": "2Tone decode",
@@ -33331,7 +35057,24 @@
      "column": 2,
      "same_words": false
     }
-   ]
+   ],
+   "always_fields": {
+    "1": {
+     "AM Air: Frequency[MHz]": "108.00000",
+     "AM Air: Name": {
+      "unknown": "no sample shows it"
+     },
+     "AM Air: Scan": {
+      "choice": 1,
+      "text": "Add"
+     }
+    }
+   },
+   "always_from": {
+    "AM Air: Frequency[MHz]": "the words of the window are taken over from the other lines of the list (single-am-Frequency_MHz-a, single-am-Frequency_MHz-b): no picture shows such a line",
+    "AM Air: Name": "no picture shows such a line",
+    "AM Air: Scan": "the words of the window are taken over from the other lines of the list (single-am-Scan-a, single-am-Scan-b): no picture shows such a line"
+   }
   }
  },
  "tables": {
@@ -37754,7 +39497,8 @@
      "step": 12,
      "columns": [
       "East or West"
-     ]
+     ],
+     "same_words": false
     },
     {
      "window": "GPS Roaming",
@@ -37874,7 +39618,8 @@
      "step": 12,
      "columns": [
       "Latitude Degree"
-     ]
+     ],
+     "same_words": true
     },
     {
      "window": "GPS Roaming",
@@ -37901,7 +39646,8 @@
      "columns": [
       "Latitude Minute",
       "Latitude Minute1"
-     ]
+     ],
+     "same_words": false
     },
     {
      "window": "GPS Roaming",
@@ -38111,7 +39857,8 @@
      "step": 12,
      "columns": [
       "Longtitude Degree"
-     ]
+     ],
+     "same_words": true
     },
     {
      "window": "GPS Roaming",
@@ -38138,7 +39885,8 @@
      "columns": [
       "Longtitude Minute",
       "Longtitude Minute1"
-     ]
+     ],
+     "same_words": false
     },
     {
      "window": "GPS Roaming",
@@ -38169,7 +39917,8 @@
      "step": 12,
      "columns": [
       "North or South"
-     ]
+     ],
+     "same_words": false
     },
     {
      "window": "GPS Roaming",
@@ -38200,7 +39949,8 @@
      "step": 12,
      "columns": [
       "OnOff"
-     ]
+     ],
+     "same_words": false
     },
     {
      "window": "GPS Roaming",
@@ -38258,7 +40008,8 @@
      "step": 12,
      "columns": [
       "Radius(Meter)"
-     ]
+     ],
+     "same_words": false
     },
     {
      "window": "GPS Roaming",
@@ -38269,29 +40020,33 @@
       "... 39 in all"
      ],
      "enc": {
-      "as": "number",
+      "as": "line",
       "at": [
        "n127",
        1
       ],
       "w": 1,
       "order": "little",
-      "mul": [
-       1,
-       1
-      ],
-      "add": [
-       0,
-       1
-      ],
-      "decimals": 0,
-      "seen": 7
+      "list": "Zone",
+      "first": 0,
+      "shown": 1,
+      "words": {},
+      "seen": 6,
+      "gone": "",
+      "lead": [],
+      "tail": []
      },
      "sure": "sure",
-     "judge": "export",
+     "judge": "window",
      "step": 12,
      "columns": [
       "Zone"
+     ],
+     "same_words": false,
+     "pictures": [
+      "number-gpsroam-Latitude_Minute-high-0",
+      "wanted-08-d-59",
+      "wanted-08-e-60"
      ]
     },
     {
@@ -38323,7 +40078,8 @@
      "step": 12,
      "columns": [
       "East or West"
-     ]
+     ],
+     "same_words": false
     },
     {
      "window": "GPS Roaming, tab ddd.ddddd",
@@ -38351,7 +40107,8 @@
       "Latitude Degree",
       "Latitude Minute",
       "Latitude Minute1"
-     ]
+     ],
+     "same_words": false
     },
     {
      "window": "GPS Roaming, tab ddd.ddddd",
@@ -38379,7 +40136,8 @@
       "Longtitude Degree",
       "Longtitude Minute",
       "Longtitude Minute1"
-     ]
+     ],
+     "same_words": false
     },
     {
      "window": "GPS Roaming, tab ddd.ddddd",
@@ -38410,7 +40168,8 @@
      "step": 12,
      "columns": [
       "North or South"
-     ]
+     ],
+     "same_words": false
     }
    ]
   },
@@ -38714,11 +40473,19 @@
        1
       ],
       "decimals": 0,
-      "seen": 41
+      "seen": 41,
+      "words": {
+       "0": "Off"
+      }
      },
      "sure": "sure",
      "judge": "window",
-     "step": 11
+     "step": 11,
+     "pictures": [
+      "number-arc4-Encryption_ID-short-0",
+      "single-arc4-Encryption_ID-b-0",
+      "single-arc4-No-a-0"
+     ]
     }
    ]
   }
@@ -40996,7 +42763,27 @@
   ],
   [
    "Hot Key: Digi Call Type",
+   "if it has `Person Call` or `All Call` and Hot Key: Call Object in n56 + 4, 2 bytes is 0 (Off): no picture shows that"
+  ],
+  [
+   "Hot Key: Digi Call Type",
    "if the code in n56 + 6 isn't one of those given"
+  ],
+  [
+   "Hot Key: Content",
+   "if n56 + 6 (Hot Key: Digi Call Type) has none of the codes 0, 1, 2, 3, 4, 5, 6"
+  ],
+  [
+   "Hot Key: Content",
+   "if the code in n56 + 7 isn't one of those given"
+  ],
+  [
+   "Hot Key: Content",
+   "if it names a line that doesn't exist in list PrefabricatedSMS"
+  ],
+  [
+   "Hot Key: Content",
+   "if it names a line that doesn't exist in list HotKey_State"
   ],
   [
    "Channel, column \"Transmit Frequency\"",
@@ -41147,6 +42934,14 @@
    "if the code in n60 + 31 isn't one of those given"
   ],
   [
+   "Channel: 2Tone ID",
+   "if it names a line of list 2ToneEncode that doesn't exist (and the list has others)"
+  ],
+  [
+   "Channel: 5Tone ID",
+   "if it names a line of list 5ToneEncode that doesn't exist (and the list has others)"
+  ],
+  [
    "Channel: AES Digital Encryption",
    "if it names a line of table AES Encryption Code that has no number"
   ],
@@ -41199,18 +42994,6 @@
    "if the code in n58 + 22 isn't one of those given"
   ],
   [
-   "Channel: CTCSS/DCS Encode",
-   "if n58 + 22 has none of the codes 0, 1, 2"
-  ],
-  [
-   "Channel: CTCSS/DCS Encode",
-   "if the code in n58 + 23 isn't one of those given"
-  ],
-  [
-   "Channel: CTCSS/DCS Encode",
-   "if the number in n58 + 24, 2 bytes is too large for 3 figures"
-  ],
-  [
    "Channel: Call Confirmation",
    "if the code in n58 + 16 isn't one of those given"
   ],
@@ -41232,7 +43015,19 @@
   ],
   [
    "Channel: DMR MODE",
+   "if it has `Repeater` and export column \"Simplex\" in n60 + 2 is 1 (On): no picture shows that"
+  ],
+  [
+   "Channel: DMR MODE",
+   "if it has `DCDM/Double Slot` or `DCDM TS split` and export column \"Simplex\" in n60 + 2 is 0 (Off): no picture shows that"
+  ],
+  [
+   "Channel: DMR MODE",
    "if the code in n60 + 17 isn't one of those given"
+  ],
+  [
+   "Channel: DTMF ID",
+   "if it names a line of list DTMFEncode that doesn't exist (and the list has others)"
   ],
   [
    "Channel: DataACK Disable",
@@ -41336,6 +43131,22 @@
   ],
   [
    "Channel: Squelch Mode",
+   "if it has `CTCSS/DCS` or `Optional Signal` or `CTC/DCS&Optional Signal` or `CTC/DCS|Optional Signal` and Channel: CTCSS/DCS Decode in n58 + 18 is 0 (Off): no picture shows that"
+  ],
+  [
+   "Channel: Squelch Mode",
+   "if it has `CTCSS/DCS` and Channel: Optional Signal in n58 + 36 is 0 (Off) and Channel: Channel Type in n58 + 11 is 1 (D-Digital): no picture shows that"
+  ],
+  [
+   "Channel: Squelch Mode",
+   "if it has `Optional Signal` and Channel: Optional Signal in n58 + 36 is 0 (Off): no picture shows that"
+  ],
+  [
+   "Channel: Squelch Mode",
+   "if it has `CTC/DCS&Optional Signal` or `CTC/DCS|Optional Signal` and Channel: Optional Signal in n58 + 36 is 0 (Off) and Channel: Channel Type in n58 + 11 is one of 0 (A-Analog), 2 (A+D TX A), 3 (D+A TX D): no picture shows that"
+  ],
+  [
+   "Channel: Squelch Mode",
    "if the code in n58 + 33 isn't one of those given"
   ],
   [
@@ -41345,6 +43156,10 @@
   [
    "Channel: TX Interrupt",
    "if the code in n60 + 15 isn't one of those given"
+  ],
+  [
+   "Channel: Talk Around(Simplex)",
+   "if it has a tick and Channel: DMR MODE in n60 + 17 is 0 (DMO/simplex) and Channel: Channel Type in n58 + 11 is one of 0 (A-Analog), 2 (A+D TX A), 3 (D+A TX D): no picture shows that"
   ],
   [
    "Channel: Talk Around(Simplex)",
@@ -41381,6 +43196,10 @@
   [
    "Zone: A Channel",
    "if it names a line that doesn't exist in list Channel"
+  ],
+  [
+   "Zone: B Channel",
+   "if it names a line that doesn't exist in list Channel and the line has no members"
   ],
   [
    "Zone: Zone Hide",
@@ -41456,6 +43275,14 @@
   ],
   [
    "Contact/Talk Groups: Call Alert",
+   "if it has `Ring` and Contact/Talk Groups: Call Type in n81 + 5, bits 30 is one of 16 (Group Call), 32 (All Call): no picture shows that"
+  ],
+  [
+   "Contact/Talk Groups: Call Alert",
+   "if it has `Online Alert` and Contact/Talk Groups: Call Type in n81 + 5, bits 30 is 32 (All Call): no picture shows that"
+  ],
+  [
+   "Contact/Talk Groups: Call Alert",
    "if the code in n81 + 5, bits c0 isn't one of those given"
   ],
   [
@@ -41469,6 +43296,14 @@
   [
    "DigitalContactList, column \"Call Alert\"",
    "if the code in n84 + 5, bits c0 isn't one of those given"
+  ],
+  [
+   "Digital Contact List 1: Call Alert",
+   "if it has `Ring` or `Online Reminder` and Digital Contact List 1: Call Type in n84 + 5, bits 30 is one of 16 (Group Call), 32 (All Call): no picture shows that"
+  ],
+  [
+   "Digital Contact List 1: Call Alert",
+   "if it has `Online Alert` and Digital Contact List 1: Call Type in n84 + 5, bits 30 is 32 (All Call): no picture shows that"
   ],
   [
    "Digital Contact List 1: Call Alert",
@@ -41717,6 +43552,10 @@
   [
    "ARC4 Encryption Code: Encryption ID",
    "if there is a control character in n127 + 385, 10 bytes"
+  ],
+  [
+   "AM Air: Name",
+   "in line 1, if the file has no record of it: no sample shows it"
   ]
  ],
  "builds": {

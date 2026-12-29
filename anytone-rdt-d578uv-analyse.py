@@ -59,6 +59,204 @@ OTHER_UNIT = {('GPS Roaming', 'Radius'): (('GPS/Ranging', 'Distance Unit'), 'Inc
 NO_RECORD = {'5Tone information': (16, {'Information Function Option': 'Squelch Off', 'Information Decoding Response': 'None', 'Information ID': '', 'Information Function Name': ''})}
 
 
+# source: the pictures named, looked at one by one: words that the survey writes in another way than the box does. (The survey shortens long even rows, "1.3k, 1.4k ... 4.1k (29 choices)"; whole numbers in between have no decimals)
+SPELLED = {('Alarm Setting', 'Analog Emergency Alarm'): {'Transpond+Background': ('Transpond+Backgound', 'sweep-windows-003-16 wanted-08-alias-83 wanted-08-b-82')},
+           ('Alarm Setting', 'Digital Emergency Alarm'): {'Transpond+Background': ('Transpond+Backgound', 'sweep-windows-002-16 sweep-windows-006-16')},
+           ('Channel', 'Custom Scrambler'): {'2.0k': ('2k', 'sweep-needed-4-008-0 wanted-08-a-37 wanted-08-d-37'), '3.0k': ('3k', 'sweep-needed-4-018-0'), '4.0k': ('4k', 'sweep-needed-4-028-0')},
+           ('Channel', 'Scrambler Set'): {'3.0k': ('3k', 'sweep-windows-002-1 sweep-windows-015-1')}}
+
+
+# source: the pictures themselves: (window, field) -> what the box shows -> pictures/<name>.png of the main build, after the file was opened again. With ":n" it is line n of the table in the picture. All pictures of these fields were read; here stand a few for each case that occurs.
+# These are the fields where the box doesn't show what the export or the survey has: the step "boxes" finds out why from these pictures and the files. A long name is cut off by the edge of the box: the rest is that of the list
+SHOWN = {
+    ('Channel', 'DMR MODE'): {
+        'DCDM TS split': 'wanted-08-alias-35 wanted-08-b-35 wanted-08-c-37 wanted-08-commercial-8-36 wanted-08-amateur-37 pair-06-a-then-b-0 pair-06-a-0',
+        'DCDM/Double Slot': 'wanted-08-amateur-36 wanted-08-commercial-8-37 pair-04-a-then-b-0 pair-04-a-0',
+        'Repeater': 'single-channel-Channel_Type-a-0 needed-channel-08-0 needed-channel-13-0 number-channel-Correct_Frequency_Hz-high-0 number-channel-Correct_Frequency_Hz-low-0 wanted-08-d-35 wanted-08-alias-36 wanted-08-d-36 single-channel-Channel_Type-b-0 needed-channel-10-0 needed-channel-12-0',
+        'DMO/simplex': 'pair-02-a-then-b-0 pair-02-a-0 edit-channel-rename-2-0 needed-channel-14-0 pair-03-a-then-b-0 pair-03-a-0 needed-channel-09-0 needed-channel-11-0',
+    },
+    ('Channel', 'Squelch Mode'): {
+        'CTC/DCS&Optional Signal': 'sweep-needed-1-004-6',
+        'Carrier': 'wanted-08-commercial-8-35 wanted-08-c-35 needed-channel-23-0 single-channel-CTCSS_DCS_Decode-b-0 needed-channel-13-0 needed-channel-14-0 wanted-08-alias-35 wanted-08-d-35 needed-channel-22-0 pair-20-a-then-b-0 wanted-08-e-35 pair-02-a-then-b-0 pair-02-a-0 needed-channel-08-0 needed-channel-24-0 pair-03-a-then-b-0 pair-03-a-0 needed-channel-09-0 needed-channel-10-0',
+        'CTC/DCS|Optional Signal': 'single-channel-Squelch_Mode-b-0 sweep-needed-1-005-6',
+        'CTCSS/DCS': 'needed-channel-15-0 needed-channel-16-0 wanted-08-a-35 wanted-08-b-35 edit-channel-rename-2-0 pair-17-a-then-b-0 wanted-08-b-37',
+        'Optional Signal': 'single-channel-Squelch_Mode-a-0 sweep-needed-1-003-6 wanted-08-amateur-35',
+    },
+    ('Channel', 'Talk Around(Simplex)'): {
+        'not ticked': 'pair-02-a-then-b-0 edit-channel-rename-2-0 pair-03-a-then-b-0 needed-channel-09-0 wanted-08-d-35 wanted-08-alias-36 single-channel-Channel_Type-b-0 needed-channel-10-0 wanted-08-commercial-8-37 pair-04-a-then-b-0 wanted-08-alias-35 wanted-08-c-37 wanted-08-amateur-37 pair-06-a-then-b-0 wanted-08-alias-37',
+        'ticked': 'pair-12-a-then-b-0 pair-12-a-0 pair-12-ab-0 pair-12-ba-0 single-channel-Talk_Around_Simplex-a-0 wanted-08-d-36 single-channel-Talk_Around_Simplex-b-0 wanted-08-amateur-36',
+    },
+    ('Channel', 'DTMF ID'): {
+        '': 'needed-channel-08-0 wanted-05-a-7 wanted-05-b-7 wanted-05-c-7 wanted-05-d-7 wanted-11-a-0 wanted-11-b-0 wanted2-01-a-after-05 wanted2-01-b-after-05 wanted2-01-c-after-05 wanted2-01-d-after-05 wanted2-03-a-after-08 wanted2-03-b-after-08 wanted2-03-c-after-08 wanted2-04-a-after-05 wanted2-04-b-after-05 wanted2-04-c-after-05 wanted2-04-d-after-05',
+        '1': 'edit-channel-rename-2-0 wanted-01-a-0 wanted-01-b-0 wanted-01-c-0 wanted-02-a-0 wanted-02-b-0 wanted-02-c-0 wanted-02-d-0 wanted-02-e-0 wanted-03-contact-a-0 wanted-03-contact-b-0 wanted-03-radioid-a-0 wanted-03-radioid-b-0 wanted-05-common-1 wanted-08-a-35 wanted-08-alias-35 wanted-08-amateur-35 wanted-08-b-35 wanted-08-c-35 wanted-08-commercial-8-35 wanted-08-d-35 wanted-08-e-35',
+        '2': 'single-channel-DTMF_ID-a-0',
+        '11': 'wanted-08-alias-36',
+        '12': 'wanted-08-amateur-36',
+        '3': 'single-channel-DTMF_ID-b-0 wanted-08-c-36',
+        '6': 'wanted-08-e-36',
+    },
+    ('Channel', '2Tone ID'): {
+        '': 'needed-channel-08-0 wanted-05-a-7 wanted-05-b-7 wanted-05-c-7 wanted-05-d-7 wanted-11-a-0 wanted-11-b-0 wanted2-01-a-after-05 wanted2-01-b-after-05 wanted2-01-c-after-05 wanted2-01-d-after-05 wanted2-03-a-after-08 wanted2-03-b-after-08 wanted2-03-c-after-08 wanted2-04-a-after-05 wanted2-04-b-after-05 wanted2-04-c-after-05 wanted2-04-d-after-05',
+        '1': 'edit-channel-rename-2-0 wanted-01-a-0 wanted-01-b-0 wanted-01-c-0 wanted-02-a-0 wanted-02-b-0 wanted-02-c-0 wanted-02-d-0 wanted-02-e-0 wanted-03-contact-a-0 wanted-03-contact-b-0 wanted-03-radioid-a-0 wanted-03-radioid-b-0 wanted-05-common-1 wanted-08-alias-35 wanted-08-b-35 wanted-08-d-35 wanted-08-e-35',
+        '2': 'single-channel-2Tone_ID-a-0 wanted-08-c-35',
+        '13': 'wanted-08-a-36',
+        '15': 'wanted-08-e-37',
+        '3': 'single-channel-2Tone_ID-b-0 wanted-08-a-35 wanted-08-alias-36',
+        '4': 'wanted-08-commercial-8-35',
+        '6': 'wanted-08-amateur-35',
+    },
+    ('Channel', '5Tone ID'): {
+        '': 'needed-channel-08-0 wanted-05-a-7 wanted-05-b-7 wanted-05-c-7 wanted-05-d-7 wanted-11-a-0 wanted-11-b-0 wanted2-01-a-after-05 wanted2-01-b-after-05 wanted2-01-c-after-05 wanted2-01-d-after-05 wanted2-03-a-after-08 wanted2-03-b-after-08 wanted2-03-c-after-08 wanted2-04-a-after-05 wanted2-04-b-after-05 wanted2-04-c-after-05 wanted2-04-d-after-05',
+        '1': 'edit-channel-rename-2-0 wanted-01-a-0 wanted-01-b-0 wanted-01-c-0 wanted-02-a-0 wanted-02-b-0 wanted-02-c-0 wanted-02-d-0 wanted-02-e-0 wanted-03-contact-a-0 wanted-03-contact-b-0 wanted-03-radioid-a-0 wanted-03-radioid-b-0 wanted-05-common-1 wanted-08-a-35',
+        '2': 'single-channel-5Tone_ID-a-0',
+        '12': 'wanted-08-d-37',
+        '20': 'wanted-08-commercial-8-37',
+        '3': 'single-channel-5Tone_ID-b-0 wanted-08-commercial-8-35',
+        '4': 'wanted-08-d-35',
+        '37': 'wanted-08-c-37',
+        '38': 'wanted-08-alias-37',
+        '40': 'wanted-08-d-36',
+        '5': 'wanted-08-alias-35 wanted-08-amateur-35 wanted-08-b-35',
+        '51': 'wanted-08-b-36 wanted-08-commercial-8-36',
+        '7': 'wanted-08-a-37 wanted-08-c-35 wanted-08-e-35',
+    },
+    ('Channel', '2TONE Decode'): {
+        '': 'needed-channel-08-0 wanted-05-a-7 wanted-05-b-7 wanted-05-c-7 wanted-05-d-7 wanted-11-a-0 wanted-11-b-0 wanted2-01-a-after-05 wanted2-01-b-after-05 wanted2-01-c-after-05 wanted2-01-d-after-05 wanted2-03-a-after-08 wanted2-03-b-after-08 wanted2-03-c-after-08 wanted2-04-a-after-05 wanted2-04-b-after-05 wanted2-04-c-after-05 wanted2-04-d-after-05',
+        '1': 'edit-channel-rename-2-0 wanted-01-a-0 wanted-01-b-0 wanted-01-c-0 wanted-02-a-0 wanted-02-b-0 wanted-02-c-0 wanted-02-d-0 wanted-02-e-0 wanted-03-contact-a-0 wanted-03-contact-b-0 wanted-03-radioid-a-0 wanted-03-radioid-b-0 wanted-05-common-1 wanted-08-a-35 wanted-08-alias-35 wanted-08-amateur-35 wanted-08-c-35',
+        '2': 'wanted-08-b-35 wanted-08-commercial-8-35 wanted-08-d-35 single-channel-2TONE_Decode-a-0',
+        '4': 'wanted-08-e-35',
+        '3': 'single-channel-2TONE_Decode-b-0',
+    },
+    ('Channel', 'R5toneBot'): {
+        '1': 'edit-channel-rename-2-0 wanted-01-a-0 wanted-01-b-0 wanted-01-c-0 wanted-02-a-0 wanted-02-b-0 wanted-02-c-0 wanted-02-d-0 wanted-02-e-0 wanted-03-contact-a-0 wanted-03-contact-b-0 wanted-03-radioid-a-0 wanted-03-radioid-b-0 wanted-05-common-1',
+        'customize': 'needed-channel-08-0 wanted-05-a-7 wanted-05-b-7 wanted-05-c-7 wanted-05-d-7 wanted-11-a-0 wanted-11-b-0 wanted2-01-a-after-05 wanted2-01-b-after-05 wanted2-01-c-after-05 wanted2-01-d-after-05 wanted2-03-a-after-08 wanted2-03-b-after-08 wanted2-03-c-after-08 wanted2-04-a-after-05 wanted2-04-b-after-05 wanted2-04-c-after-05 wanted2-04-d-after-05 single-channel-R5toneBot-b-0 wanted-08-b-36',
+        '5': 'wanted-08-amateur-35 wanted-08-alias-36 wanted-08-amateur-37 wanted-08-amateur-36 wanted-08-b-35 wanted-08-alias-35 wanted-08-b-37 wanted-08-alias-37',
+        '3': 'wanted-08-commercial-8-35 sweep-needed-3-004-0 wanted-08-a-35',
+        '2': 'single-channel-R5toneBot-a-0 wanted-08-a-36',
+        '7': 'wanted-08-c-36 wanted-08-e-36 wanted-08-c-35 wanted-08-e-35',
+        '11': 'wanted-08-commercial-8-36',
+        '14': 'wanted-08-a-37',
+        '4': 'wanted-08-d-35',
+        '21': 'wanted-08-c-37',
+        '22': 'wanted-08-commercial-8-37',
+        '23': 'wanted-08-d-36',
+        '55': 'wanted-08-d-37',
+    },
+    ('Channel', 'R5ToneEot'): {
+        '1': 'edit-channel-rename-2-0 wanted-01-a-0 wanted-01-b-0 wanted-01-c-0 wanted-02-a-0 wanted-02-b-0 wanted-02-c-0 wanted-02-d-0 wanted-02-e-0 wanted-03-contact-a-0 wanted-03-contact-b-0 wanted-03-radioid-a-0 wanted-03-radioid-b-0 wanted-05-common-1',
+        'customize': 'needed-channel-08-0 wanted-05-a-7 wanted-05-b-7 wanted-05-c-7 wanted-05-d-7 wanted-11-a-0 wanted-11-b-0 wanted2-01-a-after-05 wanted2-01-b-after-05 wanted2-01-c-after-05 wanted2-01-d-after-05 wanted2-03-a-after-08 wanted2-03-b-after-08 wanted2-03-c-after-08 wanted2-04-a-after-05 wanted2-04-b-after-05 wanted2-04-c-after-05 wanted2-04-d-after-05 single-channel-R5ToneEot-b-0',
+        '5': 'wanted-08-amateur-35 wanted-08-alias-35 wanted-08-amateur-36 wanted-08-b-37 wanted-08-alias-36 wanted-08-b-35 wanted-08-d-36',
+        '7': 'wanted-08-c-36 wanted-08-e-35 wanted-08-c-35 wanted-08-e-37',
+        '4': 'wanted-08-d-35',
+        '2': 'single-channel-R5ToneEot-a-0',
+        '11': 'wanted-08-commercial-8-37',
+        '3': 'sweep-needed-3-001-0 wanted-08-a-35 wanted-08-commercial-8-35',
+        '21': 'wanted-08-c-37',
+        '30': 'wanted-08-b-36',
+        '35': 'wanted-08-commercial-8-36',
+        '55': 'wanted-08-alias-37',
+        '56': 'wanted-08-a-37',
+    },
+    ('Contact/Talk Groups', 'Call Alert'): {
+        'None': 'wanted-08-a-66 wanted-08-alias-66 wanted-08-amateur-66 edit-contact-rename-2-0 number-contact-TG_DMR_ID-high-0 number-contact-TG_DMR_ID-low-0 single-contact-Call_Type-a-0 sweep-contact-private-alert-1-0 sweep-windows-006-9 single-contact-Call_Alert-a-0 single-contact-Call_Alert-b-0 sweep-windows-001-9',
+        'Online Alert': 'sweep-contact-private-alert-3-0 wanted-08-alias-67 wanted-08-commercial-8-68',
+        'Ring': 'sweep-windows-003-9 sweep-windows-009-9 sweep-windows-015-9',
+    },
+    ('Digital Contact List 1', 'Call Alert'): {
+        'None': 'wanted-17-window-0 single-digital-Call_Type-a-0 single-digital-Call_Type-b-0 sweep-windows-002-10 number-digital-Repeater_Number-short-0 number-digital-TG_DMR_ID-high-0 number-digital-TG_DMR_ID-low-0 wanted-08-amateur-72 wanted-08-b-74 wanted-08-commercial-8-74',
+        'Online Alert': 'single-digital-City-b-0 single-digital-Country-b-0 single-digital-Name-b-0',
+        'Online Reminder': 'wanted-18-c-0',
+        'Ring': 'edit-digital-rename-2-0 single-digital-Call_Alert-a-0 sweep-windows-001-10',
+    },
+    ('GPS Roaming', 'Zone'): {
+        'ZONE ALPHA': 'number-gpsroam-Latitude_Minute-high-0',
+        'ZONE BETA': 'single-gpsroam-Zone-a-0',
+        '': 'single-gpsroam-Zone-b-0 wanted-08-a-59 wanted-08-a-60 wanted-08-alias-59 wanted-08-amateur-60 wanted-08-b-59 wanted-08-b-60 wanted-08-c-59 wanted-08-c-60 wanted-08-commercial-8-60 wanted-08-d-60 wanted-08-e-59',
+        'ZONE GAMMA': 'sweep-windows-002-7',
+        'binE-WjVUr': 'wanted-08-alias-60',
+        'pfhYgjuJLDu8d7Ag': 'wanted-08-amateur-59',
+        'Z7.LJAEnzXN/2T': 'wanted-08-commercial-8-59',
+        'UuWaQ X': 'wanted-08-d-59',
+        'hUKpq3w': 'wanted-08-e-60',
+    },
+    ('Zone', 'B Channel'): {
+        'ANA TWO': 'single-zone-A_Channel-a-0 single-zone-Zone_Hide-a-0 single-zone-Zone_Name-a-0',
+        'DIGI TWELVE': 'single-zone-A_Channel-b-0 single-zone-Zone_Hide-b-0 single-zone-Zone_Name-b-0',
+        'DIGI THREE': 'single-zone-B_Channel-a-0',
+        'DIGI SEVEN': 'single-zone-B_Channel-b-0',
+        'Z9 jcXSAdnCQ3pj': 'wanted-08-a-38',
+        'qowtS3FWR-C': 'wanted-08-a-39',
+        'PxGkrDDD': 'wanted-08-a-40',
+        'utu.6--JmyLJBa': 'wanted-08-alias-38',
+        't3CKCzaE/VS.9': 'wanted-08-alias-39',
+        'ZJZ': 'wanted-08-alias-40',
+        'SLZmjpYD9k': 'wanted-08-amateur-38',
+        'KY5M3': 'wanted-08-amateur-39',
+        'gqoUvg5sq': 'wanted-08-amateur-40',
+        'WrQGYWQoruE': 'wanted-08-b-38',
+        'H6nKxj6Htzv': 'wanted-08-b-39',
+        'UR7BdnNrYKE-': 'wanted-08-b-40',
+        'cb-T': 'wanted-08-c-38',
+        'Hk3me/kjFvB3K5i2': 'wanted-08-c-39',
+        '4jYnfKzV-jT': 'wanted-08-c-40',
+        'itgv': 'wanted-08-commercial-8-38',
+        'NAM5T4': 'wanted-08-commercial-8-39',
+        'MYyM.JYvzpDc/grD': 'wanted-08-commercial-8-40',
+        'L8qA/iq2x': 'wanted-08-d-38',
+        '9HR.TYP qGfnwC': 'wanted-08-d-39',
+        '/ysm/CFoB': 'wanted-08-d-40',
+        'uY6n/ePSjzec': 'wanted-08-e-38',
+        'Cxis e8Zu-': 'wanted-08-e-39',
+        'B/Sg WUS9TRKN': 'wanted-08-e-40',
+        'STORK 13': 'wanted2-02-a-after-01 wanted2-02-b-after-01 wanted2-02-c-after-01 wanted2-02-d-after-01 wanted2-02-e-after-01 wanted2-04-a-after-08 wanted2-04-b-after-08 wanted2-04-c-after-08 wanted2-04-d-after-08',
+        'EGRET 17': 'wanted2-03-b-after-00 wanted2-04-a-after-09',
+        'AVOCET 27': 'wanted2-04-b-after-10',
+    },
+    ('ARC4 Encryption Code', 'No.'): {
+        'Off': 'number-arc4-Encryption_ID-short-0 single-arc4-Encryption_ID-a-0',
+        '255': 'number-arc4-No-high-0 single-arc4-No-b-0',
+        '1': 'number-arc4-No-low-0',
+        '12': 'single-arc4-Encryption_ID-b-0',
+        '7': 'single-arc4-No-a-0',
+    },
+    ('5Tone Setting', 'Information Function Name'): {
+        '': 'single-5tone-Information_Function_Option-b-0 sweep-needed-1-007-8 wanted-16-every-second-6 wanted-16-every-second-12 wanted-16-half-6 wanted-16-half-12 wanted-16-half-15 wanted-16-less-3 wanted-16-less-6 wanted-16-less-9 wanted-16-less-12 wanted-16-less-15 wanted-16-one-3 wanted-16-one-6 wanted-16-one-9 wanted-16-one-12 wanted-16-one-15',
+    },
+    ('Hot Key', 'Digi Call Type'): {
+        'Off': 'cell-hotkey-call-type-0-1-table-0:1 cell-hotkey-call-type-0-24-table-0:24 cell-hotkey-call-type-0-3-table-0:3 cell-hotkey-analog-object-1-table-1:1 cell-hotkey-analog-object-24-table-1:24 cell-hotkey-analog-object-3-table-1:3 cell-hotkey-call-type-1-1-table-0:1 cell-hotkey-call-type-1-24-table-0:24 cell-hotkey-call-type-1-3-table-0:3 cell-hotkey-contact-1-1-table-0:1 cell-hotkey-contact-1-24-table-0:24 cell-hotkey-contact-1-3-table-0:3 cell-hotkey-call-type-2-1-table-0:1 cell-hotkey-call-type-2-24-table-0:24 cell-hotkey-call-type-2-3-table-0:3 wanted-03-contact-a-keys-0:2 wanted-03-contact-a-keys-0:5 cell-hotkey-menu-1-a-table-0:1 cell-hotkey-menu-1-b-table-0:9 cell-hotkey-menu-10-a-table-0:1 cell-hotkey-analog-object-1-table-1:2 cell-hotkey-analog-object-1-table-1:3 cell-hotkey-call-type-0-1-table-0:5',
+        'Group Call': 'cell-hotkey-digital-type-1-1-table-0:1 cell-hotkey-digital-type-1-24-table-0:24 cell-hotkey-digital-type-1-3-table-0:3',
+        'Person Call': 'wanted-04-a-keys-0:17 wanted-04-b-keys-0:14 wanted-04-c-keys-0:5',
+        'All Call': 'wanted-04-a-keys-0:9 wanted-04-b-keys-0:6 wanted-04-d-keys-0:12',
+        'Hot Text': 'cell-hotkey-digital-type-2-1-table-0:1 cell-hotkey-digital-type-2-24-table-0:24 cell-hotkey-digital-type-2-3-table-0:3 cell-hotkey-content-2-40-1-table-0:1 cell-hotkey-content-2-40-24-table-0:24 cell-hotkey-content-2-40-3-table-0:3 cell-hotkey-content-2-99-1-table-0:1 cell-hotkey-content-2-99-24-table-0:24 cell-hotkey-content-2-99-3-table-0:3 wanted-08-b-keys-0:20',
+        'Call Tip': 'cell-hotkey-digital-type-3-1-table-0:1 cell-hotkey-digital-type-3-24-table-0:24 cell-hotkey-digital-type-3-3-table-0:3 wanted-08-c-keys-0:11',
+        'State Information': 'cell-hotkey-digital-type-4-1-table-0:1 cell-hotkey-digital-type-4-24-table-0:24 cell-hotkey-digital-type-4-3-table-0:3 cell-hotkey-content-4-40-1-table-0:1 cell-hotkey-content-4-40-24-table-0:24 cell-hotkey-content-4-40-3-table-0:3 cell-hotkey-content-4-99-1-table-0:1 cell-hotkey-content-4-99-24-table-0:24 cell-hotkey-content-4-99-3-table-0:3 wanted-04-d-keys-0:5 wanted-04-d-keys-0:10 wanted-04-d-keys-0:15 wanted-08-b-keys-0:18',
+    },
+    ('Hot Key', 'Content'): {
+        'Off': 'cell-hotkey-call-type-0-1-table-0:1 cell-hotkey-call-type-0-24-table-0:24 cell-hotkey-call-type-0-3-table-0:3 cell-hotkey-analog-object-1-table-1:1 cell-hotkey-analog-object-24-table-1:24 cell-hotkey-analog-object-3-table-1:3 cell-hotkey-call-type-1-1-table-0:1 cell-hotkey-call-type-1-24-table-0:24 cell-hotkey-call-type-1-3-table-0:3 cell-hotkey-contact-1-1-table-0:1 cell-hotkey-contact-1-24-table-0:24 cell-hotkey-contact-1-3-table-0:3 cell-hotkey-digital-type-1-1-table-0:1 cell-hotkey-digital-type-1-24-table-0:24 cell-hotkey-digital-type-1-3-table-0:3 wanted-04-a-keys-0:17 wanted-04-b-keys-0:14 wanted-04-c-keys-0:5 wanted-04-a-keys-0:9 wanted-04-b-keys-0:6 wanted-04-d-keys-0:12 cell-hotkey-digital-type-2-1-table-0:1 cell-hotkey-digital-type-2-24-table-0:24 cell-hotkey-digital-type-2-3-table-0:3 cell-hotkey-digital-type-3-1-table-0:1 cell-hotkey-digital-type-3-24-table-0:24 cell-hotkey-digital-type-3-3-table-0:3 cell-hotkey-digital-type-4-1-table-0:1 cell-hotkey-digital-type-4-24-table-0:24 cell-hotkey-digital-type-4-3-table-0:3 cell-hotkey-call-type-2-1-table-0:1 cell-hotkey-call-type-2-24-table-0:24 cell-hotkey-call-type-2-3-table-0:3 wanted-03-contact-a-keys-0:2 wanted-03-contact-a-keys-0:5 wanted-08-b-keys-0:20 wanted-08-c-keys-0:11 wanted-08-b-keys-0:18 cell-hotkey-menu-1-a-table-0:1 cell-hotkey-menu-1-b-table-0:9 cell-hotkey-menu-10-a-table-0:1 cell-hotkey-analog-object-1-table-1:2 cell-hotkey-analog-object-1-table-1:3 cell-hotkey-call-type-0-1-table-0:5',
+        'Made up message one': 'cell-hotkey-content-2-40-1-table-0:1 cell-hotkey-content-2-40-24-table-0:24 cell-hotkey-content-2-40-3-table-0:3',
+        'Hot text number 3': 'wanted-04-d-keys-0:3 wanted-04-d-keys-0:8 wanted-04-d-keys-0:13',
+        'Three': 'cell-hotkey-content-2-99-1-table-0:1 cell-hotkey-content-2-99-24-table-0:24 cell-hotkey-content-2-99-3-table-0:3',
+        'STATE ALPHA': 'cell-hotkey-content-4-40-1-table-0:1 cell-hotkey-content-4-40-24-table-0:24 cell-hotkey-content-4-40-3-table-0:3',
+        'STATE GAMMA': 'cell-hotkey-content-4-99-1-table-0:1 cell-hotkey-content-4-99-24-table-0:24 cell-hotkey-content-4-99-3-table-0:3',
+        'STATE NO 4': 'wanted-04-d-keys-0:5 wanted-04-d-keys-0:10 wanted-04-d-keys-0:15',
+    },
+    ('2Tone decode', '2nd Tone Frequency[Hz]'): {
+        '1000.0': 'baseline-filled-table-0:1 cell-2tone-decode-second-1-table-0:1 cell-2tone-decode-second-2-table-0:2 cell-2tone-decode-second-9-table-0:9',
+        '1001.0': 'baseline-filled-table-0:2',
+        '1002.0': 'baseline-filled-table-0:3',
+        '': 'cell-2tone-decode-answer-1-table-0:1 cell-2tone-decode-answer-2-table-0:2 cell-2tone-decode-answer-9-table-0:9 cell-2tone-decode-first-1-table-0:1 cell-2tone-decode-first-2-table-0:2 cell-2tone-decode-first-9-table-0:9 cell-2tone-decode-name-1-table-0:1 cell-2tone-decode-name-2-table-0:2 cell-2tone-decode-name-9-table-0:9 cell-2tone-decode-response-1-table-0:1 cell-2tone-decode-response-2-table-0:2 cell-2tone-decode-response-9-table-0:9 wanted-13-b-2tone-decode-0:5',
+        '1772.3': 'wanted-08-a-2tone-decode-0:1',
+        '1882.3': 'wanted-08-a-2tone-decode-0:4',
+        '1946.2': 'wanted-08-a-2tone-decode-0:6',
+        '582.2': 'wanted-08-a-2tone-decode-0:9',
+    },
+}
+# source: the same pictures: which other settings of the record have to be looked at. (the ones that the text depends on: 'zero' if only 0 or not 0 counts; settings that are only named because a text that differs was seen with some of their choices only)
+DEPENDS = {('Channel', 'DMR MODE'): ([('Simplex', '')], []), ('Channel', 'Squelch Mode'): ([('CTCSS/DCS Decode', 'zero'), ('Optional Signal', 'zero')], ['Channel Type']), ('Channel', 'Talk Around(Simplex)'): ([('DMR MODE', 'zero')], ['Channel Type']),
+           ('Contact/Talk Groups', 'Call Alert'): ([('Call Type', '')], []), ('Digital Contact List 1', 'Call Alert'): ([('Call Type', '')], []), ('Hot Key', 'Digi Call Type'): ([('Call Object', 'zero')], [])}
+CONTENT_BY = {('Hot Key', 'Content'): 'Digi Call Type'}   # this one says from which list the text is
+
+
 def survey(root):
     """window -> field -> {'list': [texts] or None, 'text': description}, and the windows that are one line of a list"""
     W, lines, cur = {}, set(), None
@@ -74,6 +272,11 @@ def survey(root):
         if cur is None or not m:
             continue
         cur[m.group(1)] = {'list': expand(m.group(4), int(m.group(3))) if m.group(3) else None, 'text': m.group(2)}
+    for (w, f), words in SPELLED.items():
+        L = W[w][f]['list']
+        if not set(words) <= set(L):
+            raise SystemExit('survey: %s: %s has other words now' % (w, f))
+        W[w][f]['list'] = [words[t][0] if t in words else t for t in L]
     return W, lines
 
 
@@ -147,6 +350,8 @@ def window_facts(rc, SV):
             if isinstance(v, list):
                 L = SV.get(w, {}).get(name, {}).get('list')
                 v = L[v[0]] if L and len(L) == v[1] else ('#', v[0], v[1])
+            if isinstance(v, str):   # the word that was looked for, in the spelling of the survey
+                v = SPELLED.get((w, name), {}).get(v, (v,))[0]
             key = (w, q[3], name)
             if w == '5Tone Setting' and name.startswith('Information'):   # chooses the record that the other fields show
                 if name == 'Information ID NO.':
@@ -210,6 +415,9 @@ def load(job):
     for k, t in s.shown.items():   # what is shown in the end counts, not what was chosen before the lists were edited; a line of another list is compared where its place is sought (locate_line)
         if k in s.win and (isinstance(s.win[k], str) or k[0] in LINES):
             s.win[k] = t
+    s.pics = {'%s-%d' % (name, k): (w['window'], w['row']) for k, w in enumerate(rc.get('read_again') or []) if 'window' in w and w.get('row') != 'table'}   # picture -> which line of which list
+    s.pics = {k: (w, (rc['read_again'][int(k[len(name) + 1:])].get('no') or 0) + 1 if w == '5tone' else row) for k, (w, row) in s.pics.items()}
+    s.pics.update({os.path.basename(w['picture'])[:-4]: (w['window'], w['row']) for w in rc.get('shown') or []})
     s.touched = {(st['step'][2] if st['step'][1] == 'optional' else WINDOWS[st['step'][1]], st['step'][3], f[0]) for st in rc['steps'] if s.base and isinstance(st, dict) and 'entered' in st and st['step'][0] == 'window' for f in st['entered']}
     s.pipe = any(isinstance(v, str) and (v == '' or '|' in v) for v in s.win.values())   # an empty name, or one with the sign that the exports put between members: they can't be counted there
     s.visited = {st['step'][1] for st in rc['steps'] if isinstance(st, dict) and 'step' in st and st['step'][0] in ('window', 'cells', 'press')} if s.base else set()
@@ -2977,7 +3185,7 @@ def cells(e):
         if e.get('side') == 'last':
             out.add(e['at'] + e['count'])
     if e['as'] == 'text':
-        out |= {('text', x) for x in e['node']}
+        out |= {('text', x) for x in e['node'] if x}
     elif e['as'] == 'packed':
         out.add(('packed', e['k']))
     elif e['as'] == 'refs':
@@ -3102,6 +3310,7 @@ class Layout:
                 out['no_value'].append({'list': l, 'at': [item['id'], 0], 'bytes': x['behind']['bytes'], 'only_if_line': True})
         out['exported_twice'] = self.twice
         self.short_numbers(out)
+        Boxes(self, out).run()
         out = renumber(json.loads(json.dumps(out)))
         out['unknown_when'] = unknown_when(out)
         return out
@@ -3255,7 +3464,7 @@ class Layout:
         self.used[None].add(i)
         ranges = {}
         for n, k in facts.items():
-            m = re.search(r'\[(.*)\]', self.S[n].title[-1]) if self.S[n].title else None
+            m = re.search(r'\[(.*)\]', self.S[n].title[-1], re.S) if self.S[n].title else None
             if m:
                 ranges[str(codes[k])] = m.group(1).split(':', 1)[1]
         for s in self.S.values():   # nothing else changes it
@@ -3318,13 +3527,24 @@ class Layout:
             out['overruled'] = {n[0]: list(v) for n, v in sorted(x['overruled'].items())}
         out['judge'] = 'typed' if key in TYPED else 'window'
         if not l and e:
+            cols = []
             for c, y in self.co.tables_at.get('APRS', {}).get('fields', {}).items():
                 if key[0] == 'APRS' and y['enc'] and y['enc']['as'] != 'const':
-                    for k in range(y['lines']):
-                        if overlap(e, move(y['enc'], k * y['step'])):
-                            out['judge'] = 'export'
-                            out['column'] = c.replace('#', str(y['first'] + k))
+                    cols += [c.replace('#', str(y['first'] + k)) for k in range(y['lines']) if overlap(e, move(y['enc'], k * y['step']))]
+            if cols:
+                out['judge'], out['column'] = 'export', cols[0]
+                if len(cols) > 1:
+                    out['columns'] = cols
+                out['same_words'] = self.same_words('APRS', cols, {(n, 1): v for n, v in x['facts'].items()})
         return out
+
+    def same_words(self, l, cols, facts):
+        """does the window have the same text as the cell of the export? A tick is no text"""
+        for (n, line), v in facts.items():
+            R = self.S[n].exp.get(l)
+            if R and isinstance(v, str) and (len(cols) > 1 or R[line][R[0].index(cols[0])] != v):
+                return False
+        return True
 
     def rec(self, n, l, step):
         if l is None:
@@ -3556,6 +3776,7 @@ class Layout:
             g['step'] = x['step']
             if x.get('column'):
                 g['judge'], g['columns'] = 'export', x['column']
+                g['same_words'] = self.same_words(x['table'], [c for c in x['column'] if c in self.co.tables_at[x['table']]['fields']] or x['column'], x['facts'])
             t.setdefault('fields', []).append(g)
         return out
 
@@ -3654,6 +3875,391 @@ class Layout:
                         e['text'] = t.decode()
                     constant.append(e)
         return unknown, constant
+
+
+# ---------------------------------------------------------------- step 3b: boxes that don't show what the export or the survey has
+
+class Unsettled(Exception):
+    """the pictures that are there don't decide"""
+
+
+class Boxes:
+    """Finds from the pictures of SHOWN what a box shows: a line of another list, the first member, a text that depends on a second setting, a word for a number. Works on the layout with its places; every rule has to give the text of every picture, else the run stops. What no picture shows stays unknown, and so does a field for which the pictures leave more than one rule (this happens only if samples are missing)."""
+
+    def __init__(self, layout, out):
+        self.layout = layout
+        self.out, self.fl, self.co, self.S, self.log = out, layout.fl, layout.co, layout.S, layout.log
+        self.index = {l: {tuple(p): i for i, p in enumerate(self.fl.lists[l]['where'] if l else self.fl.where)} for l in [None] + list(self.fl.lists)}
+
+    def run(self):
+        self.pics = {p: (n, *w) for n, s in self.S.items() for p, w in s.pics.items()}
+        self.no_record = {}
+        for key, shown in SHOWN.items():
+            f, l, step = self.find(key)
+            facts, there = [], []
+            for text, names in shown.items():
+                for name in names.split():
+                    s, row = self.picture(key, name)
+                    if s is None:   # a run without this sample
+                        continue
+                    if l and row not in self.record(s, l):
+                        there.append((row, text))
+                        continue
+                    vec, tree = self.record(s, l)[row] if l else (s.vec, s.tree)
+                    facts.append((s, row, vec, tree, text, name, step * (row - 1)))
+            if there:
+                self.no_record[key] = there
+            e = self.place_of(f, l)
+            ref = (self.fl.fields.get(key) or {}).get('ref')
+            kind = e['as'] if e else None
+            how = self.depends if key in DEPENDS else self.content if key in CONTENT_BY else self.case if kind == 'case' else self.member if kind == 'ref' else self.line if ref else self.words
+            try:
+                if not e or not facts:
+                    raise Unsettled('no place' if not e else 'no picture')
+                f['enc'] = how(key, e, l, facts)
+            except Unsettled as x:
+                self.log('  %s: %s: not settled: %s' % (*key, x))
+                f['enc'], f['sure'] = None, 'unknown'
+                for k in ('column', 'columns', 'same_words'):
+                    f.pop(k, None)
+                f['judge'] = 'window'
+                continue
+            f['judge'], f['pictures'] = 'window', [x[5] for x in facts][:1] + [x[5] for x in facts][-2:]
+            if l and isinstance(f.get('column'), int):
+                f['same_words'] = False
+            if 'columns' in f:
+                f['same_words'] = False
+            self.log('  %s: %s: %d pictures: %s' % (*key, len(facts), json.dumps({k: v for k, v in f['enc'].items() if k not in ('of', 'at', 'w', 'seen')}, ensure_ascii=False)[:300]))
+        self.always()
+        for l, x in self.out['lists'].items():   # lines of the list that no picture of the window can show, because the CPS doesn't open one for them
+            w = next((k for k, v in WINDOWS.items() if LINES.get(v) == l), None)
+            if l == 'Channel' and not any(p > CHANNEL_LINES - 2 for s in self.S.values() for v, p in s.pics.values() if v == w):
+                x['never_in_window'] = [CHANNEL_LINES - 1, CHANNEL_LINES]
+
+    def place_of(self, f, l):
+        """the field's own encoding, else that of its column"""
+        return f['enc'] or (self.out['lists'][l]['columns'][f['column']]['enc'] if l and isinstance(f.get('column'), int) else None)
+
+    # -- pictures and records
+    def find(self, key):
+        for l, x in self.out['lists'].items():
+            for f in x['fields']:
+                if (f['window'], f['field']) == key:
+                    return f, l, 0
+        for t, x in self.out['tables'].items():
+            for f in x.get('fields', []):
+                if (f['window'], f['field']) == key:
+                    return f, None, f['step']
+        raise SystemExit('no field %s: %s' % key)
+
+    def picture(self, key, name):
+        if ':' in name:
+            p, line = name.split(':')
+            return self.S.get(max((n for n in self.S if p.startswith(n + '-')), key=len, default=None)), int(line)
+        if name not in self.pics:
+            return None, 0
+        n, w, row = self.pics[name]
+        if WINDOWS[w] != key[0]:
+            raise SystemExit('%s isn\'t a picture of %s' % (name, key[0]))
+        return self.S[n], row
+
+    def record(self, s, l):
+        return dict(zip(self.fl.places(s, l), s.recs[l]))
+
+    def lines(self, s, q):
+        """lines of a list by their numbers; of one that isn't exported only the numbers"""
+        return self.co.lines_of(s)(q) if q in s.exp or q not in self.fl.lists else {p: [str(p)] for p in self.fl.places(s, q)}
+
+    def code(self, e, l, vec, step=0):
+        i = self.index[l][tuple(e['at'])] + step
+        c = int.from_bytes(vec[i:i + e.get('w', 1)], e.get('order', 'little'))
+        return c & e['mask'] if 'mask' in e else c
+
+    @staticmethod
+    def texts(e):
+        """code -> text, of a setting with choices"""
+        if e['as'] == 'tick':
+            return {e['on']: True, e['off']: False}
+        if e['as'] == 'choice':
+            if not e.get('texts'):
+                raise Unsettled('the words of the setting on which it depends aren\'t known')
+            m = e.get('mask', 255)
+            return {(i + e['first']) * (m & -m if 'mask' in e else 1): t for i, t in enumerate(e['texts'])}
+        return {int(c): t for c, t in e.get('codes', e.get('words', {})).items()}
+
+    # -- a line of another list
+    def line(self, key, e, l, facts):
+        lead, _, tail = self.fl.fields[key]['ref']
+        fits = []
+        for q in list(self.fl.lists) + [t for t in self.co.tables_at]:
+            for first in (1, 0):
+                for column in range(max((len(r) for s, *_ in facts for r in self.lines(s, q).values()), default=0)):
+                    r = self.try_line(e, l, facts, q, first, column)
+                    if r:
+                        fits.append(r)
+        fits = [r for r in fits if not self.uncounted(key, r, lead, tail)]
+        if len({r['list'] for r in fits}) > 1 or not fits and len({self.code(e, l, x[2], x[6]) for x in facts}) < 3:
+            raise Unsettled('lines of %s' % ' or '.join(sorted({r['list'] for r in fits})))
+        if not fits:
+            raise SystemExit('%s: %s: lines of which list? %s' % (*key, fits))
+        r = min(fits, key=lambda r: r['shown'])
+        words = sorted(set(r['words'].values()))
+        r.update(lead=[], tail=[t for t in tail if t in words])
+        return r
+
+    def try_line(self, e, l, facts, q, first, column):
+        empty, words, gone, good = set(), {}, [], set()
+        for s, row, vec, tree, text, name, step in facts:
+            c, L = self.code(e, l, vec, step), self.lines(s, q)
+            n = c + 1 - first
+            if n in L:
+                if len(L[n]) <= column or L[n][column] != text:
+                    return None
+                good.add(n)
+            else:
+                gone.append((c, text, L[min(L)][column] if L else None))
+        if len(good) < 2:
+            return None
+        for c in {c for c, _, _ in gone}:   # a code that stands for a word: the same one everywhere, also if the list is empty, and the first line is another one
+            ts = {t for d, t, _ in gone if d == c}
+            if len(ts) == 1 and all(c >= d for d, _, _ in gone) and ts != {''} and any(x is not None and x != t for d, t, x in gone if d == c):
+                words[str(c)] = ts.pop()
+        rest = [(t, x) for c, t, x in gone if str(c) not in words]
+        empty = {t for t, x in rest if x is None}
+        rest = [(t, x) for t, x in rest if x is not None]
+        rule = None
+        if rest:
+            rule = 'first' if all(t == x for t, x in rest) else rest[0][0] if len({t for t, _ in rest}) == 1 else 'none'
+        if rule == 'none' or len(empty) > 1:
+            return None
+        return {'as': 'line', 'at': e['at'], 'w': e['w'], 'order': 'little', 'list': q, 'first': first, 'shown': column, 'words': words, 'seen': len(good), **({'gone': rule} if rule is not None else {}), **({'empty': empty.pop()} if empty else {})}
+
+    def uncounted(self, key, r, lead, tail):
+        """the records say how many choices a box had: as many as the list has lines?"""
+        bad = 0
+        for ref, v in self.fl.fields[key]['facts'].items():
+            s = self.S[ref[0]]
+            if isinstance(v, tuple) and v[0] == '#' and not s.edits:
+                bad += v[2] != len(lead) + len(tail) + len(self.lines(s, r['list']))
+        return bad
+
+    # -- the first member, where the line that is named isn't there
+    def member(self, key, e, l, facts):
+        refs = next(c['enc'] for c in self.out['lists'][l]['columns'] if c['enc'] and c['enc']['as'] == 'refs')
+        ways = {'first': 0, 'last': -1, 'nothing': None}
+        n = 0
+        for s, row, vec, tree, text, name, step in facts:
+            L = self.co.lines_of(s)(e['list'])
+            k = self.code(e, l, vec) + 1 - e['first']
+            if k in L:
+                if L[k][e['column']] != text:
+                    raise SystemExit('%s: %s: %s' % (*key, name))
+                continue
+            v, n = tree[refs['node']], n + 1
+            m = [L[x][refs['column']] for x in (int.from_bytes(v[j:j + refs['w']], refs['order']) + 1 - refs['first'] for j in range(refs['off'], len(v), refs['step'])) if x in L]
+            ways = {w: j for w, j in ways.items() if (m[j] if j is not None else '') == text}
+        if len(ways) > 1:
+            raise Unsettled('for a missing line the first or the last')
+        if list(ways) != ['first']:
+            raise SystemExit('%s: %s: what is shown for a missing line? %s' % (*key, ways))
+        return dict(e, missing=None, seen_missing=n, **{'else': refs})
+
+    # -- words for some codes of a number
+    def words(self, key, e, l, facts):
+        by = collections.defaultdict(set)
+        for s, row, vec, tree, text, name, step in facts:
+            by[self.code(e, l, vec, step)].add(text)
+        words = {}
+        for c, ts in by.items():
+            if len(ts) > 1:
+                raise SystemExit('%s: %s: code %d has several texts' % (*key, c))
+            if ts != {show(c * Fraction(*e['mul']) + Fraction(*e['add']), e['decimals'])}:
+                words[str(c)] = ts.pop()
+        return dict(e, words=dict(e.get('words', {}), **words))
+
+    # -- a case in which the box always shows the same, though the file has different texts
+    def case(self, key, e, l, facts):
+        by = collections.defaultdict(list)
+        for s, row, vec, tree, text, name, step in facts:
+            by[self.code(e, l, vec)].append((text, tree))
+        cases = dict(e['cases'])
+        for c, x in by.items():
+            node = cases[str(c)]['node'][-1]
+            ts, have = {t for t, _ in x}, {tree[node] for _, tree in x}
+            if len(ts) != 1:
+                raise SystemExit('%s: %s: case %d has several texts' % (*key, c))
+            if have != {t.encode() for t in ts}:
+                cases[str(c)] = {'as': 'const', 'text': ts.pop(), 'seen': len(x)}
+        return dict(e, cases=cases)
+
+    # -- the list depends on another setting
+    def content(self, key, e, l, facts):
+        by = self.find((key[0], CONTENT_BY[key]))[0]
+        kind = by['enc']['of'] if by['enc'] and by['enc']['as'] == 'shown_by' else self.place_of(by, l)
+        if not kind:
+            raise Unsettled('the setting that it depends on has no place')
+        zero = {x[4] for x in facts if self.code(e, l, x[2]) == 0}
+        if not zero:
+            raise Unsettled('no picture with the code 0')
+        if len(zero) != 1:
+            raise SystemExit('%s: %s: code 0 shows %s' % (*key, zero))
+        words, cases = {'0': zero.pop()}, {}
+        for t in sorted({self.code(kind, l, x[2]) for x in facts}):
+            mine = [x for x in facts if self.code(kind, l, x[2]) == t and self.code(e, l, x[2])]
+            fits = []
+            for q in self.fl.lists if mine else ():
+                for first in (1, 0):
+                    for column in range(1, max((len(r) for x in mine for r in self.lines(x[0], q).values()), default=0)):
+                        if all((self.lines(x[0], q).get(self.code(e, l, x[2]) + 1 - first) or [None] * 99)[column] == x[4] for x in mine):
+                            fits.append({'as': 'ref', 'at': e['at'], 'w': e['w'], 'order': 'little', 'list': q, 'column': column, 'first': first, 'words': words, 'missing': None, 'seen': len({x[4] for x in mine})})
+            if len(fits) > 1:
+                raise Unsettled('type %d: lines of %s' % (t, ' or '.join(x['list'] for x in fits)))
+            if mine and not fits:
+                raise SystemExit('%s: %s: type %d: lines of which list? %s' % (*key, t, fits))
+            cases[str(t)] = fits[0] if fits else {'as': 'table', 'at': e['at'], 'w': e['w'], 'codes': words, 'seen': 1}
+        return {'as': 'case', 'at': kind['at'], 'w': 1, 'cases': cases, 'by': '%s: %s' % (key[0], CONTENT_BY[key])}
+
+    # -- a text that depends on a second setting of the record
+    def depends(self, key, e, l, facts):
+        by, guards = DEPENDS[key]
+        dims = []
+        for name, kind in by + [(g, '') for g in guards]:
+            f = next((f for f in self.out['lists'][l]['fields'] if f['field'] == name), None)
+            x = f['enc'] if f and f['enc'] else next((c['enc'] for k, c in enumerate(self.out['lists'][l]['columns']) if (k == f.get('column') if f else c['name'] == name)), None)   # some settings have only a column of the export
+            if not x:
+                raise Unsettled('%s, on which it depends, has no place' % name)
+            x = x['of'] if x['as'] == 'shown_by' else x
+            if x['as'] == 'case':
+                x = next(y for y in x['cases'].values() if y['as'] == 'ref')
+            dims.append({'by': '%s: %s' % (key[0], name) if f else 'export column "%s"' % name, 'kind': kind, 'enc': x, 'texts': self.texts(x)})
+        b = len(by)
+        domain = [(0, 1) if d['kind'] else tuple(sorted(d['texts'])) for d in dims]
+        base = e['is'] if e['as'] == 'listed' else e
+        own_all = list(self.texts(base).values()) + ([e['listed']] if e['as'] == 'listed' else [])
+        seen = collections.defaultdict(lambda: collections.defaultdict(lambda: collections.defaultdict(set)))
+        for s, row, vec, tree, text, name, step in facts:
+            own = self.texts(base)[self.code(base, l, vec)]
+            if e['as'] == 'listed':
+                own = self.co.lines_of(s)(l)[row][self.find(key)[0]['column']]
+            if e['as'] == 'tick':
+                text = {'ticked': True, 'not ticked': False}[text]
+            cell = tuple((self.code(d['enc'], l, vec) != 0) + 0 if d['kind'] else self.code(d['enc'], l, vec) for d in dims)
+            seen[own][cell[:b]][text].add((cell[b:], (s.name, row)))
+        some = collections.defaultdict(set)   # another text than its own: how many records show it?
+        for own, cells_ in seen.items():
+            for c, ts in cells_.items():
+                for t, x in ts.items():
+                    if t != own:
+                        some[c, t] |= {n for _, n in x}
+        shows = {}   # (own text, values of all the other settings) -> text
+        for own, cells_ in seen.items():
+            for c, ts in cells_.items():
+                for t, x in ts.items():
+                    if t != own and len(some[c, t]) < 2:
+                        self.log('  %s: %s: %s with %s is shown as %s in one record only: unknown' % (*key, own, c, t))
+                        continue
+                    if t != own and len(ts) > 1 and {g for g, _ in x} & {g for u, y in ts.items() if u != t for g, _ in y}:
+                        raise SystemExit('%s: %s: the settings don\'t explain it: %s' % (*key, own))
+                    wide = t == own and len(ts) == 1
+                    for g in itertools.product(*domain[b:]) if wide else {g for g, _ in x}:
+                        shows[own, c + tuple(g)] = t
+        pictured_here = {(o, c + tuple(g)) for o, cells_ in seen.items() for c, ts in cells_.items() for x in ts.values() for g, _ in x}
+        other = {c for (o, c), t in shows.items() if t != o}
+        for o, c in [x for x in shows if x not in pictured_here and x[1] in other]:   # with these settings the box replaces another text: so this one isn't taken over from the other values of the last settings
+            del shows[o, c]
+        rules, todo = [], dict(shows)
+        everything = list(itertools.product(*domain))
+        for box in self.boxes([(o, c) for o, c in todo], own_all, domain, lambda o, c: (shows[o, c] == o, None if shows[o, c] == o else shows[o, c]) if (o, c) in shows else None):
+            o, c = box[0][0], tuple(x[0] for x in box[1])
+            rules.append({'own': box[0], 'where': self.where(dims, domain, box[1]), **({} if shows[o, c] == o else {'shows': shows[o, c]})})
+        missing = [(o, c) for o in own_all for c in everything if (o, c) not in shows]
+        not_seen = [{'own': box[0], 'where': self.where(dims, domain, box[1])} for box in self.boxes(missing, own_all, domain, lambda o, c: True if (o, c) not in shows else None)]
+        pictured = set(pictured_here)   # all pictures of the window, not only those of the table: the self-test compares each of them
+        for s in self.S.values():
+            for row in {p for w, p in s.pics.values() if WINDOWS.get(w) == key[0]} & set(self.record(s, l)):
+                vec = self.record(s, l)[row][0]
+                own = self.co.lines_of(s)(l)[row][self.find(key)[0]['column']] if e['as'] == 'listed' else self.texts(base).get(self.code(base, l, vec))
+                pictured.add((own, tuple((self.code(d['enc'], l, vec) != 0) + 0 if d['kind'] else self.code(d['enc'], l, vec) for d in dims)))
+        over = [x for x in shows if x not in pictured]
+        taken = [{'own': box[0], 'where': self.where(dims, domain, box[1])} for box in self.boxes(over, own_all, domain, lambda o, c: True if (o, c) in shows and (o, c) not in pictured else None)]
+        return {'as': 'shown_by', 'of': e, 'rules': rules, 'not_seen': not_seen, 'seen': len(facts), **({'taken_over': taken} if taken else {})}
+
+    @staticmethod
+    def boxes(cells_, owns, domain, kind):
+        """covers the cells with as few products of sets as it finds: [(own texts, (values, values ...))]"""
+        out = []
+        for o in owns:
+            left = {c for p, c in cells_ if p == o}
+            while left:
+                best = None
+                for c in sorted(left):
+                    k, sides = kind(o, c), [[x] for x in c]
+                    for d in range(len(domain)):   # as wide as possible, one setting after the other
+                        for x in domain[d]:
+                            if x not in sides[d] and all(kind(o, y) == k for y in itertools.product(*sides[:d], [x], *sides[d + 1:])):
+                                sides[d].append(x)
+                    n = len(left & set(itertools.product(*sides)))
+                    if best is None or n > best[0]:
+                        best = n, k, tuple(tuple(sorted(x)) for x in sides)
+                left -= set(itertools.product(*best[2]))
+                same = next((x for x in out if x[1:] == best[1:]), None)
+                if same:
+                    same[0].append(o)
+                else:
+                    out.append(([o], *best[1:]))
+        return [(os, sides) for os, _, sides in out]
+
+    def where(self, dims, domain, sides):
+        out = []
+        for d, all_, x in zip(dims, domain, sides):
+            if len(x) < len(all_):
+                e = d['enc']
+                codes = [0] if d['kind'] else list(x)
+                out.append({'by': d['by'], 'at': e['at'], 'w': e.get('w', 1), **({'mask': e['mask']} if 'mask' in e else {}), 'is': 'not' if d['kind'] and x == (1,) else 'in', 'codes': codes, 'texts': {str(c): {True: 'ticked', False: 'not ticked'}.get(d['texts'][c], d['texts'][c]) for c in codes if c in d['texts']}})
+        return out
+
+    # -- lines that the CPS shows though the file has no record of them
+    def always(self):
+        for l, x in self.out['lists'].items():   # the lines of a window with a fixed number of them: a choice is written as on the other lines
+            for f in x['fields'] if x.get('without_record') else ():
+                k, e = '%s: %s' % (f['window'], f['field']), f['enc']
+                t = x['without_record']['shows'].get(k)
+                if e and e['as'] == 'choice' and t in e['texts']:
+                    x['without_record']['shows'][k] = {'choice': e['texts'].index(t), 'text': t}
+        for l, x in self.out['lists'].items():
+            if not x.get('always_shown'):
+                continue
+            by, told = {}, {}
+            for p, row in x['always_shown'].items():
+                by[p] = {}
+                for f in x['fields']:
+                    key, c = (f['window'], f['field']), f.get('column')
+                    name = '%s: %s' % key
+                    seen = {t for q, t in self.no_record.get(key, [])}
+                    if seen:
+                        if len(seen) > 1:
+                            raise SystemExit('%s: lines without a record show different texts' % name)
+                        by[p][name], told[name] = min(seen), 'as in the pictures'
+                    elif not isinstance(c, int) or row[c] in (None, 'record'):
+                        by[p][name], told[name] = {'unknown': 'no sample shows it'}, 'no picture shows such a line'
+                    elif f['enc'] is None or f.get('same_words'):
+                        by[p][name], told[name] = row[c], 'the words of the export' + (', which the pictures show too' if any((f['window'], g['field']) in self.no_record for g in x['fields']) else ': no picture shows such a line')
+                    else:
+                        v = self.in_window(l, key, c, row[c])
+                        by[p][name], told[name] = v or {'unknown': 'no sample shows it'}, 'the words of the window are taken over from the other lines of the list (%s): no picture shows such a line' % ', '.join(n for n in f['samples'] if not n.startswith('...')) if v else 'no picture shows such a line'
+            x['always_fields'], x['always_from'] = by, told
+
+    def in_window(self, l, key, c, text):
+        """what the window writes for a text of the export: learned from all records of the list"""
+        e, words = self.fl.fields[key]['enc'], collections.defaultdict(set)
+        for r, row in self.co.pairs(l):
+            words[row[c]].add(value(e, r))
+        if e['as'] == 'number' and all(len(v) == 1 and show(Fraction(k), e['decimals']) == min(v) for k, v in words.items() if NUM.match(k) and Fraction(k) == Fraction(min(v))):
+            return show(Fraction(text), e['decimals'])
+        if len(words[text]) != 1:
+            return None
+        t = min(words[text])
+        return {'choice': e['texts'].index(t), 'text': t} if e['as'] == 'choice' else t
 
 
 def phrase(text, n):
@@ -3877,7 +4483,7 @@ def way(e, L=None):
         t = ('a line number of list %s, less %d' if e['first'] <= 1 else 'a line number of list %s, plus %d') % (e['list'], abs(1 - e['first'])) if e['first'] != 1 else 'a line number of list %s' % e['list']
         gone = '' if e['missing'] is None else '; no such line: %s' % quote(e['missing'])
         if a == 'ref':
-            return '%s: %s; shown is column "%s"%s%s' % (where, t, x.get('column'), words(), gone)
+            return '%s: %s; shown is column "%s"%s%s' % (where, t, x.get('column'), words(), gone if 'else' not in e else '; no such line: the first of the ' + way(e['else'], L))
         return 'members in %s, %d byte%s each%s: %s; shown is column "%s" of each in their order, with `%s` between%s' % (e['node'], e['step'], 's' if e['step'] > 1 else '', ', the number in the last %d' % e['w'] if e['off'] else '', t, x.get('column'), e['between'], gone)
     if a == 'listed':
         return way(e['is'], L) + '; `%s` turns into `%s` if the line is in %s' % (e['when'], e['listed'], e['list'])
@@ -3898,16 +4504,33 @@ def way(e, L=None):
         if e.get('only'):
             t += '; offered are only lines whose Channel Type begins with `%s`' % e['only']
             t += {'never': ', without lines %d and %d', 'like the others': ', lines %d and %d by their type like the others', 'always': ', and lines %d and %d always'}[e['vfo']] % tuple(e['vfo_lines'])
-        t += '; a line that doesn\'t exist%s: %s' % (' or isn\'t offered' if e.get('only') else '', 'unknown' if not e.get('gone') else '`%s`' % e['gone'] if e['gone'] != 'first' else 'the first line that is %s' % ('offered' if e.get('only') else 'there'))
-        return t + '; an empty list: an empty box'
+        if 'only_seen_with' in e:
+            t += e['only_seen_with']
+        t += '; a line that doesn\'t exist%s: %s' % (' or isn\'t offered' if e.get('only') else '', 'unknown' if e.get('gone') is None else 'an empty box' if not e['gone'] else '`%s`' % e['gone'] if e['gone'] != 'first' else 'the first line that is %s' % ('offered' if e.get('only') else 'there'))
+        return t + '; an empty list: %s' % ('`%s`' % e['empty'] if e.get('empty') else 'an empty box')
     if a == 'member':
         return where + ': 0 = `%s`, else the n-th member of the zone in %s%s' % (e['words'].get('0', ''), at_text(e['zone']['at'], e['zone']['w']), ' (if that zone doesn\'t exist: of the first zone that does)' if e['zone'].get('gone') else '') + ('; if the zone has fewer members: `%s`' % e['beyond'] if 'beyond' in e else '')
+    if a == 'shown_by':
+        when = lambda r: (' if ' + ' and '.join(met_text(w) for w in r['where'])) if r['where'] else ' always'
+        same = '; '.join('%s%s' % (' and '.join(own_text(t) for t in r['own']), when(r)) for r in e['rules'] if 'shows' not in r)
+        other = '; '.join('**%s** instead of %s%s' % (own_text(r['shows']), ' and '.join(own_text(t) for t in r['own']), when(r)) for r in e['rules'] if 'shows' in r)
+        return way(e['of'], L) + '. **What the box shows depends on another setting.** It shows just this for: ' + same + ('. It shows ' + other if other else '') + ('. No picture shows ' + '; '.join('%s%s' % (' and '.join(own_text(t) for t in r['own']), when(r)) for r in e['taken_over']) + ': taken over from the pictures with the other values of the same settings' if e.get('taken_over') else '') + '. Else: unknown'
     if a == 'table_line':
         t = where + ': 0 = `%s`; else ' % e['lead'][0]
         if e['means'] == ['line']:
             return t + 'the line of table %s; shown is its "%s"; lines with number 0 aren\'t offered' % (e['table'], e['shown'])
         return t + 'a line of table %s; shown is its "%s". Whether the code is the line, the "%s" of the line, or its place among the lines that have one, isn\'t known: in all samples they are the same' % (e['table'], e['shown'], e['shown'])
     raise ValueError('no words for ' + a)
+
+
+def met_text(w):
+    """a condition of a rule in words"""
+    have = ', '.join('%d%s' % (c, ' (%s)' % w['texts'][str(c)] if str(c) in w['texts'] else '') for c in w['codes'])
+    return '%s in %s is %s' % (w['by'], at_text(w['at'], w['w'], w.get('mask')), ('not ' if w['is'] == 'not' else '') + (have if len(w['codes']) < 2 else 'one of ' + have))
+
+
+def own_text(t):
+    return 'a tick' if t is True else 'no tick' if t is False else '`%s`' % t
 
 
 def signs_text(e):
@@ -3966,7 +4589,13 @@ def unknown_when(L):
             add(name, 'if there is a control character in %s%s' % (at, ', or its number of letters doesn\'t fit' if e['side'] == 'last' else ''))
         if a == 'case' and any(str(c) not in e['cases'] for c in range(256) if c & e.get('mask', 255) == c):
             add(name, 'if %s%s has none of the codes %s' % (at, ' (%s)' % e['by'] if e.get('by') else '', ', '.join(e['cases'])))
-        if a in ('ref', 'refs') and e['missing'] is None:
+        if a == 'shown_by':
+            for x in e['not_seen']:
+                add(name, 'if it has %s%s: no picture shows that' % (' or '.join(own_text(t) for t in x['own']), ''.join(' and ' + met_text(w) for w in x['where'])))
+            walk(e['of'], name)
+        if a == 'ref' and 'else' in e:
+            add(name, 'if it names a line that doesn\'t exist in list %s and the line has no members' % e['list'])
+        elif a in ('ref', 'refs') and e['missing'] is None:
             add(name, 'if it names a line that doesn\'t exist in list %s' % e['list'])
         if a == 'line_of' and e['missing'] is None:
             add(name, 'if line %d of list %s doesn\'t exist' % (e['line'], e['list']))
@@ -3974,7 +4603,7 @@ def unknown_when(L):
             add(name, 'in line k, if there is no line k in list %s: the CPS exports something there that isn\'t in the file (the same file was exported in different ways)' % e['list'])
         if a == 'by_place':
             add(name, 'in other lines than line 1, if line 1 has something else there than %s' % ' or '.join('`%s`' % x if x else 'an empty text' for x in e['settled_for']))
-        if a == 'line' and not e.get('gone'):
+        if a == 'line' and e.get('gone') is None:
             add(name, 'if it names a line of list %s that %s (and the list has others)' % (e['list'], 'doesn\'t exist or isn\'t offered' if e.get('only') else 'doesn\'t exist'))
         if a == 'member':
             add(name, ('if there is no zone' if 'beyond' in e else 'if the zone has fewer members than the code in %s, or there is no zone' % at) + ('' if e['zone'].get('gone') else ', or the zone that the file names doesn\'t exist'))
@@ -4000,8 +4629,13 @@ def unknown_when(L):
                     walk(x['columns'][c]['enc'], '%s: %s' % (f['window'], f['field']))
                 else:
                     walk(f['enc'], '%s: %s' % (f['window'], f['field']))
-                    if isinstance(c, int):
+                    if isinstance(c, int) and f.get('same_words'):
                         walk(x['columns'][c]['enc'], '%s: %s' % (f['window'], f['field']))
+    for l, x in L['lists'].items():
+        for p, y in x.get('always_fields', {}).items():
+            for f, v in y.items():
+                if isinstance(v, dict) and 'unknown' in v:
+                    add(f, 'in line %s, if the file has no record of it: %s' % (p, v['unknown']))
     return out
 
 
@@ -4146,7 +4780,7 @@ def layout_text(L):
     say('- The file begins with the letters %s, and ends with them. Behind the size stand the letters `%s`, then %s. They are the same in all samples of every build, for both models that the CPS offers. So the file **doesn\'t tell** the version of the CPS or whether the model was D578UV or D578UVII; what the letters mean is unknown.' % (code(C['signature'][0]['text']), C['signature'][1]['text'], ', '.join(code(x['text']) for x in C['signature'][2:-1])))
     say('- The size of the file less %d stands in %s.' % (C['size']['less'], at_text([C['size']['node'], 0], 4)))
     say('- The frequency mode is in %s (%d modes in the samples, for example %s):\n' % (at_text(L['mode']['at']), L['mode']['seen'], ', '.join(code(x) for x in L['mode']['samples'][:3])))
-    out.extend(table(['code', 'mode', 'range shown'], [(c, t, L['mode']['ranges'].get(c, 'not known')) for c, t in L['mode']['codes'].items()]))
+    out.extend(table(['code', 'mode', 'range shown'], [(c, t, (code(L['mode']['ranges'][c]).replace('\r\n', '`, CR LF, `')) if c in L['mode']['ranges'] else 'not known') for c, t in L['mode']['codes'].items()]))
     say('\n**Builds.** The files of the other builds of the CPS were compared byte by byte with those of the main build that have the same name (`opened-by-...`: the build opened a file of the main build and saved it again; it is compared with the file as it was before):\n')
     out.extend(table(['folder of the bundle', 'files that are the same', 'files that differ'], [(k, x['same'], ', '.join('%s (%d bytes)' % (code(y['sample']), y['bytes_that_differ']) for y in x['others']) or 'none') for k, x in L['builds'].items()]))
     say('\nWhere one differs, it is only in the byte behind a list without records, which carries no value (see n131 and n134). So the build doesn\'t change the file. %d files with the same content were exported by two builds: the exports are the same%s.\n' % (L['exported_twice']['files'], ''.join(', but for column %d ("%s") of %s' % (x['column'] + 1, L['lists'][x['list']]['columns'][x['column']]['name'], x['list']) for x in L['exported_twice']['differences'])))
@@ -4177,10 +4811,12 @@ def layout_text(L):
     def shorten(t):
         """the same long row of texts is written once"""
         k = t.find(': ')
+        t, rule = (t + '. **What').split('. **What')[:2]
+        rule = '. **What' + rule if rule else ''
         if len(t) < 400 or k < 0:
-            return t
+            return t + rule
         name = long.setdefault(t[k + 2:], 'row of choices %d' % (len(long) + 1))
-        return t[:k + 2] + 'see ' + name
+        return t[:k + 2] + 'see ' + name + rule
 
     def where(c):
         if c['enc'] is None and 'always_seen' in c:   # no place, although the value is the same in all samples
@@ -4197,8 +4833,8 @@ def layout_text(L):
                 if e is None or not (e['as'] == 'tick' or e.get('texts')) and f.get('same_words'):
                     t = way(c['enc'], L)
                 note = ', column "%s"%s' % (c['name'], '' if f.get('same_words', True) else ' (other words than the window)')
-            elif f.get('column'):
-                note = ', column "%s"' % f['column']
+            elif f.get('columns') or f.get('column'):
+                note = ', column ' + ' and '.join('"%s"' % c for c in f.get('columns') or [f['column']]) + ('' if f.get('same_words', True) else ' (other words than the window)')
             rows.append((f['field'], where(f) if e is None and 'always_seen' in f else shorten(t), f['sure'], judges[f['judge']] + note, '%d' % f['values_seen'], ', '.join(code(s) if not s.startswith('...') else s for s in f.get('samples', [])) or 'all exports of the list'))
         return rows
     head = ['field', 'where and how', 'how sure', 'judged by', 'values seen', 'samples that show it']
@@ -4227,9 +4863,13 @@ def layout_text(L):
         if x.get('always_shown'):
             t += ' The CPS exports these lines even if they aren\'t in the file, with texts of its own: %s.' % ('; '.join('line %s: %s' % (p, ', '.join('(as for a line that is there, see below)' if v == 'record' else code(v) if v else '(empty)' for v in r)) for p, r in x['always_shown'].items()))
         say(t + '\n')
+        if x.get('never_in_window'):
+            say('**No picture shows the window for lines %s (Channel VFO A and B).** What is given for them is taken over from the other channels: the same codes stand in the same bytes, and the export writes them in the same way.\n' % ' and '.join(map(str, x['never_in_window'])))
+        if x.get('always_from'):
+            say('**The lines that aren\'t in the file, in the words of the window:** %s.\n' % '; '.join('%s %s (%s)' % (f, ' or '.join(dict.fromkeys(own_text(v if isinstance(v, str) else v['text']) if v != '' and 'unknown' not in v else 'unknown' if v != '' else 'empty' for v in (y[f] for y in x['always_fields'].values()))), w) for f, w in x['always_from'].items()))
         if x.get('without_record'):
             y = x['without_record']
-            say('The window always has %d lines. For one without a record it shows: %s.\n' % (y['lines'], ', '.join('%s %s' % (k, code(v) if v else 'empty') for k, v in y['shows'].items())))
+            say('The window always has %d lines. For one without a record it shows: %s.\n' % (y['lines'], ', '.join('%s %s' % (k, code(v['text'] if isinstance(v, dict) else v) if v else 'empty') for k, v in y['shows'].items())))
         if x.get('columns'):
             say('Export:\n')
             out.extend(table(['column', 'name', 'where and how', 'how sure', 'values seen'], [(k + 1, c['name'] or '(no name)', where(c), c['sure'], c['values_seen']) for k, c in enumerate(x['columns'])]))
