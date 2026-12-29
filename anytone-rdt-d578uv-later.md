@@ -13,3 +13,10 @@ The held-back samples were decrypted after the tag `anytone-rdt-d578uv-layout-fr
 - In `edited-02`, in all three builds, the picture of the window opened again and the rule for the export differ in two fields: Digital Contact List 1: Call Type and TG/DMR ID. By the rules the picture counts there. In the other held-back samples whose table could be made there is no such difference. What the decoder gives for this sample isn't known.
 
 By section 14 of `anytone-rdt-d578uv-deviations.md` nothing that is frozen changes after the tag. So the check isn't passed.
+
+## The second attempt (2026-12-29)
+
+The first set was opened, and a second one was made (`anytone-rdt-d578uv-deviations.md`, section 17). The layout, the decoder and the check were corrected with the first set, tried on all open samples again, and frozen under the tag `anytone-rdt-d578uv-layout-frozen-2`. After that tag was public the second set was opened, the table of expected values was made without files, layout or decoder, and its SHA-256 was published (`anytone-rdt-d578uv-expected.sha256`). Then the check ran once. **It passed in all three builds, without a wrong value.** The reports are `anytone-rdt-d578uv-check-result-main.txt`, `-second.txt` and `-control.txt`, and `anytone-rdt-d578uv-claim.md` says what follows from them and what doesn't.
+
+- Every cell of the pictures was read by the script. None was left over for the two readers of the check rules.
+- The files, exports, pictures and records of the two runners were compared by SHA-256: 60 files, 1,500 exports, 6,846 pictures, and 60 records without their times. All are the same.
