@@ -179,10 +179,10 @@ class Samples(unittest.TestCase):
         missing = sorted(fields - got); s.assertLessEqual(set(missing), s.S.NO_SINGLE, missing); s.assertLessEqual(fields - first, s.S.NO_HELD_BACK, sorted(fields - first)); s.assertLessEqual(fields - second, s.S.NO_HELD_BACK, sorted(fields - second))
         for w, tab, row, needs, t, n in s.S.list_boxes(): s.assertLessEqual(set(range(n)), used[(tab or w, t)], (w, tab, t))      # a list can be longer than was thought
     def test_corrected(s):
-        """a correction leaves every other sample as it was made in the run of commit 030ebb3, and all samples that are held back"""
+        """a correction leaves every other sample as it was made in the run of commit 030ebb3, and all samples of both sets that were held back"""
         import hashlib, json
         P = importlib.import_module('anytone-rdt-d578uv-samples'); new, more = P.corrected(); names = {x['id'] for x in more}; late = {x['id'] for x in P.wanted() + P.wanted_again()}; first = [x for x in s.open if x['id'] not in late]; s.assertEqual(s.open[:len(first)], first); h = lambda xs: hashlib.sha256(json.dumps(xs).encode()).hexdigest(); s.assertTrue(all(x['id'] in names for x in first[-len(more):]))
-        s.assertEqual(h([x for x in first if x['id'] not in names | set(new)]), 'bd977929cef2b98adda9c9c7e5fc2442b2f4092afb7cfedf93e0cab0eb0f96fe'); s.assertEqual(h(s.held), '216073c1b0cf5692823faf92e347bbc1dc3ed8ee77e65007fcda0e4f72492197'); s.assertEqual(h(P.wanted()), 'd6402cd0a1969ce79861367d221ff42d76dc2fcd044f020a3d39f1db68266be4')      # as made in the run of commit 76bca08
+        s.assertEqual(h([x for x in first if x['id'] not in names | set(new)]), 'bd977929cef2b98adda9c9c7e5fc2442b2f4092afb7cfedf93e0cab0eb0f96fe'); s.assertEqual(h(s.held), '216073c1b0cf5692823faf92e347bbc1dc3ed8ee77e65007fcda0e4f72492197'); s.assertEqual(h(s.fresh), '6ba7c2f0c597266ebeece821962bd799f2dcd4b4ed964b7c457050715f234e35'); s.assertEqual(h(P.wanted()), 'd6402cd0a1969ce79861367d221ff42d76dc2fcd044f020a3d39f1db68266be4')      # as made in the run of commit 76bca08
     def test_jobs(s):
         J = importlib.import_module('anytone-rdt-d578uv-jobs'); a = J.jobs('open all all 2 main none\nheld all 6 1 second none'); s.assertEqual(len(a), 6); s.assertEqual([(j['name'], j['samples']) for j in J.jobs('held2 all 6 1 second none')][0], ('held2-second-all-1of1-forward', 'samples-held-back-held2-second-all-1of1-forward')); b = J.jobs('open ids=x-1,y-2 all 1 main none forward\nopen ids=x-1,y-2 all 1 main second'); s.assertEqual([j['name'] for j in b], ['open-main-again-1of1-forward', 'open-main_second-named-1of1-forward', 'open-main_second-named-1of1-backward'])
         for bad in ('open all all 1 main none forward', 'open ids=x all 1 main none sideways', 'open all all 1 other none'):
@@ -219,7 +219,6 @@ class Samples(unittest.TestCase):
             for f in fs:
                 for r in Q.rows(f'{d}/{f}'): signed.setdefault((f, r['sample']), set()).update((r['sha256'], r.get('other_sha256')))
         for name, want in (('open-main', {x['id'] for x in s.open} | more), ('held-back-main', {x['id'] for x in s.held} | {'baseline-new'}), ('open-second', None), ('open-control', None), ('open-main_second', None), ('open-main_control', None), ('held-back-second', None), ('held-back-control', None), ('held-back-2-main', {x['id'] for x in s.fresh} | {'baseline-new'}), ('held-back-2-second', None), ('held-back-2-control', None)):
-            if name.startswith('held-back-2') and not os.path.exists(f'{Q.HERE}/anytone-rdt-d578uv-hashes-{name}.tsv'): continue      # not made yet
             f = f'anytone-rdt-d578uv-hashes-{name}.tsv'; rs = Q.rows(f'{Q.HERE}/{f}'); s.assertEqual({r['result'] for r in rs}, {'same'}); s.assertEqual(len(rs), len({r['sample'] for r in rs})); s.assertTrue(want is None or {r['sample'] for r in rs} == want, name)
             for r in rs: s.assertIn(r['sha256'], signed[f, r['sample']])
     def test_wanted_apart(s):
