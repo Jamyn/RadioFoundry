@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 The RadioFoundry Authors
-# bundle_held_back.py <key.pem> <samples folder> <folder with untouched.json> <TASK.md> <new folder> <new folder for the files> [--open NAME ...]
-# Puts together what the table of expected values is made from: exports, records and pictures of the held-back samples, the texts, and the script that makes the table. The .rdt files go into the other folder, never into the bundle.
-# It refuses to decrypt anything before the tag of the frozen layout is on GitHub. --open: the same with these open samples, to try it.
+# bundle_held_back.py <key.pem> <samples folder> <folder with untouched.json> <TASK.md> <new folder> <new folder for the files> [--first | --open NAME ...]
+# Puts together what the table of expected values is made from: exports, records and pictures of the second set of held-back samples (departure 17), the texts, and the script that makes the table. The .rdt files go into the other folder, never into the bundle.
+# It refuses to decrypt anything before the tag of the frozen layout is on GitHub. --first: the same with the first set, which is open now, to try it. --open: with these open samples.
 import collections,concurrent.futures as cf,csv,hashlib,io,os,pathlib,re,shutil,subprocess,sys,tarfile,tempfile
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import bundle as B
-P,REPO=B.P,B.REPO; KINDS=('main','second','control'); TEXTS=['plan.md','sources.md','survey.md','survey-notes.md','bundle-notes.md','deviations.md','check-rules.md','expect.py','expect-letters.json']; TAG=f'{P}-layout-frozen'
+P,REPO=B.P,B.REPO; KINDS=('main','second','control'); TEXTS=['plan.md','sources.md','survey.md','survey-notes.md','bundle-notes.md','deviations.md','check-rules.md','expect.py','expect-letters.json']; TAG=f'{P}-layout-frozen-2'
 H=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
 def frozen():
     """the tag has to be signed, public, and the same here"""
@@ -18,14 +18,16 @@ def opened(a,key,tmp,what):
     to=tmp/(a.parent.name+'-'+a.name+'.tar'); subprocess.run(['openssl','cms','-decrypt','-binary','-inform','DER','-inkey',key,'-in',a/'samples.tar.cms','-out',to],check=True,capture_output=True)
     with tarfile.open(to) as t: return a.name.removeprefix('samples-held-back-').removeprefix('samples-'),int(a.parent.name),to,{r['sample']:r['sha256'] for r in B.rows(t.extractfile(f'made/table/{what}.tsv').read().decode('utf-8'))}
 def main(key,samples,untouched,task,out,files,*names):
-    what='open' if names else 'held'; names=set(names[1:]) if names else None
-    if not names: frozen()
-    word='open' if names else 'held-back'; out,files=pathlib.Path(out).resolve(),pathlib.Path(files).resolve(); out.mkdir(mode=0o700); files.mkdir(mode=0o700)
+    first=names==('--first',)
+    if names and not first and names[0]!='--open': raise SystemExit(f'unknown: {names[0]}')
+    what='held' if first else 'open' if names else 'held2'; names=set(names[1:]) if what=='open' else None
+    if what=='held2': frozen()
+    word={'held2':'held-back-2','held':'held-back','open':'open'}[what]; out,files=pathlib.Path(out).resolve(),pathlib.Path(files).resolve(); out.mkdir(mode=0o700); files.mkdir(mode=0o700)
     tables={k:{r['sample']:r['sha256'] for r in B.table(f'hashes-{word}-{k}') if r['result']=='same' and (not names or r['sample'] in names)} for k in KINDS}; full={k:B.table(f'hashes-{word}-{k}') for k in KINDS}
     if not names and any(len(tables[k])!=len(full[k]) for k in KINDS): raise SystemExit('a held-back sample is not the same on both runners')
-    no={(r['job'],r['sample']) for r in B.table('left-out' if names else 'left-out-held-back')}; runs=sorted({int(p.parent.name[4:]) for p in (REPO/f'{P}-signed-tables').glob(f'run-*/{P}-hashes-{word}-*.tsv')},reverse=True)
+    no={(r['job'],r['sample']) for r in B.table('left-out' if names else f'left-out-{word}')}; runs=sorted({int(p.parent.name[4:]) for p in (REPO/f'{P}-signed-tables').glob(f'run-*/{P}-hashes-{word}-*.tsv') if p.name in {f'{P}-hashes-{word}-{k}.tsv' for k in KINDS}},reverse=True)
     with tempfile.TemporaryDirectory(dir=out.parent) as tmp, cf.ProcessPoolExecutor(4) as pool:
-        tmp=pathlib.Path(tmp); arch=[a for r in runs for k in KINDS for a in sorted(pathlib.Path(samples,str(r)).glob(f'samples-open-{k}-*' if names else f'samples-held-back-held-{k}-*'))]
+        tmp=pathlib.Path(tmp); arch=[a for r in runs for k in KINDS for a in sorted(pathlib.Path(samples,str(r)).glob(f'samples-open-{k}-*' if names else f'samples-held-back-{what}-{k}-*'))]
         jobs=[f.result() for f in [pool.submit(opened,a,key,tmp,what) for a in arch]]; jobs.sort(key=lambda j:(-j[1],j[0].endswith('backward'),j[0])); mine=collections.defaultdict(set); have={k:set() for k in KINDS}; from_run=collections.Counter()
         for job,run,tar,lines in jobs:                        # the latest run first: its records name only fields that the sample set (departure 6)
             k=job.split('-')[1]
