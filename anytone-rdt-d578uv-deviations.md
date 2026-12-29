@@ -117,6 +117,22 @@ What was made: 89 samples in run 52488916040, commit 76bca08, on 2026-12-29, aft
 - Call Alert of an All Call contact, set in the window (17): it is greyed out. By import it is there.
 - Decoding Response of the information records (16): it can be chosen with Call All, and is greyed out with Emergency Alarm, Msg Group, Remotely Kill and Remotely Stun. And IDs of one digit can't all differ in 16 records.
 
+## 12. Open samples are added a second time, and for the last time (2026-12-29)
+
+The derivation went on with the samples of section 11. One kind of question is still open. `anytone-rdt-d578uv-samples-wanted-2.md` asks for 17 more samples because of it. This section is committed before the first of them is made, also before a pilot tries their steps. All of it is about edits after a choice was made, in lists whose first lines are empty:
+
+- What a field shows when the record that was chosen in it is deleted, or cut and pasted elsewhere, and its list has no line 1 (1).
+- What Startup Channel, A Channel and B Channel show when their zone has fewer channels afterwards, or is deleted (2).
+- What a zone, a scan list, a receive group and a roaming zone show when they lose their only member, and what the fields show that name them (3).
+- Whether the answers hold when many edits follow each other (4).
+
+What stays and what changes:
+
+- **Held-back samples:** nothing. Their script, their files, their hashes and their number stay as they are, and none was opened for this. The planner wrote their script and so knows their values; whoever asks for the new samples doesn't, and nothing in that text comes from one. Number 4 asks for edits at random, so they are drawn at random, from seeds of their own. That says nothing about the held-back samples. The test that compares the samples of section 11 with the held-back ones compares these too: no codeplug, no seed, no text of four or more signs with a letter in it and no number of six or more digits occurs in both, apart from the baselines and the choices of lists.
+- **Pass rule:** nothing. The new samples are open samples like the others, and are made and accepted by the same steps: two runners in opposite order, the same SHA-256, and records, exports and pictures of both. Only the main build is used.
+- **Claims:** what may be claimed from the held-back check stays the same. The text of the claim has to say that open samples were added twice, after the first round of the derivation and once more, and which.
+- **This is the last time.** No open sample is added after these. What they don't answer is named as unknown in the layout, and isn't guessed.
+
 ## What these departures change
 
-The pass rule is less strict for one field, and the claim says so (section 10). Otherwise nothing changes in how strict the pass rule is, in the samples that are held back, or in what may be claimed. The claim also says that open samples were added after the first round of the derivation (section 11). The claim is about the frozen layout and its decoder (section 9).
+The pass rule is less strict for one field, and the claim says so (section 10). Otherwise nothing changes in how strict the pass rule is, in the samples that are held back, or in what may be claimed. The claim also says that open samples were added twice after the first round of the derivation (sections 11 and 12). The claim is about the frozen layout and its decoder (section 9).
