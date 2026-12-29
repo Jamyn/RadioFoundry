@@ -81,6 +81,9 @@ def word(p):
     if not full: return 0, 0, b''
     rows = rows[full[0]:full[-1] + 1]; xs = [x for x in range(p.w) if any(r[x * 3:x * 3 + 3] != b'\x06\x06\x06' for r in rows)]
     return xs[-1] - xs[0] + 1, len(rows), b''.join(r[xs[0] * 3:xs[-1] * 3 + 3] for r in rows)
+def clipped(q):
+    """the same text as a button draws it: without the first column, which is only a faint edge"""
+    w, h, d = q; return w - 1, h, b''.join(d[r * w * 3 + 3:(r + 1) * w * 3] for r in range(h))
 def grey(p):
     """whether the darkest thing in it is grey, as the text of what can't be used is"""
     return 100 <= min(max(p.at(i, j)) for i in range(p.w) for j in range(p.h)) <= 180

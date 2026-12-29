@@ -230,7 +230,9 @@ class Samples(unittest.TestCase):
         L = s.M; draw = Names().draw; ink = F.INKS; state = dict(tab=0, box='', shut=0); values = {'Radio ID': ('ID PLUM', 0), 'Scan List': ('', 0), 'Receive Group List': ('NOBODY', 1), 'Contact': ('TG OBOE', 2)}; places = {l: (l,) for l in values}; name = ('name',)
         def crop(w, f):
             if f == name: return draw(state['box'], ink[0], 200)
-            l = 'Contact' if f == L.CONTACT else f[1]; t, k = values[l]; p = draw(t, ink[k]); return F.Picture(p.w, p.h, p.rgb.replace(b'\xff\xff\xff', b'\x00\x78\xd4')) if l == 'Radio ID' and state['tab'] < 2 else p
+            l = 'Contact' if f == L.CONTACT else f[1]; t, k = values[l]; p = draw(t, ink[k])
+            if l == 'Contact': x = next(x for x in range(p.w) if any(min(p.at(x, y)) < 240 for y in range(p.h))) + 1; p = p.crop(x, 0, p.w - x, p.h)      # a button leaves out the first column
+            return F.Picture(p.w, p.h, p.rgb.replace(b'\xff\xff\xff', b'\x00\x78\xd4')) if l == 'Radio ID' and state['tab'] < 2 else p
         c = types.SimpleNamespace(open=lambda *a: 1, tab=lambda *a: 0, picture=lambda w: draw('X', ink[0]), crop=crop, field=lambda w, n, l: name if l == 'Channel Name' else ('off' if l == 'Receive Group List' else 'combo', l), shut=lambda: state.update(shut=state['shut'] + 1), focus=lambda *a: 0, clear=lambda *a: state.update(box=''), text_in=lambda w, f: state['box'])
         m = object.__new__(L.Maker); m.c = c; m.words, m.trace = {}, False; m.lists = [{'RadioIDList': [['3', '99', 'ID PLUM', '']], 'ContactTalkGroups': [['8', '77', 'TG OBOE']]}]; m.after = [('channel', '', 11)]; old = (C.press, C.type_text, L.png, L.W, L.FIXED); state['tab'] = 0; m.out = 'x'; import io; L.open = lambda *a: io.BytesIO()
         try:

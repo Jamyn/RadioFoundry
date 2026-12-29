@@ -119,7 +119,10 @@ class Maker:
         for t in new:
             c.focus(w, f); c.clear(); C.type_text(t); time.sleep(0.08); looks = []
             for way in ('typed', 'pasted'):                   # a text that is typed letter by letter isn't always drawn as one that comes at once: it is copied, and pasted over itself
-                back = c.text_in(w, f)
+                for _ in range(8):                            # the clipboard is empty at times
+                    back = c.text_in(w, f)
+                    if back == t: break
+                    time.sleep(0.1)
                 if way == 'pasted' and back == t: C.press('ctrl', 'v'); time.sleep(0.08)
                 C.press('tab'); time.sleep(0.12); p = c.crop(w, f); q = F.word(p); looks.append((way, back == t, q and q[:2]))
                 if s.trace: open(f'{s.out}\\pictures\\word-{t.replace(" ", "_").replace("(", "").replace(")", "")}-{way}.png', 'wb').write(png(p))
@@ -143,7 +146,7 @@ class Maker:
             c.shut(); out.append(dict(window=window, tab=tab, row=row, title=title, picture=f'{name}-after-{i:02}.png', fields=got, greyed=sorted(l for l, k in kinds.items() if k == 'off'), missing=sorted(l for l, k in kinds.items() if k == 'not there')))
         if out:
             s.learn(FIXED + [r[2 if k in ('RadioIDList', 'ContactTalkGroups') else 1] for d in s.lists for k, rows in d.items() if k not in ('RoamingChannel', 'AMAir') for r in rows], 20)
-            for q in out: q['fields'] = {l: None if v is None else '' if not v[0] else ' or '.join(t for t, k in s.words.items() if v in k) or None for l, v in q['fields'].items()}
+            for q in out: q['fields'] = {l: None if v is None else '' if not v[0] else ' or '.join(t for t, k in s.words.items() if v in k or l == 'Contact' and v in map(F.clipped, k)) or None for l, v in q['fields'].items()}
         return out
     def do_look(s, name, tab, row):
         """opens a window, takes its picture and closes it without OK. At the end it is opened again"""
