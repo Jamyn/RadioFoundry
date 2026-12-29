@@ -110,9 +110,9 @@ class Maker:
             cells[i] = cells[i].replace(old, value) if old else '"' * ('"' in cells[i]) + value + '"' * ('"' in cells[i]); lines[1] = ','.join(cells); open(b, 'wb').write('\r\n'.join(lines).encode('cp1252')); new = G.read(b); diff = [(j, u, v) for r, t in zip(rows, new) for j, (u, v) in enumerate(zip(r, t)) if u != v]
             if diff != [(i, old, value)] and not (old == value and not diff): raise C.Stop(f'more was changed: {diff}')
         open(q + '\\all.LST', 'w', encoding='cp1252', newline='').write(f'1\r\n{G.FILES.index(kind)},"{kind}.CSV"\r\n'); s.written.append(q); return dict(before=old, said=s.c.imports(q + '\\all.LST'))
-    def do_far(s, node, *keys):
-        """goes to the last line of a list and presses keys there"""
-        c = s.c; c.node(node); time.sleep(0.3); c.line(1, double=False); time.sleep(0.2); C.press('ctrl', 'end'); time.sleep(0.5); C.press(*keys); time.sleep(0.5); said = c.said(); W.shot(f'{s.out}\\pictures\\{s.now}-far.png'); return dict(said=said)
+    def do_far(s, node, up, *keys):
+        """goes to the last line of a list, up again by so many lines, and presses keys there"""
+        c = s.c; c.node(node); time.sleep(0.3); c.line(1, double=False); time.sleep(0.2); C.press('ctrl', 'end'); time.sleep(0.5); [(C.press('up'), time.sleep(0.1)) for _ in range(up)]; C.press(*keys); time.sleep(0.5); said = c.said(); W.shot(f'{s.out}\\pictures\\{s.now}-far.png'); return dict(said=said)
     def do_friend(s, numbers, out=()):
         """adds these DMR IDs to the Friend List; then takes out the lines given by their place"""
         c = s.c; w = c.open('friend'); said = []; area = ('', 340, 52, 430, 380, None)

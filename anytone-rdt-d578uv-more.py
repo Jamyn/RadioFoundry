@@ -49,11 +49,11 @@ def deleted():
     pair('radioid', 'Radio ID List', (5,), (4,), ['import', {'RadioIDList': FILLED['RadioIDList'] + [[str(4 + i), str(2345604 + i), f'ID {w}', ''] for i, w in enumerate(('DELTA', 'ECHO', 'FOX', 'GOLF'))]}], win('channel', 1, ('Radio ID', at(4))), win('channel', 3, ('Radio ID', at(5))), win('channel', 7, ('Radio ID', at(4))))
     pair('roamch', 'Roaming Channel', (6,), (5,), ['import', {'RoamingChannel': FILLED['RoamingChannel'] + [[str(4 + i), f'{461.0125 + i:.5f}', f'{466.0125 + i:.5f}', str(5 + i), 'Slot1', f'ROAM {w}'] for i, w in enumerate(('DELTA', 'ECHO', 'FOX', 'GOLF', 'HOTEL'))], 'RoamingZone': FILLED['RoamingZone'] + [['4', 'RZONE EDGE', 'ROAM DELTA|ROAM FOX|ROAM GOLF'], ['5', 'RZONE CORNER', 'ROAM HOTEL|ROAM FOX|ROAM DELTA']]}], ['look', 'roamzone', '', 4], ['look', 'roamzone', '', 5])
     pair('digital', 'Digital Contact List 1', (5,), (4,), ['import', {'DigitalContactList': FILLED['DigitalContactList'] + [[str(4 + i), str(3456701 + 11 * i), f'QZ1ZZ{"ABCDE"[i]}', f'PERSON {w}', 'Nowhere', 'NoState', 'NoLand', '', 'Private Call', a] for i, (w, a) in enumerate((('DELTA', 'None'), ('ECHO', 'Ring'), ('FOX', 'Online Alert'), ('GOLF', 'None'), ('HOTEL', 'Ring')))]}], ['friend', ['7654321', '3456712', '3456723', '3456745'], []])
-    pair('fm', 'FM', (5,), (4,), ['import', {'FM': FILLED['FM'] + [[str(4 + i), f, 'Add'] for i, f in enumerate(('90.100', '92.300', '94.700', '96.900'))]}], tab('AM/FM', ('AM/FM Function', 'FM'), ('FM VFO/MEM', at(1)), ('FM Work Channel', at(4))))
-    pair('am', 'AM Air', (5,), (4,), ['import', {'AMAir': FILLED['AMAir'] + [[str(4 + i), f, '1', f'AIR {w}'] for i, (f, w) in enumerate((('119.1000', 'DELTA'), ('121.2250', 'ECHO'), ('124.3500', 'FOX'), ('126.4750', 'GOLF')))]}], tab('AM/FM', ('AM/FM Function', 'AM(A)'), ('AM VFO/MEM', at(1)), ('AM Work Channel', at(4))))
+    pair('fm', 'FM', (5,), (4,), ['import', {'FM': FILLED['FM'] + [[str(4 + i), f, 'Add'] for i, f in enumerate(('90.100', '92.300', '94.700', '96.900'))]}], tab('AM/FM', ('AM/FM Function', 'FM'), ('FM VFO/MEM', at(0)), ('FM Work Channel', at(4))))
+    pair('am', 'AM Air', (5,), (4,), ['import', {'AMAir': FILLED['AMAir'] + [[str(4 + i), f, '1', f'AIR {w}'] for i, (f, w) in enumerate((('119.1000', 'DELTA'), ('121.2250', 'ECHO'), ('124.3500', 'FOX'), ('126.4750', 'GOLF')))]}], tab('AM/FM', ('AM/FM Function', 'AM(A)'), ('AM VFO/MEM', at(0)), ('AM Work Channel', at(4))))
     return out
 # ---- numbers 4 and 14: hot keys and analog quick calls
-def menu(i): return dict(mode=[1, 2], menu=[i, 13])
+def menu(i): return dict(mode=[1, 2], menu=[i, 14])      # Off, then 13 menus
 def analog(i): return dict(mode=[0, 2], call=[1, 3], object=at(i))
 def digital(contact, kind, content=None): return dict(mode=[0, 2], call=[2, 3], object={'contact': contact}, digi=at(kind), **({} if content is None else dict(content=at(content))))
 def quick(*lines): return table('quick', *[(n, dict(type=[k, 4], id=at(j))) for n, k, j in lines])      # Operation Type: Off, DTMF, 2Tone, 5Tone
@@ -66,15 +66,15 @@ def hot_keys():
         """24 keys: a menu on every second one, calls between them. Shifted by one key, the last of them comes first"""
         people = ['TG KAPPA', 'PERSON IOTA', 'ALL DELTA', 'TG ALPHA', 'PERSON OMEGA', 'TG MU']; keys = []; m = d = a = 0
         for k in range(24):
-            if k % 2 or k == 22: keys.append(menu((m + 5 * shift) % 13)); m += 1
+            if k % 2 or k in (20, 22): keys.append(menu((m + 5 * shift) % 14)); m += 1
             elif k % 4 == 0: keys.append(digital(no(people[(d + shift) % 6]), 1 + 2 * ((d + shift) % 2), None)); d += 1
             else: keys.append(analog(1 + a % 3)); a += 1
         if shift: keys = keys[-1:] + keys[:-1]; keys[0] = analog(2)
         return table('keys', *enumerate(keys, 1))
     tries = [(p, k) for p in ('PERSON IOTA', 'TG KAPPA', 'ALL DELTA') for k in range(5)]
     return [wanted(4, 'a', 'filled', full, calls, many(0)), wanted(4, 'b', 'filled', full, calls, many(1)), wanted(4, 'c', 'filled', only, table('keys', (2, digital(no('TG BETA'), 1)), (5, digital(no('PERSON OMEGA'), 1)), (6, digital(no('TG MU'), 3)), (24, digital(no('PERSON LAMBDA'), 1)))),
-        wanted(4, 'd', 'filled', only, table('keys', *[(i, digital(no(p), k, {2: 3, 4: 4}.get(k))) for i, (p, k) in enumerate(tries, 1)])), wanted(4, 'e', 'filled', table('keys', *[(k, menu(12)) for k in (1, 2, 24)]))]
-def quick_calls(): return [wanted(14, x, 'filled', quick(*lines)) for x, lines in (('dtmf', [(3, 1, 2)]), ('2tone', [(3, 2, 1)]), ('5tone', [(3, 3, 2)]), ('all', [(1, 3, 1), (2, 1, 1), (3, 2, 2), (4, 1, 2)]))]
+        wanted(4, 'd', 'filled', only, table('keys', *[(i, digital(no(p), k, {2: 3, 4: 4}.get(k))) for i, (p, k) in enumerate(tries, 1)])), wanted(4, 'e', 'filled', table('keys', *[(k, menu(13)) for k in (1, 2, 24)]))]
+def quick_calls(): return [wanted(14, x, 'filled', quick(*lines)) for x, lines in (('dtmf', [(3, 1, 3)]), ('2tone', [(3, 2, 2)]), ('5tone', [(3, 3, 3)]), ('all', [(1, 3, 1), (2, 1, 1), (3, 2, 2), (4, 1, 2)]))]
 # ---- numbers 5 and 6: codes, offsets and channels with gaps between them
 def key(n, digits): return ''.join('0123456789ABCDEF'[(n * 7 + i * (2 * n + 1)) % 16] for i in range(digits))
 def codes():
@@ -114,7 +114,7 @@ def all_call():
 # ---- numbers 12, 13, 15 and 16: tables and texts
 def tone_id(n, digits): return ''.join('1357924680'[(n + i * (3 if n % 2 else 7)) % 10] for i in range(digits))      # no digit twice in a row
 def letters(n, k): return ''.join(chr(65 + (n * 5 + i * 3) % 26) if i % 4 else str((n + i) % 10) for i in range(k))
-FULL = dict(five_id=40, five_name=7, two_name=7, decode_name=7, state=32, kill=16, info_id=7, info_name=7)
+FULL = dict(five_id=40, five_name=7, two_name=7, decode_name=7, state=32, kill=14, info_id=7, info_name=7)
 def standards():
     n = len(K.FIVE); rows = [(i + 1, 41000 + 1213 * i, (4 * i + 3) % n, 33 + 4 * i) for i in range(n)]
     return [wanted(12, 'window', 'new', table('5tone', *[(line, dict(id=str(d), standard=[k, n], time=[t - 30, 71], name=f'W{line}')) for line, d, k, t in rows])), wanted(12, 'import', 'new', ['import', {'5ToneEncode': [[str(line), str(d + 7), K.FIVE[(k * 2 + 1) % n], str(130 - t), f'I{line}'] for line, d, k, t in rows]}])]
@@ -141,7 +141,7 @@ def other_texts():
         for no in range(1, 16):
             i = d(7); name = t(7)
             if q == 3: i = tone_id(no, 7) if no % 3 else ''; name = letters(no, 7) if no % 3 == 1 else ''      # there is no name without an ID
-            steps.append(['window', '5tone', '', 1, [['Information ID NO.', str(no)], ['Information ID', i]] + ([['Information Function Option', options[(no + q) % 5]], ['Information Decoding Response', at((no + q) % 3)], ['Information Function Name', name]] if i else [])])
+            steps.append(['window', '5tone', '', 1, [['Information ID NO.', str(no)], ['Information ID', i]] + ([['Information Function Option', options[(no + q) % 5]], ['Information Decoding Response', at((no + q) % 3)], ['Information Function Name', name]] if i else []), 'soft'])      # some options grey the response out
         steps[1:1] = [win('5tone', 1, ('Self ID', d(7)), ('BOT Encode ID', d(12)), ('EOT Encode ID', '1223' if q == 1 else d(12)))]      # one ID with a digit twice in a row
         steps += [win('dtmf', 1, ('DTMF Self ID', '123'[:size(3, 0)]), ('PTT ID Starting(BOT)', d(16)), ('PTT ID Ending(EOT)', d(16))), win('aprs', 1, ('TOCALL', ('Q', 'QZ0', 'QZ01Q', 'QZ012Z')[q]), ('Your Call Sign', ('Z', 'ZZ3', 'ZZ3ZZ', '')[q]), ('APRS Symbol Table', '\\/AB'[q]), ('APRS Map Icon', '->[&'[q])),
             tab('Power-on', ('Power-on Interface', 'Custom Char'), ('Power-on Password', 'On'), ('Power-on Password Char', d(8)))]; a, b = t(14), t(14); steps.append(['press', 'optional', 'Power-on', 1, *[y for text, h in ((a, 163), (b, 180)) if text for y in ([331, h], {'type': text})]]); out.append(wanted(16, x, 'new', *steps))
@@ -233,23 +233,26 @@ class Everything:
                     c = [v for v in K.CHOICES[name].get(q, []) if v != heads[q]] if q in got and q not in ('Channel Type', 'Information Function Option', 'Auto Reset Time[s]') and not (row == 2 and q.startswith('CTCSS')) else []
                     if c and r.random() < 0.5: again.append((q, 'Off' if 'Off' in c else r.choice(c)))
                 if w == '5tone': values = [('Information ID NO.', str(r.randint(1, 14))), *[v for v in values if v[0] != 'Information ID NO.']]
+                if name == 'AM/FM':                           # a Work Channel can only be chosen with MEM, the first choice, so that comes first and the drawn one afterwards
+                    again = [v for v in values if v[0].endswith('VFO/MEM')] + again; values = [(q, at(0) if q.endswith('VFO/MEM') else v) for q, v in values]
                 steps.append(soft(w, row, values, t)); steps += [soft(w, row, again, t)] if again else []
         return steps
     def tables(s):
         r = s.r; pick = sorted(c[2] for c in s.contacts); keys = []; out = [quick(*[(n, *r.choice(((1, r.randrange(3)), (2, r.randrange(3)), (3, r.randrange(3))))) for n in range(1, 5)])]
-        for n in sorted(r.sample(range(1, 25), 14)): keys.append((n, r.choice((lambda: menu(r.randrange(13)), lambda: analog(r.randrange(5)), lambda: digital(r.randrange(1, min(len(pick), 24)), r.randrange(4))))()))
+        for n in sorted(r.sample(range(1, 25), 14)): keys.append((n, r.choice((lambda: menu(r.randrange(14)), lambda: analog(r.randrange(5)), lambda: digital(r.randrange(1, min(len(pick), 24)), r.randrange(4))))()))
         out.append(table('keys', *keys)); out.append(table('2tone-decode', *[(n, dict(first=f'{r.randint(3000, 30000) / 10:.1f}', second=f'{r.randint(3000, 30000) / 10:.1f}', response=[r.randrange(3), 3], name=s.name(7))) for n in s.places(S_LINES['2tone-decode'], 4, 9)]))
         out.append(['press', 'optional', 'Power-on', 1, [331, 163], {'type': s.name(14, 5)}, [331, 180], {'type': s.name(14, 5)}]); return out + [['friend', [x[1] for x in r.sample(s.data['DigitalContactList'], 4)], []]]
-    def edits(s):
-        """eight edits: records deleted, cut and pasted, inserted, moved, and one copied to a far line"""
+    def edits(s, up):
+        """eight edits: records deleted, cut and pasted, inserted, moved, and one copied to a far line, so many above the last one of the list"""
         r = s.r; near = lambda k: [int(x[0]) for x in s.data[k] if int(x[0]) <= 38]; row = lambda k: r.choice(near(k)[3:] or near(k)); names = {'Zone': 'Zone', 'ScanList': 'Scan List', 'RoamingChannel': 'Roaming Channel', 'FM': 'FM', 'AMAir': 'AM Air', 'PrefabricatedSMS': 'Prefabricated SMS', 'ReceiveGroupCallList': 'Receive Group Call List', 'DigitalContactList': 'Digital Contact List 1', 'RadioIDList': 'Radio ID List'}
         a, b, e = r.sample(near('Channel')[3:], 3); c = row('ContactTalkGroups'); gone = r.sample(sorted(names), 2); cut = r.choice([k for k in ('Zone', 'ScanList', 'FM', 'AMAir', 'PrefabricatedSMS', 'RoamingChannel') if k not in gone])
-        return [edit(names[gone[0]], row(gone[0])), edit(names[gone[1]], row(gone[1])), edit('Channel', a), ['menu', 'Channel', b, 'Copy'], ['menu', 'Channel', r.choice((4, 5, 6)), 'Insert(Paste)'], edit('Contact/Talk Groups', c, 'ctrl', 'u'), edit('Channel', e, 'ctrl', 'd'), edit(names[cut], row(cut), 'ctrl', 'x'), edit(names[cut], 40, 'ctrl', 'v'), edit('Channel', 2, 'ctrl', 'c'), ['far', 'Channel', 'ctrl', 'v']]
+        return [edit(names[gone[0]], row(gone[0])), edit(names[gone[1]], row(gone[1])), edit('Channel', a), ['menu', 'Channel', b, 'Copy'], ['menu', 'Channel', r.choice((4, 5, 6)), 'Insert(Paste)'], edit('Contact/Talk Groups', c, 'ctrl', 'u'), edit('Channel', e, 'ctrl', 'd'), edit(names[cut], row(cut), 'ctrl', 'x'), edit(names[cut], 40, 'ctrl', 'v'), edit('Channel', 2, 'ctrl', 'c'), ['far', 'Channel', up, 'ctrl', 'v']]
 EUROPE = ((400, 480), (136, 174)); AMATEUR = ((430, 440), (144, 146)); LESS = ((405, 470), (136, 174))
 def everything():
+    # the list of channels ends with 4000, VFO A and VFO B, so that the copies go to 4000, 3987 and VFO B
     out = []
     for n, (x, band, ranges, last) in enumerate((('a', None, EUROPE, []), ('b', None, EUROPE, []), ('c', None, EUROPE, []), ('d', None, EUROPE, []), ('e', None, EUROPE, []), ('amateur', 3, AMATEUR, []), ('commercial-8', 7, LESS, []), ('alias', None, EUROPE, [['operation', 'talker_alias', 'All Checked']]))):
-        e = Everything(f'D578UV wanted, everything, {x}', ranges); steps = ([] if band is None else [['band', 0, band]]) + e.lines() + e.windows() + e.tables(); out.append(wanted(8, x, 'new', *steps, *last, *([['reopen'], *e.edits()] if x in 'cde' else [])))
+        e = Everything(f'D578UV wanted, everything, {x}', ranges); steps = ([] if band is None else [['band', 0, band]]) + e.lines() + e.windows() + e.tables(); out.append(wanted(8, x, 'new', *steps, *last, *([['reopen'], *e.edits(dict(c=2, d=15, e=0)[x])] if x in 'cde' else [])))
     return out
 S_LINES = {'2tone-decode': 16}                              # how many lines the decode table of 2Tone has; it takes tones from 288.0 to 3106.0 Hz
 def samples():
