@@ -464,6 +464,11 @@ def p_wanted(c, part):
 def p_again(c, part):
     """the samples of anytone-rdt-d578uv-more2.py, made once, one part of them in each job"""
     P = importlib.import_module('anytone-rdt-d578uv-samples'); i, n = map(int, part.split('of')); p_make(c, 'open', '0of1', 'all', groups='ids=' + ','.join([x['id'] for x in P.wanted_again()][i::n]))
+def p_learn(c):
+    """how a text looks when it is typed and when it is pasted, for every text that the samples of anytone-rdt-d578uv-more2.py may show"""
+    M, P, m = prepared(c, 'learn'); m.trace = True; m.clean(*m.bases['new'][:2]); m.step(*importlib.import_module('anytone-rdt-d578uv-more2').at_random()[0]['steps'][0]); m.after = [('channel', '', 20), ('zone', '', 5), ('zone', '', 12), ('optional', 'Auto repeater', 1), ('optional', 'Work Mode', 1)]
+    for q in m.show('learn'): say(q['window'], q['row'], q['fields'])
+    for t, q in m.said: say(t, q)
 def prepared(c, name):
     """the sample maker with its baselines, for tries that go through its steps"""
     M = importlib.import_module('anytone-rdt-d578uv-make'); P = importlib.import_module('anytone-rdt-d578uv-samples'); c.close(); m = M.Maker(sys.argv[1], D + '\\' + name); m.out = c.out + '\\' + name; [os.makedirs(f'{m.out}\\{d}') for d in ('samples', 'exports', 'pictures', 'records')]; m.now = name; m.start(); m.c.out = c.out

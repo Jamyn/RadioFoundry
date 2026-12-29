@@ -31,7 +31,9 @@ def nth(line, there=LINES): return at(there.index(line))
 def startup(a, i, b, j):
     """Startup Zone A and B by their lines, and a channel of each by its place in the zone, from 1: the list begins with VFO"""
     return tab('Power-on', ('Default Startup Channel', 'On'), ('Startup Zone A', nth(a)), ('Startup Channel A', at(i)), ('Startup Zone B', nth(b)), ('Startup Channel B', at(j)))
-def records(row, line): return [['contact', row, sorted(MUSIC.values()).index(MUSIC[line]) + 1], win('channel', row, ('Radio ID', nth(line)))]
+def records(row, line):
+    """Contact and Radio ID of a channel by their lines. The window for the contact shows them by name, and no "Off" before them"""
+    return [['contact', row, sorted(MUSIC.values()).index(MUSIC[line])], win('channel', row, ('Radio ID', nth(line)))]
 def lists_of(row, scan=0): return win('channel', row, ('Scan List', at(1 + scan)), ('Receive Group List', at(1)))
 def work(a, b=None): return tab('Work Mode', ('Display mode', 'Frequency'), ('MEM Zone(A)', nth(a)), *([('MEM Zone(B)', nth(b))] if b else []))
 def priority(a, b=None): return tab('Other', ('Priority Zone A', nth(a)), *([('Priority Zone B', nth(b))] if b else []))

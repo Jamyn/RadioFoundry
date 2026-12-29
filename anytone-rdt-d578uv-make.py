@@ -21,7 +21,7 @@ def record_no(values):
     """which of the 16 information records of 5Tone a step has open at its end, from 0, or None"""
     v = [v for l, v in values if l == 'Information ID NO.']; return None if not v else v[-1][0] if isinstance(v[-1], (list, tuple)) else int(v[-1]) - 1
 class Maker:
-    def __init__(s, exe, out): s.exe, s.out, s.tmp = exe, out, out + '\\work'; os.makedirs(s.tmp, exist_ok=True); s.bases = {}; s.c = None; s.n = 0; s.usual = False; s.log = []; s.twice = True; s.words = {}; s.after, s.lists, s.contacts = [], [], []
+    def __init__(s, exe, out): s.exe, s.out, s.tmp = exe, out, out + '\\work'; os.makedirs(s.tmp, exist_ok=True); s.bases = {}; s.c = None; s.n = 0; s.usual = False; s.log = []; s.twice = True; s.words = {}; s.trace, s.said = False, []; s.after, s.lists, s.contacts = [], [], []
     def start(s):
         """the CPS as every sample needs it: all annex options on, names not unique allowed, no extended functions"""
         if s.c: s.c.close()
@@ -117,10 +117,14 @@ class Maker:
         if not new: return
         c = s.c; w = c.open('channel', row); f = c.field(w, 'channel', 'Channel Name')
         for t in new:
-            c.focus(w, f); c.clear(); C.type_text(t); time.sleep(0.08)
-            if c.text_in(w, f) != t: continue
-            C.press('tab'); time.sleep(0.12); q = F.word(c.crop(w, f))
-            if q and q[0]: s.words[t] = q
+            c.focus(w, f); c.clear(); C.type_text(t); time.sleep(0.08); looks = []
+            for way in ('typed', 'pasted'):                   # a text that is typed letter by letter isn't always drawn as one that comes at once: it is copied, and pasted over itself
+                back = c.text_in(w, f)
+                if way == 'pasted' and back == t: C.press('ctrl', 'v'); time.sleep(0.08)
+                C.press('tab'); time.sleep(0.12); p = c.crop(w, f); q = F.word(p); looks.append((way, back == t, q and q[:2]))
+                if s.trace: open(f'{s.out}\\pictures\\word-{t.replace(" ", "_").replace("(", "").replace(")", "")}-{way}.png', 'wb').write(png(p))
+                if back == t and q and q[0]: s.words.setdefault(t, set()).add(q)
+            if s.trace: s.said.append((t, looks))
         c.shut()
     def show(s, name):
         """the windows of the steps `after`: their pictures, and the text of the fields that are chosen from a list"""
@@ -139,7 +143,7 @@ class Maker:
             c.shut(); out.append(dict(window=window, tab=tab, row=row, title=title, picture=f'{name}-after-{i:02}.png', fields=got, greyed=sorted(l for l, k in kinds.items() if k == 'off'), missing=sorted(l for l, k in kinds.items() if k == 'not there')))
         if out:
             s.learn(FIXED + [r[2 if k in ('RadioIDList', 'ContactTalkGroups') else 1] for d in s.lists for k, rows in d.items() if k not in ('RoamingChannel', 'AMAir') for r in rows], 20)
-            for q in out: q['fields'] = {l: None if v is None else '' if not v[0] else ' or '.join(t for t, k in s.words.items() if k == v) or None for l, v in q['fields'].items()}
+            for q in out: q['fields'] = {l: None if v is None else '' if not v[0] else ' or '.join(t for t, k in s.words.items() if v in k) or None for l, v in q['fields'].items()}
         return out
     def do_look(s, name, tab, row):
         """opens a window, takes its picture and closes it without OK. At the end it is opened again"""
