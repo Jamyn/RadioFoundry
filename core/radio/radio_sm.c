@@ -5517,7 +5517,7 @@ static bool rx2_settings(radio_sm_t *sm, uint8_t i, rx2_tune_t *t)
 		}
 #if CONFIG_SFR
 		// A user of a single frequency repeater: the repeat is on the other slot (sfr.md 4), whatever slot the channel
-		// or the contact names. A receiver without the SFR user mode hears it by these two alone
+		// or the contact names. A receiver without the SFR user mode still finds the repeat by these two
 		sfrConfig_t sc;
 		if (sfrRoleIsUser(radio_sfr_channel(&ch, &sc))) {
 			uint8_t in_ts, tx_sync;

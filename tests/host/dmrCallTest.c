@@ -6591,8 +6591,6 @@ static void test_sfr_user(void)
 	CHECK(sink_log.begins == 1 && sink_log.frames == 18 && st.rx_cc_dropped == 1);
 }
 
-// An encrypted call through a single frequency repeater, on a modem that decodes one copy: found as the repeat alone or
-// the talker's copy alone, it is decrypted from its first burst for every receive mode, also with its headers missed
 // The second receiver of a radio with two SoCs, from the settings the link carries (rx2_pack_tune) to the voice played:
 // an SFR with inbound TS1 and the repeat on TS2
 static void rx2_setup(const rx2_tune_t *t)
@@ -6605,6 +6603,22 @@ static void rx2_setup(const rx2_tune_t *t)
 	CHECK(rx2_unpack_tune(p, rx2_pack_tune(t, p), &got));
 	rx2_call_config(&got, groups, &c);
 	setup(&c);
+}
+
+// The talker's copy alone, on the inbound slot TS1
+static void sfr_talker_call(const uint8_t lc[9], int superframes)
+{
+	unsigned f = 1;
+
+	for (int k = 0; k < 3 + superframes * 6 + 1; k++) {
+		int v = (k - 3) % 6;
+
+		if (k < 3 || k == 3 + superframes * 6)
+			rx_header(lc, 1, 1, DMR_SYNC_TS1, k >= 3);
+		else
+			rx_voice((uint8_t)v, 1, 1, DMR_SYNC_TS1, &f, v == 5 ? lc : NULL, false);
+		run_ms(60);
+	}
 }
 
 static void test_rx2_sfr_user(void)
@@ -6638,7 +6652,27 @@ static void test_rx2_sfr_user(void)
 		sfr_rx_call(lc, 2, 3);
 		run_ms(500);
 		CHECK(sink_log.begins == 1 && sink_log.frames == 36);
+		// Only the talker heard: silent when only the repeat is asked for
+		rx2_setup(&t);
+		sfr_talker_call(lc, 2);
+		run_ms(500);
+		CHECK(sink_log.frames == (mode == DMR_SFR_RX_REPEATER ? 0 : 36));
 	}
+
+	// The other inbound slot, MS framing, our ID and the listen list
+	uint32_t groups[RX2_GROUPS];
+	dmr_call_config_t c;
+	t.timeslot = 1;
+	t.sfr_rx_sync = DMR_SYNC_TS1;
+	t.group_count = 1;
+	t.groups[0] = TG_TALK;
+	rx2_call_config(&t, groups, &c);
+	CHECK(c.sfr_user && c.ts == 2 && c.tx_sync == DMR_SYNC_TS2 && c.rx_sync == DMR_SYNC_TS1 && c.cc2 == -1);
+	CHECK(c.own_id == OWN_ID && c.listen.group_count == 1 && c.listen.groups == groups && groups[0] == TG_TALK);
+	t.sfr_rx_sync = DMR_SYNC_MS;
+	rx2_call_config(&t, groups, &c);
+	CHECK(c.tx_sync == DMR_SYNC_MS && c.rx_sync == DMR_SYNC_MS);
+	t.timeslot = 2;
 
 	// An ERDM repeater with a color code of its own: the stack hears both, so the modem passes every color code
 	t.color_code = 5;
@@ -6654,6 +6688,8 @@ static void test_rx2_sfr_user(void)
 	CHECK(sink_log.begins == 1);
 }
 
+// An encrypted call through a single frequency repeater, on a modem that decodes one copy: found as the repeat alone or
+// the talker's copy alone, it is decrypted from its first burst for every receive mode, also with its headers missed
 static void test_sfr_user_crypt(void)
 {
 	static const uint8_t info[10] = { 0x25, 0x10, 0x05, 0xCD, 0x65, 0x54, 0xE0, 0x00, 0x00, 0x01 };

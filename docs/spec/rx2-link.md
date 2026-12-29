@@ -63,8 +63,8 @@ A5 5A  len  type  seq  payload[len]  crc_hi crc_lo
 
 On DMR, B decodes the calls itself. It plays a call to one of the groups, to the talk group, or a private call to our ID
 (`core/rx2/rx2_call.c` makes the call stack's settings from the message). As an SFR user, it plays the copies that the
-`sfr_rx` setting names. A B without the SFR user mode ignores bytes 21 to 23 and hears the repeat only, from the color
-code and timeslot.
+`sfr_rx` setting names. A B without the SFR user mode ignores bytes 21 to 23 and finds the repeat by the color code
+and timeslot. It can play the talker's copy instead where the framing doesn't name the slot (MS and BS framing).
 
 ### 2.2 STATUS
 
