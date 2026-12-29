@@ -198,8 +198,7 @@ class Samples(unittest.TestCase):
         for d, _, fs in os.walk(Q.HERE + '/anytone-rdt-d578uv-signed-tables'):
             for f in fs:
                 for r in Q.rows(f'{d}/{f}'): signed.setdefault((f, r['sample']), set()).update((r['sha256'], r.get('other_sha256')))
-        late = {x['id'] for x in s.open if x['group'] == 'wanted2'}; late = late if not late & {r['sample'] for r in Q.rows(f'{Q.HERE}/anytone-rdt-d578uv-hashes-open-main.tsv')} else set()      # not made yet
-        for name, want in (('open-main', {x['id'] for x in s.open} - late | more), ('held-back-main', {x['id'] for x in s.held} | {'baseline-new'}), ('open-second', None), ('open-control', None), ('open-main_second', None), ('open-main_control', None), ('held-back-second', None), ('held-back-control', None)):
+        for name, want in (('open-main', {x['id'] for x in s.open} | more), ('held-back-main', {x['id'] for x in s.held} | {'baseline-new'}), ('open-second', None), ('open-control', None), ('open-main_second', None), ('open-main_control', None), ('held-back-second', None), ('held-back-control', None)):
             f = f'anytone-rdt-d578uv-hashes-{name}.tsv'; rs = Q.rows(f'{Q.HERE}/{f}'); s.assertEqual({r['result'] for r in rs}, {'same'}); s.assertEqual(len(rs), len({r['sample'] for r in rs})); s.assertTrue(want is None or {r['sample'] for r in rs} == want, name)
             for r in rs: s.assertIn(r['sha256'], signed[f, r['sample']])
     def test_wanted_apart(s):

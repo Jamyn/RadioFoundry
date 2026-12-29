@@ -133,6 +133,13 @@ What stays and what changes:
 - **Claims:** what may be claimed from the held-back check stays the same. The text of the claim has to say that open samples were added twice, after the first round of the derivation and once more, and which.
 - **This is the last time.** No open sample is added after these. What they don't answer is named as unknown in the layout, and isn't guessed.
 
+What was made: all 17 samples in run 52526685891, commit a4184c0, on 2026-12-29, after two pilots whose files don't count. Both runners made each of them at the first attempt with the same SHA-256, and the baseline has the hash that it had before. With them there are 4200 open samples. What couldn't be done as it was written, or was added:
+
+- Radio ID List cut and pasted on line 40 (1, sample b): the CPS cuts the line but doesn't paste it. In that sample the radio ID of line 8 is gone.
+- The text wants numbers that all differ and stay recognisable. The CPS itself gives a pasted contact the number of its line as TG/DMR ID, and an inserted copy of a channel a name of its own.
+- Number 4 also has five lines in AM Air and two more scan lists, which the codeplug of the text doesn't have.
+- The first pilot chose the wrong contacts for channels 11 and 12, because the window for them has no "Off" in front as another one has. That was corrected before the second pilot. No file of a pilot counts.
+
 ## What these departures change
 
 The pass rule is less strict for one field, and the claim says so (section 10). Otherwise nothing changes in how strict the pass rule is, in the samples that are held back, or in what may be claimed. The claim also says that open samples were added twice after the first round of the derivation (sections 11 and 12). The claim is about the frozen layout and its decoder (section 9).
