@@ -96,7 +96,7 @@ class Grids(unittest.TestCase):
                 def key(*n, times=1): s.assertEqual(n, ('down',)); at['line'] += 1; at['top'] = max(at['top'], at['line'] - g['shows'] + 1)
                 b.at = click; C.press = key; bottom = g['shows']
                 try:
-                    for line in lines: y, bottom = b.grid(1, g, line, bottom); b.at(1, 0, y); s.assertEqual(at['line'], line)
+                    for line in lines: y, bottom = b.reach(1, g, line, bottom); b.at(1, 0, y); s.assertEqual(at['line'], line)
                 finally: C.press = old
 class Pictures(unittest.TestCase):
     def test_not_equal_to_nothing(s): s.assertFalse(F.Picture(1, 1, b'abc') == None); s.assertTrue(F.Picture(1, 1, b'abc') == F.Picture(1, 1, b'abc'))

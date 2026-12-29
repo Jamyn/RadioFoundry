@@ -20,7 +20,7 @@ TERMS = re.compile(r'licen[sc]e|agreement|terms of|disclaimer|\bi accept\b', re.
 class KI(ctypes.Structure): _fields_ = [('vk', ctypes.c_ushort), ('scan', ctypes.c_ushort), ('flags', ctypes.c_ulong), ('time', ctypes.c_ulong), ('extra', ctypes.c_size_t)]
 class IU(ctypes.Union): _fields_ = [('ki', KI), ('pad', ctypes.c_byte * 32)]
 class INPUT(ctypes.Structure): _fields_ = [('type', ctypes.c_ulong), ('u', IU)]
-VK = dict(tab=9, enter=13, esc=27, space=32, end=35, home=36, left=37, up=38, right=39, down=40, delete=46, back=8, f4=115, ctrl=17, shift=16, alt=18, pgdn=34, pgup=33)
+VK = dict(tab=9, enter=13, esc=27, space=32, end=35, home=36, left=37, up=38, right=39, down=40, delete=46, back=8, f2=113, f4=115, ctrl=17, shift=16, alt=18, pgdn=34, pgup=33)
 MINE = [None]                                    # the process that input may go to
 def guard(x=None, y=None):
     """no click and no key may reach another program"""
@@ -354,7 +354,7 @@ class Cps:
             else: s.item(q, *value)
         else: s.clear(); type_text(value)
         press('tab'); time.sleep(0.15); return s.said()
-    def grid(s, w, g, line, bottom, col=None):
+    def reach(s, w, g, line, bottom, col=None):
         """brings a line of a table inside a window into view, further down than the one before: (its height in the window, the last line that shows now)"""
         x = g['x'][col or next(iter(g['x']))]; last = g['y'] + 19 * (g['shows'] - 1)
         if line <= bottom: return last - 19 * (bottom - line), bottom

@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 The RadioFoundry Authors
 """The open samples that were added after the first round of the derivation: anytone-rdt-d578uv-samples-wanted.md asks for them, and their names begin with its numbers.
-They are open samples like the others. Their values and seeds are their own. {'at': n} is choice n of a list whose length only the CPS knows, counted from 0, or from the end if it is negative; the records say how long the list was."""
+They are open samples like the others. Their values and seeds are their own. {'at': n} is choice n of a list whose length only the CPS knows, counted from 0, or from the end if it is negative; the records say how long the list was.
+An import replaces the whole list, so the lines of the baseline are imported again together with the new ones."""
 import importlib, os, random, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); S = importlib.import_module('anytone-rdt-d578uv-samples'); G = S.G; V = S.V; K = S.K; T = S.T
 win, soft, FILLED, SELECT = S.win, S.soft, S.FILLED, S.SELECT
@@ -10,14 +11,15 @@ def table(grid, *rows): return ['table', grid, [[line, dict(cells)] for line, ce
 def edit(node, row, *keys): return ['edit', node, row, *(keys or ('delete',))]
 def tab(name, *values): return win('optional', 1, *values, tab=name)
 def at(i): return {'at': i}
+IDS = [(r[1], r[2]) for r in FILLED['RadioIDList']]
 # ---- numbers 1 to 3: lists in which lines are missing
 WORDS = ['NORTH', 'EAST', 'SOUTH', 'WEST', 'RIVER', 'FOREST', 'HARBOR', 'DESERT', 'GLACIER']; FOUR = ['Zone', 'Scan List', 'Receive Group Call List', 'Roaming Zone']
 def nine():
     """nine lines each of Zone, Scan List, Receive Group Call List and Roaming Zone, with members that no other line has"""
     ch = [dict(no=n, name=f'CHAN {n}', rx=f'{402.0125 + (n - 13) * 1.2375:.5f}', tx=f'{407.0125 + (n - 13) * 1.2375:.5f}', **({'Channel Type': 'A-Analog'} if n % 3 == 2 else {'Color Code': n % 16})) for n in range(13, 40)]; tg = [S.contact(7 + i, 70101 + 111 * i, f'TG {w}') for i, w in enumerate(WORDS)]
-    d = S.lists(S.CHANNELS + ch, S.CONTACTS + tg, [('1234561', 'ID ALPHA')], [(f'ZONE {w}', [13 + 3 * i + k for k in range(3)], 13 + 3 * i, '0') for i, w in enumerate(WORDS)], [(f'SCAN {w}', [13 + 3 * i + k for k in range(3)], S.TIMES) for i, w in enumerate(WORDS)], [(f'GROUP {w}', [f'TG {w}', f'TG {WORDS[(i + 1) % 9]}']) for i, w in enumerate(WORDS)])
+    d = S.lists(S.CHANNELS + ch, S.CONTACTS + tg, IDS, [(f'ZONE {w}', [13 + 3 * i + k for k in range(3)], 13 + 3 * i, '0') for i, w in enumerate(WORDS)], [(f'SCAN {w}', [13 + 3 * i + k for k in range(3)], S.TIMES) for i, w in enumerate(WORDS)], [(f'GROUP {w}', [f'TG {w}', f'TG {WORDS[(i + 1) % 9]}']) for i, w in enumerate(WORDS)])
     ro = [[str(4 + i), f'{451.0125 + i:.5f}', f'{456.0125 + i:.5f}', str(i + 1), 'Slot2', f'ROAM {w}'] for i, w in enumerate(WORDS)]
-    return ['import', {'Channel': d['Channel'][len(S.CHANNELS):], 'ContactTalkGroups': tg, **{k: d[k] for k in ('Zone', 'ScanList', 'ReceiveGroupCallList')}, 'RoamingChannel': ro, 'RoamingZone': [[str(i + 1), f'RZONE {w}', f'ROAM {w}|ROAM {WORDS[(i + 1) % 9]}'] for i, w in enumerate(WORDS)]}]
+    return ['import', {'Channel': d['Channel'], 'ContactTalkGroups': d['ContactTalkGroups'], **{k: d[k] for k in ('Zone', 'ScanList', 'ReceiveGroupCallList')}, 'RoamingChannel': FILLED['RoamingChannel'] + ro, 'RoamingZone': [[str(i + 1), f'RZONE {w}', f'ROAM {w}|ROAM {WORDS[(i + 1) % 9]}'] for i, w in enumerate(WORDS)]}]
 def choices(a, b, there, starts):
     """the fields of number 1: the A fields, Roaming Zone and two channels on line a, the B fields and two channels on line b, out of the lines that are there"""
     i, j = there.index(a), there.index(b); lists = lambda row, k: win('channel', row, ('Scan List', at(k + 1)), ('Receive Group List', at(k + 1)))
@@ -36,19 +38,19 @@ def deleted():
     def pair(name, node, lines, above, *steps):
         for x, rows in (('a', lines), ('b', above)): out.append(wanted(3, f'{name}-{x}', 'filled', *steps, ['reopen'], *[edit(node, r) for r in rows]))
     ch = [dict(no=n, name=f'CHAN {n}', rx=f'{411.5125 + (n - 13) * 2.0125:.5f}', tx=f'{416.5125 + (n - 13) * 2.0125:.5f}', **({'Channel Type': 'A-Analog'} if n in (14, 15, 18) else {'Color Code': n - 10})) for n in range(13, 21)]
-    d = S.lists(S.CHANNELS + ch, S.CONTACTS, [('1234561', 'ID ALPHA')], [('ZONE EDGE', [14, 17, 20], 20, '0')], [(f'SCAN {w}', [14, 17, 20], S.TIMES) for w in ('EDGE', 'CORNER')], []); d['Zone'][0][0] = '4'; d['ScanList'][0][0], d['ScanList'][1][0] = '4', '5'
-    # channel 14 is analog and 17 digital; the lists offer Current Channel or Off first, the alarm only channels that transmit in its way
-    pair('channel', 'Channel', (17, 14), (16, 13), ['import', {'Channel': d['Channel'][len(S.CHANNELS):], 'Zone': d['Zone'], 'ScanList': d['ScanList']}], win('scan', 4, both, ('Priority Channel 1', at(2)), ('Priority Channel 2', at(4))), win('scan', 5, both, ('Priority Channel 1', at(4)), ('Priority Channel 2', at(3))),
+    d = S.lists(S.CHANNELS + ch, S.CONTACTS, IDS, [('ZONE EDGE', [14, 17, 20], 20, '0')], [(f'SCAN {w}', [14, 17, 20], S.TIMES) for w in ('EDGE', 'CORNER')], []); d['Zone'][0][0] = '4'; d['ScanList'][0][0], d['ScanList'][1][0] = '4', '5'
+    # channel 14 is analog and 17 digital; the lists offer Current Channel or Off first, the alarm only channels that transmit in its way, and APRS only digital ones
+    pair('channel', 'Channel', (17, 14), (16, 13), ['import', {'Channel': d['Channel'], 'Zone': FILLED['Zone'] + d['Zone'], 'ScanList': FILLED['ScanList'] + d['ScanList']}], win('scan', 4, both, ('Priority Channel 1', at(2)), ('Priority Channel 2', at(4))), win('scan', 5, both, ('Priority Channel 1', at(4)), ('Priority Channel 2', at(3))),
         win('zone', 4, ('A Channel', at(0)), ('B Channel', at(1))), tab('Power-on', ('Default Startup Channel', 'On'), ('Startup Zone A', at(3)), ('Startup Channel A', at(1))), win('alarm', 1, ('Analog Emergency ENI Send Select', 'Assigned Channel'), ('Analog Emergency Channel', at(3)), ('Digital Emergency ENI Send Select', 'Assigned Channel'), ('Digital Emergency Channel', at(6))),
-        win('aprs', 1, ('Report Channel 1', at(9)), ('Report Channel 5', at(12))))
+        win('aprs', 1, ('Report Channel 1', at(7)), ('Report Channel 5', at(7))))
     tg = [S.contact(7 + i, 80203 + 97 * i, f'TG {w}') for i, w in enumerate(('PINE', 'OAK', 'ROSE', 'FERN', 'MOSS', 'REED'))]; con = {c[2]: c for c in S.CONTACTS + tg}; pick = sorted(con)
-    ch = [dict(no=n, name=f'CHAN {n}', rx=f'{421.0125 + (n - 13) * 3.0125:.5f}', tx=f'{421.0125 + (n - 13) * 3.0125:.5f}', Contact=f'TG {w}') for n, w in ((13, 'ROSE'), (14, 'PINE'), (15, 'ROSE'), (16, 'FERN'))]; d = S.lists(S.CHANNELS + ch, S.CONTACTS + tg, [('1234561', 'ID ALPHA')], [], [], [('GROUP EDGE', ['TG PINE', 'TG ROSE', 'TG FERN'])]); d['ReceiveGroupCallList'][0][0] = '4'
-    pair('contact', 'Contact/Talk Groups', (9,), (8,), ['import', {'ContactTalkGroups': tg, 'Channel': d['Channel'][len(S.CHANNELS):], 'ReceiveGroupCallList': d['ReceiveGroupCallList']}], table('keys', *[(k, digital(pick.index(f'TG {w}') + 1, 1)) for k, w in ((2, 'ROSE'), (5, 'ROSE'), (6, 'FERN'))]), ['look', 'channel', '', 13], ['look', 'channel', '', 16], ['look', 'group', '', 4])
-    pair('radioid', 'Radio ID List', (5,), (4,), ['import', {'RadioIDList': [[str(4 + i), str(2345604 + i), f'ID {w}', ''] for i, w in enumerate(('DELTA', 'ECHO', 'FOX', 'GOLF'))]}], win('channel', 1, ('Radio ID', at(4))), win('channel', 3, ('Radio ID', at(5))), win('channel', 7, ('Radio ID', at(4))))
-    pair('roamch', 'Roaming Channel', (6,), (5,), ['import', {'RoamingChannel': [[str(4 + i), f'{461.0125 + i:.5f}', f'{466.0125 + i:.5f}', str(5 + i), 'Slot1', f'ROAM {w}'] for i, w in enumerate(('DELTA', 'ECHO', 'FOX', 'GOLF', 'HOTEL'))], 'RoamingZone': [['4', 'RZONE EDGE', 'ROAM DELTA|ROAM FOX|ROAM GOLF'], ['5', 'RZONE CORNER', 'ROAM HOTEL|ROAM FOX|ROAM DELTA']]}], ['look', 'roamzone', '', 4], ['look', 'roamzone', '', 5])
-    pair('digital', 'Digital Contact List 1', (5,), (4,), ['import', {'DigitalContactList': [[str(4 + i), str(3456701 + 11 * i), f'QZ1ZZ{"ABCDE"[i]}', f'PERSON {w}', 'Nowhere', 'NoState', 'NoLand', '', 'Private Call', a] for i, (w, a) in enumerate((('DELTA', 'None'), ('ECHO', 'Ring'), ('FOX', 'Online Alert'), ('GOLF', 'None'), ('HOTEL', 'Ring')))]}], ['friend', ['7654321', '3456712', '3456723', '3456745'], []])
-    pair('fm', 'FM', (5,), (4,), ['import', {'FM': [[str(4 + i), f, 'Add'] for i, f in enumerate(('90.100', '92.300', '94.700', '96.900'))]}], tab('AM/FM', ('AM/FM Function', 'FM'), ('FM VFO/MEM', at(1)), ('FM Work Channel', at(4))))
-    pair('am', 'AM Air', (5,), (4,), ['import', {'AMAir': [[str(4 + i), f, '1', f'AIR {w}'] for i, (f, w) in enumerate((('119.1000', 'DELTA'), ('121.2250', 'ECHO'), ('124.3500', 'FOX'), ('126.4750', 'GOLF')))]}], tab('AM/FM', ('AM/FM Function', 'AM(A)'), ('AM VFO/MEM', at(1)), ('AM Work Channel', at(4))))
+    ch = [dict(no=n, name=f'CHAN {n}', rx=f'{421.0125 + (n - 13) * 3.0125:.5f}', tx=f'{421.0125 + (n - 13) * 3.0125:.5f}', Contact=f'TG {w}') for n, w in ((13, 'ROSE'), (14, 'PINE'), (15, 'ROSE'), (16, 'FERN'))]; d = S.lists(S.CHANNELS + ch, S.CONTACTS + tg, IDS, [], [], [('GROUP EDGE', ['TG PINE', 'TG ROSE', 'TG FERN'])]); d['ReceiveGroupCallList'][0][0] = '4'
+    pair('contact', 'Contact/Talk Groups', (9,), (8,), ['import', {'ContactTalkGroups': d['ContactTalkGroups'], 'Channel': d['Channel'], 'ReceiveGroupCallList': FILLED['ReceiveGroupCallList'] + d['ReceiveGroupCallList']}], table('keys', *[(k, digital(pick.index(f'TG {w}') + 1, 1)) for k, w in ((2, 'ROSE'), (5, 'ROSE'), (6, 'FERN'))]), ['look', 'channel', '', 13], ['look', 'channel', '', 16], ['look', 'group', '', 4])
+    pair('radioid', 'Radio ID List', (5,), (4,), ['import', {'RadioIDList': FILLED['RadioIDList'] + [[str(4 + i), str(2345604 + i), f'ID {w}', ''] for i, w in enumerate(('DELTA', 'ECHO', 'FOX', 'GOLF'))]}], win('channel', 1, ('Radio ID', at(4))), win('channel', 3, ('Radio ID', at(5))), win('channel', 7, ('Radio ID', at(4))))
+    pair('roamch', 'Roaming Channel', (6,), (5,), ['import', {'RoamingChannel': FILLED['RoamingChannel'] + [[str(4 + i), f'{461.0125 + i:.5f}', f'{466.0125 + i:.5f}', str(5 + i), 'Slot1', f'ROAM {w}'] for i, w in enumerate(('DELTA', 'ECHO', 'FOX', 'GOLF', 'HOTEL'))], 'RoamingZone': FILLED['RoamingZone'] + [['4', 'RZONE EDGE', 'ROAM DELTA|ROAM FOX|ROAM GOLF'], ['5', 'RZONE CORNER', 'ROAM HOTEL|ROAM FOX|ROAM DELTA']]}], ['look', 'roamzone', '', 4], ['look', 'roamzone', '', 5])
+    pair('digital', 'Digital Contact List 1', (5,), (4,), ['import', {'DigitalContactList': FILLED['DigitalContactList'] + [[str(4 + i), str(3456701 + 11 * i), f'QZ1ZZ{"ABCDE"[i]}', f'PERSON {w}', 'Nowhere', 'NoState', 'NoLand', '', 'Private Call', a] for i, (w, a) in enumerate((('DELTA', 'None'), ('ECHO', 'Ring'), ('FOX', 'Online Alert'), ('GOLF', 'None'), ('HOTEL', 'Ring')))]}], ['friend', ['7654321', '3456712', '3456723', '3456745'], []])
+    pair('fm', 'FM', (5,), (4,), ['import', {'FM': FILLED['FM'] + [[str(4 + i), f, 'Add'] for i, f in enumerate(('90.100', '92.300', '94.700', '96.900'))]}], tab('AM/FM', ('AM/FM Function', 'FM'), ('FM VFO/MEM', at(1)), ('FM Work Channel', at(4))))
+    pair('am', 'AM Air', (5,), (4,), ['import', {'AMAir': FILLED['AMAir'] + [[str(4 + i), f, '1', f'AIR {w}'] for i, (f, w) in enumerate((('119.1000', 'DELTA'), ('121.2250', 'ECHO'), ('124.3500', 'FOX'), ('126.4750', 'GOLF')))]}], tab('AM/FM', ('AM/FM Function', 'AM(A)'), ('AM VFO/MEM', at(1)), ('AM Work Channel', at(4))))
     return out
 # ---- numbers 4 and 14: hot keys and analog quick calls
 def menu(i): return dict(mode=[1, 2], menu=[i, 13])
@@ -58,8 +60,8 @@ def quick(*lines): return table('quick', *[(n, dict(type=[k, 4], id=at(j))) for 
 def hot_keys():
     con = S.CONTACTS + [S.contact(7, 3401207, 'PERSON IOTA', 'Private Call', 'Online Alert'), S.contact(8, 90308, 'TG KAPPA'), S.contact(9, 3401209, 'PERSON LAMBDA', 'Private Call'), S.contact(10, 90310, 'TG MU', alert='Online Alert'), S.contact(300, 3401300, 'PERSON OMEGA', 'Private Call', 'Ring')]; pick = sorted(c[2] for c in con); no = lambda name: pick.index(name) + 1      # the window to choose a contact shows them by their names
     texts = {'PrefabricatedSMS': [[str(i), f'Hot text number {i}'] for i in range(1, 6)], 'HotKey_State': [[str(i), f'STATE NO {i}'] for i in range(1, 7)]}; more = [n for n in range(1, 25) if n not in {c['no'] for c in S.CHANNELS}]; names = [c[2] for c in con]
-    rows = [dict(no=n, name=f'KEY CHAN {n}', rx=f'{431.0125 + n * 0.5125:.5f}', tx=f'{431.0125 + n * 0.5125:.5f}', Contact=names[n % len(names)]) for n in more]; channels = S.lists(rows, con, [('1234561', 'ID ALPHA')], [], [], [])['Channel']
-    only = ['import', {'ContactTalkGroups': con[6:], **texts}]; full = ['import', {'Channel': channels, 'ContactTalkGroups': con[6:], **texts}]; calls = quick((1, 1, 1), (2, 2, 2), (4, 3, 1))
+    rows = [dict(no=n, name=f'KEY CHAN {n}', rx=f'{431.0125 + n * 0.5125:.5f}', tx=f'{431.0125 + n * 0.5125:.5f}', Contact=names[n % len(names)]) for n in more]; channels = S.lists(S.CHANNELS + rows, con, IDS, [], [], [])['Channel']
+    only = ['import', {'ContactTalkGroups': con, **texts}]; full = ['import', {'Channel': channels, 'ContactTalkGroups': con, **texts}]; calls = quick((1, 1, 1), (2, 2, 2), (4, 3, 1))
     def many(shift):
         """24 keys: a menu on every second one, calls between them. Shifted by one key, the last of them comes first"""
         people = ['TG KAPPA', 'PERSON IOTA', 'ALL DELTA', 'TG ALPHA', 'PERSON OMEGA', 'TG MU']; keys = []; m = d = a = 0
@@ -78,17 +80,17 @@ def key(n, digits): return ''.join('0123456789ABCDEF'[(n * 7 + i * (2 * n + 1)) 
 def codes():
     out = []; six = ['import', {'Channel': [G.channel(n, f'CRYPT {n}', f'{438.0125 + n:.5f}', f'{433.0125 + n:.5f}', **{'Color Code': n}) for n in range(1, 7)]}]; extend = tab('Other', ('Encryption Type', 'Extend Encryption'))
     for x, lines in (('a', ((1, 20), (2, 10), (3, 30))), ('b', ((1, 3), (2, 1), (3, 2))), ('c', ((2, 200), (5, 7), (9, 5))), ('d', ((1, 20), (2, 10), (3, 30)))):
-        steps = [six, extend] + [win('aes', row, ('Encryption Id', str(n)), ('Encryption Key', key(n, 64))) for row, n in lines] + [win('arc4', row, ('No.', str(n)), ('Encryption ID', key(n + 1, 10))) for row, n in lines]
+        steps = [six, extend] + [win('aes', row, ('Encryption Id', str(n)), ('Encryption Key', key(n, 64))) for row, n in sorted(lines, key=lambda q: -q[1])] + [win('arc4', row, ('No.', str(n)), ('Encryption ID', key(n + 1, 10))) for row, n in lines]
         steps += [win('channel', 1 + i, ('Extend Encryption Type', 'AES'), ('AES Digital Encryption', at(1 + i))) for i in range(3)] + [win('channel', 4 + i, ('Extend Encryption Type', 'ARC4'), ('ARC4 Encryption Code', at(1 + i))) for i in range(3)]
         out.append(wanted(5, x, 'new', *steps, *([['reopen'], win('aes', 1, ('Encryption Id', '77')), win('arc4', 1, ('No.', '77'))] if x == 'd' else [])))
     return out + [wanted(5, 'common', 'filled', tab('Other', ('Encryption Type', 'Common')), *[win('channel', row, ('Digital Encryption', [n, 33])) for row, n in ((1, 1), (3, 17), (7, 32))], ['reopen'], tab('Other', ('Encryption Type', 'Extend Encryption')))]
 def gaps():
-    ch = [G.channel(n, f'FAR {n}', f'{f:.5f}', f'{f:.5f}', **({'Channel Type': 'A-Analog'} if a else {'Color Code': i + 1})) for i, (n, f, a) in enumerate(((2, 440.0125, 1), (3, 441.0125, 0), (7, 442.0125, 1), (12, 443.0125, 0), (300, 444.0125, 1), (1000, 445.0125, 0), (4000, 446.0125, 1)))]; out = []
+    ch = [G.channel(n, f'FAR {n}', f'{f:.5f}', f'{f:.5f}', **({'Channel Type': 'A-Analog'} if a else {'Color Code': i + 1})) for i, (n, f, a) in enumerate(((2, 440.0125, 1), (3, 441.0125, 0), (7, 442.0125, 1), (12, 443.0125, 0), (300, 444.0125, 1), (1000, 445.0125, 0), (4000, 446.0125, 0)))]; out = []
     start = [['import', {'Channel': ch}], win('dtmf', 1, ('M2', '20B'), ('M5', '5555D'), ('M16', '16*16#')), *[win('offset', row, ('Offset Frequency[MHz]', f)) for row, f in ((2, '0.60000'), (3, '5.00000'), (5, '1.60000'), (9, '7.60000'))]]
-    # Report Channel offers Current Channel, the eight channels in use, Channel VFO A and B
-    for x, dtmf, (u, v), reports, (a, d) in (('a', 0, (1, 2), [0, 1, 2, 3, 4, 5, 6, 7], (0, 1)), ('b', 1, (3, 4), [8, 9, 10, 0, 1, 2, 3, 4], (2, 3)), ('c', 2, (4, 1), [5, 6, 7, 8, 9, 10, 1, 2], (3, 2))):
+    # Report Channel offers Current Channel, the four digital channels, Channel VFO A and B
+    for x, dtmf, (u, v), reports, (a, d) in (('a', 0, (1, 2), 0, (0, 1)), ('b', 1, (3, 4), 2, (1, 3)), ('c', 2, (4, 1), 5, (2, 2))):
         out.append(wanted(6, x, 'new', *start, win('alarm', 1, ('Analog Emergency Alarm', 'Both'), ('Analog ENI Type Select', 'DTMF'), ('Analog Emergency ID', at(dtmf)), ('Analog Emergency ENI Send Select', 'Assigned Channel'), ('Analog Emergency Channel', at(a)), ('Digital Emergency ENI Send Select', 'Assigned Channel'), ('Digital Emergency Channel', at(d))),
-            tab('Auto repeater', ('Auto Repeater(UHF)', at(u)), ('Auto Repeater(VHF)', at(v))), win('aprs', 1, *[(f'Report Channel {i}', at(k)) for i, k in enumerate(reports, 1)])))
+            tab('Auto repeater', ('Auto Repeater(UHF)', at(u)), ('Auto Repeater(VHF)', at(v))), win('aprs', 1, *[(f'Report Channel {i}', at((i + reports - 1) % 7)) for i in range(1, 9)])))
     return out
 # ---- numbers 7, 9, 10, 11 and 17: windows that change or grey out what was entered
 def scans():
@@ -107,8 +109,8 @@ def busy():
     return [wanted(11, 'a', 'new', *first), wanted(11, 'b', 'new', *first, ['reopen'], *[win('channel', n, ('Channel Type', other[kind])) for n, kind, _ in rows])]
 def all_call():
     row = lambda i, kind, alert, x: [str(i), str(4100000 + 1111 * i + x), f'QZ2ZZ{"ABC"[i - 1]}', f'EVERY {"XY"[x]}{i}', 'Nowhere', 'NoState', 'NoLand', '', kind, alert]
-    return [wanted(17, 'window', 'new', ['import', {'DigitalContactList': [row(1, 'Private Call', 'Ring', 0), row(2, 'Private Call', 'None', 0), row(3, 'Private Call', 'None', 0)]}], win('digital', 2, ('Call Type', 'All Call'), ('Call Alert', at(-1))), win('digital', 3, ('Call Type', 'Group Call'), ('Call Alert', at(-1)))),
-        wanted(17, 'import', 'new', ['import', {'DigitalContactList': [row(1, 'Private Call', 'Online Alert', 1), row(2, 'All Call', 'None', 1), row(3, 'Private Call', 'Ring', 1)]}])]
+    return [wanted(17, 'window', 'new', ['import', {'DigitalContactList': [row(1, 'Private Call', 'Ring', 0), row(2, 'Private Call', 'Online Alert', 0), row(3, 'Private Call', 'None', 0)]}], win('digital', 2, ('Call Type', 'All Call')), win('digital', 3, ('Call Type', 'Group Call'), ('Call Alert', at(-1)))),
+        wanted(17, 'import', 'new', ['import', {'DigitalContactList': [row(1, 'Private Call', 'Online Alert', 1), row(2, 'All Call', 'Ring', 1), row(3, 'Private Call', 'Ring', 1)]}])]
 # ---- numbers 12, 13, 15 and 16: tables and texts
 def tone_id(n, digits): return ''.join('1357924680'[(n + i * (3 if n % 2 else 7)) % 10] for i in range(digits))      # no digit twice in a row
 def letters(n, k): return ''.join(chr(65 + (n * 5 + i * 3) % 26) if i % 4 else str((n + i) % 10) for i in range(k))
@@ -186,7 +188,7 @@ class Everything:
             'RoamingZone': [[str(n), s.name(16), j(r.sample(ro, r.randint(1, len(ro))), 5)] for n in s.places(30, 3, 10)], 'AMAir': [[str(n), f'{r.randrange(4328, 5478) / 40:.4f}', r.choice('01'), s.name(16)] for n in s.places(38, 4, 20)], 'HotKey_State': [[str(n), s.name(16)] for n in s.places(32, 4, 20)],
             'DigitalContactList': [[str(n), str(7000000 + 991 * n + r.randrange(900)), f'QQ{r.randint(0, 9)}ZZ{r.choice("DEFGHK")}', s.name(16), s.name(15), s.name(16), s.name(16), s.name(16), 'Private Call', r.choice(('None', 'Ring', 'Online Alert'))] for n in s.places(38, 6, 20)],
             '5ToneEncode': [[str(n), tone_id(r.randrange(10), 5), r.choice(K.FIVE), s.number(30, 100), s.name(7)] for n in s.places(60, 4, 20)], '2ToneEncode': [[str(n), f'{r.randint(3000, 30000) / 10:.1f}', f'{r.randint(3000, 30000) / 10:.1f}', s.name(7)] for n in s.places(24, 4, 12)]}
-        used = [r.randrange(len(zones)) for _ in range(32)]; d['GPSRoaming'] = [[str(x) for x in (r.randint(0, 1), used[i], r.randint(0, 89), r.randint(0, 1), r.randint(0, 179), r.randint(0, 1), *[f'{r.randint(0, 59):02}.{r.randint(0, 99):02}' for _ in range(4)], r.randint(1, 30000))] if r.random() < 0.6 else ['0'] * 6 + ['00.00'] * 4 + ['0'] for i in range(32)]; s.data = d
+        used = [int(r.choice(zones)[0]) - 1 for _ in range(32)]; d['GPSRoaming'] = [[str(x) for x in (r.randint(0, 1), used[i], r.randint(0, 89), r.randint(0, 1), r.randint(0, 179), r.randint(0, 1), *[f'{r.randint(0, 59):02}.{r.randint(0, 99):02}' for _ in range(4)], r.randint(1, 30000))] if r.random() < 0.6 else ['0'] * 6 + ['00.00'] * 4 + ['0'] for i in range(32)]; s.data = d
         v = {}
         for k in range(1, 33):
             if r.random() < 0.6: v.update({f'Receive Filter{k}': 1, f'Call Sign{k}': f'QQ{r.randint(0, 9)}ZZ{r.choice("DEFGHK")}', f'SSID{k}': r.randint(0, 16)})
@@ -209,8 +211,9 @@ class Everything:
         for (w, t), fs in sorted(places.items(), key=lambda x: x[0][0] not in ('offset', 'aes', 'arc4', 'code', 'dtmf')):      # what other windows choose from comes first
             name = t or w; needs = S.NEEDS.get(name, {})
             if w in ROWS: rows = sorted(r.sample([int(x[0]) for x in d[ROWS[w]] if int(x[0]) <= 39], 3)); rows = [1, 2, 3] if w == 'channel' else rows
-            else: rows = dict(offset=s.places(9, 4, 4), aes=s.places(9, 4, 4), arc4=s.places(9, 4, 4), code=s.places(20, 5, 5), gpsroam=[r.randint(1, 10), r.randint(11, 20)], gpsdeg=[r.randint(21, 30), r.randint(31, 32)]).get(w, [1])
+            else: rows = dict(offset=s.places(9, 4, 4), aes=s.places(9, 4, 4), arc4=s.places(9, 4, 4), code=s.places(20, 5, 5), gpsroam=[r.randint(1, 10), r.randint(11, 20)], gpsdeg=r.sample([i for i, x in enumerate(d['GPSRoaming'], 1) if x[10] != '0' and i > 20], 2)).get(w, [1])      # the CPS closes itself if the window with degrees is confirmed without a zone
             ids = r.sample(range(2, 60), 4) if w == 'aes' else r.sample(range(1, 256), 4) if w == 'arc4' else []
+            if w == 'aes': ids.sort(reverse=True); r.shuffle(rows)      # a number that is in use is in the way of a higher one
             for i, row in enumerate(rows):
                 got = {l: s.value(w, name, l, k) for l, k in fs if l not in T.EDITABLE or w == 'code'}
                 if w == 'aes': got = {'Encryption Id': str(ids[i]), **got}

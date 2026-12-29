@@ -329,7 +329,7 @@ def p_make(c, what, part, few, then='none', groups='all'):
     import shutil, subprocess
     c.close(); here = os.path.dirname(os.path.abspath(__file__)); out = D + '\\make'; r = subprocess.run([sys.executable, '-I', here + '\\anytone-rdt-d578uv-make.py', sys.argv[1], f'{c.out}\\machine.json', out, what, groups, part.replace('of', '/'), 'forward', few, then], capture_output=True, text=True, errors='replace', env={**os.environ, 'MINUTES': '44'}); say(ascii(r.stdout).replace('\\n', '\n')); say(ascii(r.stderr[-1500:]))
     for d in ('records', 'pictures', 'table', 'failed', 'notes', 'exports'):
-        if os.path.isdir(f'{out}\\{d}'): shutil.copytree(f'{out}\\{d}', f'{c.out}/{d}', dirs_exist_ok=True)
+        if os.path.isdir(f'{out}\\{d}'): shutil.copytree(f'{out}\\{d}', f'{c.out}/{d}', dirs_exist_ok=True, ignore=shutil.ignore_patterns('*.LST'))
     if r.returncode: raise C.Stop('the sample maker ended with an error')
     c.start()
 def p_left(c, twice, *names):
@@ -472,11 +472,33 @@ def p_tables(c):
         for col, v in cols.items(): tried(c, f'{grid}-{col}', lambda: c.entry(w, g['x'][col], g['y'], v))
         c.at(w, next(iter(g['x'].values())), g['y']); C.clipboard(True); C.press('ctrl', 'c'); time.sleep(0.1); say(grid, 'a cell by the clipboard', ascii(C.clipboard())); c.keep(grid); C.press('ctrl', 'end'); time.sleep(0.4); c.keep(f'{grid}-end')
         if c.windows(): say(tried(c, f'{grid}-ok', lambda: c.ok(w)))
-        g, w = opened(grid); c.keep(f'{grid}-again'); y, b = c.grid(w, g, g['shows'] + 3, g['shows']); c.keep(f'{grid}-scrolled'); say(grid, 'line', g['shows'] + 3, 'at', y); tried(c, f'{grid}-far', lambda: c.entry(w, next(iter(g['x'].values())), y, '1000' if grid != 'state' else 'FAR')); c.keep(f'{grid}-far'); c.shut()
+        g, w = opened(grid); c.keep(f'{grid}-again'); y, b = c.reach(w, g, g['shows'] + 3, g['shows']); c.keep(f'{grid}-scrolled'); say(grid, 'line', g['shows'] + 3, 'at', y); tried(c, f'{grid}-far', lambda: c.entry(w, next(iter(g['x'].values())), y, '1000' if grid != 'state' else 'FAR')); c.keep(f'{grid}-far'); c.shut()
     for i, v in enumerate(('0', '1', '99.9', '287.9', '288', '299.9', '300', '3000', '3000.1', '4999', '5000', '5000.5', '9999')):
         g, w = opened('2tone-decode'); tried(c, f'tone-{v}', lambda: c.entry(w, g['x']['first'], g['y'], v)); tried(c, f'tone-{v}-2', lambda: c.entry(w, g['x']['second'], g['y'], v)); c.keep(f'tone-{v}'); say(tried(c, f'tone-{v}-ok', lambda: c.ok(w)))
     for col in ('name', 'second', 'first'):
         g, w = opened('2tone-decode'); tried(c, f'emptied-{col}', lambda: c.entry(w, g['x'][col], g['y'], '')); c.keep(f'emptied-{col}'); tried(c, f'emptied-{col}-ok', lambda: c.ok(w)); g, w = opened('2tone-decode'); c.keep(f'emptied-{col}-again'); c.shut()
+def p_encode(c):
+    """ways to change a cell in the encode table of 5Tone, and ways to choose a number of AES when others are in use"""
+    M, P, m = prepared(c, 'encode'); m.clean(*m.bases['new'][:2]); c = m.c; g = M.GRIDS['5tone']; ways = {'click-type': (lambda w, x, y: c.at(w, x, y), C.type_text), 'click-keys': (lambda w, x, y: c.at(w, x, y), C.key_text), 'double-type': (lambda w, x, y: c.at(w, x, y, double=True), C.type_text), 'double-keys': (lambda w, x, y: c.at(w, x, y, double=True), C.key_text),
+        'f2': (lambda w, x, y: (c.at(w, x, y), C.press('f2')), C.key_text), 'enter': (lambda w, x, y: (c.at(w, x, y), C.press('enter')), C.key_text), 'space': (lambda w, x, y: (c.at(w, x, y), C.press('space')), C.key_text), 'twice': (lambda w, x, y: (c.at(w, x, y), time.sleep(0.9), c.at(w, x, y)), C.key_text)}
+    for name, (go, put) in ways.items():
+        def f():
+            w = c.open('5tone')
+            for i, (col, v) in enumerate((('id', '12345'), ('name', 'ABC'), ('standard', None), ('time', None))):
+                go(w, g['x'][col], g['y'] + 19 * i); time.sleep(0.4); W.shot(f'{c.out}/way-{name}-{col}.png'); q = c.list()
+                if v: put(v); time.sleep(0.3)
+                elif q: C.press('down'); C.press('enter')
+                say(name, col, 'list', q and W.rect(q))
+            C.press('tab'); time.sleep(0.2); c.keep(f'way-{name}'); r = c.ok(w); w = c.open('5tone'); c.keep(f'way-{name}-again'); c.shut(); return r
+        tried(c, name, f)
+        if not c.windows(): m.clean(*m.bases['new'][:2]); c = m.c
+    for row, n in ((1, '5'), (2, '24'), (3, '30')): tried(c, f'aes-{n}', lambda: m.do_window('aes', '', row, [['Encryption Id', n], ['Encryption Key', '0123456789ABCDEF' * 4]]))
+    def opened(w, f): c.at(w, *f[5]); C.until(c.list, 1.5); time.sleep(0.2)
+    tries = {'type': lambda w, f: (c.focus(w, f), c.clear(), C.type_text('77')), 'keys': lambda w, f: (c.focus(w, f), c.clear(), C.key_text('77')), 'list-down': lambda w, f: (opened(w, f), C.press('home'), C.press('down', times=77), C.press('enter')), 'list-end': lambda w, f: (opened(w, f), C.press('end'), C.press('up', times=178), C.press('enter')), 'list-type': lambda w, f: (opened(w, f), C.key_text('77'), C.press('enter')), 'end': lambda w, f: (c.focus(w, f), C.press('end'), C.press('up', times=178)), 'pages': lambda w, f: (opened(w, f), C.press('pgdn', times=10), C.press('enter'))}
+    for name, go in tries.items():
+        for row in (1, 4):
+            def f(): w = c.open('aes', row); q = c.field(w, 'aes', 'Encryption Id'); go(w, q); time.sleep(0.3); W.shot(f'{c.out}/number-{name}-{row}.png'); a = c.said(); return a, ascii(c.text_in(w, q)), c.said()
+            tried(c, f'number-{name}-{row}', f); c.shut()
 def p_hotlists(c):
     """what the lists of a hot key offer for each kind of contact, and for an analog call"""
     M, P, m = prepared(c, 'hot'); m.clean(*m.bases['filled'][:2]); c = m.c; xs = {x['id']: x for x in P.wanted()}; st = xs['wanted-04-d']['steps'][0]; m.do_import(st[1]); names = sorted([r[2] for r in P.FILLED['ContactTalkGroups']] + [r[2] for r in st[1]['ContactTalkGroups']]); g = M.GRIDS['keys']; m.step(*xs['wanted-04-a']['steps'][1])

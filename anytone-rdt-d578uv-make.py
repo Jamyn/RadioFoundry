@@ -80,7 +80,7 @@ class Maker:
     def pages(s, w, g, last):
         """pictures of a table inside a window from its first line to the last one that matters"""
         c = s.c; x = next(iter(g['x'].values())); c.at(w, x, g['y']); C.press('ctrl', 'home'); time.sleep(0.25); out = [c.picture(w)]; bottom = g['shows']
-        while bottom < last: _, bottom = c.grid(w, g, min(bottom + g['shows'], last), bottom); time.sleep(0.2); out.append(c.picture(w))
+        while bottom < last: _, bottom = c.reach(w, g, min(bottom + g['shows'], last), bottom); time.sleep(0.2); out.append(c.picture(w))
         return out
     def do_table(s, grid, rows):
         """lines of a table inside a window, from the top down: each is its number and the values by column"""
@@ -88,7 +88,7 @@ class Maker:
         if g['tab']: c.at(w, *g['tab']); time.sleep(0.3)
         for line, cells in rows:
             for col, v in cells.items():
-                y, bottom = c.grid(w, g, line, bottom, col)
+                y, bottom = c.reach(w, g, line, bottom, col)
                 try: a, took = c.entry(w, g['x'][col], y, v)
                 except C.Crash: raise
                 except C.Stop as e: raise C.Stop(f'{grid}, line {line}, {col} = {v!a}: {e}')
