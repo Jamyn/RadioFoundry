@@ -1,0 +1,102 @@
+$ anytone-rdt-d578uv-read-test.py disturbed /bundle first-main
+40 lines, 40 values unreadable, see out.tsv.notes.tsv
+values from disturbed pictures: {'empty': 3039, 'same': 735}
+41 lines about broken, missing and unknown files: 0 values, program ended with 0
+OK
+
+$ anytone-rdt-d578uv-read-test.py disturbed /bundle wanted3-main
+40 lines, 40 values unreadable, see out.tsv.notes.tsv
+values from disturbed pictures: {'empty': 7755, 'same': 1983}
+41 lines about broken, missing and unknown files: 0 values, program ended with 0
+OK
+
+$ anytone-rdt-d578uv-read-test.py disturbed /bundle first-second
+40 lines, 40 values unreadable, see out.tsv.notes.tsv
+values from disturbed pictures: {'empty': 2620, 'same': 518}
+41 lines about broken, missing and unknown files: 0 values, program ended with 0
+OK
+
+$ anytone-rdt-d578uv-read-test.py unknown /bundle first-main
+1848 different lines, 10219 readings with a letter missing: {'empty': 10219}
+OK
+
+$ anytone-rdt-d578uv-read-test.py unknown /bundle wanted3-main
+1003 different lines, 6369 readings with a letter missing: {'empty': 6369}
+OK
+
+$ anytone-rdt-d578uv-read-test.py unknown /bundle first-second
+2068 different lines, 11152 readings with a letter missing: {'empty': 11152}
+OK
+
+$ anytone-rdt-d578uv-read-test.py drawn
+6000 texts drawn, 0 read wrongly, 0 empty without need; empty: {'... can be one sign or several': 132, 'something below the edge may stand between the letters': 242, "'' can be one sign or several": 166, 'ends at the right edge; it can not be seen whether it goes on there': 153, '--- can be one sign or several': 59, 'begins at the left edge; it can not be seen whether it goes on there': 22, 'a letter that is not known': 14, 'can be read in more than one way': 3}
+1500 of 1500 texts with a sign that is not seen are empty
+6642 texts of one and two letters, 0 pairs that look the same []
+OK
+
+$ anytone-rdt-d578uv-read-test.py focus /bundle
+  chosen line in a real picture        right      8
+  chosen line of a list                the same   300
+  chosen line, a dot less              unread     300
+  tab that had the focus already       picture    3
+  tab that had the focus already       the same   21
+  tab, frame damaged                   unread     3272
+  tab, frame open                      the same   818
+  tab, frame whole                     the same   818
+  tick, frame whole                    the same   409
+OK
+
+$ anytone-rdt-d578uv-read-test.py disturbed /bundle rehearsal-main
+40 lines, 40 values unreadable, see out.tsv.notes.tsv
+values from disturbed pictures: {'empty': 3800, 'same': 880}
+41 lines about broken, missing and unknown files: 0 values, program ended with 0
+OK
+
+$ anytone-rdt-d578uv-read-test.py unknown /bundle rehearsal-main
+2269 different lines, 13106 readings with a letter missing: {'empty': 13106}
+OK
+
+$ anytone-rdt-d578uv-read-test.py disturbed /bundle first-control
+40 lines, 40 values unreadable, see out.tsv.notes.tsv
+values from disturbed pictures: {'empty': 2620, 'same': 518}
+41 lines about broken, missing and unknown files: 0 values, program ended with 0
+OK
+
+$ anytone-rdt-d578uv-read-test.py unknown /bundle first-control
+2068 different lines, 11152 readings with a letter missing: {'empty': 11152}
+OK
+
+$ anytone-rdt-d578uv-read-test.py disturbed /bundle hot-key-main
+40 lines, 40 values unreadable, see out.tsv.notes.tsv
+values from disturbed pictures: {'empty': 874, 'same': 278}
+41 lines about broken, missing and unknown files: 0 values, program ended with 0
+OK
+
+$ anytone-rdt-d578uv-read-test.py unknown /bundle hot-key-main
+49 different lines, 453 readings with a letter missing: {'empty': 453}
+OK
+
+$ anytone-rdt-d578uv-read-test.py form /bundle/first-main/form.tsv /work/out/first-main.tsv
+first-main.tsv {'text': 53934, '(empty)': 2890, '(unreadable)': 80, '[x]': 876, '(not shown)': 18, '(greyed)': 22, '[ ]': 1031, 'cut': 191}
+OK
+
+$ anytone-rdt-d578uv-read-test.py form /bundle/wanted3-main/form.tsv /work/out/wanted3-main.tsv
+wanted3-main.tsv {'text': 47624, '(empty)': 948, '[ ]': 13522, '(not shown)': 1040, '(greyed)': 840, '[x]': 2214, 'cut': 48, '(unreadable)': 50}
+OK
+
+$ anytone-rdt-d578uv-read-test.py form /bundle/rehearsal-main/form.tsv /work/out/rehearsal-main.tsv
+rehearsal-main.tsv {'text': 8563, '(greyed)': 133, '[x]': 814, '[ ]': 1174, '(empty)': 401, 'cut': 20, '(unreadable)': 16, '(not shown)': 67}
+OK
+
+$ anytone-rdt-d578uv-read-test.py form /bundle/first-second/form.tsv /work/out/first-second.tsv
+first-second.tsv {'text': 14035, '(empty)': 746, '[ ]': 335, '[x]': 243, '(greyed)': 13, '(unreadable)': 7, 'cut': 52, '(not shown)': 6}
+OK
+
+$ anytone-rdt-d578uv-read-test.py form /bundle/first-control/form.tsv /work/out/first-control.tsv
+first-control.tsv {'text': 14035, '(empty)': 746, '[ ]': 335, '[x]': 243, '(greyed)': 13, '(unreadable)': 7, 'cut': 52, '(not shown)': 6}
+OK
+
+$ anytone-rdt-d578uv-read-test.py form /bundle/hot-key-main/form.tsv /work/out/hot-key-main.tsv
+hot-key-main.tsv {'text': 17, '(empty)': 175}
+OK
+
