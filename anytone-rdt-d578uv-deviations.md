@@ -231,6 +231,23 @@ Call signs, DCS tones, frequencies, short numbers and choices of lists come from
 - **Section 18 rests on an inference.** The record says that a field looked as before OK. That it changed between then and the picture isn't recorded. In the second set the case came up twice again, and the four cases of the main build together have something in common: the two frequencies of the channel are far apart. Perhaps the CPS shows this box differently for such channels. The rule was written before the second set was opened, but because of differences of the same kind, and it makes the check less strict in just that place. So it isn't used for the result any more: **by the locked plan the check is not passed**, with two values that differ. The reports and the tag of the check stay as they were published. Nothing is claimed about what the window shows in this case. What the file and the export have isn't in doubt.
 - **The reader's author gets the frozen decoder too**, and the text about its output. Section 9 only names the layout and the open samples. Layout and decoder were frozen together, and the comparison that section 9 asks for needs both.
 
+## 21. Why the tick of Talk Around(Simplex) was missing (2026-12-29)
+
+After the check and the audit, more samples were made to find out why four pictures have no tick although the file and the export have `On`. They are open samples, `tick-01` to `tick-07`, with 2,608 looks at the window Channel. `anytone-rdt-d578uv-tick.md` tells what was made and what was seen. Every file and every look is the same on two runners. In short:
+
+- When the window is opened, the box shows what the file has, unless Reverse is `On`.
+- If the two frequencies are different, the CPS clears the box as soon as the focus leaves Receive Frequency, Transmit Frequency or Correct Frequency[Hz]. How far apart they are doesn't matter, so the 47.4 MHz of the audit and of section 20 was a coincidence.
+- If Reverse is `On` too, the box isn't ticked from the start, although file and export have `On`.
+- OK saves what the window shows then.
+
+The four pictures are the second case. The script compares the fields of a window that was opened again, and it presses Tab, twice at most, as long as a field doesn't look as before. In these four windows that moved the focus from Channel Name over Receive Frequency to Transmit Frequency, and only then was the picture taken. So section 18 supposed the right thing: the box changed between the comparison and the picture.
+
+The older pictures were checked against this too, all 73 of the main build that show a channel with `On`. None of them has Reverse `On`. In 51 the two frequencies are the same. In 14 the window opens with the focus on a tone, so the Tabs don't leave a frequency field. In 4 (`pair-12-a`, `-ab`, `-ba` and `-a-then-b`) every field looked as before at once, so the script pressed no Tab. These 69 have the tick. The other 4 are the ones without it.
+
+The frozen decoder reads the lists of channels of these samples of the main build as the export has them: 1,657 lines, 86,164 cells, no difference. The one column of a channel that the layout calls unknown isn't counted.
+
+**What this changes:** nothing in the layout, the decoder or the result. The files are frozen, and by the locked plan the check stays not passed: these samples were made after the result was known, and they aren't held-back samples. What changes is that the difference has a reason, and that it isn't a mistake of the decoder.
+
 ## What these departures change
 
 The pass rule is less strict for one field, and the claim says so (section 10). For a long key that is greyed out, the rule decides against a sentence of the known exceptions (section 13). A picture is set aside for a field where the record shows that the field changed before the picture was taken (section 18). Otherwise nothing changes in how strict the pass rule is, in the samples that are held back, or in what may be claimed. The claim also says that open samples were added twice after the first round of the derivation (sections 11 and 12). The claim is about the frozen layout and its decoder (section 9). It names every field, and every condition of a field, for which the layout says "unknown" (section 15). It says that the check was made with a second set of held-back samples, after the first one had been opened without a result (section 17). It names the pictures that were set aside (section 18). It says that no held-back sample has an inserted record (sections 19 and 20), and that by the locked plan the check is not passed (section 20).

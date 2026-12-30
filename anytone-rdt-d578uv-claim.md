@@ -9,13 +9,15 @@ The files are named without their common beginning `anytone-rdt-d578uv-` here. "
 
 **By the locked plan the held-back check is not passed.** In the 36 held-back samples of the main build, two values differ from what a window of the CPS shows. Both are the tick of one box, Channel: Talk Around(Simplex). For both, the file and the CPS's own export have the value that the decoder gives. No value of an export differs in any build, and in the 12 samples of the second and of the control build nothing differs at all.
 
-The reports of the check say "PASSED" and "0 wrong", and the message of the tag `anytone-rdt-d578uv-check-result` says "passed". That is so because the check used a rule that was added after the plan was locked (section 18). The rule was written because of the same difference in earlier samples, and its reason was a guess, which the audit doesn't bear out. So the result doesn't count as passed.
+The reports of the check say "PASSED" and "0 wrong", and the message of the tag `anytone-rdt-d578uv-check-result` says "passed". That is so because the check used a rule that was added after the plan was locked (section 18). The rule was written because of the same difference in earlier samples, and its reason was a guess then. So the result doesn't count as passed.
+
+**Why the two values differ** was found out afterwards, with samples made for it (section 21, `tick.md`): the script that made the samples removed the tick itself. It pressed Tab twice before it took the picture, and the CPS clears this box in the window as soon as the focus leaves a frequency field, if the two frequencies of the channel are different. The window had the tick when it was opened, as the file has it. This explains the difference. It doesn't change the result of the check, because the plan makes that picture the judge, and the reason was only found after the samples were opened.
 
 ## The claim
 
 Files saved by the three CPS builds in `sources.md`, for the model D578UV, with the options that were tried, are read rightly by the frozen decoder (`decode.py` with `layout.json`), for the fields that the held-back check compared, and for the values and numbers of records that were tried in the held-back samples.
 
-One field is taken out of this in part: **Channel: Talk Around(Simplex)** is read rightly as the file and the export have it, but what the window shows for it isn't settled (see below).
+One field is taken out of this in part: **Channel: Talk Around(Simplex)** is read rightly as the file and the export have it. The window can show it otherwise: always if Reverse is `On` as well, and after the focus has left a frequency field, if the two frequencies are different (section 21).
 
 The held-back check ran once, on the second set of held-back samples, with the files that the tag `anytone-rdt-d578uv-layout-frozen-2` has. The reports are `check-result-main.txt`, `-second.txt` and `-control.txt`:
 
@@ -40,7 +42,7 @@ The column "Wrong" is what the reports have, with the rule of section 18. Withou
 - A long key that is greyed out is expected as the window shows it (section 13).
 - Where the window and the export differ, each is compared with its own part of the decoder's output (section 16).
 - **The two values that differ** are both of Channel: Talk Around(Simplex), line 1, in `fresh-random-14` (picture `fresh-random-14-30`) and `fresh-random-20` (picture `fresh-random-20-30`). File and export have `On`, the picture of the window that was opened again has no tick. By the plan and section 16 the picture is the judge, so these two values are wrong. The check took the picture before OK instead, by section 18.
-  Section 18 supposes that the field changed before the picture was taken. The record only says that the field looked as before OK, so this is an inference. The audit found a pattern: in all samples of the main build the tick is missing in 4 of 8 opened channels whose two frequencies are more than 47.4 MHz apart, and in none of the 65 others. Perhaps the CPS shows this box differently for such channels. More samples are being made to find out. Nothing is claimed about what the window shows there.
+  Section 18 supposes that the field changed before the picture was taken. The record only says that the field looked as before OK, so this is an inference. The samples made later bear it out (section 21).
 - One number of `fresh-random-03` was drawn again, because the CPS refuses it (section 19), and eleven samples take a later seed than the first one (section 20).
 
 ## Fields without a result
