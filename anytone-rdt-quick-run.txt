@@ -1,4 +1,6 @@
 # what to do in this run: key and step
-d878uv-400 trynew
-d890uv-105 make
-maverick-105 make
+d878uv-400 make
+d878uv-306 make
+d878uvii-400 make
+d878uvii-308 make
+d168uv-105 make

@@ -15,6 +15,7 @@ class Job:
     def fresh(s, new=False):
         if s.c: s.c.close()
         s.c = Q.Quick(s.m['program'], s.view + '\\pictures') if not s.c else (s.c.start(), s.c)[1]
+        s.c.nonew = s.key.startswith('d878uv')      # not d878s-303, whose New works
         if new: s.c.new(f'{s.tmp}\\scratch-{time.time_ns()}.rdt')
     def attempt(s, name, f):
         """two tries, each with the CPS started anew when the first one failed"""
@@ -87,6 +88,8 @@ class Job:
         for f in sorted(os.listdir(d + '\\out')):
             if f.lower().endswith('.csv'): lists[os.path.splitext(f)[0]] = Q.read(f'{d}\\out\\{f}')
         if kind == 'new': s.export = d + '\\out'; s.heads = {n: (r[0], r[1:]) for n, r in lists.items() if r}
+        if not data and hasattr(s, 'first'): s.note('lists with another number of lines than in new', {n: (s.first.get(n), len(r) - 1) for n, r in lists.items() if s.first.get(n) != len(r) - 1})
+        if kind == 'new': s.first = {n: len(r) - 1 for n, r in lists.items()}
         differs = s.back(rows, d + '\\out') if data else []; counts = {n: len(r) - 1 for n, r in lists.items()}
         record = dict(file=name + '.rdt', key=s.key, **a, made=how + (', then the lists under entered were imported' if data else ''), entered={n: [s.heads[n][0]] + r for n, r in rows.items()} if data else {}, notes=notes, said=said, asked=[x[:60] for x in asked], came_back=lists, lines=counts, differs=differs, saved_again=b, saved_again_same=a == b, options=s.ticks, title=s.title, machine=s.m)
         for sub in ('exports', 'records', 'opened'): os.makedirs(f'{s.samples}\\{sub}', exist_ok=True)
@@ -103,9 +106,9 @@ class Job:
     def make(s):
         s.title, s.ticks = '', {}; s.attempt('settings', s.settings); s.attempt('new', lambda: s.file('new'))
         if not hasattr(s, 'heads'): return
+        if s.key == 'd168uv-105': s.attempt('new-none', s.none); s.attempt('options again', s.ticked)      # before anything is imported: File, New leaves the lines of four lists, even after a new start
         for kind in ('small', 'more'):
             todo = [L.lines(s.heads, kind, 'VHF' in s.title)]; todo.append(L.fewer(*todo[0])); todo[0] = L.without_refused(*todo[0]) if s.key in ('d890uv-105', 'maverick-105') else todo[0]; s.attempt(kind, lambda: s.file(kind, todo.pop(0)))
-        if s.key == 'd168uv-105': s.attempt('new-none', s.none)
         s.attempt('windows', s.windows); s.attempt('import window', s.import_window); s.attempt('model', s.model); shutil.copytree(s.view + '\\pictures', s.samples + '\\pictures', dirs_exist_ok=True)
     def trynew(s):
         """does File, New clear the codeplug in a CPS that says nothing about it? By whole files: is what is saved after New the same as what the CPS starts with?"""
@@ -123,6 +126,7 @@ class Job:
         s.fresh(); w = s.c.look('options-before', '/Tool/Options'); s.c.boxes(w, False); s.c.keep('options-none'); s.c.button(w, 'OK'); s.c.settled(); before = s.ticks, s.title, s.heads, s.export
         try: s.settings(); s.file('new-none')
         finally: s.ticks, s.title, s.heads, s.export = before
+    def ticked(s): s.fresh(); w = s.c.look('options-again', '/Tool/Options'); s.c.boxes(w, True); s.c.keep('options-all'); s.c.button(w, 'OK'); s.c.settled(); s.note('ticks after new-none', s.ticks)
     def windows(s):
         """opens every item of the tree once in a new codeplug, and the first line of its list, for a picture. Local Information opens the port, so exactly one item has to look like it, or nothing is clicked"""
         done = getattr(s, 'seen', set()); s.seen = done; s.fresh(True); c = s.c; nodes = c.nodes(); by = dict(nodes); looks = {p: c.label(h) for p, h in nodes}
