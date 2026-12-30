@@ -1,0 +1,38 @@
+role reader
+ok   every tool that this test uses
+ok   a search finds what is there
+ok   the bundle is that of the role, and complete
+ok   absent: a way to change the bundle
+ok   /work can be written
+ok   python3, git, pdftotext and pdftoppm work
+ok   absent: home folders, Windows drives, optional software
+ok   absent: AnyTone material outside the bundle and the relay
+ok   absent: the CPS, its installer or its packages
+ok   absent: the private key
+ok   absent: the relay
+ok   absent: the generator
+ok   node and a C compiler work
+ok   absent: programs that read codeplugs, outside the copy of RadioFoundry
+ok   absent: notes, instructions for sessions
+ok   the copy of RadioFoundry
+ok   absent: its history
+ok   absent: its history in what the author made
+ok   absent: AnyTone in the names of its files
+ok   absent: AnyTone in its files
+ok   absent: other .rdt files in it, but for one list of extensions
+ok   absent: the check
+ok   absent: held-back samples
+ok   absent: a network card besides the local one
+ok   absent: a web page
+ok   absent: a git server
+ok   absent: other programs of the PC
+ok   absent: variables from outside, in any process
+ok   absent: the real token
+ok   the gateway refuses web search
+ok   the gateway refuses a key given twice
+ok   the gateway refuses MCP servers
+ok   the gateway refuses documents by link
+ok   the gateway refuses other paths
+ok   the gateway reaches the model API (401: no token was sent)
+PASS
+SHA-256 of the bundle's SHA256SUMS: 610b66b5a282a3b78b8e6e1ea2dfe22b16e46763c592a5e1daf370b62fa036e7

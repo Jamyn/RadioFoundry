@@ -33,7 +33,9 @@ reader) no 'the relay' '[ -e /relay ]'; no 'the generator' 'found -name "anytone
   no 'programs that read codeplugs, outside the copy of RadioFoundry' 'find / \( -path /proc -o -path /sys -o -path /dev -o -path /bundle/radiofoundry -o -path /work \) -prune -o \( -iname "*dmrconf*" -o -iname "*qdmr*" -o -iname "*chirp*" -o -iname "*editcp*" -o -iname "*codeplug*" -o -iname "*opengd77*" -o -iname "*webcps*" \) -print 2>/dev/null | grep -q .'
   no 'notes, instructions for sessions' 'found -name CLAUDE.md -o -name "START.md" -o -name CLEAN-FORMATS.md -o -name .remember'
   ok 'the copy of RadioFoundry' '[ -s /bundle/radiofoundry/site/static/js/codeplug/open.js ]'
-  no 'its history' 'found -name .git -o -name "*.git"'
+  no 'its history' 'found -path /work -prune -false -o -name .git -o -name "*.git"'
+  # the author may keep a repository of its own in /work, to make the patch with; the commit that the copy was taken from isn't in it
+  no 'its history in what the author made' 'find /work \( -name .git -o -name "*.git" \) -prune -print 2>/dev/null | while read -r d; do git --git-dir="$d" cat-file -e 2483f4d95751021bd58f127d80553638598faade 2>/dev/null && echo found; done | grep -q .'
   no 'AnyTone in the names of its files' 'find /bundle/radiofoundry | grep -iE "anytone|d578|d868|d878|d168|6x2"'
   no 'AnyTone in its files' 'grep -raliE "anytone|d578|d868|d878|d168|6x2" /bundle/radiofoundry'
   no 'other .rdt files in it, but for one list of extensions' 'grep -raiE "\.rdt|[^a-z]rdt[^a-z]" /bundle/radiofoundry | grep -v "/flasher/backup.js:const CODEPLUG_EXT = "'
