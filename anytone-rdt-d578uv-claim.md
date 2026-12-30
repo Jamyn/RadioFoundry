@@ -7,13 +7,17 @@ The files are named without their common beginning `anytone-rdt-d578uv-` here. "
 
 ## The result
 
-**By the locked plan the held-back check is not passed.** In the 36 held-back samples of the main build, two values differ from what a window of the CPS shows. Both are the tick of one box, Channel: Talk Around(Simplex). For both, the file and the CPS's own export have the value that the decoder gives. No value of an export differs in any build, and in the 12 samples of the second and of the control build nothing differs at all.
+**By the locked plan the held-back check is not passed.** In the 36 held-back samples of the main build, two values differ from what an opened window of the CPS shows. Both are the tick of one box, Channel: Talk Around(Simplex). For both, the file and the CPS's own export have the value that the decoder gives. No value of an export differs in any build, and in the 12 samples of the second and of the control build nothing differs in the exports and the opened windows.
+
+**In windows that weren't opened, more would differ.** The held-back samples of the main build have 1,108 channels with Talk Around(Simplex) and Reverse both `On`, those of the second and of the control build 362 each. For them the check expected a tick in the window, by a rule made from the export, and counted the decoder's tick as right. The samples made later show that the CPS never shows that tick (section 21). So these values are right for the file and the export, and wrong for the window.
 
 The reports of the check say "PASSED" and "0 wrong", and the message of the tag `anytone-rdt-d578uv-check-result` says "passed". That is so because the check used a rule that was added after the plan was locked (section 18). The rule was written because of the same difference in earlier samples, and its reason was a guess then. So the result doesn't count as passed.
 
 **Why the two values differ** was found out afterwards, with samples made for it (section 21, `tick.md`): the script that made the samples removed the tick itself. It pressed Tab twice before it took the picture, and the CPS clears this box in the window as soon as the focus leaves a frequency field, if the two frequencies of the channel are different. The window had the tick when it was opened, as the file has it. This explains the difference. It doesn't change the result of the check, because the plan makes that picture the judge, and the reason was only found after the samples were opened.
 
-## The claim
+## What the evidence shows
+
+The plan allows a claim only if the check is passed, and has no sentence for a check that isn't. So what follows isn't the claim that the plan provides for. It is a weaker statement about what was seen: every cell of the exports of the held-back samples agrees with the decoder, and the two values that differ have a reason that isn't the decoder's. A passed check would need a third set of held-back samples, with the rule for this box locked before (section 22).
 
 Files saved by the three CPS builds in `sources.md`, for the model D578UV, with the options that were tried, are read rightly by the frozen decoder (`decode.py` with `layout.json`), for the fields that the held-back check compared, and for the values and numbers of records that were tried in the held-back samples.
 
@@ -31,9 +35,9 @@ The 12 samples of the second and of the control build are the same files as 12 o
 
 The column "Wrong" is what the reports have, with the rule of section 18. Without it the main build has 2.
 
-**What the values were compared with**, in the main build, counted before the unknown ones are taken off: 341,355 are cells of exports. 271,511 are fields of a line in the words of the window, which a rule makes from the same line of the export; where the window of the line was opened again, the rule was compared with the picture too. 1,901 are fields of a line that come from its window, and 14,596 are fields that are there once. So about four tenths of the number are the same cells once more, in other words.
+**What the values were compared with**, in the main build, counted before the unknown ones are taken off: 341,355 are cells of exports. 271,511 are fields of a line in the words of the window, which a rule makes from the same line of the export; where the window of the line was opened again, the rule was compared with the picture too. 1,901 are fields of a line that come from its window, and 14,596 are fields that are there once. So about four tenths of the number are the same cells once more, in other words. The rest of the 661,444 values are mostly places of lines, members of lists and numbers of records.
 
-## What belongs to the claim
+## What belongs to it
 
 - **It is the second attempt.** The first set of held-back samples was opened after the first freeze, but its table of expected values couldn't be made, and the check wasn't run on it. That set became open samples, the layout, the decoder and the check were corrected with it, all were frozen again, and a second set with new seeds was made (section 17, `later.md`).
 - Open samples were added twice after the first round of the derivation (sections 11 and 12).

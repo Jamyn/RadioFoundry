@@ -1,0 +1,101 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 The RadioFoundry Authors
+
+$ anytone-rdt-d578uv-audit-2.py BUNDLE REPOSITORY WORK 21ae263 --table WORK/expected-main.jsonl looks signed boxes older
+== looks ==
+  2608 looks, 1304 pairs of the two runners; 11750 readings that the two rules can be tested with: 10726 with On in the export, 1024 with Off
+  of those with On:
+      750 Reverse On: never ticked, 14 channels, by type [3, 3, 3, 5]
+      444 the same frequency twice: always ticked, 14 channels, by type [1, 2, 5, 6]
+     3660 two frequencies, a frequency field was left: never ticked, 179 channels, by type [23, 23, 39, 94]
+     5872 two frequencies, none was left: always ticked, 191 channels, by type [27, 27, 43, 94]
+  windows in which the steps set fields: 102 the same as the export, 0 otherwise; 40 have two frequencies or Reverse. The table does not say what was done in them, so they test nothing
+  different distances at which the tick went away: 29; the smallest is the step of a 12.5 kHz raster: True
+  readings that another rule gets wrong:
+     4410 the export alone
+      542 without the rule for Reverse
+     3660 without the rule for the frequencies
+     1596 only more than 47.4 MHz apart
+      162 also with the same frequency twice
+     1842 on entering a frequency field
+       24 only on leaving Receive Frequency
+       12 not on leaving Correct Frequency[Hz]
+       48 comes back once the focus is elsewhere
+== signed ==
+  the table has 2608 looks, from the signed runs {'run-52656162844': 620, 'run-52670542522': 1652, 'run-52681189570': 336}
+  run-52656162844: 620 looks, 0 of them not in the table: {}; the two rules on these: 0 readings, 0 otherwise
+  run-52670542522: 1860 looks, 0 of them not in the table: {}; the two rules on these: 0 readings, 0 otherwise
+  run-52681189570: 336 looks, 0 of them not in the table: {}; the two rules on these: 0 readings, 0 otherwise
+  main: 26 samples, 26 signed as the same on two runners; not the same as the main build: 0; results in the signed tables: {'same': 28, 'failed': 4}
+  second: 22 samples, 22 signed as the same on two runners; not the same as the main build: 0; results in the signed tables: {'same': 24, 'failed': 4}
+  control: 22 samples, 22 signed as the same on two runners; not the same as the main build: 0; results in the signed tables: {'same': 24, 'failed': 4}
+  tick-01-a to -d against the older files: compared, 4
+== boxes ==
+  440 pictures of looks of tick-01-c and tick-07: tick and focus compared with the table
+== older ==
+  the pictures of channels whose export has the state for which the two rules say something:
+  opened again: {'open/main': 9, 'open/first-set/main': 31, 'held-back-2/main': 33, 'open/second': 6, 'open/control': 4, 'open/first-set/second': 9, 'open/first-set/control': 9, 'held-back-2/second': 9, 'held-back-2/control': 9}; in the other state: 1158 as the export, 0 otherwise
+  main build:   4 OTHERWISE THAN THE EXPORT: the focus is in Transmit Frequency: wanted-08-alias, picture 37; random-13, picture 30; fresh-random-14, picture 30; fresh-random-20, picture 30
+  main build:   4 as the export: the focus is still in Channel Name
+  main build:  51 as the export: the same frequency twice
+  main build:  14 as the export: the window opens on a tone
+  second and control build:   8 as the export: the focus is still in Channel Name
+  second and control build:  28 as the export: the same frequency twice
+  second and control build:  10 as the export: the window opens on a tone
+  with two different frequencies: the record has the box as before OK in 40 of 40, also where the picture differs
+  lines with On in both Talk Around(Simplex) and Reverse, opened again or not: {'open/main': 1171, 'open/first-set/main': 1191, 'held-back-2/main': 1108, 'open/first-set/second': 335, 'open/first-set/control': 335, 'held-back-2/second': 362, 'held-back-2/control': 362}
+== 0 differences in looks, signed, boxes, older ==
+exit 0
+
+$ anytone-rdt-d578uv-audit-2.py BUNDLE REPOSITORY WORK 21ae263 --table WORK/expected-main.jsonl both exports
+== both ==
+  lines of Channel in the held-back samples of the second set with On in both Talk Around(Simplex) and Reverse, for which the new samples have a window without a tick:
+    main: lines: 1108, samples: 36, the decoder gives a tick for the window: 1108, the window was opened again: 0, the table of expected values has a tick, by the rule from the export: 1108
+    second: lines: 362, samples: 12, the decoder gives a tick for the window: 362, the window was opened again: 0
+    control: lines: 362, samples: 12, the decoder gives a tick for the window: 362, the window was opened again: 0
+== exports ==
+  {'samples without an export': 1, 'samples': 25, 'lists': 600, 'lines of Channel': 1657, 'cells': 130717, 'cells of Channel': 86164, 'lists that the CPS exports empty': 50}; unknown cells: {'APRS, column 63': 25, 'Channel, column 28': 1657, 'HotKey_HotKey, column 6': 283, 'ScanList, column 5': 128}
+  the codeplug after OK against the one before:
+    tick-01-a-ok: 1 cells, 1 bytes differ; places in the decoder's output that differ: 2
+    tick-01-a-ok-after-1: 1 cells, 1 bytes differ; places in the decoder's output that differ: 2
+    tick-01-a-ok-at-once: 0 cells, the same file; places in the decoder's output that differ: 0
+    tick-01-b-ok: 1 cells, 17 bytes differ; places in the decoder's output that differ: 2
+    tick-01-b-ok-after-1: 1 cells, 17 bytes differ; places in the decoder's output that differ: 2
+    tick-01-b-ok-at-once: 0 cells, the file that the CPS writes when it opens and saves the older one; places in the decoder's output that differ: 0
+    tick-01-c-ok: 1 cells, 1 bytes differ; places in the decoder's output that differ: 2
+    tick-01-c-ok-after-1: 1 cells, 1 bytes differ; places in the decoder's output that differ: 2
+    tick-01-c-ok-at-once: 0 cells, the same file; places in the decoder's output that differ: 0
+    tick-01-d-ok: 1 cells, 1 bytes differ; places in the decoder's output that differ: 2
+    tick-01-d-ok-after-1: 1 cells, 1 bytes differ; places in the decoder's output that differ: 2
+    tick-01-d-ok-at-once: 0 cells, the same file; places in the decoder's output that differ: 0
+    tick-07-ok: 1 cells, 1 bytes differ; places in the decoder's output that differ: 2
+    tick-07-ok-after-1: 1 cells, 1 bytes differ; places in the decoder's output that differ: 2
+    tick-07-ok-at-once: 1 cells, 1 bytes differ; places in the decoder's output that differ: 2
+== 0 differences in both, exports ==
+exit 0
+
+$ anytone-rdt-d578uv-audit-2.py BUNDLE REPOSITORY WORK 21ae263 --table WORK/expected-main.jsonl reader history
+== reader ==
+  compare.txt: 57 fields of the editing model, 2123984 values, 0 different; 43 notes
+  places of the decoder's output that it names: 797: {'only the note cps_settings': 422, 'only another note': 95, 'taken over, all or in part': 103, 'as the window APRS': 177}
+  damaged files, seed 578: 3592: {'opens / decoder reads': 1741, 'refuses / decoder has notes': 137, 'refuses / decoder not asked': 1495, 'refuses / decoder reads': 194, 'refuses / decoder refuses': 25}
+  damaged files, seed 3: 3592: {'opens / decoder reads': 1728, 'refuses / decoder has notes': 124, 'refuses / decoder not asked': 1515, 'refuses / decoder reads': 198, 'refuses / decoder refuses': 27}
+  .rdt files in open/: 7544, 3827 of them different: {'main': 4202, 'control': 294, 'second': 1426, 'first-set/main': 36, 'first-set/control': 12, 'first-set/second': 12, 'opened-by-control': 781, 'opened-by-second': 781}
+  held-back samples of the second set among them: 0 of 36; samples about the tick: 3 of 17
+  channels in the exports of the different files: 59129 without the two VFO lines, 52764 of them within the first 1024 of a file, 8 files with more, 0 files without an export; compare.txt compares 73928 (with the stations of FM and AM Air)
+  reader.patch: 13 files; tests.txt: 355 passed, 0 failed, 2 skipped; a SHA-256 of the reader in compare.txt or tests.txt: False
+  tests in the new test file: 34, of them passed in tests.txt: 34
+  reviews that notes.md speaks of: 4; reports in reviews/: [six names of files, left out here]
+  files of the reader's comparison itself in the bundle: []
+== history ==
+  21ae263 is in the history of 0957711: True
+  files added 33, changed 18, others []
+  changed: .github/workflows/pilot.yml, attestations.txt, claim.md, compare.py, container/box.sh, container/bundle_auditor.py, container/check_box.sh, cps.py, deviations.md, jobs.py, known-material.md, later.md, make.py, pilot.py, run.txt, samples.py, test.py, win.py
+  of 20 frozen, locked or published files and 39 tables of hashes, changed: 0
+  deviations.md: 27 lines added, 1 taken out
+  later.md: 12 lines added, 1 taken out
+  known-material.md: 3 lines added, 2 taken out
+  attestations.txt: 13 lines added, 1 taken out
+  commits of the planner: 6; files: .github/workflows/pilot.yml, compare.py, cps.py, hashes-tick-control.tsv, hashes-tick-main.tsv, hashes-tick-second.tsv, jobs.py, looks.py, make.py, pilot.py, run.txt, samples.py, signed-tables/run-52656162844/anytone-rdt-d578uv-hashes-tick-control.tsv, signed-tables/run-52656162844/anytone-rdt-d578uv-hashes-tick-main.tsv, signed-tables/run-52656162844/anytone-rdt-d578uv-hashes-tick-second.tsv, signed-tables/run-52656162844/anytone-rdt-d578uv-tick-looks.tsv, signed-tables/run-52670542522/anytone-rdt-d578uv-hashes-tick-control.tsv, signed-tables/run-52670542522/anytone-rdt-d578uv-hashes-tick-main.tsv, signed-tables/run-52670542522/anytone-rdt-d578uv-hashes-tick-second.tsv, signed-tables/run-52670542522/anytone-rdt-d578uv-tick-looks.tsv, signed-tables/run-52681189570/anytone-rdt-d578uv-hashes-tick-control.tsv, signed-tables/run-52681189570/anytone-rdt-d578uv-hashes-tick-main.tsv, signed-tables/run-52681189570/anytone-rdt-d578uv-hashes-tick-second.tsv, signed-tables/run-52681189570/anytone-rdt-d578uv-tick-looks.tsv, test.py, tick-looks.tsv, tick.md, tick.py, win.py
+== 0 differences in reader, history ==
+exit 0
