@@ -69,12 +69,10 @@ class Looks:
         if not r: return 'none'
         return f'button {r[1]}' if r[1] else focus(p) or 'not told by the picture'
     def window(s, row):
-        """opens the window of a channel in the same way as Cps.open, but doesn't touch it, not even with the mouse. Lines further down are scrolled into view"""
-        c = s.m.c; W = s.C.W; c.node('Channel'); time.sleep(0.4); down = max(0, row - 30)
-        if down:
-            for _ in range(down): W.send(c.grid, 0x115, 1)
-            time.sleep(0.2)
-        c.line(row - down); w = c.popup(); title = W.text(w) if w else ''
+        """opens the window of a channel in the same way as Cps.open, but doesn't touch it, not even with the mouse. The list shows 41 lines: to one further down the arrow keys go, and it is the last line in view then"""
+        c = s.m.c; W = s.C.W; c.node('Channel'); time.sleep(0.4)
+        if row > 41: c.line(1, double=False); time.sleep(0.2); s.C.press('ctrl', 'home'); time.sleep(0.2); s.C.press('down', times=row - 1); time.sleep(0.4)
+        c.line(min(row, 41)); w = c.popup(); title = W.text(w) if w else ''
         if title != f'Channel Information Edit---{row}': raise s.C.Stop(f'the window of channel {row} did not open: {title!a}')
         c.opened.append(('channel', row)); return w
     def look(s, row, tabs=3, end='close', kind='look'):
@@ -124,8 +122,8 @@ class Looks:
     def at_ways(s, rows):
         """a try to prove a first explanation wrong: the window is opened anew for each way of going through its fields, or of only waiting, and closed without OK"""
         def click(l): return lambda w: s.m.c.at(w, *next((x + 60, y + 8) for x, c in T.WINDOWS['channel'].items() for y, t in c.items() if t == l))
-        name, rx, tx = map(click, ('Channel Name', 'Receive Frequency', 'Transmit Frequency')); tab = lambda w: s.C.press('tab'); back = lambda w: s.C.press('shift', 'tab')
-        ways = {'three seconds without a key': [lambda w: time.sleep(3)], 'click into Transmit Frequency': [tx], 'click into Transmit Frequency, click into Channel Name': [tx, name], 'click into Receive Frequency': [rx], 'click into Receive Frequency, click into Channel Name': [rx, name], 'Tab, Shift+Tab': [tab, back], 'two Tabs, two Shift+Tabs, three seconds': [tab, tab, back, back, lambda w: time.sleep(3)]}
+        name, rx, tx = map(click, ('Channel Name', 'Receive Frequency', 'Transmit Frequency')); other = click('Correct Frequency[Hz]'); tab = lambda w: s.C.press('tab')
+        ways = {'three seconds without a key': [lambda w: time.sleep(3)], 'click into Transmit Frequency': [tx], 'click into Transmit Frequency, click into Channel Name': [tx, name], 'click into Receive Frequency': [rx], 'click into Receive Frequency, click into Channel Name': [rx, name], 'click into Correct Frequency[Hz], click into Channel Name': [other, name], 'two Tabs, click into Channel Name, three seconds': [tab, tab, name, lambda w: time.sleep(3)]}
         s.new_start()
         for r in rows[::-1] if s.order == 'backward' else rows: [s.way(r, *q) for q in ways.items()]
     def way(s, row, name, does):
