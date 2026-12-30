@@ -1,5 +1,5 @@
-# The samples about the tick of Talk Around(Simplex) in the window Channel: all of them by the main build, and numbers 1 and 2 by the other two builds. Each on two runners in opposite order.
+# The samples about the tick of Talk Around(Simplex) that the run before couldn't make on both runners, and number 6, which is new. Each on two runners in opposite order.
 # kind  groups  of each group  jobs  build  build that opens the files afterwards
-tick all all 4 main none
-tick ids=tick-01-a,tick-01-b,tick-01-c,tick-01-d,tick-02 all 2 second none
-tick ids=tick-01-a,tick-01-b,tick-01-c,tick-01-d,tick-02 all 2 control none
+tick ids=tick-01-a,tick-01-c,tick-01-d,tick-02,tick-06 all 2 main none
+tick ids=tick-01-a,tick-01-c,tick-01-d,tick-02 all 2 second none
+tick ids=tick-01-a,tick-01-c,tick-01-d,tick-02 all 2 control none

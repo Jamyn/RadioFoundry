@@ -5,7 +5,7 @@ The first picture is made as soon as the window stands, before any key or click 
 import importlib, os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); G = importlib.import_module('anytone-rdt-d578uv-lists'); K = importlib.import_module('anytone-rdt-d578uv-choices'); T = importlib.import_module('anytone-rdt-d578uv-table')
 BOX = 'Talk Around(Simplex)'; X, Y = next((x, y) for x, c in T.WINDOWS['channel'].items() for y, l in c.items() if l == BOX)
-HEAD = ['sample', 'build', 'runner', 'number', 'look', 'channel', 'channel_type', 'receive', 'transmit', 'apart', 'entered', 'export', 'as_entered', 'looks_before_since_start', 'looks_before_in_all', 'channel_before', 'window_before', 'first', 'half_a_second_later', 'after_tab_1', 'after_tab_2', 'after_tab_3', 'focus_first', 'focus_after_tab_1', 'focus_after_tab_2', 'focus_after_tab_3', 'own_look', 'own_look_after', 'own_look_focus', 'closed_with']
+HEAD = ['sample', 'build', 'runner', 'number', 'look', 'channel', 'channel_type', 'receive', 'transmit', 'apart', 'other_settings', 'entered', 'export', 'as_entered', 'looks_before_since_start', 'looks_before_in_all', 'channel_before', 'window_before', 'first', 'half_a_second_later', 'after_tab_1', 'after_tab_2', 'after_tab_3', 'focus_first', 'focus_after_tab_1', 'focus_after_tab_2', 'focus_after_tab_3', 'own_look', 'own_look_after', 'own_look_focus', 'closed_with']
 COLUMN = {'Channel Type': 'Channel Type', 'Receive Frequency': 'Receive Frequency', 'Transmit Frequency': 'Transmit Frequency', BOX: BOX}
 def box(p, F):
     """what the box shows in a picture of the window. A box that can't be used is grey inside, with a grey mark and a grey label"""
@@ -38,7 +38,7 @@ def entered(steps, row):
             for l, v in st[4]:
                 if l in COLUMN: out[l] = ('Off', 'On')[v] if isinstance(v, bool) else K.CHOICES['channel'][l][v[0]] if isinstance(v, list) else v
     return out
-def apart(q): return f"{float(q['Transmit Frequency']) - float(q['Receive Frequency']):+.4f}".rstrip('0').rstrip('.') if q else ''
+def apart(q): return f"{float(q['Transmit Frequency']) - float(q['Receive Frequency']):+.4f}".rstrip('0').rstrip('.') if len({'Transmit Frequency', 'Receive Frequency'} & set(q)) == 2 else ''
 def export(folder):
     """{number: line} of the exported channels"""
     rows = G.read(folder + '\\Channel.CSV'); return {r[0]: dict(zip(rows[0], r)) for r in rows[1:]}
@@ -49,18 +49,18 @@ def others(rows, bad):
     """as many channels that had the tick in every picture, spread evenly over all of them"""
     good = sorted({r['channel'] for r in rows if r['look'] == 'look' and r['export'] == 'On'} - set(bad)); n = min(len(bad), len(good)); return [good[(2 * i + 1) * len(good) // (2 * n)] for i in range(n)]
 class Looks:
-    def __init__(s, m, C, F, build, order): s.m, s.C, s.F, s.build, s.order = m, C, F, build, order; s.rows, s.extra, s.said = [], [], []
+    def __init__(s, m, C, F, build, order): s.m, s.C, s.F, s.build, s.order = m, C, F, build, order; s.rows, s.extra, s.said = [], [], []; s.moved = False
     def begin(s, x): s.x = x; s.id = x['id']; s.rows, s.extra, s.said = [], [], []; s.cells = {}; s.count = {}; s.m.c.opened[:] = []
     def add(s, kind, row, shows, focus, closed, own=('', '', '')):
         """one look: shows and focus are lists for the first picture, the one half a second later, and those after each Tab"""
         old = s.m.c.opened[:-1]; name = lambda q: f'{q[0]} {q[1]}'; q = entered(s.x['steps'], row); before = [r for n, r in old if n == 'channel']; key = str(row); s.count[key] = s.count.get(key, 0) + 1; shows = (shows + [''] * 5)[:5]; focus = (focus + [''] * 4)[:4]
-        s.rows.append(dict(sample=s.id, build=s.build, runner=s.order, number=len(s.rows) + 1, look=kind, channel=row, channel_type=q.get('Channel Type', ''), receive=q.get('Receive Frequency', ''), transmit=q.get('Transmit Frequency', ''), apart=apart(q), entered=q.get(BOX, ''), export='', as_entered='', looks_before_since_start=before.count(row), looks_before_in_all=s.count[key] - 1,
-            channel_before=before[-1] if before else 'none', window_before=name(old[-1]) if old else 'none', **dict(zip(HEAD[17:22], shows)), **dict(zip(HEAD[22:26], focus)), **dict(zip(HEAD[26:29], own)), closed_with=closed))
+        s.rows.append(dict(sample=s.id, build=s.build, runner=s.order, number=len(s.rows) + 1, look=kind, channel=row, channel_type=q.get('Channel Type', ''), receive=q.get('Receive Frequency', ''), transmit=q.get('Transmit Frequency', ''), apart=apart(q), other_settings=s.x.get('other', {}).get(row, ''), entered=q.get(BOX, ''), export='', as_entered='', looks_before_since_start=before.count(row), looks_before_in_all=s.count[key] - 1,
+            channel_before=before[-1] if before else 'none', window_before=name(old[-1]) if old else 'none', **dict(zip(HEAD[HEAD.index('first'):], shows)), **dict(zip(HEAD[HEAD.index('focus_first'):], focus)), **dict(zip(HEAD[HEAD.index('own_look'):], own)), closed_with=closed))
     def exported(s, rows, folder):
-        """fills in what the export has, and whether the other three cells are as they were entered"""
+        """fills in what the export has, and whether the other three cells are as they were entered, as far as the steps give them"""
         s.cells = export(folder)
         for r in rows:
-            c = s.cells.get(str(r['channel'])); q = entered(s.x['steps'], r['channel']); r['export'] = c[BOX] if c else 'no such channel'; r['as_entered'] = 'yes' if c and all(c[k] == q.get(k) for k in COLUMN if k != BOX) else 'no'
+            c = s.cells.get(str(r['channel'])); q = entered(s.x['steps'], r['channel']); r['export'] = c[BOX] if c else 'no such channel'; r['as_entered'] = 'yes' if c and all(c[k] == q[k] for k in COLUMN if k != BOX and k in q) else 'no'
     # looks that the script makes by itself: when it sets fields and when it compares them
     def own(s, kind, row, p, after, closed): s.add(kind, row, [], [], closed, (box(p, s.F), after, s.focus(s.m.c.windows()[0], p)))
     def focus(s, w, p):
@@ -69,9 +69,11 @@ class Looks:
         if not r: return 'none'
         return f'button {r[1]}' if r[1] else focus(p) or 'not told by the picture'
     def window(s, row):
-        """opens the window of a channel in the same way as Cps.open, but doesn't touch it, not even with the mouse. The list shows 41 lines: to one further down the arrow keys go, and it is the last line in view then"""
+        """opens the window of a channel in the same way as Cps.open, but doesn't touch it, not even with the mouse. The list shows 41 lines: to one further down the arrow keys go, and it is the last line in view then. A list that was moved goes back to its first line for the others"""
         c = s.m.c; W = s.C.W; c.node('Channel'); time.sleep(0.4)
-        if row > 41: c.line(1, double=False); time.sleep(0.2); s.C.press('ctrl', 'home'); time.sleep(0.2); s.C.press('down', times=row - 1); time.sleep(0.4)
+        if row > 41 or s.moved: c.line(1, double=False); time.sleep(0.2); s.C.press('ctrl', 'home'); time.sleep(0.2)
+        if row > 41: s.C.press('down', times=row - 1); time.sleep(0.4)
+        s.moved = row > 41
         c.line(min(row, 41)); w = c.popup(); title = W.text(w) if w else ''
         if title != f'Channel Information Edit---{row}': raise s.C.Stop(f'the window of channel {row} did not open: {title!a}')
         c.opened.append(('channel', row)); return w
@@ -108,7 +110,7 @@ class Looks:
     # the plan of a sample
     def at_one(s, row, tab):
         """number 1: twice as the first window after a new start, three times more, a channel with Off, the first one again and OK. Then two more files: OK at once, and OK after so many Tabs"""
-        s.new_start(); s.look(row); s.new_start(); [s.look(row) for _ in range(4)]; off = next(int(n) for n, c in s.cells.items() if c[BOX] == 'Off' and entered(s.x['steps'], int(n))); s.look(off); s.look(row, end='ok'); s.keep('ok', [row])
+        s.new_start(); s.look(row); s.new_start(); [s.look(row) for _ in range(4)]; off = next(int(n) for n, c in s.cells.items() if c[BOX] == 'Off' and len(entered(s.x['steps'], int(n))) == len(COLUMN)); s.look(off); s.look(row, end='ok'); s.keep('ok', [row])
         for name, tabs in (('ok-at-once', 0), (f'ok-after-{tab}', tab)): s.new_start(); s.look(row, tabs, end='ok'); s.keep(name, [row])
     def at_all(s, rows, more):
         """number 2: each channel once, then once in the opposite order after a new start; the other runner the other way round. Then those without the tick at least once, and as many others, three times each"""
