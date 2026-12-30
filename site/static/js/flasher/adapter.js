@@ -15,6 +15,9 @@ export const CABLE_VIDS = [...CHIPS.keys()];
 // Adapters matched by exact VID/PID (0x1209 is the shared pid.codes VID, so AIOC matches its own PID only)
 const AIOC = { vid: 0x1209, pid: 0x7388 };
 export const CABLE_FILTERS = [...CABLE_VIDS.map((usbVendorId) => ({ usbVendorId })), { usbVendorId: AIOC.vid, usbProductId: AIOC.pid }];
+// A Web Serial port's getInfo() names an AIOC. Its firmware holds at most 512 bytes on the way to the radio and can lose
+// some when a longer write fills that buffer, so SerialStream.write paces what it sends there
+export const isAioc = (info) => info?.usbVendorId === AIOC.vid && info?.usbProductId === AIOC.pid;
 // Whether a vendor id's cables speak FTDI's protocol (WebUSB drives them itself, usbserial.js), under FTDI's own id or not
 export const isFtdi = (vid) => CHIPS.get(vid) === "FTDI";
 // the radio's own USB serial port (RadioFoundry, the stub and the open-firmware CPS all enumerate with it)

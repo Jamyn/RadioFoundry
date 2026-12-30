@@ -846,6 +846,9 @@ PASS_GUARD_MS = 10                      # quiet around the exit sequence the stu
 PASS_RATE_SLACK = 0.005                 # a whole-divisor rate this close to the cable's is left alone
 PASS_PACE = 0.96                        # while passing, the host feeds at most this share of the UARTs' rate
 PASS_CHUNK = 128                        # bytes per paced write: a burst at the cable's own rate stays in the FIFOs
+# The AIOC's USB ID. Its firmware holds at most 512 bytes on the way to the radio and can lose some when a longer write
+# fills that buffer, so send() paces what goes there (site/static/js/flasher/adapter.js isAioc)
+AIOC_ID = (0x1209, 0x7388)
 
 
 CLOCK_SPAN, CLOCK_SAMPLES = 0.3, 8
@@ -1055,6 +1058,7 @@ class Radio:
         self.slow = False               # --slow-cable: the boot ROM's greeting is answered ahead (wait_for_radio)
         self.passing = False            # the main SoC's stub passes the cable to the second SoC (pass_start)
         self.pass_pace = 0              # bit/s the host stays under while passing (send)
+        self.small_buffer = port_ids(port) == AIOC_ID   # every long frame is paced, not only while passing (send)
         self.max_payload = 0            # from HELLO
         # The flash may hold no complete firmware (nothing restarts the radio): an install erased or wrote in this
         # session, or the radio's own flash says so (app_committed). Never from a stub merely found running
@@ -1340,8 +1344,9 @@ class Radio:
 
     def send(self, frame):
         """A frame out. While the main SoC's stub passes the cable, in PASS_CHUNK pieces no faster than pass_pace: some
-        cable drivers keep 115200 when asked for the UARTs' 112500, and a long frame 2.3 % fast overflows the FIFOs."""
-        pace = self.pass_pace if self.passing else 0
+        cable drivers keep 115200 when asked for the UARTs' 112500, and a long frame 2.3 % fast overflows the FIFOs.
+        An adapter with a small buffer (AIOC_ID) gets the same at its own rate."""
+        pace = self.pass_pace if self.passing else self.rate() * PASS_PACE if self.small_buffer else 0
         if not pace or len(frame) <= PASS_CHUNK:
             self.port.write(frame)
             return
@@ -4280,6 +4285,14 @@ def self_test():
               "PASS at %d MHz: a long frame in pieces under %d bit/s (%s)" % (hz // 10**6, pace, sizes))
         r.pass_exit()
         check(fp.baudrate == 115200, "after PASS at %d MHz: 115200 again (%d)" % (hz // 10**6, fp.baudrate))
+    # An adapter with a small buffer: long frames in pieces without a pass too, at the port's own rate
+    sent = []
+    r = Radio(argparse.Namespace(baudrate=115200, write=lambda d: sent.append((time.monotonic(), len(d)))), log=quiet)
+    r.send(bytes(300))
+    r.small_buffer = True
+    r.send(bytes(300))
+    check([n for _, n in sent] == [300, 128, 128, 44] and sent[3][0] - sent[1][0] >= 256 * 10 / (115200 * PASS_PACE) * 0.95,
+          "an AIOC's long frames go out in pieces under the line rate, other cables' whole (%s)" % [n for _, n in sent])
     # The clock's samples with requests that leave late: the right clock or none, never another
     def clock_samples(mhz, n, out, back):
         at, t = [], 0.0
@@ -5288,21 +5301,25 @@ def debuglink_version(radio):
     return radio.rfoundry_answered, radio.rfoundry_version.get("board")
 
 
-def port_kind(port):
-    """"usb" for the radio's own USB serial port (RadioFoundry's USB ID, which the STM32 stub keeps), "cable" for a
-    programming cable, None when unknown (a network port, a test's stand-in)"""
+def port_ids(port):
+    """The USB (vendor, product) id behind a serial port, None when unknown (a network port, a test's stand-in)"""
     dev = getattr(port, "port", None)
     if not isinstance(dev, str) or "://" in dev:
         return None
     try:
         from serial.tools import list_ports
         real = os.path.realpath(dev)
-        p = next((p for p in list_ports.comports() if os.path.realpath(p.device) == real), None)
+        found = next((p for p in list_ports.comports() if os.path.realpath(p.device) == real), None)
     except (ImportError, OSError):
         return None
-    if p is None or p.vid is None:
-        return None
-    return "usb" if (p.vid, p.pid) == (0x1FC9, 0x0094) else "cable"
+    return None if found is None or found.vid is None else (found.vid, found.pid)
+
+
+def port_kind(port):
+    """"usb" for the radio's own USB serial port (RadioFoundry's USB ID, which the STM32 stub keeps), "cable" for a
+    programming cable, None when unknown (port_ids)"""
+    ids = port_ids(port)
+    return None if ids is None else "usb" if ids == (0x1FC9, 0x0094) else "cable"
 
 
 PORT_WHERE = {"usb": "the radio's USB port", "cable": "this programming cable (UART0, 115200 baud)", None: "this port"}
