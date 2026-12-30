@@ -29,7 +29,8 @@ class Third(M.Everything):
         out.append(soft('optional', 1, [('AM/FM Function', 'FM'), ('FM VFO/MEM', at(0)), ('FM Work Channel', at(r.randrange(fm))), ('FM Monitor', {'any': round(r.random(), 4)}), ('FM VFO/MEM', at(n // 2 % 2)), ('AM/FM Function', 'AM(B)' if kind == 'AM(B)' else 'AM(A)'), ('AM VFO/MEM', at(0)), ('AM Work Channel', at(r.randrange(am))), ('AmOffset', at(around(n, (0, 1)))), ('Am SqLevel', at(r.randrange(6))), ('AM VFO/MEM', at(around(n + 1, (0, 0, 1)))), ('AM/FM Function', kind)], 'AM/FM'))
         out.append(soft('optional', 1, [('Auto Shutdown', other('Power Save', 'Auto Shutdown', *(() if n % 5 == 0 else ('Off',)))), ('Auto Shutdown Type', {'any': round(r.random(), 4)})], 'Power Save'))
         for no in r.sample(range(1, 15), 2): out.append(soft('5tone', 1, [('Information ID NO.', str(no)), *[(l, s.instead('5tone', l)) for l in ('Information ID', 'Information Function Option')], ('Information Decoding Response', {'any': round(r.random(), 4)}), ('Information Function Name', s.name(7))]))
-        if n % 3: out.append(soft('alarm', 1, [('Analog Emergency Alarm', other('alarm', 'Analog Emergency Alarm', 'Both')), ('Analog Alarm Time[s]', [r.randrange(255), 255])]))      # with "Both" it is greyed out
+        if n % 3 and n not in (5, 14, 20): out.append(soft('alarm', 1, [('Analog Emergency Alarm', 'Alarm'), ('Analog Alarm Time[s]', [r.randrange(255), 255])]))      # with "Both" and "Transpond+Background" it is greyed out
+        else: out.append(soft('alarm', 1, [('Analog Emergency Alarm', other('alarm', 'Analog Emergency Alarm', 'Alarm'))]))
         return out
     def tables(s):
         """the tables inside windows. Half of the keys of Hot Key make a digital call with a text, since Content was the least seen of all"""

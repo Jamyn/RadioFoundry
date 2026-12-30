@@ -54,7 +54,7 @@ class Maker:
         c = s.c; t = time.time(); w = c.person(n); said = []
         if what == 'delete': c.shut(); C.press('delete'); time.sleep(0.5); c.free(); said += c.said()
         else:
-            for label, v in what: said += c.put(w, 'digital', label, v)
+            for label, v in what: said += c.put(w, 'digital', label, c.nth(w, 'digital', label, v['at']) if isinstance(v, dict) else v)
             open(f'{s.out}\\pictures\\{s.now}-entered-line-{n}.png', 'wb').write(png(c.picture(w))); said += c.ok(w)
         s.want = LONG.edited(s.want, ['long-line', n, what]); s.by_hand = {r[1] for r in s.want if what != 'delete' and int(r[0]) == n} | (getattr(s, 'by_hand', set()) & {r[1] for r in s.want}); s.took(f'line {n}', t); return dict(said=said)
     def long_after(s, name, folder):

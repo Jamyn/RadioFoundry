@@ -1,5 +1,3 @@
-# One more sample about the tick of Talk Around(Simplex): with Reverse, which took the tick away in tick-06, and with the settings that weren't tried yet. By all three builds, on two runners in opposite order.
+# Samples with a long Digital Contact List by the main build, on two runners in opposite order. The one that is edited follows, and those of the other builds.
 # kind  groups  of each group  jobs  build  build that opens the files afterwards
-tick ids=tick-07 all 1 main none
-tick ids=tick-07 all 1 second none
-tick ids=tick-07 all 1 control none
+long ids=long-030017,long-040000,long-050021,long-060001,long-065003,long-066007,long-070013,long-100000,long-150029,long-200000,long-300007,long-500000,long-500001,long-100003-filled all 1 main none

@@ -470,7 +470,15 @@ def p_long(c, n):
     p_make(c, 'longtry', '0of1', 'all', 'none', 'ids=longtry-' + n)
 def p_third(c, kind):
     """a try of the third set: one sample of a kind"""
-    p_make(c, 'thirdtry', '0of1', 'all', 'none', 'ids=thirdtry-' + kind)
+    if kind != 'keys': return p_make(c, 'thirdtry', '0of1', 'all', 'none', 'ids=thirdtry-' + kind)
+    M, P, m = prepared(c, 'keys'); m.clean(*m.bases['new'][:2]); c = m.c; g = M.GRIDS['keys']; steps = next(x for x in P.samples('thirdtry') if x['id'] == 'thirdtry-random')['steps']      # which contact each place of the window Contact Selection gives a hot key
+    def choose(first, few):
+        w = c.open('hotkey'); c.at(w, *g['tab']); time.sleep(0.3)
+        for k in range(1, 25):
+            y = g['y'] + 19 * (k - 1); i = first + k - 1
+            if k <= few: tried(c, f'{first}-{k}', lambda: (c.entry(w, g['x']['mode'], y, [0, 2]), c.entry(w, g['x']['call'], y, [2, 3]), c.entry(w, g['x']['object'], y, {'contact': i}))); say(first, k, 'place', i)
+        W.shot(f'{c.out}/keys-from-{first}.png'); c.at(w, g['x']['object'], g['y'], double=True); time.sleep(0.8); W.shot(f'{c.out}/contacts.png'); c.shut()
+    m.do_import(steps[1][1]); choose(1, 24); [m.step(*st) for st in steps if st[0] == 'window' and st[1] == 'contact']; choose(1, 24); choose(24, 12)
 def far_lines(c):
     """ways to open the window of a channel that isn't in view in the list: which window comes up"""
     M, P, m = prepared(c, 'lines'); m.clean(*m.bases['new'][:2]); m.do_import(P.samples('trial')[0]['steps'][0][1]); c = m.c; W = M.W
