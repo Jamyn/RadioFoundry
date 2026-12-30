@@ -37,6 +37,8 @@ jobs:
         run: ./anytone-rdt-quick-install.ps1 -Key ${{ matrix.key }} -Work "$env:RUNNER_TEMP\get" -Out "$env:RUNNER_TEMP\view"
       - name: Work the CPS
         timeout-minutes: 45
+        env:
+          QUICK_MINUTES: '40'
         run: python -I "$env:GITHUB_WORKSPACE\anytone-rdt-quick.py" "$env:RUNNER_TEMP\view\machine.json" "$env:RUNNER_TEMP\view" "$env:GITHUB_WORKSPACE\public" "$env:RUNNER_TEMP\samples" ${{ matrix.step }}; exit $LASTEXITCODE
       - name: Encrypt
         if: always()

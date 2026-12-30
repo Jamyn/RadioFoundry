@@ -28,7 +28,8 @@ class Maker:
         """rows: for each line {column, or several names of it: value}. A column that isn't there is noted and left out, one that nothing was given for keeps the value of a new codeplug"""
         head, old = s.heads[name]; places = {}
         for i, h in enumerate(head): places.setdefault(norm(h), i)
-        base = list(start or (old[0] if old else [''] * len(head))); base = (base + [''] * len(head))[:len(head)]; out = []; missing = set(); given = set()
+        if 'bchannel' not in places and 'achanneltxfrequency' in places and not head[places['achanneltxfrequency'] + 1].strip(): places['bchannel'] = places['achanneltxfrequency'] + 1      # a head without its name
+        width = len(old[0]) if old else len(head) - (not head[-1].strip()); base = list(start or (old[0] if old else [])); base = (base + [''] * width)[:width]; out = []; missing = set(); given = set()
         for r in rows:
             line = base[:]
             for k, v in r.items():
@@ -37,7 +38,7 @@ class Maker:
                 else: line[i] = str(v); given.add(i)
             out.append(line)
         for m in sorted(missing): s.notes.append(f'{name}: no column {m}')
-        s.notes += [f'{name}: nothing was given for column {i + 1}, {h!r}; it holds {base[i]!r}' for i, h in enumerate(head) if i not in given and name != s.have('channel')]
+        s.notes += [f'{name}: nothing was given for column {i + 1}, {h!r}; it holds {base[i]!r}' for i, h in enumerate(head) if i < width and i not in given and name != s.have('channel')]
         s.out[name] = out
     def channels(s, contacts, ids, scans, groups):
         n = 150 if s.more else 12; nos = list(range(1, 13))
@@ -52,15 +53,15 @@ class Maker:
                 if t < 2 and pool: c['ctcssdcsencode'] = pool.pop()
                 if t < 2 and pool: c['ctcssdcsdecode'] = pool.pop(); c['squelchmode'] = 'CTCSS/DCS'
             if kind != 'A':
-                g = contacts[i % len(contacts)]; c |= {'contact/contacttalkgroup': g[1], 'contactcalltype': g[2], 'contacttgdmrid': g[0], 'colorcode/rxcolorcode': cc[i % 16], 'slot': 1 + (i // 2) % 2, 'radioid': ids[i % len(ids)][1]}
+                g = contacts[i % len(contacts)]; c |= {'contact/contacttalkgroup': g[1], 'contactcalltype': g[2], 'contacttgdmrid': g[0], 'colorcode/rxcolorcode': cc[i % 16], 'txcc/txcolorcode': (cc[i % 16] + 3) % 16, 'slot': 1 + (i // 2) % 2, 'radioid': ids[i % len(ids)][1]}
                 c['receivegrouplist'] = groups[i % len(groups)] if i % 4 != 3 else 'None'
             c['busylocktxpermit'] = 'Off' if kind[0] == 'A' else 'Always'; c['scanlist'] = scans[i % len(scans)] if i % 3 == 0 else 'None'
             if s.more:
-                for k in ('pttprohibit', 'reverse', 'callconfirmation', 'talkaroundsimplex', 'workalone', 'aprsrx', 'smsconfirmation', 'excludechannelfromroaming'):
+                for k in ('pttprohibit', 'reverse', 'callconfirmation', 'talkaroundsimplex', 'workalone', 'aprsrx', 'smsconfirmation', 'excludechannelfromroaming', 'throughmode', 'slotsuit', 'autoscan', 'dataackdisable', 'ranging'):
                     if s.r.random() < 0.15: c[k] = '1' if s.start(k) in ('0', '1') else 'On'
             out.append(c)
         s.ch = {c['no']: c for c in out}; s.add(s.have('channel'), out)
-        s.unknown = [h for h in s.heads[s.have('channel')][0] if norm(h) not in {n for c in out for k in c for n in k.split('/')}]
+        s.unknown = [h for h in s.heads[s.have('channel')][0] if norm(h) not in {n for c in out for k in c for n in k.split('/')}]; s.notes = [x for x in s.notes if 'no column tx' not in x]
     def start(s, column):
         head, old = s.heads[s.have('channel')]; return next((old[0][i] for i, h in enumerate(head) if old and norm(h) == column), None)
     def members(s, nos): return ['|'.join(s.ch[n][k] for n in nos) for k in ('channelname', 'receivefrequency', 'transmitfrequency')]
@@ -99,20 +100,47 @@ class Maker:
         put(('analogaddressbook',), [{'no': i + 1, 'number': s.number(10 ** (3 + i % 6), 10 ** (4 + i % 6) - 1), 'name': s.word(TOOLS, 'BOOK', i + 1)[:15]} for i in range(11)], [''] * 5)
         put(('prefabricatedsms', 'predefinedsms'), [{'no': i + 1, 'text': 'MESSAGE ' + ' '.join(r.sample(BIRDS + TREES, 2 + i))[:80] + f' {i + 1}'} for i in range(10)], [''] * 5)
         put(('fm',), [{'no': i + 1, 'frequencymhz/frequency': s.once(lambda: f'{r.randrange(8810, 10790, 5) / 100:.2f}') + '0', 'scan': ('Add', 'Del')[i % 2]} for i in range(12)], [''] * 5)
-        put(('5toneencode',), [{'no': i + 1, 'encodeid': s.once(lambda: ''.join(r.sample('0123456789', 5))), 'encodestandard': ('ZVEI1', 'ZVEI2', 'CCIR1', 'EEA')[i % 4], 'timeofencodetonems': (70, 100, 40, 60)[i % 4], 'name': f'FIVE{i + 1:02}'} for i in range(14)], [''] * 6)
+        put(('5toneencode',), [{'no': i + 1, 'encodeid': s.once(lambda: ''.join(r.sample('0123456789', 5))), 'encodestandard/encodedecodestandard': ('ZVEI1', 'ZVEI2', 'CCIR1', 'EEA')[i % 4], 'timeofencodetonems': (70, 100, 40, 60)[i % 4], 'name': f'FIVE{i + 1:02}'} for i in range(14)], [''] * 6)
         put(('2toneencode',), [{'no': i + 1, '1sttonefrequencyhz': s.once(lambda: f'{r.randrange(3000, 30000, 7) / 10:.1f}'), '2ndtonefrequencyhz': s.once(lambda: f'{r.randrange(3000, 30000, 7) / 10:.1f}'), 'name': f'TWO{i + 1:02}'} for i in range(15)], [''] * 6)
         put(('dtmfencode',), [{'dtmfid/no': i + 1, 'dtmfencode': s.letters(3 + i % 9, '0123456789ABCD')} for i in range(16)], [''] * 4)
         put(('hotkeystate',), [{'no': i + 1, 'statecontent': s.word(INSTR, 'STATE', i + 1)} for i in range(17)], [''] * 4)
         put(('digitalcontactlist',), [{'no': i + 1, 'radioid/tgdmrid': s.number(1000001, 1999999), 'callsign/repeater': s.once(lambda: f'QQ{r.randint(0, 9)}{"".join(r.choices("ABCDEFGHJKLMNP", k=3))}'), 'name': f'{BIRDS[i % 36].title()} P{i + 1}', 'city': f'{TREES[i % 16].title()}ton {i + 1}', 'state/stateprov': f'Madeup {FRUITS[i % 12].title()} {i + 1}'[:16], 'country': f'{STONES[i % 12].title()}land {i + 1}', 'remarks': f'note {i + 1}', 'calltype': 'Private Call', 'callalert': ('None', 'Ring', 'Online Alert')[i % 3]} for i in range(41)], [''] * 12)
-        roam = [{'no': i + 1, 'receivefrequency': s.mhz(440, 450), 'transmitfrequency': s.mhz(430, 440), 'colorcode': (i * 5 + 3) % 16, 'slot': ('Slot1', 'Slot2')[i % 2], 'name': s.word(TOOLS, 'ROAM', i + 1)} for i in range(18)]
+        roam = [{'no': i + 1, 'receivefrequency': s.mhz(440, 450), 'transmitfrequency': s.mhz(430, 440), 'colorcode': (i * 5 + 3) % 16, 'slot': ('Slot1', 'Slot2')[i % 2], 'name': s.word(TOOLS, 'ROAM', i + 1)} for i in range(20)]
         put(('roamingchannel',), roam, [''] * 8)
         put(('roamingzone',), [{'no': i + 1, 'name': s.word(TREES, 'RZ', i + 1), 'roamingchannelmember': '|'.join(x['name'] for x in r.sample(roam, 2 + i))} for i in range(6)], [''] * 6)
         put(('amair',), [{'no': i + 1, 'frequencymhz/frequency': s.once(lambda: f'{r.randrange(11800, 13600, 5) / 100:.4f}'), 'scan': i % 2, 'name': s.word(STONES, 'AIR', i + 1)} for i in range(19)], [''] * 6)
         s.more_lists(put)
-    def more_lists(s, put): pass
+    def edit(s, names, changes):
+        """a list that always has the same lines: some values of its lines are changed. changes: for each line {column: value}"""
+        n = s.have(*names)
+        if not n or not s.heads[n][1]: s.notes.append(f'no list {names[0]}, or no line in it'); return
+        head, old = s.heads[n]; places = {}; rows = [r[:] for r in old]
+        for i, h in enumerate(head): places.setdefault(norm(h), i)
+        for r, c in zip(rows, changes):
+            for k, v in c.items():
+                if k not in places: s.notes.append(f'{n}: no column {k}')
+                elif places[k] < len(r): r[places[k]] = str(v)
+        s.out[n] = rows
+    def more_lists(s, put):
+        r = s.r
+        put(('autorepeateroffsetfrequencys',), [{'no': i + 1, 'offsetfrequency': s.mhz(0.1, 9.9)} for i in range(5)], [''] * 3)
+        put(('aesencryptioncode',), [{'id': i + 1, 'num': 256, 'aeskey': s.letters(64, '0123456789ABCDEF')} for i in range(3)], [''] * 4)
+        put(('arc4encryptioncode',), [{'id': i + 1, 'aeskey': s.letters(10, '0123456789ABCDEF')} for i in range(2)], [''] * 3)
+        call = lambda: s.once(lambda: f'QQ{r.randint(0, 9)}{"".join(r.choices("ABCDEFGHJKLMNP", k=3))}')
+        beacon = {'manualtxintervals': 7, 'latidegree': 12, 'latiminint': 34, 'latiminmark': 56, 'longtidegree': 98, 'longtiminint': 43, 'longtiminmark': 21, 'aprstg': s.number(20, 999999), 'yourcallsign': call(), 'yourssid': 9, 'enteryoursendingtext': 'MADE UP BEACON TEXT', 'slot1': 1, 'aprstg1': s.number(20, 999999), 'aprstg2': s.number(20, 999999)}
+        for i in range(1, 4): beacon |= {f'receivefilter{i}': 1, f'callsign{i}': call(), f'ssid{i}': 2 + i}
+        s.edit(('aprs',), [beacon])
+        s.edit(('gpsroaming',), [{'onoff': 1, 'zone': i, 'latitudedegree': 11 + 13 * i, 'longtitudedegree': 71 + 17 * i, 'latitudeminute': f'{10 + i}.00', 'latitudeminute1': f'{20 + i}.00', 'longtitudeminute': f'{30 + i}.00', 'longtitudeminute1': f'{40 + i}.00', 'radiusmeter': 1100 + 210 * i} for i in range(3)])
+        k = s.have('hotkeyhotkey')
+        if k and s.heads[k][1]: head, old = s.heads[k]; m = [norm(h) for h in head].index('menu'); s.edit(('hotkeyhotkey',), [{'menu': old[(i + 5) % len(old)][m]} for i in range(len(old))])
+        s.edit(('hotkeyquickcall',), [{'operationtype': 'Analog', 'callid': 1}])
+        s.edit(('alerttone',), [{f'{w}{a}{b}': 400 + 100 * a + 20 * b if w == 'freq' else 30 + 10 * a + 20 * b for a in range(1, 6) for b in range(1, 6) for w in ('freq', 'time')}])
+        s.edit(('optionalsetting',), [{'sql1': 3, 'sql2': 4, 'tot': 7, 'vox': 2, 'lightness': 1, 'miclevel': 1, 'startchar': 'MADE UP ONE', 'startchar2': 'MADE UP TWO', 'gpstextused': 'MADE UP PLACE'}])
 def lines(heads, kind, vhf):
     """(the lines of each list, what could not be placed)"""
     m = Maker(heads, kind, vhf); return m.make(), m.notes + [f'Channel: columns that keep the value of a new codeplug: {m.unknown}']
+RISKY = {'optionalsetting', 'alerttone', 'hotkeyhotkey', 'hotkeyquickcall', 'aprs', 'gpsroaming', 'aesencryptioncode', 'arc4encryptioncode', 'autorepeateroffsetfrequencys'}
+def fewer(data, notes): return {n: r for n, r in data.items() if norm(n) not in RISKY}, notes + ['made at the second try, without the lists that may have stopped the first one']
 def check(data):
     """rows that break the rules: a name twice in a list, or two lists of the same length"""
     bad = []; sizes = {}

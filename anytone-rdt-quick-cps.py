@@ -4,7 +4,7 @@
 import csv, importlib, os, re, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); C = importlib.import_module('anytone-rdt-d578uv-cps'); W, F, U = C.W, C.F, C.U; until, Stop = C.until, C.Stop
 ALLOWED = ('/File/New', '/File/Open', '/File/Save As', '/Model/Model Information', '/Tool/Import', '/Tool/Export', '/Tool/Options', '/Help/About')
-ANSWERS = [(r'data will be reset', 'OK'), (r'File has been modify', 'No'), (r'Export &?All', 'Yes'), (r'Import From File &?List', 'Yes')]      # questions that are known, with their answers. Boxes with only an OK are noted and closed
+ANSWERS = [(r'new version CPS', 'OK'), (r'Current Content have been changed', 'No'), (r'data will be reset', 'OK'), (r'File has been modify', 'No'), (r'Export &?All', 'Yes'), (r'Import From File &?List', 'Yes')]      # questions that are known, with their answers. Boxes with only an OK are noted and closed
 def sheet(rows, high=40):
     """pictures below each other, in columns, on one picture"""
     w, h = max(r.w for r in rows), max(r.h for r in rows); blank = b'\xff\0\xff'; cols = [rows[i:i + high] for i in range(0, len(rows), high)]; lines = []

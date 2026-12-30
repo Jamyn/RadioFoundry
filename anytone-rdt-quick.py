@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 The RadioFoundry Authors
-"""quick.py <machine.json> <view folder> <public folder> <samples folder> <step>: about, or look. The log is public: it gets names of steps, hashes and counts that this script made, and nothing that the CPS said or exported."""
-import hashlib, importlib, json, os, re, shutil, sys, threading, time, traceback
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); Q = importlib.import_module('anytone-rdt-quick-cps'); C, W, F, U = Q.C, Q.W, Q.F, Q.U
+"""quick.py <machine.json> <view folder> <public folder> <samples folder> <step>: about, look, or make (which also opens the windows of the tree). The log is public: it gets names of steps, hashes and counts that this script made, and nothing that the CPS said or exported."""
+import csv, hashlib, importlib, json, os, re, shutil, sys, threading, time, traceback
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); Q = importlib.import_module('anytone-rdt-quick-cps'); L = importlib.import_module('anytone-rdt-quick-lists'); C, W, F, U = Q.C, Q.W, Q.F, Q.U
 def digest(path): d = open(path, 'rb').read(); return dict(sha256=hashlib.sha256(d).hexdigest(), size=len(d))
 class Job:
     def __init__(s, machine, view, public, samples):
@@ -51,6 +51,86 @@ class Job:
         s.attempt('start', begin)
         if s.bad: return
         s.attempt('options', options); s.attempt('tree', lambda: s.note('tree items', s.c.tree_sheet('tree'))); s.attempt('new', new); s.attempt('import window', imports); s.attempt('model', model)
+    # making the files
+    def write(s, folder, export, data):
+        """the lines as CSV files with the heads of the CPS's own export, and a list of them like its own"""
+        os.makedirs(folder); lst = open(export + '\\all.LST', encoding='cp1252').read().splitlines()[1:]; keep = []
+        for x in lst:
+            m = re.match(r'\s*\d+\s*,\s*"([^"]+)"', x); n = m and os.path.splitext(m[1])[0]
+            if n not in data: continue
+            keep.append(x); head = open(f'{export}\\{m[1]}', encoding='cp1252', errors='replace', newline='').read().split('\n')[0].rstrip('\r')      # as it is: some heads aren't well formed
+            with open(f'{folder}\\{m[1]}', 'w', encoding='cp1252', newline='') as f: f.write(head + '\r\n'); csv.writer(f, quoting=csv.QUOTE_ALL, lineterminator='\r\n').writerows(data[n])
+        with open(folder + '\\all.LST', 'w', encoding='cp1252', newline='') as f: f.write(f'{len(keep)}\r\n' + ''.join(x + '\r\n' for x in keep))
+        if len(keep) != len(data): raise C.Stop('a list is not in the export')
+        return folder + '\\all.LST'
+    def back(s, data, folder):
+        """what came back otherwise than it was imported: list, line, column, imported, exported"""
+        out = []
+        for n, rows in data.items():
+            f = next(x for x in os.listdir(folder) if os.path.splitext(x)[0] == n); head, *got = Q.read(f'{folder}\\{f}')
+            if len(got) != len(rows): out.append([n, 'lines', '', len(rows), len(got)])
+            byno = {r[0]: r for r in got if r} if L.norm(head[0]) in ('no', 'dtmfid', 'key', 'id') else dict(enumerate(got))
+            for i, r in enumerate(rows):
+                g = byno.get(r[0]) if i not in byno else byno[i]
+                if g is None: out.append([n, r[0], '', 'line', 'missing']); continue
+                out += [[n, r[0], h or f'column {i + 1}', a, b] for i, (h, a, b) in enumerate(zip(head, r, g + [''] * len(r))) if a != b]
+        return out
+    def file(s, kind, data=None, few=False):
+        """makes one file, opens it after a new start, saves it again, exports it and writes its record"""
+        name = f'{s.key}-{kind}'; d = f'{s.tmp}\\{kind}-{time.time_ns()}'; os.makedirs(d); path = f'{d}\\{name}.rdt'; s.fresh(True); s.c.heard = []; notes = []; said = []
+        if data:
+            rows, notes = data; said = s.c.imports(s.write(d + '\\in', s.export, rows))
+        s.c.keep(f'{name}-entered'); s.c.save(path); a = digest(path)
+        s.fresh(True); s.c.load(path); s.c.keep(f'{name}-opened'); s.c.save(d + '\\again.rdt'); b = digest(d + '\\again.rdt'); s.c.exports(d + '\\out'); lists = {}
+        for f in sorted(os.listdir(d + '\\out')):
+            if f.lower().endswith('.csv'): lists[os.path.splitext(f)[0]] = Q.read(f'{d}\\out\\{f}')
+        if kind == 'new': s.export = d + '\\out'; s.heads = {n: (r[0], r[1:]) for n, r in lists.items() if r}
+        differs = s.back(rows, d + '\\out') if data else []; counts = {n: len(r) - 1 for n, r in lists.items()}
+        record = dict(file=name + '.rdt', key=s.key, **a, made='File, New' + (', then the lists under entered were imported' if data else ''), entered={n: [s.heads[n][0]] + r for n, r in rows.items()} if data else {}, notes=notes, said=said, came_back=lists, lines=counts, differs=differs, saved_again=b, saved_again_same=a == b, options=s.ticks, title=s.title, machine=s.m)
+        for sub in ('exports', 'records', 'opened'): os.makedirs(f'{s.samples}\\{sub}', exist_ok=True)
+        shutil.copy(path, s.samples); shutil.copytree(d + '\\out', f'{s.samples}\\exports\\{name}', dirs_exist_ok=True)
+        if a != b: shutil.copy(d + '\\again.rdt', f'{s.samples}\\opened\\{name}.rdt')
+        for to in (s.samples, s.view): os.makedirs(to + '\\records', exist_ok=True); json.dump(record, open(f'{to}\\records\\{name}.json', 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
+        s.show(d + '\\out', name)
+        row = [s.key, name + '.rdt', str(a['size']), a['sha256'], 'yes' if a == b else 'no', '; '.join(f'{n} {c}' for n, c in counts.items()), s.m['run'], str(len(differs))]
+        open(f'{s.public}/quick-{s.key}.tsv', 'a').write('\t'.join(row) + '\n'); s.tell(f'{name} {a["size"]} bytes, SHA-256 {a["sha256"]}, saved again: {"same" if a == b else "not the same"}, values that came back otherwise: {len(differs)}')
+    def settings(s):
+        """the title and which boxes of Tool > Options are ticked, from top to bottom"""
+        s.fresh(); s.title = W.text(s.c.main); s.c.tree_sheet('tree'); s.ticks = getattr(s.c, 'asked_annex', None) and {'asked at the first start': s.c.asked_annex} or {}
+        if '/Tool/Options' in s.c.ids: w = s.c.look('options', '/Tool/Options'); s.ticks['Tool > Options, boxes as (x, y, ticked)'] = s.c.boxes(w, None); s.c.shut()
+    def make(s):
+        s.title, s.ticks = '', {}; s.attempt('settings', s.settings); s.attempt('new', lambda: s.file('new'))
+        if not hasattr(s, 'heads'): return
+        for kind in ('small', 'more'):
+            todo = [L.lines(s.heads, kind, 'VHF' in s.title)]; todo.append(L.fewer(*todo[0])); s.attempt(kind, lambda: s.file(kind, todo.pop(0)))
+        if s.key == 'd168uv-105': s.attempt('new-none', s.none)
+        s.attempt('windows', s.windows); shutil.copytree(s.view + '\\pictures', s.samples + '\\pictures', dirs_exist_ok=True)
+    def none(s):
+        """the same as KEY-new with every box of Options empty"""
+        s.fresh(); w = s.c.look('options-before', '/Tool/Options'); s.c.boxes(w, False); s.c.keep('options-none'); s.c.button(w, 'OK'); s.c.settled(); before = s.ticks, s.title, s.heads, s.export
+        try: s.settings(); s.file('new-none')
+        finally: s.ticks, s.title, s.heads, s.export = before
+    def windows(s):
+        """opens every item of the tree once in a new codeplug, and the first line of its list, for a picture. Local Information opens the port, so its place and its look have to be as they are listed, or nothing is clicked"""
+        where = {r[0]: (tuple(map(int, r[1].split())), int(r[2]), r[3]) for r in csv.reader(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'anytone-rdt-quick-tree.tsv')), delimiter='\t') if r and r[0] != 'key'}
+        path, count, look = where[s.key]; done = getattr(s, 'seen', set()); s.seen = done; s.fresh(True); c = s.c; nodes = c.nodes(); by = dict(nodes)
+        if len(nodes) != count: raise C.Stop(f'the tree has {len(nodes)} items, not {count}')
+        c.refused = c.label(by[path]); found = hashlib.sha256(c.refused.rgb).hexdigest()
+        if found != look: raise C.Stop('Local Information looks otherwise than it is listed')
+        for p, h in nodes:
+            if p in done or p == path or any(q[:len(p)] == p and len(q) > len(p) for q in by) or len(p) > 3 and p[-1]: continue
+            done.add(p); name = 'window-' + '-'.join(map(str, p[1:])); s.note('item', p)
+            if c.label(h) == c.refused: continue
+            try:
+                y, _ = c.row(h); x0, _, x1, _ = W.rect(c.tree); depth = len(p) - 1
+                for x in (30 + 19 * depth, 12 + 19 * depth, 5 + 19 * depth):
+                    c.mouse(min(x0 + x, x1 - 10), y)
+                    if C.until(lambda: W.send(c.tree, 0x110A, 9, 0) == h or c.windows(), 1): break
+                w = C.until(lambda: next(iter(c.windows()), None), 1.2); time.sleep(0.4); W.shot(f'{s.view}/pictures/{name}.png')
+                if not w: c.line(1); w = C.until(lambda: next(iter(c.windows()), None), 2); time.sleep(0.4); w and W.shot(f'{s.view}/pictures/{name}-line-1.png')
+                s.note('   ', repr(W.text(w)) if w else 'no window'); c.asked() and s.note('    box', [W.text(k) for k in W.kids(c.asked())])
+                if not c.shut() or not c.alive(): raise C.Stop('a window stays open')
+            except Exception as e: s.note('    failed:', repr(e)); s.tell(f'{s.key} window {name}: failed'); s.fresh(True); c = s.c; by = dict(c.nodes()); return s.windows()
 def main():
     j = Job(*sys.argv[1:5]); step = sys.argv[5]; print('screen:', C.screen(1920, 1080))
     def late(): j.tell(f'{j.key} stopped by the clock'); W.shot(j.view + '/too-late.png'); j.c and j.c.p.kill(); os._exit(4)

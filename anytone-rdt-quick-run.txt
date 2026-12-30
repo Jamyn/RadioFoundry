@@ -1,5 +1,3 @@
 # what to do in this run: key and step
-d878uv-400 look
-gd168-107 look
-d168uv-105 about
-d578uv-122 about
+d878uv-400 make
+gd168-107 make
