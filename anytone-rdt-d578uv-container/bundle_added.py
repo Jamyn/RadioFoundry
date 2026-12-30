@@ -3,7 +3,7 @@
 # Copyright (c) 2026 The RadioFoundry Authors
 # bundle_added.py <old bundle> <key.pem> <samples folder> <TASK.md> <new folder> <branch or commit with the tables> KIND[,KIND] [FILE ...]
 # An open bundle again, as hard links, with open samples that were made later: added-KIND/<build>/{samples,exports,records,pictures}, for example KIND tick, long or rehearsal3. Their tables, <P>-hashes-KIND-<build>.tsv, and the FILEs are read from the named commit, or from this
-# branch if they are only here. A file is taken only if the table says "same" and it has that SHA-256. No sample of the third held-back set may be in it, and no script of the samples.
+# branch if they are only here. Texts that aren't named as a FILE stay as they are in the old bundle. A file is taken only if the table says "same" and it has that SHA-256. No sample of the third held-back set may be in it, and no script of the samples.
 # Samples of the first two sets are open since their checks. tick-01-c and -d are the same files as two of the second set.
 import collections,hashlib,os,pathlib,re,shutil,subprocess,sys,tarfile,tempfile
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import bundle as B
@@ -17,7 +17,7 @@ def main(old,key,samples,task,out,commit,kinds,*more):
     for n in sums:
         if n not in ('ROLE','TASK.md') and '/' in n: put(old/n,n)
     for n in [x for x in sums if '/' not in x and x.startswith(P+'-')]+[f'{P}-{m}' for m in more]:
-        d=text(n.removeprefix(P+'-')) if n.removeprefix(P+'-') in more or (REPO/n).exists() else (old/n).read_bytes(); (out/n).write_bytes(d); sums[n]=hashlib.sha256(d).hexdigest()
+        d=text(n.removeprefix(P+'-')) if n.removeprefix(P+'-') in more else (old/n).read_bytes(); (out/n).write_bytes(d); sums[n]=hashlib.sha256(d).hexdigest()
     for kind in kinds.split(','):
         if not re.fullmatch(r'[a-z0-9]+',kind) or re.search('held|third',kind): raise SystemExit(f'not an open kind: {kind}')
         for k in ('main','second','control'):
