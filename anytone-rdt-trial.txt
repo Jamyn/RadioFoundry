@@ -1,3 +1,14 @@
 # CPS to try, by their key in anytone-rdt-cps.tsv
-d878uv-400
-gd168-107
+d878uv-306
+d878uvii-400
+d878uvii-308
+d168uv-107
+d168uv-105
+d890uv-105
+d868uv-140
+d878s-303
+d578uv-122
+d578uv-116
+d578uv-105
+maverick-105
+at10g-303
