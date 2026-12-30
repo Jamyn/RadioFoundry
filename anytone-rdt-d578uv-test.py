@@ -390,7 +390,10 @@ class Samples(unittest.TestCase):
                 i = kinds.index('reopen'); s.assertEqual([st[3] for st in x['steps'][i:] if st[0] == 'menu'], ['Copy', 'Insert(Paste)'] * 3); s.assertEqual({st[1] for st in x['steps'][i:] if st[0] == 'menu'}, {'Channel', 'Contact/Talk Groups'}); s.assertEqual(kinds[-3:], ['far', 'window', 'again'])
             if kind == 'random':
                 last = next(st for st in x['steps'][::-1] if st[2:3] == ['AM/FM']); s.assertEqual([l for l, _ in last[4]][-1], 'AM/FM Function'); s.assertFalse(any(c.get('call') == [1, 3] and c.get('object') == {'at': 0} for st in x['steps'] if st[:2] == ['table', 'keys'] for _, c in st[2])); s.assertGreaterEqual(sum('content' in c for st in x['steps'] if st[:2] == ['table', 'keys'] for _, c in st[2]), 8); s.assertGreaterEqual(sum(st[:2] == ['window', '5tone'] for st in x['steps']), 3)
+            quick, codes = {}, any(st[:2] == ['window', 'dtmf'] for st in x['steps'])
             for st in x['steps']:
+                if st[:2] == ['table', 'quick']: quick = {n: q['type'][0] for n, q in st[2]}; s.assertTrue(codes or 1 not in quick.values(), x['id'])
+                if st[:2] == ['table', 'keys']: s.assertTrue(all(quick.get(q['object']['at']) for _, q in st[2] if q.get('call') == [1, 3] and 'object' in q), x['id'])
                 if st[0] == 'import': s.assertTrue(all(r[2][:1] == 'Q' for r in st[1].get('DigitalContactList', [])), x['id'])
         return Q
     def test_third(s):

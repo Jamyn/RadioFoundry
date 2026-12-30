@@ -470,7 +470,7 @@ def p_long(c, n):
     p_make(c, 'longtry', '0of1', 'all', 'none', 'ids=longtry-' + n)
 def p_third(c, kind):
     """a try of the third set: one sample of a kind"""
-    if kind != 'keys': return p_make(c, 'thirdtry', '0of1', 'all', 'none', 'ids=thirdtry-' + kind)
+    if kind != 'keys': return p_make(c, 'thirdtry', '0of1', 'all', 'none', 'ids=' + ','.join('thirdtry-' + k for k in dict(low=['edited', *(f'edited_{n}' for n in range(1, 5))], high=[f'edited_{n}' for n in range(5, 9)]).get(kind, [kind])))
     M, P, m = prepared(c, 'keys'); m.clean(*m.bases['new'][:2]); c = m.c; g = M.GRIDS['keys']; steps = next(x for x in P.samples('thirdtry') if x['id'] == 'thirdtry-random')['steps']      # which contact each place of the window Contact Selection gives a hot key
     def choose(first, few):
         w = c.open('hotkey'); c.at(w, *g['tab']); time.sleep(0.3)

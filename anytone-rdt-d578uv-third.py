@@ -59,7 +59,9 @@ def at_random(seed, n):
     return steps + [['again', 'channel', seed]]
 def edited(seed, n):
     """lists at random, some of the windows, saved and opened; then edits, a record inserted in both lists that offer it, and a channel changed"""
-    e = Third(seed, M.EUROPE, n); r = e.r; steps = e.lines(); w = e.windows(); steps += [w[i] for i in sorted(r.sample(range(len(w)), 14))]; steps += r.sample(e.tables()[:3], 1)
+    e = Third(seed, M.EUROPE, n); r = e.r; steps = e.lines(); w = e.windows(); steps += [w[i] for i in sorted(r.sample(range(len(w)), 14))]; tables = e.tables()[:3]; one = r.sample(tables, 1)[0]
+    calls = M.table('quick', *[(line, dict(q, type=[2 + line % 2, 4]) if q['type'] == [1, 4] else q) for line, q in tables[0][2]])      # 2Tone or 5Tone, which are imported, instead of DTMF, whose codes only the window has
+    steps += [calls] if one[1] == 'quick' else [calls, one] if one[1] == 'keys' else [one]      # an analog key has nothing to choose without a quick call
     edits = e.edits(r.randint(1, 30)); return steps + [['reopen'], *edits[:-1], *e.insert(), edits[-1], soft('channel', 1, [('Channel Name', e.name(16)), ('Color Code', str(r.randint(0, 15)))]), ['again', 'channel', seed]]
 def long_edits(seed, n):
     """edits of a long list after it was saved and opened: six lines taken out, one near the end, two on both sides of a part of the tree, one near the beginning and two anywhere; four changed, one of them in its name only; one entered where a line was taken out, and one added at the end"""
@@ -76,6 +78,6 @@ def rehearsal():
     """two of each kind, open samples"""
     return set_of('rehearsal3', lambda kind, n: f'D578UV third set, rehearsal, {kind}, {n}', (2, 9), (1, 2), [(110021, 'up', 'short', (), False), (36007, 'none', 'mixed', L.ALL_EMPTY, True)])
 def trial():
-    """tries, not samples: of each kind one"""
+    """tries, not samples: of each kind one, eight more that are edited, since these differ most, and one in another frequency mode"""
     q = lambda id, *s: S.sample('thirdtry', id, 'new', *s)
-    return [q('random', *at_random('D578UV third set, a try, random', 7)), q('edited', *edited('D578UV third set, a try, edited', 3)), q('long', *long('D578UV third set, a try, long', 1, 24007, 'none', 'mixed', L.ALL_EMPTY, False))]
+    return [*(q(f'edited_{n}', *edited(f'D578UV third set, a try, edited, {n}', n)) for n in range(1, 9)), q('random_5', *at_random('D578UV third set, a try, mode', 5)), q('random', *at_random('D578UV third set, a try, random', 7)), q('edited', *edited('D578UV third set, a try, edited', 3)), q('long', *long('D578UV third set, a try, long', 1, 24007, 'none', 'mixed', L.ALL_EMPTY, False))]
