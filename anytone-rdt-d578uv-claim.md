@@ -5,9 +5,17 @@
 
 The files are named without their common beginning `anytone-rdt-d578uv-` here. "Section" means a section of `deviations.md`.
 
+## The result
+
+**By the locked plan the held-back check is not passed.** In the 36 held-back samples of the main build, two values differ from what a window of the CPS shows. Both are the tick of one box, Channel: Talk Around(Simplex). For both, the file and the CPS's own export have the value that the decoder gives. No value of an export differs in any build, and in the 12 samples of the second and of the control build nothing differs at all.
+
+The reports of the check say "PASSED" and "0 wrong", and the message of the tag `anytone-rdt-d578uv-check-result` says "passed". That is so because the check used a rule that was added after the plan was locked (section 18). The rule was written because of the same difference in earlier samples, and its reason was a guess, which the audit doesn't bear out. So the result doesn't count as passed.
+
 ## The claim
 
-Files saved by the three CPS builds in `sources.md`, for the model D578UV, with the options that were tried, are read rightly by the frozen decoder (`decode.py` with `layout.json`), for the fields that the held-back check compared, and for the values and numbers of records that were tried.
+Files saved by the three CPS builds in `sources.md`, for the model D578UV, with the options that were tried, are read rightly by the frozen decoder (`decode.py` with `layout.json`), for the fields that the held-back check compared, and for the values and numbers of records that were tried in the held-back samples.
+
+One field is taken out of this in part: **Channel: Talk Around(Simplex)** is read rightly as the file and the export have it, but what the window shows for it isn't settled (see below).
 
 The held-back check ran once, on the second set of held-back samples, with the files that the tag `anytone-rdt-d578uv-layout-frozen-2` has. The reports are `check-result-main.txt`, `-second.txt` and `-control.txt`:
 
@@ -17,7 +25,11 @@ The held-back check ran once, on the second set of held-back samples, with the f
 | second | 12 | 215,009 | 0 | 1,831 | 19,869 |
 | control | 12 | 215,009 | 0 | 1,831 | 19,869 |
 
-The 12 samples of the second and of the control build are the same files as 12 of the main build, byte for byte.
+The 12 samples of the second and of the control build are the same files as 12 of the main build, byte for byte, so they add no new values.
+
+The column "Wrong" is what the reports have, with the rule of section 18. Without it the main build has 2.
+
+**What the values were compared with**, in the main build, counted before the unknown ones are taken off: 341,355 are cells of exports. 271,511 are fields of a line in the words of the window, which a rule makes from the same line of the export; where the window of the line was opened again, the rule was compared with the picture too. 1,901 are fields of a line that come from its window, and 14,596 are fields that are there once. So about four tenths of the number are the same cells once more, in other words.
 
 ## What belongs to the claim
 
@@ -27,8 +39,9 @@ The 12 samples of the second and of the control build are the same files as 12 o
 - **Encryption Code:** a key of fewer than four digits is filled up with zeros before it is compared. The file doesn't keep whether `432` or `0432` was typed (section 10).
 - A long key that is greyed out is expected as the window shows it (section 13).
 - Where the window and the export differ, each is compared with its own part of the decoder's output (section 16).
-- **Two pictures were set aside**, both for Channel: Talk Around(Simplex), in `fresh-random-14` and `fresh-random-20`, line 30, because the record shows that the field changed before the picture was taken (section 18).
-- One number of `fresh-random-03` was drawn again, because the CPS refuses it (section 19).
+- **The two values that differ** are both of Channel: Talk Around(Simplex), line 1, in `fresh-random-14` (picture `fresh-random-14-30`) and `fresh-random-20` (picture `fresh-random-20-30`). File and export have `On`, the picture of the window that was opened again has no tick. By the plan and section 16 the picture is the judge, so these two values are wrong. The check took the picture before OK instead, by section 18.
+  Section 18 supposes that the field changed before the picture was taken. The record only says that the field looked as before OK, so this is an inference. The audit found a pattern: in all samples of the main build the tick is missing in 4 of 8 opened channels whose two frequencies are more than 47.4 MHz apart, and in none of the 65 others. Perhaps the CPS shows this box differently for such channels. More samples are being made to find out. Nothing is claimed about what the window shows there.
+- One number of `fresh-random-03` was drawn again, because the CPS refuses it (section 19), and eleven samples take a later seed than the first one (section 20).
 
 ## Fields without a result
 
@@ -38,7 +51,7 @@ The 12 samples of the second and of the control build are the same files as 12 o
 
 In the second and the control build also: AM/FM: AM VFO/MEM, AM/FM Function, Am SqLevel, AmOffset. Alarm Setting: Analog Alarm Time[s]. Frequency Mode, with its number and range. Power Save: Auto Shutdown.
 
-**Unknown, not solved.** The layout says "unknown" for Other: Language and for column 63 of the APRS export. For other fields it says so under a condition that it names. All 492 conditions are in `layout.json` under `unknown_when`, and `output.md` has them in words. In the held-back samples of the main build this came up in:
+**Unknown, not solved.** The layout says "unknown" in every file for four places: Other: Language, and the columns 63 of the APRS export, 28 of Channel and 5 of ScanList. For other fields it says so under a condition that it names. All 492 conditions are in `layout.json` under `unknown_when`, and `output.md` has them in words. In the held-back samples of the main build this came up in:
 
 | Field | Values | Samples |
 |---|---|---|
@@ -51,9 +64,30 @@ In the second and the control build also: AM/FM: AM VFO/MEM, AM/FM Function, Am 
 | AM Air: Name | 1 | 1 |
 | Contact/Talk Groups: Call Alert | 1 | 1 |
 
+The conditions of those that aren't always unknown, as the layout has them, are these. HotKey_HotKey, column 6 (Call Object TG/DMR ID): a line whose number no channel has; the CPS exports something there that isn't in the file, and the same file was exported in different ways. Squelch Mode: everything but `Carrier` with CTCSS/DCS Decode `Off`. AM Air: Name: line 1, if the file has no record of it. Call Alert: `Ring` for a `Group Call` or `All Call`, `Online Alert` for an `All Call`.
+
 **Not compared**, because nothing that the CPS gave back shows the value. The reports name each field with its reason. Most of it are 13 fields of a channel that the export doesn't have. They were compared only for the channels whose window was opened again, and not for the other 4,631 of the main build: AES Digital Encryption, ARC4 Encryption Code, Analog APRS Report Freq, BT Hands Free, Compander, Custom Scrambler, Digital Encryption, Extend Encryption Type, Multiple key, Random key, SMS Forbid, Scrambler Set, TX Interrupt. The same goes for two fields of a scan list, Digi Group Hold Times and Digi Pri Hold Times.
 
-**Inserted records:** no held-back sample has one (section 19).
+Lines 4001 and 4002 of Channel (Channel VFO A and B) have fields that no picture of any sample shows. They are read like those of the other lines, which isn't shown by a sample.
+
+**Not looked at by the check**, though `output.md` describes them: `choice`, `list`, `missing_line` and `in_file` of a field that names a line of a list, `header`, `signature`, `unexplained`, the texts of `notes`, and the line 101 of FM and AM Air (`not_exported`). Nothing is claimed about these. The audit compared the headers: RadioIDList has four names in the CPS's export and three in the decoder's output, and HotKey_HotKey, RoamingZone and Zone differ in small things too.
+
+**Inserted records:** no held-back sample has one. In one of them, `fresh-edited-01`, an empty line of Channel was cut and inserted again, and the lines behind it moved (section 20).
+
+## How much the held-back samples cover
+
+| | Held-back samples, main build | The layout describes, from open samples |
+|---|---|---|
+| Channel | 46 to 211 lines | up to 4,002 |
+| Contact/Talk Groups | at most 149 lines | up to 10,000 |
+| Digital Contact List | at most 57 lines | up to 20,000 |
+| ScanList | at most 12 lines | up to 250 |
+| Zone | at most 24 lines | up to 250 |
+| ReceiveGroupCallList, RadioIDList | at most 20 lines | up to 250 |
+| Friends | at most 1 | up to 6 |
+| Frequency Mode | 2 modes | 14 |
+
+What goes beyond the middle column rests on the open samples, for which the layout was made. No held-back sample has a key of Encryption Code with fewer than four digits, so the rule for it wasn't needed there.
 
 ## Not claimed
 
