@@ -1,0 +1,134 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 The RadioFoundry Authors
+
+# anytone-rdt-d578uv-audit.py BUNDLE REPOSITORY WORK --readings FILE record exports keys eye: exit code 1
+== record ==
+  open/main: 4202 files, 4202 as in the table; 4079 rows signed as the same on two runners of one run, 123 put together from two signed runs, 0 where the signed tables show the SHA-256 of one runner only
+  open/second: 1426 files, 1426 as in the table; 1406 rows signed as the same on two runners of one run, 20 put together from two signed runs, 0 where the signed tables show the SHA-256 of one runner only
+  open/control: 294 files, 294 as in the table; 255 rows signed as the same on two runners of one run, 39 put together from two signed runs, 0 where the signed tables show the SHA-256 of one runner only
+  open/opened-by-second: 781 files, 781 as in the table; 1560 rows signed as the same on two runners of one run, 2 put together from two signed runs, 0 where the signed tables show the SHA-256 of one runner only
+  open/opened-by-control: 781 files, 781 as in the table; 1562 rows signed as the same on two runners of one run, 0 put together from two signed runs, 0 where the signed tables show the SHA-256 of one runner only
+  open/first-set/main: 36 files, 36 as in the table; 21 rows signed as the same on two runners of one run, 8 put together from two signed runs, 8 where the signed tables show the SHA-256 of one runner only
+  open/first-set/second: 12 files, 12 as in the table; 7 rows signed as the same on two runners of one run, 3 put together from two signed runs, 3 where the signed tables show the SHA-256 of one runner only
+  open/first-set/control: 12 files, 12 as in the table; 7 rows signed as the same on two runners of one run, 3 put together from two signed runs, 3 where the signed tables show the SHA-256 of one runner only
+  held-back-2/main: 37 files, 37 as in the table; 37 rows signed as the same on two runners of one run, 0 put together from two signed runs, 0 where the signed tables show the SHA-256 of one runner only
+  held-back-2/second: 13 files, 13 as in the table; 13 rows signed as the same on two runners of one run, 0 put together from two signed runs, 0 where the signed tables show the SHA-256 of one runner only
+  held-back-2/control: 13 files, 13 as in the table; 13 rows signed as the same on two runners of one run, 0 put together from two signed runs, 0 where the signed tables show the SHA-256 of one runner only
+  signed tables: 28, with the SHA-256 of the attestations: 28
+  commits with a good signature: 59
+  commits without a signature: 66
+  tags with a good signature: 11
+  changed after anytone-rdt-d578uv-plan-locked: 0 commits to 2 files
+  changed after anytone-rdt-d578uv-layout-frozen-2: 0 commits to 10 files
+== exports ==
+  main: 36 samples, 864 lists, 756 headers the same but for spaces and empty cells at the end, 335779 cells the same, 11846 members the same (5 of them name a line that is not there)
+    unknown cells: {'APRS, column 63': 36, 'Channel, column 28': 4719, 'HotKey_HotKey, column 6': 561, 'ScanList, column 5': 260}; of these headers not the same to the byte: {'HotKey_HotKey': 36, 'RoamingZone': 36, 'Zone': 36}
+  DIFFERS main RadioIDList the decoder gives another number of header cells, in 36 samples
+  second: 12 samples, 288 lists, 252 headers the same but for spaces and empty cells at the end, 108876 cells the same, 4632 members the same (5 of them name a line that is not there)
+    unknown cells: {'APRS, column 63': 12, 'Channel, column 28': 1525, 'HotKey_HotKey, column 6': 187, 'ScanList, column 5': 92}; of these headers not the same to the byte: {'HotKey_HotKey': 12, 'RoamingZone': 12, 'Zone': 12}
+  DIFFERS second RadioIDList the decoder gives another number of header cells, in 12 samples
+  control: 12 samples, 288 lists, 252 headers the same but for spaces and empty cells at the end, 108876 cells the same, 4632 members the same (5 of them name a line that is not there)
+    unknown cells: {'APRS, column 63': 12, 'Channel, column 28': 1525, 'HotKey_HotKey, column 6': 187, 'ScanList, column 5': 92}; of these headers not the same to the byte: {'HotKey_HotKey': 12, 'RoamingZone': 12, 'Zone': 12}
+  DIFFERS control RadioIDList the decoder gives another number of header cells, in 12 samples
+== keys ==
+  main: {'AES Encryption Code': 78, 'ARC4 Encryption Code': 83, 'Encryption Code': 77}; keys shorter than the number of digits: 0
+  second: {'AES Encryption Code': 20, 'ARC4 Encryption Code': 20, 'Encryption Code': 21}; keys shorter than the number of digits: 0
+  control: {'AES Encryption Code': 20, 'ARC4 Encryption Code': 20, 'Encryption Code': 21}; keys shorter than the number of digits: 0
+== eye ==
+  SHA-256 of the readings: 3a50b231381c2712a387fa9c0306c638e16fe97dbab64b3d2ca4a16f6bc3282c
+  unknown: fresh-edited-04-11, Language
+  63 pictures of 46 kinds of windows
+     14 APRS filter lines: on or off and call sign the same
+      1 a window of a line that is not there, and the decoder has none
+      0 friends beside those in the picture
+      1 the decoder says unknown
+    980 the same
+      1 the same as far as the box shows the text
+      5 the same but for letters that look alike or spaces
+  letters that look alike: fresh-random-05-78: Report Channel 3; fresh-random-10-78: Enter Your Sending Text; fresh-random-04-47: members by name; fresh-random-11-13: MEM Zone(A); fresh-random-24-67: Content
+  cut at the edge of the box: fresh-random-04-57: Zone
+== 3 differences in record, exports, keys, eye ==
+
+# anytone-rdt-d578uv-audit.py BUNDLE REPOSITORY WORK boxes talk edits: exit code 1
+== boxes ==
+  Every field needs a box of its own whose drawings go one to one with the texts of the decoder, in all pictures of its kind of window (main build; the pictures of the other two are the same files).
+  second: 1192 pictures, 1192 the same as in main
+  control: 1192 pictures, 1192 the same as in main
+  2386 pictures; 8 show the window of a line that the decoder does not have
+  to look at: aprs, APRS Map Icon: the best box has 6 texts with two drawings
+  to look at: channel, Talk Around(Simplex): no box fits
+  windows: 564 fields of 42 kinds, 21189 pairs of a text and a drawing, 562 fields have such a box; 3 fields have one text only
+  one text exchanged for another one of the same field, once for each of 559 fields: noticed for 521
+  table 2tone:table320, column 1: 288 cells, 105 texts; drawings with two texts 0, texts with two drawings 0
+  table 2tone:table320, column 2: 288 cells, 105 texts; drawings with two texts 0, texts with two drawings 0
+  table 2tone:table320, column 3: 288 cells, 4 texts; drawings with two texts 0, texts with two drawings 0
+  table 2tone:table320, column 4: 288 cells, 104 texts; drawings with two texts 0, texts with two drawings 0
+  table hotkey:table140, column 1: 96 cells, 4 texts; drawings with two texts 0, texts with two drawings 0
+  table hotkey:table140, column 2: 96 cells, 1 texts; drawings with two texts 0, texts with two drawings 0
+  table hotkey:table661, column 1: 5760 cells, 2 texts; drawings with two texts 0, texts with two drawings 0
+  table hotkey:table661, column 2: 5760 cells, 14 texts; drawings with two texts 0, texts with two drawings 0
+  table hotkey:table661, column 3: 5760 cells, 2 texts; drawings with two texts 0, texts with two drawings 0
+  table hotkey:table661, column 4: 5760 cells, 90 texts; drawings with two texts 0, texts with two drawings 0
+  table hotkey:table661, column 5: 5760 cells, 6 texts; drawings with two texts 0, texts with two drawings 0
+  unknown: {'channel: Squelch Mode': 2, 'contact: Call Alert': 1}
+== talk ==
+  Talk Around(Simplex) of every channel that was opened again, where this can be told apart (one of the two states of the export; in the other one all pictures agree), all samples of the main build: does its picture show what the export has?
+   15 the same  not more than that, one channel type
+   50 the same  not more than that, the other channel types
+    3 OTHERWISE the two frequencies more than 47.4 MHz apart, one channel type
+    1 OTHERWISE the two frequencies more than 47.4 MHz apart, the other channel types
+    4 the same  the two frequencies more than 47.4 MHz apart, the other channel types
+  the other state: 744 pictures the same as the export, 0 otherwise
+  otherwise: wanted-08-alias, picture 37, line 3, the record has it under same
+  otherwise: random-13, picture 30, line 1, the record has it under same
+  otherwise: fresh-random-14, picture 30, line 1, the record has it under same
+  otherwise: fresh-random-20, picture 30, line 1, the record has it under same
+  The check for the two samples of the second set, if the picture of the opened window counts as in the other cases:
+    fresh-random-14: the picture before OK shows the same as the export; the table expects the same as the export, by the rule for the export; wrong values with the table 0, with the picture 1
+    fresh-random-20: the picture before OK shows the same as the export; the table expects the same as the export, by the rule for the export; wrong values with the table 0, with the picture 1
+== edits ==
+  Insert(Paste) after a line of the same list was cut or copied, in the two sets that were held back (departure 19 says that no sample of the second set has this)
+  DIFFERS open/first-set/main edited-05 Channel line 4 is cut, then inserted at line 4; lines behind it that were imported and are exported: 165 moved by 1 ; the line that was cut or copied was there
+  DIFFERS held-back-2/main fresh-edited-01 Channel line 4 is cut, then inserted at line 3; lines behind it that were imported and are exported: 202 moved by 1 ; the line that was cut or copied was empty
+== 2 differences in boxes, talk, edits ==
+
+# anytone-rdt-d578uv-audit.py BUNDLE REPOSITORY WORK layout text check: exit code 0
+== layout ==
+  pairs single-...-a and -b: 532 differ, 8 are the same file, so this pair shows nothing about its field: AM_FM-AM_VFO_MEM; AM_FM-AmOffset; AM_FM-FM_Monitor; AM_FM-FM_VFO_MEM; GPS_Ranging-GPS_Roaming; Work_Mode-VF_MR_A; Work_Mode-VF_MR_B; channel-Radio_ID
+  {'sure': 533, 'fields with a sample whose file differs from both baselines': 526, 'likely': 1, 'unknown': 1}
+  called sure with fewer than two values seen, or without a named sample whose file is not a baseline: 8
+    HotKey_State: State Information (values seen: 763, samples named: 0, of them other than a baseline: 0)
+    HotKey_HotKey: Mode (values seen: 2, samples named: 0, of them other than a baseline: 0)
+    HotKey_HotKey: Menu (values seen: 14, samples named: 0, of them other than a baseline: 0)
+    HotKey_HotKey: Call Type (values seen: 3, samples named: 0, of them other than a baseline: 0)
+    HotKey_HotKey: Call Object (values seen: 147, samples named: 0, of them other than a baseline: 0)
+    HotKey_HotKey: Digi Call Type (values seen: 7, samples named: 0, of them other than a baseline: 0)
+    HotKey_HotKey: Content (values seen: 4, samples named: 0, of them other than a baseline: 0)
+    ContactTalkGroups: Call Alert (values seen: 4, samples named: 3, of them other than a baseline: 0)
+== text ==
+  A reader that knows nothing but the tables of layout.md (parts, lists, rows of choices), written by the auditor, reads the exported lists of the second set, main build.
+  files whose parts end exactly at the end of the file: 36 of 36
+  cells the same: 301111 {'5ToneEncode': 3365, '2ToneEncode': 1804, 'HotKey_State': 1158, 'Channel': 242342, 'RadioIDList': 1176, 'Zone': 5964, 'ScanList': 4420, 'AnalogAddressBook': 2430, 'ContactTalkGroups': 11409, 'DigitalContactList': 10900, 'PrefabricatedSMS': 1552, 'FM': 3438, 'ReceiveGroupCallList': 1704, 'RoamingChannel': 4542, 'RoamingZone': 672, 'AMAir': 2112, 'AutoRepeaterOffsetFrequencys': 77, 'DTMFEncode': 384, 'HotKey_HotKey': 1662}
+  cells that this reader leaves out: {'Channel, column 28': 4719, 'ContactTalkGroups, column 3': 5080, 'ScanList, column 5': 260, 'ContactTalkGroups, column 4': 1732, 'DigitalContactList, column 9': 783, 'AMAir, column 3': 704, 'DigitalContactList, column 8': 47, 'AutoRepeaterOffsetFrequencys, column 1': 77, 'DTMFEncode, column 1': 384, 'HotKey_HotKey, column 5': 96, 'HotKey_HotKey, column 6': 206, 'HotKey_HotKey, column 7': 96}
+  lines of an export that are not in the file: {'HotKey_HotKey': 658, 'AMAir': 1}
+== check ==
+  The comparison of -check.py gets the output of the decoder for the second set, main build, changed in one way. "passes" means that no value is called wrong.
+  what the table of expected values has for these samples: {'cells of exports': 341355, 'fields of a line, by a rule from the same line of the export': 271511, 'fields of a line, from its own window': 1901, 'fields that are there once': 14596}
+  different frequency modes in them: 2 of 14 in the layout
+  unchanged: 0 wrong, 661444 compared
+  passes       0 changed: a member is another line with the same cells
+  FAILS   265132 changed: "unknown" for every field of a line for which the layout names some condition (264111 wrong)
+  passes       0 changed: "unknown" in every column that the layout calls always unknown
+  passes   60567 changed: wrong values in the 13 fields of a channel and 2 of a scan list that only the window has, on every line whose window was not opened again
+  passes    6254 changed: missing_line and missing_member have another number
+  passes       0 changed: missing_lines is left out
+  passes   18729 changed: in_file is left out
+  passes  180881 changed: every number of a choice is null
+  passes   27127 changed: the number of the choice is another one where a field names a line of a list
+  passes   27127 changed: the name of the list is another one where a field names a line of a list
+  passes     792 changed: every header is another one, but for columns that have an unknown cell
+  passes      36 changed: another signature, nothing in unexplained, and a note that a constant byte differs
+  passes      72 changed: line 101 of FM and AM Air (not_exported) is left out
+  passes      36 changed: a key that the description does not have
+  one value of a field or column changed: 890 of 894 noticed; always unknown: 4: APRS, column 63; Channel, column 28; Other: Language; ScanList, column 5
+== 0 differences in layout, text, check ==
