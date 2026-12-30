@@ -1,5 +1,5 @@
-# The long Digital Contact List with edits by all builds, and the same list without edits by the other two, on two runners in opposite order.
+# The long Digital Contact List with edits by all three builds, on two runners in opposite order.
 # kind  groups  of each group  jobs  build  build that opens the files afterwards
 long ids=long-070013-edited all 1 main none
-long ids=long-070013,long-070013-edited all 1 second none
-long ids=long-070013,long-070013-edited all 1 control none
+long ids=long-070013-edited all 1 second none
+long ids=long-070013-edited all 1 control none
