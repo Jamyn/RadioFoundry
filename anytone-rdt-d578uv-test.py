@@ -266,7 +266,7 @@ class Samples(unittest.TestCase):
             if l == 'Contact': x = next(x for x in range(p.w) if any(min(p.at(x, y)) < 240 for y in range(p.h))) + 1; p = p.crop(x, 0, p.w - x, p.h)      # a button leaves out the first column
             return F.Picture(p.w, p.h, p.rgb.replace(b'\xff\xff\xff', b'\x00\x78\xd4')) if l == 'Radio ID' and state['tab'] < 2 else p
         c = types.SimpleNamespace(open=lambda *a: 1, tab=lambda *a: 0, picture=lambda w: draw('X', ink[0]), crop=crop, field=lambda w, n, l: name if l == 'Channel Name' else ('off' if l == 'Receive Group List' else 'combo', l), shut=lambda: state.update(shut=state['shut'] + 1), focus=lambda *a: 0, clear=lambda *a: state.update(box=''), text_in=lambda w, f: state['box'])
-        m = object.__new__(L.Maker); m.c = c; m.words, m.trace = {}, False; m.lists = [{'RadioIDList': [['3', '99', 'ID PLUM', '']], 'ContactTalkGroups': [['8', '77', 'TG OBOE']]}]; m.after = [('channel', '', 11)]; old = (C.press, C.type_text, L.png, L.W, L.FIXED); state['tab'] = 0; m.out = 'x'; import io; L.open = lambda *a: io.BytesIO()
+        m = object.__new__(L.Maker); m.c = c; m.at_once = False; m.words, m.trace = {}, False; m.lists = [{'RadioIDList': [['3', '99', 'ID PLUM', '']], 'ContactTalkGroups': [['8', '77', 'TG OBOE']]}]; m.after = [('channel', '', 11)]; old = (C.press, C.type_text, L.png, L.W, L.FIXED); state['tab'] = 0; m.out = 'x'; import io; L.open = lambda *a: io.BytesIO()
         try:
             C.press = lambda *a, **k: state.update(tab=state['tab'] + 1); C.type_text = lambda t: state.update(box=t); L.png = lambda p: b''; L.FIXED = ['Off', '8']; L.W = types.SimpleNamespace(text=lambda w: 'Channel Information Edit---11'); r, = m.show('z')
         finally:
@@ -449,6 +449,34 @@ class Samples(unittest.TestCase):
         for q, f in own + [(L.spec('a test', 60000, order), dict(seed='a test', many=8)) for order in ('up', 'down')]: s.picked(L, q, f)
     def picked(s, L, q, f):
         rows = L.lines(q); got = L.pick(rows, f['seed'], f['many'], f.get('but', ())); n = len(rows); s.assertEqual(len(set(got)), f['many']); s.assertFalse(set(got) & set(f.get('but', ()))); s.assertLessEqual(min(got), max(100, n // 50)); s.assertGreaterEqual(max(got), n - max(100, n // 50)); s.assertTrue(all(rows[k - 1][8] == 'Private Call' and L.alone(rows[k - 1][1], rows) for k in got))
+    def again(s, looks=(), grids=None, friends=None, tables=(), after=()):
+        """opens windows again with a CPS that only writes down what is done with it: (what was done, first_pictures)"""
+        import io
+        M = s.M; done = []; files = []; clock = M.time; pic = F.Picture(1, 1, b'\0\0\0'); note = lambda what, back=None: lambda *a, **k: (done.append(what), back)[1]; keep = (C.press, {k: getattr(M.W, k, None) for k in ('rect', 'grab', 'text')}); png, M.png = M.png, lambda p: b''
+        c = types.SimpleNamespace(open=lambda *a: (done.append('open ' + a[0]), 1)[1], tab=note('tab'), at=note('click'), put=note('record'), shut=note('shut'), picture=note('later picture', pic), crop=note('look', pic), field=lambda *a: None, still=lambda take: (done.append('FIRST'), take())[1])
+        c.reach = lambda w, g, line, bottom, col=None: (done.append('keys to the next page'), (g['y'], line))[1]; C.press = note('key'); M.W.rect = lambda w: (0, 0, 1, 1); M.W.grab = lambda *a: (1, 1, b'\0\0\0'); M.W.text = lambda w: 'a title'
+        try:
+            M.time = types.SimpleNamespace(sleep=lambda n: None, time=clock.time); M.open = lambda f, *a, **k: (files.append(f.split('\\')[-1]), io.BytesIO())[1]; m = M.Maker.__new__(M.Maker); m.c, m.out, m.now, m.at_once, m.pictures, m.watch, m.texts, m.looks, m.grids, m.friends, m.tables, m.after, m.lists, m.words = c, 'out', 'x', True, [], None, {}, list(looks), grids or {}, friends, list(tables), list(after), [], {}
+            m.learn = lambda *a: None; m.show('x') if after else m.read_again('x'); s.assertEqual(sorted(q['picture'] for q in m.pictures), sorted(f for f in files if '-first-' in f)); return done, m.pictures
+        finally:
+            C.press, old = keep; M.png = png; M.time = clock; M.__dict__.pop('open', None)
+            for k, v in old.items(): setattr(M.W, k, v) if v else delattr(M.W, k)
+    def test_first_pictures(s):
+        """in a window that is opened again, everything that comes into view is photographed at once, before anything else is done, and is in the list in order: the window, a tab, a record of 5Tone, and every further page of a long table"""
+        pic = F.Picture(1, 1, b'\0\0\0'); brings = ('open', 'tab', 'record', 'keys')
+        def right(done, tabs=0):
+            for i, q in enumerate(done):
+                if q.startswith(brings): s.assertEqual(done[i + 1], 'FIRST', done)
+            s.assertEqual(done.count('FIRST'), sum(q.startswith(brings) for q in done) + tabs, done)
+        done, ps = s.again(looks=[('channel', '', 7, None, {}), ('optional', 'BT', 1, None, {}), ('5tone', '', 1, 4, {})], friends=pic, tables=[('hotkey', [1, 1], {})]); right(done, 1); s.assertEqual([(p['window'], p['tab'], p['row'], p['no'], p['after']) for p in ps], [('channel', '', 7, None, 'opened'), ('optional', '', 1, None, 'opened'), ('optional', 'BT', 1, None, 'tab'), ('5tone', '', 1, None, 'opened'), ('5tone', '', 1, 4, 'record chosen'), ('friend', '', 1, None, 'opened'), ('hotkey', '', 1, None, 'opened'), ('hotkey', '[1, 1]', 1, None, 'tab')])
+        done, ps = s.again(after=[('optional', 'Other', 1), ('channel', '', 3)]); right(done); s.assertEqual([p['after'] for p in ps], ['opened', 'tab', 'opened'])
+        done, ps = s.again(grids={'2tone-decode': (15, [pic, pic])}); s.assertEqual(done, ['open 2tone', 'FIRST', 'click', 'FIRST', 'click', 'key', 'later picture', 'keys to the next page', 'FIRST', 'later picture', 'shut']); s.assertEqual([(p['picture'], p['tab'], p['after'], p.get('lines')) for p in ps], [('x-first-001.png', '', 'opened', None), ('x-first-002.png', '2tone-decode', 'tab', None), ('x-first-003.png', '2tone-decode', 'next page', [4, 15])])
+        for name, g in s.M.GRIDS.items():                     # every table, filled down to any line
+            for last in range(1, g['lines'] + 1):
+                done, ps = s.again(grids={name: (last, [])}); right(done, 1 if g['tab'] else 0); s.assertEqual([p['picture'] for p in ps], [f'x-first-{i:03}.png' for i in range(1, len(ps) + 1)]); start = 2 if g['tab'] else 1; seen = set(range(1, g['shows'] + 1)); s.assertTrue(all(p['after'] == 'next page' and p['window'] == g['window'] for p in ps[start:]))
+                for p in ps[start:]: a, b = p['lines']; s.assertTrue(b - a + 1 == g['shows'] and a - 1 in seen); seen |= set(range(a, b + 1))
+                s.assertTrue(set(range(1, last + 1)) <= seen)
+        long = [x for x in s.S.samples('rehearsal3') + s.S.samples('held3') if any(st[0] == 'table' and st[2][-1][0] > s.M.GRIDS[st[1]]['shows'] for st in x['steps'])]; s.assertTrue({'rehearsal3-edited-01', 'rehearsal3-random-01', 'rehearsal3-random-02'} <= {x['id'] for x in long}); s.assertFalse([x['id'] for x in s.S.samples('rehearsal3') + s.S.samples('held3') if any(st[0] == 'after' for st in x['steps'])])
     def test_far_friend(s):
         """a friend of a long list: found, added, taken out again by its place among the names, and its contact deleted"""
         import tempfile

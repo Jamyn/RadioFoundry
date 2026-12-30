@@ -113,10 +113,10 @@ class Maker:
         if tab: c.at(w, *tab); time.sleep(0.3)
         for x, y, v in cells: said += c.cell(w, x, y, v)
         c.at(w, *tab) if tab else None; time.sleep(0.3); looks = {(x, y): c.crop(w, ('', x - 28, y - 6, 56, 13, None)) for x, y, _ in cells}; said += c.ok(w); s.tables.append((name, tab, looks)); return dict(said=said)
-    def pages(s, w, g, last):
-        """pictures of a table inside a window from its first line to the last one that matters"""
+    def pages(s, w, g, last, turned=lambda lines: None):
+        """pictures of a table inside a window from its first line to the last one that matters. turned is called as soon as the keys have brought another page into view, with its first and last line, before anything else is done"""
         c = s.c; x = next(iter(g['x'].values())); c.at(w, x, g['y']); C.press('ctrl', 'home'); time.sleep(0.25); out = [c.picture(w)]; bottom = g['shows']
-        while bottom < last: _, bottom = c.reach(w, g, min(bottom + g['shows'], last), bottom); time.sleep(0.2); out.append(c.picture(w))
+        while bottom < last: _, bottom = c.reach(w, g, min(bottom + g['shows'], last), bottom); turned([bottom - g['shows'] + 1, bottom]); time.sleep(0.2); out.append(c.picture(w))
         return out
     def do_table(s, grid, rows):
         """lines of a table inside a window, from the top down: each is its number and the values by column"""
@@ -166,8 +166,8 @@ class Maker:
         """the windows of the steps `after`: their pictures, and the text of the fields that are chosen from a list"""
         out = []; c = s.c
         for i, (window, tab, row) in enumerate(s.after):
-            w = c.open(window, row); title = W.text(w)
-            if tab: c.tab(w, tab)
+            w = c.open(window, row); s.first(name, w, window, '', row, None, 'opened'); title = W.text(w)
+            if tab: c.tab(w, tab); s.first(name, w, window, tab, row, None, 'tab')
             time.sleep(0.3); p = c.picture(w); open(f'{s.out}\\pictures\\{name}-after-{i:02}.png', 'wb').write(png(p)); got = {}; kinds = {}
             for turn in range(4):                             # the field with the focus is highlighted: move on with Tab
                 for l in SHOWN[tab or window]:
@@ -184,10 +184,10 @@ class Maker:
     def do_again(s, name, seed, names=()):
         """at the end, windows of this kind are opened again besides those of the steps, drawn from the export, and the channels with these names"""
         s.more_open = (name, seed, names); return {}
-    def first(s, id, w, window, tab, row, no, after):
-        """a picture of a window that was opened again, taken at once: as soon as it is drawn, before any key, click or comparison. It is the one that counts for this window. after: what brought it up, "opened", or the click on a tab or the choice of a record that it needs"""
+    def first(s, id, w, window, tab, row, no, after, lines=None):
+        """a picture of a window that was opened again, taken at once: as soon as it is drawn, before any key, click or comparison. It is the one that counts for this window. after: what brought it up, "opened", or the click on a tab, the choice of a record or the keys to the next page of a long table that it needs; lines: the first and the last line of that page"""
         if not s.at_once: return
-        x, y, r, b = W.rect(w); p = F.Picture(*s.c.still(lambda: W.grab(x, y, r - x, b - y))); f = f'{id}-first-{len(s.pictures) + 1:03}.png'; open(f'{s.out}\\pictures\\{f}', 'wb').write(png(p)); s.pictures.append(dict(picture=f, title=W.text(w), window=window, tab=tab, row=row, no=no, after=after))
+        x, y, r, b = W.rect(w); p = F.Picture(*s.c.still(lambda: W.grab(x, y, r - x, b - y))); f = f'{id}-first-{len(s.pictures) + 1:03}.png'; open(f'{s.out}\\pictures\\{f}', 'wb').write(png(p)); s.pictures.append(dict(picture=f, title=W.text(w), window=window, tab=tab, row=row, no=no, after=after, **(dict(lines=lines) if lines else {})))
     def open_more(s, id, folder):
         """the windows of `again`: opened, a picture, closed"""
         if not s.more_open: return
@@ -331,7 +331,7 @@ class Maker:
         for grid, (last, looks) in s.grids.items():
             c = s.c; g = GRIDS[grid]; w = c.open(g['window']); s.first(name, w, g['window'], '', 1, None, 'opened')
             if g['tab']: c.at(w, *g['tab']); time.sleep(0.3); s.first(name, w, g['window'], grid, 1, None, 'tab')
-            now = s.pages(w, g, last); c.shut(); same = [i for i, (p, q) in enumerate(zip(now, looks)) if F.alike(p, q)]
+            now = s.pages(w, g, last, lambda lines: s.first(name, w, g['window'], grid if g['tab'] else '', 1, None, 'next page', lines)); c.shut(); same = [i for i, (p, q) in enumerate(zip(now, looks)) if F.alike(p, q)]
             for i, p in enumerate(now): open(f'{s.out}\\pictures\\{name}-{grid}-{i}.png', 'wb').write(png(p))
             out.append(dict(window=g['window'], tab=grid, row='table', same=same, other=[i for i in range(len(looks)) if i not in same]))
         for i, (window, tab, looks) in enumerate(s.tables):
