@@ -45,7 +45,7 @@ class Maker:
         d = f'{s.tmp}\\in{s.n}'; s.n += 1; os.makedirs(d); G.write(d, data); s.written.append(d); s.lists.append(data); return dict(lists={k: len(v) for k, v in data.items()}, said=s.c.imports(d + '\\all.LST'))
     def took(s, what, since, now=None):
         s.times.append([what, round((now or time.time()) - since)])
-        if s.want: print(' ', *s.times[-1], flush=True)
+        if s.want and not getattr(s, 'quiet', False): print(' ', *s.times[-1], flush=True)
     def do_long(s, spec):
         """a long Digital Contact List: its lines are made here from a seed and imported. The record has the seed, not the lines"""
         C.Cps.wait = 6000; t = time.time(); d = f'{s.tmp}\\in{s.n}'; s.n += 1; os.makedirs(d); s.want = LONG.lines(spec); G.write(d, {LONG.LIST: s.want}); a = time.time(); said = s.c.imports(d + '\\all.LST'); s.took('made', t, a); s.took('import', a); return dict(said=said)
@@ -385,7 +385,7 @@ def main():
     elif groups != 'all': xs = [x for x in xs if x['group'] in groups.split(',')]
     xs = share(some(xs, few), part, order == 'backward')
     for d in ('samples', 'exports', 'pictures', 'records', 'table', 'failed', 'notes'): os.makedirs(f'{out}\\{d}', exist_ok=True)
-    print('screen', C.screen(1920, 1080), 'samples', len(xs), flush=True); m = Maker(exe, out); bad = 0; rows, looks = [], []; full = what in ('open', 'tick', 'trial', 'long', 'longtry', 'rehearsal3', 'thirdtry', 'wanted3', 'wanted3try'); m.at_once = what in ('held3', 'rehearsal3', 'thirdtry', 'wanted3', 'wanted3try'); began = time.time(); note = open(f'{out}\\notes\\notes.txt', 'w', encoding='utf-8')
+    print('screen', C.screen(1920, 1080), 'samples', len(xs), flush=True); m = Maker(exe, out); bad = 0; rows, looks = [], []; m.quiet = what.startswith('held'); full = what in ('open', 'tick', 'trial', 'long', 'longtry', 'rehearsal3', 'thirdtry', 'wanted3', 'wanted3try'); m.at_once = what in ('held3', 'rehearsal3', 'thirdtry', 'wanted3', 'wanted3try'); began = time.time(); note = open(f'{out}\\notes\\notes.txt', 'w', encoding='utf-8')
     head = ['sample', 'group', 'sha256', 'size', 'baseline', 'attempt', 'saved_again', 'build', 'program_sha256', 'installer_sha256', 'windows', 'image', 'code_page', 'locale', 'commit', 'run', 'order']
     tail = [machine.get(k, '') for k in ('build', 'program_sha256', 'installer', 'windows', 'image', 'ansi_code_page', 'system_locale')] + [os.environ.get('GITHUB_SHA', ''), os.environ.get('GITHUB_RUN_ID', ''), order]; show = (lambda r: r) if full else (lambda r: [r[0], r[2]])
     if what in ('tick', 'trial'): L = importlib.import_module('anytone-rdt-d578uv-looks'); m.watch = L.Looks(m, C, F, machine['build'], order)
@@ -404,7 +404,7 @@ def main():
             try:
                 if not m.c: m.start()
                 for b in ('new', 'filled') if x['base'] == 'filled' else ('new',): m.base(b, P.BASES[b])
-                r = m.sample(x, P.BASES[x['base']]); r['attempt'] = attempt; save(x, r); seen(out, x['id'], [q['id'] for q in r.get('more', [])], 'long' in r) if r['shown'] or m.watch or what in ('rehearsal3', 'wanted3') or 'long' in r and full else None; rows.append([x['id'], x['group'], r['sha256'], r['size'], r['base'], attempt, 'same' if r['saved_again_same'] else 'differs']); rows += [[q['id'], x['group'], q['sha256'], q['size'], x['id'], attempt, q['saved_again']] for q in r.get('more', [])]; looks += r.get('looks', []); print(x['id'], r['sha256'], *((r['size'], r['seconds']) if full else (r['seconds'],)), flush=True)
+                r = m.sample(x, P.BASES[x['base']]); r['attempt'] = attempt; save(x, r); seen(out, x['id'], [q['id'] for q in r.get('more', [])], 'long' in r) if r['shown'] or m.watch or what in ('rehearsal3', 'wanted3') or 'long' in r and full else None; rows.append([x['id'], x['group'], r['sha256'], r['size'], r['base'], attempt, 'same' if r['saved_again_same'] else 'differs']); rows += [[q['id'], x['group'], q['sha256'], q['size'], x['id'], attempt, q['saved_again']] for q in r.get('more', [])]; looks += r.get('looks', []); print(x['id'], r['sha256'], *((r['size'], r['seconds']) if full else (r['seconds'],)), *(('the long list came back ' + ('as it should' if r['long']['same'] else 'otherwise'),) if 'long' in r and not full else ()), flush=True)
                 if full: note.write(''.join(n + '\n' for n in notes(r))); note.flush()
                 break
             except C.Terms: raise

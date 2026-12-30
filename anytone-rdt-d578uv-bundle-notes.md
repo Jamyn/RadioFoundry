@@ -4,7 +4,7 @@
 # AnyTone AT-D578UV: notes for whoever works from the open samples
 
 This says what the open samples are, how to read their tables, and where the CPS keeps something else than what was entered. It says nothing about the content of a `.rdt` file and nothing about the samples that are held back.
-Neither read nor run `anytone-rdt-d578uv-held-back.py`.
+Neither read nor run a script whose name begins with `anytone-rdt-d578uv-held-back`.
 
 ## What is in an archive
 
@@ -32,8 +32,9 @@ They are listed in `anytone-rdt-d578uv-left-out.tsv`; the reasons are in `anyton
 | 52656162844, 52670542522, 52681189570 | 5b32ba5, 1fba5da, 09a1cf6 | `tick-*`, about the box Talk Around(Simplex): `anytone-rdt-d578uv-tick.md` |
 | 52720711763, 52729545450, 52731796693 | 05b4da6, 9a63a66, 426e07b | `long-*`, see below |
 | 52776891516, 52782844052 | 84ef1ca, 47efb9e | `wanted3-*`, see below |
+| 52788094773, 52816964300 | 6314536, db0eda4 | `rehearsal3-*`, see below |
 
-Without `tick-*`, `long-*` and `wanted3-*`, which have tables of their own, there are 4200 open samples of the main build; the 89 `wanted-*` and the 17 `wanted2-*` were made with that build only. The builds that were tried make the same file from the same steps: no sample made by two of them differs. All samples were made on 2026-12-27 and 2026-12-28, `wanted-*` and `wanted2-*` on 2026-12-29, `tick-*`, `long-*` and `wanted3-*` after them, on Windows Server 2025 with code page 1252.
+Without `tick-*`, `long-*`, `wanted3-*` and `rehearsal3-*`, which have tables of their own, there are 4200 open samples of the main build; the 89 `wanted-*` and the 17 `wanted2-*` were made with that build only. The builds that were tried make the same file from the same steps: no sample made by two of them differs. All samples were made on 2026-12-27 and 2026-12-28, `wanted-*` and `wanted2-*` on 2026-12-29, `tick-*`, `long-*` and `wanted3-*` after them, on Windows Server 2025 with code page 1252.
 
 ## How to read a record
 
@@ -187,8 +188,31 @@ Pictures `<name>-first-<number>.png` were taken of every window that was opened 
 - Band Width: as in the export for A-Analog, `12.5K` greyed out for the others.
 - Optional Signal: as in the export for A-Analog, and greyed out for D-Digital. `Off`, greyed out, for A+D TX A and D+A TX D.
 - Squelch Mode: as in the export if the window has what it needs, otherwise `Carrier`. `CTCSS/DCS` needs a tone, `Optional Signal` a signal other than `Off` in the window, "CTC/DCS&Optional Signal" and "CTC/DCS|Optional Signal" both. The tone is that of CTCSS/DCS Decode; with Reverse `On` it is that of CTCSS/DCS Encode instead, and a tone in Decode alone doesn't count. These rules fit all 2240 first pictures of both runners.
-- Color Code 15 is shown as 0 with DMR MODE 2 and 3. R5toneBot and R5ToneEot show the code on the line after the number of the export, and the first code of 5Tone Encode where that line is empty: with codes on the lines 1 to 3, an export of 3 is shown as 1. Lists with gaps come with `rehearsal3-*`.
+- Color Code 15 is shown as 0 with DMR MODE 2 and 3. R5toneBot and R5ToneEot show the code on the line after the number of the export, and the first code of 5Tone Encode where that line is empty: with codes on the lines 1 to 3, an export of 3 is shown as 1. `rehearsal3-*` have lists with gaps.
 - Talk Around(Simplex) is ticked only if the export has `On` there and `Off` for Reverse, in all of them.
+
+## The samples `rehearsal3-*`
+
+They were made on 2026-12-30, after `wanted3-*`, by the main build on two runners. Table: `anytone-rdt-d578uv-hashes-rehearsal3-main.tsv`, archives `samples-rehearsal3-*`, script `anytone-rdt-d578uv-third.py`. They are the rehearsal of `anytone-rdt-d578uv-plan-3.md`: open samples, made step by step as that plan says. All start from `new`, and were saved, opened after a new start, saved again with the same SHA-256, and exported from the opened one.
+
+| Run | Commit | What is in its archives |
+|---|---|---|
+| 52788094773 | 6314536 | `rehearsal3-random-01`, `rehearsal3-edited-01` and `-02`, `rehearsal3-long-02`; `rehearsal3-random-02` of one runner |
+| 52816964300 | db0eda4 | `rehearsal3-long-01`; `rehearsal3-random-02` of the other runner |
+
+| Sample | What it is |
+|---|---|
+| `random-01`, `-02` | every list at random, with gaps between the lines; every field of every window; the tables inside windows; friends in the short Digital Contact List. `-01` has the fourth frequency mode |
+| `edited-01`, `-02` | the same kind of lists and 14 windows, saved and opened (`reopen`), and then edited: everything after `reopen` in `steps`. Records are inserted in Channel and in Contact/Talk Groups with Insert(Paste) |
+| `long-01` | 110,021 digital contacts, DMR IDs going up, short texts, eight friends |
+| `long-02` | 36,007 digital contacts in no order, some cells empty, eight friends; saved and opened, then six lines taken out, five changed or filled again, line 36008 added, one friend taken out of the Friend List, and the contact of another one deleted |
+
+- **`first_pictures` in the record lists the pictures `<name>-first-<number>.png`: each window that was opened again, as soon as it stood, before any key or click.** `window`, `tab` and `row` say what it is, `after` what brought it up: `opened`, `tab` for a tab that was clicked, `record chosen` for an information record of 5Tone. These are the pictures that count by the plan. The others, `<name>-<n>.png` and so on, were taken later in the same window.
+- The step `again` opens channels again: those with the names that it lists, which have one combination each of channel type, Band Width, Optional Signal, Squelch Mode and tone, and up to ten more with every combination of Talk Around(Simplex) and Reverse. `first_pictures` has their lines.
+- All lines of AM Air were opened again. The windows have the names; in the column Name of the export there is a byte that isn't text.
+- 5Tone Encode has gaps here. R5toneBot and R5ToneEot show the code on the line after the number of the export, and the first code of the list where that line is empty. That, and the other rules under `wanted3-02-*`, fit all first pictures of channels of these samples.
+- A channel whose contact stood behind a contact that was inserted has no contact afterwards, in the window and in the export.
+- In `long-01`, the friend nearest to the beginning is in line 185: the numbers in the first lines are so short that they are in longer ones too, and a search in the Friend List would find several contacts.
 
 ## Known exceptions
 

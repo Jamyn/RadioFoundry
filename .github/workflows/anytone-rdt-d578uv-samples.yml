@@ -27,7 +27,7 @@ jobs:
     runs-on: windows-2025
     strategy:
       fail-fast: false
-      max-parallel: 7
+      max-parallel: 13
       matrix: ${{ fromJSON(needs.jobs.outputs.matrix) }}
     timeout-minutes: 175
     defaults:

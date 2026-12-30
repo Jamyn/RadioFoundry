@@ -1,3 +1,4 @@
-# Friends in far lines of long lists, and channels with every pair of tones, with and without Reverse, on two runners in opposite order.
+# What the rehearsal of the third held-back set still lacks: the long list whose friends couldn't be chosen, on both runners, and the second random sample on the runner that didn't get to it.
 # kind  groups  of each group  jobs  build  build that opens the files afterwards
-wanted3 ids=wanted3-01-a,wanted3-01-b,wanted3-01-c,wanted3-02-an12-encode,wanted3-02-di25-encode,wanted3-02-ad12-encode,wanted3-02-da25-encode,wanted3-02-an25-reverse,wanted3-02-di12-reverse,wanted3-02-ad25-reverse,wanted3-02-da12-reverse,wanted3-02-an12-both,wanted3-02-di25-both,wanted3-02-ad12-both,wanted3-02-da25-both all 2 main none
+rehearsal3 ids=rehearsal3-long-01 all 1 main none forward
+rehearsal3 ids=rehearsal3-long-01,rehearsal3-random-02 all 1 main none backward

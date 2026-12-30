@@ -34,12 +34,14 @@ def edited(rows, step):
     new = dict(zip(HEAD, old or [str(n)] + [''] * (len(HEAD) - 1))); new.update({WINDOW[k]: v['text'] if isinstance(v, dict) else v for k, v in what}); return rows[:i] + [[new[c] for c in HEAD]] + rows[i + (old is not None):]
 def alone(number, rows): return not any(number in r[1] and number != r[1] for r in rows)      # no other DMR ID has this one in it, so a search finds one contact only
 def pick(rows, seed, many, but=()):
-    """the lines of so many friends, from the whole length of the list: one near its beginning, one near its end and the others in equal parts between. Private calls only, with first letters that differ, since the CPS shows them by name"""
-    r = random.Random(f'D578UV friends, {seed}'); n = len(rows); ends = [(1, 100), *((100 + (n - 200) * i // (many - 2), 100 + (n - 200) * (i + 1) // (many - 2)) for i in range(many - 2)), (n - 100, n)]; out = []; first = set()
+    """the lines of so many friends, from the whole length of the list: one near its beginning, one near its end and the others in equal parts between. Private calls only, with first letters that differ, since the CPS shows them by name, and with a DMR ID that no other one has in it, so that a search finds one contact only. In a sorted list the short numbers at one end can all be in longer ones: after 2000 draws in vain it looks twice as far from that end"""
+    r = random.Random(f'D578UV friends, {seed}'); n = len(rows); numbers = '|'.join(x[1] for x in rows); ends = [(1, 100), *((100 + (n - 200) * i // (many - 2), 100 + (n - 200) * (i + 1) // (many - 2)) for i in range(many - 2)), (n - 100, n)]; out = []; first = set()
     for a, b in ends:
-        while True:
+        for i in range(20001):
+            if i == 20000: raise ValueError('no line can be a friend')
+            if i and i % 2000 == 0: a, b = (a, 2 * b) if a == 1 else (2 * a - n, b) if b == n else (a, b)
             x = rows[r.randint(a, b) - 1]; k = x[3][:1].lower()
-            if x[8] == 'Private Call' and k.isalnum() and k not in first and int(x[0]) not in (*but, *out) and alone(x[1], rows): break
+            if x[8] == 'Private Call' and k.isalnum() and k not in first and int(x[0]) not in (*but, *out) and numbers.count(x[1]) == 1: break
         out.append(int(x[0])); first.add(k)
     return r.sample(out, len(out))
 def shown(rows, friends):
