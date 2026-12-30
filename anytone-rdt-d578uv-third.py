@@ -21,7 +21,9 @@ class Third(M.Everything):
         if label == 'Auto Reset Time[s]': return str(r.randint(76, 250))      # PTT ID Pause Time is only as long as this
         if label == 'Stop Code': return r.choice('BCDF')
         if label == 'Information Function Option': return r.choice(('Call All', 'Emergency Alarm', 'Remotely Wake Up', 'Msg Group'))
-        return M.tone_id(r.randrange(10), r.randint(3, 7 if label == 'Information ID' else 10))
+        out = r.choice('0123456789')
+        for _ in range(r.randint(3, 7 if label == 'Information ID' else 10) - 1): out += r.choice([d for d in '0123456789' if d != out[-1]])      # no digit twice in a row: the CPS writes E for the second one
+        return out
     def depend(s):
         """the fields that only one setting of another field lets be used. That setting is the last one that is made"""
         r = s.r; n = s.n; lists = K.CHOICES; other = lambda name, label, *no: r.choice([v for v in lists[name][label] if v not in no]); out = []

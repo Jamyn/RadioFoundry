@@ -381,6 +381,7 @@ class Samples(unittest.TestCase):
     def third(s, xs):
         """what every sample of the third kind has to be"""
         L = importlib.import_module('anytone-rdt-d578uv-long'); Q = importlib.import_module('anytone-rdt-d578uv-third')
+        ids = [v for x in xs for st in x['steps'] if st[0] == 'window' and st[1] == '5tone' for l, v in st[4] if l in ('BOT Encode ID', 'EOT Encode ID', 'Information ID')]; s.assertTrue(all(v.isdigit() and all(a != b for a, b in zip(v, v[1:])) for v in ids)); s.assertGreater(len({v[:3] for v in ids}), len(ids) // 2)
         for x in xs:
             s.steps(x); kinds = [st[0] for st in x['steps']]; kind = next(k for k in ('random', 'edited', 'long') if '-' + k in x['id']); s.assertEqual(x['base'], 'new'); s.assertNotIn('default-channel', kinds)
             if kind != 'long': s.assertEqual((kinds[-1], kinds.count('again')), ('again', 1))
