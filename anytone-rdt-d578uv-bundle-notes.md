@@ -32,7 +32,7 @@ They are listed in `anytone-rdt-d578uv-left-out.tsv`; the reasons are in `anyton
 | 52656162844, 52670542522, 52681189570 | 5b32ba5, 1fba5da, 09a1cf6 | `tick-*`, about the box Talk Around(Simplex): `anytone-rdt-d578uv-tick.md` |
 | 52720711763, 52729545450, 52731796693 | 05b4da6, 9a63a66, 426e07b | `long-*`, see below |
 | 52776891516, 52782844052 | 84ef1ca, 47efb9e | `wanted3-*`, see below |
-| 52788094773, 52816964300 | 6314536, db0eda4 | `rehearsal3-*`, see below |
+| 52788094773, 52816964300, 52852151833 | 6314536, db0eda4, 726b2d5 | `rehearsal3-*`, see below |
 
 Without `tick-*`, `long-*`, `wanted3-*` and `rehearsal3-*`, which have tables of their own, there are 4200 open samples of the main build; the 89 `wanted-*` and the 17 `wanted2-*` were made with that build only. The builds that were tried make the same file from the same steps: no sample made by two of them differs. All samples were made on 2026-12-27 and 2026-12-28, `wanted-*` and `wanted2-*` on 2026-12-29, `tick-*`, `long-*` and `wanted3-*` after them, on Windows Server 2025 with code page 1252.
 
@@ -197,8 +197,11 @@ They were made on 2026-12-30, after `wanted3-*`, by the main build on two runner
 
 | Run | Commit | What is in its archives |
 |---|---|---|
-| 52788094773 | 6314536 | `rehearsal3-random-01`, `rehearsal3-edited-01` and `-02`, `rehearsal3-long-02`; `rehearsal3-random-02` of one runner |
-| 52816964300 | db0eda4 | `rehearsal3-long-01`; `rehearsal3-random-02` of the other runner |
+| 52788094773 | 6314536 | `rehearsal3-edited-02` and `rehearsal3-long-02` |
+| 52816964300 | db0eda4 | `rehearsal3-long-01` |
+| 52852151833 | 726b2d5 | `rehearsal3-random-01`, `rehearsal3-random-02` and `rehearsal3-edited-01` |
+
+**The archives of the first two runs also have `rehearsal3-random-01`, `-random-02` and `-edited-01`. Those don't count; take the ones of run 52852151833.** The three were made again because the table 2Tone, Decode has more lines in them than the window shows, and the picture of its second page wasn't in `first_pictures`, as the plan asks. The files have the same SHA-256 as before, and the other first pictures are the same; only the numbers in the names behind that page have moved up by one.
 
 | Sample | What it is |
 |---|---|
@@ -207,7 +210,7 @@ They were made on 2026-12-30, after `wanted3-*`, by the main build on two runner
 | `long-01` | 110,021 digital contacts, DMR IDs going up, short texts, eight friends |
 | `long-02` | 36,007 digital contacts in no order, some cells empty, eight friends; saved and opened, then six lines taken out, five changed or filled again, line 36008 added, one friend taken out of the Friend List, and the contact of another one deleted |
 
-- **`first_pictures` in the record lists the pictures `<name>-first-<number>.png`: each window that was opened again, as soon as it stood, before any key or click.** `window`, `tab` and `row` say what it is, `after` what brought it up: `opened`, `tab` for a tab that was clicked, `record chosen` for an information record of 5Tone. These are the pictures that count by the plan. The others, `<name>-<n>.png` and so on, were taken later in the same window.
+- **`first_pictures` in the record lists the pictures `<name>-first-<number>.png`: each window that was opened again, as soon as it stood, before any key or click.** `window`, `tab` and `row` say what it is, `after` what brought it up: `opened`, `tab` for a tab that was clicked, `record chosen` for an information record of 5Tone, `next page` for a further page of a long table; `lines` then has the first and the last line of that page. These are the pictures that count by the plan. The others, `<name>-<n>.png` and so on, were taken later in the same window.
 - The step `again` opens channels again: those with the names that it lists, which have one combination each of channel type, Band Width, Optional Signal, Squelch Mode and tone, and up to ten more with every combination of Talk Around(Simplex) and Reverse. `first_pictures` has their lines.
 - All lines of AM Air were opened again. The windows have the names; in the column Name of the export there is a byte that isn't text.
 - 5Tone Encode has gaps here. R5toneBot and R5ToneEot show the code on the line after the number of the export, and the first code of the list where that line is empty. That, and the other rules under `wanted3-02-*`, fit all first pictures of channels of these samples.
