@@ -257,7 +257,9 @@ typedef struct {
 static report_t sched[4096];	// per tick: the report at that tick (r51 0xFF = none)
 
 #if ISSUE_2441
-static const uint8_t call_lc[9] = { 0x00, 0x00, 0x00, 0x00, 0x00, 0x64, 0x00, 0x03, 0xE9 };	// TG 100 from 1001
+static uint8_t call_lc[9] = { 0x00, 0x00, 0x00, 0x00, 0x00, 0x64, 0x00, 0x03, 0xE9 };	// TG 100 from 1001
+static void raw_put(uint8_t type, const uint8_t payload[12]);
+static const uint8_t *pi_payload;	// sent in place of the last two headers
 #else
 static const uint8_t call_lc[9] = { 0x00, 0x00, 0x00, 0x00, 0x00, 0x09, 0x23, 0x45, 0x67 };	// TG 9 from 0x234567
 #endif
@@ -294,6 +296,12 @@ static unsigned build(const chip_t *c, unsigned start)
 		if (i < 8) {
 			r->r51 = 0x12;
 			memcpy(r->page2, hdr, 12);
+#if ISSUE_2441
+			if (pi_payload != NULL && i >= 6) {
+				r->r51 = 0x02;
+				memcpy(r->page2, pi_payload, 12);
+			}
+#endif
 		} else if (i < 8 + 96) {
 			int v = (i - 8) % 6, sf = (i - 8) / 6;
 			r->voice = true;
@@ -309,6 +317,13 @@ static unsigned build(const chip_t *c, unsigned start)
 				r->r51 = (uint8_t)(((bit7 ? 0x8 : 0x0) | (v + 1)) << 4);
 			}
 			memcpy(r->page2, call_lc, 9);	// the embedded LC, complete at F (and sticky)
+#if ISSUE_2441
+			unsigned sum = 0;
+			for (int j = 0; j < 9; j++) {
+				sum += call_lc[j];
+			}
+			r->page2[9] = (uint8_t)((sum % 31u) << 3);
+#endif
 			if (c->page2_before != NULL) {
 				// Complete at the first F whose B-E were all on air: until then the chip holds the old LC (and
 				// at that F's own report too, unless page2_at_f)
@@ -416,6 +431,10 @@ static void run_call(const chip_t *c, result_t *res)
 	cfg.cc = 2;
 	cfg.ts = 1;
 	cfg.talk_target.id = 9;
+#if ISSUE_2441
+	cfg.talk_target.id = (uint32_t)call_lc[3] << 16 | (uint32_t)call_lc[4] << 8 | call_lc[5];
+	rd[4][0xB9] = 0x05;
+#endif
 	cfg.listen.both_ts = c->change_at != 0;
 	dmr_call_configure(&cfg);
 	CHECK(dmr_call_start());
@@ -469,10 +488,17 @@ static void run_call(const chip_t *c, result_t *res)
 		hrc6000_dmr_isr_timeslot(&eng);
 		const report_t *r = &sched[tick];
 		if (r->r51 != 0xFF) {
-			memcpy(&rd[2][0], r->page2, 12);
+			if (!ISSUE_2441 || r->r51 != 0x60u || r->r52 != 0x50u) {	// the repeated status leaves page 2 alone
+				memcpy(&rd[2][0], r->page2, 12);
+			}
 			if (r->voice && r->v > 0) {
 				tap_put(r->v, call_lc);
 			}
+#if ISSUE_2441
+			if ((r->r51 & 3u) == 2u && r->r51 >> 4 <= 2u) {
+				raw_put(r->r51 >> 4, r->page2);
+			}
+#endif
 			memset(voice_rx, 0, sizeof(voice_rx));
 			if (r->voice) {
 				for (int f = 0; f < 3; f++) {

@@ -50,13 +50,6 @@ static bool cfg_transfer(void *ctx, const uint8_t *hdr, uint8_t hdr_len, const u
 }
 
 #if ISSUE_2441
-void i2441_clock(uint32_t k[3])
-{
-	k[0] = SystemCoreClock;
-	k[1] = RCC->CR;
-	k[2] = RCC->CFGR;
-}
-
 // Test build for issue 2441: a read as cfg_transfer's with about 1 us more for each half of the clock
 static void slow_wait(void)
 {

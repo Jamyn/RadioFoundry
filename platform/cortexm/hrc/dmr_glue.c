@@ -28,6 +28,7 @@
 #include "app/rtos_static.h"
 #include "hal_time.h"
 #include "debuglink/dlog.h"
+#include "board.h"
 #include "modem/hrc_common/i2441.h"
 #if CONFIG_AIR
 #include "modem/hrc_common/hrc6000_air.h"
@@ -315,6 +316,22 @@ static void exti_enable(bool on)
 
 static void ts_body(void);
 
+#if ISSUE_2441
+bool i2441_irq(bool on)
+{
+	if (on && !active) {
+		return false;
+	}
+	exti_enable(on);
+	return true;
+}
+
+uint16_t i2441_mv(void)
+{
+	return board.power != NULL && board.power->battery_mv != NULL ? board.power->battery_mv() : 0;
+}
+#endif
+
 void HRC_TS_IRQHandler(void)
 {
 	hrc_port_int_clear(INT_TS);
@@ -358,9 +375,6 @@ static void ts_body(void)
 	}
 #endif
 	hrc6000_dmr_isr_timeslot(&eng);
-#if ISSUE_2441
-	i2441_tick(&eng);
-#endif
 }
 
 void HRC_SYS_IRQHandler(void)

@@ -1575,7 +1575,12 @@ static void emb_tap_read(hrc6000_dmr_t *e, uint8_t idx)
 	for (int a = 0; a < 2; a++) {
 		uint8_t f[6];
 		uint8_t addr = chip->tap_addr[a];
-		if (addr == 0u || !p2_read(e, (uint8_t)(addr + chip->tap_field), f, sizeof(f))) {
+		bool settled = addr != 0u && p2_read(e, (uint8_t)(addr + chip->tap_field), f, sizeof(f));
+#if ISSUE_2441
+		i2441_tap_read(settled);
+		settled = addr != 0u;	// the last read: the EMB's code, the LC's Hamming rows and its checksum sort it out
+#endif
+		if (!settled) {
 			continue;
 		}
 		uint32_t sum = 2166136261u;	// FNV-1a
@@ -1615,6 +1620,11 @@ static void emb_tap_read(hrc6000_dmr_t *e, uint8_t idx)
 	}
 	e->tap_cc = code;
 	dmr_emb_result_t r = tr_emb_put(e, frag, lcss);
+#if ISSUE_2441
+	if (lcss == DMR_LCSS_LAST) {
+		i2441_tap(e, (int)r, e->tr_emb_lc);
+	}
+#endif
 	if (r == DMR_EMB_LC_BAD_CS) {
 		e->tr_emb_ok = !e->tap_two;
 		e->tr_emb_bad = true;
@@ -1773,7 +1783,8 @@ static void take(hrc6000_dmr_t *e, const hrc6000_rx_status_t *s, const dmr_burst
 		bool looking = !e->lc_given || (two && !slot_lc_open(e, ts - 1));
 		// The receive tap gives the slot's own embedded LC first (the HR_C5000's tick reads, emb_tap_read on the
 		// HR_C6000); page 2 below serves a superframe whose tap LC was lost
-		if (looking && !hrc_voice_at_ticks(e->dev) && s->voice_index != HRC6000_INDEX_UNKNOWN) {
+		bool given = e->lc_given;
+		if ((looking || ISSUE_2441) && !hrc_voice_at_ticks(e->dev) && s->voice_index != HRC6000_INDEX_UNKNOWN) {
 			emb_tap_read(e, s->voice_index);
 		}
 		// Page 2 unchanged is this call's after more than a superframe of its voice, unless the tap gave the
@@ -1839,6 +1850,14 @@ static void take(hrc6000_dmr_t *e, const hrc6000_rx_status_t *s, const dmr_burst
 		}
 		// The tap's LC that failed its checksum goes up flagged for the core's Accept invalid CRC, unless a kept LC
 		// took its place. It never ends the look: the core decides. Page 2 never holds one (modem-hrc6000.md)
+#if ISSUE_2441
+		if (b->lc_valid && tap != DMR_EMB_LC) {
+			i2441_check(e, b, given);
+		}
+		b->lc_bad &= !given;	// the release doesn't read the tap once the call has its LC
+#else
+		(void)given;
+#endif
 		if (b->lc_valid) {
 			b->lc_bad = false;
 		}
@@ -2100,6 +2119,9 @@ static bool rx_report(hrc6000_dmr_t *e, uint32_t t, uint8_t r52, bool at_tick)
 		hrc6000_dmr_voice(e->dev, false, nb.payload);
 	} else {
 		hrc_read_burst(e->dev, HRC_PAGE_DATA, 0x00, nb.payload, nb.len);
+#if ISSUE_2441
+		i2441_payload(e, &s, &nb);
+#endif
 		if (s.kind == DMR_BURST_PI_HEADER && !hrc_voice_at_ticks(e->dev) &&
 		    !dmr_crc16_ok(nb.payload, DMR_CRC_MASK_PI)) {
 			uint8_t lc[DMR_LC_BYTES];
