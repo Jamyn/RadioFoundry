@@ -31,14 +31,17 @@ class Quick(C.Cps):
             s.asked_annex = s.boxes(w, s.annex); W.shot(f'{s.out}/start-annex.png'); s.button(w, 'OK'); s.main = until(lambda: next((w for w in W.top(s.pid) if W.menu(w)), None), 30)
             if not s.main: raise Stop('no main window after the question')
             time.sleep(1.5)
+        find = lambda n: next((h for w in W.top(s.pid) if W.menu(w) for h in W.kids(w) if n in W.cls(h)), None)
+        s.tree = until(lambda: find('TreeView20'), 30); s.grid = until(lambda: find('FlexGrid'), 10)      # they come some time after the window
+        if not s.tree or not s.grid: raise Stop('no tree or no list')
+        s.main = next(w for w in W.top(s.pid) if W.menu(w) and s.tree in W.kids(w)); until(s.items_of_menu, 20); time.sleep(0.5)
+        if '/File/New' not in s.ids: raise Stop(f'no menu: {W.menu(s.main)!a}')
+    def items_of_menu(s):
         s.ids = {}
         for i, t, _ in W.menu(s.main):
             t = t.split(' <')[0].replace('/Tools/', '/Tool/').strip()
             if i: s.ids.setdefault('/Help/About' if t.startswith('/Help/About') else t, i)
-        find = lambda n: next((h for w in W.top(s.pid) if W.menu(w) for h in W.kids(w) if n in W.cls(h)), None)
-        s.tree = until(lambda: find('TreeView20'), 30); s.grid = until(lambda: find('FlexGrid'), 10)      # they come some time after the window
-        if not s.tree or not s.grid: raise Stop('no tree or no list')
-        s.main = next(w for w in W.top(s.pid) if W.menu(w) and s.tree in W.kids(w)); time.sleep(0.5)
+        return '/File/New' in s.ids and '/File/Save As' in s.ids and '/Tool/Export' in s.ids
     def windows(s): return [w for w in W.top(s.pid) if w != s.main and W.cls(w) != 'ThunderRT6Main' and W.rect(w)[2] - W.rect(w)[0] > 30]
     def boxes(s, w, on):
         """ticks all boxes of a window, or none; on None only tells which are ticked, from top to bottom"""
