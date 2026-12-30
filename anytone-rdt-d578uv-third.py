@@ -19,6 +19,7 @@ class Third(M.Everything):
         h = G.HEAD['Channel']; r = random.Random(f'combinations, {s.part}, {rows[0][1]}, {rows[-1][1]}'); names = [c[1] for c in rows]; free = [c for c in rows if int(c[0]) > s.above and names.count(c[1]) == 1]; s.named = []
         for c, q in zip(r.sample(free, len(ORDER) // PARTS), part(s.part)):
             for k, v in W.settings(q, r.choice([t for t in S.TONES if t != 'Off'])).items(): c[h.index(k)] = v
+            if r.random() < 0.5: c[h.index('CTCSS/DCS Encode')] = 'Off'      # otherwise a tone, as nearly every value of the list is one. What the window shows depends on it if Reverse is on
             s.named.append(c[1])
     def windows(s):
         out = [st for st in super().windows() if st[2] != 'AM/FM']
@@ -74,7 +75,7 @@ def edited(seed, n):
 def long_edits(seed, n):
     """edits of a long list after it was saved and opened: six lines taken out, one near the end, two on both sides of a part of the tree, one near the beginning and two anywhere; four changed, one of them in its name only; one entered where a line was taken out, and one added at the end"""
     r = random.Random(f'edits of the long list, {seed}'); page = r.randrange(1, (n - 100) // L.PAGE + 1) * L.PAGE; person = lambda k: L.person(f'third, {seed}', k); gone = sorted({n - r.randint(3, 40), page, page + 1, r.randint(1, 30), *(r.randrange(50, n - 50) for _ in range(2))}, reverse=True); there = lambda a, b: next(k for k in iter(lambda: r.randint(a, b), None) if k not in gone)
-    return [['long-line', k, 'delete'] for k in gone] + [['long-line', k, [['Name', M.word(r, 3, 16)]] if i == 2 else person(i)] for i, k in enumerate(sorted({there(1, 40), page, n, there(50, page - 50), there(50, n - 50)}))] + [['long-line', n + 1, person(9)]]
+    named = there(50, n - 50); return [['long-line', k, 'delete'] for k in gone] + [['long-line', k, [['Name', M.word(r, 3, 16)]] if k == named else person(i)] for i, k in enumerate(sorted({named, there(1, 40), page, n, there(50, page - 50)}))] + [['long-line', n + 1, person(9)]]      # never only a name for the line that was taken out: without a DMR ID the CPS doesn't keep it
 def long(seed, n, lines, order, texts, empty, change):
     e = Third(seed, M.EUROPE, n); e.part = 23 + n; data = e.lines()[0][1]; steps = [['import', {k: v for k, v in data.items() if k != L.LIST}], ['long', L.spec(seed, lines, order, texts, empty)]]
     edits = long_edits(seed, lines) if change else []; steps.append(['long-friend', dict(seed=seed, many=8, but=[st[1] for st in edits])])

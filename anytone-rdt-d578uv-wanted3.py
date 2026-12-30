@@ -20,6 +20,11 @@ def settings(q, tone='88.5'):
     """the columns of the import for one of the combinations"""
     kind, width, signal, mode, has = q; return {'Channel Type': kind, 'Band Width': width, 'Optional Signal': signal, 'Squelch Mode': MODES[mode], 'CTCSS/DCS Decode': tone if has else 'Off'}
 def label(q): return f'{SHORT[q[0]]}{q[1][:2]} {q[2][:3]} S{q[3]} {"tone" if q[4] else "off"}'      # the name of the channel says what was imported
+def tones(kind, width, encode, reverse):
+    """the same forty channels as plain ones, but with a tone in CTCSS/DCS Encode, with Reverse on, or both: Reverse decides which of the two tones counts for Squelch Mode in the window"""
+    codes, (_, d), again = channels(kind, width); h = G.HEAD['Channel']
+    for c in d['Channel']: c[h.index('CTCSS/DCS Encode')] = 'D023N' if encode else 'Off'; c[h.index('Reverse')] = 'On' if reverse else 'Off'
+    return [codes, ['import', d], again]
 def channels(kind, width, seed=None):
     """the forty channels of one type and one band width, on the lines 1 to 40. With a seed everything else about them is at random, and the tones are CTCSS and DCS in turn"""
     r = random.Random(f'D578UV wanted3, {seed}'); own = [q for q in COMBINATIONS if q[:2] == (kind, width)]; F = S.FILLED; out = []; fixed = set(settings(own[0])) | {'Contact', 'Radio ID'}
@@ -34,7 +39,8 @@ def channels(kind, width, seed=None):
     codes = [S.win('dtmf', 1, ('M1', '12A'), ('M2', '20B'), ('M3', '4567'))]      # with no codes a DTMF ID of 2 becomes 1
     return [*codes, ['import', {'Channel': out, **lists}], ['again', '', '', [c[1] for c in out]]]
 def types():
-    out = [(f'02-{SHORT[k].lower()}{w[:2]}-{x}', 'new', *channels(k, w, seed and f'{k}, {w}')) for x, seed in (('plain', False), ('random', True)) for k in TYPES for w in WIDTHS]; return out
+    out = [(f'02-{SHORT[k].lower()}{w[:2]}-{x}', 'new', *channels(k, w, seed and f'{k}, {w}')) for x, seed in (('plain', False), ('random', True)) for k in TYPES for w in WIDTHS]
+    return out + [(f'02-{SHORT[k].lower()}{w[:2]}-{x}', 'new', *tones(k, w, *q)) for i, (x, q) in enumerate((('encode', (True, False)), ('reverse', (False, True)), ('both', (True, True)))) for j, k in enumerate(TYPES) for w in [WIDTHS[(i + j) % 2]]]
 def samples(): return [S.sample('wanted3', *x) for x in friends() + types()]
 def trial():
     """tries, not samples: how the CPS looks for a friend, and one of the samples with channels"""

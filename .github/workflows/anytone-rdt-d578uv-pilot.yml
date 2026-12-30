@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       max-parallel: 6
       matrix:
-        what: [asked-friends, third-long]
+        what: [third-long]
     timeout-minutes: 175
     defaults:
       run:
