@@ -10,6 +10,8 @@ def around(n, xs): return xs[(n + n // len(xs) + n // 4) % len(xs)]      # goes 
 class Third(M.Everything):
     """every field at random, and for the fields that depend on others the setting that they need: in the second set some of them were greyed out in nearly every sample"""
     def __init__(s, seed, ranges, n): super().__init__(seed, ranges); s.n = n; s.far_channels = (20, 60, 150)[n % 3]; s.far_contacts = (6, 90, 30)[n % 3]
+    def lines(s):
+        out = super().lines(); s.data['AMAir'][:] = [[str(i), *x[1:]] for i, x in enumerate(s.data['AMAir'], 1)]; return out      # the import closes up the lines of AM Air. With other numbers the windows would open lines that aren't there, and behind such a gap the CPS keeps no name
     def windows(s):
         out = [st for st in super().windows() if st[2] != 'AM/FM']
         for st in out:                                        # these values are the same in all open samples of this kind, since other fields need one that isn't Off
@@ -43,6 +45,9 @@ class Third(M.Everything):
         """records that are copied and inserted before another one. Only these two lists offer it"""
         r = s.r; near = lambda k: [int(x[0]) for x in s.data[k] if int(x[0]) <= 38]; a, b = near('Channel'), near('ContactTalkGroups')
         return [['menu', 'Channel', r.choice(a), 'Copy'], ['menu', 'Channel', r.choice(a[2:]), 'Insert(Paste)'], ['menu', 'Contact/Talk Groups', r.choice(b[1:]), 'Copy'], ['menu', 'Contact/Talk Groups', r.choice(b[2:]), 'Insert(Paste)']]
+def air(rows, known=()):
+    """the lines of AM Air whose window is opened again: all that the export has. The window is the judge of their names"""
+    return [int(c[0]) for c in rows if c[0].isdigit() and int(c[0]) not in known]
 def channels(rows, seed, known=()):
     """the channels whose window is opened again besides those of the steps, drawn from the export of the sample after it was opened: all four combinations of Talk Around(Simplex) and Reverse, wherever they are in the list"""
     r = random.Random(f'channels to open, {seed}'); h = G.HEAD['Channel']; b, v = h.index(BOX), h.index('Reverse'); rows = [c for c in rows if c[0].isdigit() and int(c[0]) not in known]; out = []
@@ -62,7 +67,7 @@ def long_edits(seed, n):
     return [['long-line', k, 'delete'] for k in gone] + [['long-line', k, [['Name', M.word(r, 3, 16)]] if i == 2 else person(i)] for i, k in enumerate(sorted({there(1, 40), page, n, there(50, page - 50), there(50, n - 50)}))] + [['long-line', n + 1, person(9)]]
 def long(seed, n, lines, order, texts, empty, change):
     e = Third(seed, M.EUROPE, n); data = e.lines()[0][1]; steps = [['import', {k: v for k, v in data.items() if k != L.LIST}], ['long', L.spec(seed, lines, order, texts, empty)]]
-    return steps + ([['reopen'], *long_edits(seed, lines)] if change else [])
+    return steps + ([['reopen'], *long_edits(seed, lines)] if change else []) + [['again', 'channel', seed]]
 def set_of(front, seed, randoms, editeds, longs):
     """a whole set: seed gives the seed for a kind and a number; longs has the lines, their order, texts, columns with empty cells and whether the list is edited"""
     out = [S.sample(f'{front}-random', f'{i:02}', 'new', *at_random(seed('random', n), n)) for i, n in enumerate(randoms, 1)] + [S.sample(f'{front}-edited', f'{n:02}', 'new', *edited(seed('edited', n), n)) for n in editeds]

@@ -384,8 +384,8 @@ class Samples(unittest.TestCase):
         ids = [v for x in xs for st in x['steps'] if st[0] == 'window' and st[1] == '5tone' for l, v in st[4] if l in ('BOT Encode ID', 'EOT Encode ID', 'Information ID')]; s.assertTrue(all(v.isdigit() and all(a != b for a, b in zip(v, v[1:])) for v in ids)); s.assertGreater(len({v[:3] for v in ids}), len(ids) // 2)
         for x in xs:
             s.steps(x); kinds = [st[0] for st in x['steps']]; kind = next(k for k in ('random', 'edited', 'long') if '-' + k in x['id']); s.assertEqual(x['base'], 'new'); s.assertNotIn('default-channel', kinds)
-            if kind != 'long': s.assertEqual((kinds[-1], kinds.count('again')), ('again', 1))
-            else: q = next(st[1] for st in x['steps'] if st[0] == 'long'); s.assertNotIn('DigitalContactList', x['steps'][0][1]); s.assertTrue(20000 < q['lines'] <= L.MOST)
+            s.assertEqual((kinds[-1], kinds.count('again')), ('again', 1)); air = next(st[1]['AMAir'] for st in x['steps'] if st[0] == 'import'); s.assertEqual([r[0] for r in air], [str(i) for i in range(1, len(air) + 1)]); s.assertTrue(all(st[3] <= len(air) for st in x['steps'] if st[:2] == ['window', 'am']))
+            if kind == 'long': q = next(st[1] for st in x['steps'] if st[0] == 'long'); s.assertNotIn('DigitalContactList', x['steps'][0][1]); s.assertTrue(20000 < q['lines'] <= L.MOST)
             if kind == 'edited':
                 i = kinds.index('reopen'); s.assertEqual([st[3] for st in x['steps'][i:] if st[0] == 'menu'], ['Copy', 'Insert(Paste)'] * 3); s.assertEqual({st[1] for st in x['steps'][i:] if st[0] == 'menu'}, {'Channel', 'Contact/Talk Groups'}); s.assertEqual(kinds[-3:], ['far', 'window', 'again'])
             if kind == 'random':
@@ -404,7 +404,7 @@ class Samples(unittest.TestCase):
         s.assertEqual({k for k, v in s.values(xs).items() if len(v) < 2} - s.ONE, set()); rows = [[str(n), *['x'] * 52] for n in range(1, 200)]; h = s.S.G.HEAD['Channel']
         for n, r in enumerate(rows): r[h.index('Talk Around(Simplex)')], r[h.index('Reverse')] = ('Off', 'On')[n % 2], ('Off', 'On')[n // 2 % 2]
         ns = Q.channels(rows, 'x', [4, 8]); s.assertEqual(len(ns), 10); s.assertEqual([sum((n - 1) % 4 == k for n in ns) for k in (3, 1, 2, 0)], [4, 3, 2, 1]); s.assertFalse({4, 8} & set(ns)); s.assertEqual(ns, Q.channels(rows, 'x', [4, 8])); s.assertEqual(len(Q.channels(rows[:3], 'x')), 3)
-        J = importlib.import_module('anytone-rdt-d578uv-jobs'); s.assertEqual([J.jobs(f'{k} all all 1 main none')[0]['samples'] for k in ('held3', 'rehearsal3')], ['samples-held-back-3-main-all-1of1-forward', 'samples-rehearsal3-main-all-1of1-forward'])
+        s.assertEqual(Q.air([['2', 'x'], ['5', 'x'], ['', ''], ['41', 'x']], [5]), [2, 41]); J = importlib.import_module('anytone-rdt-d578uv-jobs'); s.assertEqual([J.jobs(f'{k} all all 1 main none')[0]['samples'] for k in ('held3', 'rehearsal3')], ['samples-held-back-3-main-all-1of1-forward', 'samples-rehearsal3-main-all-1of1-forward'])
     def test_no_real_callsigns(s):
         """callsigns are of forms that aren't issued: with Q or ZZ in front"""
         for x in s.open + s.held + s.fresh:

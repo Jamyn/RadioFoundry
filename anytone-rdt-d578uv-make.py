@@ -181,7 +181,8 @@ class Maker:
         """the windows of `again`: opened, a picture, closed"""
         if not s.more_open: return
         name, seed = s.more_open; Q = importlib.import_module('anytone-rdt-d578uv-third')
-        for n in Q.channels(G.read(f'{folder}\\Channel.CSV')[1:], seed, [q[2] for q in s.looks if q[0] == name]): w = s.c.open(name, n); s.first(id, w, name, '', n, None, 'opened'); s.c.shut()
+        for k, pick in ((name, lambda rows, known: Q.channels(rows, seed, known)), ('am', Q.air)):
+            for n in pick(G.read(f"{folder}\\{dict(channel='Channel', am='AMAir')[k]}.CSV")[1:], [q[2] for q in s.looks if q[0] == k]): w = s.c.open(k, n); s.first(id, w, k, '', n, None, 'opened'); s.c.shut()
     def do_look(s, name, tab, row):
         """opens a window, takes its picture and closes it without OK. At the end it is opened again"""
         c = s.c; w = c.open(name, row)
