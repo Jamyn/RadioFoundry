@@ -273,13 +273,14 @@ class Samples(unittest.TestCase):
     def test_tick(s):
         """the samples about one box: the older ones have their old steps, number 2 has every type and distance both ways, and the looks come in the order that was asked for"""
         import re
-        P = s.S; L = importlib.import_module('anytone-rdt-d578uv-looks'); B = L.BOX; xs = P.samples('tick'); ids = [x['id'] for x in xs]; s.assertEqual(ids, ['tick-01-a', 'tick-01-b', 'tick-01-c', 'tick-01-d', 'tick-02', 'tick-03']); older = {x['id']: x for x in s.open + s.held + s.fresh}; s.assertFalse(set(ids) & set(older))
+        P = s.S; L = importlib.import_module('anytone-rdt-d578uv-looks'); B = L.BOX; xs = P.samples('tick'); ids = [x['id'] for x in xs]; s.assertEqual(ids, ['tick-01-a', 'tick-01-b', 'tick-01-c', 'tick-01-d', 'tick-02', 'tick-03', 'tick-04', 'tick-05']); older = {x['id']: x for x in s.open + s.held + s.fresh}; s.assertFalse(set(ids) & set(older))
         for x in xs + P.samples('trial'): s.steps(x); s.assertRegex(x['id'], r'^tick-\d\d(-[a-z]+)?$')
         for x in xs[:4]: s.assertEqual(x['steps'], older[x['like'][1]]['steps']); q = L.entered(x['steps'], x['looks'][0][1]); s.assertEqual(q[B], 'On'); s.assertGreater(abs(float(L.apart(q))), 60)
         lines = [L.entered(xs[4]['steps'], i) for i in range(1, 105)]; far = '0 5 46 47 47.25 47.375 47.4 47.5 48 60 260 300'.split(); s.assertFalse(L.entered(xs[4]['steps'], 105))
         for kind in P.K.CHOICES['channel']['Channel Type']:
             q = [(L.apart(r), r[B]) for r in lines if r['Channel Type'] == kind]; s.assertEqual(sorted(a for a, b in q if b == 'On'), sorted(['+0'] + [z + v for v in far[1:] for z in '+-'])); s.assertEqual([a for a, b in q if b == 'Off'], ['+0', '-48', '-260'])
         s.assertEqual([L.entered(xs[5]['steps'], i)[B] for i in range(1, 7)], ['On'] * 6); cells = {tuple(v for i, v in enumerate(r) if i > 4 and P.G.HEAD['Channel'][i] != B) for r in xs[4]['steps'][0][1]['Channel']}; s.assertEqual(len(cells), 1)      # nothing else is different
+        mhz = [float(v) for x in xs[4:] for i in range(1, 105) for r in [L.entered(x['steps'], i)] if r for v in (r['Receive Frequency'], r['Transmit Frequency'])]; s.assertTrue(all(136 <= v <= 174 or 400 <= v <= 480 for v in mhz)); s.assertTrue(all(x['looks'][0][1] == [int(r[0]) for r in x['steps'][0][1]['Channel']] for x in xs[4:]))
         did = []; opened = []; m = types.SimpleNamespace(tmp='t', out='o', c=types.SimpleNamespace(opened=opened, save=lambda p: did.append('save'), load=lambda p: did.append('load ' + p)), fresh=lambda: (did.append('start'), opened.clear()), digest=lambda p: dict(sha256='x', size=1)); s.assertEqual(L.HEAD[17:22] + L.HEAD[22:26], ['first', 'half_a_second_later', 'after_tab_1', 'after_tab_2', 'after_tab_3', 'focus_first', 'focus_after_tab_1', 'focus_after_tab_2', 'focus_after_tab_3'])
         def make(build, order, x):
             q = L.Looks(m, C, F, build, order); q.begin(x); cells = lambda folder: {str(i): {k: 'x', **r} for i in range(1, 200) for k, r in [('n', L.entered(x['steps'], i))] if r}; L.export = cells

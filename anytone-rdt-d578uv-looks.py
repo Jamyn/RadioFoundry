@@ -13,6 +13,20 @@ def box(p, F):
     if q.count(paper) < 40 or not (mark == 0 or 12 <= mark <= 40): return 'not read'
     if grey != (paper < 250): return 'not read'
     return 'greyed out, ' * grey + ('ticked' if mark else 'not ticked')
+def focus(p):
+    """the field that has the focus, by its picture: the text of a box or a list is highlighted then, and the label of a tick box has a dotted frame"""
+    lit = b'\x00\x78\xd4'
+    for x, c in T.WINDOWS['channel'].items():
+        for y, l in c.items():
+            if y + 14 > p.h or x + 24 > p.w: continue
+            q = p.crop(x, y, min(110, p.w - x), 14)
+            if q.rgb.count(lit) > 12: return l
+    for x, c in T.WINDOWS['channel'].items():
+        for y, l in c.items():
+            for j in range(max(0, y - 6), min(p.h, y + 1)):
+                dark = [max(p.at(x + i, j)) < 100 for i in range(12, min(60, p.w - x))]
+                if sum(dark) >= 12 and not any(a and b for a, b in zip(dark, dark[1:])): return l
+    return ''
 def entered(steps, row):
     """what the steps give this channel, in the words of the export: channel type, both frequencies and the box"""
     out = {}
@@ -48,13 +62,12 @@ class Looks:
         for r in rows:
             c = s.cells.get(str(r['channel'])); q = entered(s.x['steps'], r['channel']); r['export'] = c[BOX] if c else 'no such channel'; r['as_entered'] = 'yes' if c and all(c[k] == q.get(k) for k in COLUMN if k != BOX) else 'no'
     # looks that the script makes by itself: when it sets fields and when it compares them
-    def own(s, kind, row, p, after, closed): s.add(kind, row, [], [], closed, (box(p, s.F), after, s.focus(s.m.c.windows()[0])))
-    def focus(s, w):
-        """the field that has the focus, by the place of its window"""
+    def own(s, kind, row, p, after, closed): s.add(kind, row, [], [], closed, (box(p, s.F), after, s.focus(s.m.c.windows()[0], p)))
+    def focus(s, w, p):
+        """the field that has the focus, by its picture, or a button, which Windows tells"""
         r = s.C.W.focus(s.m.c.pid)
         if not r: return 'none'
-        a, b, _, _ = s.C.W.rect(w); (x0, y0, x1, y1), text = r; near = [(abs(x - (x0 - a)) + abs(y - (y0 - b)), l) for x, c in T.WINDOWS['channel'].items() for y, l in c.items() if y0 - b - 6 <= y + 4 <= y1 - b + 6]; d, l = min(near, default=(999, ''))
-        return l if d < 40 else f'button {text}' if text else 'elsewhere'
+        return f'button {r[1]}' if r[1] else focus(p) or 'not told by the picture'
     def window(s, row):
         """opens the window of a channel in the same way as Cps.open, but doesn't touch it, not even with the mouse. Lines further down are scrolled into view"""
         c = s.m.c; W = s.C.W; c.node('Channel'); time.sleep(0.4); down = max(0, row - 30)
@@ -65,8 +78,8 @@ class Looks:
         if title != f'Channel Information Edit---{row}': raise s.C.Stop(f'the window of channel {row} did not open: {title!a}')
         c.opened.append(('channel', row)); return w
     def look(s, row, tabs=3, end='close', kind='look'):
-        c = s.m.c; w = s.window(row); ps = [c.picture(w)]; focus = [s.focus(w)]; time.sleep(0.5); ps.append(c.picture(w))
-        for _ in range(tabs): s.C.press('tab'); time.sleep(0.2); ps.append(c.picture(w)); focus.append(s.focus(w))
+        c = s.m.c; w = s.window(row); ps = [c.picture(w)]; focus = [s.focus(w, ps[0])]; time.sleep(0.5); ps.append(c.picture(w))
+        for _ in range(tabs): s.C.press('tab'); time.sleep(0.2); ps.append(c.picture(w)); focus.append(s.focus(w, ps[-1]))
         if end == 'close': c.shut()
         else: s.said += c.ok(w)
         n = len(s.rows) + 1
@@ -108,6 +121,17 @@ class Looks:
             s.new_start()
             for r in sorted(bad + others(done, bad), reverse=s.order == 'backward'): [s.look(r) for _ in range(3)]
         q = s.m.tmp + '\\looked.rdt'; s.m.c.save(q); s.said.append('saved after all looks: ' + ('same' if s.m.digest(q)['sha256'] == s.start['sha256'] else 'differs'))
+    def at_ways(s, rows):
+        """a try to prove a first explanation wrong: the window is opened anew for each way of going through its fields, or of only waiting, and closed without OK"""
+        def click(l): return lambda w: s.m.c.at(w, *next((x + 60, y + 8) for x, c in T.WINDOWS['channel'].items() for y, t in c.items() if t == l))
+        name, rx, tx = map(click, ('Channel Name', 'Receive Frequency', 'Transmit Frequency')); tab = lambda w: s.C.press('tab'); back = lambda w: s.C.press('shift', 'tab')
+        ways = {'three seconds without a key': [lambda w: time.sleep(3)], 'click into Transmit Frequency': [tx], 'click into Transmit Frequency, click into Channel Name': [tx, name], 'click into Receive Frequency': [rx], 'click into Receive Frequency, click into Channel Name': [rx, name], 'Tab, Shift+Tab': [tab, back], 'two Tabs, two Shift+Tabs, three seconds': [tab, tab, back, back, lambda w: time.sleep(3)]}
+        s.new_start()
+        for r in rows[::-1] if s.order == 'backward' else rows: [s.way(r, *q) for q in ways.items()]
+    def way(s, row, name, does):
+        c = s.m.c; w = s.window(row); p = c.picture(w); f = s.focus(w, p)
+        for do in does: do(w); time.sleep(0.25)
+        q = c.picture(w); g = s.focus(w, q); c.shut(); n = len(s.rows) + 1; tops = [z.crop(0, 0, min(z.w, 690), 150) for z in (p, q)]; open(f'{s.m.out}\\pictures\\{s.id}-top-{n:03}.png', 'wb').write(s.C.W.png(tops[0].w, 300, b''.join(t.rgb for t in tops))); s.add('another way', row, [box(p, s.F)], [f], 'nothing', (box(q, s.F), name, g))
     def at_again(s, rows):
         """number 3: after a new start each channel is looked at twice"""
         s.new_start(); [s.look(r) for r in (rows[::-1] if s.order == 'backward' else rows)]; [s.look(r) for r in rows]
