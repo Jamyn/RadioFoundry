@@ -437,6 +437,12 @@ class Samples(unittest.TestCase):
         for x in ('plain', 'random'):
             got = [(c, y) for y in xs if y['id'].endswith(x) for st in y['steps'] if st[0] == 'import' for c in st[1]['Channel']]; s.assertEqual([(*(c[h.index(k)] for k in ('Channel Type', 'Band Width', 'Optional Signal')), W.MODES.index(c[h.index('Squelch Mode')]), c[h.index('CTCSS/DCS Decode')] != 'Off') for c, _ in got], W.COMBINATIONS)
             s.assertTrue(all_ok(got, lambda g: g[0][1] in g[1]['steps'][-1][3] and len(g[0][1]) <= 16 and int(g[0][0]) <= 40 and all_ok(g[0][2:4], lambda v: 400 <= float(v) <= 480)))
+    def test_pick_friends(s):
+        """friends can be chosen in the long lists of the rehearsal and in sorted ones, whose short numbers are in longer ones; near both ends, and every one found alone"""
+        L = importlib.import_module('anytone-rdt-d578uv-long'); S = importlib.import_module('anytone-rdt-d578uv-samples'); own = [(next(st[1] for st in x['steps'] if st[0] == 'long'), next(st[1] for st in x['steps'] if st[0] == 'long-friend')) for x in S.samples('rehearsal3') if x['group'] == 'rehearsal3-long']; s.assertEqual(len(own), 2)
+        for q, f in own + [(L.spec('a test', 60000, order), dict(seed='a test', many=8)) for order in ('up', 'down')]: s.picked(L, q, f)
+    def picked(s, L, q, f):
+        rows = L.lines(q); got = L.pick(rows, f['seed'], f['many'], f.get('but', ())); n = len(rows); s.assertEqual(len(set(got)), f['many']); s.assertFalse(set(got) & set(f.get('but', ()))); s.assertLessEqual(min(got), max(100, n // 50)); s.assertGreaterEqual(max(got), n - max(100, n // 50)); s.assertTrue(all(rows[k - 1][8] == 'Private Call' and L.alone(rows[k - 1][1], rows) for k in got))
     def test_far_friend(s):
         """a friend of a long list: found, added, taken out again by its place among the names, and its contact deleted"""
         import tempfile
