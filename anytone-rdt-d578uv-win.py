@@ -39,6 +39,11 @@ def top(process=None, hidden=False):
     return [h for h in a if (hidden or U.IsWindowVisible(h)) and (process is None or pid(h) == process)]
 def kids(w, hidden=False):
     a = []; cb = ENUM(lambda h, l: a.append(h) or True); U.EnumChildWindows(w, cb, 0); return [h for h in a if hidden or U.IsWindowVisible(h)]
+class GUI(ctypes.Structure): _fields_ = [('size', T.DWORD), ('flags', T.DWORD), ('active', T.HWND), ('focus', T.HWND), ('capture', T.HWND), ('menu', T.HWND), ('move', T.HWND), ('caret', T.HWND), ('box', T.RECT)]
+_f(U, 'GetGUIThreadInfo', T.BOOL, T.DWORD, ctypes.POINTER(GUI))
+def focus(process):
+    """the place and the text of the window that has the focus, or None if it is another program's"""
+    g = GUI(size=ctypes.sizeof(GUI)); return (rect(g.focus), text(g.focus) if 'button' in cls(g.focus).lower() else '') if U.GetGUIThreadInfo(0, ctypes.byref(g)) and g.focus and pid(g.focus) == process else None
 def style(h): return U.GetWindowLongW(h, -16) & 0xffffffff
 def owner(h): return U.GetWindow(h, 4)
 def menu(w):

@@ -461,6 +461,20 @@ def p_wanted(c, part):
     elif part == 'changed': ids = [x for x in ids if re.match('wanted-16-', x)]
     else: ids = [x for x in ids if x == 'wanted-08-' + part.replace('8', '-8')]
     p_make(c, 'open', '0of1', 'all', groups='ids=' + ','.join(ids))
+def p_tick(c, part):
+    """the looks at one box of the window Channel: on two channels, or in one of the older samples that is made again"""
+    if part == 'lines': return far_lines(c)
+    p_make(c, *(('trial', '0of1', 'all') if part == 'small' else ('tick', '0of1', 'all', 'none', 'ids=tick-01-' + part)))
+def far_lines(c):
+    """ways to open the window of a channel that isn't in view in the list: which window comes up"""
+    M, P, m = prepared(c, 'lines'); m.clean(*m.bases['new'][:2]); m.do_import(P.samples('trial')[0]['steps'][0][1]); c = m.c; W = M.W
+    def scroll(row): [W.send(c.grid, 0x115, 1) for _ in range(row - 30)]; time.sleep(0.3)
+    def down(row): c.line(1, double=False); time.sleep(0.2); C.press('ctrl', 'home'); time.sleep(0.2); C.press('down', times=row - 1); time.sleep(0.4)
+    def twice(row): c.line(row, double=False); time.sleep(0.5); c.line(row)
+    ways = {'scroll, click, double': lambda n: (scroll(n), twice(30)), 'scroll, double, double': lambda n: (scroll(n), c.line(30), time.sleep(0.3)), 'keys, enter': lambda n: (down(n), W.shot(f'{c.out}/keys-{n}.png'), C.press('enter')), 'keys, space': lambda n: (down(n), C.press('space')), 'keys, double at 41': lambda n: (down(n), c.line(41)), 'keys, double at 40': lambda n: (down(n), c.line(40)), 'first line, scroll, double': lambda n: (c.line(1, double=False), time.sleep(0.3), scroll(n), c.line(30))}
+    for name, go in ways.items():
+        for row in (35, 60, 104):
+            c.node('Channel'); time.sleep(0.4); tried(c, f'{name}, {row}', lambda: go(row)); w = c.popup(2); say(name, row, 'opens', W.text(w) if w else None); c.shut()
 def p_again(c, part):
     """the samples of anytone-rdt-d578uv-more2.py, made once, one part of them in each job"""
     P = importlib.import_module('anytone-rdt-d578uv-samples'); i, n = map(int, part.split('of')); p_make(c, 'open', '0of1', 'all', groups='ids=' + ','.join([x['id'] for x in P.wanted_again()][i::n]))

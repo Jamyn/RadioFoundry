@@ -217,8 +217,8 @@ class Samples(unittest.TestCase):
         Q = importlib.import_module('anytone-rdt-d578uv-compare'); signed = {}; more = {'baseline-new', 'baseline-filled'}
         for d, _, fs in os.walk(Q.HERE + '/anytone-rdt-d578uv-signed-tables'):
             for f in fs:
-                for r in Q.rows(f'{d}/{f}'): signed.setdefault((f, r['sample']), set()).update((r['sha256'], r.get('other_sha256')))
-        for name, want in (('open-main', {x['id'] for x in s.open} | more), ('held-back-main', {x['id'] for x in s.held} | {'baseline-new'}), ('open-second', None), ('open-control', None), ('open-main_second', None), ('open-main_control', None), ('held-back-second', None), ('held-back-control', None), ('held-back-2-main', {x['id'] for x in s.fresh} | {'baseline-new'}), ('held-back-2-second', None), ('held-back-2-control', None)):
+                for r in Q.rows(f'{d}/{f}') if 'looks' not in f else []: signed.setdefault((f, r['sample']), set()).update((r['sha256'], r.get('other_sha256')))
+        for name, want in (('open-main', {x['id'] for x in s.open} | more), ('held-back-main', {x['id'] for x in s.held} | {'baseline-new'}), ('open-second', None), ('open-control', None), ('open-main_second', None), ('open-main_control', None), ('held-back-second', None), ('held-back-control', None), ('held-back-2-main', {x['id'] for x in s.fresh} | {'baseline-new'}), ('held-back-2-second', None), ('held-back-2-control', None), ('tick-main', None), ('tick-second', None), ('tick-control', None)):
             f = f'anytone-rdt-d578uv-hashes-{name}.tsv'; rs = Q.rows(f'{Q.HERE}/{f}'); s.assertEqual({r['result'] for r in rs}, {'same'}); s.assertEqual(len(rs), len({r['sample'] for r in rs})); s.assertTrue(want is None or {r['sample'] for r in rs} == want, name)
             for r in rs: s.assertIn(r['sha256'], signed[f, r['sample']])
     def test_wanted_apart(s):
@@ -270,6 +270,63 @@ class Samples(unittest.TestCase):
             s.M.digest = lambda p: dict(sha256='a' if right.pop(0) else 'b'); m.clean('base', dict(sha256='a')); s.assertEqual(did, ['start', 'base', 'start', 'base', 'save'] * 2); right[:] = [False] * 3
             with s.assertRaises(C.Stop): m.clean('base', dict(sha256='a'))
         finally: s.M.digest = old
+    def test_tick(s):
+        """the samples about one box: the older ones have their old steps, number 2 has every type and distance both ways, and the looks come in the order that was asked for"""
+        import re
+        P = s.S; L = importlib.import_module('anytone-rdt-d578uv-looks'); B = L.BOX; xs = P.samples('tick'); ids = [x['id'] for x in xs]; s.assertEqual(ids, ['tick-01-a', 'tick-01-b', 'tick-01-c', 'tick-01-d', 'tick-02', 'tick-03', 'tick-04', 'tick-05', 'tick-06', 'tick-07']); older = {x['id']: x for x in s.open + s.held + s.fresh}; s.assertFalse(set(ids) & set(older))
+        for x in xs + P.samples('trial'): s.steps(x); s.assertRegex(x['id'], r'^tick-\d\d(-[a-z]+)?$')
+        for x in xs[:4]: s.assertEqual(x['steps'], older[x['like'][1]]['steps']); q = L.entered(x['steps'], x['looks'][0][1]); s.assertEqual(q[B], 'On'); s.assertGreater(abs(float(L.apart(q))), 60)
+        lines = [L.entered(xs[4]['steps'], i) for i in range(1, 105)]; far = '0 5 46 47 47.25 47.375 47.4 47.5 48 60 260 300'.split(); s.assertFalse(L.entered(xs[4]['steps'], 105))
+        for kind in P.K.CHOICES['channel']['Channel Type']:
+            q = [(L.apart(r), r[B]) for r in lines if r['Channel Type'] == kind]; s.assertEqual(sorted(a for a, b in q if b == 'On'), sorted(['+0'] + [z + v for v in far[1:] for z in '+-'])); s.assertEqual([a for a, b in q if b == 'Off'], ['+0', '-48', '-260'])
+        s.assertEqual([L.entered(xs[5]['steps'], i)[B] for i in range(1, 7)], ['On'] * 6); cells = {tuple(v for i, v in enumerate(r) if i > 4 and P.G.HEAD['Channel'][i] != B) for r in xs[4]['steps'][0][1]['Channel']}; s.assertEqual(len(cells), 1)      # nothing else is different
+        mhz = [float(v) for x in xs[4:] for i in range(1, 105) for r in [L.entered(x['steps'], i)] if r for v in (r['Receive Frequency'], r['Transmit Frequency'])]; s.assertTrue(all(136 <= v <= 174 or 400 <= v <= 480 for v in mhz)); s.assertTrue(all(x['looks'][0][1] == [int(r[0]) for r in x['steps'][0][1]['Channel']] for x in xs[4:]))
+        did = []; opened = []; m = types.SimpleNamespace(tmp='t', out='o', c=types.SimpleNamespace(opened=opened, save=lambda p: did.append('save'), load=lambda p: did.append('load ' + p)), fresh=lambda: (did.append('start'), opened.clear()), digest=lambda p: dict(sha256='x', size=1)); i = L.HEAD.index('first'); s.assertEqual(L.HEAD[i:i + 12], ['first', 'half_a_second_later', 'after_tab_1', 'after_tab_2', 'after_tab_3', 'focus_first', 'focus_after_tab_1', 'focus_after_tab_2', 'focus_after_tab_3', 'own_look', 'own_look_after', 'own_look_focus'])
+        def make(build, order, x):
+            q = L.Looks(m, C, F, build, order); q.begin(x); cells = lambda folder: {str(i): {k: 'x', **r} for i in range(1, 200) for k, r in [('n', L.entered(x['steps'], i))] if r}; L.export = cells
+            def look(row, tabs=3, end='close', kind='look'): opened.append(('channel', row)); did.append((row, tabs, end)); q.add(kind, row, ['ticked', 'ticked'] + ['not ticked' if row in (2, 5) and t == 0 else 'ticked' for t in range(tabs)], [], end)
+            q.look = look; q.keep = lambda name, rows: did.append(('keep', name, rows)); did.clear(); q.after('file', 'x', 'folder'); return q
+        old = L.export
+        try:
+            make('main', 'forward', xs[0]); s.assertEqual([v if isinstance(v, str) else v[0] if v[0] != 'keep' else v[1] for v in did], ['start', 'load file', 1, 'start', 'load file', 1, 1, 1, 1, did[9][0], 1, 'ok', 'start', 'load file', 1, 'ok-at-once', 'start', 'load file', 1, 'ok-after-1']); s.assertNotEqual(did[9][0], 1); s.assertEqual(did[10], (1, 3, 'ok')); s.assertEqual(did[14], (1, 0, 'ok'))
+            for order in ('forward', 'backward'):
+                q = make('main', order, xs[4]); rows = [v[0] for v in did if isinstance(v, tuple)]; one = list(range(1, 105)); s.assertEqual(rows[:208], one + one[::-1] if order == 'forward' else one[::-1] + one); s.assertEqual(did.count('start'), 3); more = rows[208:]; s.assertEqual(len(more), 12); s.assertEqual(more[::3], more[2::3]); s.assertLessEqual({2, 5}, set(more)); s.assertEqual(L.missing(q.rows), [2, 5]); s.assertEqual({r['export'] for r in q.rows if r['channel'] in more}, {'On'})
+                s.assertEqual([q.rows[i]['channel_before'] for i in (0, 1, 104)], ['none', one[0] if order == 'forward' else 104, 'none']); s.assertEqual((q.rows[104]['looks_before_since_start'], q.rows[104]['looks_before_in_all'], q.rows[-1]['looks_before_since_start']), (0, 1, 2)); s.assertTrue(all(list(r) == L.HEAD for r in q.rows))
+            for x in xs:                                      # the windows that the steps open themselves, also of channels whose frequencies no step gives
+                q = L.Looks(m, C, F, 'main', 'forward'); q.begin(x); L.export = lambda folder: {}
+                for st in x['steps']:
+                    if st[0] == 'window' and st[1] == 'channel': opened.append(('channel', st[3])); q.add('own', st[3], [], [], 'OK', ('ticked', 'x', 'y')); s.assertEqual((q.rows[-1]['own_look'], q.rows[-1]['first'], q.rows[-1]['channel'], q.rows[-1]['closed_with']), ('ticked', '', st[3], 'OK'))
+                q.exported(q.rows, 'folder')
+            make('main', 'forward', xs[-1]); s.assertEqual([v[1] for v in did if isinstance(v, tuple) and v[0] == 'keep'], ['ok', 'ok-at-once', 'ok-after-1']); s.assertEqual(xs[-1]['other'][2], 'Reverse On')
+            view = dict(top=1, here=1); shown = []; q = L.Looks(m, C, F, 'main', 'forward'); q.begin(xs[4]); L.export = cells = None
+            def press(*k, times=1): view['here'] = 1 if k == ('ctrl', 'home') else view['here'] + times; view['top'] = 1 if view['here'] == 1 else max(view['top'], view['here'] - 40)
+            def line(n, double=True): view['here'] = view['top'] + n - 1; shown.append(view['here']) if double else None
+            m.c.node, m.c.line, m.c.popup = (lambda n: None), line, lambda: 'w'; keep = C.press, getattr(C.W, 'text', None); C.press = press; C.W.text = lambda w: f'Channel Information Edit---{shown[-1]}'
+            try: [q.window(n) for n in (1, 40, 41, 42, 104, 43, 41, 1, 60, 60, 2)]
+            finally: C.press = keep[0]; del C.W.text
+            s.assertEqual(shown, [1, 40, 41, 42, 104, 43, 41, 1, 60, 60, 2]); L.export = old
+            make('second', 'backward', xs[4]); s.assertEqual([v[0] for v in did if isinstance(v, tuple)], one[::-1])
+        finally: L.export = old
+        J = importlib.import_module('anytone-rdt-d578uv-jobs'); s.assertEqual(J.jobs('tick all all 1 main none')[0]['samples'], 'samples-tick-main-all-1of1-forward')
+        with s.assertRaises(ValueError): J.jobs('trial all all 1 main none')
+        def window(paper, mark, label):
+            d = bytearray(b'\xf0' * (600 * 100 * 3)); at = lambda x, y, v: d.__setitem__(slice((y * 600 + x) * 3, (y * 600 + x) * 3 + 3), bytes((v,) * 3)); [at(L.X + i, L.Y + j, mark if mark and i < 7 and j < 3 else paper) for i in range(9) for j in range(9)]; [at(L.X + 20, L.Y + j, label) for j in range(8)]; return F.Picture(600, 100, bytes(d))
+        s.assertEqual([L.box(window(*q), F) for q in ((255, 0, 0), (255, None, 0), (240, 160, 160), (240, None, 160), (255, None, 160))], ['not ticked', 'not ticked', 'greyed out, ticked', 'greyed out, not ticked', 'not read']); s.assertEqual(L.box(window(255, 1, 0), F), 'ticked')
+    def test_tick_tables(s):
+        """the table of looks: every sample that was asked for by each build, both runners alike, every line in a table that a run signed, and what anytone-rdt-d578uv-tick.md says about when the tick shows holds for every picture"""
+        Q = importlib.import_module('anytone-rdt-d578uv-compare'); L = importlib.import_module('anytone-rdt-d578uv-looks'); xs = [x['id'] for x in s.S.samples('tick')]; old = {x['like'][1]: x['id'] for x in s.S.samples('tick') if 'like' in x}; table = lambda n: {r['sample']: r['sha256'] for r in Q.rows(f'{Q.HERE}/anytone-rdt-d578uv-hashes-{n}.tsv')}; made = {b: table(f'tick-{b}') for b in ('main', 'second', 'control')}
+        s.assertLessEqual(set(xs), set(made['main'])); before = {**table('held-back-main'), **table('open-main'), **table('held-back-2-main')}; s.assertEqual([before[a] for a in old], [made['main'][b] for b in old.values()]); s.assertTrue(all(made['main'][k] == v for b in ('second', 'control') for k, v in made[b].items() if k in made['main']))
+        for b in ('second', 'control'): s.assertLessEqual({i for i in xs if i < 'tick-03' or i == 'tick-07'}, set(made[b]))
+        rs = Q.rows(Q.HERE + '/anytone-rdt-d578uv-tick-looks.tsv'); s.assertEqual(list(rs[0]), L.HEAD); s.assertEqual({r['sample'] for r in rs}, set(made['main']) - {'baseline-new'}); signed = {tuple(r.get(k, '') for k in L.HEAD) for d, _, fs in os.walk(Q.HERE + '/anytone-rdt-d578uv-signed-tables') for f in fs if f.endswith('-looks.tsv') for r in Q.rows(f'{d}/{f}')}; s.assertTrue(all(tuple(r.values()) in signed for r in rs))
+        i, j = L.HEAD.index('first'), L.HEAD.index('focus_first'); shows, focus = L.HEAD[i:j], [L.HEAD[j]] + L.HEAD[j:j + 4]; fields = {'Receive Frequency', 'Transmit Frequency', 'Correct Frequency[Hz]'}; two = {}; n = 0
+        for r in rs:
+            s.assertEqual(r['as_entered'], 'yes'); key = tuple(r[k] for k in ('sample', 'build', 'look', 'channel', 'looks_before_in_all', 'own_look_after')); two.setdefault(key, {})[r['runner']] = [r[k] for k in shows + focus + ['own_look', 'own_look_focus', 'export']]; left = False
+            for k, name in enumerate(shows):
+                if not r[name]: continue
+                left = left or k > 1 and r[focus[k - 1]] in fields; there = r['export'] == 'On' and 'Reverse On' not in r['other_settings'] and not (left and r['receive'] != r['transmit']); n += 1; s.assertEqual(r[name], 'ticked' if there else 'not ticked', (r['sample'], r['number'], name))
+            if r['look'] == 'another way': n += 1; s.assertEqual(r['own_look'], 'not ticked' if r['receive'] != r['transmit'] and 'click into Channel Name' in r['own_look_after'] else 'ticked')
+            if r['look'] == 'compared by the script': n += 1; s.assertEqual(r['own_look'], 'ticked' if r['export'] == 'On' and not (r['receive'] != r['transmit'] and r['own_look_focus'] == 'Transmit Frequency') else 'not ticked')
+        s.assertEqual(n, 11750); s.assertTrue(all(len(q) == 2 and q['forward'] == q['backward'] for q in two.values()))
     def test_no_real_callsigns(s):
         """callsigns are of forms that aren't issued: with Q or ZZ in front"""
         for x in s.open + s.held + s.fresh:

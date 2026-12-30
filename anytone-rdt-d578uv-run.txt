@@ -1,5 +1,5 @@
-# The sample of the second set that the run before couldn't make, by all three builds, on two runners in opposite order.
+# One more sample about the tick of Talk Around(Simplex): with Reverse, which took the tick away in tick-06, and with the settings that weren't tried yet. By all three builds, on two runners in opposite order.
 # kind  groups  of each group  jobs  build  build that opens the files afterwards
-held2 ids=fresh-random-03 all 1 main none
-held2 ids=fresh-random-03 all 1 second none
-held2 ids=fresh-random-03 all 1 control none
+tick ids=tick-07 all 1 main none
+tick ids=tick-07 all 1 second none
+tick ids=tick-07 all 1 control none
