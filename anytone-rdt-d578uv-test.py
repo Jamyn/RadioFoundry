@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 The RadioFoundry Authors
 """Tests of the scripts that need no CPS and no Windows. The combo box here behaves like those of the CPS: an arrow key past an end leaves the box and the next one changes its neighbour."""
-import importlib, inspect, itertools, os, random, sys, tempfile, types, unittest
+import multiprocessing, importlib, inspect, itertools, os, random, sys, tempfile, types, unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 F = importlib.import_module('anytone-rdt-d578uv-fields')
 class U:
@@ -119,6 +119,12 @@ def open_there(M):
     png = M.png; M.png = lambda p: b''; M.open = lambda *a, **k: io.BytesIO()
     def back(): M.png = png; del M.open
     return back
+def line_marks(a):
+    """a long list as marks of its lines without their numbers, how many lines it has, how many of the numbers entered by hand are there already or twice, and, if it has friends, whether they are as the plan says: as many as wanted, near both ends and in every part between, none in a line that is edited"""
+    import array
+    q, hand, f = a; L = importlib.import_module('anytone-rdt-d578uv-long'); rows = L.lines(q); have = {r[1] for r in rows}; n = len(rows); there = None
+    if f: got = sorted(L.pick(rows, f['seed'], f['many'], f['but'])); m = f['many'] - 2; near = max(100, n // 50); there = len(set(got)) == f['many'] and not set(got) & set(f['but']) and got[0] <= near and got[-1] >= n - near and all(100 + (n - 200) * i // m <= k <= 100 + (n - 200) * (i + 1) // m for i, k in enumerate(got[1:-1]))
+    return array.array('q', (hash(tuple(r[1:])) for r in rows)), n, len(hand) - len(set(hand) - have), there
 class Samples(unittest.TestCase):
     """every sample can be carried out as far as that can be told without the CPS"""
     @classmethod
@@ -453,6 +459,31 @@ class Samples(unittest.TestCase):
             try:
                 r = m.do_long_friend(dict(lines=[1, 2, 3])); s.assertEqual([q[0] for q in r['friends']], ['1', '2', '3']); s.assertEqual(have, ['5001', '5002', '5003']); did.clear(); r = m.do_long_friend(dict(out=[2])); s.assertEqual(did[0], 61 + 17); s.assertEqual([q[0] for q in r['friends']], ['1', '2']); r = m.do_long_line(dict(friend=1), 'delete'); s.assertEqual(r['line'], 2); s.assertEqual([q[0] for q in m.want], ['1', '3', '4'])
             finally: C.press = M.C.press = keep; old()
+    def test_third_set(s):
+        """the third set that is held back: what the plan says of it, at least two values of every field for every build, nothing shared with a sample that anyone has seen, and no number by hand that its long list has already. Values are never printed, only how many"""
+        import re
+        P = importlib.import_module('anytone-rdt-d578uv-samples'); H = importlib.import_module('anytone-rdt-d578uv-held-back-3'); B = importlib.import_module('anytone-rdt-d578uv-held-back'); L = H.L; xs = P.samples('held3'); s.third(xs); s.assertEqual(xs, H.samples())
+        s.assertEqual([x['id'] for x in xs], [f'third-random-{n:02}' for n in range(1, 25)] + [f'third-edited-{n:02}' for n in range(1, 13)] + [f'third-long-{n:02}' for n in range(1, 9)]); s.assertFalse({x['group'] for x in xs} & {x['group'] for k in ('open', 'held', 'held2', 'tick', 'long', 'rehearsal3', 'wanted3') for x in P.samples(k)})
+        for few in (xs, [x for x in xs if int(x['id'][-2:]) in H.OTHERS[x['id'].split('-')[1]]]): s.assertEqual({k for k, v in s.values(few).items() if len(v) < 2} - s.ONE, set())
+        s.assertEqual([len(H.OTHERS[k]) for k in ('random', 'edited', 'long')], [8, 6, 3])
+        n = sorted(q[0] for q in H.LONG); opened = [x for k in ('long', 'rehearsal3', 'longtry', 'thirdtry', 'wanted3', 'wanted3try') for x in P.samples(k)]; long = lambda ys: [st[1] for x in ys for st in x['steps'] if st[0] == 'long']; s.assertFalse(set(n) & {q['lines'] for q in long(opened)}); s.assertEqual([sum(a < k <= b for k in n) for a, b in ((20000, 50000), (50000, 100000), (100000, 300000), (300000, 490000), (L.MOST - 10, L.MOST - 1))], [2, 2, 2, 1, 1]); s.assertGreaterEqual(sum(q[4] for q in H.LONG), 3)
+        def texts(q):
+            if isinstance(q, str): return set(q.split('|')) | {q}
+            return set().union(*map(texts, q.values() if isinstance(q, dict) else q)) if isinstance(q, (dict, list, tuple)) else set()
+        def every(xs):
+            out = set(); todo = [st[1:] for x in xs for st in x['steps'] if st[0] not in ('long', 'again')]
+            while todo:
+                q = todo.pop()
+                if isinstance(q, str): out.add(q)
+                elif isinstance(q, dict): todo += q.values()
+                elif isinstance(q, (list, tuple)): todo += q
+            return out | {t for q in out if '|' in q for t in q.split('|')}
+        known = {t for q in P.K.CHOICES.values() for l, c in q.items() for t in [l, *(texts(c) if isinstance(c, list) else ())]} | {t for q in P.COLUMNS.values() for v in q for t in texts(str(v))} | texts([list(map(list, P.V.fields()))]) | texts(P.G.HEAD) | texts([P.G.aprs()]) | {t for e in B.EDITS for t in e} | {'hotkey', 'talker_alias', 'All Checked', 'soft', 'ctrl', 'keys', 'quick', '2tone-decode', 'Copy', 'Insert(Paste)', 'ZZTEST', 'MADE UP', 'Normal Encryption'}
+        rest = s.open + s.held + s.fresh + P.samples('tick') + opened; both = {t for t in every(xs) & every(rest) - known if (re.search('[A-Za-z]', t) and len(t) > 3 or re.fullmatch(r'\d{6,}', t)) and not re.fullmatch(r'ZZ\dZZ[A-Z]|Q[A-Z]\dZZ[A-Z]|D[0-7]{3}[NI]', t)}; s.assertEqual(len(both), 0)
+        qs = long(opened); mine = [(x, q) for x in xs for q in long([x])]
+        with multiprocessing.get_context('fork').Pool(os.cpu_count()) as pool: marks = pool.map(line_marks, [(q, (), None) for q in qs] + [(q, [v for st in x['steps'] if st[0] == 'long-line' and st[2] != 'delete' for l, v in st[2] if l == 'TG/DMR ID'], next(st[1] for st in x['steps'] if st[0] == 'long-friend')) for x, q in mine], 1)
+        seen = set().union(*(m[0] for m in marks[:len(qs)]))
+        for (x, q), (got, count, twice, friends) in zip(mine, marks[len(qs):]): s.assertTrue(seen.isdisjoint(got), x['id']); s.assertEqual((count, twice, friends), (q['lines'], 0, True), x['id']); seen.update(got)
     def test_no_real_callsigns(s):
         """callsigns are of forms that aren't issued: with Q or ZZ in front"""
         for x in s.open + s.held + s.fresh:

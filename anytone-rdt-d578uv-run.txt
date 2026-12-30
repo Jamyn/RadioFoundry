@@ -1,4 +1,5 @@
-# What the rehearsal of the third held-back set still lacks: the long list whose friends couldn't be chosen, on both runners, and the second random sample on the runner that didn't get to it.
+# The third held-back set, by the locked plan 3: first a few samples by each build, to see that all goes well, on two runners in opposite order.
 # kind  groups  of each group  jobs  build  build that opens the files afterwards
-rehearsal3 ids=rehearsal3-long-01 all 1 main none forward
-rehearsal3 ids=rehearsal3-long-01,rehearsal3-random-02 all 1 main none backward
+held3 ids=third-random-01,third-edited-02,third-long-06 all 1 main none
+held3 ids=third-edited-02,third-long-01 all 1 second none
+held3 ids=third-edited-02,third-long-01 all 1 control none
