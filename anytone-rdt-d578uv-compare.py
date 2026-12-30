@@ -3,7 +3,7 @@
 """compare.py <folder with the tables of all jobs> <output folder>: puts the tables of the two runners side by side. A sample is accepted only if both made it with the same SHA-256.
 Tables of samples that are held back hold only names and hashes. Ends with an error if a sample failed, is missing on one runner or differs, also from the table of an earlier run that is on the branch, or from the same sample made by the main build in other jobs. Whether another build makes the same file is only told."""
 import csv, os, sys
-HERE = os.path.dirname(os.path.abspath(__file__)); FILE = {'open': 'open', 'held': 'held-back', 'held2': 'held-back-2', 'tick': 'tick'}      # the names of the tables
+HERE = os.path.dirname(os.path.abspath(__file__)); FILE = {'open': 'open', 'held': 'held-back', 'held2': 'held-back-2', 'tick': 'tick', 'long': 'long'}      # the names of the tables
 def rows(path):
     with open(path, encoding='utf-8', newline='') as f: r = list(csv.reader(f, delimiter='\t', quoting=csv.QUOTE_NONE))
     return [dict(zip(r[0], x)) for x in r[1:]]

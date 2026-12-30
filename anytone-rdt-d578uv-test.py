@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 The RadioFoundry Authors
 """Tests of the scripts that need no CPS and no Windows. The combo box here behaves like those of the CPS: an arrow key past an end leaves the box and the next one changes its neighbour."""
-import importlib, inspect, itertools, os, random, sys, types, unittest
+import importlib, inspect, itertools, os, random, sys, tempfile, types, unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 F = importlib.import_module('anytone-rdt-d578uv-fields')
 class U:
@@ -327,6 +327,39 @@ class Samples(unittest.TestCase):
             if r['look'] == 'another way': n += 1; s.assertEqual(r['own_look'], 'not ticked' if r['receive'] != r['transmit'] and 'click into Channel Name' in r['own_look_after'] else 'ticked')
             if r['look'] == 'compared by the script': n += 1; s.assertEqual(r['own_look'], 'ticked' if r['export'] == 'On' and not (r['receive'] != r['transmit'] and r['own_look_focus'] == 'Transmit Frequency') else 'not ticked')
         s.assertEqual(n, 11750); s.assertTrue(all(len(q) == 2 and q['forward'] == q['backward'] for q in two.values()))
+    def test_long(s):
+        """the long lists: the same lines from the same seed, no number twice, one All Call, texts that fit, callsigns with Q; the edits; and the way to a line of the list by keys, whatever a page down goes"""
+        L = importlib.import_module('anytone-rdt-d578uv-long'); xs = s.S.samples('long') + s.S.samples('longtry'); s.assertEqual(len({x['id'] for x in xs}), len(xs)); wide = [L.WIDE[c] for c in L.WIDE]
+        s.assertEqual({q[1] // 1000 for q in L.PLAN}, {30, 40, 50, 60, 65, 66, 70, 100, 150, 200, 300, 500})
+        for x in xs:
+            q = next(st[1] for st in x['steps'] if st[0] == 'long'); small = dict(q, lines=3000); rows = L.lines(small); s.assertEqual(rows, L.lines(small)); s.assertEqual([r[0] for r in rows], [str(i) for i in range(1, 3001)]); ns = [int(r[1]) for r in rows]; s.assertEqual(len(set(ns)), 3000); s.assertTrue(all(0 < n < 16776416 for n in ns)); s.assertEqual(ns == sorted(ns), q['order'] == 'up'); s.assertEqual(ns == sorted(ns)[::-1], q['order'] == 'down')
+            s.assertEqual(sum(r[8] == 'All Call' for r in rows), 1); s.assertTrue(all(len(t) <= w and t == t.strip() and (t or c in q['empty']) for r in rows for t, w, c in zip(r[2:8], wide, L.WIDE))); s.assertTrue(all(r[2][:1] in ('Q', '') for r in rows)); s.assertEqual({(r[8], r[9]) for r in rows} >= {(a, b) for a in ('Private Call', 'Group Call') for b in ('None', 'Ring', 'Online Alert') if (a, b) != ('Group Call', 'Ring')}, True); s.assertTrue(all(any(not r[2 + list(L.WIDE).index(c)] for r in rows) for c in q['empty']))
+        rows = L.lines(L.spec('t', 70013)); now = rows
+        for st in L.edits(70013, 'edited'): s.assertLessEqual(st[1], len(now) + 1); now = L.edited(now, st)
+        s.assertEqual(len(now), 70008); s.assertEqual([r[0] for r in now[-2:]], ['70007', '70008']); s.assertEqual(len({r[1] for r in now}), 70008); s.assertTrue(all(r[2][:1] == 'Q' for r in now)); gone = {r[1] for r in rows} - {r[1] for r in now}; s.assertEqual(len(gone), 10); s.assertEqual(now[1][3], dict(map(tuple, L.person('edited', 1)))['Name'])
+        with tempfile.TemporaryDirectory() as d:
+            L.G.write(d, {L.LIST: rows}); r = L.compare(rows, f'{d}/{L.LIST}.CSV'); s.assertTrue(r['same'] and r['numbered'] and r['same_order'] and not r['columns']); r = L.compare(now, f'{d}/{L.LIST}.CSV'); s.assertEqual((r['same'], r['missing'][0], r['other'][0], r['columns']), (False, 5, 10, {'Name': 1}))
+        C = importlib.import_module('anytone-rdt-d578uv-cps'); at = [0, 0]; opened = []
+        class Fake(C.Cps):
+            def __init__(z): z.main, z.opened = 0, []
+            def node(z, name): at[0] = (int(name.split()[-1]) - 1) * 20000 + 1
+            def free(z): pass
+            def shut(z): return True
+            def keep(z, n): pass
+            def line(z, n, double=True): pass
+            def popup(z): opened.append(at[0]); return 1
+        def press(*k): at[0] += dict(pgdn=at[1], down=1, up=-1).get(k[-1], 0)
+        old = C.press, {n: getattr(C.W, n, None) for n in ('text', 'grab', 'rect')}; C.press = press; C.W.text = lambda w: f'Digital Contact Edit---{at[0]}'; C.W.grab = lambda *a: None; C.W.rect = lambda w: (0, 0, 9, 9)
+        try:
+            for at[1] in (39, 40, 41):
+                for n in (1, 2, 40, 41, 205, 19999, 20000, 20001, 33333, 70008, 500000): Fake().person(n); s.assertEqual(opened[-1], n)
+            at[1] = 0
+            with s.assertRaises(C.Stop): Fake().person(300)
+        finally:
+            C.press = old[0]
+            for n, f in old[1].items(): delattr(C.W, n) if f is None else setattr(C.W, n, f)
+        J = importlib.import_module('anytone-rdt-d578uv-jobs'); s.assertEqual(J.jobs('long ids=long-030017 all 1 main none')[1]['samples'], 'samples-long-main-named-1of1-backward')
+        with s.assertRaises(ValueError): J.jobs('longtry all all 1 main none')
     def test_no_real_callsigns(s):
         """callsigns are of forms that aren't issued: with Q or ZZ in front"""
         for x in s.open + s.held + s.fresh:

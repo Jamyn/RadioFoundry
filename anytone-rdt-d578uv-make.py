@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 The RadioFoundry Authors
-"""make.py <program> <machine.json> <folder> <open|held|held2|tick|trial> <groups, or all, or ids= and names of samples> <part>/<parts> <forward|backward> <all, or how many of each group> <none, or the build that opens the files afterwards>
+"""make.py <program> <machine.json> <folder> <open|held|held2|tick|trial|long> <groups, or all, or ids= and names of samples> <part>/<parts> <forward|backward> <all, or how many of each group> <none, or the build that opens the files afterwards>
 
 Makes samples with the CPS. Each sample starts from a baseline file that is opened first, then its steps are done in the windows or by the CPS's import, and it is saved.
 Then the baseline is opened, the sample is opened again, saved a second time, exported, and the windows of its steps are read again. A .rdt file is only ever hashed, counted and compared as a whole.
 A window or message that isn't expected ends the sample: it is noted as failed, the CPS is started anew and the next sample follows."""
 import hashlib, importlib, json, os, re, shutil, subprocess, sys, threading, time, traceback
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); C = importlib.import_module('anytone-rdt-d578uv-cps'); W = C.W; F = C.F; T = C.T; K = C.K; G = importlib.import_module('anytone-rdt-d578uv-lists')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); C = importlib.import_module('anytone-rdt-d578uv-cps'); W = C.W; F = C.F; T = C.T; K = C.K; G = importlib.import_module('anytone-rdt-d578uv-lists'); LONG = importlib.import_module('anytone-rdt-d578uv-long')
 ALL = ('gps', 'bluetooth', 'record', 'aprs', 'aprsrx', 'am', 'handset')
 KEYS = {('aes', 'Encryption Key'), ('arc4', 'Encryption ID'), ('code', 'Encryption Key')}      # their windows open with an empty box, so they can't be read again
 GRIDS = {'5tone': dict(window='5tone', tab=None, y=411, shows=7, lines=100, x=dict(id=276, standard=473, time=587, name=681)), '2tone': dict(window='2tone', tab=None, y=103, shows=12, lines=24, x=dict(first=388, second=477, name=566)), '2tone-decode': dict(window='2tone', tab=[320, 44], y=103, shows=12, lines=16, x=dict(first=97, second=180, response=295, name=480)),
@@ -21,7 +21,7 @@ def record_no(values):
     """which of the 16 information records of 5Tone a step has open at its end, from 0, or None"""
     v = [v for l, v in values if l == 'Information ID NO.']; return None if not v else v[-1][0] if isinstance(v[-1], (list, tuple)) else int(v[-1]) - 1
 class Maker:
-    def __init__(s, exe, out): s.exe, s.out, s.tmp = exe, out, out + '\\work'; os.makedirs(s.tmp, exist_ok=True); s.bases = {}; s.c = None; s.n = 0; s.usual = False; s.log = []; s.twice = True; s.words = {}; s.trace, s.said = False, []; s.after, s.lists, s.contacts = [], [], []; s.watch = None; s.digest = digest
+    def __init__(s, exe, out): s.exe, s.out, s.tmp = exe, out, out + '\\work'; os.makedirs(s.tmp, exist_ok=True); s.bases = {}; s.c = None; s.n = 0; s.usual = False; s.log = []; s.twice = True; s.words = {}; s.trace, s.said = False, []; s.after, s.lists, s.contacts = [], [], []; s.watch = None; s.digest = digest; s.want, s.times = None, []
     def start(s):
         """the CPS as every sample needs it: all annex options on, names not unique allowed, no extended functions"""
         if s.c: s.c.close()
@@ -43,6 +43,26 @@ class Maker:
     # steps: each gives what it entered, and what the CPS said
     def do_import(s, data):
         d = f'{s.tmp}\\in{s.n}'; s.n += 1; os.makedirs(d); G.write(d, data); s.written.append(d); s.lists.append(data); return dict(lists={k: len(v) for k, v in data.items()}, said=s.c.imports(d + '\\all.LST'))
+    def took(s, what, since, now=None):
+        s.times.append([what, round((now or time.time()) - since)])
+        if s.want: print(' ', *s.times[-1], flush=True)
+    def do_long(s, spec):
+        """a long Digital Contact List: its lines are made here from a seed and imported. The record has the seed, not the lines"""
+        C.Cps.wait = 6000; t = time.time(); d = f'{s.tmp}\\in{s.n}'; s.n += 1; os.makedirs(d); s.want = LONG.lines(spec); G.write(d, {LONG.LIST: s.want}); a = time.time(); said = s.c.imports(d + '\\all.LST'); s.took('made', t, a); s.took('import', a); return dict(said=said)
+    def do_long_line(s, n, what):
+        """one line of the long list, wherever it is: taken out with the Delete key, or its window filled in"""
+        c = s.c; t = time.time(); w = c.person(n); said = []
+        if what == 'delete': c.shut(); C.press('delete'); time.sleep(0.5); c.free(); said += c.said()
+        else:
+            for label, v in what: said += c.put(w, 'digital', label, v)
+            open(f'{s.out}\\pictures\\{s.now}-entered-line-{n}.png', 'wb').write(png(c.picture(w))); said += c.ok(w)
+        s.want = LONG.edited(s.want, ['long-line', n, what]); s.by_hand = {r[1] for r in s.want if what != 'delete' and int(r[0]) == n} | (getattr(s, 'by_hand', set()) & {r[1] for r in s.want}); s.took(f'line {n}', t); return dict(said=said)
+    def long_after(s, name, folder):
+        """after the sample was opened again and exported: what the export has of the long list, and pictures of its first and last lines and of those entered by hand"""
+        r = LONG.compare(s.want, f'{folder}\\{LONG.LIST}.CSV'); n = r['exported']; hand = [int(x[0]) for x in s.want if x[1] in s.by_hand]; r['shown'] = []
+        for k in dict.fromkeys([q for q in LONG.places(n) if q] + (hand if r['numbered'] else [])):
+            t = time.time(); w = s.c.person(k); p = s.c.picture(w); s.c.shut(); open(f'{s.out}\\pictures\\{name}-after-line-{k}.png', 'wb').write(png(p)); open(f'{s.out}\\pictures\\{name}-after-list-{k}.png', 'wb').write(W.png(*s.c.list_picture)); r['shown'].append([k, round(time.time() - t)])
+        return r
     def do_window(s, name, tab, row, values, soft=''):
         c = s.c; w = c.open(name, row); table = tab or name; said = []; entered = []; passed = []; right = {}
         if tab: c.tab(w, tab)
@@ -230,12 +250,13 @@ class Maker:
         return s.bases[name]
     def sample(s, x, base_steps):
         """makes one sample and reads it back; gives its record"""
-        began = time.time(); path, base, _ = s.base(x['base'], base_steps); s.now = x['id']; s.written, s.looks, s.tables, s.friends, s.texts, s.grids = [], [], [], None, {}, {}; s.after, s.lists, s.contacts = [], [], []; s.clean(path, base); s.watch.begin(x) if s.watch else None; r = dict(id=x['id'], base=x['base'], base_sha256=base['sha256'], steps=[]); s.c.asked_on.clear()
+        began = time.time(); path, base, _ = s.base(x['base'], base_steps); s.now = x['id']; s.written, s.looks, s.tables, s.friends, s.texts, s.grids = [], [], [], None, {}, {}; s.after, s.lists, s.contacts = [], [], []; s.clean(path, base); s.watch.begin(x) if s.watch else None; s.want, s.by_hand, s.times = None, set(), []; r = dict(id=x['id'], base=x['base'], base_sha256=base['sha256'], steps=[]); s.c.asked_on.clear()
         c = s.c; s.log = r['steps']
         for st in x['steps']: r['steps'].append(dict(step=st, **s.step(*st)))
-        p = f"{s.out}\\samples\\{x['id']}.rdt"; s.c.save(p); r.update(digest(p)); r['like_base'] = r['sha256'] == base['sha256']; title = W.text(s.c.main); made = time.time()
-        s.fresh(); s.c.load(p); again = f'{s.tmp}\\again.rdt'; s.c.save(again); r['saved_again'] = digest(again); r['saved_again_same'] = r['saved_again']['sha256'] == r['sha256']; r['title'] = [title.split('[:')[0], W.text(s.c.main).split('[:')[0]]
-        e = f"{s.out}\\exports\\{x['id']}"; s.c.exports(e); r['asked'] = list(s.c.asked_on); r['import_differs'] = [list(map(ascii, q)) for d in s.written for q in G.compare(d, e)]; s.tones(x['steps'], e); r['read_again'] = s.read_again(x['id']) if not s.after else []; r['shown'] = s.show(x['id']); r['seconds'] = [round(made - began), round(time.time() - made)]
+        p = f"{s.out}\\samples\\{x['id']}.rdt"; t = time.time(); s.c.save(p); s.took('save', t); r.update(digest(p)); r['like_base'] = r['sha256'] == base['sha256']; title = W.text(s.c.main); made = time.time()
+        t = time.time(); s.fresh(); a = time.time(); s.c.load(p); s.took('new start', t, a); s.took('open', a); again = f'{s.tmp}\\again.rdt'; s.c.save(again); r['saved_again'] = digest(again); r['saved_again_same'] = r['saved_again']['sha256'] == r['sha256']; r['title'] = [title.split('[:')[0], W.text(s.c.main).split('[:')[0]]
+        e = f"{s.out}\\exports\\{x['id']}"; t = time.time(); s.c.exports(e); s.took('export', t); r['asked'] = list(s.c.asked_on); r['import_differs'] = [list(map(ascii, q)) for d in s.written for q in G.compare(d, e)]; s.tones(x['steps'], e); r['read_again'] = s.read_again(x['id']) if not s.after else []; r['shown'] = s.show(x['id']); r['seconds'] = [round(made - began), round(time.time() - made)]
+        if s.want: r['long'] = s.long_after(x['id'], e); r['times'] = s.times
         if s.watch: s.look_after(x, r, p, e)
         return r
     def look_after(s, x, r, p, e):
@@ -292,13 +313,13 @@ class Maker:
             if tab: c.at(w, *tab); time.sleep(0.3)
             same = [k for k, p in looks.items() if F.alike(c.crop(w, ('', k[0] - 28, k[1] - 6, 56, 13, None)), p)]; p = c.picture(w); open(f'{s.out}\\pictures\\{name}-table-{i}.png', 'wb').write(png(p)); c.shut(); out.append(dict(window=window, tab=tab, row='table', same=same, other=[k for k in looks if k not in same]))
         return out
-def seen(out, name, more=()):
+def seen(out, name, more=(), long=False):
     """what whoever plans the samples has to look at: the pictures of a sample, its record and its exports, as text only."""
     to = f'{out}\\look\\{name}'; shutil.rmtree(to, ignore_errors=True); os.makedirs(to)
     for f in os.listdir(out + '\\pictures'):
         if f.startswith((name + '-after-', name + '-entered-')) or f.startswith((name + '-top-', *(q + '-top-' for q in more))): shutil.copy(f'{out}\\pictures\\{f}', to)
     shutil.copy(f'{out}\\records\\{name}.json', to)
-    for f in os.listdir(f'{out}\\exports\\{name}'): d = open(f'{out}\\exports\\{name}\\{f}', 'rb').read(); open(f'{to}\\{f}.txt', 'wb').write(bytes(b if b in (9, 10, 12, 13) or b > 31 and b != 127 else 63 for b in d))
+    for f in os.listdir(f'{out}\\exports\\{name}') if not long else (): d = open(f'{out}\\exports\\{name}\\{f}', 'rb').read(); open(f'{to}\\{f}.txt', 'wb').write(bytes(b if b in (9, 10, 12, 13) or b > 31 and b != 127 else 63 for b in d))
 def share(samples, part, backward):
     """the samples of one job. The second runner takes them in the opposite order and cut elsewhere, so that what a sample left behind in the CPS can't hide.
     The CPS keeps the settings of Default Channel, also when it is started anew, and later codeplugs that it makes itself get them; so the samples that change them come last"""
@@ -315,7 +336,7 @@ def notes(r):
     cells = [e for s in r['steps'] for e in s.get('cells', ()) if isinstance(e[2], str) and e[2] != e[3]]
     said = [s.get('said') for s in r['steps'] if s.get('said')]; other = [(w['window'], w['tab'], w['row'], w['other']) for w in r['read_again'] if w['other']]; passed = [(s['step'][1:4], s['passed_over']) for s in r['steps'] if s.get('passed_over')]; changed = [(s['step'][1:4], s['changed']) for s in r['steps'] if s.get('changed')]
     shown = [(q['title'], q['tab'], q['fields'], q['greyed'], q['missing']) for q in r.get('shown', [])]
-    return [f'{r["id"]}\t{k}\t{ascii(v)}' for k, v in (('shown', shown), ('said', said), ('asked', r['asked']), ('text: field, typed, taken, kept', texts), ('table: line, column, typed, taken', cells), ('other', other), ('import', r['import_differs'][:60]), ('passed', passed), ('changed before OK', changed), ('like the baseline', r['like_base']), ('saved again', None if r['saved_again_same'] else 'differs')) if v]
+    return [f'{r["id"]}\t{k}\t{ascii(v)}' for k, v in (('shown', shown), ('said', said), ('asked', r['asked']), ('text: field, typed, taken, kept', texts), ('table: line, column, typed, taken', cells), ('other', other), ('import', r['import_differs'][:60]), ('passed', passed), ('changed before OK', changed), ('long list', r.get('long')), ('times', r.get('times')), ('like the baseline', r['like_base']), ('saved again', None if r['saved_again_same'] else 'differs')) if v]
 def other_build(m, then, out):
     """takes the CPS off with its own uninstaller, installs another build, opens every file with it and saves it again. Gives rows for the table"""
     m.c.close(); here = os.path.dirname(os.path.abspath(__file__)); subprocess.run([os.path.join(os.path.dirname(m.exe), 'unins000.exe'), '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART'])
@@ -338,7 +359,7 @@ def main():
     elif groups != 'all': xs = [x for x in xs if x['group'] in groups.split(',')]
     xs = share(some(xs, few), part, order == 'backward')
     for d in ('samples', 'exports', 'pictures', 'records', 'table', 'failed', 'notes'): os.makedirs(f'{out}\\{d}', exist_ok=True)
-    print('screen', C.screen(1920, 1080), 'samples', len(xs), flush=True); m = Maker(exe, out); bad = 0; rows, looks = [], []; full = what in ('open', 'tick', 'trial'); began = time.time(); note = open(f'{out}\\notes\\notes.txt', 'w', encoding='utf-8')
+    print('screen', C.screen(1920, 1080), 'samples', len(xs), flush=True); m = Maker(exe, out); bad = 0; rows, looks = [], []; full = what in ('open', 'tick', 'trial', 'long', 'longtry'); began = time.time(); note = open(f'{out}\\notes\\notes.txt', 'w', encoding='utf-8')
     head = ['sample', 'group', 'sha256', 'size', 'baseline', 'attempt', 'saved_again', 'build', 'program_sha256', 'installer_sha256', 'windows', 'image', 'code_page', 'locale', 'commit', 'run', 'order']
     tail = [machine.get(k, '') for k in ('build', 'program_sha256', 'installer', 'windows', 'image', 'ansi_code_page', 'system_locale')] + [os.environ.get('GITHUB_SHA', ''), os.environ.get('GITHUB_RUN_ID', ''), order]; show = (lambda r: r) if full else (lambda r: [r[0], r[2]])
     if what in ('tick', 'trial'): L = importlib.import_module('anytone-rdt-d578uv-looks'); m.watch = L.Looks(m, C, F, machine['build'], order)
@@ -357,7 +378,7 @@ def main():
             try:
                 if not m.c: m.start()
                 for b in ('new', 'filled') if x['base'] == 'filled' else ('new',): m.base(b, P.BASES[b])
-                r = m.sample(x, P.BASES[x['base']]); r['attempt'] = attempt; save(x, r); seen(out, x['id'], [q['id'] for q in r.get('more', [])]) if r['shown'] or m.watch else None; rows.append([x['id'], x['group'], r['sha256'], r['size'], r['base'], attempt, 'same' if r['saved_again_same'] else 'differs']); rows += [[q['id'], x['group'], q['sha256'], q['size'], x['id'], attempt, q['saved_again']] for q in r.get('more', [])]; looks += r.get('looks', []); print(x['id'], r['sha256'], *((r['size'], r['seconds']) if full else (r['seconds'],)), flush=True)
+                r = m.sample(x, P.BASES[x['base']]); r['attempt'] = attempt; save(x, r); seen(out, x['id'], [q['id'] for q in r.get('more', [])], 'long' in r) if r['shown'] or m.watch or 'long' in r and full else None; rows.append([x['id'], x['group'], r['sha256'], r['size'], r['base'], attempt, 'same' if r['saved_again_same'] else 'differs']); rows += [[q['id'], x['group'], q['sha256'], q['size'], x['id'], attempt, q['saved_again']] for q in r.get('more', [])]; looks += r.get('looks', []); print(x['id'], r['sha256'], *((r['size'], r['seconds']) if full else (r['seconds'],)), flush=True)
                 if full: note.write(''.join(n + '\n' for n in notes(r))); note.flush()
                 break
             except C.Terms: raise
