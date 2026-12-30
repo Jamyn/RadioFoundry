@@ -1,0 +1,112 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 The RadioFoundry Authors
+"""Works any of the listed CPS through its windows. Built on the D578UV's script, but menu items are found by their text, and only those in ALLOWED can be used."""
+import csv, importlib, os, re, subprocess, sys, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); C = importlib.import_module('anytone-rdt-d578uv-cps'); W, F, U = C.W, C.F, C.U; until, Stop = C.until, C.Stop
+ALLOWED = ('/File/New', '/File/Open', '/File/Save As', '/Model/Model Information', '/Tool/Import', '/Tool/Export', '/Tool/Options', '/Help/About')
+ANSWERS = [(r'data will be reset', 'OK'), (r'File has been modify', 'No'), (r'Export &?All', 'Yes'), (r'Import From File &?List', 'Yes')]      # questions that are known, with their answers. Boxes with only an OK are noted and closed
+def sheet(rows, high=40):
+    """pictures below each other, in columns, on one picture"""
+    w, h = max(r.w for r in rows), max(r.h for r in rows); blank = b'\xff\0\xff'; cols = [rows[i:i + high] for i in range(0, len(rows), high)]; lines = []
+    for r in range(len(cols[0])):
+        for y in range(h): lines.append(b'\xff\0\0'.join((k[r].rgb[y * k[r].w * 3:(y + 1) * k[r].w * 3] + blank * (w - k[r].w)) if r < len(k) and y < k[r].h else blank * w for k in cols))
+    return W.png(len(lines[0]) // 3, len(lines), b''.join(lines))
+class Quick(C.Cps):
+    annex = True                                               # what to tick if the CPS asks which functions the radio has
+    def start(s):
+        s.p = subprocess.Popen([s.exe], cwd=os.path.dirname(s.exe)); s.pid = C.MINE[0] = s.p.pid; s.main = None; s.heard = getattr(s, 'heard', []); s.opened = []; s.tabs_of = None
+        def first(): return next((w for w in W.top(s.pid) if W.menu(w)), None) or next((w for w in W.top(s.pid) if W.cls(w) != 'ThunderRT6Main' and W.rect(w)[2] - W.rect(w)[0] > 30), None)
+        w = until(first, 60); time.sleep(1.5); w = first()
+        if not w: raise Stop('no window')
+        if not W.menu(w):
+            s.main = w; W.shot(f'{s.out}/start-window.png')
+            if 'Annex Function' not in W.text(w): raise Stop(f'the CPS starts with another window: {W.text(w)!a} {[W.text(h) for h in W.kids(w)]!a}')
+            s.asked_annex = s.boxes(w, s.annex); W.shot(f'{s.out}/start-annex.png'); s.button(w, 'OK'); s.main = until(lambda: next((w for w in W.top(s.pid) if W.menu(w)), None), 30)
+            if not s.main: raise Stop('no main window after the question')
+            time.sleep(1.5)
+        s.ids = {}
+        for i, t, _ in W.menu(s.main):
+            t = t.split(' <')[0].replace('/Tools/', '/Tool/').strip()
+            if i: s.ids.setdefault('/Help/About' if t.startswith('/Help/About') else t, i)
+        s.tree = next(h for h in W.kids(s.main) if W.cls(h) == 'TreeView20WndClass'); s.grid = next(h for h in W.kids(s.main) if 'FlexGrid' in W.cls(h))
+    def windows(s): return [w for w in W.top(s.pid) if w != s.main and W.cls(w) != 'ThunderRT6Main' and W.rect(w)[2] - W.rect(w)[0] > 30]
+    def boxes(s, w, on):
+        """ticks all boxes of a window, or none; on None only tells which are ticked, from top to bottom"""
+        out = []; a, b, _, _ = W.rect(w); s.away(w)
+        for f in [f for f in F.fields(s.picture(w)) if f[0] == 'check']:
+            x, y = f[1] + f[3] // 2, f[2] + f[4] // 2
+            if on is not None and s.ticked(w, x, y) != on: U.SetForegroundWindow(w); U.SetCursorPos(a + x, b + y); time.sleep(0.05); C.guard(a + x, b + y); U.mouse_event(2, 0, 0, 0, 0); U.mouse_event(4, 0, 0, 0, 0); time.sleep(0.3); s.away(w)
+            out.append((f[1], f[2], s.ticked(w, x, y)))
+            if on is not None and out[-1][2] != on: raise Stop('a box could not be ticked')
+        return out
+    def away(s, w): U.SetCursorPos(W.rect(w)[0] + 90, W.rect(w)[1] + 12); time.sleep(0.15)
+    def menu(s, name):
+        if name not in ALLOWED: raise Stop(f'menu item {name} is refused')
+        if name not in s.ids: raise Stop(f'no menu item {name}')
+        s.free(); W.post(s.main, 0x111, s.ids[name])
+    def isfile(s, w): return W.cls(w) == '#32770' and any(W.cls(h) == 'Edit' and U.GetDlgCtrlID(h) in (1001, 1148) for h in W.kids(w))
+    def asked(s): return next((x for x in s.windows() if W.cls(x) == '#32770' and not s.isfile(x) and any(W.cls(h) == 'Static' and W.text(h) for h in W.kids(x))), None)
+    def answer(s, b):
+        """notes a message box and answers it, if its question is known"""
+        t = ' '.join(W.text(h) for h in W.kids(b) if W.cls(h) == 'Static').strip(); buttons = [W.text(h).replace('&', '') for h in W.kids(b) if W.cls(h) == 'Button']; s.heard.append(t)
+        if C.TERMS.search(t): s.keep('terms'); raise C.Terms(t)
+        if 'un-time error' in t: s.keep('crash'); raise C.Crash(t)
+        a = 'OK' if buttons == ['OK'] else next((a for q, a in ANSWERS if re.search(q, t) and a in buttons), None)
+        if not a: s.keep('question'); raise Stop(f'the CPS asks: {t!a} {buttons}')
+        s.button(b, a); until(lambda: not U.IsWindow(b) or not U.IsWindowVisible(b), 5); return t
+    def drive(s, path, done, seconds=300, idle=None):
+        """goes through what comes up: a file window gets the path once, questions their answers, until a box says what done looks for. idle is done once when nothing has come up for 5 seconds after the path was given"""
+        end = time.time() + seconds; quiet = time.time()
+        while time.time() < end:
+            if not s.alive(): raise C.Crash('the CPS is gone')
+            b = s.asked()
+            if b:
+                t = s.answer(b); quiet = time.time()
+                if re.search(done, t): return t
+            elif path and any(s.isfile(w) for w in s.windows()): s.file(path); path = None; quiet = time.time()
+            elif idle and path is None and time.time() - quiet > 5: idle(); idle = None; quiet = time.time()
+            else: time.sleep(0.1)
+        s.keep('nothing-more'); raise Stop(f'nothing says {done!a}; heard {s.heard[-3:]!a}')
+    def settled(s):
+        """answers what is still open and waits until the CPS answers again"""
+        while (b := until(s.asked, 1)): s.answer(b)
+        s.free()
+    def new(s): s.menu('/File/New'); b = until(s.asked, 5); s.answer(b) if b else None; s.settled(); s.answer_file_never()
+    def answer_file_never(s):
+        if s.windows(): s.keep('left-open'); raise Stop('a window is open after New')
+    def save(s, path): s.menu('/File/Save As'); s.drive(path, r'(?i)save file ok'); s.settled()
+    def load(s, path): s.menu('/File/Open'); s.drive(path, r'(?i)load file ok'); s.settled()
+    def like(s, w, pattern):
+        b = next((h for h in W.kids(w) if 'button' in W.cls(h).lower() and re.search(pattern, W.text(h).replace('&', '').strip(), re.I)), None)
+        if b is None: s.keep('no-button'); raise Stop(f'no button like {pattern}')
+        W.post(b, 0xF5); time.sleep(0.3)
+    def list_window(s, name):
+        """opens the window of Import or Export; notes before it are answered"""
+        s.menu(name)
+        def there():
+            b = s.asked()
+            if b: s.answer(b)
+            return next((w for w in s.windows() if W.cls(w) != '#32770'), None)
+        w = until(there, 15)
+        if not w: s.keep('no-list-window'); raise Stop(f'no window of {name}')
+        time.sleep(0.6); return w
+    def exports(s, folder):
+        os.makedirs(folder); w = s.list_window('/Tool/Export'); s.keep('export') if not getattr(s, 'seen_export', 0) else None; s.seen_export = 1
+        s.like(w, r'^export all'); s.drive(folder + '\\all.LST', r'(?i)export complete'); s.gone(w)
+    def imports(s, lst):
+        n = len(s.heard); w = s.list_window('/Tool/Import'); s.like(w, r'^import from file list')
+        def go(): s.keep('import-list'); s.like(w, r'^import$')
+        s.drive(lst, r'(?i)import complete', 600, go); s.gone(w); return s.heard[n:]
+    def look(s, name, menu):
+        """opens a window of the menu to look at it, and gives it"""
+        s.menu(menu); w = until(lambda: next(iter(s.windows()), None), 8); time.sleep(0.6); s.keep(name)
+        if not w: raise Stop(f'no window of {menu}')
+        if W.cls(w) != '#32770': open(f'{s.out}/window-{name}.png', 'wb').write((lambda p: W.png(p.w, p.h, p.rgb))(s.picture(w)))
+        return w
+    def tree_sheet(s, name):
+        """every item of the tree as it looks, one below the other, and the places in the same order"""
+        nodes = s.nodes(); rows = []
+        for p, h in nodes: y, height = s.row(h); a, _, b, _ = W.rect(s.tree); rows.append(F.Picture(*W.grab(a, y - height // 2, b - a, height)))
+        open(f'{s.out}/{name}.png', 'wb').write(sheet(rows)); open(f'{s.out}/{name}.txt', 'w').write('\n'.join(' '.join(map(str, p)) for p, _ in nodes)); return len(nodes)
+def read(path):
+    with open(path, encoding='cp1252', errors='replace', newline='') as f: return list(csv.reader(f))

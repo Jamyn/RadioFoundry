@@ -1,0 +1,63 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 The RadioFoundry Authors
+name: AnyTone quick check
+on:
+  push:
+    branches: [evidence/anytone-rdt-quick-check]
+    paths: [anytone-rdt-quick-run.txt]
+permissions:
+  contents: read
+jobs:
+  list:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      jobs: ${{ steps.jobs.outputs.jobs }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - id: jobs
+        run: echo "jobs=$(grep -v '^#' anytone-rdt-quick-run.txt | jq -R -s -c 'split("\n")|map(select(length>0)|split(" ")|{key:.[0],step:.[1]})')" >> "$GITHUB_OUTPUT"
+  quick:
+    needs: list
+    name: ${{ matrix.step }} ${{ matrix.key }}
+    runs-on: windows-2025
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        include: ${{ fromJSON(needs.list.outputs.jobs) }}
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Fetch and install
+        timeout-minutes: 15
+        run: ./anytone-rdt-quick-install.ps1 -Key ${{ matrix.key }} -Work "$env:RUNNER_TEMP\get" -Out "$env:RUNNER_TEMP\view"
+      - name: Work the CPS
+        timeout-minutes: 45
+        run: python -I "$env:GITHUB_WORKSPACE\anytone-rdt-quick.py" "$env:RUNNER_TEMP\view\machine.json" "$env:RUNNER_TEMP\view" "$env:GITHUB_WORKSPACE\public" "$env:RUNNER_TEMP\samples" ${{ matrix.step }}; exit $LASTEXITCODE
+      - name: Encrypt
+        if: always()
+        run: |
+          ./anytone-rdt-d578uv-encrypt.ps1 -From "$env:RUNNER_TEMP\view" -To "$PWD\encrypted\view.tar.cms"
+          if((Test-Path "$env:RUNNER_TEMP\samples") -and (Get-ChildItem "$env:RUNNER_TEMP\samples")){ ./anytone-rdt-d578uv-encrypt.ps1 -From "$env:RUNNER_TEMP\samples" -To "$PWD\encrypted-samples\samples.tar.cms" }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always() && hashFiles('encrypted/**') != ''
+        with:
+          name: view-quick-${{ matrix.step }}-${{ matrix.key }}
+          path: encrypted
+          retention-days: 5
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always() && hashFiles('encrypted-samples/**') != ''
+        with:
+          name: samples-quick-${{ matrix.key }}
+          path: encrypted-samples
+          retention-days: 5
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always() && hashFiles('public/**') != ''
+        with:
+          name: public-quick-${{ matrix.step }}-${{ matrix.key }}
+          path: public
+          retention-days: 5
