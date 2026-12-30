@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 The RadioFoundry Authors
 """Works any of the listed CPS through its windows. Built on the D578UV's script, but menu items are found by their text, and only those in ALLOWED can be used."""
-import csv, hashlib, importlib, os, re, subprocess, sys, time
+import csv, hashlib, importlib, os, re, shutil, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); C = importlib.import_module('anytone-rdt-d578uv-cps'); W, F, U = C.W, C.F, C.U; until, Stop = C.until, C.Stop
 ALLOWED = ('/File/New', '/File/Open', '/File/Save As', '/Model/Model Information', '/Tool/Import', '/Tool/Export', '/Tool/Options', '/Help/About')
 ANSWERS = [(r'new version CPS', 'OK'), (r'Current Content have been changed', 'No'), (r'data will be reset', 'OK'), (r'File has been modify', 'No'), (r'Export &?All', 'Yes'), (r'Import From File &?List', 'Yes')]      # questions that are known, with their answers. Boxes with only an OK are noted and closed
@@ -12,7 +12,7 @@ def sheet(rows, high=40):
         for y in range(h): lines.append(b'\xff\0\0'.join((k[r].rgb[y * k[r].w * 3:(y + 1) * k[r].w * 3] + blank * (w - k[r].w)) if r < len(k) and y < k[r].h else blank * w for k in cols))
     return W.png(len(lines[0]) // 3, len(lines), b''.join(lines))
 class Quick(C.Cps):
-    first_state = None                                         # SHA-256 of what the CPS starts with at first, where File, New does nothing
+    first_state = first_file = None                                         # SHA-256 of what the CPS starts with at first, where File, New does nothing
     annex = True                                               # what to tick if the CPS asks which functions the radio has
     def start(s):
         try: s.begin()
@@ -122,12 +122,14 @@ class Quick(C.Cps):
         if scratch and 'new.rdt' in W.text(s.main): s.save(scratch); return s.new()      # the title can't tell yet, so the codeplug gets another name first
         s.keep('new-does-nothing'); raise Stop(f'File, New does nothing: {tried}')
     def start_state(s, scratch):
-        """for a CPS whose File, New does nothing (run 52718500831): the codeplug it starts with, if that is still the same as at its first start"""
-        s.steady(); scratch = scratch or os.path.join(os.environ['TEMP'], f'start-{time.time_ns()}.rdt')
-        if 'new.rdt' not in W.text(s.main): s.keep('not-start'); raise Stop('the CPS did not start with new.rdt')
-        s.save(scratch); h = hashlib.sha256(open(scratch, 'rb').read()).hexdigest(); Quick.first_state = Quick.first_state or h
-        if h != s.first_state: raise Stop(f'the CPS starts with another codeplug than at first: {h}, not {s.first_state}')
-        return 'the codeplug that the CPS starts with, the same as at its first start; File, New does nothing in this CPS'
+        """for a CPS whose File, New does nothing (run 52718500831) and which later starts with the last file (run 52719382738): the codeplug of its first start, saved then and opened again"""
+        s.steady(); scratch = scratch or os.path.join(os.environ['TEMP'], f'start-{time.time_ns()}.rdt'); again = Quick.first_file is not None
+        if again: copy = os.path.join(os.environ['TEMP'], f'first-{time.time_ns()}.rdt'); shutil.copy(Quick.first_file, copy); s.load(copy); s.steady()
+        elif 'new.rdt' not in W.text(s.main): s.keep('not-start'); raise Stop('the CPS did not start with new.rdt')
+        s.save(scratch); h = hashlib.sha256(open(scratch, 'rb').read()).hexdigest()
+        if not again: Quick.first_file = os.path.join(os.environ['TEMP'], 'first.rdt'); shutil.copy(scratch, Quick.first_file); Quick.first_state = h
+        if h != Quick.first_state: raise Stop(f'not the codeplug of the first start: {h}, not {Quick.first_state}')
+        return 'the codeplug of the first start of the CPS' + (', saved then and opened again' if again else '') + '; File, New does nothing in this CPS'
     def save(s, path): s.menu('/File/Save As'); s.drive(path, r'(?i)save file ok|file saved', ok=lambda: os.path.exists(path)); s.settled()
     def load(s, path): s.menu('/File/Open'); s.drive(path, r'(?i)load file ok|file (was )?(loaded|opened)|open file ok', ok=lambda: os.path.basename(path) in W.text(s.main)); s.settled()
     def like(s, w, pattern):
