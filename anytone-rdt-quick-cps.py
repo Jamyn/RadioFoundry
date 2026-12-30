@@ -14,6 +14,13 @@ def sheet(rows, high=40):
 class Quick(C.Cps):
     annex = True                                               # what to tick if the CPS asks which functions the radio has
     def start(s):
+        try: s.begin()
+        except Exception:
+            W.shot(f'{s.out}/no-start-{time.time_ns()}.png')
+            with open(f'{s.out}/no-start.txt', 'a', encoding='utf-8') as f:
+                for w in W.top(s.pid, True): f.write(f'{w} {W.cls(w)} {W.text(w)!r} {W.rect(w)} shown {U.IsWindowVisible(w)} menu {len(W.menu(w))} {[(W.cls(h), W.text(h), U.IsWindowVisible(h)) for h in W.kids(w, True)]}\n')
+            s.p.kill(); s.p.wait(); raise
+    def begin(s):
         s.p = subprocess.Popen([s.exe], cwd=os.path.dirname(s.exe)); s.pid = C.MINE[0] = s.p.pid; s.main = None; s.heard = getattr(s, 'heard', []); s.opened = []; s.tabs_of = None
         def first(): return next((w for w in W.top(s.pid) if W.menu(w)), None) or next((w for w in W.top(s.pid) if W.cls(w) != 'ThunderRT6Main' and W.rect(w)[2] - W.rect(w)[0] > 30), None)
         w = until(first, 60); time.sleep(1.5); w = first()
@@ -28,7 +35,10 @@ class Quick(C.Cps):
         for i, t, _ in W.menu(s.main):
             t = t.split(' <')[0].replace('/Tools/', '/Tool/').strip()
             if i: s.ids.setdefault('/Help/About' if t.startswith('/Help/About') else t, i)
-        s.tree = next(h for h in W.kids(s.main) if W.cls(h) == 'TreeView20WndClass'); s.grid = next(h for h in W.kids(s.main) if 'FlexGrid' in W.cls(h))
+        find = lambda n: next((h for w in W.top(s.pid) if W.menu(w) for h in W.kids(w) if n in W.cls(h)), None)
+        s.tree = until(lambda: find('TreeView20'), 30); s.grid = until(lambda: find('FlexGrid'), 10)      # they come some time after the window
+        if not s.tree or not s.grid: raise Stop('no tree or no list')
+        s.main = next(w for w in W.top(s.pid) if W.menu(w) and s.tree in W.kids(w)); time.sleep(0.5)
     def windows(s): return [w for w in W.top(s.pid) if w != s.main and W.cls(w) != 'ThunderRT6Main' and W.rect(w)[2] - W.rect(w)[0] > 30]
     def boxes(s, w, on):
         """ticks all boxes of a window, or none; on None only tells which are ticked, from top to bottom"""

@@ -46,7 +46,9 @@ class Job:
             w = s.c.look('model', '/Model/Model Information'); s.note('model window', W.text(w))
             for n, f in enumerate(f for f in F.fields(s.c.picture(w)) if f[0] == 'combo'): rows = s.c.walk(w, f); s.note('model choices', n, f, len(rows)); open(f'{s.view}/pictures/model-choices-{n}.png', 'wb').write(Q.sheet(rows))
             s.c.shut()
-        s.attempt('start', begin); s.attempt('options', options); s.attempt('tree', lambda: s.note('tree items', s.c.tree_sheet('tree'))); s.attempt('new', new); s.attempt('import window', imports); s.attempt('model', model)
+        s.attempt('start', begin)
+        if s.bad: return
+        s.attempt('options', options); s.attempt('tree', lambda: s.note('tree items', s.c.tree_sheet('tree'))); s.attempt('new', new); s.attempt('import window', imports); s.attempt('model', model)
 def main():
     j = Job(*sys.argv[1:5]); step = sys.argv[5]; print('screen:', C.screen(1920, 1080))
     def late(): j.tell(f'{j.key} stopped by the clock'); W.shot(j.view + '/too-late.png'); j.c and j.c.p.kill(); os._exit(4)
