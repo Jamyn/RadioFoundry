@@ -4,7 +4,7 @@
 import csv, hashlib, importlib, json, os, re, shutil, sys, threading, time, traceback
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); Q = importlib.import_module('anytone-rdt-quick-cps'); L = importlib.import_module('anytone-rdt-quick-lists'); C, W, F, U = Q.C, Q.W, Q.F, Q.U
 def digest(path): d = open(path, 'rb').read(); return dict(sha256=hashlib.sha256(d).hexdigest(), size=len(d))
-LOCAL = '91aeed29d51849f15d0ab7540ca67203f806c80a459b44ed28743e82764bb1c1'      # how the label Local Information is drawn in the tree: SHA-256 of its picture
+LOCAL = {'91aeed29d51849f15d0ab7540ca67203f806c80a459b44ed28743e82764bb1c1', '07f62a9c03b0c55b89856eb2777879eb61deed4f7cff13f5d0fce5114b0c7e7f'}      # how the label Local Information is drawn in the tree: SHA-256 of its picture, the second one in the D868UV's font
 class Job:
     def __init__(s, machine, view, public, samples):
         s.m = json.load(open(machine, encoding='utf-8-sig')); s.key = s.m['key']; s.view, s.public, s.samples = view, public, samples; s.tmp = os.environ['RUNNER_TEMP'] + '\\quick'; s.c = None; s.bad = 0
@@ -15,7 +15,7 @@ class Job:
     def fresh(s, new=False):
         if s.c: s.c.close()
         s.c = Q.Quick(s.m['program'], s.view + '\\pictures') if not s.c else (s.c.start(), s.c)[1]
-        if new: s.c.new()
+        if new: s.c.new(f'{s.tmp}\\scratch-{time.time_ns()}.rdt')
     def attempt(s, name, f):
         """two tries, each with the CPS started anew when the first one failed"""
         for n in (1, 2):
@@ -79,7 +79,7 @@ class Job:
         return out
     def file(s, kind, data=None, few=False):
         """makes one file, opens it after a new start, saves it again, exports it and writes its record"""
-        name = f'{s.key}-{kind}'; d = f'{s.tmp}\\{kind}-{time.time_ns()}'; os.makedirs(d); path = f'{d}\\{name}.rdt'; s.fresh(); s.c.heard = []; s.c.new(); notes = []; said = []
+        name = f'{s.key}-{kind}'; d = f'{s.tmp}\\{kind}-{time.time_ns()}'; os.makedirs(d); path = f'{d}\\{name}.rdt'; s.fresh(); s.c.heard = []; how = s.c.new(d + '\\scratch.rdt'); notes = []; said = []
         if data:
             rows, notes = data; said = s.c.imports(s.write(d + '\\in', s.export, rows))
         s.c.keep(f'{name}-entered'); s.c.save(path); a = digest(path)
@@ -88,7 +88,7 @@ class Job:
             if f.lower().endswith('.csv'): lists[os.path.splitext(f)[0]] = Q.read(f'{d}\\out\\{f}')
         if kind == 'new': s.export = d + '\\out'; s.heads = {n: (r[0], r[1:]) for n, r in lists.items() if r}
         differs = s.back(rows, d + '\\out') if data else []; counts = {n: len(r) - 1 for n, r in lists.items()}
-        record = dict(file=name + '.rdt', key=s.key, **a, made='File, New' + (', then the lists under entered were imported' if data else ''), entered={n: [s.heads[n][0]] + r for n, r in rows.items()} if data else {}, notes=notes, said=said, asked=[x[:60] for x in asked], came_back=lists, lines=counts, differs=differs, saved_again=b, saved_again_same=a == b, options=s.ticks, title=s.title, machine=s.m)
+        record = dict(file=name + '.rdt', key=s.key, **a, made=how + (', then the lists under entered were imported' if data else ''), entered={n: [s.heads[n][0]] + r for n, r in rows.items()} if data else {}, notes=notes, said=said, asked=[x[:60] for x in asked], came_back=lists, lines=counts, differs=differs, saved_again=b, saved_again_same=a == b, options=s.ticks, title=s.title, machine=s.m)
         for sub in ('exports', 'records', 'opened'): os.makedirs(f'{s.samples}\\{sub}', exist_ok=True)
         shutil.copy(path, s.samples); shutil.copytree(d + '\\out', f'{s.samples}\\exports\\{name}', dirs_exist_ok=True)
         if a != b: shutil.copy(d + '\\again.rdt', f'{s.samples}\\opened\\{name}.rdt')
@@ -115,11 +115,11 @@ class Job:
     def windows(s):
         """opens every item of the tree once in a new codeplug, and the first line of its list, for a picture. Local Information opens the port, so exactly one item has to look like it, or nothing is clicked"""
         done = getattr(s, 'seen', set()); s.seen = done; s.fresh(True); c = s.c; nodes = c.nodes(); by = dict(nodes); looks = {p: c.label(h) for p, h in nodes}
-        found = [p for p, k in looks.items() if hashlib.sha256(k.rgb).hexdigest() == LOCAL]
+        found = [p for p, k in looks.items() if hashlib.sha256(k.rgb).hexdigest() in LOCAL]
         if len(found) != 1 or found[0][:2] != (0, 0) or len(found[0]) != 3: raise C.Stop(f'Local Information was found at {found}')
         path = found[0]; c.refused = looks[path]
         for p, h in nodes:
-            if p in done or p == path or any(q[:len(p)] == p and len(q) > len(p) for q in by) or len(p) > 3 and p[-1]: continue
+            if p in done or p == path or any(q[:len(p)] == p and len(q) > len(p) for q in by) or p[-1] and sum(q[:-1] == p[:-1] for q in by if len(q) == len(p) > 3) > 4: continue
             done.add(p); name = 'window-' + '-'.join(map(str, p[1:])); s.note('item', p)
             if c.label(h) == c.refused: continue
             try:

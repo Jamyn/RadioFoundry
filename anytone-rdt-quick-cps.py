@@ -63,12 +63,12 @@ class Quick(C.Cps):
         """notes a message box and answers it, if its question is known"""
         t = ' '.join(W.text(h) for h in W.kids(b) if W.cls(h) == 'Static').strip(); buttons = [W.text(h).replace('&', '') for h in W.kids(b) if W.cls(h) == 'Button']; s.heard.append(t)
         if C.TERMS.search(t): s.keep('terms'); raise C.Terms(t)
-        if 'un-time error' in t: s.keep('crash'); raise C.Crash(t)
+        if re.search('(?i)run-?time error', t): s.keep('crash'); raise C.Crash(t)
         a = 'OK' if buttons == ['OK'] else next((a for q, a in ANSWERS if re.search(q, t) and a in buttons), None)
         if not a and confirm and buttons == ['Yes', 'No'] and t in s.lists_named: a = 'Yes'      # the usual question before all lists are exported or imported, with another caption
         if not a: s.keep('question'); raise Stop(f'the CPS asks: {t!a} {buttons}')
         s.button(b, a); until(lambda: not U.IsWindow(b) or not U.IsWindowVisible(b), 5); return t
-    def drive(s, path, done, seconds=300, idle=None, confirm=False):
+    def drive(s, path, done, seconds=300, idle=None, confirm=False, ok=None):
         """goes through what comes up: a file window gets the path once, questions their answers, until a box says what done looks for. idle is done once when nothing has come up for 5 seconds after the path was given"""
         end = time.time() + seconds; quiet = time.time()
         while time.time() < end:
@@ -78,6 +78,7 @@ class Quick(C.Cps):
                 t = s.answer(b, confirm and path is None); quiet = time.time()
                 if re.search(done, t): return t
             elif path and any(s.isfile(w) for w in s.windows()): s.file(path); path = None; quiet = time.time()
+            elif ok and path is None and time.time() - quiet > 12 and not any(s.isfile(w) for w in s.windows()) and ok(): s.heard.append('(nothing was said, but it is done)'); return ''
             elif idle and path is None and time.time() - quiet > 5: idle(); idle = None; quiet = time.time()
             else: time.sleep(0.1)
         s.keep('nothing-more'); raise Stop(f'nothing says {done!a}; heard {s.heard[-3:]!a}')
@@ -94,18 +95,31 @@ class Quick(C.Cps):
             elif time.time() - since > seconds: return
             time.sleep(0.2)
         raise Stop('the title keeps changing')
-    def new(s):
-        """File, New. It counts only if the CPS asked whether to reset all data and the title says new.rdt afterwards"""
-        s.steady(); n = len(s.heard)
-        for _ in range(3):
-            s.menu('/File/New')
-            if until(s.asked, 8): s.settled()
-            if any(re.search('data will be reset', t) for t in s.heard[n:]): break
-        else: raise Stop('File, New does nothing')
-        s.steady(1)
-        if s.windows() or 'new.rdt' not in W.text(s.main): s.keep('not-new'); raise Stop('no new codeplug after New')
-    def save(s, path): s.menu('/File/Save As'); s.drive(path, r'(?i)save file ok'); s.settled()
-    def load(s, path): s.menu('/File/Open'); s.drive(path, r'(?i)load file ok'); s.settled()
+    def ways(s):
+        """three ways to File, New: the menu by its number, the menu by its keys, the first icon of the toolbar"""
+        def front(): U.SetForegroundWindow(s.main); time.sleep(0.3)
+        def keys(): front(); C.press('alt', 'f'); time.sleep(0.4); C.press('n')
+        def icon(): front(); x, y, _, _ = W.rect(s.main); s.mouse(x + 27, y + 64)
+        return [('menu', lambda: s.menu('/File/New')), ('keys', keys), ('icon', icon)]
+    def new(s, scratch=None):
+        """File, New. It counts only if the CPS asked whether to reset all data, or if the title changed to new.rdt from another one. Gives how it went"""
+        s.steady(); n = len(s.heard); tried = []; order = sorted(s.ways(), key=lambda w: w[0] != getattr(s, 'way', 'menu'))
+        for name, way in order:
+            old = W.text(s.main); isnew = lambda: 'new.rdt' in W.text(s.main) and 'new.rdt' not in old; tried.append(name)
+            try: way()
+            except Stop as e: tried[-1] += f' ({e})'; continue
+            if until(lambda: s.asked() or isnew(), 6) and s.asked(): s.settled()
+            asked = any(re.search('data will be reset', t) for t in s.heard[n:])
+            if asked or isnew():
+                s.steady(1)
+                if s.windows() or 'new.rdt' not in W.text(s.main): s.keep('not-new'); raise Stop('no new codeplug after New')
+                s.way = name; return f'File, New by {name}' + ('' if asked else ', the CPS asked nothing')
+            if name == 'keys': C.press('esc', times=2)
+            if s.windows(): s.keep('after-new'); s.shut()
+        if scratch and 'new.rdt' in W.text(s.main): s.save(scratch); return s.new()      # the title can't tell yet, so the codeplug gets another name first
+        s.keep('new-does-nothing'); raise Stop(f'File, New does nothing: {tried}')
+    def save(s, path): s.menu('/File/Save As'); s.drive(path, r'(?i)save file ok|file saved', ok=lambda: os.path.exists(path)); s.settled()
+    def load(s, path): s.menu('/File/Open'); s.drive(path, r'(?i)load file ok|file (was )?(loaded|opened)|open file ok', ok=lambda: os.path.basename(path) in W.text(s.main)); s.settled()
     def like(s, w, pattern):
         b = next((h for h in W.kids(w) if 'button' in W.cls(h).lower() and re.search(pattern, W.text(h).replace('&', '').strip(), re.I)), None)
         if b is None: s.keep('no-button'); raise Stop(f'no button like {pattern}')
@@ -122,11 +136,11 @@ class Quick(C.Cps):
         time.sleep(0.6); return w
     def exports(s, folder):
         os.makedirs(folder); w = s.list_window('/Tool/Export'); s.keep('export') if not getattr(s, 'seen_export', 0) else None; s.seen_export = 1
-        s.lists_named = [W.text(h).replace('&', '') for h in W.kids(w)]; s.like(w, r'^export all'); s.drive(folder + '\\all.LST', r'(?i)export complete', confirm=True); s.gone(w)
+        s.lists_named = [W.text(h).replace('&', '') for h in W.kids(w)]; s.like(w, r'^export all'); s.drive(folder + '\\all.LST', r'(?i)export(ed|ing)? ?(is )?(complet|success|finish)|exported', confirm=True); s.gone(w)
     def imports(s, lst):
         n = len(s.heard); w = s.list_window('/Tool/Import'); s.lists_named = [W.text(h).replace('&', '') for h in W.kids(w)]; s.like(w, r'^import from file list')
         def go(): s.keep('import-list'); s.like(w, r'^import$')
-        s.drive(lst, r'(?i)import complete', 600, go, True); s.gone(w); return s.heard[n:]
+        s.drive(lst, r'(?i)import(ed|ing)? ?(is )?(complet|success|finish)|imported', 300, go, True); s.gone(w); return s.heard[n:]
     def look(s, name, menu):
         """opens a window of the menu to look at it, and gives it"""
         s.menu(menu); w = until(lambda: next(iter(s.windows()), None), 8); time.sleep(0.6); s.keep(name)

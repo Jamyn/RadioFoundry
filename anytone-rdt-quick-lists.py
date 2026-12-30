@@ -23,9 +23,10 @@ class Maker:
     def word(s, pool, front, i): return f'{front} {pool[(i * 7 + (5 if s.more else 0)) % len(pool)]} {i}'[:16]
     def have(s, *names):
         """the list as this CPS calls it, or None"""
-        return next((n for n in s.heads if norm(n) in names), None)
+        return next((n for n in s.heads if re.sub('^dmr', '', norm(n)) in names), None)
     def add(s, name, rows, start=None):
         """rows: for each line {column, or several names of it: value}. A column that isn't there is noted and left out, one that nothing was given for keeps the value of a new codeplug"""
+        if not name: s.notes.append(f'a list is missing that would have had the columns {list(rows[0])}'); return
         head, old = s.heads[name]; places = {}
         for i, h in enumerate(head): places.setdefault(norm(h), i)
         if 'bchannel' not in places and 'achanneltxfrequency' in places and not head[places['achanneltxfrequency'] + 1].strip(): places['bchannel'] = places['achanneltxfrequency'] + 1      # a head without its name
@@ -53,17 +54,17 @@ class Maker:
                 if t < 2 and pool: c['ctcssdcsencode'] = pool.pop()
                 if t < 2 and pool: c['ctcssdcsdecode'] = pool.pop(); c['squelchmode'] = 'CTCSS/DCS'
             if kind != 'A':
-                g = contacts[i % len(contacts)]; c |= {'contact/contacttalkgroup': g[1], 'contactcalltype': g[2], 'contacttgdmrid': g[0], 'colorcode/rxcolorcode': cc[i % 16], 'txcc/txcolorcode': (cc[i % 16] + 3) % 16, 'slot': 1 + (i // 2) % 2, 'radioid': ids[i % len(ids)][1]}
+                g = contacts[i % len(contacts)]; c |= {'contact/contacttg/contacttalkgroup': g[1], 'contactcalltype/contacttgcalltype': g[2], 'contacttgdmrid/contacttgtgdmrid': g[0], 'colorcode/rxcolorcode': cc[i % 16], 'txcc/txcolorcode': (cc[i % 16] + 3) % 16, 'slot': 1 + (i // 2) % 2, 'radioid': ids[i % len(ids)][1]}
                 c['receivegrouplist'] = groups[i % len(groups)] if i % 4 != 3 else 'None'
-            c['busylocktxpermit'] = 'Off' if kind[0] == 'A' else 'Always'; c['scanlist'] = scans[i % len(scans)] if i % 3 == 0 else 'None'
+            c['busylocktxpermit'] = 'Off' if kind[0] == 'A' else 'Always'; c['scanlist/chscanlist'] = scans[i % len(scans)] if i % 3 == 0 else 'None'
             if s.more:
-                for k in ('pttprohibit', 'reverse', 'callconfirmation', 'talkaroundsimplex', 'workalone', 'aprsrx', 'smsconfirmation', 'excludechannelfromroaming', 'throughmode', 'slotsuit', 'autoscan', 'dataackdisable', 'ranging'):
+                for k in ('pttprohibit/txprohibit', 'reverse', 'callconfirmation', 'talkaroundsimplex/talkaround', 'workalone', 'aprsrx/digiaprsrx', 'smsconfirmation', 'excludechannelfromroaming', 'throughmode', 'slotsuit', 'autoscan', 'dataackdisable', 'ranging'):
                     if s.r.random() < 0.15: c[k] = '1' if s.start(k) in ('0', '1') else 'On'
             out.append(c)
         s.ch = {c['no']: c for c in out}; s.add(s.have('channel'), out)
         s.unknown = [h for h in s.heads[s.have('channel')][0] if norm(h) not in {n for c in out for k in c for n in k.split('/')}]; s.notes = [x for x in s.notes if 'no column tx' not in x]
-    def start(s, column):
-        head, old = s.heads[s.have('channel')]; return next((old[0][i] for i, h in enumerate(head) if old and norm(h) == column), None)
+    def start(s, column, name='channel'):
+        n = s.have(name); head, old = s.heads[n] if n else ([], []); return next((old[0][i] for i, h in enumerate(head) if old and norm(h) in column.split('/')), None)
     def members(s, nos): return ['|'.join(s.ch[n][k] for n in nos) for k in ('channelname', 'receivefrequency', 'transmitfrequency')]
     def make(s):
         m = s.more; r = s.r; small = lambda a, b: b if m else a
@@ -123,11 +124,15 @@ class Maker:
         s.out[n] = rows
     def more_lists(s, put):
         r = s.r
-        put(('autorepeateroffsetfrequencys',), [{'no': i + 1, 'offsetfrequency': s.mhz(0.1, 9.9)} for i in range(5)], [''] * 3)
-        put(('aesencryptioncode',), [{'id': i + 1, 'num': 256, 'aeskey': s.letters(64, '0123456789ABCDEF')} for i in range(3)], [''] * 4)
-        put(('arc4encryptioncode',), [{'id': i + 1, 'aeskey': s.letters(10, '0123456789ABCDEF')} for i in range(2)], [''] * 3)
+        put(('autorepeateroffsetfrequencys', 'autorepeateroffsetfrequencies'), [{'no': i + 1, 'offsetfrequency': s.mhz(0.1, 9.9)} for i in range(5)], [''] * 3)
+        put(('aesencryptioncode', 'aesencryptionkey'), [{'id': i + 1, 'num': 256, 'aeskey': s.letters(64, '0123456789ABCDEF')} for i in range(3)], [''] * 4)
+        put(('arc4encryptioncode', 'ar4encryptioncode', 'arc4encryptionkey'), [{'id': i + 1, 'aeskey': s.letters(10, '0123456789ABCDEF')} for i in range(2)], [''] * 3)
+        qdc = lambda i: {'no': i + 1, 'calltype': ('Private Call', 'Group Call')[i % 2], 'privatecallid/privateid': s.number(1000, 9999), 'groupcallid/groupid': s.number(10, 99), 'type': 'SEL CAL', 'needtoanswer/ack': 'Off', 'name': s.word(FRUITS, 'QDC', i + 1)}
+        put(('qdc1200encodetable',), [qdc(i) for i in range(21)], [''] * 8)
+        put(('qdc1200addressbook',), [{**qdc(i), 'name': s.word(TREES, 'QBOOK', i + 1)} for i in range(22)], [''] * 8)
+        s.edit(('qdc1200decodetable',), [{'selfidprivatecall': s.number(1000, 9999), 'selfidgroupcall': s.number(10, 99)}])
         call = lambda: s.once(lambda: f'QQ{r.randint(0, 9)}{"".join(r.choices("ABCDEFGHJKLMNP", k=3))}')
-        beacon = {'manualtxintervals': 7, 'latidegree': 12, 'latiminint': 34, 'latiminmark': 56, 'longtidegree': 98, 'longtiminint': 43, 'longtiminmark': 21, 'aprstg': s.number(20, 999999), 'yourcallsign': call(), 'yourssid': 9, 'enteryoursendingtext': 'MADE UP BEACON TEXT', 'slot1': 1, 'aprstg1': s.number(20, 999999), 'aprstg2': s.number(20, 999999)}
+        beacon = {('manualtxintervals' if s.start('manualtxintervals', 'aprs') else 'manualtxintervalss'): 7, 'latidegree': 12, 'latiminint': 34, 'latiminmark': 56, 'longtidegree': 98, 'longtiminint': 43, 'longtiminmark': 21, 'aprstg': s.number(20, 999999), 'yourcallsign': call(), 'yourssid': 9, 'enteryoursendingtext': 'MADE UP BEACON TEXT', 'slot1': 1, 'aprstg1': s.number(20, 999999), 'aprstg2': s.number(20, 999999)}
         for i in range(1, 4): beacon |= {f'receivefilter{i}': 1, f'callsign{i}': call(), f'ssid{i}': 2 + i}
         s.edit(('aprs',), [beacon])
         s.edit(('gpsroaming',), [{'onoff': 1, 'zone': i, 'latitudedegree': 11 + 13 * i, 'longtitudedegree': 71 + 17 * i, 'latitudeminute': f'{10 + i}.00', 'latitudeminute1': f'{20 + i}.00', 'longtitudeminute': f'{30 + i}.00', 'longtitudeminute1': f'{40 + i}.00', 'radiusmeter': 1100 + 210 * i} for i in range(3)])
@@ -139,7 +144,7 @@ class Maker:
 def lines(heads, kind, vhf):
     """(the lines of each list, what could not be placed)"""
     m = Maker(heads, kind, vhf); return m.make(), m.notes + [f'Channel: columns that keep the value of a new codeplug: {m.unknown}']
-RISKY = {'optionalsetting', 'alerttone', 'hotkeyhotkey', 'hotkeyquickcall', 'aprs', 'gpsroaming', 'aesencryptioncode', 'arc4encryptioncode', 'autorepeateroffsetfrequencys'}
+RISKY = {'optionalsetting', 'alerttone', 'hotkeyhotkey', 'hotkeyquickcall', 'aprs', 'gpsroaming', 'aesencryptioncode', 'arc4encryptioncode', 'ar4encryptioncode', 'aesencryptionkey', 'arc4encryptionkey', 'autorepeateroffsetfrequencys', 'autorepeateroffsetfrequencies', 'qdc1200addressbook', 'qdc1200encodetable', 'qdc1200decodetable'}
 def fewer(data, notes): return {n: r for n, r in data.items() if norm(n) not in RISKY}, notes + ['made at the second try, without the lists that may have stopped the first one']
 def check(data):
     """rows that break the rules: a name twice in a list, or two lists of the same length"""
