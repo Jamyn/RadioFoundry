@@ -52,6 +52,8 @@ site/i18n/zh.json per-radio route or stock format data (en.json's keys, translat
 site/static/js/codeplug/detect.js per-radio route or stock format data
 site/static/js/codeplug/fakecps.js per-radio route or stock format data
 site/static/js/codeplug/image.js per-radio route or stock format data
+site/static/js/codeplug/rdt.js per-radio route or stock format data
+site/static/js/codeplug/rdt_d578uv.js per-radio route or stock format data
 site/static/js/codeplug/stock_baofeng.js per-radio route or stock format data
 site/static/js/codeplug/stock_tyt.js per-radio route or stock format data
 site/static/js/codeplug/transport.js per-radio route or stock format data
@@ -80,6 +82,7 @@ site/tests/f4stub.test.mjs per-radio route or stock format data
 site/tests/fixtures.py per-radio route or stock format data
 site/tests/flasher.test.mjs per-radio route or stock format data
 site/tests/iap.test.mjs per-radio route or stock format data
+site/tests/rdt.test.mjs per-radio route or stock format data
 site/tests/stock.test.mjs per-radio route or stock format data
 site/tests/stock_baofeng.test.mjs per-radio route or stock format data
 
