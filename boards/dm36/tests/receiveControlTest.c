@@ -20,6 +20,7 @@ static uint32_t dac, dac_c;
 static uint16_t af, adc, bandwidth;
 static uint32_t regs[C7_RF_MODE / 4u + 1u];
 static bool end_beep, amplifier, detecting;
+static uint16_t level;	// the last 0x48
 static uint8_t section;	// what fd6818_detect finds
 
 void fd6818_set_mode(fd6818_t *dev, fd6818_mode_t next)
@@ -27,6 +28,7 @@ void fd6818_set_mode(fd6818_t *dev, fd6818_mode_t next)
 	uint16_t table_af = next == FD6818_MODE_DMR ? 0x6943 : 0x6042;
 	af = table_af;
 	dev->air = FD6818_AIR_OFF;	// as the driver: every mode change ends the session's words
+	dev->am = false;		// and AM
 	if (end_beep) {
 		assert(pcm_on);
 		speaker_pcm(false);
@@ -51,7 +53,19 @@ void fd6818_write(fd6818_t *dev, uint8_t reg, uint16_t val)
 		return;
 	}
 	assert(reg == 0x48 || (rf_b && (reg == FD_REG_CSS_A || reg == FD_REG_CSS_B)));
+	if (reg == 0x48) {
+		level = val;
+	}
 }
+void fd6818_set_freq(fd6818_t *dev, uint32_t freq_10hz) {}
+void fd6818_set_rx_tone(fd6818_t *dev, fd6818_tone_t type, uint16_t value) {}
+void fd6818_set_am(fd6818_t *dev, bool am) { dev->am = am; }
+void hrc7000_fm_rx(hrc7000_t *d, bool wide) {}
+void hrc7000_set_dac_gain(hrc7000_t *d, uint8_t code) {}
+int hrc7000_volume_db(unsigned step, unsigned def_step, unsigned steps, int top_db) { return 0; }
+uint8_t hrc7000_dac_code(int db) { return 0; }
+static const band_t test_bands[] = { { 108000000, 174000000, true } };
+const board_t board = { .bands = test_bands, .band_count = 1 };
 uint8_t fd6818_detect(fd6818_t *dev, rfbus_t *b, const fd6818_variant_t *const *v, uint8_t n, uint32_t hz, uint32_t ms)
 {
 	return section;
@@ -229,13 +243,54 @@ static void test_volume_knob(void)
 	}
 }
 
+static void set_step(unsigned step) { volume((uint8_t)((step * 100u + RADIO_VOLUME_MAX / 2u) / RADIO_VOLUME_MAX)); }
+
+// The chip ignores 0x48 bits 9:4 in AM, so the knob has to move bits 3:0 there, and FM gets its own words back
+static void test_air_band_volume(void)
+{
+	static const fd6818_variant_t setup = { .bw_dmr = 0x3048 };
+	const uint32_t air_hz = 125000000u, fm_hz = 145000000u;
+	fd.variant = &setup;
+	for (unsigned b = 0; b < 2; b++) {
+		rf_b = b;
+		set_mode(RADIO_MODE_FM);
+		set_step(1);
+		assert(rx_am(air_hz, RADIO_BW_25K));
+		assert(level == 0xB280);	// applied by the tune, before the knob moves
+		for (unsigned step = 1; step <= RADIO_VOLUME_MAX; step++) {
+			set_step(step);
+			assert(level == 0xB280u + step - 1u);
+			retune(false);
+			assert(level == 0xB280u + step - 1u);
+		}
+		audio(true);
+		set_step(0);
+		assert(!amplifier && level == 0xB280);
+		set_step(RADIO_VOLUME_MAX);
+		assert(amplifier && level == 0xB28F);
+		assert(rx(fm_hz, RADIO_BW_25K, NULL));
+		assert(level == board_volume_fm(RADIO_VOLUME_MAX, false));
+		assert(rx_am(air_hz, RADIO_BW_25K));
+		assert(level == 0xB28F);
+		set_mode(RADIO_MODE_DMR);
+		level = 0;
+		set_step(3);
+		assert(level == 0);	// DMR: the mode table's level into the modem stays
+		set_mode(RADIO_MODE_FM);
+		assert(level == board_volume_fm(3, false));
+		audio(false);
+	}
+	rf_b = false;
+}
+
 int main(void)
 {
 	test_mode_change();
 	test_aprs_receive_mute();
 	test_volume_knob();
+	test_air_band_volume();
 	test_receive_filter();
 	test_rf_section();
-	puts("receiveControlTest: mode change, APRS receive mute, volume knob, receive filter and RF section passed");
+	puts("receiveControlTest: mode change, APRS receive mute, volume knob, air band volume, receive filter and RF section passed");
 	return 0;
 }

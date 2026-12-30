@@ -64,6 +64,11 @@ int main(void)
 	assert(board_volume_fm(1, true) == 0xB281);
 	assert(board_volume_fm(8, true) == 0xB287);
 	assert(board_volume_fm(255, true) == 0xB28F);
+	assert(board_volume_am(0) == board_volume_am(1));
+	for (unsigned step = 1; step <= RADIO_VOLUME_MAX; step++) {
+		assert(board_volume_am(step) == 0xB280u + step - 1u);
+	}
+	assert(board_volume_am(255) == 0xB28F);
 	quad_dec_t q;
 	quad_init(&q, 2, QUAD_REST_EQUAL, QUAD_AB(0, 0));
 	assert(quad_sample(&q, QUAD_AB(0, 1)) == 0); // B leads A

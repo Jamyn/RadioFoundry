@@ -15,4 +15,12 @@ static uint16_t board_volume_fm(unsigned step, bool aprs)
 	// Hold the DAC at 1 and advance the measured AF fine gain (bits 9:4) from 3 to 63.
 	return (uint16_t)(0xB001u | ((3u + 4u * index) << 4));
 }
+
+// The FD6818's AM output ignores the fine gain, so in AM the steps move the DAC gain (bits 3:0) over its whole range.
+static uint16_t board_volume_am(unsigned step)
+{
+	unsigned s = step > RADIO_VOLUME_MAX ? RADIO_VOLUME_MAX : step;
+	unsigned index = s == 0 ? 0 : s - 1u;	// the amplifier gate mutes step 0
+	return (uint16_t)(0xB280u + index * 15u / (RADIO_VOLUME_MAX - 1u));
+}
 #endif

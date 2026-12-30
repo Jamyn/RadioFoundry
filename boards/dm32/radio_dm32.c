@@ -1085,7 +1085,7 @@ static void vol_apply(void)
 	if (mode != RADIO_MODE_FM) {
 		return;		// DMR: 0x48 is the level into the HR_C7000's demodulator, the mode table's (DMR voice uses the line out)
 	}
-	fd6818_write(&fd, 0x48, board_volume_fm(vol_step, aprs_listen));
+	fd6818_write(&fd, 0x48, fd6818_am_on(&fd) ? board_volume_am(vol_step) : board_volume_fm(vol_step, aprs_listen));
 }
 
 static void volume(uint8_t percent)
