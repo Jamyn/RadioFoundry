@@ -1,3 +1,6 @@
-# Test build for issue 2441
+# Test builds for issue 2441
 
-Not an official release. Built from branch `diag/2441-test1`, commit 8b1d47fe, for the DM-1701 only. No voice codec inside.
+Not official releases. For the DM-1701 only, no voice codec inside.
+
+- `test1`: branch `diag/2441-test1`, commit 8b1d47fe. Logging only.
+- `test2`: branch `diag/2441-test2`, commit fb81b46f. A workaround, and experiments after each call.
