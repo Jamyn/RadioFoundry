@@ -479,7 +479,7 @@ def p_third(c, kind):
             if k <= few: tried(c, f'{first}-{k}', lambda: (c.entry(w, g['x']['mode'], y, [0, 2]), c.entry(w, g['x']['call'], y, [2, 3]), c.entry(w, g['x']['object'], y, {'contact': i}))); say(first, k, 'place', i)
         W.shot(f'{c.out}/keys-from-{first}.png'); c.at(w, g['x']['object'], g['y'], double=True); time.sleep(0.8); W.shot(f'{c.out}/contacts.png'); c.shut()
     m.do_import(steps[1][1]); Q = importlib.import_module('anytone-rdt-d578uv-more'); [m.step(*st) for st in steps if st[0] == 'window' and st[1] == 'contact']; look = lambda n: (c.open('hotkey'), c.at(c.windows()[0], *g['tab']), time.sleep(0.5), W.shot(f'{c.out}/keys-{n}.png'), c.shut())
-    say(ascii(m.do_table('keys', [[n, dict(k)] for n, k in enumerate([Q.menu(8), Q.analog(0), Q.digital(6, 2, 2), Q.analog(0), Q.digital(7, 4, 1), Q.analog(0), Q.digital(6, 2, 1), Q.digital(12, 2, 3), Q.analog(0), Q.digital(3, 0), Q.menu(3), Q.digital(6, 4, 2)], 1)]))); look(1)
+    off = {k: v for k, v in Q.analog(0).items() if k != 'object'}; say(ascii(m.do_table('keys', [[n, dict(k)] for n, k in enumerate([Q.menu(8), off, Q.digital(6, 2, 2), off, Q.digital(7, 4, 1), off, Q.menu(2), Q.digital(6, 2, 1), Q.digital(12, 2, 3), off, off, Q.digital(3, 1), Q.menu(3), Q.digital(6, 4, 2)], 1)]))); look(1)
 def far_lines(c):
     """ways to open the window of a channel that isn't in view in the list: which window comes up"""
     M, P, m = prepared(c, 'lines'); m.clean(*m.bases['new'][:2]); m.do_import(P.samples('trial')[0]['steps'][0][1]); c = m.c; W = M.W

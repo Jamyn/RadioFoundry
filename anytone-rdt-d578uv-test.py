@@ -218,7 +218,7 @@ class Samples(unittest.TestCase):
         for d, _, fs in os.walk(Q.HERE + '/anytone-rdt-d578uv-signed-tables'):
             for f in fs:
                 for r in Q.rows(f'{d}/{f}') if 'looks' not in f else []: signed.setdefault((f, r['sample']), set()).update((r['sha256'], r.get('other_sha256')))
-        for name, want in (('open-main', {x['id'] for x in s.open} | more), ('held-back-main', {x['id'] for x in s.held} | {'baseline-new'}), ('open-second', None), ('open-control', None), ('open-main_second', None), ('open-main_control', None), ('held-back-second', None), ('held-back-control', None), ('held-back-2-main', {x['id'] for x in s.fresh} | {'baseline-new'}), ('held-back-2-second', None), ('held-back-2-control', None), ('tick-main', None), ('tick-second', None), ('tick-control', None)):
+        for name, want in (('open-main', {x['id'] for x in s.open} | more), ('held-back-main', {x['id'] for x in s.held} | {'baseline-new'}), ('open-second', None), ('open-control', None), ('open-main_second', None), ('open-main_control', None), ('held-back-second', None), ('held-back-control', None), ('held-back-2-main', {x['id'] for x in s.fresh} | {'baseline-new'}), ('held-back-2-second', None), ('held-back-2-control', None), ('long-main', {x['id'] for x in s.S.samples('long')} | {'baseline-new'}), ('long-second', {'long-070013', 'long-070013-edited', 'baseline-new'}), ('long-control', {'long-070013', 'long-070013-edited', 'baseline-new'}), ('tick-main', None), ('tick-second', None), ('tick-control', None)):
             f = f'anytone-rdt-d578uv-hashes-{name}.tsv'; rs = Q.rows(f'{Q.HERE}/{f}'); s.assertEqual({r['result'] for r in rs}, {'same'}); s.assertEqual(len(rs), len({r['sample'] for r in rs})); s.assertTrue(want is None or {r['sample'] for r in rs} == want, name)
             for r in rs: s.assertIn(r['sha256'], signed[f, r['sample']])
     def test_wanted_apart(s):
@@ -388,7 +388,7 @@ class Samples(unittest.TestCase):
             if kind == 'edited':
                 i = kinds.index('reopen'); s.assertEqual([st[3] for st in x['steps'][i:] if st[0] == 'menu'], ['Copy', 'Insert(Paste)'] * 3); s.assertEqual({st[1] for st in x['steps'][i:] if st[0] == 'menu'}, {'Channel', 'Contact/Talk Groups'}); s.assertEqual(kinds[-3:], ['far', 'window', 'again'])
             if kind == 'random':
-                last = next(st for st in x['steps'][::-1] if st[2:3] == ['AM/FM']); s.assertEqual([l for l, _ in last[4]][-1], 'AM/FM Function'); s.assertGreaterEqual(sum('content' in c for st in x['steps'] if st[:2] == ['table', 'keys'] for _, c in st[2]), 8); s.assertGreaterEqual(sum(st[:2] == ['window', '5tone'] for st in x['steps']), 3)
+                last = next(st for st in x['steps'][::-1] if st[2:3] == ['AM/FM']); s.assertEqual([l for l, _ in last[4]][-1], 'AM/FM Function'); s.assertFalse(any(c.get('call') == [1, 3] and c.get('object') == {'at': 0} for st in x['steps'] if st[:2] == ['table', 'keys'] for _, c in st[2])); s.assertGreaterEqual(sum('content' in c for st in x['steps'] if st[:2] == ['table', 'keys'] for _, c in st[2]), 8); s.assertGreaterEqual(sum(st[:2] == ['window', '5tone'] for st in x['steps']), 3)
             for st in x['steps']:
                 if st[0] == 'import': s.assertTrue(all(r[2][:1] == 'Q' for r in st[1].get('DigitalContactList', [])), x['id'])
         return Q

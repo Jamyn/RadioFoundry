@@ -396,14 +396,8 @@ class Cps:
         time.sleep(0.15); return last, line
     def entry(s, w, x, y, value, keys=False):
         """gives a cell of a table a value, like cell, and tells what it took: the text that stands in the cell then, or which choice of how many. The table of 5Tone takes real keys only, and its text can't be read there"""
-        look = lambda: s.crop(w, ('', x - 28, y - 6, 56, 13, None)); s.at(w, x, y); time.sleep(0.1); before = look(); s.at(w, x, y, double=True); time.sleep(0.25)
-        if isinstance(value, dict) and 'contact' in value:    # once, right under an analog key, the cell still said Off after a contact was chosen
-            for again in range(4):
-                s.contact(value['contact']); time.sleep(0.2); s.at(w, x, y); time.sleep(0.15)
-                if not value['contact'] or not F.alike(before, look()): break
-                if again == 3: raise Stop('the contact was not taken')
-                s.at(w, x, y, double=True); time.sleep(0.25)
-            took = value if not again else {**value, 'tries': again + 1}
+        s.at(w, x, y); time.sleep(0.1); s.at(w, x, y, double=True); time.sleep(0.25)
+        if isinstance(value, dict) and 'contact' in value: s.contact(value['contact']); took = value
         elif isinstance(value, str) and keys: key_text(value); time.sleep(0.05); took = value
         elif isinstance(value, str):
             s.clear(); type_text(value); time.sleep(0.05); press('home'); press('shift', 'end'); clipboard(True); press('ctrl', 'c'); time.sleep(0.08); took = clipboard()

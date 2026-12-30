@@ -35,7 +35,8 @@ class Third(M.Everything):
     def tables(s):
         """the tables inside windows. Half of the keys of Hot Key make a digital call with a text, since Content was the least seen of all"""
         r = s.r; out = super().tables(); i = next(i for i, st in enumerate(out) if st[:2] == ['table', 'keys']); pick = min(sum(1 for _ in s.contacts), 24); free = [n for n in range(1, 25) if n not in {line for line, _ in out[i][2]}]
-        keys = dict(out[i][2]); keys.update({n: M.digital(r.randrange(1, pick), k, r.randrange(4)) for n, k in zip(r.sample(free, 8), [2, 4] * 4)}); out[i] = M.table('keys', *sorted(keys.items())); return out
+        keys = {n: {k: v for k, v in q.items() if not (q.get('call') == [1, 3] and k == 'object' and v == at(0))} for n, q in out[i][2]}      # an analog call without a quick call: Off is there already. Where it is chosen by hand, the next contact that is chosen for a key isn't taken
+        keys.update({n: M.digital(r.randrange(1, pick), k, r.randrange(4)) for n, k in zip(r.sample(free, 8), [2, 4] * 4)}); out[i] = M.table('keys', *sorted(keys.items())); return out
     def insert(s):
         """records that are copied and inserted before another one. Only these two lists offer it"""
         r = s.r; near = lambda k: [int(x[0]) for x in s.data[k] if int(x[0]) <= 38]; a, b = near('Channel'), near('ContactTalkGroups')
