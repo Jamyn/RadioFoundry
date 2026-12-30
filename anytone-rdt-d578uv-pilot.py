@@ -327,10 +327,10 @@ def p_sweep(c, part):
 def p_make(c, what, part, few, then='none', groups='all'):
     """some samples with the sample maker itself. The files are deleted, the records, exports and pictures are kept"""
     import shutil, subprocess
-    c.close(); here = os.path.dirname(os.path.abspath(__file__)); out = D + '\\make'; r = subprocess.run([sys.executable, '-I', here + '\\anytone-rdt-d578uv-make.py', sys.argv[1], f'{c.out}\\machine.json', out, what, groups, part.replace('of', '/'), 'forward', few, then], capture_output=True, text=True, errors='replace', env={**os.environ, 'MINUTES': '44'}); say(ascii(r.stdout).replace('\\n', '\n')); say(ascii(r.stderr[-1500:]))
+    c.close(); here = os.path.dirname(os.path.abspath(__file__)); out = D + '\\make'; r = subprocess.run([sys.executable, '-I', here + '\\anytone-rdt-d578uv-make.py', sys.argv[1], f'{c.out}\\machine.json', out, what, groups, part.replace('of', '/'), 'forward', few, then], capture_output=True, text=True, errors='replace', env={**os.environ, 'MINUTES': '44' if what not in ('longtry', 'thirdtry') else '140'}); say(ascii(r.stdout).replace('\\n', '\n')); say(ascii(r.stderr[-1500:]))
     for d in ('records', 'pictures', 'table', 'failed', 'notes'):
         if os.path.isdir(f'{out}\\{d}'): shutil.copytree(f'{out}\\{d}', f'{c.out}/{d}', dirs_exist_ok=True)
-    for d, _, fs in os.walk(out + '\\exports'):                # as text only, or they aren't passed on
+    for d, _, fs in os.walk(out + '\\exports') if not os.path.basename(d).startswith('longtry') and 'long' not in groups else ():                # as text only, or they aren't passed on
         to = f'{c.out}/exports/{os.path.basename(d)}'; os.makedirs(to, exist_ok=True); [L.export(f'{d}\\{f}', f'{to}/{f}.txt') for f in sorted(fs)]
     if r.returncode: raise C.Stop('the sample maker ended with an error')
     c.start()
@@ -465,6 +465,24 @@ def p_tick(c, part):
     """the looks at one box of the window Channel: on two channels, or in one of the older samples that is made again"""
     if part == 'lines': return far_lines(c)
     p_make(c, *(('trial', '0of1', 'all') if part == 'small' else ('tick', '0of1', 'all', 'none', 'ids=tick-01-' + part)))
+def p_long(c, n):
+    """a long Digital Contact List: how long the CPS takes, and how the script gets to its lines"""
+    p_make(c, 'longtry', '0of1', 'all', 'none', 'ids=longtry-' + n)
+def p_third(c, kind):
+    """a try of the third set: one sample of a kind"""
+    if kind != 'keys': return p_make(c, 'thirdtry', '0of1', 'all', 'none', 'ids=' + ','.join('thirdtry-' + k for k in dict(low=['edited', *(f'edited_{n}' for n in range(1, 5))], high=[f'edited_{n}' for n in range(5, 9)]).get(kind, [kind])))
+    M, P, m = prepared(c, 'keys'); m.clean(*m.bases['new'][:2]); c = m.c; g = M.GRIDS['keys']; steps = next(x for x in P.samples('thirdtry') if x['id'] == 'thirdtry-random')['steps']      # which contact each place of the window Contact Selection gives a hot key
+    def choose(first, few):
+        w = c.open('hotkey'); c.at(w, *g['tab']); time.sleep(0.3)
+        for k in range(1, 25):
+            y = g['y'] + 19 * (k - 1); i = first + k - 1
+            if k <= few: tried(c, f'{first}-{k}', lambda: (c.entry(w, g['x']['mode'], y, [0, 2]), c.entry(w, g['x']['call'], y, [2, 3]), c.entry(w, g['x']['object'], y, {'contact': i}))); say(first, k, 'place', i)
+        W.shot(f'{c.out}/keys-from-{first}.png'); c.at(w, g['x']['object'], g['y'], double=True); time.sleep(0.8); W.shot(f'{c.out}/contacts.png'); c.shut()
+    m.do_import(steps[1][1]); Q = importlib.import_module('anytone-rdt-d578uv-more'); [m.step(*st) for st in steps if st[0] == 'window' and st[1] == 'contact']; look = lambda n: (c.open('hotkey'), c.at(c.windows()[0], *g['tab']), time.sleep(0.5), W.shot(f'{c.out}/keys-{n}.png'), c.shut())
+    off = {k: v for k, v in Q.analog(0).items() if k != 'object'}; say(ascii(m.do_table('keys', [[n, dict(k)] for n, k in enumerate([Q.menu(8), off, Q.digital(6, 2, 2), off, Q.digital(7, 4, 1), off, Q.menu(2), Q.digital(6, 2, 1), Q.digital(12, 2, 3), off, off, Q.digital(3, 1), Q.menu(3), Q.digital(6, 4, 2)], 1)]))); look(1)
+def p_asked(c, kind):
+    """a try of the samples wanted3-*"""
+    return p_make(c, 'wanted3try', '0of1', 'all', 'none', 'ids=wanted3try-' + kind)
 def far_lines(c):
     """ways to open the window of a channel that isn't in view in the list: which window comes up"""
     M, P, m = prepared(c, 'lines'); m.clean(*m.bases['new'][:2]); m.do_import(P.samples('trial')[0]['steps'][0][1]); c = m.c; W = M.W
@@ -566,7 +584,7 @@ def p_offered(c):
 def main():
     exe, out, what = sys.argv[1:4]; os.makedirs(out, exist_ok=True); os.makedirs(D, exist_ok=True); sys.stdout = L.Tee(open(out + '/said.txt', 'w', encoding='utf-8')); say('screen:', C.screen(1920, 1080)); c = C.Cps(exe, out)
     def late(): say('too late: stopped by the clock'); W.shot(out + '/too-late.png'); c.p.kill(); os._exit(4)
-    clock = threading.Timer(2820, late); clock.daemon = True; clock.start()
+    clock = threading.Timer(2820 if not what.startswith(('long', 'third')) else 9000, late); clock.daemon = True; clock.start()
     try: globals()['p_' + what.split('-')[0]](c, *what.split('-')[1:])
     except C.Terms as e: say('terms are shown in', e); sys.exit(3)
     except Exception: traceback.print_exc(file=sys.stdout); c.keep('failed'); sys.exit(1)

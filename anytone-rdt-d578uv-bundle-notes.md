@@ -28,9 +28,12 @@ They are listed in `anytone-rdt-d578uv-left-out.tsv`; the reasons are in `anyton
 | 52229731833 | 0e4ee09 | the samples that were made again because of what had been left in them; large lists of channels opened by the other builds |
 | 52283302419 | 9383454 | `sweep-alarm-time-*` and `edit-*-copy-*-insert-*` |
 | 52488916040 | 76bca08 | `wanted-*`, the samples that were asked for after the first round of the derivation |
-| 52526685891 | a4184c0 | `wanted2-*`, the samples that were asked for after that, the last ones |
+| 52526685891 | a4184c0 | `wanted2-*`, the samples that were asked for after that |
+| 52656162844, 52670542522, 52681189570 | 5b32ba5, 1fba5da, 09a1cf6 | `tick-*`, about the box Talk Around(Simplex): `anytone-rdt-d578uv-tick.md` |
+| 52720711763, 52729545450, 52731796693 | 05b4da6, 9a63a66, 426e07b | `long-*`, see below |
+| 52776891516, 52782844052 | 84ef1ca, 47efb9e | `wanted3-*`, see below |
 
-There are 4200 open samples of the main build; the 89 `wanted-*` and the 17 `wanted2-*` were made with that build only. The builds that were tried make the same file from the same steps: no sample made by two of them differs. All samples were made on 2026-12-27 and 2026-12-28, `wanted-*` and `wanted2-*` on 2026-12-29, on Windows Server 2025 with code page 1252.
+Without `tick-*`, `long-*` and `wanted3-*`, which have tables of their own, there are 4200 open samples of the main build; the 89 `wanted-*` and the 17 `wanted2-*` were made with that build only. The builds that were tried make the same file from the same steps: no sample made by two of them differs. All samples were made on 2026-12-27 and 2026-12-28, `wanted-*` and `wanted2-*` on 2026-12-29, `tick-*`, `long-*` and `wanted3-*` after them, on Windows Server 2025 with code page 1252.
 
 ## How to read a record
 
@@ -85,7 +88,7 @@ Steps that only these samples have:
 
 ## The samples `wanted2-*`
 
-They were made after those, and are the last ones (`anytone-rdt-d578uv-deviations.md`, section 12). `anytone-rdt-d578uv-samples-wanted-2.md` asks for them, and `wanted2-02-c` is sample c of its number 2. Their steps are in `anytone-rdt-d578uv-more2.py`. All of them import the same codeplug, but for the lists with one member in number 3, and AM Air and two more scan lists in number 4. Then records are chosen in the windows, the file is saved and opened again (`reopen`), and the edits follow.
+They were made after those (`anytone-rdt-d578uv-deviations.md`, section 12). `anytone-rdt-d578uv-samples-wanted-2.md` asks for them, and `wanted2-02-c` is sample c of its number 2. Their steps are in `anytone-rdt-d578uv-more2.py`. All of them import the same codeplug, but for the lists with one member in number 3, and AM Air and two more scan lists in number 4. Then records are chosen in the windows, the file is saved and opened again (`reopen`), and the edits follow.
 
 What only these records have:
 
@@ -113,6 +116,79 @@ What the CPS showed, by the numbers of the text that asks:
 **Window and export differ** for the B Channel of a zone that was imported and whose window was never confirmed with OK: the window shows the first channel, the export has nothing (ten samples, for example `wanted2-02-a`, zone line 3). In every zone whose window was confirmed, the export has the B Channel that the window shows. All other fields that both have agree: Contact, Radio ID, Scan List, Receive Group List and A Channel.
 
 Added in number 4 to what the text asks for: five lines in AM Air, because it names AM Air as a list to edit, and scan lists on lines 6 and 9, so that Scan List could be looked at on three lines.
+
+## The samples `long-*`
+
+They have a long Digital Contact List and were made after `tick-*`, on 2026-12-30. Their tables are `anytone-rdt-d578uv-hashes-long-main.tsv`, `-second.tsv` and `-control.tsv`, the archives `samples-long-*`, and the script `anytone-rdt-d578uv-long.py`. All start from `new`. Each was saved, opened after a new start of the CPS, saved again under another name with the same SHA-256, and exported from the opened one.
+
+| Run | Commit | What is in its archives |
+|---|---|---|
+| 52720711763 | 05b4da6 | all by the main build but `long-070013-edited` |
+| 52729545450 | 9a63a66 | `long-070013` by the second and the control build. `long-070013-edited` failed there, so there is no file of it |
+| 52731796693 | 426e07b | `long-070013-edited` by all three builds |
+
+| Sample | Lines | DMR IDs | Texts | Empty cells | Builds |
+|---|---|---|---|---|---|
+| long-030017 | 30017 | in no order | from one letter to as many as fit | none | main |
+| long-040000 | 40000 | going up | the same | in all six text columns | main |
+| long-050021 | 50021 | in no order | up to 4 letters, callsigns up to 8 | none | main |
+| long-060001 | 60001 | going up | all as long as they can be | none | main |
+| long-065003 | 65003 | in no order | from one letter to as many as fit | in all six | main |
+| long-066007 | 66007 | going up | up to 4 letters | in all six | main |
+| long-070013 | 70013 | in no order | from one letter to as many as fit | none | all three |
+| long-070013-edited | 70009 | the same list, saved, opened and edited | | none | all three |
+| long-100000 | 100000 | going up | from one letter to as many as fit | in State and Remarks | main |
+| long-100003-filled | 100003 | in no order | the same | in all six | main |
+| long-150029 | 150029 | in no order | the same | in all six | main |
+| long-200000 | 200000 | going down | up to 4 letters | none | main |
+| long-300007 | 300007 | in no order | from one letter to as many as fit | none | main |
+| long-500000 | 500000 | in no order | the same | in all six | main |
+| long-500001 | 500000 | going up | up to 4 letters | none | main |
+
+- The number in the name is that of the lines in the import. A cell of a column with empty cells is empty in about one line of seven. Three of four lines are private calls, the others group calls, and one line in each list is an "All Call". Private calls have all three call alerts, group calls "None" and "Online Alert". No DMR ID comes twice in a list.
+- **The most is 500,000 lines.** Of 500,001 the CPS keeps the first 500,000 and drops the last one, without a message. A try with 600,000 lines, whose file doesn't count, was cut in the same way.
+- Apart from that every line and every cell came back in the export as it was imported, in every sample. `long` in the record tells it: `wanted` and `exported` are numbers of lines, `missing` and `other` lines that are only in one of the two, `columns` how many cells differ in each column, `same` whether the export is the list. `times` are seconds.
+- The step `long` has only the seed and what the table above says, not the lines. The export has all of them. The exports of these samples are large: up to 500,000 lines in `DigitalContactList.CSV`.
+- `long-100003-filled` also has channels, contacts, zones, scan lists, receive groups and all other lists of the import, at random. What comes back otherwise there is under `import_differs`, for the known reasons.
+- The step `long-line` in `long-070013-edited` edits one line, wherever it is: `delete`, or the values that were entered in its window. Six lines were deleted, four changed (33333 in its name only), 20000 was deleted and then filled in again, and 70014 was added. **A deleted line leaves its number empty; the lines after it keep theirs.** So 1, 3, 20001, 45678 and 69990 are missing in the export.
+- Where a group call was deleted and its line is filled in again, the window says "Private Call" but offers only the two alerts of a group call, until the call type is changed. So the steps choose the other call type first, and then the one that counts.
+- The CPS shows the list in 25 parts of 20,000 lines each.
+- Pictures: `<name>-after-line-<n>.png` is the window of line n after the file was opened again: the first and the last line, and those that were entered by hand. `<name>-after-list-<n>.png` is the list at that place. In `long-040000`, `-066007`, `-100000`, `-200000`, `-500000` and `-500001` the picture of the list in the archive of the runner `forward` was taken while it was still moving, and ends one to five lines before the last one. That of `backward` shows the last line, and so do the window and the export on both.
+
+## The samples `wanted3-*`
+
+They were made on 2026-12-30, after `long-*`, by the main build on two runners. Table: `anytone-rdt-d578uv-hashes-wanted3-main.tsv`, archives `samples-wanted3-*`, script `anytone-rdt-d578uv-wanted3.py`. All start from `new`, and were saved, opened after a new start, saved again with the same SHA-256, and exported from the opened one.
+Pictures `<name>-first-<number>.png` were taken of every window that was opened again as soon as it stood, before any key or click. `first_pictures` in the record lists them with window, line and title.
+
+| Run | Commit | What is in its archives |
+|---|---|---|
+| 52776891516 | 84ef1ca | `wanted3-02-*-plain` and `-random` |
+| 52782844052 | 47efb9e | `wanted3-01-*`, and `wanted3-02-*-encode`, `-reverse` and `-both` |
+
+### `wanted3-01-*`: friends in far lines of the Digital Contact List
+
+| Sample | Lines | Friends in the lines |
+|---|---|---|
+| a | 200,000 | 1, 255, 256, 257, 65535, 65536, 65537, 131072, 131073, 199999, 200000 |
+| b | 500,000 | 262144, 278770, 290410, 396372, 500000 |
+| c | a, saved, opened and edited | without 131072, which was taken out of the Friend List, and without 257, which was deleted from the long list, as was line 300, which is no friend |
+
+- The step `long-friend` adds friends by the lines in `lines`, or takes some out by `out`, counted from 0 in the order in which they were added. `friends` in the record has line, DMR ID, callsign and name of every friend after the step. `["long-line", {"friend": 3}, "delete"]` deletes the contact of friend 3.
+- The Friend List shows line, name, DMR ID and callsign, in the order of the names. Its first picture is the one with the window `friend` in `first_pictures`.
+- In the export, Call Alert "Online Alert" is called "Online Reminder" for the contacts that are friends. `long` in the record counts that as it should be.
+- A friend whose contact is deleted from the long list is gone from the Friend List. Every other friend keeps the number of its line, also behind deleted lines.
+
+### `wanted3-02-*`: channels of every type
+
+`an` is A-Analog, `di` D-Digital, `ad` A+D TX A, `da` D+A TX D; 12 and 25 are the Band Width. Each sample has forty channels on the lines 1 to 40, one for each Optional Signal, each Squelch Mode, and CTCSS/DCS Decode `Off` or with a tone. The name of a channel says what was imported: "DA25 DTM S3 tone" is D+A TX D, 25K, DTMF, Squelch Mode 3 counted from 0, with a tone.
+`plain`: everything else as the CPS has it for a new channel. `random`: everything else at random. `encode`: plain, with a tone in CTCSS/DCS Encode. `reverse`: with Reverse `On`. `both`: with both.
+
+- **The import takes all 320 combinations, and the export has each as it was imported.** The window shows something else for many of them:
+- Band Width: as in the export for A-Analog, `12.5K` greyed out for the others.
+- Optional Signal: as in the export for A-Analog, and greyed out for D-Digital. `Off`, greyed out, for A+D TX A and D+A TX D.
+- Squelch Mode: as in the export if the window has what it needs, otherwise `Carrier`. `CTCSS/DCS` needs a tone, `Optional Signal` a signal other than `Off` in the window, "CTC/DCS&Optional Signal" and "CTC/DCS|Optional Signal" both. The tone is that of CTCSS/DCS Decode; with Reverse `On` it is that of CTCSS/DCS Encode instead, and a tone in Decode alone doesn't count. These rules fit all 2240 first pictures of both runners.
+- Color Code 15 is shown as 0 with DMR MODE 2 and 3. R5toneBot and R5ToneEot show the code on the line after the number of the export, and the first code of 5Tone Encode where that line is empty: with codes on the lines 1 to 3, an export of 3 is shown as 1. Lists with gaps come with `rehearsal3-*`.
+- Talk Around(Simplex) is ticked only if the export has `On` there and `Off` for Reverse, in all of them.
 
 ## Known exceptions
 
@@ -154,7 +230,9 @@ For these the CPS changes, drops, hides or exports something else than what was 
 - 5Tone, tones: times are rounded to tens. DTMF and 5Tone, PTT ID Pause Time: only as long as Auto Reset Time. DTMF, PTT ID Pause Time: 76 and more come back as "Off" when the file is opened again. 5Tone, BOT and EOT standard and time: only kept with an encode ID. 2Tone decode: a name is only kept with a tone.
 - 5Tone, Information Function Name can only be typed if Information Function Option isn't "Squelch Off".
 - 5Tone, Information ID NO. chooses which of 16 records the fields under it show. It isn't a setting itself.
-- Digital Encryption has numbers only if Encryption Type is Common. Squelch Mode has 5 choices with an Optional Signal and a CTCSS/DCS Decode, otherwise 2. Busy Lock has 3 choices on analog channels. Analog Alarm Time is greyed out if the alarm is "Both"; its choices are in `sweep-alarm-time`.
+- Digital Encryption has numbers only if Encryption Type is Common. Squelch Mode has 5 choices with an Optional Signal and a CTCSS/DCS Decode, otherwise 2. Busy Lock has 3 choices on analog channels. Analog Alarm Time is greyed out if the alarm is "Both" or "Transpond+Background", and can be used with "Alarm"; its choices are in `sweep-alarm-time`.
+- Hot Key: once "Off" was chosen by hand as Call Object of an analog key, the contacts that are chosen for digital keys after it aren't taken: Call Object stays "Off", until a quick call is chosen for an analog key. In `tick-01-b`, `wanted-08-b` and `wanted-08-alias` this is why keys have "Off" although the step names a contact.
+- Contact/Talk Groups: when a contact was copied and inserted, the channels whose contact stood further down had none any more: the button in the window is empty, and the export has empty cells and -1. When a contact was moved up, the channels of the two lines had each other's contact.
 - Lists whose length depends on other settings: Revert Channel has 8 choices with both priority channels, 6 with one and 4 with none. On the filled baseline ARC4 Encryption Code and Analog Emergency Channel have 3 choices and Digital Emergency Channel 4. Call Alert has 3 choices for a private contact.
 - Scan List: typing the name puts Priority Channel Select back to "Off". The name is therefore typed first.
 - GPS Roaming: Latitude Degree goes back to what the line had before when Longtitude Degree is chosen or the focus leaves Latitude Minute. Latitude Degree is therefore chosen last, and the focus goes to Radius from there.
@@ -169,6 +247,7 @@ For these the CPS changes, drops, hides or exports something else than what was 
 - 5Tone, Information Function Option "Remotely Kill" and "Remotely Stun" are only taken if another record has "Remotely Wake Up". Samples with them set record 16 (or 15) to it, and sample `cell-5tone-wake-up` holds that record alone.
 - GPS Template Text and 5Tone Information Function Name lose spaces at their end. An empty Roaming Zone Name doesn't stay empty.
 - GPS Roaming, Zone, and Contact/Talk Groups, Call Alert can come back with another choice than the one taken when other settings of the same line change. The record of the sample lists them under `other`.
+- Channel: Band Width, Optional Signal, Squelch Mode, Color Code, R5toneBot and R5ToneEot can look otherwise in the window than in the export. The rules are in the section on `wanted3-*`.
 - Channel: Talk Around(Simplex), TX Interrupt and Squelch Mode can be changed by settings that are made after them in the same window. The record lists them under `changed`. What was entered doesn't count for those; the window that is read again does.
 - In another frequency mode the CPS says "Frequency is out of range." for channels outside its bands.
 - Tool, Options: without Bluetooth the CPS takes off "Bluetooth handset" too.

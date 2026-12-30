@@ -13,10 +13,10 @@ jobs:
     runs-on: windows-2025
     strategy:
       fail-fast: false
-      max-parallel: 13
+      max-parallel: 6
       matrix:
-        what: [tick-small, tick-lines]
-    timeout-minutes: 60
+        what: [third-long]
+    timeout-minutes: 175
     defaults:
       run:
         shell: powershell
@@ -25,7 +25,7 @@ jobs:
       - name: Fetch and install
         run: ./anytone-rdt-d578uv-fetch.ps1 -Build main -Work "$env:RUNNER_TEMP\get" -Out "$env:RUNNER_TEMP\view"
       - name: Try
-        timeout-minutes: 50
+        timeout-minutes: 160
         run: python -I "$env:GITHUB_WORKSPACE\anytone-rdt-d578uv-pilot.py" (Get-Content "$env:RUNNER_TEMP\view\machine.json" -Raw | ConvertFrom-Json).program "$env:RUNNER_TEMP\view" ${{ matrix.what }}; exit $LASTEXITCODE
       - name: Encrypt
         if: always()

@@ -94,12 +94,13 @@ def until(f, seconds, step=0.1):
         time.sleep(step)
 def any_of(f, fields): return any(g[1] <= f[1] and g[2] <= f[2] and f[1] + f[3] <= g[1] + g[3] and f[2] + f[4] <= g[2] + g[4] for g in fields)
 class Cps:
+    wait = 300                                              # seconds for what the CPS does with a whole codeplug; far more for long lists
     def __init__(s, exe, out): s.exe, s.out, s.n, s.asked_on = exe, out, 0, []; U.SetCaretBlinkTime(0xffffffff); os.makedirs(out, exist_ok=True); s.start()
     def start(s):
         s.p = subprocess.Popen([s.exe], cwd=os.path.dirname(s.exe)); s.pid = MINE[0] = s.p.pid
-        s.main = until(lambda: next((w for w in W.top(s.pid) if W.menu(w)), None), 60)
+        s.main = until(lambda: next((w for w in W.top(s.pid) if W.menu(w)), None), s.wait)
         if not s.main: raise Stop('no main window')
-        s.opened = []; time.sleep(1); s.known = {i for i, _, _ in W.menu(s.main) if i}; s.tabs_of = None
+        s.free(); s.opened = []; s.moved = False; time.sleep(1); s.known = {i for i, _, _ in W.menu(s.main) if i}; s.tabs_of = None
         s.tree = next(h for h in W.kids(s.main) if W.cls(h) == 'TreeView20WndClass'); s.grid = next(h for h in W.kids(s.main) if W.cls(h) == 'MSHFlexGridWndClass')
         nodes = dict(s.nodes()); s.refused = s.label(nodes[named(nodes)['Local Information']])
     def restart(s, options=()):
@@ -165,8 +166,11 @@ class Cps:
         if W.send(s.tree, 0x110A, 9, 0) == h: time.sleep(0.1)
         for x in (30 + 19 * depth, 12 + 19 * depth, 5 + 19 * depth):
             s.mouse(min(x0 + x, x1 - 10), y)
-            if until(lambda: W.send(s.tree, 0x110A, 9, 0) == h or s.windows(), 1): time.sleep(0.4); return
+            if until(lambda: W.send(s.tree, 0x110A, 9, 0) == h or s.windows(), 1): time.sleep(0.4); s.loaded(); return
         raise Stop('tree item not selected')
+    def loaded(s):
+        """while the CPS fills a long list it shows a small window with the progress"""
+        if not until(lambda: s.free() or not any(W.text(w) == 'Show Progress' for w in s.windows()), s.wait, 0.3): raise Stop('the list is still being filled')
     def mouse(s, x, y, double=False, right=False):
         U.SetForegroundWindow(s.main if not s.windows() else s.windows()[0]); U.SetCursorPos(x, y); time.sleep(0.05); a, b = (8, 16) if right else (2, 4); guard(x, y)
         for _ in range(2 if double else 1): U.mouse_event(a, 0, 0, 0, 0); U.mouse_event(b, 0, 0, 0, 0); time.sleep(0.03)
@@ -174,12 +178,15 @@ class Cps:
         x0, y0, _, y1 = W.rect(s.grid)
         if y0 + 45 + 20 * row - 10 > y1: raise Stop(f'line {row} is not in view')
         s.mouse(x, y0 + 45 + 20 * row - 20, double)
+    def back(s):
+        """a list that was moved stays where it is, also when another one is chosen: goes to its first line"""
+        if s.moved: s.line(1, double=False); time.sleep(0.2); press('ctrl', 'home'); time.sleep(0.2); s.moved = False
     def edit(s, row, *keys):
         """selects a line of the list and presses keys of its own menu: delete, ctrl+c copy, x cut, v paste, i insert, u move up, d move down"""
-        s.line(row, double=False); time.sleep(0.2); press(*keys); time.sleep(0.4); return s.said()
+        s.back(); s.line(row, double=False); time.sleep(0.2); press(*keys); time.sleep(0.4); return s.said()
     def offers(s, row):
         """opens the menu of a line by a right click: (text, whether it is grey) of its items, without the separators"""
-        s.line(row, double=False); time.sleep(0.2); x, y, _, _ = W.rect(s.grid); s.mouse(x + 300, y + 25 + 20 * row, right=True); q = until(lambda: next((h for h in W.top(s.pid) if W.cls(h) == '#32768'), None), 3)
+        s.back(); s.line(row, double=False); time.sleep(0.2); x, y, _, _ = W.rect(s.grid); s.mouse(x + 300, y + 25 + 20 * row, right=True); q = until(lambda: next((h for h in W.top(s.pid) if W.cls(h) == '#32768'), None), 3)
         if not q: return []
         h = W.send(q, 0x1E1); out = []
         for i in range(U.GetMenuItemCount(h)):
@@ -229,7 +236,7 @@ class Cps:
     def shut_one(s, w):
         b = {W.text(h).replace('&', '').strip().lower(): h for h in W.kids(w) if W.cls(h) == 'Button'}
         t = next((b[k] for k in ('no', 'cancel', 'ok') if k in b), None); W.post(t, 0xF5) if t else W.post(w, 0x10); until(lambda: not U.IsWindow(w) or not U.IsWindowVisible(w), 3)
-    def save(s, path): s.menu(5); s.file(path); s.box('Save File OK', 'OK', 300)
+    def save(s, path): s.menu(5); s.file(path); s.box('Save File OK', 'OK', s.wait)
     def ticked(s, w, x, y):
         """whether the check box around this point has its mark"""
         a, b, _, _ = W.rect(w); p = F.Picture(*W.grab(a + x - 4, b + y - 4, 9, 9)); return sum(p.at(i, j)[0] < 100 for i in range(9) for j in range(9)) >= 6
@@ -245,6 +252,14 @@ class Cps:
         if set(after) != set(names): raise Stop(f'options are {after}')
         s.button(w, 'OK'); until(lambda: not U.IsWindow(w) or not U.IsWindowVisible(w), 5); return before, s.said()
     def picture(s, w): x, y, r, b = W.rect(w); return F.Picture(*W.grab(x, y, r - x, b - y))
+    def still(s, take, seconds=10):
+        """a picture as soon as two in a row, a fifth of a second apart, are the same, without any key or click: what the CPS still draws isn't half done then"""
+        end = time.time() + seconds; p = take()
+        while True:
+            time.sleep(0.2); q = take()
+            if q == p: return q
+            if time.time() > end: raise Stop('the picture does not come to rest')
+            p = q
     def crop(s, w, f): a, b, _, _ = W.rect(w); _, x, y, cw, ch, _ = f; return F.Picture(*W.grab(a + x, b + y, cw, ch))
     def focus(s, w, f):
         """goes to a field without changing it"""
@@ -272,6 +287,24 @@ class Cps:
             if same or not F.alike(last, first): return last, first
             time.sleep(0.2)
         raise Stop('the list does not go to its ends')
+    def person(s, n):
+        """opens the window of line n of the Digital Contact List: the list is shown in parts of 20000 lines, and in a part the line is reached by keys. The title of the window tells the number of its line, so it can't be another one"""
+        page = 20000; s.node(f'Digital Contact List {(n - 1) // page + 1}'); s.free(); time.sleep(0.5); s.line(1, double=False); time.sleep(0.3); press('ctrl', 'home'); time.sleep(0.3); base = (n - 1) // page * page; at = base + 1; step = 0
+        def number():
+            s.loaded(); press('enter'); w = until(lambda: next((x for x in s.windows() if W.text(x) != 'Show Progress'), None), 20); time.sleep(0.4); t = W.text(w) if w else ''
+            if not t.startswith('Digital Contact Edit---'): s.keep('stopped-person'); raise Stop(f'the window of line {n} did not open: {t!a}')
+            return w, int(t.split('---')[1])
+        if n - at > 200:
+            press('pgdn'); s.free(); w, k = number(); s.shut(); step = k - at; at = k
+            if not 0 < step < 100: raise Stop(f'one page down goes {step} lines')
+            for _ in range(5):
+                for i in range((n - at) // step): press('pgdn'); s.free() if i % 20 == 19 else None
+                s.free(); w, at = number(); s.shut()
+                if 0 <= n - at < step: break
+        for i in range(abs(n - at)): press('down' if n > at else 'up'); s.free() if i % 20 == 19 else None
+        s.free(); time.sleep(0.3); s.list_picture = s.still(lambda: W.grab(*(W.rect(s.main)[:2]), 1900, 1020)); w, at = number()
+        if at != n: s.keep('stopped-person'); raise Stop(f'line {at} came up, not {n}')
+        s.moved = True; s.opened.append(('digital', n)); U.SetCursorPos(W.rect(w)[0] + 90, W.rect(w)[1] + 12); time.sleep(0.05); return w
     def walk(s, w, f, limit=1300):
         """pictures of every choice of a combo box, from the first to the last"""
         last, now = s.ends(w, f, True); rows = [now]
@@ -391,6 +424,15 @@ class Cps:
     def friend(s, number):
         """in the open Friend List window: looks for a DMR ID and takes the contact over"""
         w = s.windows()[0]; s.at(w, 200, 69); s.clear(); type_text(number); time.sleep(0.1); s.button(w, 'Search'); said = s.said(); s.at(w, 80, 172); time.sleep(0.2); s.button(w, 'Add'); return said + s.said()
+    def members(s, w):
+        """in the open Friend List window: how many friends the list shows, by its picture: dark letters, or the blue of the chosen line"""
+        return sum(any(min(p.at(i, j)) < 100 for i in range(p.w) for j in range(p.h)) for p in (s.crop(w, ('', 345, 56 + 17 * k, 30, 12, None)) for k in range(22)))
+    def far_friend(s, number):
+        """like friend, for a long list, in which the search takes its time: the contact has to be found, and there has to be one friend more afterwards"""
+        w = s.windows()[0]; before = s.members(w); s.at(w, 200, 69); s.clear(); type_text(number); time.sleep(0.1); s.button(w, 'Search'); s.free(); time.sleep(0.3); said = s.said()
+        if said: raise Stop(f'{number}: {said}')
+        s.at(w, 80, 172); time.sleep(0.3); s.found = s.picture(w); s.button(w, 'Add'); s.free(); said = s.said()
+        if said or not until(lambda: s.members(w) == before + 1, 10): raise Stop(f'{number} is no friend: {said}, {before} before, {s.members(w)} now')
     def contact(s, i):
         """takes contact number i of the Contact Selection window, which shows them in rows of six; 0 is Off"""
         q = until(lambda: next((x for x in s.windows() if W.text(x) == 'Contact Selection'), None), 3)
@@ -408,9 +450,13 @@ class Cps:
     def open(s, name, row=1):
         """opens a window by its name in the table, for a record by its line in the list"""
         node, record, title = T.PLACES[name]; s.node(node)
-        if record: time.sleep(0.4); s.line(row)
+        if record:
+            time.sleep(0.4)
+            s.moved = s.moved or row > 41; s.back()             # 41 lines are in view. To one further down the arrow keys go, and then it is the last one in view
+            if row > 41: press('down', times=row - 1); s.free(); time.sleep(0.4)
+            s.moved = row > 41; s.line(min(row, 41))
         w = s.popup(); want = f'{title}---' if record else title
-        if not w or not W.text(w).startswith(want) or (not record and W.text(w) != title): s.keep('stopped-' + name); raise Stop(f'window of {name} did not open')
+        if not w or not W.text(w).startswith(want) or (not record and W.text(w) != title) or (row > 41 and W.text(w) != f'{title}---{row}'): s.keep('stopped-' + name); raise Stop(f'window of {name} did not open')
         s.opened.append((name, row))
         if name == 'gpsdeg': s.at(w, 298, 123); time.sleep(0.3)      # its second tab, with the place in decimal degrees
         U.SetCursorPos(W.rect(w)[0] + 90, W.rect(w)[1] + 12); time.sleep(0.05); return w      # lists mark the line under the mouse, which looks like a field
@@ -531,16 +577,16 @@ class Cps:
     def load(s, path):
         s.menu(3); q = until(lambda: next((x for x in s.windows() if W.cls(x) == '#32770' and any(W.text(h) for h in W.kids(x))), None), 15); time.sleep(0.1)
         if q and any('File has been modify' in W.text(h) for h in W.kids(q)): s.asked_on.append(s.box('File has been modify', 'No'))      # some files count as changed as soon as they are open
-        s.file(path); s.box('Load File OK', 'OK', 300)
+        s.file(path); s.box('Load File OK', 'OK', s.wait)
     def exports(s, folder):
         """Export All into an empty folder"""
-        os.makedirs(folder); s.menu(39); w = s.popup(); s.button(w, 'Export All(Default CSV FileName)'); s.file(folder + '\\all.LST'); s.box('Export &All', 'Yes'); s.box('Export Complete!', 'OK', 300); s.gone(w)
-    def imports(s, lst, seconds=300):
+        os.makedirs(folder); s.menu(39); w = s.popup(60); s.button(w, 'Export All(Default CSV FileName)'); s.file(folder + '\\all.LST'); s.box('Export &All', 'Yes'); s.box('Export Complete!', 'OK', s.wait); s.gone(w)
+    def imports(s, lst):
         """Import From File List; gives what the CPS says before "Import Complete!\""""
-        s.menu(38); s.box('new version CPS', 'OK'); w = s.popup(); s.button(w, 'Import From File List'); s.file(lst); s.box('Import From File &List', 'Yes'); said = []; full = until(lambda: s.windows() and s.asked(), 5)
+        s.menu(38); s.box('new version CPS', 'OK'); w = s.popup(60); s.button(w, 'Import From File List'); s.file(lst); s.box('Import From File &List', 'Yes'); said = []; full = until(lambda: s.windows() and s.asked(), 5)
         if not full: s.keep('import-list'); s.button(w, 'Import')
         while True:
-            b = until(s.asked, seconds)
+            b = until(s.asked, s.wait)
             if not b: raise Stop(f'the import says nothing more: {said[-3:]}')
             t = ' '.join(W.text(h) for h in W.kids(b) if W.cls(h) == 'Static').strip(); buttons = [W.text(h).replace('&', '') for h in W.kids(b) if W.cls(h) == 'Button']; said.append(t)
             if len(said) < 4: s.keep('import-box')
@@ -557,14 +603,14 @@ class Cps:
                 if not shown(): return True
                 try: s.button(w, 'Close'); return True
                 except Stop: return False
-            if not until(close, 300, 0.5): raise Stop('the window has no button Close')
-        if not until(lambda: not s.windows(), 300): raise Stop('a window stays open')
+            if not until(close, s.wait, 0.5): raise Stop('the window has no button Close')
+        if not until(lambda: not s.windows(), s.wait): raise Stop('a window stays open')
         s.free()
-    def free(s, seconds=300):
+    def free(s, seconds=None):
         """waits until the CPS answers again: it doesn't while it is at work"""
         def answers():
             if not s.alive(): raise Stop('the CPS is gone')
             try: W.send(s.main, 0, ms=1000); return True
             except W.NoAnswer: return False
-        if not until(answers, seconds): raise Stop('the CPS does not answer')
+        if not until(answers, seconds or s.wait): raise Stop('the CPS does not answer')
     def alive(s): return s.p.poll() is None

@@ -1,5 +1,3 @@
-# One more sample about the tick of Talk Around(Simplex): with Reverse, which took the tick away in tick-06, and with the settings that weren't tried yet. By all three builds, on two runners in opposite order.
+# Friends in far lines of long lists, and channels with every pair of tones, with and without Reverse, on two runners in opposite order.
 # kind  groups  of each group  jobs  build  build that opens the files afterwards
-tick ids=tick-07 all 1 main none
-tick ids=tick-07 all 1 second none
-tick ids=tick-07 all 1 control none
+wanted3 ids=wanted3-01-a,wanted3-01-b,wanted3-01-c,wanted3-02-an12-encode,wanted3-02-di25-encode,wanted3-02-ad12-encode,wanted3-02-da25-encode,wanted3-02-an25-reverse,wanted3-02-di12-reverse,wanted3-02-ad25-reverse,wanted3-02-da12-reverse,wanted3-02-an12-both,wanted3-02-di25-both,wanted3-02-ad12-both,wanted3-02-da25-both all 2 main none
