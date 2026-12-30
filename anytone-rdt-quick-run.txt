@@ -1,4 +1,5 @@
 # what to do in this run: key and step
 d878uv-400 look
-# wait for the tree
-# read the menu after the tree
+gd168-107 look
+d168uv-105 about
+d578uv-122 about

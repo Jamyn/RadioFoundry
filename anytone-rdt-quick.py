@@ -30,7 +30,9 @@ class Job:
     def show(s, folder, name):
         """copies an export to the view, as text only"""
         os.makedirs(f'{s.view}\\exports\\{name}', exist_ok=True)
-        for f in os.listdir(folder): d = open(f'{folder}\\{f}', 'rb').read(); open(f'{s.view}\\exports\\{name}\\{f}', 'wb').write(bytes(b if b in (9, 10, 12, 13) or b > 31 and b != 127 else 63 for b in d))
+        for f in os.listdir(folder):
+            if not f.lower().endswith(('.csv', '.lst')): continue
+            d = open(f'{folder}\\{f}', 'rb').read(); open(f'{s.view}\\exports\\{name}\\{f}' + ('.txt' if f.lower().endswith('.lst') else ''), 'wb').write(bytes(b if b in (9, 10, 12, 13) or b > 31 and b != 127 else 63 for b in d))
     # steps
     def about(s): s.fresh(); s.c.look('about', '/Help/About'); s.c.shut(); s.tell(f'{s.key} started: yes')
     def look(s):
