@@ -217,8 +217,8 @@ class Samples(unittest.TestCase):
         Q = importlib.import_module('anytone-rdt-d578uv-compare'); signed = {}; more = {'baseline-new', 'baseline-filled'}
         for d, _, fs in os.walk(Q.HERE + '/anytone-rdt-d578uv-signed-tables'):
             for f in fs:
-                for r in Q.rows(f'{d}/{f}'): signed.setdefault((f, r['sample']), set()).update((r['sha256'], r.get('other_sha256')))
-        for name, want in (('open-main', {x['id'] for x in s.open} | more), ('held-back-main', {x['id'] for x in s.held} | {'baseline-new'}), ('open-second', None), ('open-control', None), ('open-main_second', None), ('open-main_control', None), ('held-back-second', None), ('held-back-control', None), ('held-back-2-main', {x['id'] for x in s.fresh} | {'baseline-new'}), ('held-back-2-second', None), ('held-back-2-control', None)):
+                for r in Q.rows(f'{d}/{f}') if 'looks' not in f else []: signed.setdefault((f, r['sample']), set()).update((r['sha256'], r.get('other_sha256')))
+        for name, want in (('open-main', {x['id'] for x in s.open} | more), ('held-back-main', {x['id'] for x in s.held} | {'baseline-new'}), ('open-second', None), ('open-control', None), ('open-main_second', None), ('open-main_control', None), ('held-back-second', None), ('held-back-control', None), ('held-back-2-main', {x['id'] for x in s.fresh} | {'baseline-new'}), ('held-back-2-second', None), ('held-back-2-control', None), ('tick-main', None), ('tick-second', None), ('tick-control', None)):
             f = f'anytone-rdt-d578uv-hashes-{name}.tsv'; rs = Q.rows(f'{Q.HERE}/{f}'); s.assertEqual({r['result'] for r in rs}, {'same'}); s.assertEqual(len(rs), len({r['sample'] for r in rs})); s.assertTrue(want is None or {r['sample'] for r in rs} == want, name)
             for r in rs: s.assertIn(r['sha256'], signed[f, r['sample']])
     def test_wanted_apart(s):
@@ -312,6 +312,21 @@ class Samples(unittest.TestCase):
         def window(paper, mark, label):
             d = bytearray(b'\xf0' * (600 * 100 * 3)); at = lambda x, y, v: d.__setitem__(slice((y * 600 + x) * 3, (y * 600 + x) * 3 + 3), bytes((v,) * 3)); [at(L.X + i, L.Y + j, mark if mark and i < 7 and j < 3 else paper) for i in range(9) for j in range(9)]; [at(L.X + 20, L.Y + j, label) for j in range(8)]; return F.Picture(600, 100, bytes(d))
         s.assertEqual([L.box(window(*q), F) for q in ((255, 0, 0), (255, None, 0), (240, 160, 160), (240, None, 160), (255, None, 160))], ['not ticked', 'not ticked', 'greyed out, ticked', 'greyed out, not ticked', 'not read']); s.assertEqual(L.box(window(255, 1, 0), F), 'ticked')
+    def test_tick_tables(s):
+        """the table of looks: every sample that was asked for by each build, both runners alike, every line in a table that a run signed, and what anytone-rdt-d578uv-tick.md says about when the tick shows holds for every picture"""
+        Q = importlib.import_module('anytone-rdt-d578uv-compare'); L = importlib.import_module('anytone-rdt-d578uv-looks'); xs = [x['id'] for x in s.S.samples('tick')]; old = {x['like'][1]: x['id'] for x in s.S.samples('tick') if 'like' in x}; table = lambda n: {r['sample']: r['sha256'] for r in Q.rows(f'{Q.HERE}/anytone-rdt-d578uv-hashes-{n}.tsv')}; made = {b: table(f'tick-{b}') for b in ('main', 'second', 'control')}
+        s.assertLessEqual(set(xs), set(made['main'])); before = {**table('held-back-main'), **table('open-main'), **table('held-back-2-main')}; s.assertEqual([before[a] for a in old], [made['main'][b] for b in old.values()]); s.assertTrue(all(made['main'][k] == v for b in ('second', 'control') for k, v in made[b].items() if k in made['main']))
+        for b in ('second', 'control'): s.assertLessEqual({i for i in xs if i < 'tick-03' or i == 'tick-07'}, set(made[b]))
+        rs = Q.rows(Q.HERE + '/anytone-rdt-d578uv-tick-looks.tsv'); s.assertEqual(list(rs[0]), L.HEAD); s.assertEqual({r['sample'] for r in rs}, set(made['main']) - {'baseline-new'}); signed = {tuple(r.get(k, '') for k in L.HEAD) for d, _, fs in os.walk(Q.HERE + '/anytone-rdt-d578uv-signed-tables') for f in fs if f.endswith('-looks.tsv') for r in Q.rows(f'{d}/{f}')}; s.assertTrue(all(tuple(r.values()) in signed for r in rs))
+        i, j = L.HEAD.index('first'), L.HEAD.index('focus_first'); shows, focus = L.HEAD[i:j], [L.HEAD[j]] + L.HEAD[j:j + 4]; fields = {'Receive Frequency', 'Transmit Frequency', 'Correct Frequency[Hz]'}; two = {}; n = 0
+        for r in rs:
+            s.assertEqual(r['as_entered'], 'yes'); key = tuple(r[k] for k in ('sample', 'build', 'look', 'channel', 'looks_before_in_all', 'own_look_after')); two.setdefault(key, {})[r['runner']] = [r[k] for k in shows + focus + ['own_look', 'own_look_focus', 'export']]; left = False
+            for k, name in enumerate(shows):
+                if not r[name]: continue
+                left = left or k > 1 and r[focus[k - 1]] in fields; there = r['export'] == 'On' and 'Reverse On' not in r['other_settings'] and not (left and r['receive'] != r['transmit']); n += 1; s.assertEqual(r[name], 'ticked' if there else 'not ticked', (r['sample'], r['number'], name))
+            if r['look'] == 'another way': n += 1; s.assertEqual(r['own_look'], 'not ticked' if r['receive'] != r['transmit'] and 'click into Channel Name' in r['own_look_after'] else 'ticked')
+            if r['look'] == 'compared by the script': n += 1; s.assertEqual(r['own_look'], 'ticked' if r['export'] == 'On' and not (r['receive'] != r['transmit'] and r['own_look_focus'] == 'Transmit Frequency') else 'not ticked')
+        s.assertEqual(n, 11750); s.assertTrue(all(len(q) == 2 and q['forward'] == q['backward'] for q in two.values()))
     def test_no_real_callsigns(s):
         """callsigns are of forms that aren't issued: with Q or ZZ in front"""
         for x in s.open + s.held + s.fresh:
