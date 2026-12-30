@@ -89,4 +89,4 @@ def rehearsal():
 def trial():
     """tries, not samples: of each kind one, eight more that are edited, since these differ most, and one in another frequency mode"""
     q = lambda id, *s: S.sample('thirdtry', id, 'new', *s)
-    return [*(q(f'edited_{n}', *edited(f'D578UV third set, a try, edited, {n}', n)) for n in range(1, 9)), q('random_5', *at_random('D578UV third set, a try, mode', 5)), q('random', *at_random('D578UV third set, a try, random', 7)), q('edited', *edited('D578UV third set, a try, edited', 3)), q('long', *long('D578UV third set, a try, long', 1, 24007, 'none', 'mixed', L.ALL_EMPTY, False))]
+    return [*(q(f'edited_{n}', *edited(f'D578UV third set, a try, edited, {n}', n)) for n in range(1, 9)), q('random_5', *at_random('D578UV third set, a try, mode', 5)), q('random', *at_random('D578UV third set, a try, random', 7)), q('edited', *edited('D578UV third set, a try, edited', 3)), q('long', *long('D578UV third set, a try, long', 1, 24007, 'none', 'mixed', L.ALL_EMPTY, True))]
