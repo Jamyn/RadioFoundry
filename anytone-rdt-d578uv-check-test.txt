@@ -4,450 +4,366 @@
 AnyTone D578UV .rdt: test of the check, with open samples
 
 SHA-256
-  20f49039a1772a4e0f2b84846ea18fccbcf43f56d478f6bfab456022571a392f  anytone-rdt-d578uv-check.py
-  ee216da4d36c55d36cc21eca7d8646c8418b64ac8bb66eca1c5ef0d5fe55401f  anytone-rdt-d578uv-expect.py
+  64b5bdb61dee990fead48005f135d9f7e694b4eb48a0b5c4bffe68bdcabce333  anytone-rdt-d578uv-check.py
+  d5fed3392a3d1177f6d5cb9858a8af3e0dbc8708d7662886e58c504309799eb5  anytone-rdt-d578uv-expect.py
+  978ad17c5ed93c059fb1cd584d8b105ae51bdf93ed339e123f3ddd1f332926ff  anytone-rdt-d578uv-expect-rules.json
   0fa5b59ce81191d932a85d2ebe41c29aebd949b4bf46a78ebb5aff9a59262ae9  anytone-rdt-d578uv-expect-letters.json
-  d8b1855ac1764b34e9a77b92e7519296b2d8294d3f967ea74e4fb0bf1005223a  anytone-rdt-d578uv-check-test.py
+  f20b9cf92ac7f18af9354698d516cb3e014deb9a57dc34305f21d9a145a8ef8b  anytone-rdt-d578uv-check-test.py
   2f09fa9590ebb42349c2d03c22944651d64cf40741e175670470bc9e49af93f0  anytone-rdt-d578uv-layout.json
   39e0bde8c0f856dd071ad04e9571d5bd005404cb7a25750996470fc289071c65  anytone-rdt-d578uv-decode.py
-  3fb539f2136cacdf2e737df97584b95fd04c856eb60e52a9202c9108bb2f2f2a  untouched values (not published)
+  bb5b0dc743fce2238dbe4ca4fec31de0a41834b8daeab79c2dbf78a49ffab7b7  untouched values (not published)
   c5fc27604f3d54383f63169a81d1196c94e812613140ac0d424f23923cf894c0  readings by eye (not published)
   60de49b36d49b4b3c577c96271fcd4ae61a6375bd54752abb93ffd0a5324b996  readings by eye, first set (not published)
 
 == All open samples of every build ==
-The plan asks that the check passes on them. Where it does not, the decoder and the CPS differ; the check is not adapted to that.
+Where the check does not pass here, the decoder and the CPS differ. That is listed, and neither counted as a failure of this test nor taken into the check.
 
-main, table a345d12dc6b9c08ceb56b5a333a2cb31372d32819f6ee331fed08f5f7639e4cd
-    4200 samples, 4200 of them without a wrong value
-    17450709 values compared, 0 wrong
+main, table 474a3fc2a6f5db94e149589249cfc9f81004a68adad37be9804a67bc08e1e65b
+    4200 samples, 4189 of them without a wrong value or an error
+    17431065 values compared, 3457 wrong
+    8203194 values of them told by a rule, not seen in a picture
     158672 values unknown and not solved
-    717273 values not compared
+    731234 values not compared, for a reason of the plan
+    2226 values with no source and no reason of the plan
+    0 values of pictures that nobody has read
+    0 errors in the samples or the table
     0 samples where the decoder has notes
-  ok      main: no sample left out, no missing or strange file, no reading that is not used
-    0 values of pictures that neither the script nor anybody has read
-    0 values where the script and the reading by eye differ
-    227764 expected values compared with the picture that shows the same field: 111986 from an export, 11769 from a rule for a field that can differ from its cell, 104009 of fields that nobody touched; in 681 fields
-        Channel: 2TONE Decode: 667
-        Channel: 2Tone ID: 667
-        Channel: 5Tone ID: 667
-        Channel: DMR MODE: 667
-        Channel: DTMF ID: 667
-        Channel: R5ToneEot: 667
-        Channel: R5toneBot: 667
-        Channel: Squelch Mode: 667
-        Channel: Talk Around(Simplex): 667
-        Contact/Talk Groups: Call Alert: 100
-        Digital Contact List 1: Call Alert: 145
-        GPS Roaming: Radius: 347
-        GPS Roaming: Zone: 347
-        Zone: B Channel: 123
-        line 1, Hot Key: Content: 98
-        line 1, Hot Key: Digi Call Type: 98
-        line 10, Hot Key: Content: 98
-        line 10, Hot Key: Digi Call Type: 98
-        line 11, Hot Key: Content: 98
-        line 11, Hot Key: Digi Call Type: 98
-        line 12, Hot Key: Content: 98
-        line 12, Hot Key: Digi Call Type: 98
-        line 13, Hot Key: Content: 98
-        line 13, Hot Key: Digi Call Type: 98
-        line 14, Hot Key: Content: 98
-        line 14, Hot Key: Digi Call Type: 98
-        line 15, Hot Key: Content: 98
-        line 15, Hot Key: Digi Call Type: 98
-        line 16, Hot Key: Content: 98
-        line 16, Hot Key: Digi Call Type: 98
-        line 17, Hot Key: Content: 98
-        line 17, Hot Key: Digi Call Type: 98
-        line 18, Hot Key: Content: 98
-        line 18, Hot Key: Digi Call Type: 98
-        line 19, Hot Key: Content: 98
-        line 19, Hot Key: Digi Call Type: 98
-        line 2, Hot Key: Content: 98
-        line 2, Hot Key: Digi Call Type: 98
-        line 20, Hot Key: Content: 98
-        line 20, Hot Key: Digi Call Type: 98
-        line 21, Hot Key: Content: 98
-        line 21, Hot Key: Digi Call Type: 98
-        line 22, Hot Key: Content: 98
-        line 22, Hot Key: Digi Call Type: 98
-        line 23, Hot Key: Content: 98
-        line 23, Hot Key: Digi Call Type: 98
-        line 24, Hot Key: Content: 98
-        line 24, Hot Key: Digi Call Type: 98
-        line 3, Hot Key: Content: 98
-        line 3, Hot Key: Digi Call Type: 98
-        line 4, Hot Key: Content: 98
-        line 4, Hot Key: Digi Call Type: 98
-        line 5, Hot Key: Content: 98
-        line 5, Hot Key: Digi Call Type: 98
-        line 6, Hot Key: Content: 98
-        line 6, Hot Key: Digi Call Type: 98
-        line 7, Hot Key: Content: 98
-        line 7, Hot Key: Digi Call Type: 98
-        line 8, Hot Key: Content: 98
-        line 8, Hot Key: Digi Call Type: 98
-        line 9, Hot Key: Content: 98
-        line 9, Hot Key: Digi Call Type: 98
-  ok      no expected value of main differs from a picture: 227764 compared, 0 differ
-  ok      every picture of main is read
-    11 fields with fewer than two different values, so not checked: 5Tone information: number of records, APRS, column 63, APRS: number of records, APRS: place, Channel, column 28, Friend List: place, GPSRoaming: number of records, HotKey_HotKey: number of records, HotKey_QuickCall: number of records, Other: Language, ScanList, column 5
-  ok      the check passes on all of main: exit code 0
+  ok      main: no sample left out, no error in one, nothing to look at, every picture read
+    226449 expected values compared with the picture that shows the same field, in 568 fields
+  ok      main: the pictures show what the rules say, but for the one taken after Tab: 1 differ
+  ok      main: not compared only for the four reasons, and only fields without a column in an export: reason 1: 50210, reason 3: 1493, reason 4: 13
+  ok      main: the report names its build, and the fields that count as checked are those with two values that are all right: 945 fields count as checked, 21 do not
+    no source: Channel: 2TONE Decode: the list that the box shows a line of is not known: 16 values in 4 samples
+    no source: Frequency Mode: how the CPS writes this name is not known: 2 values in 2 samples
+    no source: GPS Roaming: Radius: the Distance Unit is not known: 2208 values in 69 samples
+    decoder and CPS differ: Channel: Band Width: another value, 1220 values in 11 samples, for example column-Band_Width-D
+    decoder and CPS differ: Channel: Talk Around(Simplex): another value, 1172 values in 10 samples, for example column-all-1
+    decoder and CPS differ: Channel: Optional Signal: another value, 665 values in 10 samples, for example column-all-1
+    decoder and CPS differ: Channel: Squelch Mode: another value, 393 values in 10 samples, for example column-all-1
+    decoder and CPS differ: Channel: Color Code: another value, 7 values in 5 samples, for example wanted-08-alias
+  ok      main: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 1
 
-second, table 460efbbbca90ef51964e707f78e1f77b6f942dfed05001a8507d6484767e6459
-    1424 samples, 1424 of them without a wrong value
-    4273965 values compared, 0 wrong
+second, table 99900c9a2a17b239898da57e1fe3be8d33c956ea39e87e4d523d7d9b3210970b
+    1424 samples, 1424 of them without a wrong value or an error
+    4268439 values compared, 0 wrong
+    2078868 values of them told by a rule, not seen in a picture
     42580 values unknown and not solved
-    108191 values not compared
+    111491 values not compared, for a reason of the plan
+    2226 values with no source and no reason of the plan
+    0 values of pictures that nobody has read
+    0 errors in the samples or the table
     0 samples where the decoder has notes
-  ok      second: no sample left out, no missing or strange file, no reading that is not used
-    0 values of pictures that neither the script nor anybody has read
-    0 values where the script and the reading by eye differ
-    46284 expected values compared with the picture that shows the same field: 21261 from an export, 2279 from a rule for a field that can differ from its cell, 22744 of fields that nobody touched; in 531 fields
-        Channel: 2TONE Decode: 245
-        Channel: 2Tone ID: 245
-        Channel: 5Tone ID: 245
-        Channel: DMR MODE: 245
-        Channel: DTMF ID: 245
-        Channel: R5ToneEot: 245
-        Channel: R5toneBot: 245
-        Channel: Squelch Mode: 245
-        Channel: Talk Around(Simplex): 245
-        Contact/Talk Groups: Call Alert: 12
-        Digital Contact List 1: Call Alert: 18
-        GPS Roaming: Radius: 18
-        GPS Roaming: Zone: 18
-        Zone: B Channel: 8
-  ok      no expected value of second differs from a picture: 46284 compared, 0 differ
-  ok      every picture of second is read
-    131 fields with fewer than two different values, so not checked: 5Tone information: number of records, APRS, column 100, APRS, column 101, APRS, column 102, APRS, column 103, APRS, column 104, APRS, column 105, APRS, column 106, APRS, column 107, APRS, column 108, APRS, column 109, APRS, column 11, APRS, column 110, APRS, column 111, APRS, column 112, APRS, column 113, APRS, column 114, APRS, column 115, APRS, column 116, APRS, column 117, APRS, column 118, APRS, column 119, APRS, column 120, APRS, column 121, APRS, column 122, APRS, column 123, APRS, column 124, APRS, column 125, APRS, column 126, APRS, column 127, APRS, column 128, APRS, column 129, APRS, column 130, APRS, column 131, APRS, column 132, APRS, column 133, APRS, column 134, APRS, column 135, APRS, column 136, APRS, column 137, APRS, column 138, APRS, column 139, APRS, column 140, APRS, column 141, APRS, column 142, APRS, column 143, APRS, column 144, APRS, column 145, APRS, column 146, APRS, column 147, APRS, column 148, APRS, column 149, APRS, column 150, APRS, column 151, APRS, column 152, APRS, column 153, APRS, column 154, APRS, column 155, APRS, column 156, APRS, column 157, APRS, column 158, APRS, column 159, APRS, column 44, APRS, column 45, APRS, column 56, APRS, column 63, APRS, column 64, APRS, column 65, APRS, column 66, APRS, column 67, APRS, column 68, APRS, column 69, APRS, column 7, APRS, column 70, APRS, column 71, APRS, column 72, APRS, column 73, APRS, column 74, APRS, column 75, APRS, column 76, APRS, column 77, APRS, column 78, APRS, column 79, APRS, column 80, APRS, column 81, APRS, column 82, APRS, column 83, APRS, column 84, APRS, column 85, APRS, column 86, APRS, column 87, APRS, column 88, APRS, column 89, APRS, column 90, APRS, column 91, APRS, column 92, APRS, column 93, APRS, column 94, APRS, column 95, APRS, column 96, APRS, column 97, APRS, column 98, APRS, column 99, APRS: East or West Hemisphere, APRS: North or South, APRS: number of records, APRS: place, Channel, column 28, Friend List: number of records, GPSRoaming: number of records, Hot Key: Call Object, Hot Key: Call Type, Hot Key: Content, Hot Key: Digi Call Type, Hot Key: Mode, HotKey_HotKey, column 1, HotKey_HotKey, column 3, HotKey_HotKey, column 4, HotKey_HotKey, column 5, HotKey_HotKey, column 7, HotKey_HotKey, column 8, HotKey_HotKey, column 9, HotKey_HotKey: number of records, HotKey_QuickCall, column 1, HotKey_QuickCall, column 2, HotKey_QuickCall: number of records, Other: Language, Power-on: Power-on Display, line 1, Power-on: Power-on Display, line 2, Record: Record Function, ScanList, column 5
-  ok      the check passes on all of second: exit code 0
+  ok      second: no sample left out, no error in one, nothing to look at, every picture read
+    46465 expected values compared with the picture that shows the same field, in 531 fields
+  ok      second: the pictures show what the rules say: 0 differ
+  ok      second: not compared only for the four reasons, and only fields without a column in an export: reason 1: 32895, reason 3: 498, reason 4: 6
+  ok      second: the report names its build, and the fields that count as checked are those with two values that are all right: 828 fields count as checked, 134 do not
+    no source: Channel: 2TONE Decode: the list that the box shows a line of is not known: 16 values in 4 samples
+    no source: Frequency Mode: how the CPS writes this name is not known: 2 values in 2 samples
+    no source: GPS Roaming: Radius: the Distance Unit is not known: 2208 values in 69 samples
+  ok      second: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 0
 
-control, table 1cb03cdf2fedf2fc9637b74db0c3de3308581da20f7b66d2da824d0075054057
-    292 samples, 292 of them without a wrong value
-    896522 values compared, 0 wrong
+control, table fa47d2022ecba63775785a0c7f234701b1dac6497d90ce3cc1c85b5e0b7cbf0d
+    292 samples, 292 of them without a wrong value or an error
+    895470 values compared, 0 wrong
+    421740 values of them told by a rule, not seen in a picture
     8851 values unknown and not solved
-    45588 values not compared
+    44414 values not compared, for a reason of the plan
+    2226 values with no source and no reason of the plan
+    0 values of pictures that nobody has read
+    0 errors in the samples or the table
     0 samples where the decoder has notes
-  ok      control: no sample left out, no missing or strange file, no reading that is not used
-    0 values of pictures that neither the script nor anybody has read
-    0 values where the script and the reading by eye differ
-    9129 expected values compared with the picture that shows the same field: 5342 from an export, 968 from a rule for a field that can differ from its cell, 2819 of fields that nobody touched; in 361 fields
-        Channel: 2TONE Decode: 107
-        Channel: 2Tone ID: 107
-        Channel: 5Tone ID: 107
-        Channel: DMR MODE: 107
-        Channel: DTMF ID: 107
-        Channel: R5ToneEot: 107
-        Channel: R5toneBot: 107
-        Channel: Squelch Mode: 107
-        Channel: Talk Around(Simplex): 107
-        Contact/Talk Groups: Call Alert: 5
-  ok      no expected value of control differs from a picture: 9129 compared, 0 differ
-  ok      every picture of control is read
-    605 fields with fewer than two different values, so not checked: 2Tone Setting: 1st Tone Duration[s], 2Tone Setting: 2nd Tone Duration[s], 2Tone Setting: Auto Reset Time[s], 2Tone Setting: Gap Time[ms], 2Tone Setting: Long Tone Duration[s], 2Tone Setting: Side Tone, 5Tone Setting: 5TONE Dec Units 1, 5Tone Setting: 5TONE Dec Units 2, 5Tone Setting: 5TONE Dec Units 3, 5Tone Setting: 5TONE Dec Units 4, 5Tone Setting: 5TONE Dec Units 5, 5Tone Setting: 5TONE Dec Units 6, 5Tone Setting: 5TONE Dec Units 7, 5Tone Setting: Auto Reset Time[s], 5Tone Setting: BOT Encode ID, 5Tone Setting: BOT Standard, 5Tone Setting: BOT Time Of Tone[ms], 5Tone Setting: Decode Standard, 5Tone Setting: Decode Time[ms], 5Tone Setting: Decoding Response, 5Tone Setting: Disp AnyId, 5Tone Setting: EOT Encode ID, 5Tone Setting: EOT Standard, 5Tone Setting: EOT Time Of Tone[ms], 5Tone Setting: First Tone Length[ms], 5Tone Setting: Information Decoding Response, 5Tone Setting: Information Function Name, 5Tone Setting: Information Function Option, 5Tone Setting: Information ID, 5Tone Setting: PTT ID Pause Time[s], 5Tone Setting: Pretime[ms], 5Tone Setting: Self ID, 5Tone Setting: Side Tone, 5Tone Setting: Stop Time Length[ms], 5Tone Setting: Time Of Decode Tone[ms], 5Tone Setting: Time-Lapse After Encode[ms], 5Tone information: number of records, AM/FM: AM VFO/MEM, AM/FM: AM Work Channel, AM/FM: AM/FM Function, AM/FM: Am SqLevel, AM/FM: AmOffset, AM/FM: FM Monitor, AM/FM: FM VFO/MEM, AM/FM: FM Work Channel, APRS, column 0, APRS, column 1, APRS, column 10, APRS, column 100, APRS, column 101, APRS, column 102, APRS, column 103, APRS, column 104, APRS, column 105, APRS, column 106, APRS, column 107, APRS, column 108, APRS, column 109, APRS, column 11, APRS, column 110, APRS, column 111, APRS, column 112, APRS, column 113, APRS, column 114, APRS, column 115, APRS, column 116, APRS, column 117, APRS, column 118, APRS, column 119, APRS, column 12, APRS, column 120, APRS, column 121, APRS, column 122, APRS, column 123, APRS, column 124, APRS, column 125, APRS, column 126, APRS, column 127, APRS, column 128, APRS, column 129, APRS, column 13, APRS, column 130, APRS, column 131, APRS, column 132, APRS, column 133, APRS, column 134, APRS, column 135, APRS, column 136, APRS, column 137, APRS, column 138, APRS, column 139, APRS, column 14, APRS, column 140, APRS, column 141, APRS, column 142, APRS, column 143, APRS, column 144, APRS, column 145, APRS, column 146, APRS, column 147, APRS, column 148, APRS, column 149, APRS, column 15, APRS, column 150, APRS, column 151, APRS, column 152, APRS, column 153, APRS, column 154, APRS, column 155, APRS, column 156, APRS, column 157, APRS, column 158, APRS, column 159, APRS, column 16, APRS, column 160, APRS, column 161, APRS, column 162, APRS, column 163, APRS, column 164, APRS, column 165, APRS, column 166, APRS, column 167, APRS, column 168, APRS, column 169, APRS, column 17, APRS, column 170, APRS, column 171, APRS, column 172, APRS, column 173, APRS, column 174, APRS, column 175, APRS, column 176, APRS, column 18, APRS, column 19, APRS, column 2, APRS, column 20, APRS, column 21, APRS, column 22, APRS, column 23, APRS, column 24, APRS, column 25, APRS, column 26, APRS, column 27, APRS, column 28, APRS, column 29, APRS, column 30, APRS, column 31, APRS, column 32, APRS, column 33, APRS, column 34, APRS, column 35, APRS, column 36, APRS, column 37, APRS, column 38, APRS, column 39, APRS, column 4, APRS, column 40, APRS, column 41, APRS, column 42, APRS, column 43, APRS, column 44, APRS, column 45, APRS, column 46, APRS, column 47, APRS, column 48, APRS, column 49, APRS, column 5, APRS, column 50, APRS, column 51, APRS, column 52, APRS, column 53, APRS, column 54, APRS, column 55, APRS, column 56, APRS, column 57, APRS, column 6, APRS, column 61, APRS, column 62, APRS, column 63, APRS, column 64, APRS, column 65, APRS, column 66, APRS, column 67, APRS, column 68, APRS, column 69, APRS, column 7, APRS, column 70, APRS, column 71, APRS, column 72, APRS, column 73, APRS, column 74, APRS, column 75, APRS, column 76, APRS, column 77, APRS, column 78, APRS, column 79, APRS, column 8, APRS, column 80, APRS, column 81, APRS, column 82, APRS, column 83, APRS, column 84, APRS, column 85, APRS, column 86, APRS, column 87, APRS, column 88, APRS, column 89, APRS, column 9, APRS, column 90, APRS, column 91, APRS, column 92, APRS, column 93, APRS, column 94, APRS, column 95, APRS, column 96, APRS, column 97, APRS, column 98, APRS, column 99, APRS: APRS Auto TX Interval[s], APRS: APRS Map Icon, APRS: APRS Symbol Table, APRS: APRS TG 1, APRS: APRS TG 2, APRS: APRS TG 3, APRS: APRS TG 4, APRS: APRS TG 5, APRS: APRS TG 6, APRS: APRS TG 7, APRS: APRS TG 8, APRS: APRS TX Tone, APRS: Ana AprsTx, APRS: AprsDisTime, APRS: Call Type 1, APRS: Call Type 2, APRS: Call Type 3, APRS: Call Type 4, APRS: Call Type 5, APRS: Call Type 6, APRS: Call Type 7, APRS: Call Type 8, APRS: Digipeater Path, APRS: East or West Hemisphere, APRS: Enter Your Sending Text, APRS: ITEM, APRS: Latitude, APRS: Longitude, APRS: MESSAGE, APRS: MIC-E, APRS: Manual TX Interval[s], APRS: NMEA REPORT, APRS: North or South, APRS: OBJECT, APRS: OTHER, APRS: PASS ALL, APRS: POSITION, APRS: Prewave Time[ms], APRS: Repeater Activation Delay[ms], APRS: Report Channel 1, APRS: Report Channel 2, APRS: Report Channel 3, APRS: Report Channel 4, APRS: Report Channel 5, APRS: Report Channel 6, APRS: Report Channel 7, APRS: Report Channel 8, APRS: Report Slot 1, APRS: Report Slot 2, APRS: Report Slot 3, APRS: Report Slot 4, APRS: Report Slot 5, APRS: Report Slot 6, APRS: Report Slot 7, APRS: Report Slot 8, APRS: STATUS REPORT, APRS: Support For Roaming, APRS: TOCALL, APRS: TOCALL SSID, APRS: Transmission Frequency1[MHz], APRS: Transmission Frequency2[MHz], APRS: Transmission Frequency3[MHz], APRS: Transmission Frequency4[MHz], APRS: Transmission Frequency5[MHz], APRS: Transmission Frequency6[MHz], APRS: Transmission Frequency7[MHz], APRS: Transmission Frequency8[MHz], APRS: Transmit Delay[ms], APRS: Transmit Power, APRS: WX REPORT, APRS: Your Call Sign, APRS: Your SSID, APRS: number of records, APRS: place, Alarm Setting: Analog Alarm Time[s], Alarm Setting: Analog Duration of RX[s], Alarm Setting: Analog Duration of TX[s], Alarm Setting: Analog ENI Type Select, Alarm Setting: Analog Emergency Cycle, Alarm Setting: Analog Emergency ID, Alarm Setting: Digital Alarm Time[s], Alarm Setting: Digital Duration of RX[s], Alarm Setting: Digital Duration of TX[s], Alarm Setting: Digital Emergency Cycle, Alarm Setting: Digital Emergency ENI Send Select, Alarm Setting: Digital TG/DMR ID, Alarm Setting: Receive Alarm, Alarm Setting: Work Alone Response, Alarm Setting: Work Alone Response Time, Alarm Setting: Work Alone Warning Time, Alert Tone 1: Call All Tone, Fifth Tone Frequency[Hz], Alert Tone 1: Call All Tone, Fifth Tone Period[10ms], Alert Tone 1: Call All Tone, First Tone Frequency[Hz], Alert Tone 1: Call All Tone, First Tone Period[10ms], Alert Tone 1: Call All Tone, Fourth Tone Frequency[Hz], Alert Tone 1: Call All Tone, Fourth Tone Period[10ms], Alert Tone 1: Call All Tone, Second Tone Frequency[Hz], Alert Tone 1: Call All Tone, Second Tone Period[10ms], Alert Tone 1: Call All Tone, Third Tone Frequency[Hz], Alert Tone 1: Call All Tone, Third Tone Period[10ms], Alert Tone 1: Call End Tone, Fifth Tone Frequency[Hz], Alert Tone 1: Call End Tone, Fifth Tone Period[10ms], Alert Tone 1: Call End Tone, First Tone Frequency[Hz], Alert Tone 1: Call End Tone, First Tone Period[10ms], Alert Tone 1: Call End Tone, Fourth Tone Frequency[Hz], Alert Tone 1: Call End Tone, Fourth Tone Period[10ms], Alert Tone 1: Call End Tone, Second Tone Frequency[Hz], Alert Tone 1: Call End Tone, Second Tone Period[10ms], Alert Tone 1: Call End Tone, Third Tone Frequency[Hz], Alert Tone 1: Call End Tone, Third Tone Period[10ms], Alert Tone: Ana Idle Channel Tone, Alert Tone: Call Alert, Alert Tone: Call Permit Tone, Fifth Tone Frequency[Hz], Alert Tone: Call Permit Tone, Fifth Tone Period[10ms], Alert Tone: Call Permit Tone, First Tone Frequency[Hz], Alert Tone: Call Permit Tone, First Tone Period[10ms], Alert Tone: Call Permit Tone, Fourth Tone Frequency[Hz], Alert Tone: Call Permit Tone, Fourth Tone Period[10ms], Alert Tone: Call Permit Tone, Second Tone Frequency[Hz], Alert Tone: Call Permit Tone, Second Tone Period[10ms], Alert Tone: Call Permit Tone, Third Tone Frequency[Hz], Alert Tone: Call Permit Tone, Third Tone Period[10ms], Alert Tone: Call Reset Tone, Fifth Tone Frequency[Hz], Alert Tone: Call Reset Tone, Fifth Tone Period[10ms], Alert Tone: Call Reset Tone, First Tone Frequency[Hz], Alert Tone: Call Reset Tone, First Tone Period[10ms], Alert Tone: Call Reset Tone, Fourth Tone Frequency[Hz], Alert Tone: Call Reset Tone, Fourth Tone Period[10ms], Alert Tone: Call Reset Tone, Second Tone Frequency[Hz], Alert Tone: Call Reset Tone, Second Tone Period[10ms], Alert Tone: Call Reset Tone, Third Tone Frequency[Hz], Alert Tone: Call Reset Tone, Third Tone Period[10ms], Alert Tone: Digi Call ResetTone, Alert Tone: Digi Idle Channel Tone, Alert Tone: Idle Channel Tone, Fifth Tone Frequency[Hz], Alert Tone: Idle Channel Tone, Fifth Tone Period[10ms], Alert Tone: Idle Channel Tone, First Tone Frequency[Hz], Alert Tone: Idle Channel Tone, First Tone Period[10ms], Alert Tone: Idle Channel Tone, Fourth Tone Frequency[Hz], Alert Tone: Idle Channel Tone, Fourth Tone Period[10ms], Alert Tone: Idle Channel Tone, Second Tone Frequency[Hz], Alert Tone: Idle Channel Tone, Second Tone Period[10ms], Alert Tone: Idle Channel Tone, Third Tone Frequency[Hz], Alert Tone: Idle Channel Tone, Third Tone Period[10ms], Alert Tone: Key Tone, Alert Tone: SMS Alert, Alert Tone: Startup Sound, Alert Tone: Talk Permit, Alert Tone: plug-in recording tone, Auto repeater: Auto Repeater(UHF), Auto repeater: Auto Repeater(VHF), Auto repeater: Auto Roaming at Fixed Time[m], Auto repeater: Max Freq Of Auto Repeater(UHF), Auto repeater: Max Freq Of Auto Repeater(VHF), Auto repeater: Min Freq Of Auto Repeater(UHF), Auto repeater: Min Freq Of Auto Repeater(VHF), Auto repeater: Out of Range Notify(Times), Auto repeater: Rep Cc Limit, Auto repeater: Rep Slot PathA, Auto repeater: Rep Slot PathB, Auto repeater: Repeater Check, Auto repeater: Repeater Check Reconnections, Auto repeater: Repeater Out of Range Notify, Auto repeater: Repeater check Interval Set, Auto repeater: Repeater mode, Auto repeater: Roaming Effect Wait[s], BT: BT + int mic, BT: BT + int spk, BT: BT Hold Time, BT: BT MIC Gain, BT: BT On/Off, BT: BT Ptt Hold, BT: BT RX Delay, BT: BT Spk Gain, BT: Backlight Duration, BT: Bt Synchronization ShutDown Host, BT: Bt Vol A, BT: Bt Vol B, BT: Handset Long Key1 P1, BT: Handset Long Key1 P2, BT: Handset Long Key1 P3, BT: Handset Long Key2 P1, BT: Handset Long Key2 P2, BT: Handset Long Key2 P3, BT: Handset Mic Gain, BT: Handset Short Key P1, BT: Handset Short Key P2, BT: Handset Short Key P3, BT: Ptt Sleep Time, BT: Rx Noise Reduction Level, BT: Tx Noise Reduction Level, BT: UpDn Kind, BT: VoxDelay, BT: VoxLevel, Channel, column 10, Channel, column 17, Channel, column 18, Channel, column 19, Channel, column 28, Channel, column 29, Channel, column 34, Channel, column 38, Channel, column 39, Channel, column 41, Channel, column 42, Channel, column 44, Channel, column 47, Channel, column 48, Channel, column 51, Channel: AES Digital Encryption, Channel: ARC4 Encryption Code, Channel: Analog APRS PTT Mode, Channel: Analog APRS Report Freq, Channel: Correct Frequency[Hz], Channel: Custom Scrambler, Channel: Digital APRS PTT Mode, Channel: Digital APRS Report Channel, Channel: Digital Encryption, Channel: Exclude Channel From Roaming, Channel: PTT ID, Channel: SMS Forbid, Channel: TX Interrupt, DTMF Setting: Auto Reset Time[s], DTMF Setting: D Code Pause, DTMF Setting: DTMF Interval Character, DTMF Setting: DTMF Self ID, DTMF Setting: DTMF Transmitting Time, DTMF Setting: Decoding Response, DTMF Setting: First Digit Time[ms], DTMF Setting: Group Code, DTMF Setting: M10, DTMF Setting: M11, DTMF Setting: M12, DTMF Setting: M13, DTMF Setting: M14, DTMF Setting: M15, DTMF Setting: M16, DTMF Setting: M4, DTMF Setting: M5, DTMF Setting: M6, DTMF Setting: M7, DTMF Setting: M8, DTMF Setting: M9, DTMF Setting: PTT ID, DTMF Setting: PTT ID Ending(EOT), DTMF Setting: PTT ID Pause Time[s], DTMF Setting: PTT ID Starting(BOT), DTMF Setting: Pretime[ms], DTMF Setting: Remotely Kill, DTMF Setting: Remotely Stun, DTMF Setting: Side Tone, DTMF Setting: Time-Lapse After Encode[ms], DTMFEncode, column 1, Digital Contact List 1: Call Type, Digital Func: Digital Monitor CC, Digital Func: Digital Monitor ID, Digital Func: Digital Remote Stun&Kill, Digital Func: Filter Own ID In MissCall, Digital Func: Group Call Hold Time, Digital Func: Manual Dial -Group TG Hold Time, Digital Func: Manual Dial -Private TG Hold Time, Digital Func: Monitor Slot Hold, Digital Func: Private Call Hold Time, Digital Func: Remote Monitor, Digital Func: SMS Format, Digital Func: TX preamble duration, Digital Func: Voice header repetitions, DigitalContactList, column 8, Display: A Channel Name Color, Display: A Zone Name Colour, Display: B Channel Name Color, Display: B Zone Name Colour, Display: Backlight Delay of TX[s], Display: Brightness, Display: CH Switching Keeps Last Caller, Display: Call Display Mode, Display: Call End Prompt Box, Display: Call Sign Display Color, Display: Date Display Format, Display: Display Channel Number, Display: Display Current Contact, Display: Display channel type, Display: Display color code, Display: Display time slot, Display: Last Caller, Display: Menu Exit Time[s], Display: Separate display, Display: Show Last Call On Launch, Display: Standby BK Picture, Display: Standby Char Color, Display: Time Display, Display: Volume Bar, Friend List: number of records, GPS/Ranging: Distance Unit, GPS/Ranging: GPS Roaming, GPS/Ranging: Get GPS Positioning, GPS/Ranging: Ranging Interval[s], GPS/Ranging: Time Zone, GPSRoaming: number of records, Hot Key: Call Object, Hot Key: Call Type, Hot Key: Content, Hot Key: Digi Call Type, Hot Key: Mode, HotKey_HotKey, column 1, HotKey_HotKey, column 3, HotKey_HotKey, column 4, HotKey_HotKey, column 5, HotKey_HotKey, column 6, HotKey_HotKey, column 7, HotKey_HotKey, column 8, HotKey_HotKey, column 9, HotKey_HotKey: number of records, HotKey_QuickCall, column 1, HotKey_QuickCall, column 2, HotKey_QuickCall: number of records, Key Function: Key Lock, Key Function: Keyboard Lock, Key Function: Long Key P1, Key Function: Long Key P2, Key Function: Long Key P3, Key Function: Long Key P4, Key Function: Long Key P5, Key Function: Long Key P6, Key Function: Long Key PA, Key Function: Long Key PB, Key Function: Long Key PC, Key Function: Long Key PD, Key Function: Long Key Push(CH selector), Key Function: Long Key Time[s], Key Function: Short Key P1, Key Function: Short Key P2, Key Function: Short Key P3, Key Function: Short Key P4, Key Function: Short Key P5, Key Function: Short Key P6, Key Function: Short Key PA, Key Function: Short Key PB, Key Function: Short Key PC, Key Function: Short Key PD, Key Function: Short Key Push(CH selector), Key Function: Side Key Lock, Other: Address Book Is Sent With Its Own Code, Other: Analog Call Hold Time[s], Other: Encryption Type, Other: Fan Open, Other: Frequency Step, Other: HandOpMode, Other: Language, Other: Microphone Speaker Path, Other: SQL Level(A), Other: SQL Level(B), Other: Speaker Mode, Other: TBST, Other: TOT, Other: TOT Predict, Other: TOT rekey time[s], Other: Weather Alarm, Other: Weather Channel, Power Save: Auto Shutdown, Power Save: Auto Shutdown Type, Power-on: Default Startup Channel, Power-on: Power-on Display, line 1, Power-on: Power-on Display, line 2, Power-on: Power-on Interface, Power-on: Startup Channel A, Power-on: Startup Channel B, Record: Record Function, STE: STE Type Of CTCSS, STE: STE When No Signal, STE: Ste Time, Scan List: Digi Group Hold Times, Scan List: Digi Pri Hold Times, ScanList, column 5, Talk Alias Settings: Alias Data Format, Talk Alias Settings: Alias Display Priority, VFO Scan: VFO Scan End Freq(UHF), VFO Scan: VFO Scan End Freq(VHF), VFO Scan: VFO Scan Start Freq(UHF), VFO Scan: VFO Scan Start Freq(VHF), VFO Scan: VFO Scan Type, Volume/Audio: Ana Mic Gain, Volume/Audio: Digi Mic Gain, Volume/Audio: Enhanced Sound Quality, Volume/Audio: Maximum Volume, Work Mode: VF/MR(A), Work Mode: VF/MR(B)
-  ok      the check passes on all of control: exit code 0
+  ok      control: no sample left out, no error in one, nothing to look at, every picture read
+    9224 expected values compared with the picture that shows the same field, in 361 fields
+  ok      control: the pictures show what the rules say: 0 differ
+  ok      control: not compared only for the four reasons, and only fields without a column in an export: reason 1: 26192, reason 3: 20
+  ok      control: the report names its build, and the fields that count as checked are those with two values that are all right: 352 fields count as checked, 610 do not
+    no source: Channel: 2TONE Decode: the list that the box shows a line of is not known: 16 values in 4 samples
+    no source: Frequency Mode: how the CPS writes this name is not known: 2 values in 2 samples
+    no source: GPS Roaming: Radius: the Distance Unit is not known: 2208 values in 69 samples
+  ok      control: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 0
 
-opened-by-second, table 4be8976fa29773174fe67bb0bb5b4be5d6aa5b99b0a7ab9d9307daf8f982d78b
-    781 samples, 781 of them without a wrong value
-    6575585 values compared, 0 wrong
+opened-by-second, table aaa7a0a30948e250f24d292ed8dad746d94a774e6cd86d66903010a903cb2c8d
+    781 samples, 778 of them without a wrong value or an error
+    6569242 values compared, 3082 wrong
+    3066212 values of them told by a rule, not seen in a picture
     54605 values unknown and not solved
-    478545 values not compared
+    481806 values not compared, for a reason of the plan
+    0 values with no source and no reason of the plan
+    0 values of pictures that nobody has read
+    0 errors in the samples or the table
     0 samples where the decoder has notes
-  ok      opened-by-second: no sample left out, no missing or strange file, no reading that is not used
-    0 values of pictures that neither the script nor anybody has read
-    0 values where the script and the reading by eye differ
-    11584 expected values compared with the picture that shows the same field: 7239 from an export, 1084 from a rule for a field that can differ from its cell, 3261 of fields that nobody touched; in 358 fields
-        Channel: 2TONE Decode: 113
-        Channel: 2Tone ID: 113
-        Channel: 5Tone ID: 113
-        Channel: DMR MODE: 113
-        Channel: DTMF ID: 113
-        Channel: R5ToneEot: 113
-        Channel: R5toneBot: 113
-        Channel: Squelch Mode: 113
-        Channel: Talk Around(Simplex): 113
-        Contact/Talk Groups: Call Alert: 13
-        Digital Contact List 1: Call Alert: 44
-        Zone: B Channel: 10
-  ok      no expected value of opened-by-second differs from a picture: 11584 compared, 0 differ
-  ok      every picture of opened-by-second is read
-    503 fields with fewer than two different values, so not checked: 2Tone Setting: 1st Tone Duration[s], 2Tone Setting: 2nd Tone Duration[s], 2Tone Setting: Auto Reset Time[s], 2Tone Setting: Gap Time[ms], 2Tone Setting: Long Tone Duration[s], 2Tone Setting: Side Tone, 5Tone Setting: 5TONE Dec Units 1, 5Tone Setting: 5TONE Dec Units 2, 5Tone Setting: 5TONE Dec Units 3, 5Tone Setting: 5TONE Dec Units 4, 5Tone Setting: 5TONE Dec Units 5, 5Tone Setting: 5TONE Dec Units 6, 5Tone Setting: 5TONE Dec Units 7, 5Tone Setting: Auto Reset Time[s], 5Tone Setting: BOT Encode ID, 5Tone Setting: BOT Standard, 5Tone Setting: BOT Time Of Tone[ms], 5Tone Setting: Decode Standard, 5Tone Setting: Decode Time[ms], 5Tone Setting: Decoding Response, 5Tone Setting: Disp AnyId, 5Tone Setting: EOT Encode ID, 5Tone Setting: EOT Standard, 5Tone Setting: EOT Time Of Tone[ms], 5Tone Setting: First Tone Length[ms], 5Tone Setting: Information Decoding Response, 5Tone Setting: PTT ID Pause Time[s], 5Tone Setting: Pretime[ms], 5Tone Setting: Self ID, 5Tone Setting: Side Tone, 5Tone Setting: Stop Time Length[ms], 5Tone Setting: Time Of Decode Tone[ms], 5Tone Setting: Time-Lapse After Encode[ms], 5Tone information: number of records, AM/FM: AM VFO/MEM, AM/FM: AM Work Channel, AM/FM: AM/FM Function, AM/FM: Am SqLevel, AM/FM: AmOffset, AM/FM: FM Monitor, AM/FM: FM VFO/MEM, AM/FM: FM Work Channel, APRS, column 0, APRS, column 1, APRS, column 10, APRS, column 103, APRS, column 109, APRS, column 11, APRS, column 111, APRS, column 115, APRS, column 12, APRS, column 121, APRS, column 127, APRS, column 13, APRS, column 133, APRS, column 139, APRS, column 14, APRS, column 145, APRS, column 15, APRS, column 151, APRS, column 157, APRS, column 16, APRS, column 160, APRS, column 161, APRS, column 162, APRS, column 163, APRS, column 164, APRS, column 165, APRS, column 166, APRS, column 167, APRS, column 168, APRS, column 169, APRS, column 17, APRS, column 170, APRS, column 171, APRS, column 172, APRS, column 173, APRS, column 174, APRS, column 175, APRS, column 176, APRS, column 18, APRS, column 19, APRS, column 2, APRS, column 20, APRS, column 21, APRS, column 22, APRS, column 23, APRS, column 24, APRS, column 25, APRS, column 26, APRS, column 27, APRS, column 28, APRS, column 29, APRS, column 30, APRS, column 31, APRS, column 32, APRS, column 33, APRS, column 34, APRS, column 35, APRS, column 36, APRS, column 37, APRS, column 38, APRS, column 39, APRS, column 4, APRS, column 40, APRS, column 41, APRS, column 42, APRS, column 43, APRS, column 44, APRS, column 45, APRS, column 46, APRS, column 47, APRS, column 49, APRS, column 5, APRS, column 51, APRS, column 52, APRS, column 53, APRS, column 56, APRS, column 57, APRS, column 6, APRS, column 61, APRS, column 62, APRS, column 63, APRS, column 67, APRS, column 7, APRS, column 73, APRS, column 79, APRS, column 8, APRS, column 85, APRS, column 9, APRS, column 91, APRS, column 97, APRS: APRS Auto TX Interval[s], APRS: APRS Map Icon, APRS: APRS Symbol Table, APRS: APRS TG 1, APRS: APRS TG 2, APRS: APRS TG 3, APRS: APRS TG 4, APRS: APRS TG 5, APRS: APRS TG 6, APRS: APRS TG 7, APRS: APRS TG 8, APRS: APRS TX Tone, APRS: Ana AprsTx, APRS: AprsDisTime, APRS: Call Type 1, APRS: Call Type 2, APRS: Call Type 3, APRS: Call Type 4, APRS: Call Type 5, APRS: Call Type 6, APRS: Call Type 7, APRS: Call Type 8, APRS: East or West Hemisphere, APRS: ITEM, APRS: Latitude, APRS: Longitude, APRS: MESSAGE, APRS: MIC-E, APRS: Manual TX Interval[s], APRS: NMEA REPORT, APRS: North or South, APRS: OBJECT, APRS: OTHER, APRS: PASS ALL, APRS: POSITION, APRS: Prewave Time[ms], APRS: Repeater Activation Delay[ms], APRS: Report Channel 1, APRS: Report Channel 2, APRS: Report Channel 3, APRS: Report Channel 4, APRS: Report Channel 5, APRS: Report Channel 6, APRS: Report Channel 7, APRS: Report Channel 8, APRS: Report Slot 1, APRS: Report Slot 2, APRS: Report Slot 3, APRS: Report Slot 4, APRS: Report Slot 5, APRS: Report Slot 6, APRS: Report Slot 7, APRS: Report Slot 8, APRS: STATUS REPORT, APRS: Support For Roaming, APRS: TOCALL SSID, APRS: Transmission Frequency1[MHz], APRS: Transmission Frequency2[MHz], APRS: Transmission Frequency3[MHz], APRS: Transmission Frequency4[MHz], APRS: Transmission Frequency5[MHz], APRS: Transmission Frequency6[MHz], APRS: Transmission Frequency7[MHz], APRS: Transmission Frequency8[MHz], APRS: Transmit Delay[ms], APRS: Transmit Power, APRS: WX REPORT, APRS: Your SSID, APRS: number of records, APRS: place, Alarm Setting: Analog Alarm Time[s], Alarm Setting: Analog Duration of RX[s], Alarm Setting: Analog Duration of TX[s], Alarm Setting: Analog ENI Type Select, Alarm Setting: Analog Emergency Cycle, Alarm Setting: Analog Emergency ID, Alarm Setting: Digital Alarm Time[s], Alarm Setting: Digital Duration of RX[s], Alarm Setting: Digital Duration of TX[s], Alarm Setting: Digital Emergency Cycle, Alarm Setting: Digital Emergency ENI Send Select, Alarm Setting: Digital TG/DMR ID, Alarm Setting: Receive Alarm, Alarm Setting: Work Alone Response, Alarm Setting: Work Alone Response Time, Alarm Setting: Work Alone Warning Time, Alert Tone 1: Call All Tone, Fifth Tone Frequency[Hz], Alert Tone 1: Call All Tone, Fifth Tone Period[10ms], Alert Tone 1: Call All Tone, First Tone Frequency[Hz], Alert Tone 1: Call All Tone, First Tone Period[10ms], Alert Tone 1: Call All Tone, Fourth Tone Frequency[Hz], Alert Tone 1: Call All Tone, Fourth Tone Period[10ms], Alert Tone 1: Call All Tone, Second Tone Frequency[Hz], Alert Tone 1: Call All Tone, Second Tone Period[10ms], Alert Tone 1: Call All Tone, Third Tone Frequency[Hz], Alert Tone 1: Call All Tone, Third Tone Period[10ms], Alert Tone 1: Call End Tone, Fifth Tone Frequency[Hz], Alert Tone 1: Call End Tone, Fifth Tone Period[10ms], Alert Tone 1: Call End Tone, First Tone Frequency[Hz], Alert Tone 1: Call End Tone, First Tone Period[10ms], Alert Tone 1: Call End Tone, Fourth Tone Frequency[Hz], Alert Tone 1: Call End Tone, Fourth Tone Period[10ms], Alert Tone 1: Call End Tone, Second Tone Frequency[Hz], Alert Tone 1: Call End Tone, Second Tone Period[10ms], Alert Tone 1: Call End Tone, Third Tone Frequency[Hz], Alert Tone 1: Call End Tone, Third Tone Period[10ms], Alert Tone: Ana Idle Channel Tone, Alert Tone: Call Alert, Alert Tone: Call Permit Tone, Fifth Tone Frequency[Hz], Alert Tone: Call Permit Tone, Fifth Tone Period[10ms], Alert Tone: Call Permit Tone, First Tone Frequency[Hz], Alert Tone: Call Permit Tone, First Tone Period[10ms], Alert Tone: Call Permit Tone, Fourth Tone Frequency[Hz], Alert Tone: Call Permit Tone, Fourth Tone Period[10ms], Alert Tone: Call Permit Tone, Second Tone Frequency[Hz], Alert Tone: Call Permit Tone, Second Tone Period[10ms], Alert Tone: Call Permit Tone, Third Tone Frequency[Hz], Alert Tone: Call Permit Tone, Third Tone Period[10ms], Alert Tone: Call Reset Tone, Fifth Tone Frequency[Hz], Alert Tone: Call Reset Tone, Fifth Tone Period[10ms], Alert Tone: Call Reset Tone, First Tone Frequency[Hz], Alert Tone: Call Reset Tone, First Tone Period[10ms], Alert Tone: Call Reset Tone, Fourth Tone Frequency[Hz], Alert Tone: Call Reset Tone, Fourth Tone Period[10ms], Alert Tone: Call Reset Tone, Second Tone Frequency[Hz], Alert Tone: Call Reset Tone, Second Tone Period[10ms], Alert Tone: Call Reset Tone, Third Tone Frequency[Hz], Alert Tone: Call Reset Tone, Third Tone Period[10ms], Alert Tone: Digi Call ResetTone, Alert Tone: Digi Idle Channel Tone, Alert Tone: Idle Channel Tone, Fifth Tone Frequency[Hz], Alert Tone: Idle Channel Tone, Fifth Tone Period[10ms], Alert Tone: Idle Channel Tone, First Tone Frequency[Hz], Alert Tone: Idle Channel Tone, First Tone Period[10ms], Alert Tone: Idle Channel Tone, Fourth Tone Frequency[Hz], Alert Tone: Idle Channel Tone, Fourth Tone Period[10ms], Alert Tone: Idle Channel Tone, Second Tone Frequency[Hz], Alert Tone: Idle Channel Tone, Second Tone Period[10ms], Alert Tone: Idle Channel Tone, Third Tone Frequency[Hz], Alert Tone: Idle Channel Tone, Third Tone Period[10ms], Alert Tone: Key Tone, Alert Tone: SMS Alert, Alert Tone: Startup Sound, Alert Tone: Talk Permit, Alert Tone: plug-in recording tone, Auto repeater: Auto Repeater(UHF), Auto repeater: Auto Repeater(VHF), Auto repeater: Auto Roaming at Fixed Time[m], Auto repeater: Max Freq Of Auto Repeater(UHF), Auto repeater: Max Freq Of Auto Repeater(VHF), Auto repeater: Min Freq Of Auto Repeater(UHF), Auto repeater: Min Freq Of Auto Repeater(VHF), Auto repeater: Out of Range Notify(Times), Auto repeater: Rep Cc Limit, Auto repeater: Rep Slot PathA, Auto repeater: Rep Slot PathB, Auto repeater: Repeater Check, Auto repeater: Repeater Check Reconnections, Auto repeater: Repeater Out of Range Notify, Auto repeater: Repeater check Interval Set, Auto repeater: Repeater mode, Auto repeater: Roaming Effect Wait[s], BT: BT + int mic, BT: BT + int spk, BT: BT Hold Time, BT: BT MIC Gain, BT: BT On/Off, BT: BT Ptt Hold, BT: BT RX Delay, BT: BT Spk Gain, BT: Backlight Duration, BT: Bt Synchronization ShutDown Host, BT: Bt Vol A, BT: Bt Vol B, BT: Handset Long Key1 P1, BT: Handset Long Key1 P2, BT: Handset Long Key1 P3, BT: Handset Long Key2 P1, BT: Handset Long Key2 P2, BT: Handset Long Key2 P3, BT: Handset Mic Gain, BT: Handset Short Key P1, BT: Handset Short Key P2, BT: Handset Short Key P3, BT: Ptt Sleep Time, BT: Rx Noise Reduction Level, BT: Tx Noise Reduction Level, BT: UpDn Kind, BT: VoxDelay, BT: VoxLevel, Channel, column 16, Channel, column 28, Channel, column 29, Channel, column 34, Channel, column 38, Channel, column 51, Channel: AES Digital Encryption, Channel: ARC4 Encryption Code, Channel: Analog APRS PTT Mode, Channel: Analog APRS Report Freq, Channel: Custom Scrambler, Channel: Digital Encryption, Channel: SMS Forbid, Channel: TX Interrupt, DTMF Setting: Auto Reset Time[s], DTMF Setting: D Code Pause, DTMF Setting: DTMF Interval Character, DTMF Setting: DTMF Self ID, DTMF Setting: DTMF Transmitting Time, DTMF Setting: Decoding Response, DTMF Setting: First Digit Time[ms], DTMF Setting: Group Code, DTMF Setting: M10, DTMF Setting: M11, DTMF Setting: M12, DTMF Setting: M13, DTMF Setting: M14, DTMF Setting: M15, DTMF Setting: M16, DTMF Setting: M4, DTMF Setting: M5, DTMF Setting: M6, DTMF Setting: M7, DTMF Setting: M8, DTMF Setting: M9, DTMF Setting: PTT ID, DTMF Setting: PTT ID Ending(EOT), DTMF Setting: PTT ID Pause Time[s], DTMF Setting: PTT ID Starting(BOT), DTMF Setting: Pretime[ms], DTMF Setting: Remotely Kill, DTMF Setting: Remotely Stun, DTMF Setting: Side Tone, DTMF Setting: Time-Lapse After Encode[ms], DTMFEncode, column 1, Digital Contact List 1: Call Type, Digital Func: Digital Monitor CC, Digital Func: Digital Monitor ID, Digital Func: Digital Remote Stun&Kill, Digital Func: Filter Own ID In MissCall, Digital Func: Group Call Hold Time, Digital Func: Manual Dial -Group TG Hold Time, Digital Func: Manual Dial -Private TG Hold Time, Digital Func: Monitor Slot Hold, Digital Func: Private Call Hold Time, Digital Func: Remote Monitor, Digital Func: SMS Format, Digital Func: TX preamble duration, Digital Func: Voice header repetitions, DigitalContactList, column 8, Display: A Channel Name Color, Display: A Zone Name Colour, Display: B Channel Name Color, Display: B Zone Name Colour, Display: Backlight Delay of TX[s], Display: Brightness, Display: CH Switching Keeps Last Caller, Display: Call Display Mode, Display: Call End Prompt Box, Display: Call Sign Display Color, Display: Date Display Format, Display: Display Channel Number, Display: Display Current Contact, Display: Display channel type, Display: Display color code, Display: Display time slot, Display: Last Caller, Display: Menu Exit Time[s], Display: Separate display, Display: Show Last Call On Launch, Display: Standby BK Picture, Display: Standby Char Color, Display: Time Display, Display: Volume Bar, Frequency Mode, Frequency Mode: number, Frequency Mode: range, Friend List: number of records, GPS/Ranging: Distance Unit, GPS/Ranging: GPS Roaming, GPS/Ranging: Get GPS Positioning, GPS/Ranging: Ranging Interval[s], GPS/Ranging: Time Zone, GPSRoaming: number of records, Hot Key: Call Object, Hot Key: Call Type, Hot Key: Content, Hot Key: Digi Call Type, Hot Key: Mode, HotKey_HotKey, column 1, HotKey_HotKey, column 3, HotKey_HotKey, column 4, HotKey_HotKey, column 5, HotKey_HotKey, column 7, HotKey_HotKey, column 8, HotKey_HotKey, column 9, HotKey_HotKey: number of records, HotKey_QuickCall, column 1, HotKey_QuickCall, column 2, HotKey_QuickCall: number of records, Key Function: Key Lock, Key Function: Keyboard Lock, Key Function: Long Key P1, Key Function: Long Key P2, Key Function: Long Key P3, Key Function: Long Key P4, Key Function: Long Key P5, Key Function: Long Key P6, Key Function: Long Key PA, Key Function: Long Key PB, Key Function: Long Key PC, Key Function: Long Key PD, Key Function: Long Key Push(CH selector), Key Function: Long Key Time[s], Key Function: Short Key P1, Key Function: Short Key P2, Key Function: Short Key P3, Key Function: Short Key P4, Key Function: Short Key P5, Key Function: Short Key P6, Key Function: Short Key PA, Key Function: Short Key PB, Key Function: Short Key PC, Key Function: Short Key PD, Key Function: Short Key Push(CH selector), Key Function: Side Key Lock, Other: Address Book Is Sent With Its Own Code, Other: Analog Call Hold Time[s], Other: Encryption Type, Other: Fan Open, Other: Frequency Step, Other: HandOpMode, Other: Language, Other: Microphone Speaker Path, Other: SQL Level(A), Other: SQL Level(B), Other: Speaker Mode, Other: TBST, Other: TOT, Other: TOT Predict, Other: TOT rekey time[s], Other: Weather Alarm, Other: Weather Channel, Power Save: Auto Shutdown, Power Save: Auto Shutdown Type, Power-on: Default Startup Channel, Power-on: Power-on Display, line 1, Power-on: Power-on Display, line 2, Power-on: Power-on Interface, Power-on: Startup Channel A, Power-on: Startup Channel B, Record: Record Function, STE: STE Type Of CTCSS, STE: STE When No Signal, STE: Ste Time, Scan List: Digi Group Hold Times, Scan List: Digi Pri Hold Times, ScanList, column 5, Talk Alias Settings: Alias Data Format, Talk Alias Settings: Alias Display Priority, VFO Scan: VFO Scan End Freq(UHF), VFO Scan: VFO Scan End Freq(VHF), VFO Scan: VFO Scan Start Freq(UHF), VFO Scan: VFO Scan Start Freq(VHF), VFO Scan: VFO Scan Type, Volume/Audio: Ana Mic Gain, Volume/Audio: Digi Mic Gain, Volume/Audio: Enhanced Sound Quality, Volume/Audio: Maximum Volume, Work Mode: VF/MR(A), Work Mode: VF/MR(B)
-  ok      the check passes on all of opened-by-second: exit code 0
+  ok      opened-by-second: no sample left out, no error in one, nothing to look at, every picture read
+    11687 expected values compared with the picture that shows the same field, in 358 fields
+  ok      opened-by-second: the pictures show what the rules say: 0 differ
+  ok      opened-by-second: not compared only for the four reasons, and only fields without a column in an export: reason 1: 8980, reason 3: 379
+  ok      opened-by-second: the report names its build, and the fields that count as checked are those with two values that are all right: 449 fields count as checked, 511 do not
+    decoder and CPS differ: Channel: Band Width: another value, 1102 values in 3 samples, for example second-column-Band_Width-D
+    decoder and CPS differ: Channel: Talk Around(Simplex): another value, 1100 values in 2 samples, for example second-column-all-1
+    decoder and CPS differ: Channel: Optional Signal: another value, 550 values in 2 samples, for example second-column-all-1
+    decoder and CPS differ: Channel: Squelch Mode: another value, 330 values in 2 samples, for example second-column-all-1
+  ok      opened-by-second: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 1
 
-opened-by-control, table 5278ed80e3f3bd420fdc9977af0af460ee9607a5f343e2f73bbe0af468263f45
-    781 samples, 781 of them without a wrong value
-    6575585 values compared, 0 wrong
+opened-by-control, table 626326db0219d96f2b034b3a77f106cdcca03eb034a6fd6ecbf741d4729f0897
+    781 samples, 778 of them without a wrong value or an error
+    6569242 values compared, 3082 wrong
+    3066212 values of them told by a rule, not seen in a picture
     54605 values unknown and not solved
-    478545 values not compared
+    481806 values not compared, for a reason of the plan
+    0 values with no source and no reason of the plan
+    0 values of pictures that nobody has read
+    0 errors in the samples or the table
     0 samples where the decoder has notes
-  ok      opened-by-control: no sample left out, no missing or strange file, no reading that is not used
-    0 values of pictures that neither the script nor anybody has read
-    0 values where the script and the reading by eye differ
-    11584 expected values compared with the picture that shows the same field: 7239 from an export, 1084 from a rule for a field that can differ from its cell, 3261 of fields that nobody touched; in 358 fields
-        Channel: 2TONE Decode: 113
-        Channel: 2Tone ID: 113
-        Channel: 5Tone ID: 113
-        Channel: DMR MODE: 113
-        Channel: DTMF ID: 113
-        Channel: R5ToneEot: 113
-        Channel: R5toneBot: 113
-        Channel: Squelch Mode: 113
-        Channel: Talk Around(Simplex): 113
-        Contact/Talk Groups: Call Alert: 13
-        Digital Contact List 1: Call Alert: 44
-        Zone: B Channel: 10
-  ok      no expected value of opened-by-control differs from a picture: 11584 compared, 0 differ
-  ok      every picture of opened-by-control is read
-    503 fields with fewer than two different values, so not checked: 2Tone Setting: 1st Tone Duration[s], 2Tone Setting: 2nd Tone Duration[s], 2Tone Setting: Auto Reset Time[s], 2Tone Setting: Gap Time[ms], 2Tone Setting: Long Tone Duration[s], 2Tone Setting: Side Tone, 5Tone Setting: 5TONE Dec Units 1, 5Tone Setting: 5TONE Dec Units 2, 5Tone Setting: 5TONE Dec Units 3, 5Tone Setting: 5TONE Dec Units 4, 5Tone Setting: 5TONE Dec Units 5, 5Tone Setting: 5TONE Dec Units 6, 5Tone Setting: 5TONE Dec Units 7, 5Tone Setting: Auto Reset Time[s], 5Tone Setting: BOT Encode ID, 5Tone Setting: BOT Standard, 5Tone Setting: BOT Time Of Tone[ms], 5Tone Setting: Decode Standard, 5Tone Setting: Decode Time[ms], 5Tone Setting: Decoding Response, 5Tone Setting: Disp AnyId, 5Tone Setting: EOT Encode ID, 5Tone Setting: EOT Standard, 5Tone Setting: EOT Time Of Tone[ms], 5Tone Setting: First Tone Length[ms], 5Tone Setting: Information Decoding Response, 5Tone Setting: PTT ID Pause Time[s], 5Tone Setting: Pretime[ms], 5Tone Setting: Self ID, 5Tone Setting: Side Tone, 5Tone Setting: Stop Time Length[ms], 5Tone Setting: Time Of Decode Tone[ms], 5Tone Setting: Time-Lapse After Encode[ms], 5Tone information: number of records, AM/FM: AM VFO/MEM, AM/FM: AM Work Channel, AM/FM: AM/FM Function, AM/FM: Am SqLevel, AM/FM: AmOffset, AM/FM: FM Monitor, AM/FM: FM VFO/MEM, AM/FM: FM Work Channel, APRS, column 0, APRS, column 1, APRS, column 10, APRS, column 103, APRS, column 109, APRS, column 11, APRS, column 111, APRS, column 115, APRS, column 12, APRS, column 121, APRS, column 127, APRS, column 13, APRS, column 133, APRS, column 139, APRS, column 14, APRS, column 145, APRS, column 15, APRS, column 151, APRS, column 157, APRS, column 16, APRS, column 160, APRS, column 161, APRS, column 162, APRS, column 163, APRS, column 164, APRS, column 165, APRS, column 166, APRS, column 167, APRS, column 168, APRS, column 169, APRS, column 17, APRS, column 170, APRS, column 171, APRS, column 172, APRS, column 173, APRS, column 174, APRS, column 175, APRS, column 176, APRS, column 18, APRS, column 19, APRS, column 2, APRS, column 20, APRS, column 21, APRS, column 22, APRS, column 23, APRS, column 24, APRS, column 25, APRS, column 26, APRS, column 27, APRS, column 28, APRS, column 29, APRS, column 30, APRS, column 31, APRS, column 32, APRS, column 33, APRS, column 34, APRS, column 35, APRS, column 36, APRS, column 37, APRS, column 38, APRS, column 39, APRS, column 4, APRS, column 40, APRS, column 41, APRS, column 42, APRS, column 43, APRS, column 44, APRS, column 45, APRS, column 46, APRS, column 47, APRS, column 49, APRS, column 5, APRS, column 51, APRS, column 52, APRS, column 53, APRS, column 56, APRS, column 57, APRS, column 6, APRS, column 61, APRS, column 62, APRS, column 63, APRS, column 67, APRS, column 7, APRS, column 73, APRS, column 79, APRS, column 8, APRS, column 85, APRS, column 9, APRS, column 91, APRS, column 97, APRS: APRS Auto TX Interval[s], APRS: APRS Map Icon, APRS: APRS Symbol Table, APRS: APRS TG 1, APRS: APRS TG 2, APRS: APRS TG 3, APRS: APRS TG 4, APRS: APRS TG 5, APRS: APRS TG 6, APRS: APRS TG 7, APRS: APRS TG 8, APRS: APRS TX Tone, APRS: Ana AprsTx, APRS: AprsDisTime, APRS: Call Type 1, APRS: Call Type 2, APRS: Call Type 3, APRS: Call Type 4, APRS: Call Type 5, APRS: Call Type 6, APRS: Call Type 7, APRS: Call Type 8, APRS: East or West Hemisphere, APRS: ITEM, APRS: Latitude, APRS: Longitude, APRS: MESSAGE, APRS: MIC-E, APRS: Manual TX Interval[s], APRS: NMEA REPORT, APRS: North or South, APRS: OBJECT, APRS: OTHER, APRS: PASS ALL, APRS: POSITION, APRS: Prewave Time[ms], APRS: Repeater Activation Delay[ms], APRS: Report Channel 1, APRS: Report Channel 2, APRS: Report Channel 3, APRS: Report Channel 4, APRS: Report Channel 5, APRS: Report Channel 6, APRS: Report Channel 7, APRS: Report Channel 8, APRS: Report Slot 1, APRS: Report Slot 2, APRS: Report Slot 3, APRS: Report Slot 4, APRS: Report Slot 5, APRS: Report Slot 6, APRS: Report Slot 7, APRS: Report Slot 8, APRS: STATUS REPORT, APRS: Support For Roaming, APRS: TOCALL SSID, APRS: Transmission Frequency1[MHz], APRS: Transmission Frequency2[MHz], APRS: Transmission Frequency3[MHz], APRS: Transmission Frequency4[MHz], APRS: Transmission Frequency5[MHz], APRS: Transmission Frequency6[MHz], APRS: Transmission Frequency7[MHz], APRS: Transmission Frequency8[MHz], APRS: Transmit Delay[ms], APRS: Transmit Power, APRS: WX REPORT, APRS: Your SSID, APRS: number of records, APRS: place, Alarm Setting: Analog Alarm Time[s], Alarm Setting: Analog Duration of RX[s], Alarm Setting: Analog Duration of TX[s], Alarm Setting: Analog ENI Type Select, Alarm Setting: Analog Emergency Cycle, Alarm Setting: Analog Emergency ID, Alarm Setting: Digital Alarm Time[s], Alarm Setting: Digital Duration of RX[s], Alarm Setting: Digital Duration of TX[s], Alarm Setting: Digital Emergency Cycle, Alarm Setting: Digital Emergency ENI Send Select, Alarm Setting: Digital TG/DMR ID, Alarm Setting: Receive Alarm, Alarm Setting: Work Alone Response, Alarm Setting: Work Alone Response Time, Alarm Setting: Work Alone Warning Time, Alert Tone 1: Call All Tone, Fifth Tone Frequency[Hz], Alert Tone 1: Call All Tone, Fifth Tone Period[10ms], Alert Tone 1: Call All Tone, First Tone Frequency[Hz], Alert Tone 1: Call All Tone, First Tone Period[10ms], Alert Tone 1: Call All Tone, Fourth Tone Frequency[Hz], Alert Tone 1: Call All Tone, Fourth Tone Period[10ms], Alert Tone 1: Call All Tone, Second Tone Frequency[Hz], Alert Tone 1: Call All Tone, Second Tone Period[10ms], Alert Tone 1: Call All Tone, Third Tone Frequency[Hz], Alert Tone 1: Call All Tone, Third Tone Period[10ms], Alert Tone 1: Call End Tone, Fifth Tone Frequency[Hz], Alert Tone 1: Call End Tone, Fifth Tone Period[10ms], Alert Tone 1: Call End Tone, First Tone Frequency[Hz], Alert Tone 1: Call End Tone, First Tone Period[10ms], Alert Tone 1: Call End Tone, Fourth Tone Frequency[Hz], Alert Tone 1: Call End Tone, Fourth Tone Period[10ms], Alert Tone 1: Call End Tone, Second Tone Frequency[Hz], Alert Tone 1: Call End Tone, Second Tone Period[10ms], Alert Tone 1: Call End Tone, Third Tone Frequency[Hz], Alert Tone 1: Call End Tone, Third Tone Period[10ms], Alert Tone: Ana Idle Channel Tone, Alert Tone: Call Alert, Alert Tone: Call Permit Tone, Fifth Tone Frequency[Hz], Alert Tone: Call Permit Tone, Fifth Tone Period[10ms], Alert Tone: Call Permit Tone, First Tone Frequency[Hz], Alert Tone: Call Permit Tone, First Tone Period[10ms], Alert Tone: Call Permit Tone, Fourth Tone Frequency[Hz], Alert Tone: Call Permit Tone, Fourth Tone Period[10ms], Alert Tone: Call Permit Tone, Second Tone Frequency[Hz], Alert Tone: Call Permit Tone, Second Tone Period[10ms], Alert Tone: Call Permit Tone, Third Tone Frequency[Hz], Alert Tone: Call Permit Tone, Third Tone Period[10ms], Alert Tone: Call Reset Tone, Fifth Tone Frequency[Hz], Alert Tone: Call Reset Tone, Fifth Tone Period[10ms], Alert Tone: Call Reset Tone, First Tone Frequency[Hz], Alert Tone: Call Reset Tone, First Tone Period[10ms], Alert Tone: Call Reset Tone, Fourth Tone Frequency[Hz], Alert Tone: Call Reset Tone, Fourth Tone Period[10ms], Alert Tone: Call Reset Tone, Second Tone Frequency[Hz], Alert Tone: Call Reset Tone, Second Tone Period[10ms], Alert Tone: Call Reset Tone, Third Tone Frequency[Hz], Alert Tone: Call Reset Tone, Third Tone Period[10ms], Alert Tone: Digi Call ResetTone, Alert Tone: Digi Idle Channel Tone, Alert Tone: Idle Channel Tone, Fifth Tone Frequency[Hz], Alert Tone: Idle Channel Tone, Fifth Tone Period[10ms], Alert Tone: Idle Channel Tone, First Tone Frequency[Hz], Alert Tone: Idle Channel Tone, First Tone Period[10ms], Alert Tone: Idle Channel Tone, Fourth Tone Frequency[Hz], Alert Tone: Idle Channel Tone, Fourth Tone Period[10ms], Alert Tone: Idle Channel Tone, Second Tone Frequency[Hz], Alert Tone: Idle Channel Tone, Second Tone Period[10ms], Alert Tone: Idle Channel Tone, Third Tone Frequency[Hz], Alert Tone: Idle Channel Tone, Third Tone Period[10ms], Alert Tone: Key Tone, Alert Tone: SMS Alert, Alert Tone: Startup Sound, Alert Tone: Talk Permit, Alert Tone: plug-in recording tone, Auto repeater: Auto Repeater(UHF), Auto repeater: Auto Repeater(VHF), Auto repeater: Auto Roaming at Fixed Time[m], Auto repeater: Max Freq Of Auto Repeater(UHF), Auto repeater: Max Freq Of Auto Repeater(VHF), Auto repeater: Min Freq Of Auto Repeater(UHF), Auto repeater: Min Freq Of Auto Repeater(VHF), Auto repeater: Out of Range Notify(Times), Auto repeater: Rep Cc Limit, Auto repeater: Rep Slot PathA, Auto repeater: Rep Slot PathB, Auto repeater: Repeater Check, Auto repeater: Repeater Check Reconnections, Auto repeater: Repeater Out of Range Notify, Auto repeater: Repeater check Interval Set, Auto repeater: Repeater mode, Auto repeater: Roaming Effect Wait[s], BT: BT + int mic, BT: BT + int spk, BT: BT Hold Time, BT: BT MIC Gain, BT: BT On/Off, BT: BT Ptt Hold, BT: BT RX Delay, BT: BT Spk Gain, BT: Backlight Duration, BT: Bt Synchronization ShutDown Host, BT: Bt Vol A, BT: Bt Vol B, BT: Handset Long Key1 P1, BT: Handset Long Key1 P2, BT: Handset Long Key1 P3, BT: Handset Long Key2 P1, BT: Handset Long Key2 P2, BT: Handset Long Key2 P3, BT: Handset Mic Gain, BT: Handset Short Key P1, BT: Handset Short Key P2, BT: Handset Short Key P3, BT: Ptt Sleep Time, BT: Rx Noise Reduction Level, BT: Tx Noise Reduction Level, BT: UpDn Kind, BT: VoxDelay, BT: VoxLevel, Channel, column 16, Channel, column 28, Channel, column 29, Channel, column 34, Channel, column 38, Channel, column 51, Channel: AES Digital Encryption, Channel: ARC4 Encryption Code, Channel: Analog APRS PTT Mode, Channel: Analog APRS Report Freq, Channel: Custom Scrambler, Channel: Digital Encryption, Channel: SMS Forbid, Channel: TX Interrupt, DTMF Setting: Auto Reset Time[s], DTMF Setting: D Code Pause, DTMF Setting: DTMF Interval Character, DTMF Setting: DTMF Self ID, DTMF Setting: DTMF Transmitting Time, DTMF Setting: Decoding Response, DTMF Setting: First Digit Time[ms], DTMF Setting: Group Code, DTMF Setting: M10, DTMF Setting: M11, DTMF Setting: M12, DTMF Setting: M13, DTMF Setting: M14, DTMF Setting: M15, DTMF Setting: M16, DTMF Setting: M4, DTMF Setting: M5, DTMF Setting: M6, DTMF Setting: M7, DTMF Setting: M8, DTMF Setting: M9, DTMF Setting: PTT ID, DTMF Setting: PTT ID Ending(EOT), DTMF Setting: PTT ID Pause Time[s], DTMF Setting: PTT ID Starting(BOT), DTMF Setting: Pretime[ms], DTMF Setting: Remotely Kill, DTMF Setting: Remotely Stun, DTMF Setting: Side Tone, DTMF Setting: Time-Lapse After Encode[ms], DTMFEncode, column 1, Digital Contact List 1: Call Type, Digital Func: Digital Monitor CC, Digital Func: Digital Monitor ID, Digital Func: Digital Remote Stun&Kill, Digital Func: Filter Own ID In MissCall, Digital Func: Group Call Hold Time, Digital Func: Manual Dial -Group TG Hold Time, Digital Func: Manual Dial -Private TG Hold Time, Digital Func: Monitor Slot Hold, Digital Func: Private Call Hold Time, Digital Func: Remote Monitor, Digital Func: SMS Format, Digital Func: TX preamble duration, Digital Func: Voice header repetitions, DigitalContactList, column 8, Display: A Channel Name Color, Display: A Zone Name Colour, Display: B Channel Name Color, Display: B Zone Name Colour, Display: Backlight Delay of TX[s], Display: Brightness, Display: CH Switching Keeps Last Caller, Display: Call Display Mode, Display: Call End Prompt Box, Display: Call Sign Display Color, Display: Date Display Format, Display: Display Channel Number, Display: Display Current Contact, Display: Display channel type, Display: Display color code, Display: Display time slot, Display: Last Caller, Display: Menu Exit Time[s], Display: Separate display, Display: Show Last Call On Launch, Display: Standby BK Picture, Display: Standby Char Color, Display: Time Display, Display: Volume Bar, Frequency Mode, Frequency Mode: number, Frequency Mode: range, Friend List: number of records, GPS/Ranging: Distance Unit, GPS/Ranging: GPS Roaming, GPS/Ranging: Get GPS Positioning, GPS/Ranging: Ranging Interval[s], GPS/Ranging: Time Zone, GPSRoaming: number of records, Hot Key: Call Object, Hot Key: Call Type, Hot Key: Content, Hot Key: Digi Call Type, Hot Key: Mode, HotKey_HotKey, column 1, HotKey_HotKey, column 3, HotKey_HotKey, column 4, HotKey_HotKey, column 5, HotKey_HotKey, column 7, HotKey_HotKey, column 8, HotKey_HotKey, column 9, HotKey_HotKey: number of records, HotKey_QuickCall, column 1, HotKey_QuickCall, column 2, HotKey_QuickCall: number of records, Key Function: Key Lock, Key Function: Keyboard Lock, Key Function: Long Key P1, Key Function: Long Key P2, Key Function: Long Key P3, Key Function: Long Key P4, Key Function: Long Key P5, Key Function: Long Key P6, Key Function: Long Key PA, Key Function: Long Key PB, Key Function: Long Key PC, Key Function: Long Key PD, Key Function: Long Key Push(CH selector), Key Function: Long Key Time[s], Key Function: Short Key P1, Key Function: Short Key P2, Key Function: Short Key P3, Key Function: Short Key P4, Key Function: Short Key P5, Key Function: Short Key P6, Key Function: Short Key PA, Key Function: Short Key PB, Key Function: Short Key PC, Key Function: Short Key PD, Key Function: Short Key Push(CH selector), Key Function: Side Key Lock, Other: Address Book Is Sent With Its Own Code, Other: Analog Call Hold Time[s], Other: Encryption Type, Other: Fan Open, Other: Frequency Step, Other: HandOpMode, Other: Language, Other: Microphone Speaker Path, Other: SQL Level(A), Other: SQL Level(B), Other: Speaker Mode, Other: TBST, Other: TOT, Other: TOT Predict, Other: TOT rekey time[s], Other: Weather Alarm, Other: Weather Channel, Power Save: Auto Shutdown, Power Save: Auto Shutdown Type, Power-on: Default Startup Channel, Power-on: Power-on Display, line 1, Power-on: Power-on Display, line 2, Power-on: Power-on Interface, Power-on: Startup Channel A, Power-on: Startup Channel B, Record: Record Function, STE: STE Type Of CTCSS, STE: STE When No Signal, STE: Ste Time, Scan List: Digi Group Hold Times, Scan List: Digi Pri Hold Times, ScanList, column 5, Talk Alias Settings: Alias Data Format, Talk Alias Settings: Alias Display Priority, VFO Scan: VFO Scan End Freq(UHF), VFO Scan: VFO Scan End Freq(VHF), VFO Scan: VFO Scan Start Freq(UHF), VFO Scan: VFO Scan Start Freq(VHF), VFO Scan: VFO Scan Type, Volume/Audio: Ana Mic Gain, Volume/Audio: Digi Mic Gain, Volume/Audio: Enhanced Sound Quality, Volume/Audio: Maximum Volume, Work Mode: VF/MR(A), Work Mode: VF/MR(B)
-  ok      the check passes on all of opened-by-control: exit code 0
+  ok      opened-by-control: no sample left out, no error in one, nothing to look at, every picture read
+    11687 expected values compared with the picture that shows the same field, in 358 fields
+  ok      opened-by-control: the pictures show what the rules say: 0 differ
+  ok      opened-by-control: not compared only for the four reasons, and only fields without a column in an export: reason 1: 8980, reason 3: 379
+  ok      opened-by-control: the report names its build, and the fields that count as checked are those with two values that are all right: 449 fields count as checked, 511 do not
+    decoder and CPS differ: Channel: Band Width: another value, 1102 values in 3 samples, for example control-column-Band_Width-D
+    decoder and CPS differ: Channel: Talk Around(Simplex): another value, 1100 values in 2 samples, for example control-column-all-1
+    decoder and CPS differ: Channel: Optional Signal: another value, 550 values in 2 samples, for example control-column-all-1
+    decoder and CPS differ: Channel: Squelch Mode: another value, 330 values in 2 samples, for example control-column-all-1
+  ok      opened-by-control: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 1
 
 Read by eye: 684 values, in 547 fields.
 
+== The open samples that were added later: tick, long and wanted3 ==
+Where the check does not pass here, the decoder and the CPS differ. That is listed, and neither counted as a failure of this test nor taken into the check.
+
+added-tick/main, table 133a2f827bdbd940a65d89dd66b6232f9fe6cb70005d648910d2fad970647e69
+    25 samples, 4 of them without a wrong value or an error
+    257147 values compared, 1626 wrong
+    95001 values of them told by a rule, not seen in a picture
+    2122 values unknown and not solved
+    23506 values not compared, for a reason of the plan
+    1362 values with no source and no reason of the plan
+    0 values of pictures that nobody has read
+    0 errors in the samples or the table
+    0 samples where the decoder has notes
+  ok      added-tick/main: no sample left out, no error in one, nothing to look at, every picture read
+    13152 expected values compared with the picture that shows the same field, in 174 fields
+  ok      added-tick/main: the pictures show what the rules say: 0 differ
+  ok      added-tick/main: not compared only for the four reasons, and only fields without a column in an export: reason 1: 4555, reason 3: 10
+  ok      added-tick/main: the report names its build, and the fields that count as checked are those with two values that are all right: 917 fields count as checked, 47 do not
+    no source: Channel: 2TONE Decode: the list that the box shows a line of is not known: 978 values in 12 samples
+    no source: GPS Roaming: Radius: the Distance Unit is not known: 384 values in 12 samples
+    decoder and CPS differ: Channel: Optional Signal: another value, 472 values in 16 samples, for example tick-01-a
+    decoder and CPS differ: Channel: Band Width: another value, 464 values in 16 samples, for example tick-01-a
+    decoder and CPS differ: Channel: Talk Around(Simplex): another value, 394 values in 21 samples, for example tick-01-a
+    decoder and CPS differ: Channel: Squelch Mode: another value, 268 values in 16 samples, for example tick-01-a
+    decoder and CPS differ: Channel: Color Code: another value, 28 values in 16 samples, for example tick-01-a
+  ok      added-tick/main: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 1
+
+added-tick/second, table 2b8ba73a61e26723b453dc138ef727f9d77583b4653ced7579ccc0ca0a32a0a0
+    21 samples, 1 of them without a wrong value or an error
+    239457 values compared, 1625 wrong
+    90186 values of them told by a rule, not seen in a picture
+    1988 values unknown and not solved
+    23235 values not compared, for a reason of the plan
+    1362 values with no source and no reason of the plan
+    0 values of pictures that nobody has read
+    0 errors in the samples or the table
+    0 samples where the decoder has notes
+  ok      added-tick/second: no sample left out, no error in one, nothing to look at, every picture read
+    9167 expected values compared with the picture that shows the same field, in 174 fields
+  ok      added-tick/second: the pictures show what the rules say: 0 differ
+  ok      added-tick/second: not compared only for the four reasons, and only fields without a column in an export: reason 1: 4487, reason 3: 6
+  ok      added-tick/second: the report names its build, and the fields that count as checked are those with two values that are all right: 917 fields count as checked, 47 do not
+    no source: Channel: 2TONE Decode: the list that the box shows a line of is not known: 978 values in 12 samples
+    no source: GPS Roaming: Radius: the Distance Unit is not known: 384 values in 12 samples
+    decoder and CPS differ: Channel: Optional Signal: another value, 472 values in 16 samples, for example tick-01-a
+    decoder and CPS differ: Channel: Band Width: another value, 464 values in 16 samples, for example tick-01-a
+    decoder and CPS differ: Channel: Talk Around(Simplex): another value, 393 values in 20 samples, for example tick-01-a
+    decoder and CPS differ: Channel: Squelch Mode: another value, 268 values in 16 samples, for example tick-01-a
+    decoder and CPS differ: Channel: Color Code: another value, 28 values in 16 samples, for example tick-01-a
+  ok      added-tick/second: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 1
+
+added-tick/control, table ced1da246d957f1a58671f6c0ee25fbad75b671ce634fda646e23ba18d4ac4d6
+    21 samples, 1 of them without a wrong value or an error
+    239457 values compared, 1625 wrong
+    90186 values of them told by a rule, not seen in a picture
+    1988 values unknown and not solved
+    23235 values not compared, for a reason of the plan
+    1362 values with no source and no reason of the plan
+    0 values of pictures that nobody has read
+    0 errors in the samples or the table
+    0 samples where the decoder has notes
+  ok      added-tick/control: no sample left out, no error in one, nothing to look at, every picture read
+    9167 expected values compared with the picture that shows the same field, in 174 fields
+  ok      added-tick/control: the pictures show what the rules say: 0 differ
+  ok      added-tick/control: not compared only for the four reasons, and only fields without a column in an export: reason 1: 4487, reason 3: 6
+  ok      added-tick/control: the report names its build, and the fields that count as checked are those with two values that are all right: 917 fields count as checked, 47 do not
+    no source: Channel: 2TONE Decode: the list that the box shows a line of is not known: 978 values in 12 samples
+    no source: GPS Roaming: Radius: the Distance Unit is not known: 384 values in 12 samples
+    decoder and CPS differ: Channel: Optional Signal: another value, 472 values in 16 samples, for example tick-01-a
+    decoder and CPS differ: Channel: Band Width: another value, 464 values in 16 samples, for example tick-01-a
+    decoder and CPS differ: Channel: Talk Around(Simplex): another value, 393 values in 20 samples, for example tick-01-a
+    decoder and CPS differ: Channel: Squelch Mode: another value, 268 values in 16 samples, for example tick-01-a
+    decoder and CPS differ: Channel: Color Code: another value, 28 values in 16 samples, for example tick-01-a
+  ok      added-tick/control: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 1
+
+added-long/main, table 6119b527d70fe9ed271f2ead20d8bbf09086e8fb43cf86b843daef9da3e04f31
+    15 samples, 5 of them without a wrong value or an error
+    4912558 values compared, 10 wrong
+    2211476 values of them told by a rule, not seen in a picture
+    142 values unknown and not solved
+    230 values not compared, for a reason of the plan
+    0 values with no source and no reason of the plan
+    0 values of pictures that nobody has read
+    0 errors in the samples or the table
+    5 samples where the decoder has notes
+  ok      added-long/main: no sample left out, no error in one, nothing to look at, every picture read
+    306 expected values compared with the picture that shows the same field, in 9 fields
+  ok      added-long/main: the pictures show what the rules say: 0 differ
+  ok      added-long/main: not compared only for the four reasons, and only fields without a column in an export: reason 1: 95, reason 3: 14
+  ok      added-long/main: the report names its build, and the fields that count as checked are those with two values that are all right: 38 fields count as checked, 812 do not
+    decoder and CPS differ: file: refused by the decoder, 10 values in 10 samples, for example long-066007
+  ok      added-long/main: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 1
+
+added-long/second, table f624d8d28d9e089620a0c1c21df46dca61c6a4a6ef90ac3662e53bc124e01a44
+    2 samples, 0 of them without a wrong value or an error
+    0 values compared, 2 wrong
+    0 values of them told by a rule, not seen in a picture
+    0 values unknown and not solved
+    0 values not compared, for a reason of the plan
+    0 values with no source and no reason of the plan
+    0 values of pictures that nobody has read
+    0 errors in the samples or the table
+    0 samples where the decoder has notes
+  ok      added-long/second: no sample left out, no error in one, nothing to look at, every picture read
+    72 expected values compared with the picture that shows the same field, in 9 fields
+  ok      added-long/second: the pictures show what the rules say: 0 differ
+  ok      added-long/second: not compared only for the four reasons, and only fields without a column in an export: reason 1: 10, reason 3: 2
+  ok      added-long/second: the report names its build, and the fields that count as checked are those with two values that are all right: 0 fields count as checked, 1 do not
+    decoder and CPS differ: file: refused by the decoder, 2 values in 2 samples, for example long-070013
+  ok      added-long/second: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 1
+
+added-long/control, table e21d8fa1cd8372381e7cf1aae6be69128d729e253a69581efaea19531872be93
+    2 samples, 0 of them without a wrong value or an error
+    0 values compared, 2 wrong
+    0 values of them told by a rule, not seen in a picture
+    0 values unknown and not solved
+    0 values not compared, for a reason of the plan
+    0 values with no source and no reason of the plan
+    0 values of pictures that nobody has read
+    0 errors in the samples or the table
+    0 samples where the decoder has notes
+  ok      added-long/control: no sample left out, no error in one, nothing to look at, every picture read
+    72 expected values compared with the picture that shows the same field, in 9 fields
+  ok      added-long/control: the pictures show what the rules say: 0 differ
+  ok      added-long/control: not compared only for the four reasons, and only fields without a column in an export: reason 1: 10, reason 3: 2
+  ok      added-long/control: the report names its build, and the fields that count as checked are those with two values that are all right: 0 fields count as checked, 1 do not
+    decoder and CPS differ: file: refused by the decoder, 2 values in 2 samples, for example long-070013
+  ok      added-long/control: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 1
+
+added-wanted3/main, table 6fa34848df7bd039b6351b6fe2b20562799560d21a4618a5615c554105b2c5e7
+    31 samples, 5 of them without a wrong value or an error
+    187375 values compared, 1112 wrong
+    31464 values of them told by a rule, not seen in a picture
+    1704 values unknown and not solved
+    1308 values not compared, for a reason of the plan
+    0 values with no source and no reason of the plan
+    0 values of pictures that nobody has read
+    0 errors in the samples or the table
+    0 samples where the decoder has notes
+  ok      added-wanted3/main: no sample left out, no error in one, nothing to look at, every picture read
+    52498 expected values compared with the picture that shows the same field, in 88 fields
+  ok      added-wanted3/main: the pictures show what the rules say: 0 differ
+  ok      added-wanted3/main: not compared only for the four reasons, and only fields without a column in an export: reason 1: 519, reason 3: 3
+  ok      added-wanted3/main: the report names its build, and the fields that count as checked are those with two values that are all right: 142 fields count as checked, 748 do not
+    decoder and CPS differ: Channel: Band Width: another value, 440 values in 11 samples, for example wanted3-02-ad25-plain
+    decoder and CPS differ: Channel: Optional Signal: another value, 420 values in 14 samples, for example wanted3-02-ad12-both
+    decoder and CPS differ: Channel: Squelch Mode: another value, 154 values in 16 samples, for example wanted3-02-ad12-both
+    decoder and CPS differ: Channel: Talk Around(Simplex): another value, 87 values in 8 samples, for example wanted3-02-ad12-random
+    decoder and CPS differ: Channel: Color Code: another value, 8 values in 6 samples, for example wanted3-02-ad12-random
+    decoder and CPS differ: file: refused by the decoder, 3 values in 3 samples, for example wanted3-01-a
+  ok      added-wanted3/main: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 1
+
+
 == The first set of held-back samples, by the procedure for held-back samples ==
-Every build by itself, without --open, with --count, the baselines not counted, every value read by eye given as both readings. Where the check does not pass, the decoder and the CPS differ.
+Every build by itself, without --open, with --count, the baselines not counted, every value read by eye given as both readings. Where the check does not pass here, the decoder and the CPS differ. That is listed, and neither counted as a failure of this test nor taken into the check.
 
-first-set/main, table c96c2f1dc00519c5e5b97b4df626f0a2abf5fb8c63497a4c3e190579d33c53f1
-    36 samples, 36 of them without a wrong value
-    671979 values compared, 0 wrong
+first-set/main, table 676e3a9892e944d2b6116d8613327fe37f34402268daffdb80fbd720c63ba603
+    36 samples, 0 of them without a wrong value or an error
+    665465 values compared, 5819 wrong
+    265468 values of them told by a rule, not seen in a picture
     5715 values unknown and not solved
-    62803 values not compared
+    63498 values not compared, for a reason of the plan
+    0 values with no source and no reason of the plan
+    0 values of pictures that nobody has read
+    0 errors in the samples or the table
     0 samples where the decoder has notes
-  ok      first-set/main without readings: no table, and people are asked for just what was read by eye: 1 values
-  ok      first-set/main: no sample left out, no missing or strange file, no reading that is not used
-    0 values of pictures that neither the script nor anybody has read
-    0 values where the script and the reading by eye differ
-    13563 expected values compared with the picture that shows the same field: 11221 from an export, 2332 from a rule for a field that can differ from its cell, 10 of fields that nobody touched; in 314 fields
-        Channel: 2TONE Decode: 88
-        Channel: 2Tone ID: 88
-        Channel: 5Tone ID: 88
-        Channel: DMR MODE: 88
-        Channel: DTMF ID: 88
-        Channel: R5ToneEot: 88
-        Channel: R5toneBot: 88
-        Channel: Squelch Mode: 88
-        Channel: Talk Around(Simplex): 88
-        Contact/Talk Groups: Call Alert: 81
-        Digital Contact List 1: Call Alert: 77
-        GPS Roaming: Radius: 76
-        GPS Roaming: Zone: 76
-        Zone: B Channel: 78
-        line 1, Hot Key: Content: 24
-        line 1, Hot Key: Digi Call Type: 24
-        line 10, Hot Key: Content: 24
-        line 10, Hot Key: Digi Call Type: 24
-        line 11, Hot Key: Content: 24
-        line 11, Hot Key: Digi Call Type: 24
-        line 12, Hot Key: Content: 24
-        line 12, Hot Key: Digi Call Type: 24
-        line 13, Hot Key: Content: 24
-        line 13, Hot Key: Digi Call Type: 24
-        line 14, Hot Key: Content: 24
-        line 14, Hot Key: Digi Call Type: 24
-        line 15, Hot Key: Content: 24
-        line 15, Hot Key: Digi Call Type: 24
-        line 16, Hot Key: Content: 24
-        line 16, Hot Key: Digi Call Type: 24
-        line 17, Hot Key: Content: 24
-        line 17, Hot Key: Digi Call Type: 24
-        line 18, Hot Key: Content: 24
-        line 18, Hot Key: Digi Call Type: 24
-        line 19, Hot Key: Content: 24
-        line 19, Hot Key: Digi Call Type: 24
-        line 2, Hot Key: Content: 24
-        line 2, Hot Key: Digi Call Type: 24
-        line 20, Hot Key: Content: 24
-        line 20, Hot Key: Digi Call Type: 24
-        line 21, Hot Key: Content: 24
-        line 21, Hot Key: Digi Call Type: 24
-        line 22, Hot Key: Content: 24
-        line 22, Hot Key: Digi Call Type: 24
-        line 23, Hot Key: Content: 24
-        line 23, Hot Key: Digi Call Type: 24
-        line 24, Hot Key: Content: 24
-        line 24, Hot Key: Digi Call Type: 24
-        line 3, Hot Key: Content: 24
-        line 3, Hot Key: Digi Call Type: 24
-        line 4, Hot Key: Content: 24
-        line 4, Hot Key: Digi Call Type: 24
-        line 5, Hot Key: Content: 24
-        line 5, Hot Key: Digi Call Type: 24
-        line 6, Hot Key: Content: 24
-        line 6, Hot Key: Digi Call Type: 24
-        line 7, Hot Key: Content: 24
-        line 7, Hot Key: Digi Call Type: 24
-        line 8, Hot Key: Content: 24
-        line 8, Hot Key: Digi Call Type: 24
-        line 9, Hot Key: Content: 24
-        line 9, Hot Key: Digi Call Type: 24
-  ok      no expected value of first-set/main differs from a picture: 13563 compared, 0 differ
-  ok      every picture of first-set/main is read
-    17 fields with fewer than two different values, so not checked: 5Tone information: number of records, APRS, column 44, APRS, column 45, APRS, column 56, APRS, column 63, APRS: number of records, APRS: place, Channel, column 28, Channel, column 34, GPSRoaming: number of records, Hot Key: Content, HotKey_HotKey, column 9, HotKey_HotKey: number of records, HotKey_QuickCall, column 2, HotKey_QuickCall: number of records, Other: Language, ScanList, column 5
-  ok      the check passes on all of first-set/main: exit code 0
+  ok      first-set/main without readings: the table is not finished, and people are asked for just what was read by eye: 1 values
+  ok      first-set/main: no sample left out, no error in one, nothing to look at, every picture read
+    13651 expected values compared with the picture that shows the same field, in 177 fields
+  ok      first-set/main: the pictures show what the rules say, but for the one taken after Tab: 1 differ
+  ok      first-set/main: not compared only for the four reasons, and only fields without a column in an export: reason 1: 382, reason 3: 1
+  ok      first-set/main: the report names its build, and the fields that count as checked are those with two values that are all right: 938 fields count as checked, 25 do not
+    decoder and CPS differ: Channel: Band Width: another value, 1779 values in 36 samples, for example edited-01
+    decoder and CPS differ: Channel: Optional Signal: another value, 1708 values in 36 samples, for example edited-01
+    decoder and CPS differ: Channel: Talk Around(Simplex): another value, 1192 values in 36 samples, for example edited-01
+    decoder and CPS differ: Channel: Squelch Mode: another value, 990 values in 36 samples, for example edited-01
+    decoder and CPS differ: Channel: Color Code: another value, 150 values in 35 samples, for example edited-01
+  ok      first-set/main: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 1
 
-first-set/second, table 1f77f11feb39ca507d7ed8c3ede7253b4a77e28e6229e45e930c442d1c9689d1
-    12 samples, 12 of them without a wrong value
-    208030 values compared, 0 wrong
+first-set/second, table e573d8974cd4faa73786a47c4b8298a42b52be82efcee1f943a72cb2e7adea0b
+    12 samples, 0 of them without a wrong value or an error
+    206118 values compared, 1697 wrong
+    82948 values of them told by a rule, not seen in a picture
     1773 values unknown and not solved
-    19097 values not compared
+    19312 values not compared, for a reason of the plan
+    0 values with no source and no reason of the plan
+    0 values of pictures that nobody has read
+    0 errors in the samples or the table
     0 samples where the decoder has notes
-  ok      first-set/second without readings: no table, and people are asked for just what was read by eye: 1 values
-  ok      first-set/second: no sample left out, no missing or strange file, no reading that is not used
-    0 values of pictures that neither the script nor anybody has read
-    0 values where the script and the reading by eye differ
-    3769 expected values compared with the picture that shows the same field: 3134 from an export, 635 from a rule for a field that can differ from its cell, 0 of fields that nobody touched; in 311 fields
-        Channel: 2TONE Decode: 27
-        Channel: 2Tone ID: 27
-        Channel: 5Tone ID: 27
-        Channel: DMR MODE: 27
-        Channel: DTMF ID: 27
-        Channel: R5ToneEot: 27
-        Channel: R5toneBot: 27
-        Channel: Squelch Mode: 27
-        Channel: Talk Around(Simplex): 27
-        Contact/Talk Groups: Call Alert: 23
-        Digital Contact List 1: Call Alert: 23
-        GPS Roaming: Radius: 19
-        GPS Roaming: Zone: 19
-        Zone: B Channel: 20
-        line 1, Hot Key: Content: 6
-        line 1, Hot Key: Digi Call Type: 6
-        line 10, Hot Key: Content: 6
-        line 10, Hot Key: Digi Call Type: 6
-        line 11, Hot Key: Content: 6
-        line 11, Hot Key: Digi Call Type: 6
-        line 12, Hot Key: Content: 6
-        line 12, Hot Key: Digi Call Type: 6
-        line 13, Hot Key: Content: 6
-        line 13, Hot Key: Digi Call Type: 6
-        line 14, Hot Key: Content: 6
-        line 14, Hot Key: Digi Call Type: 6
-        line 15, Hot Key: Content: 6
-        line 15, Hot Key: Digi Call Type: 6
-        line 16, Hot Key: Content: 6
-        line 16, Hot Key: Digi Call Type: 6
-        line 17, Hot Key: Content: 6
-        line 17, Hot Key: Digi Call Type: 6
-        line 18, Hot Key: Content: 6
-        line 18, Hot Key: Digi Call Type: 6
-        line 19, Hot Key: Content: 6
-        line 19, Hot Key: Digi Call Type: 6
-        line 2, Hot Key: Content: 6
-        line 2, Hot Key: Digi Call Type: 6
-        line 20, Hot Key: Content: 6
-        line 20, Hot Key: Digi Call Type: 6
-        line 21, Hot Key: Content: 6
-        line 21, Hot Key: Digi Call Type: 6
-        line 22, Hot Key: Content: 6
-        line 22, Hot Key: Digi Call Type: 6
-        line 23, Hot Key: Content: 6
-        line 23, Hot Key: Digi Call Type: 6
-        line 24, Hot Key: Content: 6
-        line 24, Hot Key: Digi Call Type: 6
-        line 3, Hot Key: Content: 6
-        line 3, Hot Key: Digi Call Type: 6
-        line 4, Hot Key: Content: 6
-        line 4, Hot Key: Digi Call Type: 6
-        line 5, Hot Key: Content: 6
-        line 5, Hot Key: Digi Call Type: 6
-        line 6, Hot Key: Content: 6
-        line 6, Hot Key: Digi Call Type: 6
-        line 7, Hot Key: Content: 6
-        line 7, Hot Key: Digi Call Type: 6
-        line 8, Hot Key: Content: 6
-        line 8, Hot Key: Digi Call Type: 6
-        line 9, Hot Key: Content: 6
-        line 9, Hot Key: Digi Call Type: 6
-  ok      no expected value of first-set/second differs from a picture: 3769 compared, 0 differ
-  ok      every picture of first-set/second is read
-    24 fields with fewer than two different values, so not checked: 5Tone information: number of records, AM/FM: AM VFO/MEM, APRS, column 44, APRS, column 45, APRS, column 56, APRS, column 63, APRS: number of records, APRS: place, Auto repeater: Auto Roaming Start Condition, Channel, column 28, Channel, column 29, Channel, column 34, Channel: AES Digital Encryption, Frequency Mode, Frequency Mode: number, Frequency Mode: range, GPSRoaming: number of records, Hot Key: Content, HotKey_HotKey, column 9, HotKey_HotKey: number of records, HotKey_QuickCall, column 2, HotKey_QuickCall: number of records, Other: Language, ScanList, column 5
-  ok      the check passes on all of first-set/second: exit code 0
+  ok      first-set/second without readings: the table is not finished, and people are asked for just what was read by eye: 1 values
+  ok      first-set/second: no sample left out, no error in one, nothing to look at, every picture read
+    3796 expected values compared with the picture that shows the same field, in 174 fields
+  ok      first-set/second: the pictures show what the rules say: 0 differ
+  ok      first-set/second: not compared only for the four reasons, and only fields without a column in an export: reason 1: 177, reason 3: 1
+  ok      first-set/second: the report names its build, and the fields that count as checked are those with two values that are all right: 931 fields count as checked, 32 do not
+    decoder and CPS differ: Channel: Band Width: another value, 530 values in 12 samples, for example edited-02
+    decoder and CPS differ: Channel: Optional Signal: another value, 502 values in 12 samples, for example edited-02
+    decoder and CPS differ: Channel: Talk Around(Simplex): another value, 335 values in 12 samples, for example edited-02
+    decoder and CPS differ: Channel: Squelch Mode: another value, 278 values in 12 samples, for example edited-02
+    decoder and CPS differ: Channel: Color Code: another value, 52 values in 12 samples, for example edited-02
+  ok      first-set/second: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 1
 
-first-set/control, table 1f77f11feb39ca507d7ed8c3ede7253b4a77e28e6229e45e930c442d1c9689d1
-    12 samples, 12 of them without a wrong value
-    208030 values compared, 0 wrong
+first-set/control, table fdb16a28641ea714fe3564d69fda9fd852cf2dd9c0c6d64fe58555471d13e9e5
+    12 samples, 0 of them without a wrong value or an error
+    206118 values compared, 1697 wrong
+    82948 values of them told by a rule, not seen in a picture
     1773 values unknown and not solved
-    19097 values not compared
+    19312 values not compared, for a reason of the plan
+    0 values with no source and no reason of the plan
+    0 values of pictures that nobody has read
+    0 errors in the samples or the table
     0 samples where the decoder has notes
-  ok      first-set/control without readings: no table, and people are asked for just what was read by eye: 1 values
-  ok      first-set/control: no sample left out, no missing or strange file, no reading that is not used
-    0 values of pictures that neither the script nor anybody has read
-    0 values where the script and the reading by eye differ
-    3769 expected values compared with the picture that shows the same field: 3134 from an export, 635 from a rule for a field that can differ from its cell, 0 of fields that nobody touched; in 311 fields
-        Channel: 2TONE Decode: 27
-        Channel: 2Tone ID: 27
-        Channel: 5Tone ID: 27
-        Channel: DMR MODE: 27
-        Channel: DTMF ID: 27
-        Channel: R5ToneEot: 27
-        Channel: R5toneBot: 27
-        Channel: Squelch Mode: 27
-        Channel: Talk Around(Simplex): 27
-        Contact/Talk Groups: Call Alert: 23
-        Digital Contact List 1: Call Alert: 23
-        GPS Roaming: Radius: 19
-        GPS Roaming: Zone: 19
-        Zone: B Channel: 20
-        line 1, Hot Key: Content: 6
-        line 1, Hot Key: Digi Call Type: 6
-        line 10, Hot Key: Content: 6
-        line 10, Hot Key: Digi Call Type: 6
-        line 11, Hot Key: Content: 6
-        line 11, Hot Key: Digi Call Type: 6
-        line 12, Hot Key: Content: 6
-        line 12, Hot Key: Digi Call Type: 6
-        line 13, Hot Key: Content: 6
-        line 13, Hot Key: Digi Call Type: 6
-        line 14, Hot Key: Content: 6
-        line 14, Hot Key: Digi Call Type: 6
-        line 15, Hot Key: Content: 6
-        line 15, Hot Key: Digi Call Type: 6
-        line 16, Hot Key: Content: 6
-        line 16, Hot Key: Digi Call Type: 6
-        line 17, Hot Key: Content: 6
-        line 17, Hot Key: Digi Call Type: 6
-        line 18, Hot Key: Content: 6
-        line 18, Hot Key: Digi Call Type: 6
-        line 19, Hot Key: Content: 6
-        line 19, Hot Key: Digi Call Type: 6
-        line 2, Hot Key: Content: 6
-        line 2, Hot Key: Digi Call Type: 6
-        line 20, Hot Key: Content: 6
-        line 20, Hot Key: Digi Call Type: 6
-        line 21, Hot Key: Content: 6
-        line 21, Hot Key: Digi Call Type: 6
-        line 22, Hot Key: Content: 6
-        line 22, Hot Key: Digi Call Type: 6
-        line 23, Hot Key: Content: 6
-        line 23, Hot Key: Digi Call Type: 6
-        line 24, Hot Key: Content: 6
-        line 24, Hot Key: Digi Call Type: 6
-        line 3, Hot Key: Content: 6
-        line 3, Hot Key: Digi Call Type: 6
-        line 4, Hot Key: Content: 6
-        line 4, Hot Key: Digi Call Type: 6
-        line 5, Hot Key: Content: 6
-        line 5, Hot Key: Digi Call Type: 6
-        line 6, Hot Key: Content: 6
-        line 6, Hot Key: Digi Call Type: 6
-        line 7, Hot Key: Content: 6
-        line 7, Hot Key: Digi Call Type: 6
-        line 8, Hot Key: Content: 6
-        line 8, Hot Key: Digi Call Type: 6
-        line 9, Hot Key: Content: 6
-        line 9, Hot Key: Digi Call Type: 6
-  ok      no expected value of first-set/control differs from a picture: 3769 compared, 0 differ
-  ok      every picture of first-set/control is read
-    24 fields with fewer than two different values, so not checked: 5Tone information: number of records, AM/FM: AM VFO/MEM, APRS, column 44, APRS, column 45, APRS, column 56, APRS, column 63, APRS: number of records, APRS: place, Auto repeater: Auto Roaming Start Condition, Channel, column 28, Channel, column 29, Channel, column 34, Channel: AES Digital Encryption, Frequency Mode, Frequency Mode: number, Frequency Mode: range, GPSRoaming: number of records, Hot Key: Content, HotKey_HotKey, column 9, HotKey_HotKey: number of records, HotKey_QuickCall, column 2, HotKey_QuickCall: number of records, Other: Language, ScanList, column 5
-  ok      the check passes on all of first-set/control: exit code 0
+  ok      first-set/control without readings: the table is not finished, and people are asked for just what was read by eye: 1 values
+  ok      first-set/control: no sample left out, no error in one, nothing to look at, every picture read
+    3796 expected values compared with the picture that shows the same field, in 174 fields
+  ok      first-set/control: the pictures show what the rules say: 0 differ
+  ok      first-set/control: not compared only for the four reasons, and only fields without a column in an export: reason 1: 177, reason 3: 1
+  ok      first-set/control: the report names its build, and the fields that count as checked are those with two values that are all right: 931 fields count as checked, 32 do not
+    decoder and CPS differ: Channel: Band Width: another value, 530 values in 12 samples, for example edited-02
+    decoder and CPS differ: Channel: Optional Signal: another value, 502 values in 12 samples, for example edited-02
+    decoder and CPS differ: Channel: Talk Around(Simplex): another value, 335 values in 12 samples, for example edited-02
+    decoder and CPS differ: Channel: Squelch Mode: another value, 278 values in 12 samples, for example edited-02
+    decoder and CPS differ: Channel: Color Code: another value, 52 values in 12 samples, for example edited-02
+  ok      first-set/control: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 1
 
 Read by eye: 3 values, in 1 fields.
 
+== The rules for windows that were not opened again ==
+    729 cases of rules in 566 fields
+  ok      every case that is used is shown by two pictures of these samples at least, and by as many as the file of the rules says
+  ok      2 pictures say something else than a rule: just the two that were taken after two presses of Tab
+
 == The check passes when everything is right ==
-Sample wanted-08-b. For this and the next parts, 0 values of its table that are known to differ were set to what the decoder says.
-  ok      the check passes on all open samples, so no value of the table was changed
+Sample wanted-08-b. For this and the next parts, 55 values of its table that are known to differ were set to what the decoder says.
   ok      passed, exit code 0
-  ok      the report has none of 68 names and keys of the sample
+  ok      with the known differences: not passed, exit code 1
+  ok      the report has none of 66 names and keys of the sample
 
 == One value of that table altered ==
 Each time the exit code has to be 1, and the altered value among those named as wrong.
@@ -469,7 +385,7 @@ Each time the exit code has to be 1, and the altered value among those named as 
   ok      position; two members of a zone exchanged: 2 wrong
   ok      number of members; one member more in a zone: 1 wrong
   ok      position; the last record of RadioIDList one line further down: 2 wrong
-  ok      position; two records of RadioIDList exchanged: 4 wrong
+  ok      position; two records of RadioIDList exchanged: 6 wrong
   ok      number of records; RadioIDList with one record less: 2 wrong
   ok      number of records; RadioIDList with one record more: 2 wrong
   ok      number of records; 2Tone decode with one record less: 2 wrong
@@ -479,7 +395,7 @@ Each time the exit code has to be 1, and the altered value among those named as 
 
 == The table of another sample ==
   ok      file of wanted-08-b, table of cell-friends-8: the file is not the one of the record
-  ok      the same, SHA-256 of the file not looked at: 1796 wrong
+  ok      the same, SHA-256 of the file not looked at: 1792 wrong
 
 == Damaged files (the table without the SHA-256 of the file, so that the decoder has to notice) ==
   ok      cut off in the middle: refused by the decoder
@@ -502,7 +418,7 @@ Each time the exit code has to be 1, and the altered value among those named as 
   ok      gives a field that is not expected: 1 wrong
   ok      gives a list that is not expected: 1 wrong
   ok      gives a record too many: 2 wrong
-  ok      gives a record twice: 2 wrong
+  ok      gives a record twice: 3 wrong
   ok      leaves the last record out: 2 wrong
   ok      exchanges two records: 128 wrong
   ok      gives the lines in another order: 1 wrong
@@ -561,18 +477,18 @@ Each time the exit code has to be 1, and the altered value among those named as 
   ok      first-set-main: 24 samples have more than one, and all of them have lines of 2Tone, Decode
   ok      first-set-second: 6 samples have more than one, and all of them have lines of 2Tone, Decode
   ok      first-set-control: 6 samples have more than one, and all of them have lines of 2Tone, Decode
-  ok      the pictures of 2Tone, Decode and of the first table exchanged: the same table of expected values: 2 troubles noted
-  ok      those of 2Tone, Decode and of the last table of the keys exchanged: the same table of expected values: 2 troubles noted
-  ok      the numbers of three lines of 2Tone, Decode cannot be read: the same table of expected values: 0 troubles noted
-  ok      a table more, which the record does not name: the same table of expected values: 2 troubles noted
-  ok      a picture of a window among the tables: the same table of expected values: 1 troubles noted
+  ok      the pictures of 2Tone, Decode and of the first table exchanged: the same values: 0 errors, 2 troubles noted
+  ok      those of 2Tone, Decode and of the last table of the keys exchanged: the same values: 0 errors, 2 troubles noted
+  ok      the numbers of three lines of 2Tone, Decode cannot be read: the same values: 0 errors, 0 troubles noted
+  ok      a table more, which the record does not name: the same values, and the sample has an error, so it cannot pass: 1 errors, 0 troubles noted
+  ok      a picture of a window among the tables: the same values, and the sample has an error, so it cannot pass: 2 errors, 0 troubles noted
 
 == One unreadable value in each kind of picture ==
 Sample random-23 of the first set, by itself, made as a held-back sample is made. A few red dots are drawn into one place of a picture; no text of the CPS has them.
   ok      without any damage the table is made
   ok      2tone/, line 1, a box (2Tone Setting: 1st Tone Duration[s]): it alone is listed; when two have read it the table is the same as without the damage
   ok      2tone/, line 1, a tick (2Tone Setting: Side Tone): it alone is listed; when two have read it the table is the same as without the damage
-  ok      5tone/, line 1, a box (5Tone Setting: Auto Reset Time[s]): it alone is listed; when two have read it the table is the same as without the damage
+  ok      5tone/, line 0, a box (5Tone Setting: Auto Reset Time[s]): it alone is listed; when two have read it the table is the same as without the damage
   ok      5tone/, number of the record (5Tone Setting: Information ID NO.): it alone is listed; when two have read it the table is the same as without the damage
   ok      aes/, line 1, a box (AES Encryption Code: Encryption Id): it alone is listed; when two have read it the table is the same as without the damage
   ok      alarm/, line 1, a box (Alarm Setting: Analog Alarm Time[s]): it alone is listed; when two have read it the table is the same as without the damage
@@ -620,67 +536,170 @@ Sample random-23 of the first set, by itself, made as a held-back sample is made
   ok      table Hot Key, a name (line 1, Hot Key: Call Object): it alone is listed; when two have read it the table is the same as without the damage
   ok      table 2Tone, Decode, a cell (line 1, 2Tone decode: 1st Tone Frequency[Hz]): it alone is listed; when two have read it the table is the same as without the damage
   ok      table State Information, a cell (line 1, Hot Key: State Information): it alone is listed; when two have read it the table is the same as without the damage
-  ok      97 places at the same time, in every picture of a window and in every kind of table: just these are listed: 97 listed
+  ok      98 places at the same time, in every picture of a window and in every kind of table: just these are listed: 98 listed
   ok      the form to-read.tsv, filled in: the table is the same as without the damage: 0 listed
-  ok      the file of a picture is cut off: channel: all its places go to people; then the table is the same: 58 values listed, 1 troubles
-  ok      the same: 5Tone: all its places go to people; then the table is the same: 33 values listed, 1 troubles
-  ok      the same: table 2Tone, Decode: all its places go to people; then the table is the same: 64 values listed, 1 troubles
-  ok      the same: table Hot Key: all its places go to people; then the table is the same: 144 values listed, 1 troubles
-  ok      the same: list of friends: all its places go to people; then the table is the same: 22 values listed, 1 troubles
-  ok      it is empty: APRS: all its places go to people; then the table is the same: 78 values listed, 1 troubles
-  ok      there is no such file: channel: it is noted, and the table is made without it: 0 values listed, 1 troubles
-  ok      there is no such file: table 2Tone, Decode: it is noted, and the table is made without it: 0 values listed, 2 troubles
-  ok      there is no such file: list of friends: it is noted, and the table is made without it: 0 values listed, 1 troubles
+  ok      the file of a picture is cut off: channel: the sample has an error, so it cannot pass; its places go to people, and then the values are the same: 1 values listed, 1 errors
+  ok      the same: 5Tone: the sample has an error, so it cannot pass; its places go to people, and then the values are the same: 1 values listed, 1 errors
+  ok      the same: table 2Tone, Decode: the sample has an error, so it cannot pass; its places go to people, and then the values are the same: 1 values listed, 1 errors
+  ok      the same: table Hot Key: the sample has an error, so it cannot pass; its places go to people, and then the values are the same: 1 values listed, 1 errors
+  ok      the same: list of friends: the sample has an error, so it cannot pass; its places go to people, and then the values are the same: 1 values listed, 1 errors
+  ok      it is empty: APRS: the sample has an error, so it cannot pass; its places go to people, and then the values are the same: 1 values listed, 1 errors
+  ok      there is no such file: channel: the sample has an error, so it cannot pass; the other values are there: 0 values listed, 1 errors
+  ok      there is no such file: table 2Tone, Decode: the sample has an error, so it cannot pass; the other values are there: 0 values listed, 1 errors
+  ok      there is no such file: list of friends: the sample has an error, so it cannot pass; the other values are there: 0 values listed, 1 errors
 
-== Pictures that are set aside for a field (departure 18) ==
-    main: wanted-08-alias-37, Channel: Talk Around(Simplex); before OK: wanted-08-alias-entered-43
-  ok      main: just the ones that departure 18 names: 1
-  ok      second: just the ones that departure 18 names: 0
-  ok      control: just the ones that departure 18 names: 0
-  ok      opened-by-second: just the ones that departure 18 names: 0
-  ok      opened-by-control: just the ones that departure 18 names: 0
-    first-set-main: random-13-30, Channel: Talk Around(Simplex); before OK: random-13-entered-30
-  ok      first-set-main: just the ones that departure 18 names: 1
-  ok      first-set-second: just the ones that departure 18 names: 0
-  ok      first-set-control: just the ones that departure 18 names: 0
-  ok      first-set-main: line 3 of Digital Contact List 1 in edited-02: the picture counts, against the export
-  ok      first-set-second: line 3 of Digital Contact List 1 in edited-02: the picture counts, against the export
-  ok      first-set-control: line 3 of Digital Contact List 1 in edited-02: the picture counts, against the export
-  ok      random-13-30, the record as it is: the picture before OK counts
-  ok      random-13-30, the field has a text in the record: the picture counts
-  ok      random-13-30, the record names it under "other": the picture counts
-  ok      random-13-30, the record names it nowhere: the picture counts
-  ok      random-13-30, the step names it under "changed": the picture counts
-  ok      random-13-30, the step did not set it: the picture counts
-  ok      random-13-30, the step was made on another line: the picture counts
-  ok      random-13-30, a later step in the same window did not set it: the picture before OK counts
-  ok      random-13-30, a later step set it, and shows it without the tick: the picture counts
-  ok      random-13-30, there is no picture before OK: the picture counts
-  ok      random-13-30, the picture before OK shows the same: the picture counts
-  ok      random-13-30, the picture before OK cannot be read there: people read it: the picture before OK counts
+== First pictures, as the third plan has them ==
+No open sample was made with every point of that plan, so two were built from open samples: random-23, with every window and every kind of table, and wanted-16-every-second, with sixteen records in one 5Tone window. Their pictures got the names, and their records the list.
+  ok      random-23, 93 first pictures: the table is made without --older, no error, and it has the values of the sample as it was: exit codes 0 and 0; []
+  ok      wanted-16-every-second, 20 first pictures: the table is made without --older, no error, and it has the values of the sample as it was: exit codes 0 and 0; []
+  ok      a picture of the list is not in the folder: an error of the sample, exit code 3; the other values are there: 1 errors
+  ok      a picture of the folder is not in the list: an error of the sample, exit code 3; the other values are there: 3 errors
+  ok      one picture more in the folder: an error of the sample, exit code 3; the other values are there: 1 errors
+  ok      one picture twice in the list: an error of the sample, exit code 3; the other values are there: 1 errors
+  ok      a gap in the numbers: an error of the sample, exit code 3; the other values are there: 2 errors
+  ok      no list in the record: an error of the sample, exit code 3; the other values are there: 1 errors
+  ok      an empty list: an error of the sample, exit code 3; the other values are there: 180 errors
+  ok      the list is no list: an error of the sample, exit code 3; the other values are there: 180 errors
+  ok      an entry without its window: an error of the sample, exit code 3; the other values are there: 4 errors
+  ok      a picture named in another way: an error of the sample, exit code 3; the other values are there: 4 errors
+  ok      the title is that of another line: an error of the sample, exit code 3; the other values are there: 1 errors
+  ok      the file of a picture is cut off: an error of the sample, exit code 3; the other values are there: 1 errors
+  ok      two entries exchanged: an error of the sample, exit code 3; the other values are there: 1 errors
+  ok      a window that was opened again and has no first picture: an error of the sample, exit code 3; the other values are there: 1 errors
+  ok      a line of AM Air without its picture: an error of the sample, exit code 3; the other values are there: 1 errors
+  ok      a window that no open sample has: an error of the sample, exit code 3; the other values are there: 2 errors
+  ok      the first picture shows another tick than the export: the picture counts, and the difference is listed: exit code 0, 0 errors, 0 to look at
+  ok      a picture that is not in the list, taken later in the same window, shows another tick: it is not looked at: exit code 0, 0 errors, 0 to look at
+  ok      a later entry of the same opened window shows another tick: the first one counts, and the other is noted: exit code 0, 0 errors, 1 to look at
+  ok      the window was opened once more and shows another tick: no value can agree with both, an error: exit code 3, 1 errors, 0 to look at; channel/, line 1, Channel: Work Alone: another picture (random-23-first-031) shows something else
+  ok      it was opened once more and shows the same: no error: exit code 0, 0 errors, 0 to look at
+
+== Two readings of every value, and a third look ==
+The second reading is made here from what the script reads, and then altered: one value of each kind.
+  ok      a second reading of every value that says the same: the table is made: 2366 values
+  ok      the check of that table with a decoder without a mistake: passed, and the report says that no value was read only once
+  ok      no second reading: an exit code of its own, 4, and the form for the second reader has every value and gives none: exit code 4, 2366 lines
+  ok      the check refuses that table: exit code 2, nothing decoded
+  ok      with --unfinished it goes on, but the result is not passed
+  ok      a text, read differently: exit code 1, and the form for a third look has just this value, without the readings: exit code 1
+  ok      a number, read differently: exit code 1, and the form for a third look has just this value, without the readings: exit code 1
+  ok      a tick, read differently: exit code 1, and the form for a third look has just this value, without the readings: exit code 1
+  ok      a tick that is not there, read differently: exit code 1, and the form for a third look has just this value, without the readings: exit code 1
+  ok      a choice, read differently: exit code 1, and the form for a third look has just this value, without the readings: exit code 1
+  ok      something in an empty box, read differently: exit code 1, and the form for a third look has just this value, without the readings: exit code 1
+  ok      an empty box, read differently: exit code 1, and the form for a third look has just this value, without the readings: exit code 1
+  ok      nothing where the window has a box, read differently: exit code 1, and the form for a third look has just this value, without the readings: exit code 1
+  ok      a friend, read differently: exit code 1, and the form for a third look has just this value, without the readings: exit code 1
+  ok      a friend more than the script sees, read differently: exit code 1, and the form for a third look has just this value, without the readings: exit code 1
+  ok      a cell of a table, read differently: exit code 1, and the form for a third look has just this value, without the readings: exit code 1
+  ok      the second reader leaves a line empty: exit code 4, and the form has that value: exit code 4
+  ok      the third look agrees with the script: the table is made, with that value: exit code 0
+  ok      the third look agrees with the second reading: the table is made, with that value, and the rule is listed as another one: exit code 0
+  ok      the third look agrees with neither: exit code 1: exit code 1
+  ok      the second reader cannot read it: exit code 1, for a third look: exit code 1
+  ok      the second reader cannot read it, the third look agrees with the script: the table is made: exit code 0
+  ok      both readings are the same, and a third look says something else: exit code 1: exit code 1
+  ok      a line that was read from another picture of this name: not used, exit code 4
+  ok      a line that no value of the table needs: listed, and nothing else
+  ok      the script cannot read a value, the second reader can: exit code 1, for a third look: exit code 1
+  ok      and the third look agrees with the second reader: the table is made, the same as before: exit code 0
+  ok      and the third look says something else: exit code 1: exit code 1
+  ok      neither can read it: one third look is only one reading, exit code 1: exit code 1
+  ok      neither can read it, but two others can: the table is made: exit code 0
+  ok      nobody has read it but the script, which cannot: exit code 4: exit code 4
+  ok      texts that are wider than their box: the part that is seen, with (cut) behind it, or the whole text; no other text, and no shorter part: 2 texts in 2 fields; []
+  ok      an empty list to choose from that is greyed out is (greyed), not (empty), and the other way round
+  ok      a place where the window has no box is (not shown), and no other place is
+  ok      a box with several lines: (new line) between them; with other letters, or a space more in a line, it is another text
+  ok      the text for the second reader has every mark and every window that the form can have
+  ok      a text that looks like a mark has a backslash in front, and is read as the text
+
+== Talk Around(Simplex), by the table of the third plan ==
+  ok      added-tick-main: every box is expected as that table says, and those without a picture are listed as told by this rule: seen Off/Off: 23, seen Off/On: 7, seen On/Off: 198, seen On/On: 14, told Off/Off: 347, told Off/On: 284, told On/Off: 404, told On/On: 380
+  ok      added-tick-second: every box is expected as that table says, and those without a picture are listed as told by this rule: seen Off/Off: 23, seen Off/On: 7, seen On/Off: 123, seen On/On: 13, told Off/Off: 339, told Off/On: 284, told On/Off: 397, told On/On: 380
+  ok      added-tick-control: every box is expected as that table says, and those without a picture are listed as told by this rule: seen Off/Off: 23, seen Off/On: 7, seen On/Off: 123, seen On/On: 13, told Off/Off: 339, told Off/On: 284, told On/Off: 397, told On/On: 380
+  ok      added-wanted3-main: every box is expected as that table says, and those without a picture are listed as told by this rule: seen Off/Off: 557, seen Off/On: 395, seen On/Off: 81, seen On/On: 87, told Off/Off: 68
+  ok      all four pairs of cells have pictures
+
+== Records that were copied and inserted ==
+  ok      8 samples: every cell is expected as the export has it
+  ok      channels without a contact are among them, and that is expected: 7 channels in 2 samples
+  ok      one of them was opened again, wanted-08-e, line 2: its button is empty in the picture
+  No open sample has a channel that lost its contact because another one was inserted in front of it; the notes on the second set tell of it.
+  ok      the button beside Contact in the window shows what the export has, or nothing: 667 pictures of the main build
+    decoder and CPS differ: Channel: Band Width: another value
+    decoder and CPS differ: Channel: Color Code: another value
+    decoder and CPS differ: Channel: Optional Signal: another value
+    decoder and CPS differ: Channel: Squelch Mode: another value
+    decoder and CPS differ: Channel: Talk Around(Simplex): another value
+
+== One bad sample among good ones ==
+  ok      three samples and a decoder without a mistake: passed
+  ok      the table has no values for it: not passed, and the two others are compared: exit code 1
+  ok      the table names an error of it: not passed, and the two others are compared: exit code 1
+  ok      one of its values has no source and no reason: not passed, and the two others are compared: exit code 1
+  ok      one of its values is not read, and the check goes on by --unfinished: not passed, and the two others are compared: exit code 1
+  ok      one of its values has a form that no table has: not passed, and the two others are compared: exit code 1
+  ok      one of its values is another one: not passed, and the two others are compared: exit code 1
+  ok      the decoder ends with an error: not passed, and the two others are compared: exit code 1
+  ok      the decoder is killed: not passed, and the two others are compared: exit code 1
+  ok      the process of the check is killed: not passed, and the two others are compared: exit code 1
+  ok      the output is cut off: not passed, and the two others are compared: exit code 1
+  ok      a list of the output has another form: not passed, and the two others are compared: exit code 1
+  ok      a line of the output has another form: not passed, and the two others are compared: exit code 1
+  ok      a value with no source in an open sample from before the third plan: passed, as the first plan says, and it is listed with its number: exit code 0
+  ok      the same in a sample that has to meet the third plan: not passed: exit code 1
+  ok      a table that does not say how often its pictures were read is refused
+  ok      a value of a Channel VFO that a rule tells does not help a field to its two different values, and is counted by itself
+  ok      the record of one is no JSON: the table is made with the two others, exit code 3
+  ok      and the check with that table: not passed, two of three samples without an error
+  ok      a process of the table ends in the middle of its work: only that sample is without a result
+  ok      a process of the check ends in the middle of its work: only that sample is without a result
+
+== Long lists ==
+The decoder of the bundle does not know all of them. So the answer without a mistake, made from the table, is given for each file; the check gets it as it gets every other one.
+  ok      added-long-main: 15 long lists, every line and every cell of the export is in the table: lines without a contact in long-070013-edited
+  ok      added-long-main: the check passes with the right answers, 46072093 values compared, 0 wrong
+    166 seconds; the largest process of this test so far had 1233 MB, so the check and the decoder have less than 2667 MB together
+  ok      less than 6 GB
+  ok      one digit of one DMR ID changed in the last thousand lines of a long list (long-070013-edited): not passed, and that line is named: exit code 1, 2 wrong values
+  ok      one digit of one DMR ID changed in the last thousand lines of a long list (long-100003-filled): not passed, and that line is named: exit code 1, 2 wrong values
+  ok      one digit of one DMR ID changed in the last thousand lines of a long list (long-500000): not passed, and that line is named: exit code 1, 2 wrong values
+  ok      a line of a long list one number further, into the gap or behind the end (long-070013-edited): not passed: 2 wrong values
+  ok      the last line of a long list missing (long-070013-edited): not passed: 2 wrong values
+  ok      two lines in the middle exchanged (long-070013-edited): not passed: 32 wrong values
+  ok      added-wanted3-main: 3 long lists, every line and every cell of the export is in the table: lines without a contact in wanted3-01-c
+  ok      added-wanted3-main: the check passes with the right answers, 18197287 values compared, 0 wrong
+    63 seconds; the largest process of this test so far had 1256 MB, so the check and the decoder have less than 2713 MB together
+  ok      less than 6 GB
+  ok      friends in far lines of long lists, read from their pictures: 25 friends in 3 samples, up to line 500000
+  ok      one box of Talk Around(Simplex) turned over in a channel with Reverse On (wanted3-02-ad12-both, line 1): not passed, and that box is named: exit code 1, before 0
+  ok      one box of Talk Around(Simplex) turned over in a channel with Reverse Off (wanted3-02-ad12-encode, line 1): not passed, and that box is named: exit code 1, before 0
+  ok      there was a channel of both kinds
+  ok      one digit of the DMR ID of a friend changed (wanted3-01-a): not passed
 
 == Conditions for "unknown" that need more than the cells of one line ==
   ok      two factors give another number of feet for 88 numbers of metres up to 30000, and of metres for 189 numbers of feet up to 9999, as the layout says
   ok      the feet that were typed are known only if they were typed as feet: [123, None, 1000, None, None]
-  ok      "unknown" for Call Type of an All Call behind a missing line (edited-02): accepted: exit code 0
-  ok      "unknown" for its TG/DMR ID (edited-02): accepted: exit code 0
+  ok      "unknown" for Call Type of an All Call behind a missing line (edited-02): accepted: exit code 1
+  ok      "unknown" for its TG/DMR ID (edited-02): accepted: exit code 1
   ok      "unknown" for Call Type of an All Call, no line missing in front (random-05): a wrong value: exit code 1
   ok      "unknown" for its TG/DMR ID, no line missing in front (random-05): a wrong value: exit code 1
   ok      "unknown" for Call Type of another contact behind the missing line (edited-02): a wrong value: exit code 1
-  ok      "unknown" for Radius in feet, the factors give two numbers (random-15): accepted: exit code 0
+  ok      "unknown" for Radius in feet, the factors give two numbers (random-15): accepted: exit code 1
   ok      "unknown" for Radius in feet, they give the same number (random-15): a wrong value: exit code 1
   ok      "unknown" for Radius in metres (random-15): a wrong value: exit code 1
   ok      "unknown" for Radius, and the unit is not known (random-15): a wrong value: exit code 1
   ok      "unknown" for altitude in metres, typed in metres (random-15): a wrong value: exit code 1
-  ok      "unknown" for altitude in metres, 625 feet typed before (random-15): accepted: exit code 0
-  ok      "unknown" for altitude in metres, 812 feet typed before (random-15): accepted: exit code 0
+  ok      "unknown" for altitude in metres, 625 feet typed before (random-15): accepted: exit code 1
+  ok      "unknown" for altitude in metres, 812 feet typed before (random-15): accepted: exit code 1
   ok      "unknown" for altitude in metres, 1000 feet typed before (random-15): a wrong value: exit code 1
   ok      "unknown" for altitude in feet, 625 typed (random-15): a wrong value: exit code 1
   ok      "unknown" for frequency of an AM Air line, four decimals in the window (random-15): a wrong value: exit code 1
   ok      "unknown" for the same, a fifth decimal in the window (random-15): accepted: exit code 1
 
 == Files and folders that are not as they should be ==
-  ok      the check of this one sample, strict: it ends, and has a report: 0 wrong values
+  ok      the check of this one sample, strict: it ends, and has a report: 72 wrong values
   ok      the two baselines beside the samples: the same result as without
   ok      another kind of file beside them: the same result as without
   ok      an .rdt file that the table does not name: nothing is decoded, no report, exit code 2
@@ -688,9 +707,13 @@ Sample random-23 of the first set, by itself, made as a held-back sample is made
   ok      one bit of the file is changed: nothing is decoded, no report, exit code 2
   ok      the table is damaged, no lines of samples: exit code 2, no report
   ok      the table is damaged, the first line gone: exit code 2, no report
+  ok      the table is damaged, the last line gone: exit code 2, no report
   ok      the table is damaged, cut off in the last line: exit code 2, no report
+  ok      the table is damaged, one digit in the lines of a list changed: exit code 2, no report
   ok      the table is damaged, the rows of a list gone: exit code 2, no report
   ok      a table that was made with --open is refused without it
+  ok      a table with a value that nobody has read is refused
+  ok      --look: no decoder is run, and there is no report
   ok      the check with relative paths: the same result
   ok      the table with relative paths: the same
   ok      a sample whose name begins with "fresh-": the same table
@@ -698,40 +721,40 @@ Sample random-23 of the first set, by itself, made as a held-back sample is made
   ok      another number of samples than --count: exit code 2
   ok      a reading of a picture of the same name in another build: it is not used, and that is listed
   ok      a reading that nobody needs, a line with headings, a name with .png: they stop nothing: 1 not used
-  ok      no export of 2ToneEncode: the table is made, and the check ends with a result without another wrong value: 0 values for people, 1 troubles noted
-  ok      no export of 5ToneEncode: the table is made, and the check ends with a result without another wrong value: 0 values for people, 1 troubles noted
-  ok      no export of AESEncryptionCode: the table is made, and the check ends with a result without another wrong value: 0 values for people, 1 troubles noted
-  ok      no export of AMAir: the table is made, and the check ends with a result without another wrong value: 0 values for people, 1 troubles noted
-  ok      no export of APRS: the table is made, and the check ends with a result without another wrong value: 0 values for people, 1 troubles noted
-  ok      no export of ARC4EncryptionCode: the table is made, and the check ends with a result without another wrong value: 0 values for people, 1 troubles noted
-  ok      no export of AnalogAddressBook: the table is made, and the check ends with a result without another wrong value: 0 values for people, 1 troubles noted
-  ok      no export of AutoRepeaterOffsetFrequencys: the table is made, and the check ends with a result without another wrong value: 0 values for people, 1 troubles noted
-  ok      no export of Channel: the table is made, and the check ends with a result without another wrong value: 0 values for people, 1 troubles noted
-  ok      no export of ContactTalkGroups: the table is made, and the check ends with a result without another wrong value: 40 values for people, 1 troubles noted
-  ok      no export of DTMFEncode: the table is made, and the check ends with a result without another wrong value: 0 values for people, 1 troubles noted
-  ok      no export of DigitalContactList: the table is made, and the check ends with a result without another wrong value: 0 values for people, 1 troubles noted
-  ok      no export of FM: the table is made, and the check ends with a result without another wrong value: 0 values for people, 1 troubles noted
-  ok      no export of GPSRoaming: the table is made, and the check ends with a result without another wrong value: 0 values for people, 1 troubles noted
-  ok      no export of HotKey_HotKey: the table is made, and the check ends with a result without another wrong value: 0 values for people, 1 troubles noted
-  ok      no export of HotKey_QuickCall: the table is made, and the check ends with a result without another wrong value: 0 values for people, 1 troubles noted
-  ok      no export of HotKey_State: the table is made, and the check ends with a result without another wrong value: 0 values for people, 1 troubles noted
-  ok      no export of PrefabricatedSMS: the table is made, and the check ends with a result without another wrong value: 0 values for people, 1 troubles noted
-  ok      no export of RadioIDList: the table is made, and the check ends with a result without another wrong value: 0 values for people, 1 troubles noted
-  ok      no export of ReceiveGroupCallList: the table is made, and the check ends with a result without another wrong value: 0 values for people, 1 troubles noted
-  ok      no export of RoamingChannel: the table is made, and the check ends with a result without another wrong value: 0 values for people, 1 troubles noted
-  ok      no export of RoamingZone: the table is made, and the check ends with a result without another wrong value: 0 values for people, 1 troubles noted
-  ok      no export of ScanList: the table is made, and the check ends with a result without another wrong value: 0 values for people, 1 troubles noted
-  ok      no export of Zone: the table is made, and the check ends with a result without another wrong value: 3 values for people, 1 troubles noted
-  ok      no export of any list: the table is made, and the check ends with a result without another wrong value: 43 values for people, 24 troubles noted
-  ok      the export of Zone is cut off: the table is made, and the check ends with a result without another wrong value: 3 values for people, 2 troubles noted
-  ok      the file of the export of Zone is empty: the table is made, and the check ends with a result without another wrong value: 3 values for people, 2 troubles noted
-  ok      no line in the exports of Zone, DTMFEncode and RoamingChannel: the table is made, and the check ends with a result: 161 more wrong values, as Other: Priority Zone A; 3 values for people, 0 troubles noted
-  ok      no line in any export: the table is made, and the check ends with a result: 499 more wrong values, as AM/FM: AM Work Channel; 43 values for people, 0 troubles noted
-  ok      windows were opened whose lines are gone: the table is made, and the check ends with a result: 20 more wrong values, as APRS: Report Channel 8; 0 values for people, 0 troubles noted
-  ok      the record has no texts, no "same" and no "other": the table is made, and the check ends with a result without another wrong value: 0 values for people, 0 troubles noted
-  ok      the record names a window that no open sample has: the table is made, and the check ends with a result without another wrong value: 0 values for people, 1 troubles noted
-  ok      the record names no window that was opened again: the table is made, and the check ends with a result without another wrong value: 0 values for people, 23 troubles noted
-  ok      no picture at all: the table is made, and the check ends with a result without another wrong value: 0 values for people, 93 troubles noted
+  ok      no export of 2ToneEncode: the table is made, and the check ends with "not passed" without another wrong value: 0 values for people, 1 errors of the sample
+  ok      no export of 5ToneEncode: the table is made, and the check ends with "not passed" without another wrong value: 0 values for people, 1 errors of the sample
+  ok      no export of AESEncryptionCode: the table is made, and the check ends with "not passed" without another wrong value: 0 values for people, 1 errors of the sample
+  ok      no export of AMAir: the table is made, and the check ends with "not passed" without another wrong value: 0 values for people, 1 errors of the sample
+  ok      no export of APRS: the table is made, and the check ends with "not passed" without another wrong value: 0 values for people, 1 errors of the sample
+  ok      no export of ARC4EncryptionCode: the table is made, and the check ends with "not passed" without another wrong value: 0 values for people, 1 errors of the sample
+  ok      no export of AnalogAddressBook: the table is made, and the check ends with "not passed" without another wrong value: 0 values for people, 1 errors of the sample
+  ok      no export of AutoRepeaterOffsetFrequencys: the table is made, and the check ends with "not passed" without another wrong value: 0 values for people, 1 errors of the sample
+  ok      no export of Channel: the table is made, and the check ends with "not passed" without another wrong value: 0 values for people, 1 errors of the sample
+  ok      no export of ContactTalkGroups: the table is made, and the check ends with "not passed" without another wrong value: 40 values for people, 1 errors of the sample
+  ok      no export of DTMFEncode: the table is made, and the check ends with "not passed" without another wrong value: 0 values for people, 1 errors of the sample
+  ok      no export of DigitalContactList: the table is made, and the check ends with "not passed" without another wrong value: 0 values for people, 1 errors of the sample
+  ok      no export of FM: the table is made, and the check ends with "not passed" without another wrong value: 0 values for people, 1 errors of the sample
+  ok      no export of GPSRoaming: the table is made, and the check ends with "not passed" without another wrong value: 0 values for people, 1 errors of the sample
+  ok      no export of HotKey_HotKey: the table is made, and the check ends with "not passed" without another wrong value: 0 values for people, 1 errors of the sample
+  ok      no export of HotKey_QuickCall: the table is made, and the check ends with "not passed" without another wrong value: 0 values for people, 1 errors of the sample
+  ok      no export of HotKey_State: the table is made, and the check ends with "not passed" without another wrong value: 0 values for people, 1 errors of the sample
+  ok      no export of PrefabricatedSMS: the table is made, and the check ends with "not passed" without another wrong value: 0 values for people, 1 errors of the sample
+  ok      no export of RadioIDList: the table is made, and the check ends with "not passed" without another wrong value: 0 values for people, 1 errors of the sample
+  ok      no export of ReceiveGroupCallList: the table is made, and the check ends with "not passed" without another wrong value: 0 values for people, 1 errors of the sample
+  ok      no export of RoamingChannel: the table is made, and the check ends with "not passed" without another wrong value: 0 values for people, 1 errors of the sample
+  ok      no export of RoamingZone: the table is made, and the check ends with "not passed" without another wrong value: 0 values for people, 1 errors of the sample
+  ok      no export of ScanList: the table is made, and the check ends with "not passed" without another wrong value: 0 values for people, 1 errors of the sample
+  ok      no export of Zone: the table is made, and the check ends with "not passed" without another wrong value: 2 values for people, 1 errors of the sample
+  ok      no export of any list: the table is made, and the check ends with "not passed" without another wrong value: 42 values for people, 24 errors of the sample
+  ok      the export of Zone is cut off: the table is made, and the check ends with "not passed" without another wrong value: 2 values for people, 2 errors of the sample
+  ok      the file of the export of Zone is empty: the table is made, and the check ends with "not passed" without another wrong value: 2 values for people, 2 errors of the sample
+  ok      no line in the exports of Zone, DTMFEncode and RoamingChannel: the table is made, and the check ends with "not passed": 161 more wrong values, as Other: Priority Zone A; 2 values for people, 0 errors of the sample
+  ok      no line in any export: the table is made, and the check ends with "not passed": 499 more wrong values, as AM/FM: AM Work Channel; 42 values for people, 0 errors of the sample
+  ok      windows were opened whose lines are gone: the table is made, and the check ends with "not passed": 20 more wrong values, as APRS: Report Channel 8; 0 values for people, 0 errors of the sample
+  ok      the record has no texts, no "same" and no "other": the table is made, and the check ends with "not passed" without another wrong value: 0 values for people, 0 errors of the sample
+  ok      the record names a window that no open sample has: the table is made, and the check ends with "not passed" without another wrong value: 0 values for people, 1 errors of the sample
+  ok      the record names no window that was opened again: the table is made, and the check ends with "not passed" without another wrong value: 0 values for people, 13 errors of the sample
+  ok      no picture at all: the table is made, and the check ends with "not passed" without another wrong value: 0 values for people, 92 errors of the sample
 
 == Samples mixed with each other, and damaged at random ==
   ok      60 of them: none stops the script
@@ -749,15 +772,17 @@ Sample random-23 of the first set, by itself, made as a held-back sample is made
   ok      the cell is expected as the export has it
 
 == The table of expected values ==
-  ok      a picture that the script cannot read: it is listed, and there is no table
-  ok      one table of readings is refused
-  ok      a value that only one has read: it is listed, and there is no table
-  ok      two readings that differ: listed, no table
-  ok      a third reading that agrees with neither: listed, no table
+  ok      a picture that the script cannot read: it is listed, and the table is not finished
+  ok      one table of readings is not enough: the same
+  ok      the check refuses a table that is not finished: exit code 2, nothing decoded
+  ok      a value that only one has read: it is listed, and the table is not finished
+  ok      two readings that differ: listed, and the table is not finished
+  ok      a third reading that agrees with neither: listed, and the table is not finished
   ok      a third reading that agrees with one: the table is made
   ok      two equal readings: the table is made
-  ok      a reading that differs from what the script read: listed, no table
+  ok      a reading that differs from what the script read: listed, and the table is not finished
   ok      a sample missing: no table
   All of this was done in a folder that has exports, records and pictures only: no .rdt file, no layout, no decoder.
 
+Sets on which the check does not pass, because the decoder and the CPS differ: main, opened-by-second, opened-by-control, added-tick/main, added-tick/second, added-tick/control, added-long/main, added-long/second, added-long/control, added-wanted3/main, first-set/main, first-set/second, first-set/control
 0 tests failed

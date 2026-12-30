@@ -2,17 +2,17 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 The RadioFoundry Authors
 # bundle_held_back.py <key.pem> <samples folder> <folder with untouched.json> <TASK.md> <new folder> <new folder for the files> [--first | --rehearsal | --open NAME ...]
-# Puts together what the table of expected values is made from: exports, records and pictures of the third set of held-back samples (plan 3), the texts, and the script that makes the table. The .rdt files go into the other folder, never into the bundle.
+# Puts together what the table of expected values is made from: exports, records and pictures of the third set of held-back samples (plan 3), the texts, and the script that makes the table with its data. The .rdt files go into the other folder, never into the bundle.
 # It refuses to decrypt anything before the tag of the frozen layout is on GitHub. --first: the same with the first set, which is open now, to try it. --rehearsal: with the open samples rehearsal3-*. --open: with these open samples.
 import collections,concurrent.futures as cf,csv,hashlib,io,os,pathlib,re,shutil,subprocess,sys,tarfile,tempfile
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import bundle as B
-P,REPO=B.P,B.REPO; ALL=('main','second','control'); TEXTS=['plan.md','plan-3.md','sources.md','survey.md','survey-notes.md','bundle-notes.md','deviations.md','check-rules.md','expect.py','expect-letters.json']; TAG=f'{P}-layout-frozen-3'
+P,REPO=B.P,B.REPO; ALL=('main','second','control'); TEXTS=['plan.md','plan-3.md','sources.md','survey.md','survey-notes.md','bundle-notes.md','deviations.md','check-rules.md','expect.py','expect-letters.json','expect-rules.json']; TAG=f'{P}-layout-frozen-3'
 H=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
 def frozen():
     """the tag has to be signed, public, and the same here"""
     far=subprocess.run(['git','-C',REPO,'ls-remote','origin',f'refs/tags/{TAG}'],check=True,capture_output=True,text=True).stdout.split(); here=subprocess.run(['git','-C',REPO,'rev-parse',f'refs/tags/{TAG}'],capture_output=True,text=True).stdout.strip()
     if not far or far[0]!=here or subprocess.run(['git','-C',REPO,'tag','-v',TAG],capture_output=True).returncode: raise SystemExit('the layout is not frozen: no signed public tag '+TAG)
-    for f in ('layout.json','layout.md','decode.py','output.md','check.py','expect.py','expect-letters.json','check-rules.md','plan-3.md'):
+    for f in ('layout.json','layout.md','decode.py','output.md','check.py','expect.py','expect-letters.json','expect-rules.json','check-rules.md','plan-3.md','reading.md','read.py','read-letters.json','container/held_back.sh','container/bundle_held_back.py','container/bundle_readings.py','container/box.sh'):
         if subprocess.run(['git','-C',REPO,'show',f'{TAG}:{P}-{f}'],check=True,capture_output=True).stdout!=(REPO/f'{P}-{f}').read_bytes(): raise SystemExit(f'{f} is not the frozen one')
 def opened(a,key,tmp):
     to=tmp/(a.parent.name+'-'+a.name+'.tar'); subprocess.run(['openssl','cms','-decrypt','-binary','-inform','DER','-inkey',key,'-in',a/'samples.tar.cms','-out',to],check=True,capture_output=True)

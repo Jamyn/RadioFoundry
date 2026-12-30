@@ -4,35 +4,51 @@
 """Compares what the decoder says about .rdt files with a table of expected values.
 
   anytone-rdt-d578uv-check.py EXPECTED.jsonl SAMPLES LAYOUT.json DECODE.py REPORT.txt DIFFERENCES.txt [--open] [--jobs N]
+  anytone-rdt-d578uv-check.py --look EXPECTED.jsonl SAMPLES LAYOUT.json DECODE.py REPORT.txt DIFFERENCES.txt [--open] [--jobs N]
 
 EXPECTED.jsonl is what anytone-rdt-d578uv-expect.py makes, SAMPLES a folder with
-one NAME.rdt for each sample of the table. The rules are in
-anytone-rdt-d578uv-check-rules.md. REPORT.txt can be published: it has names of
-samples, fields and lists, places and numbers, but no values. DIFFERENCES.txt
-has the values that differ, and can't.
+one NAME.rdt for each sample of the table; one run and one report for each
+build. The rules are in anytone-rdt-d578uv-check-rules.md. REPORT.txt can be
+published: it has names of samples, fields and lists, places and numbers, but
+no values. DIFFERENCES.txt has the values that differ, and can't.
 
 Exit code: 0 passed, 1 not passed, 2 the check could not be made. Files and table
 are looked at first: if a file is missing, isn't the one of its record or isn't
-in the table, or if the table can't be used, the script says so and ends with 2
-before the decoder has run once, and there is no report. The two baselines and
-files that are no .rdt files may lie in SAMPLES; they are left alone.
---open: for open samples, whose table may have values that nobody has read, and
-which may be a part of the folder. --jobs: how many processes, 3 if not given.
+in the table, if the table isn't whole, or if pictures still have to be read, the
+script says so and ends with 2 before the decoder has run once, and there is no
+report. The same if a value of a picture was read only once. What is wrong with one sample or one value only, in the table or in the
+output of the decoder, doesn't stop the others, and the result is "not passed".
+The two baselines and files that are no .rdt files may lie in SAMPLES; they are
+left alone. --look: all of that and nothing more: no decoder is run, and there
+is no report. --unfinished: goes on although pictures still have to be read; the
+other values are compared, and the result is "not passed". --open: for open
+samples; the folder may have more files than the table, and the table values that
+nobody has read, but then it isn't passed. --older: for a table of samples that
+were made without a list of first pictures; the third set has none. They passed
+if every sample is read and no value is wrong, as the first plan says: values
+with nothing to compare them with are listed with their number and stop nothing.
+--jobs: how many processes, 3 if not given, and not more. Samples with long
+lists are done one at a time.
 """
+import bisect
 import collections
 import fractions
 import hashlib
 import json
+import marshal
 import math
 import multiprocessing
+import multiprocessing.connection
 import os
+import pickle
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SECONDS = 300                                   # for one file
+SECONDS = 600                                   # for one file, and one more for every 10,000 bytes of it
 JOBS = 3
 BASELINES = ('baseline-new', 'baseline-filled')
 
@@ -41,6 +57,12 @@ MEMBERS = ('Zone', 'ScanList', 'ReceiveGroupCallList', 'RoamingZone')
 WITHOUT_EXPORT = ('5Tone information', 'Friend List', 'Encryption Code', '2Tone decode')
 TABLES = ('APRS', 'GPSRoaming', 'HotKey_QuickCall', 'AES Encryption Code', 'ARC4 Encryption Code')
 NOT_SPELLED = 'Commercial Mode 000013'          # the survey breaks the line in the middle of this name
+HEAVY = 4_000_000                               # bytes of lines: such samples are done one at a time
+VALUES, PLACES = 1000, 200                      # so many different values are counted, so many places are kept for the report
+VFO = ' (Channel VFO: as for the other channels)'
+PLAN_NAME = 'P'                                 # AM Air, name, in the export: taken out by the plan itself
+NUMBER = ', number of the line'                 # which of the lines a name stands for; the CPS only shows the name
+FIXED = {'5Tone information': 16, 'APRS': 1, 'GPSRoaming': 32, 'HotKey_HotKey': 24, 'HotKey_QuickCall': 4}     # "What can't be had"
 EMPTY = ('AESEncryptionCode', 'ARC4EncryptionCode')     # always exported without a line
 NO_TEXT = ('AES Encryption Code', 'ARC4 Encryption Code')
 
@@ -137,7 +159,8 @@ class Cells:
 
 
 def sha(path):
-    return hashlib.sha256(open(path, 'rb').read()).hexdigest()
+    with open(path, 'rb') as f:
+        return hashlib.file_digest(f, 'sha256').hexdigest()
 
 
 # ---------------------------------------------------------------- the decoder
@@ -151,11 +174,10 @@ def decode(decoder, layout, rdt, folder):
     work = tempfile.mkdtemp(dir=folder)
     src, out = os.path.join(work, 'file.rdt'), os.path.join(work, 'out.json')
     try:
-        with open(rdt, 'rb') as a, open(src, 'wb') as b:
-            b.write(a.read())
+        shutil.copyfile(rdt, src)
         try:
             p = subprocess.run([sys.executable, '-I', decoder, layout, src, out], cwd=work, stdin=subprocess.DEVNULL,
-                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=SECONDS)
+                               stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=SECONDS + os.path.getsize(src) // 10_000)
         except subprocess.TimeoutExpired:
             raise Broken('the decoder did not end')
         if p.returncode == 1 and p.stderr.startswith(b'refused: '):
@@ -164,13 +186,8 @@ def decode(decoder, layout, rdt, folder):
             raise Broken('the decoder ended with code %d' % p.returncode)
         if not os.path.exists(out):
             raise Broken('the decoder wrote nothing')
-        try:
-            d = json.loads(open(out, 'rb').read().decode('utf-8', 'surrogatepass'), object_pairs_hook=no_twins)
-        except (ValueError, RecursionError):
-            raise Broken('the output of the decoder is no JSON object')
-        if not isinstance(d, dict) or not all(isinstance(d.get(k), dict) for k in ('file', 'fields', 'lists', 'tables')):
-            raise Broken('the output of the decoder has another form')
-        return d
+        os.remove(src)
+        return read_output(out, folder)
     finally:
         for f in (src, out):
             if os.path.exists(f):
@@ -181,6 +198,17 @@ def decode(decoder, layout, rdt, folder):
             pass
 
 
+def read_output(path, folder):
+    try:
+        with open(path, encoding='utf-8', errors='surrogatepass', newline='') as f:
+            d = Text(f, folder).output()
+    except (ValueError, RecursionError):
+        raise Broken('the output of the decoder is no JSON object')
+    if not all(isinstance(d.get(k), dict) for k in ('file', 'fields', 'lists', 'tables')):
+        raise Broken('the output of the decoder has another form')
+    return d
+
+
 def no_twins(pairs):
     d = dict(pairs)
     if len(d) != len(pairs):
@@ -188,24 +216,169 @@ def no_twins(pairs):
     return d
 
 
+class Lines:
+    """The lines of a list, one after the other. A long list lies in a file, so that it isn't in the memory as a whole."""
+    PART = 1000
+
+    def __init__(self, folder):
+        self.folder, self.part, self.file, self.n = folder, [], None, 0
+
+    def add(self, line):
+        self.part.append(line)
+        self.n += 1
+        if len(self.part) == self.PART:
+            if self.file is None:
+                self.file = tempfile.TemporaryFile(dir=self.folder)
+            marshal.dump(self.part, self.file)
+            self.part = []
+
+    def __len__(self):
+        return self.n
+
+    def __iter__(self):
+        if self.file is not None:
+            self.file.seek(0)
+            for _ in range(self.n // self.PART):
+                yield from marshal.load(self.file)
+        yield from self.part
+
+
+class Text:
+    """Reads a JSON text piece by piece. Only the lines of the lists are taken apart here, all else by the json module."""
+    PIECE = 1 << 20
+
+    def __init__(self, f, folder):
+        self.f, self.folder, self.buffer, self.at, self.over = f, folder, '', 0, False
+        self.read = json.JSONDecoder(object_pairs_hook=no_twins).raw_decode
+
+    def more(self, n=PIECE):
+        if self.at > self.PIECE:
+            self.buffer, self.at = self.buffer[self.at:], 0
+        t = self.f.read(n)
+        self.over = not t
+        self.buffer += t
+
+    def next(self):
+        """The next sign that isn't a space, or '' at the end."""
+        while True:
+            while self.at < len(self.buffer) and self.buffer[self.at] in ' \t\r\n':
+                self.at += 1
+            if self.at < len(self.buffer):
+                return self.buffer[self.at]
+            if self.over:
+                return ''
+            self.more()
+
+    def take(self, signs):
+        c = self.next()
+        if not c or c not in signs:
+            raise ValueError('not %s' % signs)
+        self.at += 1
+        return c
+
+    def value(self):
+        self.next()
+        n = self.PIECE
+        while True:
+            try:
+                v, end = self.read(self.buffer, self.at)
+                if end < len(self.buffer) or self.over:
+                    self.at = end
+                    return v
+            except json.JSONDecodeError:
+                if self.over:
+                    raise
+            self.more(n)
+            n *= 2
+
+    def members(self, form):
+        """An object whose values form(key) reads."""
+        self.take('{')
+        d = {}
+        if self.next() == '}':
+            self.at += 1
+            return d
+        while True:
+            k = self.value()
+            if not isinstance(k, str) or k in d:
+                raise ValueError('a key twice, or none')
+            self.take(':')
+            d[k] = form(k)
+            if self.take(',}') == '}':
+                return d
+
+    def lines(self):
+        out = Lines(self.folder)
+        self.take('[')
+        if self.next() == ']':
+            self.at += 1
+            return out
+        while True:
+            out.add(self.value())
+            if self.take(',]') == ']':
+                return out
+
+    def output(self):
+        one = lambda k: self.lines() if k == 'lines' and self.next() == '[' else self.value()
+        many = lambda k: self.members(one) if self.next() == '{' else self.value()
+        d = self.members(lambda k: self.members(many) if k in ('lists', 'tables') and self.next() == '{' else self.value())
+        if self.next():
+            raise ValueError('more behind the end')
+        return d
+
+
 # ---------------------------------------------------------------- comparing
 
 class Result:
-    def __init__(self, name):
-        self.name = name
-        self.compared = collections.Counter()   # field -> values
-        self.values = collections.defaultdict(set)      # field -> hashes of the different values
-        self.wrong = []                         # (field, place, what, expected, decoder)
-        self.unknown = []                       # (field, place)
-        self.skipped = []                       # (field, place, reason)
-        self.notes = 0
+    """What the check says about one sample. Everything is counted; the places are kept for the report up to a number.
+    file: gets every value that differs."""
 
-    def good(self, field, value):
+    def __init__(self, name, file=None):
+        self.name, self.file = name, file
+        self.compared = collections.Counter()           # field -> values
+        self.values = collections.defaultdict(set)      # field -> hashes of the different values, not more than VALUES
+        self.told = collections.Counter()               # (field, case) -> compared values that a rule tells
+        self.wrong, self.unknown, self.skipped, self.open = {}, {}, {}, {}     # what -> [number, places]
+        self.errors, self.unread, self.notes = [], 0, 0
+
+    def good(self, field, value, case=None):
         self.compared[field] += 1
-        self.values[field].add(hashlib.sha256(json.dumps(value, ensure_ascii=True).encode()).digest()[:12])
+        v = self.values[field]
+        if len(v) < VALUES and not (case or '').endswith(VFO):       # no picture shows a VFO: it doesn't help a field to its two values
+            v.add(hashlib.sha256(json.dumps(value, ensure_ascii=True).encode()).digest()[:12])
+        if case is not None:
+            self.told[field, case] += 1
+
+    @staticmethod
+    def count(where, key, place, n=1):
+        x = where.setdefault(key, [0, []])
+        x[0] += n
+        if len(x[1]) < PLACES:
+            x[1].append(place)
 
     def bad(self, field, place, what, want=None, have=None):
-        self.wrong.append((field, place, what, want, have))
+        self.count(self.wrong, (field, what), place)
+        if self.file is not None:
+            self.file.write('\t'.join([self.name, field, place, what, json.dumps(want, ensure_ascii=False), json.dumps(have, ensure_ascii=False)]) + '\n')
+
+    def take(self, r):
+        """Adds what was compared in the sample r, which doesn't keep it: thousands of samples would need gigabytes for it."""
+        self.compared.update(r.compared)
+        self.told.update(r.told)
+        for f, v in r.values.items():
+            if len(self.values[f]) < VALUES:
+                self.values[f] |= v
+        r.compared = r.told = r.values = None
+
+    def skip(self, field, place, reason, n=1):
+        self.count(self.skipped, (reason, field), place, n)
+
+    def error(self, where, what):
+        self.errors.append((where, what))
+
+    def right(self, older=False):
+        """older: open samples from before the third plan, see the rules, "Values with nothing to compare them with"."""
+        return not self.wrong and not self.errors and (older or not self.open) and not self.unread
 
 
 def plain(v):
@@ -221,23 +394,38 @@ class Check:
     def __init__(self, unknown_when, choices, rows, result):
         self.when, self.choices, self.rows, self.r = unknown_when, choices, rows, result
 
-    def value(self, field, place, want, have, shown=None):
-        """One value. want: text, True/False, {"text", "lines"} or ["-", reason]. shown: tells whether a condition of the layout is met."""
+    def value(self, field, place, want, have, shown=(), case=None):
+        try:
+            self.one_value(field, place, want, have, shown, case)
+        except Exception as e:
+            self.r.bad(field, place, 'cannot be compared (%s)' % type(e).__name__, want, None)
+
+    def one_value(self, field, place, want, have, shown, case):
+        """One value. want: text, True/False, {"text", "lines"}, ["-", reason], ["!", case] where no picture and no rule that a picture
+        shows tells it, or ["?", picture] that nobody has read. shown: tells whether a condition of the layout is met; a list, or
+        a function that makes it. case: of the rule that tells the value, if it isn't seen."""
         r = self.r
+        if isinstance(want, list) and want[0] == '?':
+            r.unread += 1
+            return
         if isinstance(have, dict) and 'unknown' in have:
+            shown = list(shown() if callable(shown) else shown)
             if isinstance(want, dict) and want.get('gone'):
-                shown = list(shown or ()) + [MISSING]
-            if want == ['-', 'N10']:
-                shown = list(shown or ()) + [NO_KEY]
-            if any(self.met(c, shown) or any(isinstance(s, Cells) and s.meets(field, c) for s in shown or ()) for c in self.when.get(field, ())):
-                r.unknown.append((field, place))
+                shown.append(MISSING)
+            if isinstance(want, list) and want[2:] == ['key']:
+                shown.append(NO_KEY)
+            if any(self.met(c, shown) or any(isinstance(s, Cells) and s.meets(field, c) for s in shown) for c in self.when.get(field, ())):
+                r.count(r.unknown, field, place)
             else:
                 r.bad(field, place, 'unknown, but the layout does not name it, or nothing shows that its condition is met', want, have)
             return
         if isinstance(want, list):
-            if want[0] != '-':
-                raise Broken('the table has a value that nobody has read')
-            r.skipped.append((field, place, want[1]))
+            if want[0] == '-':
+                r.skip(field, place, want[1])
+            elif want[0] == '!':
+                r.count(r.open, (field, want[1]), place)
+            else:
+                raise ValueError('a value of another form in the table')
             return
         lines = named = None
         if isinstance(want, dict):
@@ -247,14 +435,14 @@ class Check:
             r.bad(field, place, 'another value', want, have)
             return
         if named and lines is None:
-            r.skipped.append((field, place, 'N11'))
+            r.skip(field + NUMBER, place, '4')
         elif lines is not None:
             k = have.get('line') if isinstance(have, dict) else None
             if lines and k not in lines or not lines and k is not None:
                 r.bad(field, place, 'another line', lines, have)
                 return
             if len(lines) > 1:
-                r.skipped.append((field, place, 'N3'))
+                r.skip(field + NUMBER, place, '4')
         elif isinstance(have, dict):
             c = self.choices.get(field)
             if c and want in c and have.get('choice') is not None and (
@@ -264,7 +452,7 @@ class Check:
             if 'line' in have:
                 r.bad(field, place, 'a line where there is none', want, have)
                 return
-        r.good(field, want)
+        r.good(field, want, case)
 
     @staticmethod
     def met(condition, shown):
@@ -293,58 +481,77 @@ class Check:
     # ---- one sample
 
     def sample(self, x, d):
+        """Every part by itself: an error in one doesn't stop the others."""
         r = self.r
-        f = d['file']
+        for where, what in x['errors']:
+            r.error(where, what)
+        n = d.get('notes')
+        r.notes = len(n) if isinstance(n, list) else 1
+        self.numbers = {}
+        self.part('file', self.header, x, d['file'])
+        self.part('fields', self.single, x, d['fields'])
+        gone = set(x.get('no_export', ()))                  # the CPS gave nothing to compare these lists with; an error of the sample
+        expected = set(x['exports']) | set(WITHOUT_EXPORT) | set(NO_TEXT) | gone - set(EMPTY)
+        self.names('lists', '', expected - set(TABLES), d['lists'])
+        self.names('tables', '', expected & set(TABLES), d['tables'])
+        for n in sorted(expected - gone):
+            t = (d['tables'] if n in TABLES else d['lists']).get(n)
+            if t is not None:
+                self.part('list ' + n, self.whole_list, x, n, t)
+
+    def part(self, what, how, *more):
+        try:
+            how(*more)
+        except Exception as e:                      # with the answer that perfect() makes from the same table there is none
+            self.r.bad(what, '', 'the output of the decoder has another form (%s)' % type(e).__name__)
+
+    def header(self, x, f):
+        r = self.r
         if 'bytes' in x:
             self.number('file: size', '', x['bytes'], f.get('bytes'))
         mode = f.get('frequency_mode') if isinstance(f.get('frequency_mode'), dict) else {}
         self.number('Frequency Mode: number', '', x['code'], mode.get('code'))
-        if x['mode'] == NOT_SPELLED:
-            r.skipped.append(('Frequency Mode', '', 'N11'))
-        else:
-            self.value('Frequency Mode', '', x['mode'], mode.get('name'))
+        self.value('Frequency Mode', '', ['!', 'how the CPS writes this name is not known'] if x['mode'] == NOT_SPELLED else x['mode'], mode.get('name'))
         if x.get('range') is not None:
             if mode.get('range') is None and 'range' in mode:
                 r.bad('Frequency Mode: range', '', 'not given', x['range'], None)
             else:
                 self.value('Frequency Mode: range', '', x['range'], mode.get('range'))
-        # fields that are there once
-        have = d['fields']
+
+    def single(self, x, have):
+        """Fields that are there once."""
         self.names('fields', '', x['fields'], have)
-        channels = {row[0] for row in self.exported_rows(x, 'Channel')}
-        zones = self.exported_rows(x, 'Zone')
+        no_zone = not self.exported_rows(x, 'Zone') and 'Zone' not in x.get('no_export', ())
         for k in sorted(x['fields']):
             if k in have:
-                shown = ([MISSING] if k in x['gone'] else []) + ([NO_ZONE] if not zones and 'Zone' not in x.get('no_export', ()) and k.startswith('Power-on: Startup Channel') else [])
+                shown = ([MISSING] if k in x['gone'] else []) + ([NO_ZONE] if no_zone and k.startswith('Power-on: Startup Channel') else [])
                 if k == 'APRS: Aprs Alt Data' and x['fields'].get('APRS: Aprs Alt Data unit') == 'Meter' and two_metres(x['feet']):
                     shown.append(TWO_METRES)
-                self.value(k, '', x['fields'][k], have[k], shown)
-        # lists and tables
-        gone = set(x.get('no_export', ()))                  # the CPS gave nothing to compare these lists with
-        expected = set(x['exports']) | set(WITHOUT_EXPORT) | set(NO_TEXT) | gone - set(EMPTY)
-        self.names('lists', '', expected - set(TABLES), d['lists'])
-        self.names('tables', '', expected & set(TABLES), d['tables'])
-        for n in sorted(expected):
-            t = (d['tables'] if n in TABLES else d['lists']).get(n)
-            if t is None:
-                continue
-            if n in gone:
-                r.skipped.append(('list ' + n, '', 'N15'))
-                continue
-            if not isinstance(t, dict) or not isinstance(t.get('lines'), list) or not all(isinstance(l, dict) for l in t['lines']):
-                r.bad('list ' + n, '', 'another form')
-                continue
-            if n == 'Friend List':
-                self.friends(x['friends'], t['lines'], x['friends_gone'])
-            elif n in x['exports']:
-                self.exported(x, n, t['lines'], channels, d)
-            else:
-                self.unexported(x, n, t['lines'])
-        n = d.get('notes')
-        r.notes = len(n) if isinstance(n, list) else 1
+                self.value(k, '', x['fields'][k], have[k], shown, x['told'].get(k))
+
+    def whole_list(self, x, n, t):
+        if not isinstance(t, dict) or not isinstance(t.get('lines'), Lines):
+            self.r.bad('list ' + n, '', 'another form')
+        elif n == 'Friend List':
+            self.friends(x, list(t['lines']))
+        elif n in x['exports']:
+            self.exported(x, n, t)
+        else:
+            self.unexported(x, n, t['lines'])
 
     def exported_rows(self, x, n):
         return self.rows[x['exports'][n]] if n in x['exports'] else []
+
+    def lines_of(self, x, n):
+        """The numbers of the lines of an exported list, going up."""
+        if n not in self.numbers:
+            self.numbers[n] = sorted(int(r[0]) for r in self.exported_rows(x, n))
+        return self.numbers[n]
+
+    def is_there(self, x, n, k):
+        L = self.lines_of(x, n)
+        i = bisect.bisect_left(L, k)
+        return i < len(L) and L[i] == k
 
     def number(self, field, place, want, have):
         if type(have) is not int or have != want:
@@ -359,96 +566,97 @@ class Check:
         for k in sorted(set(have) - set(want)):
             self.r.bad(k if what in ('fields', 'fields of the line') else 'list ' + k, place, 'not expected')
 
-    def places(self, n, want, lines):
-        """Number of records and their places; lines that both have."""
-        r, have = self.r, [l.get('line') for l in lines]
-        self.number(n + ': number of records', '', len(want), len(have))
-        if not all(type(k) is int for k in have) or have != sorted(set(have)):
-            r.bad(n + ': place', '', 'lines twice, not in order or without a number')
-        got = {k: l for k, l in zip(have, lines) if type(k) is int}
-        for k in want:
-            if k in got:
-                r.good(n + ': place', k)
+    def walk(self, n, want, lines, each):
+        """Number of records and their places; each(number, line) for every line that both have. want: numbers -> anything."""
+        r, field, before, order, left, found = self.r, n + ': place', -1, True, set(want), 0
+        for l in lines:
+            k = l.get('line') if isinstance(l, dict) else None
+            if type(k) is not int or k <= before:
+                order = False
+                if type(k) is not int:
+                    r.bad(n, '', 'a line without a number, or of another form')
+                    continue
+            before = k
+            if k in left:
+                left.remove(k)
+                r.good(field, k)
+                found += 1
+                try:
+                    each(k, l)
+                except Exception as e:
+                    r.bad(n, 'line %d' % k, 'the line has another form (%s)' % type(e).__name__)
             else:
-                r.bad(n + ': place', 'line %d' % k, 'record missing')
-        for k in sorted(set(got) - set(want)):
-            r.bad(n + ': place', 'line %d' % k, 'a record too many')
-        return got
+                r.bad(field, 'line %d' % k, 'a line twice' if k in want else 'a record too many')
+        self.number(n + ': number of records', '', len(want), len(lines))
+        if not order:
+            r.bad(field, '', 'lines twice, not in order or without a number')
+        for k in sorted(left):
+            r.bad(field, 'line %d' % k, 'record missing')
 
-    def exported(self, x, n, lines, channels, d):
-        r, rows = self.r, self.rows[x['exports'][n]]
+    def exported(self, x, n, t):
+        rows = self.exported_rows(x, n)
         whole = n in ('APRS', 'GPSRoaming')
-        want = {(i + 1 if whole else int(row[0])): row for i, row in enumerate(rows)}
-        got = self.places(n, list(want), lines)
-        header = (d['tables'] if n in TABLES else d['lists'])[n].get('header')
-        other = set(x['not_cells'].get(n, ()))
-        words = self.rows[x['derived_' + n]] if 'derived_' + n in x else {}
-        members = self.rows[x['members'][n]] if n in MEMBERS else {}
-        only = x['lines'].get(n, {})
-        for k, row in want.items():
-            if k not in got:
-                continue
-            place, l = 'line %d' % k, got[k]
-            cells = l.get('export')
+        want = {(i + 1 if whole else int(row[0])): i for i, row in enumerate(rows)}
+        header = t.get('header')
+        window = Window(x, n, self.rows)
+        members = self.rows[x['members'][n]] if n in MEMBERS else None
+        whens = [self.when.get('%s, column "%s"' % (n, header[c] if isinstance(header, list) and c < len(header) else ''), ()) for c in range(len(rows[0]) if rows else 0)]
+        names = ['%s, column %d' % (n, c) for c in range(len(whens))]
+
+        def each(k, l):
+            r, row, i = self.r, rows[want[k]], want[k]
+            place, cells = 'line %d' % k, l.get('export')
             if not isinstance(cells, list) or len(cells) != len(row):
                 r.bad(n + ': columns', place, 'another number of columns', len(row), len(cells) if isinstance(cells, list) else None)
             else:
                 for c, (a, b) in enumerate(zip(row, cells)):
-                    name = '%s, column %d' % (n, c)
-                    if n == 'AMAir' and c == 3 and k in other:
-                        r.skipped.append((name, place, 'N4'))
-                        continue
-                    head = header[c] if isinstance(header, list) and c < len(header) else ''
-                    if isinstance(b, dict) and 'unknown' in b:
+                    if n == 'AMAir' and c == 3:
+                        r.skip(names[c], place, PLAN_NAME)
+                    elif type(b) is str and a == b:
+                        r.good(names[c], a)
+                    elif isinstance(b, dict) and 'unknown' in b:
                         # the layout names a column by its header
-                        shown = [HOTKEY] if n == 'HotKey_HotKey' and str(k) not in channels else []
-                        if n == 'AMAir' and re.fullmatch(r'\d+\.\d{4}[1-9]', str(words.get(str(k), {}).get('AM Air: Frequency[MHz]'))):
+                        shown = [HOTKEY] if n == 'HotKey_HotKey' and not self.is_there(x, 'Channel', k) else []
+                        if n == 'AMAir' and re.fullmatch(r'\d+\.\d{4}[1-9]', str(window.line(k, i, row)[0].get('AM Air: Frequency[MHz]'))):
                             shown.append(FIFTH)
                         if [n, k, c] in x['gone_cells']:
                             shown.append(MISSING)
-                        if any(self.met(q, shown) for q in self.when.get('%s, column "%s"' % (n, head), ())):
-                            r.unknown.append((name, place))
+                        if any(self.met(q, shown) for q in whens[c]):
+                            r.count(r.unknown, names[c], place)
                         else:
-                            r.bad(name, place, 'unknown, but the layout does not name it, or nothing shows that its condition is met', a, b)
-                    elif type(b) is not str or a != b:
-                        r.bad(name, place, 'another value', a, b)
+                            r.bad(names[c], place, 'unknown, but the layout does not name it, or nothing shows that its condition is met', a, b)
                     else:
-                        r.good(name, a)
-            # what the window says
-            w = dict(words.get(str(k), {}))
-            w.update(only.get(str(k), {}))
+                        r.bad(names[c], place, 'another value', a, b)
+            w, cases = window.line(k, i, row)
             have = l.get('fields') if isinstance(l.get('fields'), dict) else {}
-            for f in ONLY_WINDOW.get(n, ()):
-                w.setdefault(f, ['-', 'N1'])
-            if n == 'GPSRoaming':
-                w.setdefault('GPS Roaming: Radius', ['-', 'N2'])
-            if w or have:
+            if w.keys() != have.keys():
                 self.names('fields of the line', place, w, have)
             for f, v in w.items():
                 if f in have:
-                    self.value(f, place, v, have[f], self.shown(x, n, k, row, f))
-            if n in MEMBERS:
+                    self.value(f, place, v, have[f], lambda: self.shown(x, n, k, row, f), cases.get(f))
+            if members is not None:
                 self.members(n, place, members[str(k)], l.get('members'))
+
+        self.walk(n, want, t['lines'], each)
 
     def shown(self, x, n, k, row, f):
         """What the exports and the record show about the conditions of a field of this line."""
         out = [Cells(n, row)]
         if any([n, k, c] in x['gone_cells'] for c in REFERENCE.get(f, ())):
             out.append(MISSING)
-        lines = lambda other: {r[0] for r in self.exported_rows(x, other)}
         if f in NAMES:                                     # the cell has a number, and the list has others but not this one
             other, c = NAMES[f]
-            if lines(other) and row[c] not in lines(other):
+            if self.lines_of(x, other) and not self.is_there(x, other, int(row[c])):
                 out.append(MISSING)
-        if f == 'Hot Key: Content' and row[9] != '0' and row[8] in CONTENT and row[9] not in lines(CONTENT[row[8]]):
+        if f == 'Hot Key: Content' and row[9] != '0' and row[8] in CONTENT and not self.is_there(x, CONTENT[row[8]], int(row[9])):
             out.append(MISSING)
         if n == 'Zone' and row[2] == '':
             out.append(NO_MEMBERS)
         if n == 'AMAir' and k == 1 and x['am_first']:
             out.append(AM_FIRST)
-        if n == 'DigitalContactList' and row[8] == 'All Call' and sum(int(i) < k for i in lines(n)) < k - 1:
+        if n == 'DigitalContactList' and row[8] == 'All Call' and bisect.bisect_left(self.lines_of(x, n), k) < k - 1:
             out.append(GAP)
-        if n == 'GPSRoaming' and f == 'GPS Roaming: Radius' and x['fields'].get('GPS/Ranging: Distance Unit') == 'Inch System' and two_feet(row[10]):
+        if n == 'GPSRoaming' and f == 'GPS Roaming: Radius' and text_of(x['fields'].get('GPS/Ranging: Distance Unit')) == 'Inch System' and two_feet(row[10]):
             out.append(TWO_FEET)
         return out
 
@@ -459,67 +667,126 @@ class Check:
             r.bad(f, place, 'no members given')
             return
         if want['number'] is None:
-            r.skipped.append((f, place, 'N3'))
+            r.count(r.open, (f, 'the cell can be cut into names in more than one way, or not at all'), place)
             return
         self.number(n + ': number of members', place, want['number'], len(have))
         if 'lines' not in want:
-            r.skipped.append((f, place, 'N3'))
+            r.count(r.open, (f, 'the cell can be cut into names in more than one way, or not at all'), place)
             return
         for i, (a, b) in enumerate(zip(want['lines'], have)):
+            at = '%s, member %d' % (place, i + 1)
             if a is None:                       # exported as an empty name: the member names a record that isn't there
                 if b in want['there']:
-                    r.bad(f, '%s, member %d' % (place, i + 1), 'a record that is there for one that is missing', None, b)
+                    r.bad(f, at, 'a record that is there for one that is missing', None, b)
                 else:
-                    r.skipped.append((f, '%s, member %d' % (place, i + 1), 'N11'))
+                    r.skip(f + NUMBER, at, '4')
             elif b not in a:
-                r.bad(f, '%s, member %d' % (place, i + 1), 'another member', a, b)
+                r.bad(f, at, 'another member', a, b)
             elif len(a) > 1:
-                r.skipped.append((f, '%s, member %d' % (place, i + 1), 'N3'))
+                r.skip(f + NUMBER, at, '4')
             else:
                 r.good(f, b)
 
     def unexported(self, x, n, lines):
-        want = x['lines'][n]
+        want, told = x['lines'][n], x['told_lines'].get(n, {})
         if isinstance(want, list):
-            self.r.skipped.append((n + ': place', '', want[1]))
+            self.r.skip(n + ': place', '', want[1])
             return
-        got = self.places(n, [int(k) for k in sorted(want, key=int)], lines)
-        for k, row in want.items():
-            l = got.get(int(k))
-            if l is None:
-                continue
-            place, have = 'line ' + k, l.get('fields') if isinstance(l.get('fields'), dict) else {}
+
+        def each(k, l):
+            place, have, row = 'line %d' % k, l.get('fields') if isinstance(l.get('fields'), dict) else {}, want[str(k)]
             self.names('fields of the line', place, row, have)
             for f, v in row.items():
                 if f in have:
-                    off = f == FUNCTION_NAME and int(k) in x['named'] and row.get(FUNCTION) == 'Squelch Off'
-                    self.value(f, place, v, have[f], [SQUELCH] if off else [])
+                    off = f == FUNCTION_NAME and k in x['named'] and row.get(FUNCTION) == 'Squelch Off'
+                    self.value(f, place, v, have[f], [SQUELCH] if off else [], told.get(str(k), {}).get(f))
 
-    def friends(self, want, lines, gone):
-        """The window sorts the friends by name: compared are their IDs, each as often as it is there, and their number."""
-        r, f = self.r, 'Friend List: TG/DMR ID'
+        self.walk(n, {int(k): None for k in sorted(want, key=int)}, lines, each)
+
+    def friends(self, x, lines):
+        """The window sorts the friends by name: compared are their IDs, each as often as it is there, their number, and whatever else
+        the decoder gives of what the window shows: number of the line in the list of contacts, name, callsign."""
+        r, f, want, gone = self.r, FRIEND[2], x['friends'], x['friends_gone']
+        case = x['told'].get('Friend List')
         if want and want[0] == '-':
-            r.skipped.append((f, '', want[1]))
+            r.skip(f, '', want[1])
             return
         if [l.get('line') for l in lines] != list(range(1, len(lines) + 1)):
             r.bad('Friend List: place', '', 'lines twice, not in order or left out')
-        for l in lines:
-            v = l.get('fields', {}).get(f) if isinstance(l.get('fields'), dict) else None
-            if gone and isinstance(v, dict) and 'unknown' in v and any(c.startswith(MISSING) for c in self.when.get(f, ())):
-                r.unknown.append((f, 'line %s' % l.get('line')))
-                lines, gone = [m for m in lines if m is not l], gone - 1
-        have = [plain(l.get('fields', {}).get(f)) if isinstance(l.get('fields'), dict) else None for l in lines]
-        self.number('Friend List: number of records', '', len(want), len(have))
-        a, b = collections.Counter(want), collections.Counter(have)
-        for v in (a & b).elements():
-            r.good(f, v)
-        for v in (a - b).elements():
-            r.bad(f, '', 'a friend is missing', v, None)
-        for v in (b - a).elements():
-            r.bad(f, '', 'a friend too many', None, v)
+        fields = [l.get('fields') if isinstance(l.get('fields'), dict) else {} for l in lines]
+        for i, h in enumerate(fields):
+            for k in sorted(set(h) - set(FRIEND)) + [f] * (f not in h):
+                r.bad(k, 'line %d' % (i + 1), 'not expected' if k in h else 'missing in the output')
+        for i, h in list(enumerate(fields)):
+            v = h.get(f)
+            if isinstance(v, dict) and 'unknown' in v and gone and any(c.startswith(MISSING) for c in self.when.get(f, ())):
+                r.count(r.unknown, f, 'line %d' % (i + 1))
+                fields.remove(h)
+                gone -= 1
+        self.number('Friend List: number of records', '', len(want), len(fields))
+        open_ones = [w for w in want if any(isinstance(v, list) for v in w)]
+        r.unread += sum(isinstance(v, list) for w in open_ones for v in w)
+        left = [w for w in want if w not in open_ones]
+        for h in fields:
+            has = {k: plain(v) for k, v in h.items()}
+            hit = [w for w in left if w[2] == has.get(f)]
+            if not hit:
+                if len(open_ones) == 0:
+                    r.bad(f, '', 'a friend too many', None, has.get(f))
+                else:
+                    open_ones.pop()
+                continue
+            w = max(hit, key=lambda w: sum(has.get(k) == w[i] for i, k in enumerate(FRIEND)))
+            left.remove(w)
+            r.good(f, w[2], case)
+            line = h[f].get('line') if isinstance(h[f], dict) else None
+            if line is not None:
+                self.number(f + NUMBER, 'the friend with line %s' % w[0], int(w[0]), line)
+            for i, k in enumerate(FRIEND):
+                if k in h and k != f:
+                    self.value(k, 'the friend with line %s' % w[0], w[i], h[k], (), case)
+        for w in left:
+            r.bad(f, '', 'a friend is missing', w[2], None)
         if len(want) > 1:
-            r.skipped.append(('Friend List: place', '', 'N9'))
+            r.skip('Friend List: place', '', '4')
 
+
+FRIEND = ('Friend List: No.', 'Friend List: Name', 'Friend List: TG/DMR ID', 'Friend List: Call Sign')
+
+
+def text_of(v):
+    return v['text'] if isinstance(v, dict) else v
+
+
+class Window:
+    """What the windows show for the lines of an exported list: first what a picture shows, else what a rule says."""
+
+    def __init__(self, x, n, rows):
+        d = rows[x['derived_' + n]] if 'derived_' + n in x else {'fields': {}, 'other': {}}
+        self.cells = [(f, s['cell']) for f, s in d['fields'].items() if 'cell' in s]
+        self.lists = [(f, s['values']) for f, s in d['fields'].items() if 'values' in s]
+        self.other, self.seen, self.only = d['other'], x['pictured'].get(n, {}), x['untouched'].get(n, {})
+        self.never = {f: ['-', '1'] for f in ONLY_WINDOW.get(n, ())}
+        self.cases = {f: RULE for f, _ in self.cells + self.lists}
+
+    def line(self, k, i, row):
+        """{field: value}, and {field: case} of those that a rule tells"""
+        w, k = {f: row[c] for f, c in self.cells}, str(k)
+        w.update((f, v[i]) for f, v in self.lists)
+        w.update(self.never)
+        seen, special, only = self.seen.get(k), self.other.get(k), self.only.get(k)
+        if not (seen or special or only):
+            return w, self.cases
+        cases = dict(self.cases)
+        for f, (v, case) in [*(special or {}).items(), *(only or {}).items()]:
+            w[f], cases[f] = v, case
+        for f, v in (seen or {}).items():
+            w[f] = v
+            cases.pop(f, None)
+        return w, cases
+
+
+RULE = 'as the cell of the export'
 
 ONLY_WINDOW = {
     'Channel': ['Channel: ' + f for f in (
@@ -534,42 +801,95 @@ ONLY_WINDOW = {
 SHARED = {}
 
 
-def begin(table, layout, choices):
-    """Every process has the rows of the table once, and the conditions of the layout."""
-    rows = {}
-    with open(table, encoding='utf-8', errors='surrogatepass') as f:
-        for l in f:
-            if '"kind":"rows"' in l[:20] or l.startswith('{"kind":"rows"'):
-                o = json.loads(l)
-                rows[o['sha256']] = o['rows']
+class Rows:
+    """The lines of the exports in the table. They are read when they are needed, and compared with their SHA-256."""
+
+    def __init__(self, path, where):
+        self.path, self.where, self.kept = path, where, collections.OrderedDict()
+
+    def size(self, x):
+        names = list(x.get('exports', {}).values()) + [v for k, v in x.items() if k.startswith('derived_')]
+        return sum(self.where[k][1] for k in names if k in self.where)
+
+    def __getitem__(self, k):
+        if k in self.kept:
+            self.kept.move_to_end(k)
+            return self.kept[k]
+        at, n = self.where[k]
+        with open(self.path, 'rb') as f:
+            f.seek(at)
+            b = f.read(n)
+        if hashlib.sha256(b).hexdigest() != k:
+            raise ValueError('lines of the table are not those that it names')
+        v = json.loads(b.decode('utf-8', 'surrogatepass'))
+        del b
+        while len(self.kept) > 100 or n > 1 << 20 and any(self.where[q][1] > 1 << 20 and q not in self.now for q in self.kept):
+            self.kept.pop(next((q for q in self.kept if self.where[q][1] > 1 << 20 and q not in self.now), next(iter(self.kept))))
+        self.kept[k] = v
+        return v
+
+    now = ()
+
+    def for_sample(self, x):
+        self.now = set(x.get('exports', {}).values()) | {v for k, v in x.items() if k.startswith('derived_')}
+
+
+def begin(table, where, layout, choices):
+    """What every process needs: where the lines of the table are, and the conditions of the layout."""
     when = collections.defaultdict(list)
     for field, condition in json.load(open(layout, encoding='utf-8')).get('unknown_when', []):
         when[field].append(condition)
-    SHARED.update(rows=rows, when=dict(when), choices=choices)
+    SHARED.update(rows=Rows(table, where), when=dict(when), choices=choices)
 
 
 def one(job):
-    line, samples, layout, decoder, folder = job
+    """One sample: first the answer that a decoder without a mistake would give, then that of the decoder."""
+    line, samples, layout, decoder, folder, number, look = job
     x = json.loads(line)
-    r = Result(x['sample'])
     path = os.path.join(samples, x['sample'] + '.rdt')
-    try:
-        if not os.path.exists(path):
-            raise Broken('there is no such file')
-        if 'sha256' in x and sha(path) != x['sha256']:
-            raise Broken('the file is not the one of the record')
-        d = decode(decoder, layout, path, folder)
-        compare(x, d, r)
-    except Broken as e:
-        r.bad('file', '', str(e))
+    with open(os.path.join(folder, '%d.tsv' % number), 'w', encoding='utf-8', errors='backslashreplace') as f:
+        r = Result(x['sample'], f)
+        if 'failed' in x:
+            r.error(x['sample'], 'the table has no values for this sample')
+            for where, what in x['errors']:
+                r.error(where, what)
+        else:
+            SHARED['rows'].for_sample(x)
+            for fault in rehearse(x):
+                r.error(x['sample'], 'the table cannot be used: ' + fault)
+        try:
+            if look:
+                for where, what in x['errors'] if 'failed' not in x else ():
+                    r.error(where, what)
+                return r
+            if not os.path.exists(path):
+                raise Broken('there is no such file')
+            if 'sha256' in x and sha(path) != x['sha256']:
+                raise Broken('the file is not the one of the record')
+            d = decode(decoder, layout, path, folder)
+            if 'failed' not in x:
+                compare(x, d, r)
+        except Broken as e:
+            r.bad('file', '', str(e))
+        except Exception as e:
+            r.error(x['sample'], 'the check stopped: %s' % type(e).__name__)
+        finally:
+            r.file = None
     return r
 
 
 def compare(x, d, r):
-    try:
-        Check(SHARED['when'], SHARED['choices'], SHARED['rows'], r).sample(x, d)
-    except Exception as e:                      # with the answer that perfect() makes from the same table there is none
-        r.bad('file', '', 'the output of the decoder has another form (%s)' % type(e).__name__)
+    Check(SHARED['when'], SHARED['choices'], SHARED['rows'], r).sample(x, d)
+
+
+class Made(Lines):
+    """Lines that are made one at a time."""
+
+    def __init__(self, n, make):
+        self.n, self.make = n, make
+
+    def __iter__(self):
+        return self.make()
 
 
 def perfect(x, rows, choices):
@@ -582,49 +902,48 @@ def perfect(x, rows, choices):
                 k is not None for k in v.get('lines') or ()) else v['text']
         return v
     fields = lambda d: {f: value(v) for f, v in d.items()}
+
+    def exported(n):
+        lines, window = rows[x['exports'][n]], Window(x, n, rows)
+        members = rows[x['members'][n]] if n in MEMBERS else {}
+
+        def make():
+            for i, row in enumerate(lines):
+                k = i + 1 if n in ('APRS', 'GPSRoaming') else int(row[0])
+                l = {'line': k, 'export': list(row), 'fields': fields(window.line(k, i, row)[0])}
+                if n in MEMBERS:
+                    m = members[row[0]]
+                    there = set(m.get('there', ()))
+                    l['members'] = [q[0] if q else next(j for j in range(1, 9999) if j not in there) if q is None else 0 for q in m['lines']] if 'lines' in m \
+                        else [1] * (m['number'] or 0)
+                yield l
+        return Made(len(lines), make)
+
     d = {'file': {'bytes': x.get('bytes'), 'frequency_mode': {'code': x['code'], 'name': x['mode'], 'range': value(x.get('range'))}},
          'fields': fields(x['fields']), 'lists': {}, 'tables': {}, 'notes': []}
     for n in set(x['exports']) | set(WITHOUT_EXPORT) | set(NO_TEXT) | set(x.get('no_export', ())) - set(EMPTY):
         lines = []
         if n == 'Friend List':
-            f = [v for v in x['friends']] if x['friends'][:1] != ['-'] else []
-            lines = [{'line': i + 1, 'fields': {'Friend List: TG/DMR ID': v}} for i, v in enumerate(f)]
+            f = x['friends'] if x['friends'][:1] != ['-'] else []
+            lines = [{'line': i + 1, 'fields': {FRIEND[2]: value(v[2])}} for i, v in enumerate(f)]
         elif n in x['exports']:
-            words = rows[x['derived_' + n]] if 'derived_' + n in x else {}
-            only, members = x['lines'].get(n, {}), rows[x['members'][n]] if n in MEMBERS else {}
-            for i, row in enumerate(rows[x['exports'][n]]):
-                k = i + 1 if n in ('APRS', 'GPSRoaming') else int(row[0])
-                w = dict(words.get(str(k), {}))
-                w.update(only.get(str(k), {}))
-                for f in ONLY_WINDOW.get(n, ()):
-                    w.setdefault(f, ['-', 'N1'])
-                if n == 'GPSRoaming':
-                    w.setdefault('GPS Roaming: Radius', ['-', 'N2'])
-                l = {'line': k, 'export': list(row), 'fields': fields(w)}
-                if n in MEMBERS:
-                    m = members[row[0]]
-                    there = set(m.get('there', ()))
-                    l['members'] = [q[0] if q else next(j for j in range(1, 9999) if j not in there) for q in m['lines']] if 'lines' in m \
-                        else [1] * (m['number'] or 0)
-                lines.append(l)
+            d['tables' if n in TABLES else 'lists'][n] = {'header': None, 'lines': exported(n)}
+            continue
         elif isinstance(x['lines'].get(n), dict):
             lines = [{'line': int(k), 'fields': fields(x['lines'][n][k])} for k in sorted(x['lines'][n], key=int)]
-        d['tables' if n in TABLES else 'lists'][n] = {'header': None, 'lines': lines}
+        d['tables' if n in TABLES else 'lists'][n] = {'header': None, 'lines': Made(len(lines), lambda lines=lines: iter(lines))}
     return d
 
 
-def rehearse(line):
+def rehearse(x):
     """The errors that the check finds in the perfect answer; they would be errors of the table or of this script."""
-    x = json.loads(line)
     r = Result(x['sample'])
     try:
-        d = json.loads(json.dumps(perfect(x, SHARED['rows'], SHARED['choices'])))
-        Check(SHARED['when'], SHARED['choices'], SHARED['rows'], r).sample(x, d)
+        compare(x, perfect(x, SHARED['rows'], SHARED['choices']), r)
         # a member with a name that no line has can't be right, whatever the decoder says; that is known and no error here
-        wrong = [w for w in r.wrong if not w[0].endswith(': members')]
-        return ['%s: %s, %s: %s' % (x['sample'], f, place, what) for f, place, what, _, _ in wrong[:3]]
+        return ['%s, %s: %s' % (f, L[0], what) for (f, what), (_, L) in r.wrong.items() if not f.endswith(': members')][:3]
     except Exception as e:
-        return ['%s: %s: %s' % (x['sample'], type(e).__name__, e)]
+        return ['%s: %s' % (type(e).__name__, e)]
 
 
 def choices_file():
@@ -632,30 +951,115 @@ def choices_file():
 
 
 def table_lines(path):
-    """The first line, the samples, and whether the table is whole."""
-    head, samples = None, []
-    with open(path, encoding='utf-8', errors='surrogatepass') as f:
+    """The first line, the samples, the last line, and where the lines of the exports are."""
+    head, end, samples, where, at = None, None, [], {}, 0
+    with open(path, 'rb') as f:
         for i, l in enumerate(f):
-            if i == 0:
-                head = json.loads(l)
-            elif '"kind":"sample"' in l:
-                samples.append(l)
-            elif '"kind":"rows"' not in l[:20]:
-                raise ValueError('line %d of the table' % (i + 1))
+            if l.startswith(ROWS):
+                k = l[len(ROWS):len(ROWS) + 64].decode('ascii')
+                if l[len(ROWS) + 64:].startswith(b'","rows":') and l.endswith(b'}\n') and k not in where \
+                        and hashlib.sha256(memoryview(l)[len(ROWS) + 73:-2]).hexdigest() == k:
+                    where[k] = at + len(ROWS) + 73, len(l) - len(ROWS) - 73 - 2
+                else:
+                    raise ValueError('line %d of the table' % (i + 1))
+            else:
+                x = json.loads(l.decode('utf-8', 'surrogatepass'))
+                if i == 0:
+                    head = x
+                elif x.get('kind') == 'sample' and end is None:
+                    samples.append(l.decode('utf-8', 'surrogatepass'))
+                elif x.get('kind') == 'end' and end is None:
+                    end = x
+                else:
+                    raise ValueError('line %d of the table' % (i + 1))
+            at += len(l)
     if not head or head.get('kind') != 'expected values':
         raise ValueError('no table of expected values')
-    return head, samples
+    if head.get('version') != 4:
+        raise ValueError('a table of another version')
+    if not end or end.get('samples') != len(samples):
+        raise ValueError('the table is not whole')
+    for l in samples:
+        x = json.loads(l)
+        if any(k not in where for k in list(x.get('exports', {}).values()) + list(x.get('members', {}).values()) + [v for q, v in x.items() if q.startswith('derived_')]):
+            raise ValueError('the table does not have all lines of %s' % x['sample'])
+    return head, samples, end, where
 
 
-def run(table, samples, layout, decoder, report, differences, is_open):
-    head, lines = table_lines(table)
-    names = [json.loads(l)['sample'] for l in lines]
+ROWS = b'{"kind":"rows","sha256":"'
+
+
+# ---- processes
+
+def worker(job, work, chunk, folder):
+    for i in chunk:
+        p = os.path.join(folder, str(i))
+        with open(p + '.part', 'wb') as f:
+            pickle.dump(job(work[i]), f, protocol=5)
+        os.replace(p + '.part', p)
+
+
+def spread(job, work, heavy, folder, first, args):
+    """The results of all jobs in their order, None for one without a result. If a process ends without its results, each of its
+    samples is tried once more by itself. So a sample can only take itself out, and it counts as an error."""
+    how = multiprocessing.get_context('fork' if 'fork' in multiprocessing.get_all_start_methods() else None)
+    light = [i for i in range(len(work)) if i not in heavy]
+    size = max(1, min(12, len(light) // 12))
+    todo = [light[i:i + size] for i in range(0, len(light), size)]
+    big, running, broken = [[i] for i in heavy], [], set()
+    while todo or big or running:
+        while len(running) < JOBS and (todo or big and not any(h for _, _, h in running)):
+            h = bool(big) and not any(h for _, _, h in running)
+            chunk = (big if h else todo).pop(0)
+            p = how.Process(target=started, args=(first, args, job, work, chunk, folder))
+            p.start()
+            running.append((p, chunk, h))
+        multiprocessing.connection.wait([p.sentinel for p, _, _ in running])
+        for x in [x for x in running if x[0].exitcode is not None]:
+            running.remove(x)
+            x[0].join()
+            left = [i for i in x[1] if not os.path.exists(os.path.join(folder, str(i)))]
+            if len(x[1]) == 1:
+                broken |= set(left)
+            else:
+                todo[:0] = [[i] for i in left]
+    for i in range(len(work)):
+        if i in broken:
+            yield None
+        else:
+            with open(os.path.join(folder, str(i)), 'rb') as f:
+                yield pickle.load(f)
+
+
+def started(first, args, job, work, chunk, folder):
+    first(*args)
+    worker(job, work, chunk, folder)
+
+
+def brief(line):
+    """Of a sample only what is needed before it is done; all samples as a whole would take gigabytes."""
+    return {k: v for k, v in json.loads(line).items() if k in ('sample', 'sha256', 'failed', 'exports') or k.startswith('derived_')}
+
+
+def run(table, samples, layout, decoder, report, differences, ways):
+    is_open, look = 'open' in ways, 'look' in ways
+    head, lines, end, where = table_lines(table)
+    parts = [brief(l) for l in lines]
+    names = [x['sample'] for x in parts]
     if names != head['samples'] or not names:
         raise ValueError('the table does not have the samples that it names')
+    if head.get('older') and not is_open and 'older' not in ways:
+        raise ValueError('this table has samples whose first pictures are not listed; the third set has none of this kind')
     if head.get('open') and not is_open:
         raise ValueError('this table is one of open samples; values can be missing')
     if len(set(names)) != len(names):
         raise ValueError('the table names a sample twice')
+    if bool(head.get('twice')) == bool(head.get('older')):
+        raise ValueError('the table does not say how often its pictures were read')
+    if end['once'] and not is_open and 'unfinished' not in ways:
+        raise ValueError('pictures still have to be read: %d values have no second reading' % end['once'])
+    if (end['unread'] or end['differ']) and not is_open and 'unfinished' not in ways:
+        raise ValueError('pictures still have to be read: %d values not read, %d read differently' % (end['unread'], end['differ']))
     if not os.path.isfile(decoder) or not os.path.isfile(layout):
         raise ValueError('no such file: %s' % (layout if os.path.isfile(decoder) else decoder))
     json.load(open(layout, encoding='utf-8'))
@@ -666,110 +1070,162 @@ def run(table, samples, layout, decoder, report, differences, is_open):
     there = {n[:-4] for n in os.listdir(samples) if n.endswith('.rdt')}
     wrong = ['%s: there is no such file' % n for n in names if n not in there]
     if not is_open:
-        for l in lines:
-            x = json.loads(l)
-            if x['sample'] in there and x.get('sha256') != sha(os.path.join(samples, x['sample'] + '.rdt')):
+        for x in parts:
+            if x['sample'] in there and 'failed' not in x and x.get('sha256') != sha(os.path.join(samples, x['sample'] + '.rdt')):
                 wrong.append('%s: the file is not the one of the record' % x['sample'])
         wrong += ['%s: the table does not name this file' % n for n in sorted(there - set(names)) if n not in BASELINES]
     if wrong and not is_open:
         raise ValueError('wrong files, nothing was decoded:\n  ' + '\n  '.join(wrong))
     choices = json.load(open(choices_file(), encoding='utf-8'))['choices']
-    jobs = max(1, min(JOBS, os.cpu_count() or 1, len(lines)))
-    with tempfile.TemporaryDirectory() as folder:
-        work = [(l, samples, layout, decoder, folder) for l in lines]
-        size = max(1, min(16, len(work) // 20))
-        if jobs == 1:
-            begin(table, layout, choices)
-            bad = sum(map(rehearse, lines), [])
-        else:
-            p = multiprocessing.Pool(jobs, begin, (table, layout, choices))
-            bad = sum(p.imap(rehearse, lines, chunksize=size), [])
-        if bad:
-            raise ValueError('the table cannot be used, nothing was decoded:\n  ' + '\n  '.join(bad[:40]))
-        if jobs == 1:
-            results = list(map(one, work))
-        else:
-            with p:
-                results = p.map(one, work, chunksize=size)
-    return write(head, results, table, layout, decoder, report, differences)
+    rows = Rows(table, where)
+    heavy = [i for i, x in enumerate(parts) if rows.size(x) > HEAVY]
+    del parts
+    with tempfile.TemporaryDirectory(dir=os.path.dirname(os.path.abspath(report)), prefix='check-') as folder:
+        work = [(l, samples, layout, decoder, folder, i, look) for i, l in enumerate(lines)]
+        results, every = [], Result('all samples')
+        for i, r in enumerate(spread(one, work, heavy, folder, begin, (table, where, layout, choices))):
+            if r is None:
+                r = Result(names[i])
+                r.error(names[i], 'the process of the check ended before the sample was done')
+            every.take(r)
+            results.append(r)
+        if look:
+            faults = ['%s, %s: %s' % ((r.name,) + e) for r in results for e in r.errors]
+            print('\n'.join(faults + ['%d samples looked at, %d errors, no decoder was run' % (len(results), len(faults))]))
+            return 2 if faults else 0
+        with open(differences, 'w', encoding='utf-8', errors='backslashreplace') as f:
+            f.write('sample\tfield\tplace\twhat\texpected\tdecoder\n')
+            for i in range(len(work)):
+                p = os.path.join(folder, '%d.tsv' % i)
+                if os.path.exists(p):
+                    with open(p, encoding='utf-8') as g:
+                        shutil.copyfileobj(g, f)
+    return write(head, end, results, every, table, layout, decoder, report, differences)
 
 
-def write(head, results, table, layout, decoder, report, differences):
-    compared, values = collections.Counter(), collections.defaultdict(set)
-    wrong, unknown, skipped = [], collections.defaultdict(list), collections.defaultdict(list)
+def gather(results, what):
+    """{key: [number, [(sample, place)], number of samples]}"""
+    out = {}
     for r in results:
-        compared.update(r.compared)
-        for f, v in r.values.items():
-            values[f] |= v
-        wrong += [(r.name,) + w for w in r.wrong]
-        for f, p in r.unknown:
-            unknown[f].append((r.name, p))
-        for f, p, why in r.skipped:
-            skipped[why, f].append((r.name, p))
-    with open(differences, 'w', encoding='utf-8', errors='backslashreplace') as f:
-        f.write('sample\tfield\tplace\twhat\texpected\tdecoder\n')
-        for s, field, place, what, a, b in wrong:
-            f.write('\t'.join([s, field, place, what, json.dumps(a, ensure_ascii=False), json.dumps(b, ensure_ascii=False)]) + '\n')
-    fields = sorted(set(compared) | {w[1] for w in wrong} | set(unknown) | {f for _, f in skipped})
-    never = [f for f in fields if len(values[f]) < 2]
-    passed = not wrong and len(results) == len(head['samples']) > 0
+        for k, (n, places) in getattr(r, what).items():
+            x = out.setdefault(k, [0, [], 0])
+            x[0] += n
+            x[1] += [(r.name, p) for p in places]
+            x[2] += 1
+    return out
+
+
+def write(head, end, results, every, table, layout, decoder, report, differences):
+    older = bool(head.get('older'))
+    compared, values, told = every.compared, every.values, every.told
+    wrong, unknown, skipped, no_source = [gather(results, w) for w in ('wrong', 'unknown', 'skipped', 'open')]
+    errors = [(r.name,) + e for r in results for e in r.errors]
+    unread = sum(r.unread for r in results)
+    total = lambda d: sum(x[0] for x in d.values())
+    bad, no, never_said, nowhere = [collections.Counter() for _ in range(4)]
+    for (f, _), x in wrong.items():
+        bad[f] += x[0]
+    for f, x in unknown.items():
+        never_said[f] += x[0]
+    for (_, f), x in skipped.items():
+        no[f] += x[0]
+    for (f, _), x in no_source.items():
+        nowhere[f] += x[0]
+    fields = sorted(set(compared) | set(bad) | set(never_said) | set(no) | set(nowhere))
+    checked = [f for f in fields if len(values[f]) >= 2 and not bad[f]]
+    passed = not wrong and not errors and (older or not no_source) and not unread and not end['once'] and not end['differ'] \
+        and all(r.right(older) for r in results) and len(results) == len(head['samples']) > 0
     out = ['# SPDX-License-Identifier: MIT', '# Copyright (c) 2026 The RadioFoundry Authors', '',
            'AnyTone D578UV .rdt: check of the decoder against expected values', '',
-           'SHA-256']
+           'Build: %s%s' % (head.get('build') or 'not named', ', open samples' if head.get('open') or head.get('older') else ''), '', 'SHA-256']
     for what, p in (('table of expected values', table), ('layout', layout), ('decoder', decoder), ('this script', os.path.abspath(__file__)),
                     ('letters and lists', choices_file()), ('values that differ (not published)', differences)):
         out.append('  %s  %s' % (sha(p), what))
     out.append('  %s  script that made the table' % head['script'])
     out.append('  %s  untouched values that it used' % head['untouched'])
-    out += ['', '%d samples, %d of them without a wrong value' % (len(results), sum(not r.wrong for r in results)),
-            '%d values compared, %d wrong' % (sum(compared.values()), len(wrong)),
-            '%d values unknown and not solved' % sum(map(len, unknown.values())),
-            '%d values not compared' % sum(map(len, skipped.values())),
+    out.append('  %s  rules that pictures of open samples show' % head['rules'])
+    several = lambda L: len(L) <= 60
+    out += ['', '%d samples, %d of them without a wrong value or an error' % (len(results), sum(r.right(older) for r in results)),
+            '%d values compared, %d wrong' % (sum(compared.values()), total(wrong)),
+            '%d values of them told by a rule, not seen in a picture' % sum(told.values()),
+            '%d values unknown and not solved' % total(unknown),
+            '%d values not compared, for a reason of the plan' % total(skipped),
+            '%d values with no source and no reason of the plan' % total(no_source),
+            '%d values of pictures that nobody has read' % unread,
+            '%d values of pictures that were read only once' % end['once'] if not older else
+            'the pictures were read once, by the script; that is enough for these older open samples only',
+            '%d errors in the samples or the table' % len(errors),
             '%d samples where the decoder has notes' % sum(r.notes > 0 for r in results), '']
-    if len(results) <= 60:
-        out.append('Samples: ' + ', '.join(r.name for r in results))
-        out.append('')
+    if older:
+        out += ['These are open samples from before the third plan. Passed means here what the first plan says: every sample is read, and no value is wrong. '
+                'The %d values with nothing to compare them with are listed for each sample and field.' % total(no_source), '']
+    if several(results):
+        out += ['Samples: ' + ', '.join(r.name for r in results), '']
     if any(r.notes for r in results):
         n = [r.name for r in results if r.notes]
         out += ['Samples where the decoder has notes: ' + ', '.join(n[:40]) + (' and %d more' % (len(n) - 40) if len(n) > 40 else ''), '']
-    out.append('== Wrong values: %d ==' % len(wrong))
-    kinds = collections.defaultdict(list)
-    for w in wrong:
-        kinds[w[1], w[3]].append(w)
-    for (f, what), l in sorted(kinds.items()):
-        out.append('%s: %s, %d times' % (f, what, len(l)))
-        most = 1000 if len(results) <= 60 else 6
-        out += ['    %s%s' % (w[0], ', ' + w[2] if w[2] else '') for w in l[:most]]
-        if len(l) > most:
-            out.append('    and %d more; all are in the file of the values that differ' % (len(l) - most))
+    out.append('== Errors in the samples or the table: %d ==' % len(errors))
+    out += ['  %s, %s: %s' % e for e in errors]
+    most = 1000 if several(results) else 6
+
+    def places(L, n):
+        rows = ['    %s%s' % (s, ', ' + p if p else '') for s, p in L[:most]]
+        return rows + (['    and %d more; all are in the file of the values that differ' % (n - len(rows))] if n > len(rows) else [])
+
+    out += ['', '== Wrong values: %d ==' % total(wrong)]
+    for (f, what), (n, L, _) in sorted(wrong.items()):
+        out.append('%s: %s, %d times' % (f, what, n))
+        out += places(L, n)
+    out += ['', '== No picture, no rule that a picture shows, and no reason of the plan: %d ==' % total(no_source)]
+    for (f, case), (n, L, k) in sorted(no_source.items()):
+        out.append('%s: %s: %d values in %d samples' % (f, case, n, k))
+        if older:
+            out += ['    %s: %d' % (r.name, r.open[f, case][0]) for r in results if (f, case) in r.open]
+        else:
+            out += ['    %s%s' % (s, ', ' + p if p else '') for s, p in L[:most]]
     out += ['', '== Unknown, not solved ==']
-    for f, l in sorted(unknown.items()):
-        out.append('%s: %d values in %d samples' % (f, len(l), len({s for s, _ in l})))
-        if len(results) <= 60:
+    for f, (n, L, k) in sorted(unknown.items()):
+        out.append('%s: %d values in %d samples' % (f, n, k))
+        if several(results):
             by = collections.defaultdict(list)
-            for s, p in l:
+            for s, p in L:
                 by[s].append(p)
             out += ['    %s%s' % (s, ': ' + ', '.join(p) if any(p) else '') for s, p in by.items()]
-    out += ['', '== Not compared ==']
-    for (why, f), l in sorted(skipped.items()):
-        out.append('%s  %s: %d values in %d samples' % (why, f, len(l), len({s for s, _ in l})))
-        if len(results) <= 60 and why not in ('N1', 'N3'):
-            out += ['      %s%s' % (s, ', ' + p if p else '') for s, p in l]
+    out += ['', '== Not compared: field, reason ==']
+    for (why, f), (n, L, k) in sorted(skipped.items(), key=lambda x: (x[0][1], x[0][0])):
+        out.append('  %s  %s: %d values in %d samples' % (why, f, n, k))
     out.append('Reasons:')
     out += ['  %s  %s' % x for x in sorted(head['reasons'].items())]
-    out += ['', '== Values for each field: compared, different ones, wrong, unknown, not compared ==']
-    bad = collections.Counter(w[1] for w in wrong)
-    no = collections.Counter()
-    for (_, f), l in skipped.items():
-        no[f] += len(l)
+    out.append('  %s  the plan takes this column out: the window is the judge' % PLAN_NAME)
+    out += ['', '== Told by a rule, not seen in a picture: field, rule, values that were compared and right ==']
+    out += ['  %s: %s: %d' % (f, case, n) for (f, case), n in sorted(told.items()) if not case.endswith(VFO)]
+    out += ['', '== Channel VFO A and B, told by the rules of the other channels, which no picture of a VFO shows: the same. They do not count for a field that has to be checked ==']
+    out += ['  %s: %s: %d' % (f, case.removesuffix(VFO), n) for (f, case), n in sorted(told.items()) if case.endswith(VFO)]
+    out += ['', '== Values for each field: compared, different ones (%d and more as %d), wrong, unknown, not compared, no source ==' % (VALUES, VALUES)]
     for f in fields:
-        out.append('%8d %6d %5d %6d %7d  %s%s' % (compared[f], len(values[f]), bad[f], len(unknown.get(f, ())), no[f], f,
-                                                  '   NOT CHECKED' if f in never else ''))
-    out += ['', '== Fields with fewer than two different values: not checked, %d ==' % len(never)] + ['  ' + f for f in never]
+        out.append('%9d %5d %5d %6d %8d %5d  %s%s' % (compared[f], len(values[f]), bad[f], never_said[f], no[f], nowhere[f], f,
+                                                      '' if f in checked else '   NOT CHECKED'))
+    out += ['', '== Fields that count as checked in this build: %d ==' % len(checked)] + ['  ' + f for f in checked]
+    out += ['', '== Fields that do not count as checked in this build, and why: %d ==' % (len(fields) - len(checked))]
+    for f in fields:
+        if f in checked:
+            continue
+        why = ['%d wrong' % bad[f]] if bad[f] else []
+        if compared[f]:
+            why += ['only one value in %d comparisons' % compared[f]] if len(values[f]) < 2 else []
+        else:
+            why.append('no value was compared')
+        n = f.removesuffix(': number of records')
+        if n != f and n in FIXED:
+            why.append('the table always has %d lines' % FIXED[n])
+        why += ['%d not compared, reason %s' % (x[0], q) for (q, g), x in sorted(skipped.items()) if g == f]
+        why += ['%d unknown' % never_said[f]] if never_said[f] else []
+        why += ['%d with no source' % nowhere[f]] if nowhere[f] else []
+        out.append('  %s: %s' % (f, '; '.join(why)))
     out += ['', 'PASSED' if passed else 'NOT PASSED', '']
     with open(report, 'w', encoding='utf-8') as f:
         f.write('\n'.join(out))
-    print('\n'.join(out[6:0:-1][:0] + [l for l in out if l.startswith(tuple('0123456789')) and ('samples' in l or 'values' in l)][:5] + [out[-2]]))
+    print('\n'.join([l for l in out if re.match(r'\d+ (samples|values|errors)', l)][:8] + [out[-2]]))
     return 0 if passed else 1
 
 
@@ -778,10 +1234,10 @@ def main(argv):
     argv = list(argv)
     if '--jobs' in argv[:-1]:
         i = argv.index('--jobs')
-        JOBS = int(argv[i + 1]) if argv[i + 1].isdigit() else JOBS
+        JOBS = max(1, min(3, int(argv[i + 1]))) if argv[i + 1].isdigit() else JOBS
         del argv[i:i + 2]
-    is_open = '--open' in argv
-    a = [x for x in argv[1:] if x != '--open']
+    ways = {x[2:] for x in argv[1:] if x in ('--open', '--look', '--older', '--unfinished')}
+    a = [x for x in argv[1:] if x[2:] not in ways or x[:2] != '--']
     if len(a) != 6:
         print(__doc__, file=sys.stderr)
         return 2
@@ -790,7 +1246,7 @@ def main(argv):
         if os.path.exists(f):
             os.remove(f)
     try:
-        return run(table, samples, layout, decoder, report, differences, is_open)
+        return run(table, samples, layout, decoder, report, differences, ways)
     except Exception as e:
         print('the check could not be made: %s' % e, file=sys.stderr)
         return 2
