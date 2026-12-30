@@ -461,6 +461,9 @@ def p_wanted(c, part):
     elif part == 'changed': ids = [x for x in ids if re.match('wanted-16-', x)]
     else: ids = [x for x in ids if x == 'wanted-08-' + part.replace('8', '-8')]
     p_make(c, 'open', '0of1', 'all', groups='ids=' + ','.join(ids))
+def p_tick(c, part):
+    """the looks at one box of the window Channel: on two channels, or in one of the older samples that is made again"""
+    p_make(c, *(('trial', '0of1', 'all') if part == 'small' else ('tick', '0of1', 'all', 'none', 'ids=tick-01-' + part)))
 def p_again(c, part):
     """the samples of anytone-rdt-d578uv-more2.py, made once, one part of them in each job"""
     P = importlib.import_module('anytone-rdt-d578uv-samples'); i, n = map(int, part.split('of')); p_make(c, 'open', '0of1', 'all', groups='ids=' + ','.join([x['id'] for x in P.wanted_again()][i::n]))

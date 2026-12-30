@@ -3,7 +3,7 @@
 """compare.py <folder with the tables of all jobs> <output folder>: puts the tables of the two runners side by side. A sample is accepted only if both made it with the same SHA-256.
 Tables of samples that are held back hold only names and hashes. Ends with an error if a sample failed, is missing on one runner or differs, also from the table of an earlier run that is on the branch, or from the same sample made by the main build in other jobs. Whether another build makes the same file is only told."""
 import csv, os, sys
-HERE = os.path.dirname(os.path.abspath(__file__)); FILE = {'open': 'open', 'held': 'held-back', 'held2': 'held-back-2'}      # the names of the tables
+HERE = os.path.dirname(os.path.abspath(__file__)); FILE = {'open': 'open', 'held': 'held-back', 'held2': 'held-back-2', 'tick': 'tick'}      # the names of the tables
 def rows(path):
     with open(path, encoding='utf-8', newline='') as f: r = list(csv.reader(f, delimiter='\t', quoting=csv.QUOTE_NONE))
     return [dict(zip(r[0], x)) for x in r[1:]]
@@ -25,15 +25,16 @@ def verdict(two, once=False):
     a, b = (two.get(o, {}).get('sha256') for o in ('forward', 'backward'))
     return 'one runner' if once and (a or b) and not (a and b) and 'failed' not in (a, b) else 'missing' if not a or not b else 'failed' if 'failed' in (a, b) else 'same' if a == b and len(a) == 64 else 'differs'
 def main():
-    found, out = sys.argv[1:3]; os.makedirs(out, exist_ok=True); sets = {}; once = set(); bad = 0; no = left_out()
+    found, out = sys.argv[1:3]; os.makedirs(out, exist_ok=True); sets = {}; looks = []; once = set(); bad = 0; no = left_out()
     for d in sorted(os.listdir(found)):                       # public-<kind>-<build>-...-<order>
         _, kind, build, *_, order = d.split('-')
         for f in sorted(os.listdir(f'{found}/{d}')):
-            if f.endswith('.tsv'):
+            if f.endswith('-looks.tsv'): looks += rows(f'{found}/{d}/{f}')
+            elif f.endswith('.tsv'):
                 rs = [r for r in rows(f'{found}/{d}/{f}') if (d[7:], r['sample']) not in no]; sets.setdefault((kind, build), []).append((order, rs))
                 if '-again-' in d: once |= {(kind, build, r['sample']) for r in rs}
     for (kind, build), tables in sets.items():
-        all = join(tables); held = kind != 'open'; head = ['sample', 'sha256', 'result'] if held else ['sample', 'group', 'sha256', 'size', 'baseline', 'result', 'other_sha256', 'attempts', 'saved_again', 'build', 'program_sha256', 'installer_sha256', 'windows', 'code_page', 'locale', 'commit', 'run']; count = {}
+        all = join(tables); held = kind.startswith('held'); head = ['sample', 'sha256', 'result'] if held else ['sample', 'group', 'sha256', 'size', 'baseline', 'result', 'other_sha256', 'attempts', 'saved_again', 'build', 'program_sha256', 'installer_sha256', 'windows', 'code_page', 'locale', 'commit', 'run']; count = {}
         file = f'anytone-rdt-d578uv-hashes-{FILE[kind]}-{build}.tsv'; before = {r['sample']: r['sha256'] for r in rows(f'{HERE}/{file}')} if os.path.exists(f'{HERE}/{file}') else {}; again = [n for n in all if n in before]
         if again: other_day = [n for n in again if (all[n].get('forward') or all[n]['backward'])['sha256'] != before[n]]; bad += len(other_day); print(kind, build, 'made before:', len(again), 'now with another hash:', other_day)
         with open(f'{out}/{file}', 'w', encoding='utf-8', newline='\n') as f:
@@ -44,6 +45,9 @@ def main():
                 f.write('\t'.join({**r, **more}.get(h, '') for h in head) + '\n')
         print(kind, build, count)
     if not sets: raise SystemExit('no tables')
+    if looks:                                                 # every look of both runners, also where they differ
+        looks.sort(key=lambda r: (r['build'], r['sample'].split('-')[:3], r['runner'], int(r['number'])))
+        with open(f'{out}/anytone-rdt-d578uv-tick-looks.tsv', 'w', encoding='utf-8', newline='\n') as f: f.write('\t'.join(looks[0]) + '\n' + ''.join('\t'.join(r.values()) + '\n' for r in looks))
     made = {k: {n: (r.get('forward') or r['backward'])['sha256'] for n, r in join(v).items()} for k, v in sets.items()}
     for kind in FILE:
         main = made.get((kind, 'main'), {}) or {r['sample']: r['sha256'] for f in [f'{HERE}/anytone-rdt-d578uv-hashes-{FILE[kind]}-main.tsv'] if os.path.exists(f) for r in rows(f)}

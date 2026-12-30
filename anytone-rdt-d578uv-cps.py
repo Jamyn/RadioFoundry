@@ -99,7 +99,7 @@ class Cps:
         s.p = subprocess.Popen([s.exe], cwd=os.path.dirname(s.exe)); s.pid = MINE[0] = s.p.pid
         s.main = until(lambda: next((w for w in W.top(s.pid) if W.menu(w)), None), 60)
         if not s.main: raise Stop('no main window')
-        time.sleep(1); s.known = {i for i, _, _ in W.menu(s.main) if i}; s.tabs_of = None
+        s.opened = []; time.sleep(1); s.known = {i for i, _, _ in W.menu(s.main) if i}; s.tabs_of = None
         s.tree = next(h for h in W.kids(s.main) if W.cls(h) == 'TreeView20WndClass'); s.grid = next(h for h in W.kids(s.main) if W.cls(h) == 'MSHFlexGridWndClass')
         nodes = dict(s.nodes()); s.refused = s.label(nodes[named(nodes)['Local Information']])
     def restart(s, options=()):
@@ -411,6 +411,7 @@ class Cps:
         if record: time.sleep(0.4); s.line(row)
         w = s.popup(); want = f'{title}---' if record else title
         if not w or not W.text(w).startswith(want) or (not record and W.text(w) != title): s.keep('stopped-' + name); raise Stop(f'window of {name} did not open')
+        s.opened.append((name, row))
         if name == 'gpsdeg': s.at(w, 298, 123); time.sleep(0.3)      # its second tab, with the place in decimal degrees
         U.SetCursorPos(W.rect(w)[0] + 90, W.rect(w)[1] + 12); time.sleep(0.05); return w      # lists mark the line under the mouse, which looks like a field
     def labels(s, w, name):
