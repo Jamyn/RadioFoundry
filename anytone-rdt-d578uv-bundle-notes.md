@@ -31,8 +31,9 @@ They are listed in `anytone-rdt-d578uv-left-out.tsv`; the reasons are in `anyton
 | 52526685891 | a4184c0 | `wanted2-*`, the samples that were asked for after that |
 | 52656162844, 52670542522, 52681189570 | 5b32ba5, 1fba5da, 09a1cf6 | `tick-*`, about the box Talk Around(Simplex): `anytone-rdt-d578uv-tick.md` |
 | 52720711763, 52729545450, 52731796693 | 05b4da6, 9a63a66, 426e07b | `long-*`, see below |
+| 52776891516, 52782844052 | 84ef1ca, 47efb9e | `wanted3-*`, see below |
 
-Without `tick-*` and `long-*`, which have tables of their own, there are 4200 open samples of the main build; the 89 `wanted-*` and the 17 `wanted2-*` were made with that build only. The builds that were tried make the same file from the same steps: no sample made by two of them differs. All samples were made on 2026-12-27 and 2026-12-28, `wanted-*` and `wanted2-*` on 2026-12-29, `tick-*` and `long-*` after them, on Windows Server 2025 with code page 1252.
+Without `tick-*`, `long-*` and `wanted3-*`, which have tables of their own, there are 4200 open samples of the main build; the 89 `wanted-*` and the 17 `wanted2-*` were made with that build only. The builds that were tried make the same file from the same steps: no sample made by two of them differs. All samples were made on 2026-12-27 and 2026-12-28, `wanted-*` and `wanted2-*` on 2026-12-29, `tick-*`, `long-*` and `wanted3-*` after them, on Windows Server 2025 with code page 1252.
 
 ## How to read a record
 
@@ -118,7 +119,7 @@ Added in number 4 to what the text asks for: five lines in AM Air, because it na
 
 ## The samples `long-*`
 
-They have a long Digital Contact List and were made after all others, on 2026-12-30. Their tables are `anytone-rdt-d578uv-hashes-long-main.tsv`, `-second.tsv` and `-control.tsv`, the archives `samples-long-*`, and the script `anytone-rdt-d578uv-long.py`. All start from `new`. Each was saved, opened after a new start of the CPS, saved again under another name with the same SHA-256, and exported from the opened one.
+They have a long Digital Contact List and were made after `tick-*`, on 2026-12-30. Their tables are `anytone-rdt-d578uv-hashes-long-main.tsv`, `-second.tsv` and `-control.tsv`, the archives `samples-long-*`, and the script `anytone-rdt-d578uv-long.py`. All start from `new`. Each was saved, opened after a new start of the CPS, saved again under another name with the same SHA-256, and exported from the opened one.
 
 | Run | Commit | What is in its archives |
 |---|---|---|
@@ -153,6 +154,41 @@ They have a long Digital Contact List and were made after all others, on 2026-12
 - Where a group call was deleted and its line is filled in again, the window says "Private Call" but offers only the two alerts of a group call, until the call type is changed. So the steps choose the other call type first, and then the one that counts.
 - The CPS shows the list in 25 parts of 20,000 lines each.
 - Pictures: `<name>-after-line-<n>.png` is the window of line n after the file was opened again: the first and the last line, and those that were entered by hand. `<name>-after-list-<n>.png` is the list at that place. In `long-040000`, `-066007`, `-100000`, `-200000`, `-500000` and `-500001` the picture of the list in the archive of the runner `forward` was taken while it was still moving, and ends one to five lines before the last one. That of `backward` shows the last line, and so do the window and the export on both.
+
+## The samples `wanted3-*`
+
+They were made on 2026-12-30, after `long-*`, by the main build on two runners. Table: `anytone-rdt-d578uv-hashes-wanted3-main.tsv`, archives `samples-wanted3-*`, script `anytone-rdt-d578uv-wanted3.py`. All start from `new`, and were saved, opened after a new start, saved again with the same SHA-256, and exported from the opened one.
+Pictures `<name>-first-<number>.png` were taken of every window that was opened again as soon as it stood, before any key or click. `first_pictures` in the record lists them with window, line and title.
+
+| Run | Commit | What is in its archives |
+|---|---|---|
+| 52776891516 | 84ef1ca | `wanted3-02-*-plain` and `-random` |
+| 52782844052 | 47efb9e | `wanted3-01-*`, and `wanted3-02-*-encode`, `-reverse` and `-both` |
+
+### `wanted3-01-*`: friends in far lines of the Digital Contact List
+
+| Sample | Lines | Friends in the lines |
+|---|---|---|
+| a | 200,000 | 1, 255, 256, 257, 65535, 65536, 65537, 131072, 131073, 199999, 200000 |
+| b | 500,000 | 262144, 278770, 290410, 396372, 500000 |
+| c | a, saved, opened and edited | without 131072, which was taken out of the Friend List, and without 257, which was deleted from the long list, as was line 300, which is no friend |
+
+- The step `long-friend` adds friends by the lines in `lines`, or takes some out by `out`, counted from 0 in the order in which they were added. `friends` in the record has line, DMR ID, callsign and name of every friend after the step. `["long-line", {"friend": 3}, "delete"]` deletes the contact of friend 3.
+- The Friend List shows line, name, DMR ID and callsign, in the order of the names. Its first picture is the one with the window `friend` in `first_pictures`.
+- In the export, Call Alert "Online Alert" is called "Online Reminder" for the contacts that are friends. `long` in the record counts that as it should be.
+- A friend whose contact is deleted from the long list is gone from the Friend List. Every other friend keeps the number of its line, also behind deleted lines.
+
+### `wanted3-02-*`: channels of every type
+
+`an` is A-Analog, `di` D-Digital, `ad` A+D TX A, `da` D+A TX D; 12 and 25 are the Band Width. Each sample has forty channels on the lines 1 to 40, one for each Optional Signal, each Squelch Mode, and CTCSS/DCS Decode `Off` or with a tone. The name of a channel says what was imported: "DA25 DTM S3 tone" is D+A TX D, 25K, DTMF, Squelch Mode 3 counted from 0, with a tone.
+`plain`: everything else as the CPS has it for a new channel. `random`: everything else at random. `encode`: plain, with a tone in CTCSS/DCS Encode. `reverse`: with Reverse `On`. `both`: with both.
+
+- **The import takes all 320 combinations, and the export has each as it was imported.** The window shows something else for many of them:
+- Band Width: as in the export for A-Analog, `12.5K` greyed out for the others.
+- Optional Signal: as in the export for A-Analog, and greyed out for D-Digital. `Off`, greyed out, for A+D TX A and D+A TX D.
+- Squelch Mode: as in the export if the window has what it needs, otherwise `Carrier`. `CTCSS/DCS` needs a tone, `Optional Signal` a signal other than `Off` in the window, "CTC/DCS&Optional Signal" and "CTC/DCS|Optional Signal" both. The tone is that of CTCSS/DCS Decode; with Reverse `On` it is that of CTCSS/DCS Encode instead, and a tone in Decode alone doesn't count. These rules fit all 2240 first pictures of both runners.
+- Color Code 15 is shown as 0 with DMR MODE 2 and 3. R5toneBot and R5ToneEot show the code on the line after the number of the export, and the first code of 5Tone Encode where that line is empty: with codes on the lines 1 to 3, an export of 3 is shown as 1. Lists with gaps come with `rehearsal3-*`.
+- Talk Around(Simplex) is ticked only if the export has `On` there and `Off` for Reverse, in all of them.
 
 ## Known exceptions
 
@@ -211,6 +247,7 @@ For these the CPS changes, drops, hides or exports something else than what was 
 - 5Tone, Information Function Option "Remotely Kill" and "Remotely Stun" are only taken if another record has "Remotely Wake Up". Samples with them set record 16 (or 15) to it, and sample `cell-5tone-wake-up` holds that record alone.
 - GPS Template Text and 5Tone Information Function Name lose spaces at their end. An empty Roaming Zone Name doesn't stay empty.
 - GPS Roaming, Zone, and Contact/Talk Groups, Call Alert can come back with another choice than the one taken when other settings of the same line change. The record of the sample lists them under `other`.
+- Channel: Band Width, Optional Signal, Squelch Mode, Color Code, R5toneBot and R5ToneEot can look otherwise in the window than in the export. The rules are in the section on `wanted3-*`.
 - Channel: Talk Around(Simplex), TX Interrupt and Squelch Mode can be changed by settings that are made after them in the same window. The record lists them under `changed`. What was entered doesn't count for those; the window that is read again does.
 - In another frequency mode the CPS says "Frequency is out of range." for channels outside its bands.
 - Tool, Options: without Bluetooth the CPS takes off "Bluetooth handset" too.
