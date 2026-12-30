@@ -98,6 +98,46 @@ test("while a stub passes the cable through, a long write goes out in pieces no 
 	s.closed = true;
 });
 
+// An adapter that holds `room` bytes on their way to the radio, sends them on at 115200 baud and drops what doesn't fit, with
+// a loader behind it that answers a whole frame (BADOP, as the link check's) and waits for the rest of a cut one
+class SmallBufferPort extends FakePort {
+	constructor(ids, room = 512) {
+		super();
+		this.ids = ids;
+		this.got = new Uint8Array(0);
+		this.dropped = 0;
+		let held = 0, at = 0;
+		this.writable = { getWriter: () => ({ releaseLock() {}, write: async (d) => {
+			const now = performance.now();
+			held = Math.max(0, held - (now - at) * 11.52);
+			at = now;
+			const n = Math.min(d.length, Math.floor(room - held));
+			held += n;
+			this.dropped += d.length - n;
+			this.got = new Uint8Array([...this.got, ...d.subarray(0, n)]);
+			const want = 6 + ((this.got[2] << 8) | this.got[3]);
+			if (this.got.length < want) return;
+			this.got = this.got.slice(want);
+			this.readable.push(new Uint8Array([0x02, 0x0B, 0, 0, 0, 0x03]));
+		} }) };
+	}
+
+	getInfo() { return { usbVendorId: this.ids[0], usbProductId: this.ids[1] }; }
+}
+
+test("the link check's 4 KB frames get through an AIOC's small buffer whole", async () => {
+	const port = new SmallBufferPort([0x1209, 0x7388]);
+	const s = await SerialStream.open(port);
+	const log = [];
+	const stub = new Stub(s, { log: (l) => log.push(l) });
+	stub.sectorOp = true;	// protocol 7: a WRITE's 4,106 bytes
+	stub.linkBlocks = async () => 64 * 1024;	// the reads back are not the subject
+	await stub.checkLink();
+	assert.equal(port.dropped, 0);
+	assert.match(log.join("\n"), /every frame intact/);
+	await s.close();
+});
+
 test("another line rate opens the same port again at that rate: what was read stays and reading goes on", async () => {
 	const port = new FakePort();
 	const s = await SerialStream.open(port);

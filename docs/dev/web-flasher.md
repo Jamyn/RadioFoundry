@@ -733,6 +733,10 @@ answers. A cable that passes waits for the burst to leave before the port is clo
 buffer, and `SerialStream.close()` waits for whatever was written (`outUntil`, at most 3 s): a port closed with data
 still going out stopped one adapter for good, until it was unplugged.
 
+An AIOC (1209:7388) holds at most 512 bytes on the way to the radio, and its firmware can lose some when a longer write
+fills that buffer. `SerialStream.write()` gives it long writes in 128-byte pieces at 96 % of the line rate, and
+`stubtool.py` does the same.
+
 The boot ROM waits about 48 ms for the answer to its greeting (measured; the radio pages have the timing), and
 the greeting in and the answer out both cross the cable and the browser's read loop. When the load fails, the ROM says
 it stopped waiting (error code `rom-late`, or `rom-booted` when no greeting was seen). What it sends then is the

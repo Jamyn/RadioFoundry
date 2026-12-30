@@ -10,7 +10,7 @@ import { be32, concat, le32, sleep, u16be, u16le, u32le, toHex } from "./bytes.j
 import { wire, note, setCrash } from "../diag.js";
 import { VIEW_CRASH, crashLines } from "./crash.js";
 import { serialApi, usbSerialNeeded, UsbSerialPort } from "./usbserial.js";
-import { usbSerialChip, isRadioUsb, CABLE_FILTERS, SHORT_REPLY } from "./adapter.js";
+import { usbSerialChip, isRadioUsb, isAioc, CABLE_FILTERS, SHORT_REPLY } from "./adapter.js";
 
 export { serialApi };
 
@@ -148,6 +148,7 @@ const SEND_CHECK_BYTES = 8192, SEND_CHECK_CHUNK = 256;
 // "got stuck" after the boot ROM wait, which keeps answers going out). No drain call does this: see sendsData
 const OUT_SETTLE = 150, OUT_WAIT_MAX = 3000;
 const PACE_CHUNK = 128;	// bytes per paced write: a burst at the cable's own rate stays in the radio's FIFOs
+const SMALL_BUFFER_PACE = 0.96;	// share of the line rate fed to an adapter whose own buffer must not fill (isAioc)
 // ms the bytes take on the line at baudRate (8N1: 10 bits a byte)
 const lineMs = (bytes, baudRate) => Math.ceil((bytes * 10 * 1000) / (baudRate || 115200));
 const LATE_GRACE = 500;
@@ -179,6 +180,7 @@ export class SerialStream {
 		this.fault = null;	// a CableError that ended the writing: every later write fails with it at once
 		this.passHome = null;	// the rate to go back to when a stub's pass-through ends (stub.js passRate)
 		this.pace = 0;	// bit/s the writes stay under while a stub passes the cable through (stub.js passRate); 0: none
+		this.smallBuffer = isAioc(port?.getInfo?.());	// writes are paced at every rate, not only during a pass-through
 		this.lineErrors = 0;	// framing, parity and overrun errors and breaks since the port opened
 		// what came in since the port opened, for a report when nothing answered as expected (silence())
 		this.received = 0;
@@ -238,6 +240,7 @@ export class SerialStream {
 		await openFresh({ baudRate, bufferSize: 65536 });
 		const s = new SerialStream(port);
 		s.baud = baudRate;
+		if (s.smallBuffer) note("long writes paced for this adapter");
 		s.pumping = s.pump();
 		return s;
 	}
@@ -281,14 +284,16 @@ export class SerialStream {
 	// stream takes no more writes: the cable is opened afresh
 	// While a stub passes the cable through (pace), in PACE_CHUNK pieces no faster than pace: some cable drivers keep
 	// 115200 when asked for the radio UARTs' 112500, and a long frame 2.3 % fast overflows their FIFOs
+	// An adapter with a small buffer (smallBuffer) gets the same at its own rate
 	async write(data) {
-		if (!this.pace || data.length <= PACE_CHUNK) return this.writeNow(data);
+		const pace = this.pace || (this.smallBuffer ? (this.baud || 115200) * SMALL_BUFFER_PACE : 0);
+		if (!pace || data.length <= PACE_CHUNK) return this.writeNow(data);
 		let due = Date.now();
 		for (let i = 0; i < data.length; i += PACE_CHUNK) {
 			if (due > Date.now()) await sleep(due - Date.now());
 			const part = data.subarray(i, i + PACE_CHUNK);
 			await this.writeNow(part);
-			due = Math.max(due, Date.now()) + (part.length * 10 * 1000) / this.pace;	// never a catch-up burst
+			due = Math.max(due, Date.now()) + (part.length * 10 * 1000) / pace;	// never a catch-up burst
 		}
 	}
 
