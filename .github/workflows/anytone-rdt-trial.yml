@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 The RadioFoundry Authors
+name: AnyTone CPS trial
+on:
+  push:
+    branches: [evidence/anytone-rdt-quick-check]
+    paths: [anytone-rdt-trial.txt]
+permissions:
+  contents: read
+jobs:
+  list:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      keys: ${{ steps.keys.outputs.keys }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+      - id: keys
+        run: echo "keys=$(grep -v '^#' anytone-rdt-trial.txt | jq -R -s -c 'split("\n")|map(select(length>0))')" >> "$GITHUB_OUTPUT"
+  trial:
+    needs: list
+    name: trial ${{ matrix.key }}
+    runs-on: windows-2025
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        key: ${{ fromJSON(needs.list.outputs.keys) }}
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Test the decisions
+        run: ./anytone-rdt-trial.ps1 -Test; exit $LASTEXITCODE
+      - name: Fetch the installer and check it
+        run: ./anytone-rdt-fetch.ps1 -Key ${{ matrix.key }} -Work "$env:RUNNER_TEMP\installer"
+      - name: Install it page by page, start it, and look
+        timeout-minutes: 12
+        run: ./anytone-rdt-trial.ps1 -Key ${{ matrix.key }} -Installer (Get-ChildItem "$env:RUNNER_TEMP\installer\*.exe").FullName -Out "$env:RUNNER_TEMP\view" -Public public
+      - name: Encrypt the pictures and texts
+        if: always()
+        run: ./anytone-rdt-d578uv-encrypt.ps1 -From "$env:RUNNER_TEMP\view" -To "$PWD\encrypted\view.tar.cms"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
+        if: always() && hashFiles('encrypted/**') != ''
+        with:
+          name: view-trial-${{ matrix.key }}
+          path: encrypted
+          retention-days: 5
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always() && hashFiles('public/**') != ''
+        with:
+          name: public-trial-${{ matrix.key }}
+          path: public
+          retention-days: 5
