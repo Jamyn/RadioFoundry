@@ -4,6 +4,7 @@
 import csv, hashlib, importlib, json, os, re, shutil, sys, threading, time, traceback
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); Q = importlib.import_module('anytone-rdt-quick-cps'); L = importlib.import_module('anytone-rdt-quick-lists'); C, W, F, U = Q.C, Q.W, Q.F, Q.U
 def digest(path): d = open(path, 'rb').read(); return dict(sha256=hashlib.sha256(d).hexdigest(), size=len(d))
+LOCAL = '91aeed29d51849f15d0ab7540ca67203f806c80a459b44ed28743e82764bb1c1'      # how the label Local Information is drawn in the tree: SHA-256 of its picture
 class Job:
     def __init__(s, machine, view, public, samples):
         s.m = json.load(open(machine, encoding='utf-8-sig')); s.key = s.m['key']; s.view, s.public, s.samples = view, public, samples; s.tmp = os.environ['RUNNER_TEMP'] + '\\quick'; s.c = None; s.bad = 0
@@ -35,6 +36,12 @@ class Job:
             d = open(f'{folder}\\{f}', 'rb').read(); open(f'{s.view}\\exports\\{name}\\{f}' + ('.txt' if f.lower().endswith('.lst') else ''), 'wb').write(bytes(b if b in (9, 10, 12, 13) or b > 31 and b != 127 else 63 for b in d))
     # steps
     def about(s): s.fresh(); s.c.look('about', '/Help/About'); s.c.shut(); s.tell(f'{s.key} started: yes')
+    def import_window(s): w = s.c.list_window('/Tool/Import'); s.c.keep('import'); s.note('import buttons', [W.text(h) for h in W.kids(w)]); s.c.shut()
+    def model(s):
+        """what else the model window offers. Nothing is taken over: it is closed with Cancel"""
+        w = s.c.look('model', '/Model/Model Information'); s.note('model window', W.text(w))
+        for n, f in enumerate(f for f in F.fields(s.c.picture(w)) if f[0] == 'combo'): rows = s.c.walk(w, f); s.note('model choices', n, f, len(rows)); open(f'{s.view}/pictures/model-choices-{n}.png', 'wb').write(Q.sheet(rows))
+        s.c.shut()
     def look(s):
         def begin(): s.fresh(); s.c.keep('started'); s.note('title', W.text(s.c.main)); s.note('menu', s.c.ids)
         def options():
@@ -43,14 +50,9 @@ class Job:
         def new():
             s.fresh(True); s.c.keep('new'); d = f'{s.tmp}\\{time.time_ns()}'; os.makedirs(d); s.c.save(d + '\\new.rdt'); a = digest(d + '\\new.rdt'); s.tell(f'{s.key}-new {a["size"]} bytes, SHA-256 {a["sha256"]}'); s.c.exports(d + '\\x'); s.show(d + '\\x', 'new')
             s.fresh(True); s.c.load(d + '\\new.rdt'); s.c.save(d + '\\again.rdt'); b = digest(d + '\\again.rdt'); s.tell(f'{s.key}-new opened and saved again: {"same" if a == b else "not the same"}')
-        def imports(): w = s.c.list_window('/Tool/Import'); s.c.keep('import'); s.note('import buttons', [W.text(h) for h in W.kids(w)]); s.c.shut()
-        def model():
-            w = s.c.look('model', '/Model/Model Information'); s.note('model window', W.text(w))
-            for n, f in enumerate(f for f in F.fields(s.c.picture(w)) if f[0] == 'combo'): rows = s.c.walk(w, f); s.note('model choices', n, f, len(rows)); open(f'{s.view}/pictures/model-choices-{n}.png', 'wb').write(Q.sheet(rows))
-            s.c.shut()
         s.attempt('start', begin)
         if s.bad: return
-        s.attempt('options', options); s.attempt('tree', lambda: s.note('tree items', s.c.tree_sheet('tree'))); s.attempt('new', new); s.attempt('import window', imports); s.attempt('model', model)
+        s.attempt('options', options); s.attempt('tree', lambda: s.note('tree items', s.c.tree_sheet('tree'))); s.attempt('new', new); s.attempt('import window', s.import_window); s.attempt('model', s.model)
     # making the files
     def write(s, folder, export, data):
         """the lines as CSV files with the heads of the CPS's own export, and a list of them like its own"""
@@ -77,16 +79,16 @@ class Job:
         return out
     def file(s, kind, data=None, few=False):
         """makes one file, opens it after a new start, saves it again, exports it and writes its record"""
-        name = f'{s.key}-{kind}'; d = f'{s.tmp}\\{kind}-{time.time_ns()}'; os.makedirs(d); path = f'{d}\\{name}.rdt'; s.fresh(True); s.c.heard = []; notes = []; said = []
+        name = f'{s.key}-{kind}'; d = f'{s.tmp}\\{kind}-{time.time_ns()}'; os.makedirs(d); path = f'{d}\\{name}.rdt'; s.fresh(); s.c.heard = []; s.c.new(); notes = []; said = []
         if data:
             rows, notes = data; said = s.c.imports(s.write(d + '\\in', s.export, rows))
         s.c.keep(f'{name}-entered'); s.c.save(path); a = digest(path)
-        s.fresh(True); s.c.load(path); s.c.keep(f'{name}-opened'); s.c.save(d + '\\again.rdt'); b = digest(d + '\\again.rdt'); s.c.exports(d + '\\out'); lists = {}
+        asked = s.c.heard; s.fresh(True); s.c.load(path); s.c.keep(f'{name}-opened'); s.c.save(d + '\\again.rdt'); b = digest(d + '\\again.rdt'); s.c.exports(d + '\\out'); lists = {}
         for f in sorted(os.listdir(d + '\\out')):
             if f.lower().endswith('.csv'): lists[os.path.splitext(f)[0]] = Q.read(f'{d}\\out\\{f}')
         if kind == 'new': s.export = d + '\\out'; s.heads = {n: (r[0], r[1:]) for n, r in lists.items() if r}
         differs = s.back(rows, d + '\\out') if data else []; counts = {n: len(r) - 1 for n, r in lists.items()}
-        record = dict(file=name + '.rdt', key=s.key, **a, made='File, New' + (', then the lists under entered were imported' if data else ''), entered={n: [s.heads[n][0]] + r for n, r in rows.items()} if data else {}, notes=notes, said=said, came_back=lists, lines=counts, differs=differs, saved_again=b, saved_again_same=a == b, options=s.ticks, title=s.title, machine=s.m)
+        record = dict(file=name + '.rdt', key=s.key, **a, made='File, New' + (', then the lists under entered were imported' if data else ''), entered={n: [s.heads[n][0]] + r for n, r in rows.items()} if data else {}, notes=notes, said=said, asked=[x[:60] for x in asked], came_back=lists, lines=counts, differs=differs, saved_again=b, saved_again_same=a == b, options=s.ticks, title=s.title, machine=s.m)
         for sub in ('exports', 'records', 'opened'): os.makedirs(f'{s.samples}\\{sub}', exist_ok=True)
         shutil.copy(path, s.samples); shutil.copytree(d + '\\out', f'{s.samples}\\exports\\{name}', dirs_exist_ok=True)
         if a != b: shutil.copy(d + '\\again.rdt', f'{s.samples}\\opened\\{name}.rdt')
@@ -104,19 +106,18 @@ class Job:
         for kind in ('small', 'more'):
             todo = [L.lines(s.heads, kind, 'VHF' in s.title)]; todo.append(L.fewer(*todo[0])); s.attempt(kind, lambda: s.file(kind, todo.pop(0)))
         if s.key == 'd168uv-105': s.attempt('new-none', s.none)
-        s.attempt('windows', s.windows); shutil.copytree(s.view + '\\pictures', s.samples + '\\pictures', dirs_exist_ok=True)
+        s.attempt('windows', s.windows); s.attempt('import window', s.import_window); s.attempt('model', s.model); shutil.copytree(s.view + '\\pictures', s.samples + '\\pictures', dirs_exist_ok=True)
     def none(s):
         """the same as KEY-new with every box of Options empty"""
         s.fresh(); w = s.c.look('options-before', '/Tool/Options'); s.c.boxes(w, False); s.c.keep('options-none'); s.c.button(w, 'OK'); s.c.settled(); before = s.ticks, s.title, s.heads, s.export
         try: s.settings(); s.file('new-none')
         finally: s.ticks, s.title, s.heads, s.export = before
     def windows(s):
-        """opens every item of the tree once in a new codeplug, and the first line of its list, for a picture. Local Information opens the port, so its place and its look have to be as they are listed, or nothing is clicked"""
-        where = {r[0]: (tuple(map(int, r[1].split())), int(r[2]), r[3]) for r in csv.reader(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'anytone-rdt-quick-tree.tsv')), delimiter='\t') if r and r[0] != 'key'}
-        path, count, look = where[s.key]; done = getattr(s, 'seen', set()); s.seen = done; s.fresh(True); c = s.c; nodes = c.nodes(); by = dict(nodes)
-        if len(nodes) != count: raise C.Stop(f'the tree has {len(nodes)} items, not {count}')
-        c.refused = c.label(by[path]); found = hashlib.sha256(c.refused.rgb).hexdigest()
-        if found != look: raise C.Stop('Local Information looks otherwise than it is listed')
+        """opens every item of the tree once in a new codeplug, and the first line of its list, for a picture. Local Information opens the port, so exactly one item has to look like it, or nothing is clicked"""
+        done = getattr(s, 'seen', set()); s.seen = done; s.fresh(True); c = s.c; nodes = c.nodes(); by = dict(nodes); looks = {p: c.label(h) for p, h in nodes}
+        found = [p for p, k in looks.items() if hashlib.sha256(k.rgb).hexdigest() == LOCAL]
+        if len(found) != 1 or found[0][:2] != (0, 0) or len(found[0]) != 3: raise C.Stop(f'Local Information was found at {found}')
+        path = found[0]; c.refused = looks[path]
         for p, h in nodes:
             if p in done or p == path or any(q[:len(p)] == p and len(q) > len(p) for q in by) or len(p) > 3 and p[-1]: continue
             done.add(p); name = 'window-' + '-'.join(map(str, p[1:])); s.note('item', p)

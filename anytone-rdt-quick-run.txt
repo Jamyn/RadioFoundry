@@ -1,3 +1,16 @@
 # what to do in this run: key and step
 d878uv-400 make
 gd168-107 make
+d878uv-306 look
+d878uvii-400 look
+d878uvii-308 look
+d168uv-107 look
+d168uv-105 look
+d890uv-105 look
+d868uv-140 look
+d878s-303 look
+d578uv-122 look
+d578uv-116 look
+d578uv-105 look
+maverick-105 look
+at10g-303 look
