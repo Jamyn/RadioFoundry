@@ -1,0 +1,49 @@
+key	file	sha256	exit_code	message	values_compared	values_the_same	values_that_differ	values_missing
+at10g-303	at10g-303-more.rdt	77e7dfc10be9c640e5f0115bdd0f98663d14240e46709ec76f72696bb93e817c	1	refused: the file ends in n80	0	0	0	10393
+at10g-303	at10g-303-new.rdt	60f7c8290761122f96463858796bcbd27b35aeb4f2ffc2705056f3c2b3157f52	1	refused: the records of n80 don't fill the size that is given for them	0	0	0	957
+at10g-303	at10g-303-small.rdt	61f6ffde5567b6b2cc05ec12c80b37b26400fcf5d87b41856ba9f92025f754a9	1	refused: the records of n80 don't fill the size that is given for them	0	0	0	1678
+d168uv-105	d168uv-105-more.rdt	a4076dab7a85a930c8e97115b28051e04937578a178158f57c7f226c51927e1b	1	refused: the records of n80 don't fill the size that is given for them	0	0	0	11780
+d168uv-105	d168uv-105-new-none.rdt	55b4cd30b8642e98e5548b7e8b8dbe2b4032aebaf1d5f2193f73a73affa1d248	1	refused: a control character in the text n82	0	0	0	1272
+d168uv-105	d168uv-105-new.rdt	55b4cd30b8642e98e5548b7e8b8dbe2b4032aebaf1d5f2193f73a73affa1d248	1	refused: a control character in the text n82	0	0	0	1272
+d168uv-105	d168uv-105-small.rdt	6455ca7cda0de0499f7e8a642fe78587e972379f4c7587ec29c4a4bf464d4598	1	refused: a control character in the text n82	0	0	0	2006
+d168uv-107	d168uv-107-more.rdt	f52a9ac3db13daea6eca8097bca29e4533d6be9634896dc889018e761051d636	1	refused: the records of n80 don't fill the size that is given for them	0	0	0	11780
+d168uv-107	d168uv-107-new.rdt	bfd1152265369e4cdec8d296438111a7bff75ad6d9320d8c049df42f71cf5b86	1	refused: a control character in the text n82	0	0	0	1272
+d168uv-107	d168uv-107-small.rdt	6455ca7cda0de0499f7e8a642fe78587e972379f4c7587ec29c4a4bf464d4598	1	refused: a control character in the text n82	0	0	0	2006
+d578uv-105	d578uv-105-more.rdt	2148993a1e830ef4c8cb3a524d2c982fc1a580f73efa38c703de124586f6b9c4	1	refused: a control character in the text n25	0	0	0	8018
+d578uv-105	d578uv-105-new.rdt	5a2b9297bae61a4d2a939c108ca2fc280aa8e4730e6ed665131e613c8ac29d5a	1	refused: a control character in the text n29	0	0	0	480
+d578uv-105	d578uv-105-small.rdt	b74f2ec5c4f2b2eec7e7450e893501da7c5213681e6f2a760ab96a8cf6e81eba	1	refused: a control character in the text n29	0	0	0	1034
+d578uv-116	d578uv-116-more.rdt	f650536db3a43b281c29148bc5f848bcbe1bc98d3e0c9aa91d6baa0f8c5d0fe9	1	refused: a control character in the text n63	0	0	0	9922
+d578uv-116	d578uv-116-new.rdt	3cc60a18b63f7f445f8fe5bc6992efb602b1a9142694370a883d0860f2c14820	1	refused: the records of n80 don't fill the size that is given for them	0	0	0	1006
+d578uv-116	d578uv-116-small.rdt	58387728c186ed43a66bedaca761a044ddff34bce1c56aced2d76f744480f3fc	1	refused: a control character in the text n63	0	0	0	1687
+d578uv-122	d578uv-122-more.rdt	14edadeea97531eb1a03b7c16c18b351ab3984590c37dd978a7f2f86737421cb	1	refused: a control character in the text n59	0	0	0	10635
+d578uv-122	d578uv-122-new.rdt	10f46fd22ee11ffd8ffda8ba73b4761a492bb19fd970aae12822def9b4efd9a1	1	refused: a control character in the text n63	0	0	0	1275
+d578uv-122	d578uv-122-small.rdt	be878ddb7757568b7d5bb202f49926ae55f0abb894344320310666102b1ed327	1	refused: a control character in the text n59	0	0	0	1986
+d868uv-140	d868uv-140-more.rdt	591a3a062a790c6ab5635a70ea47470e90afb0b2706c26c211260d1620800eb5	1	refused: a control character in the text n25	0	0	0	7008
+d868uv-140	d868uv-140-new.rdt	eafd4bdb1dd58c6fb70a95f9b9bf1008b191d9439609fed2c1e32c62e764d3cd	1	refused: a control character in the text n29	0	0	0	609
+d868uv-140	d868uv-140-small.rdt	ecd8b9e512c762b7d73c28ec4537c0034eae42c5092c28a24be71cba4a9d6910	1	refused: a control character in the text n29	0	0	0	862
+d878s-303	d878s-303-more.rdt	77e7dfc10be9c640e5f0115bdd0f98663d14240e46709ec76f72696bb93e817c	1	refused: the file ends in n80	0	0	0	10393
+d878s-303	d878s-303-new.rdt	60f7c8290761122f96463858796bcbd27b35aeb4f2ffc2705056f3c2b3157f52	1	refused: the records of n80 don't fill the size that is given for them	0	0	0	957
+d878s-303	d878s-303-small.rdt	61f6ffde5567b6b2cc05ec12c80b37b26400fcf5d87b41856ba9f92025f754a9	1	refused: the records of n80 don't fill the size that is given for them	0	0	0	1678
+d878uv-306	d878uv-306-more.rdt	b4ccf88e5bc461180eb2dd59c09d9529e5955283b5f6146130178fac7fbbbffc	1	refused: the records of n80 don't fill the size that is given for them	0	0	0	10828
+d878uv-306	d878uv-306-new.rdt	796993d5c9a7bc36467f208c9896f586819073c0d41517b0622d195a17fafbc4	1	refused: the records of n80 don't fill the size that is given for them	0	0	0	1244
+d878uv-306	d878uv-306-small.rdt	1a40cf921cd4db6d20f23b1d9fef3787e7b3fcfddc401ceb9b3c2dc8c1d94011	1	refused: the records of n80 don't fill the size that is given for them	0	0	0	1975
+d878uv-400	d878uv-400-more.rdt	b4ccf88e5bc461180eb2dd59c09d9529e5955283b5f6146130178fac7fbbbffc	1	refused: the records of n80 don't fill the size that is given for them	0	0	0	10828
+d878uv-400	d878uv-400-new.rdt	796993d5c9a7bc36467f208c9896f586819073c0d41517b0622d195a17fafbc4	1	refused: the records of n80 don't fill the size that is given for them	0	0	0	1244
+d878uv-400	d878uv-400-small.rdt	1a40cf921cd4db6d20f23b1d9fef3787e7b3fcfddc401ceb9b3c2dc8c1d94011	1	refused: the records of n80 don't fill the size that is given for them	0	0	0	1975
+d878uvii-308	d878uvii-308-more.rdt	e48064ea710fc9360bcb500e8c6a48c3d9428d1e7da08d3c4b5c3ed5f904fa1c	1	refused: the records of n80 don't fill the size that is given for them	0	0	0	10828
+d878uvii-308	d878uvii-308-new.rdt	953ebdcd303381d668594fb7ddbdaabbea5b7950873e757f0cad044e95abaadb	1	refused: the records of n80 don't fill the size that is given for them	0	0	0	1244
+d878uvii-308	d878uvii-308-small.rdt	0dd72cb836e63e44d2b71c3398c1588cc7ab6c6e1e643623b704a98435739107	1	refused: the records of n80 don't fill the size that is given for them	0	0	0	1975
+d878uvii-400	d878uvii-400-more.rdt	e48064ea710fc9360bcb500e8c6a48c3d9428d1e7da08d3c4b5c3ed5f904fa1c	1	refused: the records of n80 don't fill the size that is given for them	0	0	0	10828
+d878uvii-400	d878uvii-400-new.rdt	953ebdcd303381d668594fb7ddbdaabbea5b7950873e757f0cad044e95abaadb	1	refused: the records of n80 don't fill the size that is given for them	0	0	0	1244
+d878uvii-400	d878uvii-400-small.rdt	0dd72cb836e63e44d2b71c3398c1588cc7ab6c6e1e643623b704a98435739107	1	refused: the records of n80 don't fill the size that is given for them	0	0	0	1975
+d890uv-105	d890uv-105-more.rdt	c100fb7e2675d7aa9947b1926b610659b9cb24e1750f4f7c0e4ba7289a872d67	1	refused: the records of n80 don't fill the size that is given for them	0	0	0	14991
+d890uv-105	d890uv-105-new.rdt	887ea054bee6458e7dd32bd1987b97471936e8f419d4debbb1d5e516b50238f0	1	refused: the records of n80 don't fill the size that is given for them	0	0	0	1791
+d890uv-105	d890uv-105-small.rdt	f3aea496a36213b44f23d19ac23a5e8abfa8dbe1466c1660c90b9143e7ad2829	1	refused: the records of n80 don't fill the size that is given for them	0	0	0	2732
+d890uv-105	opened/d890uv-105-more.rdt	17fd49f924183ba1fe3af53959e810bf1228f9f44b5c5d097eff20946ec6a892	1	refused: the records of n80 don't fill the size that is given for them	0	0	0	14991
+gd168-107	gd168-107-more.rdt	f52a9ac3db13daea6eca8097bca29e4533d6be9634896dc889018e761051d636	1	refused: the records of n80 don't fill the size that is given for them	0	0	0	11780
+gd168-107	gd168-107-new.rdt	bfd1152265369e4cdec8d296438111a7bff75ad6d9320d8c049df42f71cf5b86	1	refused: a control character in the text n82	0	0	0	1272
+gd168-107	gd168-107-small.rdt	6455ca7cda0de0499f7e8a642fe78587e972379f4c7587ec29c4a4bf464d4598	1	refused: a control character in the text n82	0	0	0	2006
+maverick-105	maverick-105-more.rdt	96d00e1bbbf99f66d8c5aafe66d386314f4e5e51ca2a6100972c9dddfa829640	1	refused: the records of n80 don't fill the size that is given for them	0	0	0	14991
+maverick-105	maverick-105-new.rdt	887ea054bee6458e7dd32bd1987b97471936e8f419d4debbb1d5e516b50238f0	1	refused: the records of n80 don't fill the size that is given for them	0	0	0	1791
+maverick-105	maverick-105-small.rdt	f3aea496a36213b44f23d19ac23a5e8abfa8dbe1466c1660c90b9143e7ad2829	1	refused: the records of n80 don't fill the size that is given for them	0	0	0	2732
+maverick-105	opened/maverick-105-more.rdt	fd5123237900b687922c156061fe91dab6a1e6409861c9eceba1da1ccebe03eb	1	refused: the records of n80 don't fill the size that is given for them	0	0	0	14991
