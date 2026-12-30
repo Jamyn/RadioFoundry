@@ -1,3 +1,3 @@
-# Friends in far lines of long lists, and channels with every pair of tones, with and without Reverse, on two runners in opposite order.
+# The rehearsal of the third held-back set: open samples, made by the steps of the set, on two runners in opposite order.
 # kind  groups  of each group  jobs  build  build that opens the files afterwards
-wanted3 ids=wanted3-01-a,wanted3-01-b,wanted3-01-c,wanted3-02-an12-encode,wanted3-02-di25-encode,wanted3-02-ad12-encode,wanted3-02-da25-encode,wanted3-02-an25-reverse,wanted3-02-di12-reverse,wanted3-02-ad25-reverse,wanted3-02-da12-reverse,wanted3-02-an12-both,wanted3-02-di25-both,wanted3-02-ad12-both,wanted3-02-da25-both all 2 main none
+rehearsal3 all all 3 main none
