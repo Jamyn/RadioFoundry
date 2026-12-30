@@ -30,6 +30,7 @@ const numbered = (recs, w = 1) => [...le(recs.length, w), ...recs.flat()];
 class File {
 	n3 = set([...ascii("D578UV"), ...zeros(13)], { 10: ascii("V111"), 14: 1 });
 	n5 = set(zeros(11), { 6: 0x0D });
+	n4 = ""; n105 = ""; n107 = "";
 	tone5 = []; n10 = [0]; n13 = [0]; encode5 = []; n20 = [0, 0]; dtmf = []; n24 = [0]; n26 = [0]; n28 = [0]; n30 = [0]; n32 = zeros(6); encode2 = [];
 	n38 = set(zeros(61), { 37: [1, 1] });
 	boot1 = ""; password = ""; boot2 = ""; n43 = zeros(75); n44 = zeros(4); state = []; hotkeys = [];
@@ -64,12 +65,12 @@ class File {
 	get b() {
 		const block = (recs, w, tail) => [...le(recs.flat().length + 1, w), ...recs.flat(), tail];
 		const rest = [
-			...this.n3, 0, ...this.n5, ...numbered(this.tone5), ...this.n10, ...this.n13, ...numbered(this.encode5), ...this.n20, ...numbered(this.dtmf), ...this.n24, ...this.n26,
+			...this.n3, ...text(this.n4, 7), ...this.n5, ...numbered(this.tone5), ...this.n10, ...this.n13, ...numbered(this.encode5), ...this.n20, ...numbered(this.dtmf), ...this.n24, ...this.n26,
 			...this.n28, ...this.n30, ...this.n32, ...ascii("000"), ...zeros(12), ...numbered(this.encode2), ...this.n38, ...text(this.boot1, 14), ...text(this.password, 8), ...zeros(9),
 			...text(this.boot2, 14), ...this.n43, ...this.n44, ...numbered(this.state), ...numbered(this.hotkeys), ...numbered(this.channels, 2), ...numbered(this.ids),
 			...numbered(this.zones), ...this.hidden, ...numbered(this.scans), ...numbered(this.book), ...block(this.contacts, 3, this.tail80), ...block(this.people, 4, this.tail83),
 			...numbered(this.friends, 2), ...numbered(this.sms), ...numbered(this.fm), ...numbered(this.lists), ...numbered(this.keys), ...numbered(this.offsets), ...numbered(this.decode2),
-			...this.n104, 0, ...this.n106, 0, 0, ...text(this.call, 6), this.ssid, ...text(this.path, 20), ...ascii(this.symbol), ...text(this.comment, 60), ...this.n114,
+			...this.n104, ...text(this.n105, 32), ...this.n106, ...text(this.n107, 6), 0, ...text(this.call, 6), this.ssid, ...text(this.path, 20), ...ascii(this.symbol), ...text(this.comment, 60), ...this.n114,
 			...numbered(this.roam, 2), ...numbered(this.roamZones, 2), ...this.n122, ...numbered(this.am), ...this.amNames.flat(), ...this.n127,
 		];
 		return new Uint8Array([...ascii("V1053"), ...le(rest.length + 9 - 14, 4), ...rest]);
@@ -321,6 +322,16 @@ test("too many contacts: lists that channels use keep their members before other
 	assert.deepEqual(notes, { too_many_contacts: 1409, renumbered: 33, list_contacts: 45 });
 });
 
+test("an RX group list whose first members didn't fit is counted, also when later members fill the gap", async () => {
+	const f = new File().id(1, 1, "");
+	for (let n = 1; n <= 2000; n++) f.contact(n, `TG ${n}`, n);
+	// 31 lists that channels use take 992 contacts. Of list 32, channels call the members 33 to 40, and 24 others fit
+	for (let n = 1; n <= 31; n++) f.list(n, `List ${n}`, Array.from({ length: 32 }, (_, i) => (n - 1) * 32 + i + 1)).channel(n, `Ch ${n}`, { ...DIGITAL, 28: le(n <= 8 ? 1031 + n : 0, 2), 35: n });
+	const { m, notes } = await open(f.list(32, "Unused", Array.from({ length: 40 }, (_, i) => 1001 + i)));
+	assert.deepEqual(m.rxLists[31].contacts.map((c) => c.name), [...Array.from({ length: 24 }, (_, i) => `TG ${1001 + i}`), ...Array.from({ length: 8 }, (_, i) => `TG ${1033 + i}`)]);
+	assert.deepEqual([notes.list_cut, notes.list_contacts, notes.too_many_contacts], [1, 1, 976]);
+});
+
 test("a channel whose RX group list didn't fit is told apart from one that names a list that isn't there", async () => {
 	const f = new File().id(1, 1, "").contact(1, "TG", 9);
 	for (let n = 1; n <= 90; n++) f.channel(n, `Ch ${n}`, { ...DIGITAL, 35: n }).list(n, `List ${n}`, [1]);
@@ -363,7 +374,9 @@ test("APRS: a configuration for each frequency, and each channel's choice", asyn
 		assert.equal((await open(plain().id(1, 5, "Q0TST").with({ call }).part("n122", { 382: le(14480000, 4) }))).notes.aprs_call ?? 0, n);
 		assert.deepEqual((await open(plain().id(1, 5, "Q0TST").with({ call }))).notes, {});
 	}
-	for (const at of [10, 11]) assert.deepEqual((await open(plain().part("n106", { [at]: 1 }).part("n122", { 382: le(14480000, 4) }))).notes, { aprs_period: 1 });
+	// neither a callsign nor a radio name: APRS needs one
+	assert.equal((await open(plain().part("n122", { 382: le(14480000, 4) }))).notes.aprs_call, 1);
+	for (const at of [10, 11]) assert.deepEqual((await open(plain().id(1, 5, "Q0TST").with({ call: "Q0TST" }).part("n106", { [at]: 1 }).part("n122", { 382: le(14480000, 4) }))).notes, { aprs_period: 1 });
 	// reports over DMR: the talkgroups that are set, in any of their three bytes, and the ones a channel uses
 	for (const at of [33, 34, 35, 61, 62, 63]) assert.deepEqual((await open(plain().part("n122", { [at]: 1 }))).notes, { dmr_positioning: 1 });
 	assert.deepEqual((await open(new File().part("n122", { 33: 9, 61: 9 }).channel(1, "One", {}, { 5: 2, 6: 7 }).channel(2, "Two", {}, { 5: 2, 6: 1 }))).notes, { dmr_positioning: 3 });
@@ -416,12 +429,13 @@ test("the DTMF codes M1 to M16 become DTMF contacts", async () => {
 test("private calls of the digital contact list go into the DMR ID database", async () => {
 	const f = plain().person(1, 3000002, ["Ann Example", "Town", "Q0ANN", "State", "", ""]).person(2, 3000001, ["Bob", "", "Q0BOB", "", "", ""]).person(3, 3000003, ["Cy", "", "", "", "Land", ""])
 		.person(4, 3000004, ["Di", "", "", "", "", "Note"]).person(5, 3000001, ["Again", "", "", "", "", ""]).person(6, 91, ["Group", "", "", "", "", ""], 0x10)
-		.person(7, 3000005, ["Ed", "", "", "", "", ""], 0x40).person(8, 0, ["Zero", "", "", "", "", ""]).person(9, 3000006, ["x".repeat(16), "y".repeat(15), "Q0LONG", "", "", ""]).person(20000, 3000007, ["F-G", "", "", "", "", ""]);
+		.person(7, 3000005, ["Ed", "", "", "", "", ""], 0x40).person(8, 0, ["Zero", "", "", "", "", ""]).person(9, 3000006, ["x".repeat(16), "y".repeat(15), "Q0LONG", "", "", ""]).person(10, 16777215, ["Everyone", "", "", "", "", ""], 0x20)
+		.person(20000, 3000007, ["F-G", "", "", "", "", ""]);
 	const { m, image, notes } = await open(f);
 	assert.deepEqual(readIds(image.bytes), [
 		{ id: 3000001, text: "Q0BOB Bob" }, { id: 3000002, text: "Q0ANN Ann Example Town State" }, { id: 3000003, text: "Cy" }, { id: 3000004, text: "Di" }, { id: 3000005, text: "Ed" },
 		{ id: 3000006, text: `Q0LONG ${"x".repeat(16)} ${"y".repeat(8)}` }, { id: 3000007, text: "F G" }]);
-	assert.deepEqual([m.iddb.count, notes], [7, { id_list: 8 }]);
+	assert.deepEqual([m.iddb.count, notes], [7, { id_list: 9 }]);
 	assert.equal((await open(plain())).m.iddb, null);
 	// an imported list can have longer texts than the CPS's windows take: what fits is kept, and the loss counted
 	const city = await open(plain().person(1, 3000001, ["Ann", "c".repeat(40), "Q0ANN", "State", "", ""]).person(2, 3000002, ["Bob", "", "", "", "", "r".repeat(255)]).person(3, 3000003, ["Cy", "", "", "", "", ""]));
@@ -468,6 +482,19 @@ test("the parts that nothing is taken from are still read to their end", async (
 	await refused(two, "rdt_unknown", /^a text that can be read in more than one way$/);
 });
 
+test("a text as long as its place has no 0 behind it", async () => {
+	const x = (n) => "x".repeat(n), full = (n) => text(x(n), n);
+	const f = new File().part("n3", { 17: 7 }).channel(1, x(16)).id(1, 1, x(26)).zone(1, x(16), [1]).list(1, x(16), []).with({
+		n4: x(7), encode5: [[1, 0, 0, 40, 0, ...full(40), ...full(8)]], n24: [16, ...full(16)], n26: [16, ...full(16)], encode2: [[1, 0, 0, 0, 0, ...full(8)]], boot1: x(14), password: x(8), boot2: x(14),
+		state: [[0, ...full(32)]], scans: [[0, ...full(16), ...zeros(14), 0]], book: [[0, 1, ...ascii("1"), ...full(15)]], n105: x(32), n107: x(6), call: x(6), path: x(20), comment: x(60),
+		roam: [[0, 0, ...zeros(10), ...full(16)]], roamZones: [[0, 0, ...full(16), 0]],
+	});
+	const { m } = await open(f);
+	assert.deepEqual([m.channels[0].name, m.zones[0].name, m.rxLists[0].name, m.general.bootLine1, m.general.bootLine2], [x(16), x(16), x(16), x(14), x(14)]);
+	// the longest Remotely Kill and Remotely Stun of the samples have a 0 behind them, so one without is damage
+	for (const k of ["n28", "n30"]) await assert.rejects(open(plain().with({ [k]: [14, ...full(14)] })), (e) => /^rdt_(damaged|unknown)$/.test(e.code));
+});
+
 test("a list can have as many records as there are lines", async () => {
 	const lines = (n, f) => Array.from({ length: n }, (_, i) => f(i)), f = new File().with({
 		tone5: lines(16, (i) => [i + 1, 0, 0, 0, 0, 0]), encode5: lines(100, (i) => [...le(i + 1, 2), 0, 0, 0, 0, 0]), dtmf: lines(16, (i) => [i, 1, ...text("1")]), encode2: lines(24, (i) => [i + 1, 0, 0, 0, 0, 0]),
@@ -478,9 +505,10 @@ test("a list can have as many records as there are lines", async () => {
 	for (let n = 1; n <= 4002; n++) f.channel(n, `Ch ${n}`);
 	for (let n = 1; n <= 250; n++) f.id(n, n, "").list(n, `List ${n}`, []).zone(n, `Zone ${n}`, []);
 	for (let n = 1; n <= 10000; n++) f.contact(n, "A", n);
-	for (let n = 1; n <= 20000; n++) f.people.push([...le(n, 3), ...le(n, 2), 0, ...packed(["A", "", "", "", "", ""])]);
+	const texts = packed(["A", "", "", "", "", ""]);
+	for (let n = 1; n <= 65535; n++) f.people.push([...le(n, 3), ...le(n, 2), 0, ...texts]);
 	const { m, notes } = await open(f);
-	assert.deepEqual([m.channels.length, m.contacts.length, m.dtmfContacts.length, m.iddb.count, notes.scan_lists, notes.roaming, notes.address_book], [1024, 1024, 16, 20000, 250, 314, 128]);
+	assert.deepEqual([m.channels.length, m.contacts.length, m.dtmfContacts.length, m.iddb.count, notes.scan_lists, notes.roaming, notes.address_book], [1024, 1024, 16, 65535, 250, 314, 128]);
 });
 
 test("recognized by its content, whatever its name; other .rdt files are refused by name only at the end", async () => {
@@ -536,8 +564,17 @@ test("anything that no sample had is refused, wherever it is", async () => {
 		[plain().contact(1, "A", 1, 0x11), /n81\+5/], [plain().contact(1, "A", 1, 0x10, ["", "Text"].map((s, i) => (i ? s : "A"))), /n82/], [plain().contact(1, "A", 1).with({ tail80: 1 }), /^n80$/],
 		[plain().person(1, 1, ["A", "", "", "", "", ""], 8), /n84\+5/], [plain().with({ friends: [[0, 0, 1]] }), /n87\+2/], [plain().with({ am: [[...hidden, 0]], amNames: [name16] }), /n126/], [plain().with({ am: [[...hidden, 1]], amNames: [zeros(16)] }), /n124\+5/],
 		[plain().with({ scans: [[0, 0, ...zeros(14), 1, 1, 0, 0]] }), /n75/], [plain().with({ scans: [[0, 0, 1, ...zeros(13), 0]] }), /n74\+0/],
-		[plain().list(1, "x".repeat(17), []), /n95/], [plain().with({ sms: [[0, ...text("x".repeat(101))]] }), /n90/],
+		[plain().list(1, "x".repeat(17), []), /n95/], [plain().with({ tone5: [[1, 0, 0, 0, 0, ...text("Eight888")]] }), /n9$/], [plain().with({ decode2: [[0, ...zeros(5), ...text("Eight888")]] }), /n103$/], [plain().with({ sms: [[0, ...text("x".repeat(101))]] }), /n90/],
 		[plain().channel(4003, "Past the end"), /^Channel: line number$/], [plain().contact(10001, "A", 1), /line number/], [plain().contact(0, "A", 1), /line number/], [plain().with({ dtmf: [[16, 0, 0]] }), /^DTMF Encode: line number$/]);
+	// a line behind the last one of each list
+	for (const [name, list, record] of [
+		["5Tone Information", "tone5", [17, 0, 0, 0, 0, 0]], ["5Tone Encode", "encode5", [101, 0, 0, 0, 0, 0, 0]], ["2Tone Encode", "encode2", [25, 0, 0, 0, 0, 0]], ["State Information", "state", [32, 0]],
+		["Hot Key", "hotkeys", [24, ...zeros(7)]], ["Scan List", "scans", [250, 0, ...zeros(14), 0]], ["Analog Address Book", "book", [128, 0, 0]], ["Prefabricated SMS", "sms", [100, 0]],
+		["FM", "fm", [101, 1, 0, 34]], ["Encryption Code", "keys", [20, 0, 0, 0, 0]], ["Auto Repeater Offset Frequencies", "offsets", [9, 0, 0, 0]], ["2Tone Decode", "decode2", [16, ...zeros(5), 0]],
+		["Roaming Channel", "roam", [250, 0, ...zeros(10), 0]], ["Roaming Zone", "roamZones", [64, 0, 0, 0]],
+	]) unknown.push([plain().with({ [list]: [record] }), new RegExp(`^${name}: line number$`)]);
+	unknown.push([plain().id(251, 1, ""), /^Radio ID List: line number$/], [plain().zone(251, "Zone", []), /^Zone: line number$/], [plain().list(251, "List", []), /^Receive Group Call List: line number$/],
+		[plain().with({ am: [[101, 1, ...le(12000000, 3), 0]], amNames: [zeros(16)] }), /^AM Air: line number$/], [plain().with({ friends: Array(7).fill([0, 0, 0]) }), /^Friend List: number of records$/]);
 	// a packed text of more than 255 letters can't be meant
 	for (const n of [255, 256]) {
 		const name = "x".repeat(n), named = [plain().contact(1, name, 1), plain().person(1, 1, [name, "", "", "", "", ""]), plain().person(1, 1, ["A", "", "", "", "", name])];
@@ -561,7 +598,8 @@ test("a value that can't be told, where it matters: refused, with the place and 
 		[on({ 18: 3 }), /Decode/], [on({ 18: [1, 51] }), /Decode/], [on({ 18: [2, 0, 0, 4] }), /Decode/], [on({ 22: 3 }), /Encode/], [on({ 22: [1, 51] }), /Encode/], [on({ 22: [2, 0, 0, 4] }), /Encode/], [on({ 33: 5 }), /Squelch Mode/],
 		[on({}, { 5: 3 }), /APRS Report Type/], [on({}, { 5: 1, 29: 8 }), /Analog APRS Report Freq/], [on({}, { 5: 2, 6: 8 }), /Digital APRS Report Channel/],
 		[digital({ 40: 16 }), /Color Code/], [digital({ 41: 2 }), /Slot/], [digital({}, { 17: 4 }), /DMR MODE/], [digital({}, { 2: 2 }), /Simplex/], [digital({}, { 2: 2, 17: 1 }), /Simplex/], [digital({}, { 2: 1, 17: 1 }), /Simplex/], [digital({}, { 2: 2, 17: 3 }), /Simplex/], [digital({}, { 26: 2 }), /Send Talker Alias/],
-		[plain().contact(7, "X", 1, 0x30), /^Contact 7: Call Type$/], [plain().part("n38", { 4: 9 }), /^Optional Setting: TOT$/], [plain().part("n38", { 37: 0 }), /Group Call Hold Time/], [plain().part("n38", { 38: 33 }), /Private Call Hold Time/],
+		[plain().contact(7, "X", 1, 0x30), /^Contact 7: Call Type$/], [plain().person(7, 1, ["A", "", "", "", "", ""], 0x30), /^Digital contact 7: Call Type$/], [plain().person(7, 0, ["", "", "", "", "", ""], 0x30), /^Digital contact 7: Call Type$/],
+		[plain().part("n122", { 469: 2 }), /^Optional Setting: Encryption Type$/], [plain().part("n38", { 4: 9 }), /^Optional Setting: TOT$/], [plain().part("n38", { 37: 0 }), /Group Call Hold Time/], [plain().part("n38", { 38: 33 }), /Private Call Hold Time/],
 		[plain().zone(5, "Zone", [1], 2), /^Zone 5: Zone Hide$/], [plain().m(3, "12x"), /^DTMF M3: digits$/], [plain().with({ fm: [[0, 2, 0, 34]] }), /^FM 1: Scan$/],
 		[aprs().with({ ssid: 16 }), /^APRS: Your SSID$/], [aprs().part("n106", { 13: 2 }), /Fixed Location Beacon/], [aprs().part("n106", { 14: 91 }), /Latitude/], [aprs().part("n106", { 15: 60 }), /Latitude/],
 		[aprs().part("n106", { 16: 100 }), /Latitude/], [aprs().part("n106", { 17: 2 }), /Latitude/], [aprs().part("n106", { 18: 181 }), /Longitude/], [aprs().part("n122", { 386: tenGiga }), /Transmission Frequency2/],
@@ -590,9 +628,12 @@ test("a file made to take long is refused at once", async () => {
 	// lists with a size stop at their highest number of records too
 	const contacts = plain(), people = plain();
 	for (let n = 1; n <= 10001; n++) contacts.contact(n, "A", n);
-	for (let n = 1; n <= 20001; n++) people.people.push([...le(n, 3), ...le(n, 2), 0, ...packed(["A", "", "", "", "", ""])]);
+	const texts = packed(["A", "", "", "", "", ""]);
+	for (let n = 1; n <= 65536; n++) people.people.push([...le(n, 3), ...le(n, 2), 0, ...texts]);
 	await refused(contacts, "rdt_unknown", /^Contact\/Talk Groups: number of records$/);
-	await refused(people, "rdt_unknown", /^Digital Contact List: number of records$/);
+	await refused(people, "rdt_long_list", /^Digital Contact List: number of records$/);
+	// said also when a text before it can be read in two ways, and the wrong one fails first
+	await refused(people.with({ n28: [15, ...text("1".repeat(15), 15)] }), "rdt_long_list");
 });
 
 test("every message is there in every language", async () => {
@@ -603,7 +644,7 @@ test("every message is there in every language", async () => {
 	for (const lang of ["en", "es", "it", "zh"]) {
 		const t = JSON.parse(readFileSync(new URL(`../i18n/${lang}.json`, import.meta.url), "utf8"));
 		const missing = [...codes].map((c) => `editor.qdmr.note.${c}`).filter((k) => !t[k] && !(t[`${k}.one`] && t[`${k}.other`]));
-		assert.deepEqual([lang, missing, ["rdt_other", "rdt_damaged", "rdt_unknown"].filter((c) => !t[`editor.err.${c}`]), !!t["editor.format.rdt-d578uv"]], [lang, [], [], true]);
+		assert.deepEqual([lang, missing, ["rdt_other", "rdt_damaged", "rdt_unknown", "rdt_long_list"].filter((c) => !t[`editor.err.${c}`]), !!t["editor.format.rdt-d578uv"]], [lang, [], [], true]);
 	}
 	assert.notEqual(formatName("rdt-d578uv"), "rdt-d578uv");
 	// a file without a radio ID gives the radio none, so the text can't promise one

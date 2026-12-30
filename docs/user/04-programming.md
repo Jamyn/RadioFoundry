@@ -307,11 +307,12 @@ these notes:
 - A channel that used encryption or a scrambler now transmits in the clear. Keys are never copied.
 - A channel is made receive only when both Talk Around and Reverse are on, because it isn't known on which frequency
   the radio would transmit. The same goes for a channel whose transmit frequency is outside the range in which the
-  original firmware is set to transmit.
+  original firmware is set to transmit, and for one with a frequency in a band where RadioFoundry only listens (65 to
+  137 MHz).
 
-The editor recognizes the file by its content and refuses one that is damaged, comes from another radio or holds a
-value it can't read. The conversion was tested with files saved by versions 1.20 and 1.21 of the CPS, but not on a radio
-with its original firmware.
+The editor recognizes the file by its content and refuses one that is damaged, comes from another radio, holds a value
+it can't read or has too long a digital contact list. In the last case, shorten the list in the CPS. The conversion was
+tested with files saved by versions 1.20 and 1.21 of the CPS, but not on a radio with its original firmware.
 
 **Save** writes a codeplug file, a qdmr codeplug (`.yaml`), a CHIRP channel list (`.csv`), the open table as CSV, every table as a `.zip` of CSV files,
 or `codeplug.bin` for USB network mode. Every save but `codeplug.bin` is named after the codeplug with the date and time

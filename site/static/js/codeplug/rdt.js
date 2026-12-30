@@ -14,8 +14,8 @@ const ALIAS_TEXT = 2;	// a talker alias of the radio name
 const HANG_MAX = 254;	// half seconds; the codeplug's 255 stands for an unset time
 const ID_TEXT = 32;
 
-// A file the reader refuses. code: "rdt_other" (not a file of a layout here), "rdt_damaged", or "rdt_unknown" (a value no
-// sample had). The message says where, never what
+// A file the reader refuses. code: "rdt_other" (not a file of a layout here), "rdt_damaged", "rdt_unknown" (a value no
+// sample had), or a list's own for too many records (excess in the layout). The message says where, never what
 export class BadRdt extends Error {
 	constructor(code, where) {
 		super(where);
@@ -142,7 +142,10 @@ function parse(L, b, closed) {
 			else if (part.block) {
 				const size = count(part.block), end = p + size - 1, rows = [];
 				if (size < 1 || end >= b.length) damaged(`${part.name}: size`);
-				while (p < end) rows.length < part.most ? rows.push(record(part, rows.length)) : unknown(`${part.name}: number of records`);
+				while (p < end) {
+					if (rows.length === part.most) throw new BadRdt(part.excess ?? "rdt_unknown", `${part.name}: number of records`);
+					rows.push(record(part, rows.length));
+				}
 				if (p !== end) damaged(`${part.name}: size`);
 				if (take(1)[0] && rows.length) strange(part.id);
 				r[part.id] = numbered(part, rows);
@@ -175,7 +178,8 @@ function open(b) {
 			trees.push(parse(L, b, closed));
 		} catch (e) {
 			if (e instanceof LongText) ways.push({ ...closed, [e.id]: true }, { ...closed, [e.id]: false });
-			else if (e instanceof BadRdt) error ??= e;
+			// the wrong way to read a text fails somewhere; only the right one gets as far as too many records
+			else if (e instanceof BadRdt) error = !error || e.code === "rdt_long_list" ? e : error;
 			else throw e;
 		}
 	}
@@ -267,7 +271,7 @@ export function importRdt(m, b) {
 		return Math.min(half, HANG_MAX);
 	};
 	Object.assign(g, { groupHang: hang(G.groupHold), privateHang: hang(G.privateHold) });
-	const tot = choice(tree, G.tot);
+	const tot = choice(tree, G.tot), common = choice(tree, L.channel.extended) ? [] : ["common"];
 
 	const ranges = L.mode.tx[byte(tree, L.mode.at)], inRange = (hz) => ranges.some(([low, high]) => hz >= low * 1e6 && hz <= high * 1e6);
 
@@ -303,7 +307,7 @@ export function importRdt(m, b) {
 			if (sent(txHz)) aprs.set(i + 1, { number: i + 1, name: `APRS ${i + 1}`, txHz, ...same });
 		});
 		const call = latin(tree[A.call]);
-		if (call !== g.radioName) note("aprs_call");
+		if (!call || call !== g.radioName) note("aprs_call");
 		if (A.periods.some((at) => byte(tree, at))) note("aprs_period");
 	}
 	const reports = new Set(Array.from({ length: A.reports.n }, (_, i) => i + 1)
@@ -353,7 +357,7 @@ export function importRdt(m, b) {
 		const lines = members(r, R.members), there = lines.map((n) => contacts.get(n)).filter(Boolean);
 		note("missing_refs", lines.filter((n) => !contactLines.has(n)).length);
 		if (lines.filter((n) => validLines.has(n)).length > LIMITS.rxListContacts) note("list_cut");
-		if (there.length < held(r).length) note("list_contacts");
+		if (held(r).some((n) => !contacts.has(n))) note("list_contacts");
 		return [r.line, { number: r.number, name: name(r[R.name], `List ${r.line}`), contacts: there.slice(0, LIMITS.rxListContacts) }];
 	}));
 
@@ -364,7 +368,6 @@ export function importRdt(m, b) {
 			rxHz, txHz: rxHz, rxOnly: true, allSkip: skip, zoneSkip: skip,
 		});
 	};
-	const [extended, at, value] = C.extended, common = tree[extended][at] === value ? [] : ["common"];
 	const channel = ({ line, number: n, r, mode, mixed, uses, rxHz, txHz }) => {
 		record = `Channel ${line}`;
 		const c = newChannel({
@@ -467,10 +470,11 @@ export function importRdt(m, b) {
 	// The digital contact list: private calls go into the DMR ID database, each ID once
 	const I = L.idList, users = new Map();
 	for (const r of tree[I.list]) {
-		const id = number(r, I.id), [list, ...order] = I.texts, all = order.map((k) => r[list][k]).filter((s) => s).join(" "), shown = clean(all).slice(0, ID_TEXT);
-		const whole = id && shown && !(byte(r, I.type.at) & (I.type.mask | I.alert.mask)) && !users.has(id) && shown === all && !I.more.some((k) => r[list][k]);
+		record = `${I.as} ${r.line}`;
+		const person = choice(r, I.type) === "private", id = number(r, I.id), [list, ...order] = I.texts, all = order.map((k) => r[list][k]).filter((s) => s).join(" "), shown = clean(all).slice(0, ID_TEXT);
+		const whole = id && shown && person && !(byte(r, I.alert.at) & I.alert.mask) && !users.has(id) && shown === all && !I.more.some((k) => r[list][k]);
 		if (!whole) note("id_list");
-		if (id && shown && !(byte(r, I.type.at) & I.type.mask) && !users.has(id)) users.set(id, shown);
+		if (id && shown && person && !users.has(id)) users.set(id, shown);
 	}
 	if (users.size) {
 		writeIds(m.base, [...users].map(([id, s]) => ({ id, text: s })), { textLen: ID_TEXT });

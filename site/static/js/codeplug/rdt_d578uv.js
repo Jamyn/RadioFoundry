@@ -38,7 +38,8 @@ export const D578UV = {
 	//   optional: a byte, and the parts only if it isn't 0
 	//   list: its number of records in that many bytes, then the records. line: where a record has its line number, in how
 	//     many bytes, and the number of line 1. most: the highest line
-	//   block: a list with its size in that many bytes, and one more byte at its end
+	//   block: a list with its size in that many bytes, and one more byte at its end. excess: the error for more records
+	//     than most, if it isn't rdt_unknown
 	//   each: the parts once for each record of that list
 	parts: [
 		{ id: "n1", bytes: 5 }, { id: "n2", bytes: 4 }, { id: "n3", bytes: 19 },
@@ -73,7 +74,8 @@ export const D578UV = {
 			{ id: "n77", bytes: 2 }, { id: "n78", bare: true, len: ["n77", 1] }, { id: "n79", text: 15 }] },
 		{ id: "n80", block: 3, name: "Contact/Talk Groups", line: ["n81", 3, 2, 1], most: 10000, parts: [
 			{ id: "n81", bytes: 6 }, { id: "n82", packed: 6, longest: 255, unused: { 1: ["", "Unknown"], 2: [""], 3: [""], 4: [""], 5: [""] } }] },
-		{ id: "n83", block: 4, name: "Digital Contact List", line: ["n84", 3, 2, 1], most: 20000, parts: [{ id: "n84", bytes: 6 }, { id: "n85", packed: 6, longest: 255 }] },
+		// the samples have up to 20000 lines, and the CPS takes more. 65535 is what the 2 bytes of the line number can hold
+		{ id: "n83", block: 4, name: "Digital Contact List", line: ["n84", 3, 2, 1], most: 65535, excess: "rdt_long_list", parts: [{ id: "n84", bytes: 6 }, { id: "n85", packed: 6, longest: 255 }] },
 		{ id: "n86", list: 2, name: "Friend List", most: 6, parts: [{ id: "n87", bytes: 3 }] },
 		{ id: "n88", list: 1, name: "Prefabricated SMS", line: ["n89", 0, 1, 0], most: 100, parts: [{ id: "n89", bytes: 1 }, { id: "n90", seen: 100 }] },
 		{ id: "n91", list: 1, name: "FM", line: ["n92", 0, 1, 0], most: 101, parts: [{ id: "n92", bytes: 4 }] },
@@ -138,7 +140,7 @@ export const D578UV = {
 		// What a channel can have that RadioFoundry's can't, by the note that counts the channels: the bytes, each with the
 		// values it has when nothing is set. any: in every channel; the others as in uses of its type, and common: in a
 		// digital channel, unless the byte of extended says that the radio uses the other kinds of encryption
-		extended: ["n122", 469, 1],
+		extended: { at: ["n122", 469], codes: ON_OFF, as: "Encryption Type" },
 		lost: {
 			scan_lists: { any: [["n58", 34, 255]] },
 			busy_lock: { fm: [["n58", 32, 0, 3]], dmr: [["n58", 32, 0]] },
@@ -162,7 +164,10 @@ export const D578UV = {
 	rxList: { list: "n93", name: "n95", members: { at: "n96", w: 2, first: 0 } },
 	zone: { list: "n64", name: "n68", members: { at: "n66", w: 2, first: 0 }, hidden: { list: "n69", at: ["n70", 0], codes: ON_OFF, as: "Zone Hide" } },
 	// The digital contact list: texts in the order the DMR ID database shows them, then the ones it has no room for
-	idList: { list: "n83", id: { at: ["n84", 0], w: 3 }, type: { at: ["n84", 5], mask: 0x30 }, alert: { at: ["n84", 5], mask: 0xC0 }, texts: ["n85", 2, 0, 1, 3], more: [4, 5] },
+	idList: {
+		list: "n83", as: "Digital contact", id: { at: ["n84", 0], w: 3 }, type: { at: ["n84", 5], mask: 0x30, codes: { 0: "private", 16: "group", 32: "all" }, as: "Call Type" }, alert: { at: ["n84", 5], mask: 0xC0 },
+		texts: ["n85", 2, 0, 1, 3], more: [4, 5],
+	},
 	dtmf: { list: "n21", text: "n23", letters: { E: "*", F: "#" } },
 	// The stations of the FM and AM Air lists. Line 101 is in every file, and the CPS shows it nowhere
 	stations: [

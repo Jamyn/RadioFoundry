@@ -38,8 +38,8 @@ Positions and numbers are decimal unless they start with 0x. Numbers have the lo
   whether the longest one is closed. The reader tries both ways for each of the two texts on its own, and opens the file
   when exactly one combination fits the whole file.
 - The letters are Windows-1252. **Packed** texts have letters of 7 bits, lowest bit first, one text right behind the
-  other. Each is closed by a letter 0, and bits 0 fill up the last byte. The CPS's windows take 16
-  letters. It isn't known whether the CPS cuts longer texts of an imported CSV file, so the reader takes up to 255.
+  other. Each is closed by a letter 0, and bits 0 fill up the last byte. The CPS's windows take 16 letters. It
+  isn't known whether the CPS cuts longer texts of an imported CSV file, so the reader takes up to 255.
 - A **list** starts with its number of records. The contacts and the digital contact list start with their size in bytes
   instead, which counts one more byte behind the last record. That byte is 0 unless the list is empty.
 - An **optional** part is one byte, followed by the parts in brackets only when it isn't 0.
@@ -70,7 +70,7 @@ Positions and numbers are decimal unless they start with 0x. Numbers have the lo
 | n71 | Scan lists: n72 1 byte, n73 name of 16, n74 14 bytes, n75 number of members and 3 bytes for each | 250, 1 byte | n72+0 |
 | n76 | Analog Address Book: n77 2 bytes, n78 as many letters as n77+1 says, without a 0, n79 name of 15 | 128, 1 byte | n77+0 |
 | n80 | Contact/Talk Groups: n81 6 bytes, n82 6 packed texts | 10000, size in 3 bytes | n81+3, 2 bytes, not less 1 |
-| n83 | Digital Contact List: n84 6 bytes, n85 6 packed texts | 20000, size in 4 bytes | n84+3, 2 bytes, not less 1 |
+| n83 | Digital Contact List: n84 6 bytes, n85 6 packed texts | 65535 (see below), size in 4 bytes | n84+3, 2 bytes, not less 1 |
 | n86 | Friend List: n87 3 bytes | 6, 2 bytes | None |
 | n88 | Prefabricated SMS: n89 1 byte, n90 text (longest 100) | 100, 1 byte | n89+0 |
 | n91 | FM: n92 4 bytes | 101, 1 byte | n92+0 |
@@ -88,6 +88,17 @@ Positions and numbers are decimal unless they start with 0x. Numbers have the lo
 | n127 | 3194 bytes | | |
 
 "Records" is the highest line, followed by the bytes that hold the number of records or the size.
+
+For the digital contact list, 65535 is the reader's limit, not one of the CPS:
+
+- The longest list in a sample has 20000 lines. The CPS took an import of 20001, and its change log speaks of 500,000.
+  No sample shows what the CPS writes for more than 20000 lines.
+- The line number has 2 bytes, which hold up to 65535. The reader takes nothing over from it. The ID, the texts and the
+  size of the list don't depend on it, and the reader still checks that the line numbers go up and that the list and
+  the file end where they should.
+- How a line above 65535 is written isn't known, so a file with more records than that is refused with an error of its
+  own (`rdt_long_list`). In a list with gaps, line numbers can pass 65535 with fewer records. The reader can't tell
+  such a file from a damaged one, so it can get `rdt_damaged` or `rdt_unknown` instead.
 
 ### 2.1 Signature
 
@@ -214,7 +225,7 @@ Line 101 of FM and AM Air isn't a station: the CPS shows it nowhere.
 | .rdt | RadioFoundry |
 |---|---|
 | Channels, contacts, Receive Group Call Lists | The same, with their line numbers. A table with a line above RadioFoundry's highest number is numbered in order instead (note `renumbered`) |
-| More records than RadioFoundry holds | The channels with the lowest lines are kept. Lists that channels use go before others. Contacts are kept in this order: those that channels call, the first 32 members of each list that a channel uses, the first 32 members of the other lists, the others by line (notes `too_many_*`, `zone_cut`). A list with more than 32 members is cut (note `list_cut`), and one that lost members because the contacts didn't fit has the note `list_contacts`. A channel whose list doesn't fit is counted under `channel_list` |
+| More records than RadioFoundry holds | The channels with the lowest lines are kept. Lists that channels use go before others. Contacts are kept in this order: those that channels call, the first 32 members of each list that a channel uses, the first 32 members of the other lists, the others by line (notes `too_many_*`, `zone_cut`). A list with more than 32 members is cut (note `list_cut`), and one that lost any of its first 32 because the contacts didn't fit has the note `list_contacts`. A channel whose list doesn't fit is counted under `channel_list` |
 | Zones | Zones, in the same order. A hidden zone is shown (note `zone_hidden`) |
 | A record without a name | Its kind and line number as its name (note `no_name`) |
 | A name longer than RadioFoundry's | Cut (note `shortened`) |
@@ -239,7 +250,7 @@ Line 101 of FM and AM Air isn't a station: the CPS shows it nowhere.
 | DTMF Encode | DTMF contacts named M1 to M16 |
 | Digital Contact List | Private calls go into the DMR ID database, each ID once, as callsign, name, city and state in up to 32 letters. What is lost is counted (note `id_list`) |
 | FM and AM Air stations | RX only channels behind the others, in zones of their own named FM and AM Air (note `stations`). Scan Del becomes All Skip and Zone Skip. A station outside the bands RadioFoundry receives is left out (note `station_band`). The zones of the file go first: stations without a zone are counted under `stations_no_zone` |
-| APRS | A configuration for each Transmission Frequency, all with the same SSID, position, path, symbol and text. The intervals are left out (note `aprs_period`). So is the callsign, because RadioFoundry uses the radio name (note `aprs_call` when the two differ or the callsign is empty) |
+| APRS | A configuration for each Transmission Frequency, all with the same SSID, position, path, symbol and text. The intervals are left out (note `aprs_period`). So is the callsign, because RadioFoundry uses the radio name (note `aprs_call` when the two differ or the callsign is empty, also when both are) |
 | A Transmission Frequency outside the transmit range of the frequency mode, or in a band that RadioFoundry only receives | Left out (note `aprs_range`). A channel that uses it has no APRS configuration |
 | Letters other than ASCII, 0xA0-0xFE and `…` | `?` (note `name_chars`) |
 
@@ -302,7 +313,8 @@ cases:
 |---|---|
 | `rdt_other` | The letters at the start are not those of section 2.1, or a file named `.rdt` is in no format the editor knows. One with the size of a `.g77` file or of a codeplug image is looked at as such first, and can get the message for those files |
 | `rdt_damaged` | The size or the letters at the end are wrong, a part runs past the end, a number of letters or a size doesn't fit, a text has a byte below 0x20 (0x7F becomes `?` in a name, and so does any such byte in the name of an AM Air station, which has a fixed size), or line numbers don't go up |
-| `rdt_unknown` | The file has something that no file made for the layout had: another value in a byte that was always the same, another frequency mode, a line above the highest, more records than lines, a longer text than any seen (but see section 2 for n28, n30 and the packed texts), or a code that section 2 doesn't have in a field that is converted |
+| `rdt_unknown` | The file has something that no file made for the layout had: another value in a byte that was always the same, another frequency mode, a line above the highest, more records than lines, a longer text than any seen (but see section 2 for n28, n30 and the packed texts), or a code that section 2 doesn't have in a field that is converted or that decides on a note (Encryption Type, and Call Type of a digital contact) |
+| `rdt_long_list` | The digital contact list has more than 65535 records (section 2). The message says to shorten it in the CPS |
 
 The error report names the part, or the record and the field, never the value. A change in a field that isn't converted
 can't be noticed, because the format has no checksum.

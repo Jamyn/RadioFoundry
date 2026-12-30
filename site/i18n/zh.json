@@ -2534,6 +2534,7 @@
  "editor.err.rdt_other": "{name} 不是编辑器能读取的 .rdt 电台频率文件。编辑器可读取由 AnyTone AT-D578UV 的 CPS 保存的 .rdt 文件，其他电台和其他格式版本的文件会被拒绝。",
  "editor.err.rdt_damaged": "{name} 已损坏或不完整，因此编辑器没有打开它。请重新复制该文件，或在创建它的 CPS 中重新保存。",
  "editor.err.rdt_unknown": "{name} 包含编辑器不认识的值，因此编辑器没有打开它。文件可能已损坏，或由其他版本的 CPS 保存。如果 CPS 仍能打开该文件，请报告问题。",
+ "editor.err.rdt_long_list": "{name} 的数字联系人列表超过 65535 个条目。编辑器无法读取更长的列表，因此没有打开该文件。请在 CPS 中缩短该列表并重新保存文件，之后编辑器即可打开它。",
  "editor.converted": "{name} 包含原始 {format} 电台频率。已转换为 RadioFoundry 布局：{channels} 个信道、{zones} 个区域、{contacts} 个联系人、{rxLists} 个接收组列表。写入电台前请检查。",
  "editor.converted_g77": "{name} 包含 .g77 电台频率。已转换为 RadioFoundry 布局：{channels} 个信道、{zones} 个区域、{contacts} 个联系人、{rxLists} 个接收组列表。写入电台前请检查。",
  "editor.converted_left_out": "未转换：",

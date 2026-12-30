@@ -2534,6 +2534,7 @@
  "editor.err.rdt_other": "{name} is not an .rdt codeplug the editor can read. The editor reads .rdt files that the CPS of the AnyTone AT-D578UV saved. Files of other radios and of other versions of the format are refused.",
  "editor.err.rdt_damaged": "{name} is damaged or cut off, so the editor didn't open it. Copy the file again, or save it again in the CPS that made it.",
  "editor.err.rdt_unknown": "{name} holds a value the editor doesn't know, so the editor didn't open it. The file may be damaged, or saved by another version of the CPS. If the CPS still opens the file, report the problem.",
+ "editor.err.rdt_long_list": "{name} has more than 65535 entries in its digital contact list. The editor can't read a longer list, so the editor didn't open the file. Shorten the list in the CPS and save the file again. The editor then opens it.",
  "editor.converted": "{name} holds a stock {format} codeplug. It was converted to the RadioFoundry layout: {channels} channels, {zones} zones, {contacts} contacts, {rxLists} RX group lists. Check it before writing it to the radio.",
  "editor.converted_g77": "{name} holds a .g77 codeplug. It was converted to the RadioFoundry layout: {channels} channels, {zones} zones, {contacts} contacts, {rxLists} RX group lists. Check it before writing it to the radio.",
  "editor.converted_left_out": "Not converted:",
