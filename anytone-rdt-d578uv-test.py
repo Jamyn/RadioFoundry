@@ -273,7 +273,7 @@ class Samples(unittest.TestCase):
     def test_tick(s):
         """the samples about one box: the older ones have their old steps, number 2 has every type and distance both ways, and the looks come in the order that was asked for"""
         import re
-        P = s.S; L = importlib.import_module('anytone-rdt-d578uv-looks'); B = L.BOX; xs = P.samples('tick'); ids = [x['id'] for x in xs]; s.assertEqual(ids, ['tick-01-a', 'tick-01-b', 'tick-01-c', 'tick-01-d', 'tick-02', 'tick-03', 'tick-04', 'tick-05', 'tick-06']); older = {x['id']: x for x in s.open + s.held + s.fresh}; s.assertFalse(set(ids) & set(older))
+        P = s.S; L = importlib.import_module('anytone-rdt-d578uv-looks'); B = L.BOX; xs = P.samples('tick'); ids = [x['id'] for x in xs]; s.assertEqual(ids, ['tick-01-a', 'tick-01-b', 'tick-01-c', 'tick-01-d', 'tick-02', 'tick-03', 'tick-04', 'tick-05', 'tick-06', 'tick-07']); older = {x['id']: x for x in s.open + s.held + s.fresh}; s.assertFalse(set(ids) & set(older))
         for x in xs + P.samples('trial'): s.steps(x); s.assertRegex(x['id'], r'^tick-\d\d(-[a-z]+)?$')
         for x in xs[:4]: s.assertEqual(x['steps'], older[x['like'][1]]['steps']); q = L.entered(x['steps'], x['looks'][0][1]); s.assertEqual(q[B], 'On'); s.assertGreater(abs(float(L.apart(q))), 60)
         lines = [L.entered(xs[4]['steps'], i) for i in range(1, 105)]; far = '0 5 46 47 47.25 47.375 47.4 47.5 48 60 260 300'.split(); s.assertFalse(L.entered(xs[4]['steps'], 105))
@@ -297,6 +297,7 @@ class Samples(unittest.TestCase):
                 for st in x['steps']:
                     if st[0] == 'window' and st[1] == 'channel': opened.append(('channel', st[3])); q.add('own', st[3], [], [], 'OK', ('ticked', 'x', 'y')); s.assertEqual((q.rows[-1]['own_look'], q.rows[-1]['first'], q.rows[-1]['channel'], q.rows[-1]['closed_with']), ('ticked', '', st[3], 'OK'))
                 q.exported(q.rows, 'folder')
+            make('main', 'forward', xs[-1]); s.assertEqual([v[1] for v in did if isinstance(v, tuple) and v[0] == 'keep'], ['ok', 'ok-at-once', 'ok-after-1']); s.assertEqual(xs[-1]['other'][2], 'Reverse On')
             view = dict(top=1, here=1); shown = []; q = L.Looks(m, C, F, 'main', 'forward'); q.begin(xs[4]); L.export = cells = None
             def press(*k, times=1): view['here'] = 1 if k == ('ctrl', 'home') else view['here'] + times; view['top'] = 1 if view['here'] == 1 else max(view['top'], view['here'] - 40)
             def line(n, double=True): view['here'] = view['top'] + n - 1; shown.append(view['here']) if double else None

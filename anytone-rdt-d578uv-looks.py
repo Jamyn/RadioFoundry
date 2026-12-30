@@ -85,6 +85,7 @@ class Looks:
         n = len(s.rows) + 1
         for i, p in enumerate(ps): open(f'{s.m.out}\\pictures\\{s.id}-look-{n:03}-{i}.png', 'wb').write(s.C.W.png(p.w, p.h, p.rgb))
         tops = [p.crop(0, 0, min(p.w, 690), 150) for p in ps]; open(f'{s.m.out}\\pictures\\{s.id}-top-{n:03}.png', 'wb').write(s.C.W.png(tops[0].w, 150 * len(tops), b''.join(t.rgb for t in tops)))      # the upper parts of all pictures of a look, one below the other
+        if row in s.x.get('whole', []): open(f'{s.m.out}\\pictures\\{s.id}-top-{n:03}-whole.png', 'wb').write(s.C.W.png(ps[0].w, ps[0].h, ps[0].rgb))
         s.add(kind, row, [box(p, s.F) for p in ps], focus, 'nothing' if end == 'close' else 'OK'); return w
     def keep(s, name, rows):
         """saves the codeplug that is open now under another name, opens it after a new start, exports it, and compares it with the file and the export of before"""
