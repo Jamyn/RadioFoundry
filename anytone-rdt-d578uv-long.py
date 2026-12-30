@@ -28,12 +28,10 @@ def person(seed, n):
     return [['Name', t(16)], ['Call Type', ['Private Call', 'Group Call'][n % 2]], ['TG/DMR ID', str(r.randint(1, 16776415))], ['City', t(15)], ['Repeater Number', f'QX{r.randint(0, 9)}ZZ{r.choice("ABCXYZ")}'], ['State/Prov', t(16)], ['Country', t(16)], ['Remarks', t(16)], ['Call Alert', dict(at=1, text='Online Alert') if n % 2 and n % 3 else 'Online Alert' if n % 3 else dict(at=0, text='None') if n % 2 else 'None']]      # a group call has two choices, not three
 WINDOW = {'Name': 'Name', 'Call Type': 'Call Type', 'TG/DMR ID': 'Radio ID', 'City': 'City', 'Repeater Number': 'Callsign', 'State/Prov': 'State', 'Country': 'Country', 'Remarks': 'Remarks', 'Call Alert': 'Call Alert'}      # what the window calls the columns
 def edited(rows, step):
-    """what a list should be after one edit: a line taken out closes the gap, a line that is entered takes the values"""
-    _, n, what = step; rows = list(rows)
-    if what == 'delete': del rows[n - 1]
-    else:
-        new = dict(zip(HEAD, rows[n - 1] if n <= len(rows) else [str(n)] + [''] * (len(HEAD) - 1))); new.update({WINDOW[k]: v['text'] if isinstance(v, dict) else v for k, v in what}); rows[n - 1:n] = [[new[c] for c in HEAD]]
-    return [[str(i), *r[1:]] for i, r in enumerate(rows, 1)]
+    """what a list should be after one edit: a line taken out leaves its number empty, and the others keep theirs; a line that is entered takes the values, also where one was taken out"""
+    _, n, what = step; i = next((i for i, r in enumerate(rows) if int(r[0]) >= n), len(rows)); old = rows[i] if i < len(rows) and int(rows[i][0]) == n else None
+    if what == 'delete': return rows[:i] + rows[i + (old is not None):]
+    new = dict(zip(HEAD, old or [str(n)] + [''] * (len(HEAD) - 1))); new.update({WINDOW[k]: v['text'] if isinstance(v, dict) else v for k, v in what}); return rows[:i] + [[new[c] for c in HEAD]] + rows[i + (old is not None):]
 def compare(want, path):
     """what differs between the list that should be there and the export, told by the number of each line: counts, and the first few of each kind"""
     with open(path, encoding='cp1252', errors='replace', newline='') as f: got = list(csv.reader(f))
@@ -46,15 +44,12 @@ def compare(want, path):
                 columns[HEAD[j]] = columns.get(HEAD[j], 0) + 1
                 if columns[HEAD[j]] <= 5: first.append([r[0], HEAD[j], ascii(w[j]), ascii(v)])
     kept = [r[1] for r in want if r[1] in b]; order = [r[1] for r in got if len(r) > 1 and r[1] in a]
-    return dict(wanted=len(want), exported=len(got), head_same=[c for c in head if c] == HEAD, numbered=[r[0] for r in got] == [str(i) for i in range(1, len(got) + 1)], same_order=kept == order, missing=[len(gone), gone[:20]], other=[len(new), new[:20]], columns=columns, first=first, same=[r[:len(HEAD)] for r in got] == want)
-def places(n):
-    """the lines whose pictures are taken after opening: the first and the last"""
-    return [1, n]
+    return dict(ends=[int(got[0][0]), int(got[-1][0])], wanted=len(want), exported=len(got), head_same=[c for c in head if c] == HEAD, numbered=[r[0] for r in got] == [r[0] for r in want], same_order=kept == order, missing=[len(gone), gone[:20]], other=[len(new), new[:20]], columns=columns, first=first, same=[r[:len(HEAD)] for r in got] == want)
 ALL_EMPTY = tuple(WIDE)
 def edits(n, seed):
-    """the edits of a list of n lines after it was saved and opened: six lines taken out, at both ends of the list, on both sides of a part of the tree and in the middle; five changed, one of them in one field only; one added at the end"""
+    """the edits of a list of n lines after it was saved and opened: six lines taken out, at both ends of the list, on both sides of a part of the tree and in the middle; four changed, one of them in one field only; one entered where a line was taken out, and one added at the end"""
     p = lambda k: person(seed, k)
-    return [['long-line', k, 'delete'] for k in (n - 23, 45678, 20001, 20000, 3, 1)] + [['long-line', 2, p(1)], ['long-line', 20000, p(2)], ['long-line', 33333, [['Name', 'ONE NAME CHANGED']]], ['long-line', 60000, p(3)], ['long-line', n - 6, p(4)], ['long-line', n - 5, p(5)]]
+    return [['long-line', k, 'delete'] for k in (n - 23, 45678, 20001, 20000, 3, 1)] + [['long-line', 2, p(1)], ['long-line', 20000, p(2)], ['long-line', 33333, [['Name', 'ONE NAME CHANGED']]], ['long-line', 60000, p(3)], ['long-line', n, p(4)], ['long-line', n + 1, p(5)]]
 def others(seed):
     """channels, contacts, zones, scan lists, groups and the other lists at random, without the Digital Contact List"""
     H = importlib.import_module('anytone-rdt-d578uv-held-back'); return ['import', {k: v for k, v in H.lines(random.Random(f'D578UV long list, the other lists, {seed}')).items() if k != LIST}]

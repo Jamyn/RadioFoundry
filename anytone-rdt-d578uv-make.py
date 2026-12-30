@@ -59,8 +59,8 @@ class Maker:
         s.want = LONG.edited(s.want, ['long-line', n, what]); s.by_hand = {r[1] for r in s.want if what != 'delete' and int(r[0]) == n} | (getattr(s, 'by_hand', set()) & {r[1] for r in s.want}); s.took(f'line {n}', t); return dict(said=said)
     def long_after(s, name, folder):
         """after the sample was opened again and exported: what the export has of the long list, and pictures of its first and last lines and of those entered by hand"""
-        r = LONG.compare(s.want, f'{folder}\\{LONG.LIST}.CSV'); n = r['exported']; hand = [int(x[0]) for x in s.want if x[1] in s.by_hand]; r['shown'] = []
-        for k in dict.fromkeys([q for q in LONG.places(n) if q] + (hand if r['numbered'] else [])):
+        r = LONG.compare(s.want, f'{folder}\\{LONG.LIST}.CSV'); hand = [int(x[0]) for x in s.want if x[1] in s.by_hand]; r['shown'] = []
+        for k in dict.fromkeys(r['ends'] + (hand if r['numbered'] else [])):
             t = time.time(); w = s.c.person(k); s.first(name, w, 'digital', '', k, None, 'opened'); p = s.c.picture(w); s.c.shut(); open(f'{s.out}\\pictures\\{name}-after-line-{k}.png', 'wb').write(png(p)); open(f'{s.out}\\pictures\\{name}-after-list-{k}.png', 'wb').write(W.png(*s.c.list_picture)); r['shown'].append([k, round(time.time() - t)])
         return r
     def do_window(s, name, tab, row, values, soft=''):
@@ -174,9 +174,9 @@ class Maker:
         """at the end, windows of this kind are opened again besides those of the steps, drawn from the export"""
         s.more_open = (name, seed); return {}
     def first(s, id, w, window, tab, row, no, after):
-        """a picture of a window that was opened again, taken at once: before any key, click or comparison. It is the one that counts for this window. after: what brought it up, "opened", or the click on a tab or the choice of a record that it needs"""
+        """a picture of a window that was opened again, taken at once: as soon as it is drawn, before any key, click or comparison. It is the one that counts for this window. after: what brought it up, "opened", or the click on a tab or the choice of a record that it needs"""
         if not s.at_once: return
-        p = s.c.picture(w); f = f'{id}-first-{len(s.pictures) + 1:03}.png'; open(f'{s.out}\\pictures\\{f}', 'wb').write(png(p)); s.pictures.append(dict(picture=f, title=W.text(w), window=window, tab=tab, row=row, no=no, after=after))
+        x, y, r, b = W.rect(w); p = F.Picture(*s.c.still(lambda: W.grab(x, y, r - x, b - y))); f = f'{id}-first-{len(s.pictures) + 1:03}.png'; open(f'{s.out}\\pictures\\{f}', 'wb').write(png(p)); s.pictures.append(dict(picture=f, title=W.text(w), window=window, tab=tab, row=row, no=no, after=after))
     def open_more(s, id, folder):
         """the windows of `again`: opened, a picture, closed"""
         if not s.more_open: return

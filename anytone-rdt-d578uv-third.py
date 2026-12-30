@@ -53,13 +53,20 @@ def edited(seed, n):
     """lists at random, some of the windows, saved and opened; then edits, a record inserted in both lists that offer it, and a channel changed"""
     e = Third(seed, M.EUROPE, n); r = e.r; steps = e.lines(); w = e.windows(); steps += [w[i] for i in sorted(r.sample(range(len(w)), 14))]; steps += r.sample(e.tables()[:3], 1)
     edits = e.edits(r.randint(1, 30)); return steps + [['reopen'], *edits[:-1], *e.insert(), edits[-1], soft('channel', 1, [('Channel Name', e.name(16)), ('Color Code', str(r.randint(0, 15)))]), ['again', 'channel', seed]]
+def long_edits(seed, n):
+    """edits of a long list after it was saved and opened: six lines taken out, one near the end, two on both sides of a part of the tree, one near the beginning and two anywhere; four changed, one of them in its name only; one entered where a line was taken out, and one added at the end"""
+    r = random.Random(f'edits of the long list, {seed}'); page = r.randrange(1, (n - 100) // L.PAGE + 1) * L.PAGE; person = lambda k: L.person(f'third, {seed}', k); gone = sorted({n - r.randint(3, 40), page, page + 1, r.randint(1, 30), *(r.randrange(50, n - 50) for _ in range(2))}, reverse=True); there = lambda a, b: next(k for k in iter(lambda: r.randint(a, b), None) if k not in gone)
+    return [['long-line', k, 'delete'] for k in gone] + [['long-line', k, [['Name', M.word(r, 3, 16)]] if i == 2 else person(i)] for i, k in enumerate(sorted({there(1, 40), page, n, there(50, page - 50), there(50, n - 50)}))] + [['long-line', n + 1, person(9)]]
 def long(seed, n, lines, order, texts, empty, change):
     e = Third(seed, M.EUROPE, n); data = e.lines()[0][1]; steps = [['import', {k: v for k, v in data.items() if k != L.LIST}], ['long', L.spec(seed, lines, order, texts, empty)]]
-    return steps + ([['reopen'], *L.edits(lines, seed)] if change else [])
+    return steps + ([['reopen'], *long_edits(seed, lines)] if change else [])
 def set_of(front, seed, randoms, editeds, longs):
     """a whole set: seed gives the seed for a kind and a number; longs has the lines, their order, texts, columns with empty cells and whether the list is edited"""
-    out = [S.sample(f'{front}-random', f'{n:02}', 'new', *at_random(seed('random', n), n)) for n in randoms] + [S.sample(f'{front}-edited', f'{n:02}', 'new', *edited(seed('edited', n), n)) for n in editeds]
+    out = [S.sample(f'{front}-random', f'{i:02}', 'new', *at_random(seed('random', n), n)) for i, n in enumerate(randoms, 1)] + [S.sample(f'{front}-edited', f'{n:02}', 'new', *edited(seed('edited', n), n)) for n in editeds]
     out += [S.sample(f'{front}-long', f'{i:02}', 'new', *long(seed('long', i), i, *q)) for i, q in enumerate(longs, 1)]; return [dict(x, steps=[S.ready(st) for st in x['steps']]) for x in out]
+def rehearsal():
+    """two of each kind, open samples"""
+    return set_of('rehearsal3', lambda kind, n: f'D578UV third set, rehearsal, {kind}, {n}', (2, 9), (1, 2), [(110021, 'up', 'short', (), False), (36007, 'none', 'mixed', L.ALL_EMPTY, True)])
 def trial():
     """tries, not samples: of each kind one"""
     q = lambda id, *s: S.sample('thirdtry', id, 'new', *s)

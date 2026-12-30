@@ -252,6 +252,14 @@ class Cps:
         if set(after) != set(names): raise Stop(f'options are {after}')
         s.button(w, 'OK'); until(lambda: not U.IsWindow(w) or not U.IsWindowVisible(w), 5); return before, s.said()
     def picture(s, w): x, y, r, b = W.rect(w); return F.Picture(*W.grab(x, y, r - x, b - y))
+    def still(s, take, seconds=10):
+        """a picture as soon as two in a row, a fifth of a second apart, are the same, without any key or click: what the CPS still draws isn't half done then"""
+        end = time.time() + seconds; p = take()
+        while True:
+            time.sleep(0.2); q = take()
+            if q == p: return q
+            if time.time() > end: raise Stop('the picture does not come to rest')
+            p = q
     def crop(s, w, f): a, b, _, _ = W.rect(w); _, x, y, cw, ch, _ = f; return F.Picture(*W.grab(a + x, b + y, cw, ch))
     def focus(s, w, f):
         """goes to a field without changing it"""
@@ -294,7 +302,7 @@ class Cps:
                 s.free(); w, at = number(); s.shut()
                 if 0 <= n - at < step: break
         for i in range(abs(n - at)): press('down' if n > at else 'up'); s.free() if i % 20 == 19 else None
-        s.free(); time.sleep(0.3); s.list_picture = W.grab(*(W.rect(s.main)[:2]), 1900, 1020); w, at = number()
+        s.free(); time.sleep(0.3); s.list_picture = s.still(lambda: W.grab(*(W.rect(s.main)[:2]), 1900, 1020)); w, at = number()
         if at != n: s.keep('stopped-person'); raise Stop(f'line {at} came up, not {n}')
         s.moved = True; s.opened.append(('digital', n)); U.SetCursorPos(W.rect(w)[0] + 90, W.rect(w)[1] + 12); time.sleep(0.05); return w
     def walk(s, w, f, limit=1300):
@@ -388,8 +396,14 @@ class Cps:
         time.sleep(0.15); return last, line
     def entry(s, w, x, y, value, keys=False):
         """gives a cell of a table a value, like cell, and tells what it took: the text that stands in the cell then, or which choice of how many. The table of 5Tone takes real keys only, and its text can't be read there"""
-        s.at(w, x, y); time.sleep(0.1); s.at(w, x, y, double=True); time.sleep(0.25)
-        if isinstance(value, dict) and 'contact' in value: s.contact(value['contact']); took = value
+        look = lambda: s.crop(w, ('', x - 28, y - 6, 56, 13, None)); s.at(w, x, y); time.sleep(0.1); before = look(); s.at(w, x, y, double=True); time.sleep(0.25)
+        if isinstance(value, dict) and 'contact' in value:    # once, right under an analog key, the cell still said Off after a contact was chosen
+            for again in range(4):
+                s.contact(value['contact']); time.sleep(0.2); s.at(w, x, y); time.sleep(0.15)
+                if not value['contact'] or not F.alike(before, look()): break
+                if again == 3: raise Stop('the contact was not taken')
+                s.at(w, x, y, double=True); time.sleep(0.25)
+            took = value if not again else {**value, 'tries': again + 1}
         elif isinstance(value, str) and keys: key_text(value); time.sleep(0.05); took = value
         elif isinstance(value, str):
             s.clear(); type_text(value); time.sleep(0.05); press('home'); press('shift', 'end'); clipboard(True); press('ctrl', 'c'); time.sleep(0.08); took = clipboard()

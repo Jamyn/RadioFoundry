@@ -335,10 +335,10 @@ class Samples(unittest.TestCase):
             q = next(st[1] for st in x['steps'] if st[0] == 'long'); small = dict(q, lines=3000); rows = L.lines(small); s.assertEqual(rows, L.lines(small)); s.assertEqual([r[0] for r in rows], [str(i) for i in range(1, 3001)]); ns = [int(r[1]) for r in rows]; s.assertEqual(len(set(ns)), 3000); s.assertTrue(all(0 < n < 16776416 for n in ns)); s.assertEqual(ns == sorted(ns), q['order'] == 'up'); s.assertEqual(ns == sorted(ns)[::-1], q['order'] == 'down')
             s.assertEqual(sum(r[8] == 'All Call' for r in rows), 1); s.assertTrue(all(len(t) <= w and t == t.strip() and (t or c in q['empty']) for r in rows for t, w, c in zip(r[2:8], wide, L.WIDE))); s.assertTrue(all(r[2][:1] in ('Q', '') for r in rows)); s.assertEqual({(r[8], r[9]) for r in rows} >= {(a, b) for a in ('Private Call', 'Group Call') for b in ('None', 'Ring', 'Online Alert') if (a, b) != ('Group Call', 'Ring')}, True); s.assertTrue(all(any(not r[2 + list(L.WIDE).index(c)] for r in rows) for c in q['empty']))
         rows = L.lines(L.spec('t', 70013)); now = rows
-        for st in L.edits(70013, 'edited'): s.assertLessEqual(st[1], len(now) + 1); now = L.edited(now, st)
-        s.assertEqual(len(now), 70008); s.assertEqual([r[0] for r in now[-2:]], ['70007', '70008']); s.assertEqual(len({r[1] for r in now}), 70008); s.assertTrue(all(r[2][:1] == 'Q' for r in now)); gone = {r[1] for r in rows} - {r[1] for r in now}; s.assertEqual(len(gone), 10); s.assertEqual(now[1][3], dict(map(tuple, L.person('edited', 1)))['Name'])
+        for st in L.edits(70013, 'edited'): now = L.edited(now, st)
+        s.assertEqual(len(now), 70013 - 6 + 2); s.assertEqual([r[0] for r in now[-2:]], ['70013', '70014']); s.assertEqual({str(i) for i in range(1, 70015)} - {r[0] for r in now}, {'1', '3', '20001', '45678', '69990'}); s.assertEqual([int(r[0]) for r in now], sorted(int(r[0]) for r in now)); s.assertEqual(len({r[1] for r in now}), 70009); s.assertTrue(all(r[2][:1] == 'Q' for r in now)); gone = {r[1] for r in rows} - {r[1] for r in now}; s.assertEqual(len(gone), 9); s.assertEqual(now[0][3], dict(map(tuple, L.person('edited', 1)))['Name'])
         with tempfile.TemporaryDirectory() as d:
-            L.G.write(d, {L.LIST: rows}); r = L.compare(rows, f'{d}/{L.LIST}.CSV'); s.assertTrue(r['same'] and r['numbered'] and r['same_order'] and not r['columns']); r = L.compare(now, f'{d}/{L.LIST}.CSV'); s.assertEqual((r['same'], r['missing'][0], r['other'][0], r['columns']), (False, 5, 10, {'Name': 1}))
+            L.G.write(d, {L.LIST: rows}); r = L.compare(rows, f'{d}/{L.LIST}.CSV'); s.assertTrue(r['same'] and r['numbered'] and r['same_order'] and not r['columns']); r = L.compare(now, f'{d}/{L.LIST}.CSV'); s.assertEqual((r['same'], r['missing'][0], r['other'][0], r['columns']), (False, 5, 9, {'Name': 1}))
         C = importlib.import_module('anytone-rdt-d578uv-cps'); at = [0, 0]; opened = []
         class Fake(C.Cps):
             def __init__(z): z.main, z.opened = 0, []
@@ -352,7 +352,7 @@ class Samples(unittest.TestCase):
         def press(*k):
             if k == ('enter',): opened.append(at[0])
             at[0] += dict(pgdn=at[1], down=1, up=-1).get(k[-1], 0)
-        old = C.press, {n: getattr(C.W, n, None) for n in ('text', 'grab', 'rect')}; C.press = press; C.W.text = lambda w: f'Digital Contact Edit---{at[0]}'; C.W.grab = lambda *a: None; C.W.rect = lambda w: (0, 0, 9, 9)
+        old = C.press, {n: getattr(C.W, n, None) for n in ('text', 'grab', 'rect')}; C.press = press; shots = iter('abbccccc'); s.assertEqual(Fake().still(lambda: next(shots)), 'b'); C.W.text = lambda w: f'Digital Contact Edit---{at[0]}'; C.W.grab = lambda *a: None; C.W.rect = lambda w: (0, 0, 9, 9)
         try:
             for at[1] in (39, 40, 41):
                 for n in (1, 2, 40, 41, 205, 19999, 20000, 20001, 33333, 70008, 500000): Fake().person(n); s.assertEqual(opened[-1], n)
@@ -395,7 +395,11 @@ class Samples(unittest.TestCase):
     def test_third(s):
         """the way the third set is drawn: what each kind has, at least two values of every field also in the few samples of the other builds, and the channels that are opened again"""
         import re
-        seed = lambda kind, n: f'D578UV test {kind} {n}'; Q = importlib.import_module('anytone-rdt-d578uv-third'); xs = Q.set_of('test', seed, range(1, 25), range(1, 13), [(30000, 'none', 'mixed', (), True)]); s.third(xs + s.S.samples('thirdtry')); s.assertEqual(xs, Q.set_of('test', seed, range(1, 25), range(1, 13), [(30000, 'none', 'mixed', (), True)]))
+        seed = lambda kind, n: f'D578UV test {kind} {n}'; Q = importlib.import_module('anytone-rdt-d578uv-third'); xs = Q.set_of('test', seed, range(1, 25), range(1, 13), [(30000, 'none', 'mixed', (), True)]); s.third(xs + s.S.samples('thirdtry') + s.S.samples('rehearsal3')); s.assertEqual(xs, Q.set_of('test', seed, range(1, 25), range(1, 13), [(30000, 'none', 'mixed', (), True)]))
+        L = Q.L
+        for n in (21000, 36007, 88000, 499995):
+            for k in range(20):
+                e = Q.long_edits(f'x {k}', n); gone = [st[1] for st in e if st[2] == 'delete']; put = [st[1] for st in e if st[2] != 'delete']; s.assertEqual((len(set(gone)), len(set(put))), (6, 6)); s.assertEqual(put, sorted(put)); s.assertEqual(put[-2:], [n, n + 1]); s.assertEqual(len(set(gone) & set(put)), 1); s.assertTrue(all(1 <= at <= n for at in gone + put[:-1]) and set(gone) & set(put) <= {i * L.PAGE for i in range(1, 26)}); s.assertLessEqual(n + 1, L.MOST)
         s.assertEqual({k for k, v in s.values(xs).items() if len(v) < 2} - s.ONE, set()); rows = [[str(n), *['x'] * 52] for n in range(1, 200)]; h = s.S.G.HEAD['Channel']
         for n, r in enumerate(rows): r[h.index('Talk Around(Simplex)')], r[h.index('Reverse')] = ('Off', 'On')[n % 2], ('Off', 'On')[n // 2 % 2]
         ns = Q.channels(rows, 'x', [4, 8]); s.assertEqual(len(ns), 10); s.assertEqual([sum((n - 1) % 4 == k for n in ns) for k in (3, 1, 2, 0)], [4, 3, 2, 1]); s.assertFalse({4, 8} & set(ns)); s.assertEqual(ns, Q.channels(rows, 'x', [4, 8])); s.assertEqual(len(Q.channels(rows[:3], 'x')), 3)
