@@ -87,6 +87,7 @@ const NAMES = {
 	"tyt-md380": "Stock TYT MD-380 family codeplug (MD-380, MD-390, RT3)",
 	"tyt-uv380-rdt": "TYT MD-UV380 family CPS file (.rdt)",
 	[DM32_STOCK]: "Stock Baofeng DM-32UV codeplug",
+	"rdt-d578uv": "AnyTone AT-D578UV codeplug (.rdt)",
 	unknown: "Unknown codeplug layout",
 };
 export const formatName = (f) => NAMES[f] || f;

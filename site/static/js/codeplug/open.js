@@ -12,6 +12,7 @@ import { classify, locate, codeplugPlaces, lacksPlaces, isStock, savedSize, isEm
 import { importStock, STOCK } from "./stock_tyt.js";
 import { importStock as importDm32 } from "./stock_baofeng.js";
 import { importG77, BadG77, G77_SIZE } from "./g77.js";
+import { importRdt, isRdt, BadRdt } from "./rdt.js";
 import { empty, encode } from "./model.js";
 import { decodeArea } from "./kv.js";
 import { extent, AREA1, HEADER } from "./iddb.js";
@@ -115,6 +116,18 @@ export async function openFile(name, bytes, { radios = null } = {}) {
 		}
 		return fromBundle(await openBundle(bytes), radios);
 	}
+	if (isRdt(bytes)) {
+		const model = empty();
+		try {
+			const { from, counts, notes } = importRdt(model, bytes);
+			return { kind: "converted", from, model, image: encode(model), counts, notes, board: null };
+		} catch (e) {
+			if (!(e instanceof BadRdt)) throw e;
+			throw new FileError(e.code, fileFacts(name, bytes, { rdt: e.message }));
+		}
+	}
+	// two makers' files have this name: one that nothing below knows is said to be of a radio the editor can't read
+	const unknown = () => new FileError(/\.rdt$/i.test(name) ? "rdt_other" : "unknown_file", fileFacts(name, bytes));
 	if (/\.ya?ml$/i.test(name)) return { kind: "yaml", text: new TextDecoder().decode(bytes) };
 	if (/\.(csv|txt)$/i.test(name)) {
 		const text = decodeText(bytes);
@@ -126,7 +139,7 @@ export async function openFile(name, bytes, { radios = null } = {}) {
 	if (bytes.length >= TFTP_SIZE) {
 		if (lacksPlaces(bytes, radios)) throw new FileError("no_radio_data");
 		const at = locate(bytes, codeplugPlaces(radios || []));
-		if (at.layout === "blank" && !isEmptySave(bytes)) throw new FileError("unknown_file", fileFacts(name, bytes));
+		if (at.layout === "blank" && !isEmptySave(bytes)) throw unknown();
 		return fromBytes(bytes, null, at);
 	}
 	// shorter: a CPS file or memory image in the 256 KB layout, or a dump of a small memory chip
@@ -145,5 +158,5 @@ export async function openFile(name, bytes, { radios = null } = {}) {
 			throw new FileError(named ? "bad_g77" : "unknown_file", fileFacts(name, bytes, { g77: e.message }));
 		}
 	}
-	throw new FileError("unknown_file", fileFacts(name, bytes));
+	throw unknown();
 }

@@ -298,6 +298,21 @@ lists these, and the channels, IDs, tones and characters it couldn't keep. It do
 VFOs, the boot picture and password, the band limits, the DTMF timing and DTMF contacts without digits. It refuses a
 file that holds other values it can't read.
 
+Some manufacturers' CPS save a codeplug as an `.rdt` file. For the radios whose `.rdt` files the editor converts, it
+takes over channels, zones, contacts, RX group lists, DTMF contacts, APRS configurations, the DMR ID, the radio name,
+the boot text and the digital contact list, which becomes the DMR ID database. FM and AM radio stations become receive
+only channels in zones of their own. The editor lists what it changed and what it left out. Pay attention to two of
+these notes:
+
+- A channel that used encryption or a scrambler now transmits in the clear. Keys are never copied.
+- A channel is made receive only when both Talk Around and Reverse are on, because it isn't known on which frequency
+  the radio would transmit. The same goes for a channel whose transmit frequency is outside the range in which the
+  original firmware is set to transmit.
+
+The editor recognizes the file by its content and refuses one that is damaged, comes from another radio or holds a
+value it can't read. The conversion was tested with files saved by versions 1.20 and 1.21 of the CPS, but not on a radio
+with its original firmware.
+
 **Save** writes a codeplug file, a qdmr codeplug (`.yaml`), a CHIRP channel list (`.csv`), the open table as CSV, every table as a `.zip` of CSV files,
 or `codeplug.bin` for USB network mode. Every save but `codeplug.bin` is named after the codeplug with the date and time
 added, such as `codeplug-2026-11-10-2215.yaml`, so saves never overwrite each other. Opening a dated file and
