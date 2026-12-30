@@ -54,7 +54,7 @@ class Maker:
                 if t < 2 and pool: c['ctcssdcsencode'] = pool.pop()
                 if t < 2 and pool: c['ctcssdcsdecode'] = pool.pop(); c['squelchmode'] = 'CTCSS/DCS'
             if kind != 'A':
-                g = contacts[i % len(contacts)]; c |= {'contact/contacttg/contacttalkgroup': g[1], 'contactcalltype/contacttgcalltype': g[2], 'contacttgdmrid/contacttgtgdmrid': g[0], 'colorcode/rxcolorcode': cc[i % 16], 'txcc/txcolorcode': (cc[i % 16] + 3) % 16, 'slot': 1 + (i // 2) % 2, 'radioid': ids[i % len(ids)][1]}
+                g = contacts[i % len(contacts)]; c |= {'contact/contacttg/contacttalkgroup': g[1], 'contactcalltype/contacttgcalltype/contacttalkgroupcalltype': g[2], 'contacttgdmrid/contacttgtgdmrid/contacttalkgrouptgdmrid': g[0], 'colorcode/rxcolorcode': cc[i % 16], 'txcc/txcolorcode': (cc[i % 16] + 3) % 16, 'slot': 1 + (i // 2) % 2, 'radioid': ids[i % len(ids)][1]}
                 c['receivegrouplist'] = groups[i % len(groups)] if i % 4 != 3 else 'None'
             c['busylocktxpermit'] = 'Off' if kind[0] == 'A' else 'Always'; c['scanlist/chscanlist'] = scans[i % len(scans)] if i % 3 == 0 else 'None'
             if s.more:
@@ -109,7 +109,18 @@ class Maker:
         roam = [{'no': i + 1, 'receivefrequency': s.mhz(440, 450), 'transmitfrequency': s.mhz(430, 440), 'colorcode': (i * 5 + 3) % 16, 'slot': ('Slot1', 'Slot2')[i % 2], 'name': s.word(TOOLS, 'ROAM', i + 1)} for i in range(20)]
         put(('roamingchannel',), roam, [''] * 8)
         put(('roamingzone',), [{'no': i + 1, 'name': s.word(TREES, 'RZ', i + 1), 'roamingchannelmember': '|'.join(x['name'] for x in r.sample(roam, 2 + i))} for i in range(6)], [''] * 6)
-        put(('amair',), [{'no': i + 1, 'frequencymhz/frequency': s.once(lambda: f'{r.randrange(11800, 13600, 5) / 100:.4f}'), 'scan': i % 2, 'name': s.word(STONES, 'AIR', i + 1)} for i in range(19)], [''] * 6)
+        short = s.have('amair') and len(s.heads[s.have('amair')][0]) == 3      # number, frequency and name; one CPS calls the last one Scan
+        air = [{'no': i + 1, 'frequencymhz/frequency': s.once(lambda: f'{r.randrange(11800, 13600, 5) / 100:.4f}'), 'scan': s.word(STONES, 'AIR', i + 1) if short else i % 2, 'name': s.word(STONES, 'AIR', i + 1)} for i in range(19)]; put(('amair',), air, [''] * 6)
+        names = [x['name'] for x in air]; rows = []
+        for i in range(4): some = r.sample(names, 2 + 2 * i); rows.append({'no': i + 1, 'zonename': s.word(TREES, 'AMZ', i + 1), 'zonechannelmember': '|'.join(some), 'achannel': some[1], 'scanchannel': some[0]})
+        put(('amzone',), rows, [''] * 6)
+        put(('talkgroupwhitelistrepeater',), [{'code': s.number(20, 999999), 'calltype': 'Group Call'} for i in range(23)], [''] * 3)
+        put(('digitalcontactwhitelistrepeater',), [{'code': s.number(1000001, 1999999)} for i in range(24)], [''] * 3)
+        mdc = lambda i: {'id': i + 1, 'type/enctype': 0, 'attr/enckind': 0, 'ack/encmdcack': 0, 'groupid/encgroupid': s.number(100, 999), 'priid/encpriid': s.number(1000, 9999), 'name/encmdcencname': s.word(FRUITS, 'MDC', i + 1)}
+        put(('mdc1200encode',), [mdc(i) for i in range(25)], [''] * 8)
+        put(('mdc1200addressbook',), [{**mdc(i), 'name/encmdcencname': s.word(TREES, 'MBOOK', i + 1)} for i in range(26)], [''] * 8)
+        n = s.have('encryptioncode')
+        if n: s.edit(('encryptioncode',), [{'encryptionkey': s.number(1000, 9999), 'encryptionid': s.number(1000, 9999)} for i in range(3)])
         s.more_lists(put)
     def edit(s, names, changes):
         """a list that always has the same lines: some values of its lines are changed. changes: for each line {column: value}"""
@@ -144,7 +155,9 @@ class Maker:
 def lines(heads, kind, vhf):
     """(the lines of each list, what could not be placed)"""
     m = Maker(heads, kind, vhf); return m.make(), m.notes + [f'Channel: columns that keep the value of a new codeplug: {m.unknown}']
-RISKY = {'optionalsetting', 'alerttone', 'hotkeyhotkey', 'hotkeyquickcall', 'aprs', 'gpsroaming', 'aesencryptioncode', 'arc4encryptioncode', 'ar4encryptioncode', 'aesencryptionkey', 'arc4encryptionkey', 'autorepeateroffsetfrequencys', 'autorepeateroffsetfrequencies', 'qdc1200addressbook', 'qdc1200encodetable', 'qdc1200decodetable'}
+RISKY = {'optionalsetting', 'alerttone', 'hotkeyhotkey', 'hotkeyquickcall', 'aprs', 'gpsroaming', 'aesencryptioncode', 'arc4encryptioncode', 'ar4encryptioncode', 'aesencryptionkey', 'arc4encryptionkey', 'autorepeateroffsetfrequencys', 'autorepeateroffsetfrequencies', 'amzone', 'talkgroupwhitelistrepeater', 'digitalcontactwhitelistrepeater', 'mdc1200encode', 'mdc1200addressbook', 'encryptioncode', 'qdc1200addressbook', 'qdc1200encodetable', 'qdc1200decodetable'}
+REFUSED = {'aesencryptioncode', 'aesencryptionkey', 'arc4encryptioncode', 'arc4encryptionkey', 'autorepeateroffsetfrequencys', 'autorepeateroffsetfrequencies'}
+def without_refused(data, notes): return {n: r for n, r in data.items() if norm(n) not in REFUSED}, notes + ['without the lists of offset frequencies and of AES and ARC4 codes: this import refuses the first two, and its window then stays open']
 def fewer(data, notes): return {n: r for n, r in data.items() if norm(n) not in RISKY}, notes + ['made at the second try, without the lists that may have stopped the first one']
 def check(data):
     """rows that break the rules: a name twice in a list, or two lists of the same length"""

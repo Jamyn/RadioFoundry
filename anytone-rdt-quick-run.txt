@@ -1,16 +1,4 @@
 # what to do in this run: key and step
-d878uv-400 make
-d878uv-306 make
-d878uvii-400 make
-d878uvii-308 make
-d168uv-107 make
-d168uv-105 make
+d878uv-400 trynew
 d890uv-105 make
-d868uv-140 make
-d878s-303 make
-d578uv-122 make
-d578uv-116 make
-d578uv-105 make
 maverick-105 make
-gd168-107 make
-at10g-303 make

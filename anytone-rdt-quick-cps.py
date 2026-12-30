@@ -95,12 +95,13 @@ class Quick(C.Cps):
             elif time.time() - since > seconds: return
             time.sleep(0.2)
         raise Stop('the title keeps changing')
+    def press_esc(s): U.SetForegroundWindow(s.main); time.sleep(0.2); C.press('esc', times=2)
     def ways(s):
         """three ways to File, New: the menu by its number, the menu by its keys, the first icon of the toolbar"""
         def front(): U.SetForegroundWindow(s.main); time.sleep(0.3)
         def keys(): front(); C.press('alt', 'f'); time.sleep(0.4); C.press('n')
         def icon(): front(); x, y, _, _ = W.rect(s.main); s.mouse(x + 27, y + 64)
-        return [('menu', lambda: s.menu('/File/New')), ('keys', keys), ('icon', icon)]
+        return [('ctrl+n', lambda: (front(), C.press('ctrl', 'n'))), ('menu', lambda: s.menu('/File/New')), ('keys', keys), ('icon', icon)]
     def new(s, scratch=None):
         """File, New. It counts only if the CPS asked whether to reset all data, or if the title changed to new.rdt from another one. Gives how it went"""
         s.steady(); n = len(s.heard); tried = []; order = sorted(s.ways(), key=lambda w: w[0] != getattr(s, 'way', 'menu'))

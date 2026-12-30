@@ -22,7 +22,7 @@ class Job:
             try: s.note(f'== {name}, try {n}'); r = f(); s.tell(f'{s.key} {name}: done'); return r
             except C.Terms: s.tell(f'{s.key} {name}: something that looks like terms, stopped'); raise
             except Exception:
-                traceback.print_exc(file=s.private); s.private.flush(); s.tell(f'{s.key} {name}: failed, try {n}')
+                traceback.print_exc(file=s.private); s.note('heard', getattr(s.c, 'heard', None)); s.private.flush(); s.tell(f'{s.key} {name}: failed, try {n}')
                 try: s.c.keep(f'failed-{name}')
                 except Exception: pass
                 try: s.fresh()
@@ -104,9 +104,20 @@ class Job:
         s.title, s.ticks = '', {}; s.attempt('settings', s.settings); s.attempt('new', lambda: s.file('new'))
         if not hasattr(s, 'heads'): return
         for kind in ('small', 'more'):
-            todo = [L.lines(s.heads, kind, 'VHF' in s.title)]; todo.append(L.fewer(*todo[0])); s.attempt(kind, lambda: s.file(kind, todo.pop(0)))
+            todo = [L.lines(s.heads, kind, 'VHF' in s.title)]; todo.append(L.fewer(*todo[0])); todo[0] = L.without_refused(*todo[0]) if s.key in ('d890uv-105', 'maverick-105') else todo[0]; s.attempt(kind, lambda: s.file(kind, todo.pop(0)))
         if s.key == 'd168uv-105': s.attempt('new-none', s.none)
         s.attempt('windows', s.windows); s.attempt('import window', s.import_window); s.attempt('model', s.model); shutil.copytree(s.view + '\\pictures', s.samples + '\\pictures', dirs_exist_ok=True)
+    def trynew(s):
+        """does File, New clear the codeplug in a CPS that says nothing about it? By whole files: is what is saved after New the same as what the CPS starts with?"""
+        s.settings(); s.fresh(); c = s.c; c.steady(); d = f'{s.tmp}\\trynew'; os.makedirs(d); c.save(d + '\\start.rdt'); h0 = digest(d + '\\start.rdt'); c.exports(d + '\\x'); s.export = d + '\\x'
+        s.heads = {os.path.splitext(f)[0]: (r[0], r[1:]) for f in os.listdir(s.export) if f.lower().endswith('.csv') for r in [Q.read(f'{s.export}\\{f}')] if r}
+        c.imports(s.write(d + '\\in', s.export, L.lines(s.heads, 'small', True)[0])); c.save(d + '\\small.rdt'); h1 = digest(d + '\\small.rdt')
+        for i, (name, _) in enumerate(c.ways()):
+            s.fresh(); c.steady(); c.load(d + '\\small.rdt'); c.steady(); n = len(c.heard)
+            try: dict(c.ways())[name]()
+            except C.Stop as e: s.note(name, repr(e)); continue
+            time.sleep(4); c.keep(f'trynew-{i}'); s.note(name, 'heard', c.heard[n:], 'title', W.text(c.main)); c.settled(); c.press_esc(); c.shut(); c.save(f'{d}\\after-{i}.rdt'); h = digest(f'{d}\\after-{i}.rdt')
+            s.tell(f'{s.key} New by {name}: ' + ('the same as at the start' if h == h0 else 'unchanged' if h == h1 else 'something else'))
     def none(s):
         """the same as KEY-new with every box of Options empty"""
         s.fresh(); w = s.c.look('options-before', '/Tool/Options'); s.c.boxes(w, False); s.c.keep('options-none'); s.c.button(w, 'OK'); s.c.settled(); before = s.ticks, s.title, s.heads, s.export
