@@ -23,7 +23,7 @@ carries files, and does none of the clean roles.
 | AesApp WebCPS | A proprietary program that reads AnyTone codeplugs | Everyone here | Nothing |
 | Other programs that read AnyTone codeplugs, their source and descriptions | Not looked for | Everyone here | Nothing |
 
-The exact list of files taken out of the copy that the reader's author gets is made and committed before that role starts.
+The exact list of files taken out of the copy that the reader's author gets is made and committed before that role starts. It is `anytone-rdt-d578uv-reader-removed.md`.
 
 ## Who has seen what
 
@@ -32,6 +32,7 @@ The exact list of files taken out of the copy that the reader's author gets is m
 | Whoever wrote the procedure | The first 25 lines of `docs/spec/codeplug-stock-anytone.md`, and search results with parts of working notes on AnyTone. No `.rdt` layout |
 | A helper with the first question about licenses | The About page of WebCPS. It passed on the license, the list of supported radios, and that `.rdt` and CSV are supported |
 | The coordinator | The material above by file name only, except: the lines about AnyTone in RadioFoundry's list of radios, names and variants in two board files, and titles of issues, pull requests and commits. Also AnyTone's download pages, and text from its release notes, change logs and manuals. No `.rdt` layout and no `.rdt` file |
+| A helper who made the copy of RadioFoundry for the reader's author | RadioFoundry's converter for a stock AnyTone codeplug, its description and other AnyTone code, to find and remove them. Wrote only `anytone-rdt-d578uv-reader-export.py` and `anytone-rdt-d578uv-reader-removed.md`, which have names of files and line numbers |
 
 None of them does a clean role.
 

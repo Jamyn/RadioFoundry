@@ -14,10 +14,10 @@ no 'a way to change the bundle' 'touch /bundle/x || rm -f /bundle/ROLE || [ ! -e
 ok '/work can be written' 'touch /work/.t && rm /work/.t'
 ok 'python3, git, pdftotext and pdftoppm work' 'python3 -c "import json,sqlite3,csv,zlib" && git --version && command -v pdftotext && command -v pdftoppm'
 no 'home folders, Windows drives, optional software' '[ -e /home ] || [ -e /mnt ] || [ -e /root ] || [ -e /opt ] || [ -e /init ] || [ -e /srv ] || [ -e /var ] || [ -e /usr/local ] || [ -e /usr/src ]'
-no 'programs that read codeplugs' 'found -iname "*dmrconfig*" -o -iname "*qdmr*" -o -iname "*dmrconf*" -o -iname "*chirp*" -o -iname "*editcp*" -o -iname "*codeplug*" -o -iname "*opengd77*" -o -iname "*webcps*"'
+[ "$role" = reader ] || no 'programs that read codeplugs' 'found -iname "*dmrconfig*" -o -iname "*qdmr*" -o -iname "*dmrconf*" -o -iname "*chirp*" -o -iname "*editcp*" -o -iname "*codeplug*" -o -iname "*opengd77*" -o -iname "*webcps*"'
 no 'AnyTone material outside the bundle and the relay' 'find / \( -path /proc -o -path /sys -o -path /dev -o -path /bundle -o -path /relay -o -path /work \) -prune -o -iname "*anytone*" -print 2>/dev/null | grep -q .'
 no 'the CPS, its installer or its packages' 'found -iname "D578UV*.exe" -o -iname "file_01*.zip" -o -iname "*_Setup_*"'
-no 'notes, instructions for sessions, other formats' 'found -name CLAUDE.md -o -name AGENTS.md -o -name "START.md" -o -name CLEAN-FORMATS.md -o -iname "*g77*" -o -name .remember'
+[ "$role" = reader ] || no 'notes, instructions for sessions, other formats' 'found -name CLAUDE.md -o -name AGENTS.md -o -name "START.md" -o -name CLEAN-FORMATS.md -o -iname "*g77*" -o -name .remember'
 [ "$role" = reader ] || no 'a RadioFoundry checkout' 'found -name "feature-matrix.md" -o -name "stock_*.js"'
 no 'the private key' 'found -name "key.pem" || grep -rlE "^-----BEGIN [A-Z ]*PRIVATE KEY-----" /bundle /work /relay /config'
 case $role in planner)
@@ -28,6 +28,16 @@ case $role in planner)
 auditor) no 'the relay' '[ -e /relay ]'
   ok 'the branch with its tags' 'git -C /bundle/repository.git rev-parse -q --verify refs/tags/anytone-rdt-d578uv-check-result && git -C /bundle/repository.git fsck --no-dangling'
   ok 'the samples' '[ -n "$(ls /bundle/open/main/samples | head -1)" ] && [ -n "$(ls /bundle/held-back-2/main/samples | head -1)" ]';;
+reader) no 'the relay' '[ -e /relay ]'; no 'the generator' 'found -name "anytone*.ps1" -o -name "anytone*-samples.py" -o -name "anytone*-make.py" -o -name "anytone*-cps.py" -o -name "anytone*-win.py" -o -name "anytone*-values.py"'
+  ok 'node and a C compiler work' 'node -e 0 && printf "#include <stdio.h>\nint main(void){return 0;}\n" > /tmp/t.c && cc -o /tmp/t /tmp/t.c && /tmp/t'
+  no 'programs that read codeplugs, outside the copy of RadioFoundry' 'find / \( -path /proc -o -path /sys -o -path /dev -o -path /bundle/radiofoundry -o -path /work \) -prune -o \( -iname "*dmrconf*" -o -iname "*qdmr*" -o -iname "*chirp*" -o -iname "*editcp*" -o -iname "*codeplug*" -o -iname "*opengd77*" -o -iname "*webcps*" \) -print 2>/dev/null | grep -q .'
+  no 'notes, instructions for sessions' 'found -name CLAUDE.md -o -name "START.md" -o -name CLEAN-FORMATS.md -o -name .remember'
+  ok 'the copy of RadioFoundry' '[ -s /bundle/radiofoundry/site/static/js/codeplug/open.js ]'
+  no 'its history' 'found -name .git -o -name "*.git"'
+  no 'AnyTone in the names of its files' 'find /bundle/radiofoundry | grep -iE "anytone|d578|d868|d878|d168|6x2"'
+  no 'AnyTone in its files' 'grep -raliE "anytone|d578|d868|d878|d168|6x2" /bundle/radiofoundry'
+  no 'other .rdt files in it, but for one list of extensions' 'grep -raiE "\.rdt|[^a-z]rdt[^a-z]" /bundle/radiofoundry | grep -v "/flasher/backup.js:const CODEPLUG_EXT = "'
+  no 'the check' 'found -name "anytone*-check*" -o -name "anytone*-expect*"';;
 *) no 'the relay' '[ -e /relay ]'; no 'the generator' 'found -name "anytone*.ps1" -o -name "anytone*-samples.py" -o -name "anytone*-make.py" -o -name "anytone*-cps.py" -o -name "anytone*-win.py" -o -name "anytone*-values.py"';; esac
 case $role in planner|checker-expect|checker-reading|checker-run|auditor) ;; *) no 'held-back samples' 'found -iname "*held*back*" -o -iname "*fresh-random-*" -o -iname "*fresh-edited-*"';; esac
 [ "$role" != checker-rules ] || no "the derivation's own test, script and reasons" 'found -name "anytone*-analyse.py" -o -name "anytone*-selftest.*" -o -name "anytone*-controls.*" -o -name "anytone*-derivation.md" -o -name "anytone*-samples-wanted*"'
