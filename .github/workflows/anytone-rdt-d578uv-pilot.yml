@@ -13,9 +13,9 @@ jobs:
     runs-on: windows-2025
     strategy:
       fail-fast: false
-      max-parallel: 7
+      max-parallel: 6
       matrix:
-        what: [third-low, third-high, third-random_5]
+        what: [asked-friends, asked-channels, third-low, third-long]
     timeout-minutes: 175
     defaults:
       run:

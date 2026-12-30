@@ -1,14 +1,14 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 The RadioFoundry Authors
 """jobs.py <request file>: turns the request for a run into the list of its jobs, as JSON for the workflow. Every line of the request is a set of samples:
-kind (open, held or held2, the second set that is held back, tick, those about one box of a window, long, those with a long list of digital contacts, held3, the third set that is held back, or rehearsal3, its rehearsal), groups (all, or names with commas, or ids= and names of samples), how many of each group (all or a number), jobs, build, and the build that opens the files afterwards, or none. Every set is made twice, on two runners, in opposite order; a seventh word, forward or backward, asks for that one only, for samples that the other runner has made in an earlier run."""
+kind (open, held or held2, the second set that is held back, tick, those about one box of a window, long, those with a long list of digital contacts, held3, the third set that is held back, rehearsal3, its rehearsal, or wanted3, the last ones that were asked for), groups (all, or names with commas, or ids= and names of samples), how many of each group (all or a number), jobs, build, and the build that opens the files afterwards, or none. Every set is made twice, on two runners, in opposite order; a seventh word, forward or backward, asks for that one only, for samples that the other runner has made in an earlier run."""
 import json, sys
 def jobs(text):
     out = []
     for line in text.splitlines():
         if not line.strip() or line.startswith('#'): continue
         kind, groups, few, n, build, then, *one = line.split(); named = groups.startswith('ids=')
-        if kind not in ('open', 'held', 'held2', 'tick', 'long', 'held3', 'rehearsal3') or build not in ('main', 'second', 'control') or then not in ('none', 'second', 'control') or not (few == 'all' or few.isdigit()): raise ValueError(line)
+        if kind not in ('open', 'held', 'held2', 'tick', 'long', 'held3', 'rehearsal3', 'wanted3') or build not in ('main', 'second', 'control') or then not in ('none', 'second', 'control') or not (few == 'all' or few.isdigit()): raise ValueError(line)
         if one and (one not in (['forward'], ['backward']) or not named): raise ValueError(line)
         for i in range(int(n)):
             for order in one or ('forward', 'backward'):

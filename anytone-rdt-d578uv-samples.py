@@ -363,6 +363,7 @@ def samples(what):
     if what == 'rehearsal3': return importlib.import_module('anytone-rdt-d578uv-third').rehearsal()
     if what == 'held3': return importlib.import_module('anytone-rdt-d578uv-held-back-3').samples()
     if what == 'thirdtry': return [dict(x, steps=[ready(st) for st in x['steps']]) for x in importlib.import_module('anytone-rdt-d578uv-third').trial()]
+    if what in ('wanted3', 'wanted3try'): N = importlib.import_module('anytone-rdt-d578uv-wanted3'); return N.samples() if what == 'wanted3' else N.trial()
     if what in ('long', 'longtry'): L = importlib.import_module('anytone-rdt-d578uv-long'); return L.samples() if what == 'long' else L.trial()
     if what in ('tick', 'trial'): t = importlib.import_module('anytone-rdt-d578uv-tick'); return t.samples() if what == 'tick' else t.trial()
     out = [dict(x, steps=[ready(st) for st in x['steps']]) for f in GROUPS.values() for x in f()]; ids = [x['id'] for x in out]

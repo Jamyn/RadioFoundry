@@ -3,15 +3,23 @@
 """How the samples of the third set are drawn: a random valid value in every field, on codeplugs with gaps in their lists, some of them edited afterwards, and some with a long Digital Contact List.
 Here is only how. The seeds of the rehearsal are here too; those of the set itself are in anytone-rdt-d578uv-held-back-3.py."""
 import importlib, os, random, sys
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); M = importlib.import_module('anytone-rdt-d578uv-more'); L = importlib.import_module('anytone-rdt-d578uv-long'); S = M.S; G = S.G; K = S.K; T = S.T; at = M.at; soft = S.soft
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); M = importlib.import_module('anytone-rdt-d578uv-more'); L = importlib.import_module('anytone-rdt-d578uv-long'); W = importlib.import_module('anytone-rdt-d578uv-wanted3'); S = M.S; G = S.G; K = S.K; T = S.T; at = M.at; soft = S.soft
 BOX = 'Talk Around(Simplex)'; RANGES = {None: M.EUROPE, 3: M.AMATEUR, 7: M.LESS, 13: M.EUROPE}      # the frequency modes, by their place in the list, None for the one of a new codeplug, with frequencies that they take
 MODES = {n: b for b, ns in {3: (2, 10, 15, 21), 7: (5, 12, 18, 23), 13: (7, 13, 17, 24)}.items() for n in ns}      # the samples with another mode than that
+ORDER = random.Random('the order of the combinations').sample(W.COMBINATIONS, len(W.COMBINATIONS)); PARTS = 32
+def part(i): return ORDER[i % PARTS::PARTS]      # ten of the 320 combinations of channel type, band width, optional signal, squelch mode and tone. The random and the long samples of the set together have all of them
 def around(n, xs): return xs[(n + n // len(xs) + n // 4) % len(xs)]      # goes through the values for samples that follow each other, and also for every fourth one, which is what the other builds make
 class Third(M.Everything):
     """every field at random, and for the fields that depend on others the setting that they need: in the second set some of them were greyed out in nearly every sample"""
-    def __init__(s, seed, ranges, n): super().__init__(seed, ranges); s.n = n; s.far_channels = (20, 60, 150)[n % 3]; s.far_contacts = (6, 90, 30)[n % 3]
+    def __init__(s, seed, ranges, n): super().__init__(seed, ranges); s.n = n; s.part = n - 1; s.above = 3; s.far_channels = (20, 60, 150)[n % 3]; s.far_contacts = (6, 90, 30)[n % 3]
     def lines(s):
-        out = super().lines(); s.data['AMAir'][:] = [[str(i), *x[1:]] for i, x in enumerate(s.data['AMAir'], 1)]; return out      # the import closes up the lines of AM Air. With other numbers the windows would open lines that aren't there, and behind such a gap the CPS keeps no name
+        out = super().lines(); s.data['AMAir'][:] = [[str(i), *x[1:]] for i, x in enumerate(s.data['AMAir'], 1)]; s.combinations(s.data['Channel']); return out      # the import closes up the lines of AM Air. With other numbers the windows would open lines that aren't there, and behind such a gap the CPS keeps no name
+    def combinations(s, rows):
+        """ten channels get one of the combinations each. They are opened again at the end, and found by their names then, since edits move lines"""
+        h = G.HEAD['Channel']; r = random.Random(f'combinations, {s.part}, {rows[0][1]}, {rows[-1][1]}'); names = [c[1] for c in rows]; free = [c for c in rows if int(c[0]) > s.above and names.count(c[1]) == 1]; s.named = []
+        for c, q in zip(r.sample(free, len(ORDER) // PARTS), part(s.part)):
+            for k, v in W.settings(q, r.choice([t for t in S.TONES if t != 'Off'])).items(): c[h.index(k)] = v
+            s.named.append(c[1])
     def windows(s):
         out = [st for st in super().windows() if st[2] != 'AM/FM']
         for st in out:                                        # these values are the same in all open samples of this kind, since other fields need one that isn't Off
@@ -56,20 +64,21 @@ def channels(rows, seed, known=()):
 def at_random(seed, n):
     band = MODES.get(n); e = Third(seed, RANGES[band], n); steps = [] if band is None else [['band', 0, band]]; steps += e.lines() + e.windows() + e.tables()
     if n % 5 == 0: steps.append(['operation', 'talker_alias', 'All Checked'])
-    return steps + [['again', 'channel', seed]]
+    return steps + [['again', 'channel', seed, e.named]]
 def edited(seed, n):
     """lists at random, some of the windows, saved and opened; then edits, a record inserted in both lists that offer it, and a channel changed"""
-    e = Third(seed, M.EUROPE, n); r = e.r; steps = e.lines(); w = e.windows(); steps += [w[i] for i in sorted(r.sample(range(len(w)), 14))]; tables = e.tables()[:3]; one = r.sample(tables, 1)[0]
+    e = Third(seed, M.EUROPE, n); e.part, e.above = 5 * n, 60; r = e.r; steps = e.lines(); w = e.windows(); steps += [w[i] for i in sorted(r.sample(range(len(w)), 14))]; tables = e.tables()[:3]; one = r.sample(tables, 1)[0]
     calls = M.table('quick', *[(line, dict(q, type=[2 + line % 2, 4]) if q['type'] == [1, 4] else q) for line, q in tables[0][2]])      # 2Tone or 5Tone, which are imported, instead of DTMF, whose codes only the window has
     steps += [calls] if one[1] == 'quick' else [calls, one] if one[1] == 'keys' else [one]      # an analog key has nothing to choose without a quick call
-    edits = e.edits(r.randint(1, 30)); return steps + [['reopen'], *edits[:-1], *e.insert(), edits[-1], soft('channel', 1, [('Channel Name', e.name(16)), ('Color Code', str(r.randint(0, 15)))]), ['again', 'channel', seed]]
+    edits = e.edits(r.randint(1, 30)); return steps + [['reopen'], *edits[:-1], *e.insert(), edits[-1], soft('channel', 1, [('Channel Name', e.name(16)), ('Color Code', str(r.randint(0, 15)))]), ['again', 'channel', seed, e.named]]
 def long_edits(seed, n):
     """edits of a long list after it was saved and opened: six lines taken out, one near the end, two on both sides of a part of the tree, one near the beginning and two anywhere; four changed, one of them in its name only; one entered where a line was taken out, and one added at the end"""
     r = random.Random(f'edits of the long list, {seed}'); page = r.randrange(1, (n - 100) // L.PAGE + 1) * L.PAGE; person = lambda k: L.person(f'third, {seed}', k); gone = sorted({n - r.randint(3, 40), page, page + 1, r.randint(1, 30), *(r.randrange(50, n - 50) for _ in range(2))}, reverse=True); there = lambda a, b: next(k for k in iter(lambda: r.randint(a, b), None) if k not in gone)
     return [['long-line', k, 'delete'] for k in gone] + [['long-line', k, [['Name', M.word(r, 3, 16)]] if i == 2 else person(i)] for i, k in enumerate(sorted({there(1, 40), page, n, there(50, page - 50), there(50, n - 50)}))] + [['long-line', n + 1, person(9)]]
 def long(seed, n, lines, order, texts, empty, change):
-    e = Third(seed, M.EUROPE, n); data = e.lines()[0][1]; steps = [['import', {k: v for k, v in data.items() if k != L.LIST}], ['long', L.spec(seed, lines, order, texts, empty)]]
-    return steps + ([['reopen'], *long_edits(seed, lines)] if change else []) + [['again', 'channel', seed]]
+    e = Third(seed, M.EUROPE, n); e.part = 23 + n; data = e.lines()[0][1]; steps = [['import', {k: v for k, v in data.items() if k != L.LIST}], ['long', L.spec(seed, lines, order, texts, empty)]]
+    edits = long_edits(seed, lines) if change else []; steps.append(['long-friend', dict(seed=seed, many=8, but=[st[1] for st in edits])])
+    return steps + ([['reopen'], *edits, ['long-friend', dict(out=[2])], ['long-line', dict(friend=4), 'delete']] if change else []) + [['again', 'channel', seed, e.named]]      # at the end one friend is taken out, and the contact of another one deleted
 def set_of(front, seed, randoms, editeds, longs):
     """a whole set: seed gives the seed for a kind and a number; longs has the lines, their order, texts, columns with empty cells and whether the list is edited"""
     out = [S.sample(f'{front}-random', f'{i:02}', 'new', *at_random(seed('random', n), n)) for i, n in enumerate(randoms, 1)] + [S.sample(f'{front}-edited', f'{n:02}', 'new', *edited(seed('edited', n), n)) for n in editeds]

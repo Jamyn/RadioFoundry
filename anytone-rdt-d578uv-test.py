@@ -112,6 +112,13 @@ class Grids(unittest.TestCase):
                 finally: C.press = old
 class Pictures(unittest.TestCase):
     def test_not_equal_to_nothing(s): s.assertFalse(F.Picture(1, 1, b'abc') == None); s.assertTrue(F.Picture(1, 1, b'abc') == F.Picture(1, 1, b'abc'))
+def all_ok(xs, f): return all(map(f, xs))
+def open_there(M):
+    """pictures that a test would write are dropped"""
+    import io
+    png = M.png; M.png = lambda p: b''; M.open = lambda *a, **k: io.BytesIO()
+    def back(): M.png = png; del M.open
+    return back
 class Samples(unittest.TestCase):
     """every sample can be carried out as far as that can be told without the CPS"""
     @classmethod
@@ -385,6 +392,9 @@ class Samples(unittest.TestCase):
         for x in xs:
             s.steps(x); kinds = [st[0] for st in x['steps']]; kind = next(k for k in ('random', 'edited', 'long') if '-' + k in x['id']); s.assertEqual(x['base'], 'new'); s.assertNotIn('default-channel', kinds)
             s.assertEqual((kinds[-1], kinds.count('again')), ('again', 1)); air = next(st[1]['AMAir'] for st in x['steps'] if st[0] == 'import'); s.assertEqual([r[0] for r in air], [str(i) for i in range(1, len(air) + 1)]); s.assertTrue(all(st[3] <= len(air) for st in x['steps'] if st[:2] == ['window', 'am']))
+            names = x['steps'][-1][3]; ch = [c for c in next(st[1]['Channel'] for st in x['steps'] if st[0] == 'import') if c[1] in names]; s.assertEqual((len(ch), len(set(names))), (10, 10)); s.assertTrue(all(int(c[0]) > (60 if kind == 'edited' else 3) for c in ch)); at = [next(i for i, st in enumerate(x['steps']) if st[0] == k) for k in ('long', 'long-friend')] if kind == 'long' else []
+            if at:
+                many = x['steps'][at[1]][1]; hand = {st[1] for st in x['steps'] if st[0] == 'long-line' and isinstance(st[1], int)}; s.assertEqual((at[1] - at[0], set(many['but']), many['many']), (1, hand, 8)); s.assertEqual([st for st in x['steps'][at[1] + 1:] if 'friend' in str(st[:2])], [['long-friend', {'out': [2]}], ['long-line', {'friend': 4}, 'delete']] if hand else [])
             if kind == 'long': q = next(st[1] for st in x['steps'] if st[0] == 'long'); s.assertNotIn('DigitalContactList', x['steps'][0][1]); s.assertTrue(20000 < q['lines'] <= L.MOST)
             if kind == 'edited':
                 i = kinds.index('reopen'); s.assertEqual([st[3] for st in x['steps'][i:] if st[0] == 'menu'], ['Copy', 'Insert(Paste)'] * 3); s.assertEqual({st[1] for st in x['steps'][i:] if st[0] == 'menu'}, {'Channel', 'Contact/Talk Groups'}); s.assertEqual(kinds[-3:], ['far', 'window', 'again'])
@@ -408,6 +418,34 @@ class Samples(unittest.TestCase):
         for n, r in enumerate(rows): r[h.index('Talk Around(Simplex)')], r[h.index('Reverse')] = ('Off', 'On')[n % 2], ('Off', 'On')[n // 2 % 2]
         ns = Q.channels(rows, 'x', [4, 8]); s.assertEqual(len(ns), 10); s.assertEqual([sum((n - 1) % 4 == k for n in ns) for k in (3, 1, 2, 0)], [4, 3, 2, 1]); s.assertFalse({4, 8} & set(ns)); s.assertEqual(ns, Q.channels(rows, 'x', [4, 8])); s.assertEqual(len(Q.channels(rows[:3], 'x')), 3)
         s.assertEqual(Q.air([['2', 'x'], ['5', 'x'], ['', ''], ['41', 'x']], [5]), [2, 41]); J = importlib.import_module('anytone-rdt-d578uv-jobs'); s.assertEqual([J.jobs(f'{k} all all 1 main none')[0]['samples'] for k in ('held3', 'rehearsal3')], ['samples-held-back-3-main-all-1of1-forward', 'samples-rehearsal3-main-all-1of1-forward'])
+    def test_every_combination(s):
+        """the random and the long samples of a third set have every combination of channel type, band width, optional signal, squelch mode and tone, and what the other builds make has every value of each"""
+        Q = importlib.import_module('anytone-rdt-d578uv-third'); W = Q.W; h = Q.G.HEAD['Channel']; at = [h.index(k) for k in W.settings(W.COMBINATIONS[0])]
+        def got(steps): names = steps[-1][3]; return {(*(c[i] for i in at[:3]), W.MODES.index(c[at[3]]), c[at[4]] != 'Off') for st in steps if st[0] == 'import' for c in st[1].get('Channel', []) if c[1] in names}
+        a = {n: got(Q.at_random(f'all {n}', n)) for n in range(1, 25)}; b = {n: got(Q.long(f'all {n}', n, 30000, 'none', 'mixed', (), n in (1, 3, 4))) for n in range(1, 9)}; e = {n: got(Q.edited(f'all {n}', n)) for n in range(1, 13)}; s.assertEqual(set().union(*a.values(), *b.values()), set(W.COMBINATIONS)); s.assertEqual(len(W.COMBINATIONS), 320)
+        few = set().union(*(a[n] for n in (2, 5, 8, 11, 14, 17, 20, 23)), *(b[n] for n in (1, 3, 4)), *(e[n] for n in range(2, 13, 2))); s.assertEqual([len({q[i] for q in few}) for i in range(5)], [4, 2, 4, 5, 2]); s.assertEqual({(q[0], q[1], q[2]) for q in few}, {q[:3] for q in W.COMBINATIONS}); s.assertEqual({(q[0], q[3]) for q in few}, {(q[0], q[3]) for q in W.COMBINATIONS})
+    def test_wanted3(s):
+        """the friends are private calls that a search finds alone and whose names differ in their first letter; the channels are all combinations, once plain and once with the rest at random"""
+        P = s.S; W = importlib.import_module('anytone-rdt-d578uv-wanted3'); L = W.L; xs = P.samples('wanted3'); s.assertEqual(xs, W.samples()); s.assertEqual(len({x['id'] for x in xs}), 19); s.assertFalse({x['id'] for x in xs} & {x['id'] for x in s.open}); h = P.G.HEAD['Channel']; rows = {}
+        for x in xs:
+            q = next((st[1] for st in x['steps'] if st[0] == 'long'), None)
+            if q and str(q) not in rows:
+                all = L.lines(q); f = [all[n - 1] for n in next(st[1]['lines'] for st in x['steps'] if st[0] == 'long-friend')]; rows[str(q)] = f; s.assertTrue(all[-1][0] == str(q['lines']) and len({r[1] for r in all}) == len(all)); s.assertTrue(len({r[3][0].lower() for r in f}) == len(f) and all_ok(f, lambda r: r[8] == 'Private Call' and r[3][0].isalnum() and L.alone(r[1], all)))
+                more = L.pick(all, 'a test', 8, [50, 60]); s.assertEqual(more, L.pick(all, 'a test', 8, [50, 60])); s.assertTrue(len(set(more)) == 8 and min(more) <= 100 and max(more) >= len(all) - 100 and all_ok(more, lambda n: all[n - 1][8] == 'Private Call')); s.assertEqual([r[9] for r in L.shown(all[:2], {all[0][1]})], ['Online Reminder' if all[0][9] == 'Online Alert' else all[0][9], all[1][9]])
+        s.assertEqual([[int(r[0]) for r in f] for f in rows.values()], [list(W.FAR), list(W.HALF)]); s.assertTrue(all_ok(W.HALF[1:], lambda n: 262144 < n <= 500000)); s.assertEqual([st[1:] for st in xs[2]['steps'][-3:]], [[{'out': [7]}], [{'friend': 3}, 'delete'], [300, 'delete']]); s.assertEqual(W.FAR[7], 131072)
+        for x in ('plain', 'random'):
+            got = [(c, y) for y in xs if y['id'].endswith(x) for st in y['steps'] if st[0] == 'import' for c in st[1]['Channel']]; s.assertEqual([(*(c[h.index(k)] for k in ('Channel Type', 'Band Width', 'Optional Signal')), W.MODES.index(c[h.index('Squelch Mode')]), c[h.index('CTCSS/DCS Decode')] != 'Off') for c, _ in got], W.COMBINATIONS)
+            s.assertTrue(all_ok(got, lambda g: g[0][1] in g[1]['steps'][-1][3] and len(g[0][1]) <= 16 and int(g[0][0]) <= 40 and all_ok(g[0][2:4], lambda v: 400 <= float(v) <= 480)))
+    def test_far_friend(s):
+        """a friend of a long list: found, added, taken out again by its place among the names, and its contact deleted"""
+        import tempfile
+        C, M = importlib.import_module('anytone-rdt-d578uv-cps'), s.M; rows = [[str(n), str(5000 + n), 'Q1', name, '', '', '', '', 'Private Call', 'Online Alert'] for n, name in enumerate(('delta', 'Alpha', 'charlie', 'Bravo'), 1)]; did = []; have = []
+        pic = types.SimpleNamespace(w=1, h=1, rgb=b'\0\0\0'); c = types.SimpleNamespace(open=lambda n: 1, free=lambda: None, said=lambda: [], members=lambda w: len(have), far_friend=lambda n: have.append(n), at=lambda w, x, y, **k: did.append(y), button=lambda w, b: have.pop() if b == 'Del' else None, picture=lambda w: pic, crop=lambda w, f: 'looks', ok=lambda w: [], found=pic, person=lambda n: did.append(('line', n)) or 1, shut=lambda: None)
+        with tempfile.TemporaryDirectory() as d:
+            m = object.__new__(M.Maker); m.c, m.out, m.now, m.want, m.far, m.log, m.times, m.by_hand = c, d, 'x', rows, [], [], [], set(); old = open_there(M); keep = C.press; C.press = lambda *k: did.append(k); M.C.press = C.press
+            try:
+                r = m.do_long_friend(dict(lines=[1, 2, 3])); s.assertEqual([q[0] for q in r['friends']], ['1', '2', '3']); s.assertEqual(have, ['5001', '5002', '5003']); did.clear(); r = m.do_long_friend(dict(out=[2])); s.assertEqual(did[0], 61 + 17); s.assertEqual([q[0] for q in r['friends']], ['1', '2']); r = m.do_long_line(dict(friend=1), 'delete'); s.assertEqual(r['line'], 2); s.assertEqual([q[0] for q in m.want], ['1', '3', '4'])
+            finally: C.press = M.C.press = keep; old()
     def test_no_real_callsigns(s):
         """callsigns are of forms that aren't issued: with Q or ZZ in front"""
         for x in s.open + s.held + s.fresh:

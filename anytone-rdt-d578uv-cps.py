@@ -424,6 +424,15 @@ class Cps:
     def friend(s, number):
         """in the open Friend List window: looks for a DMR ID and takes the contact over"""
         w = s.windows()[0]; s.at(w, 200, 69); s.clear(); type_text(number); time.sleep(0.1); s.button(w, 'Search'); said = s.said(); s.at(w, 80, 172); time.sleep(0.2); s.button(w, 'Add'); return said + s.said()
+    def members(s, w):
+        """in the open Friend List window: how many friends the list shows, by its picture"""
+        return sum(any(max(p.at(i, j)) < 100 for i in range(p.w) for j in range(p.h)) for p in (s.crop(w, ('', 345, 56 + 17 * k, 30, 12, None)) for k in range(22)))
+    def far_friend(s, number):
+        """like friend, for a long list, in which the search takes its time: the contact has to be found, and there has to be one friend more afterwards"""
+        w = s.windows()[0]; before = s.members(w); s.at(w, 200, 69); s.clear(); type_text(number); time.sleep(0.1); s.button(w, 'Search'); s.free(); time.sleep(0.3); said = s.said()
+        if said: raise Stop(f'{number}: {said}')
+        s.at(w, 80, 172); time.sleep(0.3); s.found = s.picture(w); s.button(w, 'Add'); s.free(); said = s.said()
+        if said or not until(lambda: s.members(w) == before + 1, 10): raise Stop(f'{number} is no friend: {said}, {before} before, {s.members(w)} now')
     def contact(s, i):
         """takes contact number i of the Contact Selection window, which shows them in rows of six; 0 is Off"""
         q = until(lambda: next((x for x in s.windows() if W.text(x) == 'Contact Selection'), None), 3)

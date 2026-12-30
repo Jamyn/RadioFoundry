@@ -51,15 +51,26 @@ class Maker:
         C.Cps.wait = 6000; t = time.time(); d = f'{s.tmp}\\in{s.n}'; s.n += 1; os.makedirs(d); s.want = LONG.lines(spec); G.write(d, {LONG.LIST: s.want}); a = time.time(); said = s.c.imports(d + '\\all.LST'); s.took('made', t, a); s.took('import', a); return dict(said=said)
     def do_long_line(s, n, what):
         """one line of the long list, wherever it is: taken out with the Delete key, or its window filled in"""
-        c = s.c; t = time.time(); w = c.person(n); said = []
+        c = s.c; t = time.time(); n = int(s.far[n['friend']][0]) if isinstance(n, dict) else n; w = c.person(n); said = []
         if what == 'delete': c.shut(); C.press('delete'); time.sleep(0.5); c.free(); said += c.said()
         else:
             for label, v in what: said += c.put(w, 'digital', label, c.nth(w, 'digital', label, v['at']) if isinstance(v, dict) else v)
             open(f'{s.out}\\pictures\\{s.now}-entered-line-{n}.png', 'wb').write(png(c.picture(w))); said += c.ok(w)
-        s.want = LONG.edited(s.want, ['long-line', n, what]); s.by_hand = {r[1] for r in s.want if what != 'delete' and int(r[0]) == n} | (getattr(s, 'by_hand', set()) & {r[1] for r in s.want}); s.took(f'line {n}', t); return dict(said=said)
+        s.want = LONG.edited(s.want, ['long-line', n, what]); s.by_hand = {r[1] for r in s.want if what != 'delete' and int(r[0]) == n} | (getattr(s, 'by_hand', set()) & {r[1] for r in s.want}); s.took(f'line {n}', t); return dict(line=n, said=said)
+    def do_long_friend(s, what):
+        """friends in the long list. lines: where they are, or many and seed, from which the lines follow, or out: which of them are taken out again, counted in the order in which they were added"""
+        c = s.c; t = time.time(); w = c.open('friend'); c.free(); rows = {int(r[0]): r for r in s.want}; said = []; name = f"{s.out}\\pictures\\{s.now}-entered-friends"
+        if 'out' in what:
+            for i in what['out']:
+                now = sorted((r for r in s.want if r[1] in {q[1] for q in s.far if q}), key=lambda r: r[3].casefold()); c.at(w, 380, 61 + 17 * [r[1] for r in now].index(s.far[i][1])); time.sleep(0.3); before = c.members(w); c.button(w, 'Del'); c.free(); said += c.said()
+                if c.members(w) != before - 1: raise C.Stop('no friend was taken out')
+                s.far[i] = None
+        else:
+            for n in what.get('lines') or LONG.pick(s.want, what['seed'], what['many'], what.get('but', ())): c.far_friend(rows[n][1]); s.far.append(rows[n][:4]); open(f'{name}-found-{n}.png', 'wb').write(png(c.found))
+        c.at(w, 200, 69); time.sleep(0.2); open(f"{name}-{len([k for k in s.log if k['step'][0] == 'long-friend'])}.png", 'wb').write(png(c.picture(w))); s.friends = c.crop(w, ('', 340, 52, 430, 380, None)); said += c.ok(w); s.took('friends', t); return dict(friends=[q for q in s.far if q], said=said)
     def long_after(s, name, folder):
         """after the sample was opened again and exported: what the export has of the long list, and pictures of its first and last lines and of those entered by hand"""
-        r = LONG.compare(s.want, f'{folder}\\{LONG.LIST}.CSV'); hand = [int(x[0]) for x in s.want if x[1] in s.by_hand]; r['shown'] = []
+        r = LONG.compare(LONG.shown(s.want, {q[1] for q in s.far if q}), f'{folder}\\{LONG.LIST}.CSV'); hand = [int(x[0]) for x in s.want if x[1] in s.by_hand]; r['shown'] = []
         for k in dict.fromkeys(r['ends'] + (hand if r['numbered'] else [])):
             t = time.time(); w = s.c.person(k); s.first(name, w, 'digital', '', k, None, 'opened'); p = s.c.picture(w); s.c.shut(); open(f'{s.out}\\pictures\\{name}-after-line-{k}.png', 'wb').write(png(p)); open(f'{s.out}\\pictures\\{name}-after-list-{k}.png', 'wb').write(W.png(*s.c.list_picture)); r['shown'].append([k, round(time.time() - t)])
         return r
@@ -170,9 +181,9 @@ class Maker:
             s.learn(FIXED + [r[2 if k in ('RadioIDList', 'ContactTalkGroups') else 1] for d in s.lists for k, rows in d.items() if k not in ('RoamingChannel', 'AMAir') for r in rows], 20)
             for q in out: q['fields'] = {l: None if v is None else '' if not v[0] else ' or '.join(t for t, k in s.words.items() if v in k or l == 'Contact' and v in map(F.clipped, k)) or None for l, v in q['fields'].items()}
         return out
-    def do_again(s, name, seed):
-        """at the end, windows of this kind are opened again besides those of the steps, drawn from the export"""
-        s.more_open = (name, seed); return {}
+    def do_again(s, name, seed, names=()):
+        """at the end, windows of this kind are opened again besides those of the steps, drawn from the export, and the channels with these names"""
+        s.more_open = (name, seed, names); return {}
     def first(s, id, w, window, tab, row, no, after):
         """a picture of a window that was opened again, taken at once: as soon as it is drawn, before any key, click or comparison. It is the one that counts for this window. after: what brought it up, "opened", or the click on a tab or the choice of a record that it needs"""
         if not s.at_once: return
@@ -180,8 +191,8 @@ class Maker:
     def open_more(s, id, folder):
         """the windows of `again`: opened, a picture, closed"""
         if not s.more_open: return
-        name, seed = s.more_open; Q = importlib.import_module('anytone-rdt-d578uv-third')
-        for k, pick in ((name, lambda rows, known: Q.channels(rows, seed, known)), ('am', Q.air)):
+        name, seed, names = s.more_open; Q = importlib.import_module('anytone-rdt-d578uv-third'); named = lambda rows, known: [int(c[0]) for c in rows if c[1] in names and int(c[0]) not in known]; drawn = lambda rows, known: Q.channels(rows, seed, [*known, *named(rows, ())]) if name else []
+        for k, pick in (('channel', lambda rows, known: sorted({*named(rows, known), *drawn(rows, known)})), ('am', Q.air)):
             for n in pick(G.read(f"{folder}\\{dict(channel='Channel', am='AMAir')[k]}.CSV")[1:], [q[2] for q in s.looks if q[0] == k]): w = s.c.open(k, n); s.first(id, w, k, '', n, None, 'opened'); s.c.shut()
     def do_look(s, name, tab, row):
         """opens a window, takes its picture and closes it without OK. At the end it is opened again"""
@@ -263,7 +274,7 @@ class Maker:
         return s.bases[name]
     def sample(s, x, base_steps):
         """makes one sample and reads it back; gives its record"""
-        began = time.time(); path, base, _ = s.base(x['base'], base_steps); s.now = x['id']; s.written, s.looks, s.tables, s.friends, s.texts, s.grids = [], [], [], None, {}, {}; s.after, s.lists, s.contacts = [], [], []; s.clean(path, base); s.watch.begin(x) if s.watch else None; s.want, s.by_hand, s.times = None, set(), []; s.more_open = None; s.pictures = []; r = dict(id=x['id'], base=x['base'], base_sha256=base['sha256'], steps=[]); s.c.asked_on.clear()
+        began = time.time(); path, base, _ = s.base(x['base'], base_steps); s.now = x['id']; s.written, s.looks, s.tables, s.friends, s.texts, s.grids = [], [], [], None, {}, {}; s.after, s.lists, s.contacts = [], [], []; s.clean(path, base); s.watch.begin(x) if s.watch else None; s.want, s.by_hand, s.times, s.far = None, set(), [], []; s.more_open = None; s.pictures = []; r = dict(id=x['id'], base=x['base'], base_sha256=base['sha256'], steps=[]); s.c.asked_on.clear()
         c = s.c; s.log = r['steps']
         for st in x['steps']: r['steps'].append(dict(step=st, **s.step(*st)))
         p = f"{s.out}\\samples\\{x['id']}.rdt"; t = time.time(); s.c.save(p); s.took('save', t); r.update(digest(p)); r['like_base'] = r['sha256'] == base['sha256']; title = W.text(s.c.main); made = time.time()
@@ -374,7 +385,7 @@ def main():
     elif groups != 'all': xs = [x for x in xs if x['group'] in groups.split(',')]
     xs = share(some(xs, few), part, order == 'backward')
     for d in ('samples', 'exports', 'pictures', 'records', 'table', 'failed', 'notes'): os.makedirs(f'{out}\\{d}', exist_ok=True)
-    print('screen', C.screen(1920, 1080), 'samples', len(xs), flush=True); m = Maker(exe, out); bad = 0; rows, looks = [], []; full = what in ('open', 'tick', 'trial', 'long', 'longtry', 'rehearsal3', 'thirdtry'); m.at_once = what in ('held3', 'rehearsal3', 'thirdtry'); began = time.time(); note = open(f'{out}\\notes\\notes.txt', 'w', encoding='utf-8')
+    print('screen', C.screen(1920, 1080), 'samples', len(xs), flush=True); m = Maker(exe, out); bad = 0; rows, looks = [], []; full = what in ('open', 'tick', 'trial', 'long', 'longtry', 'rehearsal3', 'thirdtry', 'wanted3', 'wanted3try'); m.at_once = what in ('held3', 'rehearsal3', 'thirdtry', 'wanted3', 'wanted3try'); began = time.time(); note = open(f'{out}\\notes\\notes.txt', 'w', encoding='utf-8')
     head = ['sample', 'group', 'sha256', 'size', 'baseline', 'attempt', 'saved_again', 'build', 'program_sha256', 'installer_sha256', 'windows', 'image', 'code_page', 'locale', 'commit', 'run', 'order']
     tail = [machine.get(k, '') for k in ('build', 'program_sha256', 'installer', 'windows', 'image', 'ansi_code_page', 'system_locale')] + [os.environ.get('GITHUB_SHA', ''), os.environ.get('GITHUB_RUN_ID', ''), order]; show = (lambda r: r) if full else (lambda r: [r[0], r[2]])
     if what in ('tick', 'trial'): L = importlib.import_module('anytone-rdt-d578uv-looks'); m.watch = L.Looks(m, C, F, machine['build'], order)
@@ -393,7 +404,7 @@ def main():
             try:
                 if not m.c: m.start()
                 for b in ('new', 'filled') if x['base'] == 'filled' else ('new',): m.base(b, P.BASES[b])
-                r = m.sample(x, P.BASES[x['base']]); r['attempt'] = attempt; save(x, r); seen(out, x['id'], [q['id'] for q in r.get('more', [])], 'long' in r) if r['shown'] or m.watch or what == 'rehearsal3' or 'long' in r and full else None; rows.append([x['id'], x['group'], r['sha256'], r['size'], r['base'], attempt, 'same' if r['saved_again_same'] else 'differs']); rows += [[q['id'], x['group'], q['sha256'], q['size'], x['id'], attempt, q['saved_again']] for q in r.get('more', [])]; looks += r.get('looks', []); print(x['id'], r['sha256'], *((r['size'], r['seconds']) if full else (r['seconds'],)), flush=True)
+                r = m.sample(x, P.BASES[x['base']]); r['attempt'] = attempt; save(x, r); seen(out, x['id'], [q['id'] for q in r.get('more', [])], 'long' in r) if r['shown'] or m.watch or what in ('rehearsal3', 'wanted3') or 'long' in r and full else None; rows.append([x['id'], x['group'], r['sha256'], r['size'], r['base'], attempt, 'same' if r['saved_again_same'] else 'differs']); rows += [[q['id'], x['group'], q['sha256'], q['size'], x['id'], attempt, q['saved_again']] for q in r.get('more', [])]; looks += r.get('looks', []); print(x['id'], r['sha256'], *((r['size'], r['seconds']) if full else (r['seconds'],)), flush=True)
                 if full: note.write(''.join(n + '\n' for n in notes(r))); note.flush()
                 break
             except C.Terms: raise
