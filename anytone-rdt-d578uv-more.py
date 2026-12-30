@@ -168,6 +168,7 @@ def word(r, low, most):
         if t == t.strip() and '  ' not in t: return t
 class Everything:
     """a random valid value in every field of every window, and in the tables inside windows; lists with random numbers of records on random lines"""
+    far_contacts, far_channels = 6, 20                      # how many records lie beyond the lines that are in view
     def __init__(s, seed, ranges): s.r = random.Random(seed); s.ranges = ranges; s.names = set()
     def name(s, most, low=3):
         while True:
@@ -182,10 +183,10 @@ class Everything:
     def places(s, most, low, high): return sorted(s.r.sample(range(1, most + 1), s.r.randint(low, high)))
     def number(s, a, b): return str(s.r.randint(a, b))
     def lines(s):
-        r = s.r; ids = [[str(n), s.number(1000000, 9999999), s.name(16), ''] for n in s.places(38, 4, 12)]; numbers = r.sample(range(10000, 16000000), 200); contacts = []; groups = 0
-        for i, n in enumerate(s.places(38, 12, 25) + sorted(r.sample(range(60, 9999), 6))): kind = 'Group Call' if i < 3 else r.choice(('Group Call', 'Private Call')); contacts.append([str(n), str(numbers[i]), s.name(16), kind, r.choice(('None', 'Online Alert') if kind == 'Group Call' else ('None', 'Ring', 'Online Alert'))])
+        r = s.r; ids = [[str(n), s.number(1000000, 9999999), s.name(16), ''] for n in s.places(38, 4, 12)]; numbers = r.sample(range(10000, 16000000), 194 + s.far_contacts); contacts = []; groups = 0
+        for i, n in enumerate(s.places(38, 12, 25) + sorted(r.sample(range(60, 9999), s.far_contacts))): kind = 'Group Call' if i < 3 else r.choice(('Group Call', 'Private Call')); contacts.append([str(n), str(numbers[i]), s.name(16), kind, r.choice(('None', 'Online Alert') if kind == 'Group Call' else ('None', 'Ring', 'Online Alert'))])
         s.contacts = contacts; tg = [c for c in contacts if c[3] == 'Group Call']; scan = [(n, s.name(16)) for n in s.places(30, 3, 8)]; group = [(n, s.name(16)) for n in s.places(30, 3, 8)]; channels = {}
-        for n in [1, 2, 3] + s.places(39, 12, 25) + sorted(r.sample(range(60, 3900), 20)):
+        for n in [1, 2, 3] + s.places(39, 12, 25) + sorted(r.sample(range(60, 3900), s.far_channels)):
             v = {c: r.choice(list(vs)) for c, vs in S.COLUMNS.items() if c not in ('Contact', 'Radio ID', 'Scan List', 'Receive Group List')}; c = r.choice(contacts); v.update({'Contact': c[2], 'Contact Call Type': c[3], 'Contact TG/DMR ID': c[1], 'Radio ID': r.choice(ids)[2], 'Scan List': r.choice(['None'] + [x[1] for x in scan]), 'Receive Group List': r.choice(['None'] + [x[1] for x in group])})
             channels[n] = G.channel(n, s.name(16), s.mhz(), s.mhz(), **v)
         ch = list(channels.values()); s.channels = [int(c[0]) for c in ch]; j = lambda m, k: '|'.join(c[k] for c in m); two = lambda c: [c[1], c[2], c[3]]; zones = []; scans = []

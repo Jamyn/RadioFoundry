@@ -3,13 +3,13 @@
 """compare.py <folder with the tables of all jobs> <output folder>: puts the tables of the two runners side by side. A sample is accepted only if both made it with the same SHA-256.
 Tables of samples that are held back hold only names and hashes. Ends with an error if a sample failed, is missing on one runner or differs, also from the table of an earlier run that is on the branch, or from the same sample made by the main build in other jobs. Whether another build makes the same file is only told."""
 import csv, os, sys
-HERE = os.path.dirname(os.path.abspath(__file__)); FILE = {'open': 'open', 'held': 'held-back', 'held2': 'held-back-2', 'tick': 'tick', 'long': 'long'}      # the names of the tables
+HERE = os.path.dirname(os.path.abspath(__file__)); FILE = {'open': 'open', 'held': 'held-back', 'held2': 'held-back-2', 'tick': 'tick', 'long': 'long', 'held3': 'held-back-3', 'rehearsal3': 'rehearsal3'}      # the names of the tables
 def rows(path):
     with open(path, encoding='utf-8', newline='') as f: r = list(csv.reader(f, delimiter='\t', quoting=csv.QUOTE_NONE))
     return [dict(zip(r[0], x)) for x in r[1:]]
 def left_out(here=HERE):
     """{(job, sample)} of files that don't count, from the lists on the branch; the reasons are in anytone-rdt-d578uv-deviations.md"""
-    return {(r['job'], r['sample']) for f in ('anytone-rdt-d578uv-left-out.tsv', 'anytone-rdt-d578uv-left-out-held-back.tsv', 'anytone-rdt-d578uv-left-out-held-back-2.tsv') if os.path.exists(f'{here}/{f}') for r in rows(f'{here}/{f}')}
+    return {(r['job'], r['sample']) for f in ('anytone-rdt-d578uv-left-out.tsv', 'anytone-rdt-d578uv-left-out-held-back.tsv', 'anytone-rdt-d578uv-left-out-held-back-2.tsv', 'anytone-rdt-d578uv-left-out-held-back-3.tsv') if os.path.exists(f'{here}/{f}') for r in rows(f'{here}/{f}')}
 def join(tables):
     """tables: (order, rows). Gives {sample: {order: row}}; the baselines, which every job makes, must be the same in all jobs"""
     out = {}

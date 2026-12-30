@@ -327,10 +327,10 @@ def p_sweep(c, part):
 def p_make(c, what, part, few, then='none', groups='all'):
     """some samples with the sample maker itself. The files are deleted, the records, exports and pictures are kept"""
     import shutil, subprocess
-    c.close(); here = os.path.dirname(os.path.abspath(__file__)); out = D + '\\make'; r = subprocess.run([sys.executable, '-I', here + '\\anytone-rdt-d578uv-make.py', sys.argv[1], f'{c.out}\\machine.json', out, what, groups, part.replace('of', '/'), 'forward', few, then], capture_output=True, text=True, errors='replace', env={**os.environ, 'MINUTES': '44' if what != 'longtry' else '140'}); say(ascii(r.stdout).replace('\\n', '\n')); say(ascii(r.stderr[-1500:]))
+    c.close(); here = os.path.dirname(os.path.abspath(__file__)); out = D + '\\make'; r = subprocess.run([sys.executable, '-I', here + '\\anytone-rdt-d578uv-make.py', sys.argv[1], f'{c.out}\\machine.json', out, what, groups, part.replace('of', '/'), 'forward', few, then], capture_output=True, text=True, errors='replace', env={**os.environ, 'MINUTES': '44' if what not in ('longtry', 'thirdtry') else '140'}); say(ascii(r.stdout).replace('\\n', '\n')); say(ascii(r.stderr[-1500:]))
     for d in ('records', 'pictures', 'table', 'failed', 'notes'):
         if os.path.isdir(f'{out}\\{d}'): shutil.copytree(f'{out}\\{d}', f'{c.out}/{d}', dirs_exist_ok=True)
-    for d, _, fs in os.walk(out + '\\exports') if what != 'longtry' else ():                # as text only, or they aren't passed on
+    for d, _, fs in os.walk(out + '\\exports') if not os.path.basename(d).startswith('longtry') and 'long' not in groups else ():                # as text only, or they aren't passed on
         to = f'{c.out}/exports/{os.path.basename(d)}'; os.makedirs(to, exist_ok=True); [L.export(f'{d}\\{f}', f'{to}/{f}.txt') for f in sorted(fs)]
     if r.returncode: raise C.Stop('the sample maker ended with an error')
     c.start()
@@ -468,6 +468,9 @@ def p_tick(c, part):
 def p_long(c, n):
     """a long Digital Contact List: how long the CPS takes, and how the script gets to its lines"""
     p_make(c, 'longtry', '0of1', 'all', 'none', 'ids=longtry-' + n)
+def p_third(c, kind):
+    """a try of the third set: one sample of a kind"""
+    p_make(c, 'thirdtry', '0of1', 'all', 'none', 'ids=thirdtry-' + kind)
 def far_lines(c):
     """ways to open the window of a channel that isn't in view in the list: which window comes up"""
     M, P, m = prepared(c, 'lines'); m.clean(*m.bases['new'][:2]); m.do_import(P.samples('trial')[0]['steps'][0][1]); c = m.c; W = M.W
@@ -569,7 +572,7 @@ def p_offered(c):
 def main():
     exe, out, what = sys.argv[1:4]; os.makedirs(out, exist_ok=True); os.makedirs(D, exist_ok=True); sys.stdout = L.Tee(open(out + '/said.txt', 'w', encoding='utf-8')); say('screen:', C.screen(1920, 1080)); c = C.Cps(exe, out)
     def late(): say('too late: stopped by the clock'); W.shot(out + '/too-late.png'); c.p.kill(); os._exit(4)
-    clock = threading.Timer(2820 if not what.startswith('long') else 9000, late); clock.daemon = True; clock.start()
+    clock = threading.Timer(2820 if not what.startswith(('long', 'third')) else 9000, late); clock.daemon = True; clock.start()
     try: globals()['p_' + what.split('-')[0]](c, *what.split('-')[1:])
     except C.Terms as e: say('terms are shown in', e); sys.exit(3)
     except Exception: traceback.print_exc(file=sys.stdout); c.keep('failed'); sys.exit(1)

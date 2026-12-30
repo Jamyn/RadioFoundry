@@ -347,8 +347,11 @@ class Samples(unittest.TestCase):
             def shut(z): return True
             def keep(z, n): pass
             def line(z, n, double=True): pass
-            def popup(z): opened.append(at[0]); return 1
-        def press(*k): at[0] += dict(pgdn=at[1], down=1, up=-1).get(k[-1], 0)
+            def windows(z): return [1]
+            def loaded(z): pass
+        def press(*k):
+            if k == ('enter',): opened.append(at[0])
+            at[0] += dict(pgdn=at[1], down=1, up=-1).get(k[-1], 0)
         old = C.press, {n: getattr(C.W, n, None) for n in ('text', 'grab', 'rect')}; C.press = press; C.W.text = lambda w: f'Digital Contact Edit---{at[0]}'; C.W.grab = lambda *a: None; C.W.rect = lambda w: (0, 0, 9, 9)
         try:
             for at[1] in (39, 40, 41):
@@ -360,6 +363,43 @@ class Samples(unittest.TestCase):
             for n, f in old[1].items(): delattr(C.W, n) if f is None else setattr(C.W, n, f)
         J = importlib.import_module('anytone-rdt-d578uv-jobs'); s.assertEqual(J.jobs('long ids=long-030017 all 1 main none')[1]['samples'], 'samples-long-main-named-1of1-backward')
         with s.assertRaises(ValueError): J.jobs('longtry all all 1 main none')
+    def values(s, xs):
+        """how many different values each field, column and cell gets in some samples, by what is entered last"""
+        import json
+        out = {}; add = lambda k, v: out.setdefault(k, set()).add(json.dumps(v))
+        for x in xs:
+            last = {}
+            for st in x['steps']:
+                if st[0] == 'window': last.update({((st[2] or st[1], l), st[3]): v for l, v in st[4]})
+                elif st[0] == 'table': last.update({((st[1], c), line): v for line, cells in st[2] for c, v in cells.items()})
+                elif st[0] == 'band': add(('Model Information', 'mode'), st[2])
+                elif st[0] == 'import' and 'APRS' not in st[1]:
+                    for n, rows in st[1].items(): add((n, 'records'), len(rows)); [add((n, h), v) for r in rows for h, v in zip(s.S.G.HEAD[n], r)]
+            for (k, _), v in last.items(): add(k, v)
+        return out
+    ONE = {('Other', 'Language'), ('GPSRoaming', 'records'), ('DigitalContactList', 'Call Type'), *(('Channel', c) for c in ('2TONE Decode', 'AES Digital Encryption', 'ARC4', 'Digital Encryption', 'ex_emg_kind')), *(('ScanList', c) for c in ('Scan Mode', 'Priority Channel Select', 'Priority Channel 1', 'Priority Channel 1 RX Frequency', 'Priority Channel 1 TX Frequency', 'Priority Channel 2', 'Priority Channel 2 RX Frequency', 'Priority Channel 2 TX Frequency', 'Revert Channel', 'Look Back Time A[s]', 'Look Back Time B[s]', 'Dropout Delay Time[s]', 'Dwell Time[s]'))}      # one choice, a fixed number of lines, or columns that the import can't set or that are set in the windows, which count by themselves
+    def third(s, xs):
+        """what every sample of the third kind has to be"""
+        L = importlib.import_module('anytone-rdt-d578uv-long'); Q = importlib.import_module('anytone-rdt-d578uv-third')
+        for x in xs:
+            s.steps(x); kinds = [st[0] for st in x['steps']]; kind = next(k for k in ('random', 'edited', 'long') if '-' + k in x['id']); s.assertEqual(x['base'], 'new'); s.assertNotIn('default-channel', kinds)
+            if kind != 'long': s.assertEqual((kinds[-1], kinds.count('again')), ('again', 1))
+            else: q = next(st[1] for st in x['steps'] if st[0] == 'long'); s.assertNotIn('DigitalContactList', x['steps'][0][1]); s.assertTrue(20000 < q['lines'] <= L.MOST)
+            if kind == 'edited':
+                i = kinds.index('reopen'); s.assertEqual([st[3] for st in x['steps'][i:] if st[0] == 'menu'], ['Copy', 'Insert(Paste)'] * 3); s.assertEqual({st[1] for st in x['steps'][i:] if st[0] == 'menu'}, {'Channel', 'Contact/Talk Groups'}); s.assertEqual(kinds[-3:], ['far', 'window', 'again'])
+            if kind == 'random':
+                last = next(st for st in x['steps'][::-1] if st[2:3] == ['AM/FM']); s.assertEqual([l for l, _ in last[4]][-1], 'AM/FM Function'); s.assertGreaterEqual(sum('content' in c for st in x['steps'] if st[:2] == ['table', 'keys'] for _, c in st[2]), 8); s.assertGreaterEqual(sum(st[:2] == ['window', '5tone'] for st in x['steps']), 3)
+            for st in x['steps']:
+                if st[0] == 'import': s.assertTrue(all(r[2][:1] == 'Q' for r in st[1].get('DigitalContactList', [])), x['id'])
+        return Q
+    def test_third(s):
+        """the way the third set is drawn: what each kind has, at least two values of every field also in the few samples of the other builds, and the channels that are opened again"""
+        import re
+        seed = lambda kind, n: f'D578UV test {kind} {n}'; Q = importlib.import_module('anytone-rdt-d578uv-third'); xs = Q.set_of('test', seed, range(1, 25), range(1, 13), [(30000, 'none', 'mixed', (), True)]); s.third(xs + s.S.samples('thirdtry')); s.assertEqual(xs, Q.set_of('test', seed, range(1, 25), range(1, 13), [(30000, 'none', 'mixed', (), True)]))
+        s.assertEqual({k for k, v in s.values(xs).items() if len(v) < 2} - s.ONE, set()); rows = [[str(n), *['x'] * 52] for n in range(1, 200)]; h = s.S.G.HEAD['Channel']
+        for n, r in enumerate(rows): r[h.index('Talk Around(Simplex)')], r[h.index('Reverse')] = ('Off', 'On')[n % 2], ('Off', 'On')[n // 2 % 2]
+        ns = Q.channels(rows, 'x', [4, 8]); s.assertEqual(len(ns), 10); s.assertEqual([sum((n - 1) % 4 == k for n in ns) for k in (3, 1, 2, 0)], [4, 3, 2, 1]); s.assertFalse({4, 8} & set(ns)); s.assertEqual(ns, Q.channels(rows, 'x', [4, 8])); s.assertEqual(len(Q.channels(rows[:3], 'x')), 3)
+        J = importlib.import_module('anytone-rdt-d578uv-jobs'); s.assertEqual([J.jobs(f'{k} all all 1 main none')[0]['samples'] for k in ('held3', 'rehearsal3')], ['samples-held-back-3-main-all-1of1-forward', 'samples-rehearsal3-main-all-1of1-forward'])
     def test_no_real_callsigns(s):
         """callsigns are of forms that aren't issued: with Q or ZZ in front"""
         for x in s.open + s.held + s.fresh:

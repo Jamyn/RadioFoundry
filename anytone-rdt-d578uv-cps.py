@@ -100,7 +100,7 @@ class Cps:
         s.p = subprocess.Popen([s.exe], cwd=os.path.dirname(s.exe)); s.pid = MINE[0] = s.p.pid
         s.main = until(lambda: next((w for w in W.top(s.pid) if W.menu(w)), None), s.wait)
         if not s.main: raise Stop('no main window')
-        s.free(); s.opened = []; time.sleep(1); s.known = {i for i, _, _ in W.menu(s.main) if i}; s.tabs_of = None
+        s.free(); s.opened = []; s.moved = False; time.sleep(1); s.known = {i for i, _, _ in W.menu(s.main) if i}; s.tabs_of = None
         s.tree = next(h for h in W.kids(s.main) if W.cls(h) == 'TreeView20WndClass'); s.grid = next(h for h in W.kids(s.main) if W.cls(h) == 'MSHFlexGridWndClass')
         nodes = dict(s.nodes()); s.refused = s.label(nodes[named(nodes)['Local Information']])
     def restart(s, options=()):
@@ -166,8 +166,11 @@ class Cps:
         if W.send(s.tree, 0x110A, 9, 0) == h: time.sleep(0.1)
         for x in (30 + 19 * depth, 12 + 19 * depth, 5 + 19 * depth):
             s.mouse(min(x0 + x, x1 - 10), y)
-            if until(lambda: W.send(s.tree, 0x110A, 9, 0) == h or s.windows(), 1): time.sleep(0.4); return
+            if until(lambda: W.send(s.tree, 0x110A, 9, 0) == h or s.windows(), 1): time.sleep(0.4); s.loaded(); return
         raise Stop('tree item not selected')
+    def loaded(s):
+        """while the CPS fills a long list it shows a small window with the progress"""
+        if not until(lambda: s.free() or not any(W.text(w) == 'Show Progress' for w in s.windows()), s.wait, 0.3): raise Stop('the list is still being filled')
     def mouse(s, x, y, double=False, right=False):
         U.SetForegroundWindow(s.main if not s.windows() else s.windows()[0]); U.SetCursorPos(x, y); time.sleep(0.05); a, b = (8, 16) if right else (2, 4); guard(x, y)
         for _ in range(2 if double else 1): U.mouse_event(a, 0, 0, 0, 0); U.mouse_event(b, 0, 0, 0, 0); time.sleep(0.03)
@@ -175,12 +178,15 @@ class Cps:
         x0, y0, _, y1 = W.rect(s.grid)
         if y0 + 45 + 20 * row - 10 > y1: raise Stop(f'line {row} is not in view')
         s.mouse(x, y0 + 45 + 20 * row - 20, double)
+    def back(s):
+        """a list that was moved stays where it is, also when another one is chosen: goes to its first line"""
+        if s.moved: s.line(1, double=False); time.sleep(0.2); press('ctrl', 'home'); time.sleep(0.2); s.moved = False
     def edit(s, row, *keys):
         """selects a line of the list and presses keys of its own menu: delete, ctrl+c copy, x cut, v paste, i insert, u move up, d move down"""
-        s.line(row, double=False); time.sleep(0.2); press(*keys); time.sleep(0.4); return s.said()
+        s.back(); s.line(row, double=False); time.sleep(0.2); press(*keys); time.sleep(0.4); return s.said()
     def offers(s, row):
         """opens the menu of a line by a right click: (text, whether it is grey) of its items, without the separators"""
-        s.line(row, double=False); time.sleep(0.2); x, y, _, _ = W.rect(s.grid); s.mouse(x + 300, y + 25 + 20 * row, right=True); q = until(lambda: next((h for h in W.top(s.pid) if W.cls(h) == '#32768'), None), 3)
+        s.back(); s.line(row, double=False); time.sleep(0.2); x, y, _, _ = W.rect(s.grid); s.mouse(x + 300, y + 25 + 20 * row, right=True); q = until(lambda: next((h for h in W.top(s.pid) if W.cls(h) == '#32768'), None), 3)
         if not q: return []
         h = W.send(q, 0x1E1); out = []
         for i in range(U.GetMenuItemCount(h)):
@@ -277,7 +283,7 @@ class Cps:
         """opens the window of line n of the Digital Contact List: the list is shown in parts of 20000 lines, and in a part the line is reached by keys. The title of the window tells the number of its line, so it can't be another one"""
         page = 20000; s.node(f'Digital Contact List {(n - 1) // page + 1}'); s.free(); time.sleep(0.5); s.line(1, double=False); time.sleep(0.3); press('ctrl', 'home'); time.sleep(0.3); base = (n - 1) // page * page; at = base + 1; step = 0
         def number():
-            press('enter'); w = s.popup(); t = W.text(w) if w else ''
+            s.loaded(); press('enter'); w = until(lambda: next((x for x in s.windows() if W.text(x) != 'Show Progress'), None), 20); time.sleep(0.4); t = W.text(w) if w else ''
             if not t.startswith('Digital Contact Edit---'): s.keep('stopped-person'); raise Stop(f'the window of line {n} did not open: {t!a}')
             return w, int(t.split('---')[1])
         if n - at > 200:
@@ -290,7 +296,7 @@ class Cps:
         for i in range(abs(n - at)): press('down' if n > at else 'up'); s.free() if i % 20 == 19 else None
         s.free(); time.sleep(0.3); s.list_picture = W.grab(*(W.rect(s.main)[:2]), 1900, 1020); w, at = number()
         if at != n: s.keep('stopped-person'); raise Stop(f'line {at} came up, not {n}')
-        s.opened.append(('digital', n)); U.SetCursorPos(W.rect(w)[0] + 90, W.rect(w)[1] + 12); time.sleep(0.05); return w
+        s.moved = True; s.opened.append(('digital', n)); U.SetCursorPos(W.rect(w)[0] + 90, W.rect(w)[1] + 12); time.sleep(0.05); return w
     def walk(s, w, f, limit=1300):
         """pictures of every choice of a combo box, from the first to the last"""
         last, now = s.ends(w, f, True); rows = [now]
@@ -427,9 +433,13 @@ class Cps:
     def open(s, name, row=1):
         """opens a window by its name in the table, for a record by its line in the list"""
         node, record, title = T.PLACES[name]; s.node(node)
-        if record: time.sleep(0.4); s.line(row)
+        if record:
+            time.sleep(0.4)
+            s.moved = s.moved or row > 41; s.back()             # 41 lines are in view. To one further down the arrow keys go, and then it is the last one in view
+            if row > 41: press('down', times=row - 1); s.free(); time.sleep(0.4)
+            s.moved = row > 41; s.line(min(row, 41))
         w = s.popup(); want = f'{title}---' if record else title
-        if not w or not W.text(w).startswith(want) or (not record and W.text(w) != title): s.keep('stopped-' + name); raise Stop(f'window of {name} did not open')
+        if not w or not W.text(w).startswith(want) or (not record and W.text(w) != title) or (row > 41 and W.text(w) != f'{title}---{row}'): s.keep('stopped-' + name); raise Stop(f'window of {name} did not open')
         s.opened.append((name, row))
         if name == 'gpsdeg': s.at(w, 298, 123); time.sleep(0.3)      # its second tab, with the place in decimal degrees
         U.SetCursorPos(W.rect(w)[0] + 90, W.rect(w)[1] + 12); time.sleep(0.05); return w      # lists mark the line under the mouse, which looks like a field

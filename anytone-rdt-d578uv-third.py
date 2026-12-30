@@ -1,0 +1,65 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 The RadioFoundry Authors
+"""How the samples of the third set are drawn: a random valid value in every field, on codeplugs with gaps in their lists, some of them edited afterwards, and some with a long Digital Contact List.
+Here is only how. The seeds of the rehearsal are here too; those of the set itself are in anytone-rdt-d578uv-held-back-3.py."""
+import importlib, os, random, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); M = importlib.import_module('anytone-rdt-d578uv-more'); L = importlib.import_module('anytone-rdt-d578uv-long'); S = M.S; G = S.G; K = S.K; T = S.T; at = M.at; soft = S.soft
+BOX = 'Talk Around(Simplex)'; RANGES = {None: M.EUROPE, 3: M.AMATEUR, 7: M.LESS, 13: M.EUROPE}      # the frequency modes, by their place in the list, None for the one of a new codeplug, with frequencies that they take
+MODES = {n: b for b, ns in {3: (2, 10, 15, 21), 7: (5, 12, 18, 23), 13: (7, 13, 17, 24)}.items() for n in ns}      # the samples with another mode than that
+def around(n, xs): return xs[(n + n // len(xs) + n // 4) % len(xs)]      # goes through the values for samples that follow each other, and also for every fourth one, which is what the other builds make
+class Third(M.Everything):
+    """every field at random, and for the fields that depend on others the setting that they need: in the second set some of them were greyed out in nearly every sample"""
+    def __init__(s, seed, ranges, n): super().__init__(seed, ranges); s.n = n; s.far_channels = (20, 60, 150)[n % 3]; s.far_contacts = (6, 90, 30)[n % 3]
+    def windows(s):
+        out = [st for st in super().windows() if st[2] != 'AM/FM']
+        for st in out:                                        # these values are the same in all open samples of this kind, since other fields need one that isn't Off
+            if st[1] in ('5tone', 'dtmf'): st[4] = [[l, s.instead(st[1], l) if v == s.NEEDED.get(l) else v] for l, v in st[4]]
+        return out + s.depend()
+    NEEDED = {'Auto Reset Time[s]': '250', 'Stop Code': 'B', 'BOT Encode ID': '34567', 'EOT Encode ID': '45678', 'Information ID': '23456', 'Information Function Option': 'Call All'}
+    def instead(s, name, label):
+        r = s.r
+        if label == 'Auto Reset Time[s]': return str(r.randint(76, 250))      # PTT ID Pause Time is only as long as this
+        if label == 'Stop Code': return r.choice('BCDF')
+        if label == 'Information Function Option': return r.choice(('Call All', 'Emergency Alarm', 'Remotely Wake Up', 'Msg Group'))
+        return M.tone_id(r.randrange(10), r.randint(3, 7 if label == 'Information ID' else 10))
+    def depend(s):
+        """the fields that only one setting of another field lets be used. That setting is the last one that is made"""
+        r = s.r; n = s.n; lists = K.CHOICES; other = lambda name, label, *no: r.choice([v for v in lists[name][label] if v not in no]); out = []
+        am, fm = (len(s.data[k]) for k in ('AMAir', 'FM')); kind = around(n, ('AM(A)', 'AM(B)', 'AM(A)', 'FM', 'AM(B)', 'Off'))
+        out.append(soft('optional', 1, [('AM/FM Function', 'FM'), ('FM VFO/MEM', at(0)), ('FM Work Channel', at(r.randrange(fm))), ('FM Monitor', {'any': round(r.random(), 4)}), ('FM VFO/MEM', at(n // 2 % 2)), ('AM/FM Function', 'AM(B)' if kind == 'AM(B)' else 'AM(A)'), ('AM VFO/MEM', at(0)), ('AM Work Channel', at(r.randrange(am))), ('AmOffset', at(around(n, (0, 1)))), ('Am SqLevel', at(r.randrange(6))), ('AM VFO/MEM', at(around(n + 1, (0, 0, 1)))), ('AM/FM Function', kind)], 'AM/FM'))
+        out.append(soft('optional', 1, [('Auto Shutdown', other('Power Save', 'Auto Shutdown', *(() if n % 5 == 0 else ('Off',)))), ('Auto Shutdown Type', {'any': round(r.random(), 4)})], 'Power Save'))
+        for no in r.sample(range(1, 15), 2): out.append(soft('5tone', 1, [('Information ID NO.', str(no)), *[(l, s.instead('5tone', l)) for l in ('Information ID', 'Information Function Option')], ('Information Decoding Response', {'any': round(r.random(), 4)}), ('Information Function Name', s.name(7))]))
+        if n % 3: out.append(soft('alarm', 1, [('Analog Emergency Alarm', other('alarm', 'Analog Emergency Alarm', 'Both')), ('Analog Alarm Time[s]', [r.randrange(255), 255])]))      # with "Both" it is greyed out
+        return out
+    def tables(s):
+        """the tables inside windows. Half of the keys of Hot Key make a digital call with a text, since Content was the least seen of all"""
+        r = s.r; out = super().tables(); i = next(i for i, st in enumerate(out) if st[:2] == ['table', 'keys']); pick = min(sum(1 for _ in s.contacts), 24); free = [n for n in range(1, 25) if n not in {line for line, _ in out[i][2]}]
+        keys = dict(out[i][2]); keys.update({n: M.digital(r.randrange(1, pick), k, r.randrange(4)) for n, k in zip(r.sample(free, 8), [2, 4] * 4)}); out[i] = M.table('keys', *sorted(keys.items())); return out
+    def insert(s):
+        """records that are copied and inserted before another one. Only these two lists offer it"""
+        r = s.r; near = lambda k: [int(x[0]) for x in s.data[k] if int(x[0]) <= 38]; a, b = near('Channel'), near('ContactTalkGroups')
+        return [['menu', 'Channel', r.choice(a), 'Copy'], ['menu', 'Channel', r.choice(a[2:]), 'Insert(Paste)'], ['menu', 'Contact/Talk Groups', r.choice(b[1:]), 'Copy'], ['menu', 'Contact/Talk Groups', r.choice(b[2:]), 'Insert(Paste)']]
+def channels(rows, seed, known=()):
+    """the channels whose window is opened again besides those of the steps, drawn from the export of the sample after it was opened: all four combinations of Talk Around(Simplex) and Reverse, wherever they are in the list"""
+    r = random.Random(f'channels to open, {seed}'); h = G.HEAD['Channel']; b, v = h.index(BOX), h.index('Reverse'); rows = [c for c in rows if c[0].isdigit() and int(c[0]) not in known]; out = []
+    for want, many in ((('On', 'On'), 4), (('On', 'Off'), 3), (('Off', 'On'), 2), (('Off', 'Off'), 1)): q = [int(c[0]) for c in rows if (c[b], c[v]) == want]; out += r.sample(q, min(many, len(q)))
+    return sorted(out)
+def at_random(seed, n):
+    band = MODES.get(n); e = Third(seed, RANGES[band], n); steps = [] if band is None else [['band', 0, band]]; steps += e.lines() + e.windows() + e.tables()
+    if n % 5 == 0: steps.append(['operation', 'talker_alias', 'All Checked'])
+    return steps + [['again', 'channel', seed]]
+def edited(seed, n):
+    """lists at random, some of the windows, saved and opened; then edits, a record inserted in both lists that offer it, and a channel changed"""
+    e = Third(seed, M.EUROPE, n); r = e.r; steps = e.lines(); w = e.windows(); steps += [w[i] for i in sorted(r.sample(range(len(w)), 14))]; steps += r.sample(e.tables()[:3], 1)
+    edits = e.edits(r.randint(1, 30)); return steps + [['reopen'], *edits[:-1], *e.insert(), edits[-1], soft('channel', 1, [('Channel Name', e.name(16)), ('Color Code', str(r.randint(0, 15)))]), ['again', 'channel', seed]]
+def long(seed, n, lines, order, texts, empty, change):
+    e = Third(seed, M.EUROPE, n); data = e.lines()[0][1]; steps = [['import', {k: v for k, v in data.items() if k != L.LIST}], ['long', L.spec(seed, lines, order, texts, empty)]]
+    return steps + ([['reopen'], *L.edits(lines, seed)] if change else [])
+def set_of(front, seed, randoms, editeds, longs):
+    """a whole set: seed gives the seed for a kind and a number; longs has the lines, their order, texts, columns with empty cells and whether the list is edited"""
+    out = [S.sample(f'{front}-random', f'{n:02}', 'new', *at_random(seed('random', n), n)) for n in randoms] + [S.sample(f'{front}-edited', f'{n:02}', 'new', *edited(seed('edited', n), n)) for n in editeds]
+    out += [S.sample(f'{front}-long', f'{i:02}', 'new', *long(seed('long', i), i, *q)) for i, q in enumerate(longs, 1)]; return [dict(x, steps=[S.ready(st) for st in x['steps']]) for x in out]
+def trial():
+    """tries, not samples: of each kind one"""
+    q = lambda id, *s: S.sample('thirdtry', id, 'new', *s)
+    return [q('random', *at_random('D578UV third set, a try, random', 7)), q('edited', *edited('D578UV third set, a try, edited', 3)), q('long', *long('D578UV third set, a try, long', 1, 24007, 'none', 'mixed', L.ALL_EMPTY, False))]
