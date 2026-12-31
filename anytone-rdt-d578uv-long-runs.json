@@ -1,0 +1,22 @@
+{
+  "packages": {
+    "trial": {
+      "list": "6c479146deb43547016fb44aee8b4ce3c20f5d093f4e18dfed7818ea459178c6",
+      "parts": {
+        "trial.00": "96660d0d263d2a41b0f8bdaa883a5fa41b89bec2125afd45310b36b8b5d5e798"
+      }
+    }
+  },
+  "runs": [
+    {
+      "name": "trial",
+      "packages": [
+        "trial"
+      ],
+      "command": [
+        "anytone-rdt-d578uv-long-run-test.py",
+        "/bundle"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 The RadioFoundry Authors
+name: AnyTone D578UV long runs
+on:
+  push:
+    branches: [evidence/anytone-rdt-d578uv-long-runs]
+    paths: [anytone-rdt-d578uv-long-runs.json]
+permissions: {}
+jobs:
+  list:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      matrix: ${{ steps.list.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - id: list
+        run: python3 anytone-rdt-d578uv-long-run.py list >> "$GITHUB_OUTPUT"
+  run:
+    name: ${{ matrix.name }}
+    needs: list
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    environment: anytone-long-runs
+    permissions:
+      contents: write # a draft release can't be read without it
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix: ${{ fromJSON(needs.list.outputs.matrix) }}
+    env:
+      IMAGE: python@sha256:4a15376f41633421c86c2dda11809afb72b9fa945f6b731e1dffc143e373fc5f # 3.14.4
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Get the packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: ${{ matrix.name }}
+        run: python3 anytone-rdt-d578uv-long-run.py fetch "$NAME" "$RUNNER_TEMP/parts"
+      - name: Unpack them
+        env:
+          PACKAGE_KEY: ${{ secrets.ANYTONE_PACKAGE_KEY }}
+          NAME: ${{ matrix.name }}
+        run: python3 anytone-rdt-d578uv-long-run.py unpack "$NAME" "$RUNNER_TEMP/parts" "$RUNNER_TEMP/bundle"
+      - name: Run it without a network
+        env:
+          COMMAND: ${{ matrix.command }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/work/tmp"; docker pull -q "$IMAGE" > /dev/null
+          docker run --rm --network none --user "$(id -u):$(id -g)" --read-only -e TMPDIR=/work/tmp -e HOME=/work \
+            -v "$GITHUB_WORKSPACE:/scripts:ro" -v "$RUNNER_TEMP/bundle:/bundle:ro" -v "$RUNNER_TEMP/work:/work" -w /work "$IMAGE" \
+            sh -c 'python3 -B /scripts/'"$COMMAND"' > /work/out.txt 2> /work/err.txt; echo $? > /work/code.txt; cat /sys/fs/cgroup/memory.peak > /work/peak.txt' &
+          wait $!; rm -rf "$RUNNER_TEMP/work/tmp"
+          echo "exit code $(cat "$RUNNER_TEMP/work/code.txt"), ${SECONDS} s, at most $(( $(cat "$RUNNER_TEMP/work/peak.txt") / 1048576 )) MB with the files that were read"
+          (cd "$RUNNER_TEMP/work" && sha256sum out.txt)
+          exit "$(cat "$RUNNER_TEMP/work/code.txt")"
+      - name: Encrypt what came out
+        if: always()
+        run: |
+          [ -d "$RUNNER_TEMP/work" ] || exit 0
+          rm -rf "$RUNNER_TEMP/work/tmp"; tar -czf "$RUNNER_TEMP/out.tgz" -C "$RUNNER_TEMP/work" .
+          openssl cms -encrypt -binary -aes-256-cbc -outform DER -in "$RUNNER_TEMP/out.tgz" -out "$RUNNER_TEMP/out.tgz.cms" anytone-rdt-d578uv-cert.pem
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: long-run-${{ matrix.name }}
+          path: ${{ runner.temp }}/out.tgz.cms
+          retention-days: 5
