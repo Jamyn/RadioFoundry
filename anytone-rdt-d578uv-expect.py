@@ -73,7 +73,7 @@ import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LETTERS = os.path.join(HERE, 'anytone-rdt-d578uv-expect-letters.json')
-VERSION = 4
+VERSION = 5
 
 
 # ---------------------------------------------------------------- pictures
@@ -562,6 +562,41 @@ def blue_number(font, R, x0, x1, top, most):
     if len(hit) != 1:
         raise Unread('number of the line')
     return hit[0]
+
+
+OPTIONAL = (('Work Mode', 'BT', 'STE', 'AM/FM', 'Power Save', 'Key Function', 'Other', 'Digital Func'),
+            ('Power-on', 'Alert Tone', 'Display', 'GPS/Ranging', 'VFO Scan', 'Auto repeater', 'Record', 'Volume/Audio'),
+            ('Alert Tone 1',))                   # the rows of tabs of Optional Setting; the row with the tab in front is the lowest one
+
+
+def front_tab(font, R, size):
+    """The name of the tab of Optional Setting that is in front. The line below the lowest row is open under it, and its own name
+    is the only one in thick letters. So the names of the 16 others are read; each has to be at its place in one of the rows."""
+    if list(size) != font.windows['optional/BT']['size']:
+        raise Unread('another size of window')
+
+    def names(top, left):
+        out = []
+        for k in range(8):
+            try:
+                out.append(cell(font, R, left + 87 * k, left + 76 + 87 * k, top, DIM))
+            except Unread:
+                out.append(None)
+        return out
+    below = [{R[102][3 * x:3 * x + 3] for x in range(32 + 87 * k, 109 + 87 * k)} for k in range(8)]
+    at = [k for k, c in enumerate(below) if c == {b'\xf0' * 3}]
+    if len(at) != 1 or any(c != {b'\x64' * 3} for k, c in enumerate(below) if k != at[0]):
+        raise Unread('no tab is in front, or more than one')
+    at, found = at[0], []
+    for i, there in enumerate((names(82, 32), names(62, 41), names(42, 51))):
+        hit = [row for row in OPTIONAL if (i or at < len(row)) and all(
+            (there[k] is None if not i and k == at else there[k] == row[k]) if k < len(row) else not there[k] for k in range(8))]
+        if len(hit) != 1:
+            raise Unread('the names of the tabs')
+        found.append(hit[0])
+    if len(set(found)) != 3:
+        raise Unread('a row of tabs twice')
+    return found[0][at]
 
 
 DECODE = (('1st Tone Frequency[Hz]', 58, 136), ('2nd Tone Frequency[Hz]', 140, 219),
@@ -1304,7 +1339,7 @@ class Sample:
 
     def read(self):
         """All pictures of windows and tables: {(key, line): {field: value}}"""
-        self.seen, self.tables, self.friends, self.pictures = {}, None, None, {}
+        self.seen, self.tables, self.friends, self.pictures, self.fronts = {}, None, None, {}, {}
         self.rows_of = {'decode': {}, 'keys': {}, 'state': {}}
         openings, known = {}, {}
         for w in self.windows():
@@ -1321,6 +1356,18 @@ class Sample:
             if kind or w['table'] or row == 'table':
                 self.read_table(pic, p[2], kind, w['table'], w['opening'])
                 continue
+            if key.startswith('optional/'):
+                front = self.front(p)
+                if key == 'optional/':                   # just opened, and no tab clicked: the picture says which one it shows
+                    if isinstance(front, Unread):
+                        self.error(pic, 'Optional Setting as it was opened: which tab is in front is not clear (%s)' % front)
+                        continue
+                    key = 'optional/' + front
+                elif isinstance(front, Unread):
+                    self.trouble(pic, 'which tab is in front is not clear (%s); the record says %s' % (front, key[9:]))
+                elif 'optional/' + front != key:
+                    self.error(pic, 'the tab %s is in front, and the record says %s' % (front, key[9:]))
+                    continue
             if key not in self.font.windows:
                 if self.first and w['key'].startswith('hotkey/'):
                     self.trouble(pic, 'a tab of the window Hot Key whose lines are all in an export: not read')
@@ -1352,6 +1399,16 @@ class Sample:
                 self.contact_button(pic, p[2], row)
             self.place(openings, key, row, got, pic, w['opening'])
         self.end_tables()
+
+    def front(self, p):
+        """The tab of Optional Setting that this picture shows in front, or Unread. Many of them are the same dot by dot."""
+        h = hashlib.sha256(b''.join(p[2])).digest()
+        if h not in self.fronts:
+            try:
+                self.fronts[h] = front_tab(self.font, p[2], p[:2])
+            except Exception as e:
+                self.fronts[h] = unread(e)
+        return self.fronts[h]
 
     def place(self, openings, key, row, got, pic, opening):
         """The fields of one picture go to the others of the same window and line."""
@@ -1487,6 +1544,7 @@ class Sample:
         plain = {k: {n: {f: v for f, (v, _, _) in row.items()} for n, (row, _) in t.items() if row} for k, t in self.rows_of.items()}
         if plain['decode']:
             self.tables = plain['decode']
+            self.shown_in.update({('2tone/decode', n, f): p for n, (row, _) in self.rows_of['decode'].items() for f, (_, p, _) in row.items()})
         for tab in ('keys', 'state'):
             for n, row in plain[tab].items():
                 self.seen['hotkey/' + tab, n] = row
@@ -1683,12 +1741,12 @@ def numbered(n, lines, empty='a line that is not there: the first line'):
 class Named:
     """The lines that boxes of other windows name."""
 
-    def __init__(self, sam, decode):
+    def __init__(self, sam, decode, hidden=frozenset()):
         X = sam.exports
         at = lambda n: [int(r[0]) for r in X[n]] if n in X else None              # None: no such export
         texts = lambda n: {int(r[0]): r[1] for r in X[n]} if n in X else None
         self.dtmf, self.two, self.five = at('DTMFEncode'), at('2ToneEncode'), at('5ToneEncode')
-        self.decode = decode                       # lines of the table 2Tone decode, or None
+        self.decode, self.hidden = decode, hidden  # lines of the table 2Tone decode, or None; those of which nothing is known
         self.zones, self.sms, self.state = texts('Zone'), texts('PrefabricatedSMS'), texts('HotKey_State')
         self.channels = {(r[1], r[2]) for r in X.get('Channel', [])}
 
@@ -1734,7 +1792,10 @@ def by_window(name, r, N, rows, inches):
         for f, c in (('R5toneBot', 47), ('R5ToneEot', 48)):
             n = int(r[c])                          # counted from 0; 100: customize
             d[f] = ('customize', '100') if n == 100 else ('customize', 'the list is empty: customize') if N.five == [] else numbered(n + 1, N.five, 'an empty line: the first line that has a code')
-        d['2TONE Decode'] = numbered(int(r[34]), N.decode)
+        n, known = int(r[34]), N.decode
+        if known is not None and n not in known and N.hidden and (n in N.hidden or not known or min(N.hidden) < min(known)):
+            known = None                           # it depends on a line of which nothing is known
+        d['2TONE Decode'] = numbered(n, known)
         d['DMR MODE'] = ({('0', 'On'): 'DMO/simplex', ('0', 'Off'): 'Repeater'}.get((r[45], r[36])) or {
             '1': 'Repeater', '2': 'DCDM/Double Slot', '3': 'DCDM TS split'}[r[45]], '%s with Simplex %s' % (r[45], r[36]))
         if r[0] in ('4001', '4002'):
@@ -1928,7 +1989,7 @@ def expected(sam, base):
     win, lists, other = touched(sam)
     X = sam.exports
     out = {'sample': sam.name, 'base': b, 'exports': {}, 'fields': {}, 'told': {}, 'pictured': {}, 'untouched': {}, 'lines': {}, 'told_lines': {},
-           'members': {}, 'gone': [], 'texts': {}, 'window_export': [], 'compared': {}, 'first': sam.first, 'by_rule': []}
+           'hidden': {}, 'members': {}, 'gone': [], 'texts': {}, 'window_export': [], 'compared': {}, 'first': sam.first, 'by_rule': []}
     if sam.name == sam.own:
         out['sha256'], out['bytes'] = sam.rec['sha256'], sam.rec['size']
     rows = {n: table(r) for n, r in X.items()}
@@ -2013,7 +2074,7 @@ def expected(sam, base):
 
     out['lines']['2Tone decode'] = decode_lines(sam, ground, other, band, out)
     dec = out['lines']['2Tone decode']
-    named = Named(sam, [int(k) for k in dec] if isinstance(dec, dict) else None)
+    named = Named(sam, [int(k) for k in dec] if isinstance(dec, dict) else None, {int(k) for k in out['hidden'].get('2Tone decode', ())})
 
     # lists that are exported: what the windows show by the rules, and what the pictures show
     unit = F.get('GPS/Ranging: Distance Unit')
@@ -2166,11 +2227,42 @@ def shown_as(l, c, r):
     return r[c]
 
 
+HIDDEN = 'a line that was set, and that no picture that counts shows'
+
+
+def decode_steps(sam):
+    """The lines of 2Tone, Decode that a sample set, by its record; None if the record has no numbers of lines."""
+    out = set()
+    for s in sam.steps:
+        k, now = s['step'], set()
+        if k[0] == 'table' and k[1] == '2tone-decode':
+            out |= {c[0] for c in list(k[2]) + list(s.get('cells') or ())}
+        elif k[0] == 'cells' and k[1] == '2tone' and k[2] == [320, 44]:        # clicks, by their place in the window
+            for _, y, *_ in k[3]:
+                n, rest = divmod(y - 103, 19)
+                if rest or not 0 <= n < 12 or out:                             # another place, or the table can have moved
+                    return None
+                now.add(n + 1)
+            out |= now
+    return out
+
+
 def decode_lines(sam, ground, other, band, out):
     """2Tone decode: the filled ones of its 16 lines"""
     full = dict(ground['decode'])
     if sam.tables is not None:
-        full.update({str(k): v for k, v in sam.tables.items()})
+        by_steps, last = decode_steps(sam), LINES['decode'][1]
+        cleared = band and ground['decode']                  # another frequency mode clears the filled codeplug
+        for k in range(1, last + 1):
+            if k in sam.tables:                              # what the picture shows; a line that nobody set is as in the baseline
+                if by_steps is not None and k not in by_steps and not cleared:
+                    was = full.get(str(k), {})
+                    for f, v in sam.tables[k].items():
+                        judge(sam, out, where_shown(sam, '2tone/decode', k, f), f, v, was.get(f, ''), UNTOUCHED)
+                full[str(k)] = sam.tables[k]
+            elif by_steps is None or k in by_steps or cleared:
+                out['hidden'].setdefault('2Tone decode', {})[str(k)] = HIDDEN
+                full.pop(str(k), None)
     elif '2tone-decode' in other:
         return ['-', '1']
     if band and ground['decode'] and sam.tables is None:

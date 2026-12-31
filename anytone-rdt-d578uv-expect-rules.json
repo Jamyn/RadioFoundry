@@ -8,182 +8,210 @@
 "cases": {
 "2Tone Setting: 1st Tone Duration[s]": {
 "nobody set it: as in the baseline": [
-77,
+78,
 0,
 "program-only-ok-2tone-filled-0"
 ]
 },
 "2Tone Setting: 2nd Tone Duration[s]": {
 "nobody set it: as in the baseline": [
-77,
+78,
 0,
 "program-only-ok-2tone-filled-0"
 ]
 },
 "2Tone Setting: Auto Reset Time[s]": {
 "nobody set it: as in the baseline": [
-77,
+78,
 0,
 "program-only-ok-2tone-filled-0"
 ]
 },
 "2Tone Setting: Gap Time[ms]": {
 "nobody set it: as in the baseline": [
-282,
+283,
 0,
 "program-only-ok-2tone-filled-0"
 ]
 },
 "2Tone Setting: Long Tone Duration[s]": {
 "nobody set it: as in the baseline": [
-77,
+78,
 0,
 "program-only-ok-2tone-filled-0"
 ]
 },
 "2Tone Setting: Side Tone": {
 "nobody set it: as in the baseline": [
-333,
+334,
 0,
 "program-only-ok-2tone-filled-0"
 ]
 },
+"2Tone decode: 1st Tone Frequency[Hz]": {
+"nobody set it: as in the baseline": [
+703,
+0,
+"random-03-table-11"
+]
+},
+"2Tone decode: 2nd Tone Frequency[Hz]": {
+"nobody set it: as in the baseline": [
+703,
+0,
+"random-03-table-11"
+]
+},
+"2Tone decode: Name": {
+"nobody set it: as in the baseline": [
+703,
+0,
+"random-03-table-11"
+]
+},
+"2Tone decode: Response": {
+"nobody set it: as in the baseline": [
+703,
+0,
+"random-03-table-11"
+]
+},
 "5Tone Setting: 5TONE Dec Units 1": {
 "nobody set it: as in the baseline": [
-820,
+821,
 0,
 "pair-38-a-0"
 ]
 },
 "5Tone Setting: 5TONE Dec Units 2": {
 "nobody set it: as in the baseline": [
-820,
+821,
 0,
 "pair-38-a-0"
 ]
 },
 "5Tone Setting: 5TONE Dec Units 3": {
 "nobody set it: as in the baseline": [
-820,
+821,
 0,
 "pair-38-a-0"
 ]
 },
 "5Tone Setting: 5TONE Dec Units 4": {
 "nobody set it: as in the baseline": [
-820,
+821,
 0,
 "pair-38-a-0"
 ]
 },
 "5Tone Setting: 5TONE Dec Units 5": {
 "nobody set it: as in the baseline": [
-820,
+821,
 0,
 "pair-38-a-0"
 ]
 },
 "5Tone Setting: 5TONE Dec Units 6": {
 "nobody set it: as in the baseline": [
-820,
+821,
 0,
 "pair-38-a-0"
 ]
 },
 "5Tone Setting: 5TONE Dec Units 7": {
 "nobody set it: as in the baseline": [
-820,
+821,
 0,
 "pair-38-a-0"
 ]
 },
 "5Tone Setting: Auto Reset Time[s]": {
 "nobody set it: as in the baseline": [
-309,
+310,
 0,
 "pair-38-a-0"
 ]
 },
 "5Tone Setting: BOT Encode ID": {
 "nobody set it: as in the baseline": [
-532,
+533,
 0,
 "pair-38-a-0"
 ]
 },
 "5Tone Setting: BOT Standard": {
 "nobody set it: as in the baseline": [
-805,
+806,
 0,
 "pair-38-a-0"
 ]
 },
 "5Tone Setting: BOT Time Of Tone[ms]": {
 "nobody set it: as in the baseline": [
-545,
+546,
 0,
 "pair-38-a-0"
 ]
 },
 "5Tone Setting: Decode Standard": {
 "nobody set it: as in the baseline": [
-769,
+770,
 0,
 "pair-38-a-0"
 ]
 },
 "5Tone Setting: Decode Time[ms]": {
 "nobody set it: as in the baseline": [
-564,
+565,
 0,
 "pair-38-a-0"
 ]
 },
 "5Tone Setting: Decoding Response": {
 "nobody set it: as in the baseline": [
-769,
+770,
 0,
 "pair-38-a-0"
 ]
 },
 "5Tone Setting: Disp AnyId": {
 "nobody set it: as in the baseline": [
-820,
+821,
 0,
 "pair-38-a-0"
 ]
 },
 "5Tone Setting: EOT Encode ID": {
 "nobody set it: as in the baseline": [
-532,
+533,
 0,
 "pair-38-a-0"
 ]
 },
 "5Tone Setting: EOT Standard": {
 "nobody set it: as in the baseline": [
-805,
+806,
 0,
 "pair-38-a-0"
 ]
 },
 "5Tone Setting: EOT Time Of Tone[ms]": {
 "nobody set it: as in the baseline": [
-545,
+546,
 0,
 "pair-38-a-0"
 ]
 },
 "5Tone Setting: First Tone Length After Stop[ms]": {
 "nobody set it: as in the baseline": [
-544,
+545,
 0,
 "pair-38-a-0"
 ]
 },
 "5Tone Setting: First Tone Length[ms]": {
 "nobody set it: as in the baseline": [
-564,
+565,
 0,
 "pair-38-a-0"
 ]
@@ -218,77 +246,77 @@
 },
 "5Tone Setting: PTT ID Pause Time[s]": {
 "nobody set it: as in the baseline": [
-573,
+574,
 0,
 "pair-38-a-0"
 ]
 },
 "5Tone Setting: Pretime[ms]": {
 "nobody set it: as in the baseline": [
-564,
+565,
 0,
 "pair-38-a-0"
 ]
 },
 "5Tone Setting: Self ID": {
 "nobody set it: as in the baseline": [
-815,
+816,
 0,
 "pair-38-a-0"
 ]
 },
 "5Tone Setting: Side Tone": {
 "nobody set it: as in the baseline": [
-820,
+821,
 0,
 "pair-38-a-0"
 ]
 },
 "5Tone Setting: Stop Code": {
 "nobody set it: as in the baseline": [
-485,
+486,
 0,
 "pair-38-b-0"
 ]
 },
 "5Tone Setting: Stop Time Length[ms]": {
 "nobody set it: as in the baseline": [
-564,
+565,
 0,
 "pair-38-a-0"
 ]
 },
 "5Tone Setting: Time Of Decode Tone[ms]": {
 "nobody set it: as in the baseline": [
-509,
+510,
 0,
 "pair-38-a-0"
 ]
 },
 "5Tone Setting: Time-Lapse After Encode[ms]": {
 "nobody set it: as in the baseline": [
-564,
+565,
 0,
 "pair-38-a-0"
 ]
 },
 "AM Air: Frequency[MHz]": {
 "as the cell of the export": [
-296,
+392,
 0,
 "edited-12-0"
 ]
 },
 "AM Air: Name": {
 "the name of the export, up to its first byte 0: no line in front is missing, and no line was edited": [
-268,
+364,
 0,
 "random-03-48"
 ]
 },
 "AM Air: Scan": {
 "as the cell of the export": [
-296,
+392,
 0,
 "edited-12-0"
 ]
@@ -344,84 +372,84 @@
 },
 "APRS: APRS Auto TX Interval[s]": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: APRS Map Icon": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: APRS Symbol Table": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: APRS TG 1": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: APRS TG 2": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: APRS TG 3": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: APRS TG 4": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: APRS TG 5": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: APRS TG 6": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: APRS TG 7": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: APRS TG 8": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: APRS TX Tone": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
@@ -456,168 +484,168 @@
 },
 "APRS: CTCSS": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: Call Type 1": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: Call Type 2": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: Call Type 3": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: Call Type 4": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: Call Type 5": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: Call Type 6": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: Call Type 7": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: Call Type 8": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: DCS": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: Digipeater Path": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: East or West Hemisphere": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: Enter Your Sending Text": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: Fixed Location Beacon": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: ITEM": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: Latitude": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: Longitude": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: MESSAGE": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: MIC-E": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: Manual TX Interval[s]": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: NMEA REPORT": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: North or South": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: OBJECT": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: OTHER": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
@@ -631,21 +659,21 @@
 },
 "APRS: POSITION": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: Prewave Time[ms]": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: Repeater Activation Delay[ms]": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
@@ -708,203 +736,203 @@
 },
 "APRS: Report Slot 1": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: Report Slot 2": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: Report Slot 3": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: Report Slot 4": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: Report Slot 5": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: Report Slot 6": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: Report Slot 7": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: Report Slot 8": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: STATUS REPORT": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: Send Sub Tone": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: Support For Roaming": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: TOCALL": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: TOCALL SSID": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: Transmission Frequency1[MHz]": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: Transmission Frequency2[MHz]": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: Transmission Frequency3[MHz]": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: Transmission Frequency4[MHz]": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: Transmission Frequency5[MHz]": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: Transmission Frequency6[MHz]": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: Transmission Frequency7[MHz]": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: Transmission Frequency8[MHz]": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: Transmit Delay[ms]": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: Transmit Power": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: WX REPORT": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: Your Call Sign": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "APRS: Your SSID": {
 "as the cell of the export": [
-1428,
+1430,
 0,
 "pair-33-a-0"
 ]
 },
 "Alarm Setting: Analog Alarm Time[s]": {
 "nobody set it: as in the baseline": [
-275,
+276,
 0,
 "pair-31-a-0"
 ]
 },
 "Alarm Setting: Analog Duration of RX[s]": {
 "nobody set it: as in the baseline": [
-528,
+529,
 0,
 "pair-31-a-0"
 ]
 },
 "Alarm Setting: Analog Duration of TX[s]": {
 "nobody set it: as in the baseline": [
-528,
+529,
 0,
 "pair-31-a-0"
 ]
@@ -932,7 +960,7 @@
 },
 "Alarm Setting: Analog Emergency Cycle": {
 "nobody set it: as in the baseline": [
-528,
+529,
 0,
 "pair-31-a-0"
 ]
@@ -946,35 +974,35 @@
 },
 "Alarm Setting: Digital Alarm Time[s]": {
 "nobody set it: as in the baseline": [
-528,
+529,
 0,
 "pair-31-a-0"
 ]
 },
 "Alarm Setting: Digital Call Type": {
 "nobody set it: as in the baseline": [
-713,
+714,
 0,
 "pair-31-a-0"
 ]
 },
 "Alarm Setting: Digital Duration of RX[s]": {
 "nobody set it: as in the baseline": [
-528,
+529,
 0,
 "pair-31-a-0"
 ]
 },
 "Alarm Setting: Digital Duration of TX[s]": {
 "nobody set it: as in the baseline": [
-528,
+529,
 0,
 "pair-31-a-0"
 ]
 },
 "Alarm Setting: Digital Emergency Alarm": {
 "nobody set it: as in the baseline": [
-713,
+714,
 0,
 "pair-31-a-0"
 ]
@@ -988,49 +1016,49 @@
 },
 "Alarm Setting: Digital Emergency Cycle": {
 "nobody set it: as in the baseline": [
-528,
+529,
 0,
 "pair-31-a-0"
 ]
 },
 "Alarm Setting: Digital Emergency ENI Send Select": {
 "nobody set it: as in the baseline": [
-693,
+694,
 0,
 "pair-31-a-0"
 ]
 },
 "Alarm Setting: Digital TG/DMR ID": {
 "nobody set it: as in the baseline": [
-782,
+783,
 0,
 "pair-31-a-0"
 ]
 },
 "Alarm Setting: Receive Alarm": {
 "nobody set it: as in the baseline": [
-784,
+785,
 0,
 "pair-31-a-0"
 ]
 },
 "Alarm Setting: Work Alone Response": {
 "nobody set it: as in the baseline": [
-733,
+734,
 0,
 "pair-31-a-0"
 ]
 },
 "Alarm Setting: Work Alone Response Time": {
 "nobody set it: as in the baseline": [
-528,
+529,
 0,
 "pair-31-a-0"
 ]
 },
 "Alarm Setting: Work Alone Warning Time": {
 "nobody set it: as in the baseline": [
-528,
+529,
 0,
 "pair-31-a-0"
 ]
@@ -1450,21 +1478,21 @@
 },
 "Analog Address Book: Name": {
 "as the cell of the export": [
-218,
+224,
 0,
 "edited-02-4"
 ]
 },
 "Analog Address Book: Number": {
 "as the cell of the export": [
-218,
+224,
 0,
 "edited-02-4"
 ]
 },
 "Auto Repeater Offset Frequencys: Offset Frequency[MHz]": {
 "as the cell of the export": [
-218,
+227,
 0,
 "edited-02-5"
 ]
@@ -1821,7 +1849,7 @@
 },
 "Channel: 2TONE Decode": {
 "0: the first line": [
-1166,
+1235,
 0,
 "pair-01-a-0"
 ],
@@ -1831,14 +1859,14 @@
 "single-channel-2TONE_Decode-a-0"
 ],
 "the list is empty: nothing": [
-1865,
+1927,
 0,
 "program-only-ok-channel-new-0"
 ]
 },
 "Channel: 2Tone ID": {
 "a line that is there": [
-2370,
+2501,
 0,
 "pair-01-a-0"
 ],
@@ -1850,7 +1878,7 @@
 },
 "Channel: 5Tone ID": {
 "a line that is there": [
-2370,
+2501,
 0,
 "pair-01-a-0"
 ],
@@ -1869,14 +1897,14 @@
 },
 "Channel: APRS RX": {
 "as the cell of the export": [
-3081,
+3212,
 0,
 "pair-01-a-0"
 ]
 },
 "Channel: APRS Report Type": {
 "as the cell of the export": [
-3081,
+3212,
 0,
 "pair-01-a-0"
 ]
@@ -1890,7 +1918,7 @@
 },
 "Channel: Analog APRS PTT Mode": {
 "as the cell of the export": [
-3081,
+3212,
 0,
 "pair-01-a-0"
 ]
@@ -1904,7 +1932,7 @@
 },
 "Channel: Auto Scan": {
 "as the cell of the export": [
-3081,
+3212,
 0,
 "pair-01-a-0"
 ]
@@ -1918,96 +1946,96 @@
 },
 "Channel: Band Width": {
 "A+D TX A, 12.5K": [
-327,
+341,
 0,
 "pair-02-a-0"
 ],
 "A+D TX A, 25K": [
-123,
+140,
 0,
-"tick-01-d-look-012-0"
+"rehearsal3-edited-01-first-029"
 ],
 "A-Analog": [
-916,
+949,
 0,
 "pair-01-a-0"
 ],
 "D+A TX D, 12.5K": [
-287,
+307,
 0,
 "pair-03-a-0"
 ],
 "D+A TX D, 25K": [
-160,
+174,
 0,
-"wanted3-02-da25-both-first-002"
+"rehearsal3-edited-01-first-025"
 ],
 "D-Digital, 12.5K": [
-1108,
+1127,
 0,
 "pair-01-b-0"
 ],
 "D-Digital, 25K": [
-160,
+174,
 0,
-"wanted3-02-di25-both-first-002"
+"rehearsal3-edited-01-first-024"
 ]
 },
 "Channel: Busy Lock/TX Permit": {
 "as the cell of the export": [
-3081,
+3212,
 0,
 "pair-01-a-0"
 ]
 },
 "Channel: CTCSS/DCS Decode": {
 "as the cell of the export": [
-3081,
+3212,
 0,
 "pair-01-a-0"
 ]
 },
 "Channel: CTCSS/DCS Encode": {
 "as the cell of the export": [
-3081,
+3212,
 0,
 "pair-01-a-0"
 ]
 },
 "Channel: Call Confirmation": {
 "as the cell of the export": [
-3081,
+3212,
 0,
 "pair-01-a-0"
 ]
 },
 "Channel: Channel Name": {
 "as the cell of the export": [
-3081,
+3212,
 0,
 "pair-01-a-0"
 ]
 },
 "Channel: Channel Type": {
 "as the cell of the export": [
-3081,
+3212,
 0,
 "pair-01-a-0"
 ]
 },
 "Channel: Color Code": {
 "15 with DMR MODE 2": [
-3,
+4,
 0,
-"wanted3-02-ad12-random-first-012"
+"rehearsal3-random-01-first-129"
 ],
 "15 with DMR MODE 3": [
-5,
+8,
 0,
-"wanted3-02-ad12-random-first-008"
+"rehearsal3-edited-01-first-029"
 ],
 "as the cell of the export": [
-3073,
+3200,
 0,
 "pair-01-a-0"
 ]
@@ -2021,21 +2049,21 @@
 },
 "Channel: Contact": {
 "as the cell of the export": [
-3681,
+3812,
 0,
 "pair-01-a-0"
 ]
 },
 "Channel: Correct Frequency[Hz]": {
 "as the cell of the export": [
-3081,
+3212,
 0,
 "pair-01-a-0"
 ]
 },
 "Channel: Custom CTCSS": {
 "as the cell of the export": [
-3081,
+3212,
 0,
 "pair-01-a-0"
 ]
@@ -2054,62 +2082,62 @@
 "program-only-ok-channel-new-0"
 ],
 "0 with Simplex On": [
-1847,
+1876,
 0,
 "pair-01-a-0"
 ],
 "1 with Simplex Off": [
-724,
+752,
 0,
 "edited-02-12"
 ],
 "2 with Simplex On": [
-164,
+194,
 0,
 "pair-04-a-0"
 ],
 "3 with Simplex On": [
-193,
+237,
 0,
 "pair-06-a-0"
 ]
 },
 "Channel: DTMF ID": {
 "a line that is there": [
-2352,
+2398,
 0,
 "pair-01-a-0"
 ],
 "the list is empty: nothing": [
-729,
+814,
 0,
 "program-only-ok-channel-new-0"
 ]
 },
 "Channel: DataACK Disable": {
 "as the cell of the export": [
-3081,
+3212,
 0,
 "pair-01-a-0"
 ]
 },
 "Channel: Decode Tone": {
 "as the cell of the export": [
-3081,
+3212,
 0,
 "pair-01-a-0"
 ]
 },
 "Channel: Digital APRS PTT Mode": {
 "as the cell of the export": [
-3081,
+3212,
 0,
 "pair-01-a-0"
 ]
 },
 "Channel: Digital APRS Report Channel": {
 "as the cell of the export": [
-3081,
+3212,
 0,
 "pair-01-a-0"
 ]
@@ -2123,14 +2151,14 @@
 },
 "Channel: Encode Tone": {
 "as the cell of the export": [
-3081,
+3212,
 0,
 "pair-01-a-0"
 ]
 },
 "Channel: Exclude Channel From Roaming": {
 "as the cell of the export": [
-3081,
+3212,
 0,
 "pair-01-a-0"
 ]
@@ -2151,66 +2179,66 @@
 },
 "Channel: Optional Signal": {
 "A+D TX A, 2Tone": [
-73,
+80,
 0,
-"tick-01-d-look-012-0"
+"rehearsal3-edited-02-first-030"
 ],
 "A+D TX A, 5Tone": [
-70,
+75,
 0,
-"wanted3-02-ad12-both-first-032"
+"rehearsal3-edited-01-first-030"
 ],
 "A+D TX A, DTMF": [
-70,
+76,
 0,
-"wanted3-02-ad12-both-first-012"
+"rehearsal3-edited-01-first-029"
 ],
 "A+D TX A, Off": [
-237,
+250,
 0,
 "pair-02-a-0"
 ],
 "A-Analog": [
-916,
+949,
 0,
 "pair-01-a-0"
 ],
 "D+A TX D, 2Tone": [
-70,
+74,
 0,
-"wanted3-02-da12-plain-first-022"
+"rehearsal3-edited-02-first-028"
 ],
 "D+A TX D, 5Tone": [
-70,
+78,
 0,
-"wanted3-02-da12-plain-first-032"
+"rehearsal3-edited-02-first-024"
 ],
 "D+A TX D, DTMF": [
-70,
+83,
 0,
-"wanted3-02-da12-plain-first-012"
+"rehearsal3-edited-01-first-025"
 ],
 "D+A TX D, Off": [
-237,
+246,
 0,
 "pair-03-a-0"
 ],
 "D-Digital": [
-1268,
+1301,
 0,
 "pair-01-b-0"
 ]
 },
 "Channel: PTT ID": {
 "as the cell of the export": [
-3081,
+3212,
 0,
 "pair-01-a-0"
 ]
 },
 "Channel: PTT Prohibit": {
 "as the cell of the export": [
-3081,
+3212,
 0,
 "pair-01-a-0"
 ]
@@ -2222,12 +2250,12 @@
 "single-channel-R5ToneEot-b-0"
 ],
 "a line that is there": [
-2266,
+2303,
 0,
 "pair-01-a-0"
 ],
 "an empty line: the first line that has a code": [
-98,
+192,
 0,
 "wanted-08-alias-35"
 ],
@@ -2244,12 +2272,12 @@
 "single-channel-R5toneBot-b-0"
 ],
 "a line that is there": [
-2262,
+2300,
 0,
 "pair-01-a-0"
 ],
 "an empty line: the first line that has a code": [
-101,
+194,
 0,
 "wanted-08-alias-35"
 ],
@@ -2261,7 +2289,7 @@
 },
 "Channel: Radio ID": {
 "as the cell of the export": [
-3081,
+3212,
 0,
 "pair-01-a-0"
 ]
@@ -2275,35 +2303,35 @@
 },
 "Channel: Ranging": {
 "as the cell of the export": [
-3081,
+3212,
 0,
 "pair-01-a-0"
 ]
 },
 "Channel: Receive Frequency": {
 "as the cell of the export": [
-3081,
+3212,
 0,
 "pair-01-a-0"
 ]
 },
 "Channel: Receive Group List": {
 "as the cell of the export": [
-3081,
+3212,
 0,
 "pair-01-a-0"
 ]
 },
 "Channel: Reverse": {
 "as the cell of the export": [
-3081,
+3212,
 0,
 "pair-01-a-0"
 ]
 },
 "Channel: SMS Confirmation": {
 "as the cell of the export": [
-3081,
+3212,
 0,
 "pair-01-a-0"
 ]
@@ -2317,7 +2345,7 @@
 },
 "Channel: Scan List": {
 "as the cell of the export": [
-3081,
+3212,
 0,
 "pair-01-a-0"
 ]
@@ -2331,28 +2359,28 @@
 },
 "Channel: Send Talker Alias": {
 "as the cell of the export": [
-3081,
+3212,
 0,
 "pair-01-a-0"
 ]
 },
 "Channel: Slot": {
 "as the cell of the export": [
-3081,
+3212,
 0,
 "pair-01-a-0"
 ]
 },
 "Channel: Squelch Mode": {
 "A+D TX A, CTC/DCS&Optional Signal, with a tone in Decode (Reverse Off), without a signal": [
-17,
+18,
 0,
-"wanted3-02-ad12-encode-first-009"
+"rehearsal3-edited-02-first-023"
 ],
 "A+D TX A, CTC/DCS&Optional Signal, with a tone in Encode (Reverse On), without a signal": [
-14,
+15,
 0,
-"wanted3-02-ad12-both-first-008"
+"rehearsal3-long-01-first-007"
 ],
 "A+D TX A, CTC/DCS&Optional Signal, without a tone in Decode (Reverse Off), without a signal": [
 17,
@@ -2365,14 +2393,14 @@
 "wanted3-02-ad25-reverse-first-008"
 ],
 "A+D TX A, CTC/DCS|Optional Signal, with a tone in Decode (Reverse Off), without a signal": [
-16,
+18,
 0,
-"wanted3-02-ad12-encode-first-011"
+"rehearsal3-edited-01-first-037"
 ],
 "A+D TX A, CTC/DCS|Optional Signal, with a tone in Encode (Reverse On), without a signal": [
-16,
+21,
 0,
-"wanted3-02-ad12-both-first-010"
+"rehearsal3-edited-02-first-030"
 ],
 "A+D TX A, CTC/DCS|Optional Signal, without a tone in Decode (Reverse Off), without a signal": [
 16,
@@ -2380,42 +2408,42 @@
 "wanted3-02-ad12-encode-first-010"
 ],
 "A+D TX A, CTC/DCS|Optional Signal, without a tone in Encode (Reverse On), without a signal": [
-8,
+10,
 0,
-"wanted3-02-ad25-reverse-first-010"
+"rehearsal3-long-02-first-011"
 ],
 "A+D TX A, CTCSS/DCS, with a tone in Decode (Reverse Off), without a signal": [
-31,
+33,
 0,
 "random-03-30"
 ],
 "A+D TX A, CTCSS/DCS, with a tone in Encode (Reverse On), without a signal": [
-21,
+23,
 0,
 "random-01-32"
 ],
 "A+D TX A, CTCSS/DCS, without a tone in Decode (Reverse Off), without a signal": [
-16,
+17,
 0,
-"wanted3-02-ad12-encode-first-004"
+"rehearsal3-edited-02-first-037"
 ],
 "A+D TX A, CTCSS/DCS, without a tone in Encode (Reverse On), without a signal": [
-8,
+10,
 0,
-"wanted3-02-ad25-reverse-first-004"
+"rehearsal3-edited-01-first-030"
 ],
 "A+D TX A, Carrier, with a tone in Decode (Reverse Off), without a signal": [
-30,
+33,
 0,
 "edited-03-12"
 ],
 "A+D TX A, Carrier, with a tone in Encode (Reverse On), without a signal": [
-19,
+20,
 0,
 "random-02-30"
 ],
 "A+D TX A, Carrier, without a tone in Decode (Reverse Off), without a signal": [
-135,
+136,
 0,
 "pair-02-a-0"
 ],
@@ -2425,27 +2453,27 @@
 "random-08-32"
 ],
 "A+D TX A, Optional Signal, with a tone in Decode (Reverse Off), without a signal": [
-17,
+19,
 0,
 "edited-04-12"
 ],
 "A+D TX A, Optional Signal, with a tone in Encode (Reverse On), without a signal": [
-19,
+22,
 0,
-"wanted3-02-ad12-both-first-006"
+"rehearsal3-edited-02-first-033"
 ],
 "A+D TX A, Optional Signal, without a tone in Decode (Reverse Off), without a signal": [
-15,
+17,
 0,
-"wanted3-02-ad12-encode-first-006"
+"rehearsal3-edited-02-first-034"
 ],
 "A+D TX A, Optional Signal, without a tone in Encode (Reverse On), without a signal": [
-8,
+9,
 0,
-"wanted3-02-ad25-reverse-first-006"
+"rehearsal3-random-02-first-118"
 ],
 "A-Analog, CTC/DCS&Optional Signal, with a tone in Decode (Reverse Off), with a signal": [
-14,
+16,
 0,
 "random-05-31"
 ],
@@ -2455,7 +2483,7 @@
 "wanted3-02-an12-encode-first-009"
 ],
 "A-Analog, CTC/DCS&Optional Signal, with a tone in Encode (Reverse On), with a signal": [
-21,
+24,
 0,
 "random-19-31"
 ],
@@ -2465,9 +2493,9 @@
 "edited-07-12"
 ],
 "A-Analog, CTC/DCS&Optional Signal, without a tone in Decode (Reverse Off), with a signal": [
-10,
+11,
 0,
-"wanted3-02-an12-encode-first-018"
+"rehearsal3-long-01-first-021"
 ],
 "A-Analog, CTC/DCS&Optional Signal, without a tone in Decode (Reverse Off), without a signal": [
 4,
@@ -2485,7 +2513,7 @@
 "wanted3-02-an25-reverse-first-008"
 ],
 "A-Analog, CTC/DCS|Optional Signal, with a tone in Decode (Reverse Off), with a signal": [
-26,
+32,
 0,
 "edited-06-1"
 ],
@@ -2495,19 +2523,19 @@
 "wanted3-02-an12-encode-first-011"
 ],
 "A-Analog, CTC/DCS|Optional Signal, with a tone in Encode (Reverse On), with a signal": [
-17,
+19,
 0,
 "random-11-31"
 ],
 "A-Analog, CTC/DCS|Optional Signal, with a tone in Encode (Reverse On), without a signal": [
-4,
+5,
 0,
-"wanted3-02-an12-both-first-010"
+"rehearsal3-long-02-first-018"
 ],
 "A-Analog, CTC/DCS|Optional Signal, without a tone in Decode (Reverse Off), with a signal": [
-13,
+14,
 0,
-"wanted3-02-an12-encode-first-020"
+"rehearsal3-edited-02-first-042"
 ],
 "A-Analog, CTC/DCS|Optional Signal, without a tone in Decode (Reverse Off), without a signal": [
 4,
@@ -2515,9 +2543,9 @@
 "wanted3-02-an12-encode-first-010"
 ],
 "A-Analog, CTC/DCS|Optional Signal, without a tone in Encode (Reverse On), with a signal": [
-6,
+7,
 0,
-"wanted3-02-an25-reverse-first-020"
+"rehearsal3-random-01-first-123"
 ],
 "A-Analog, CTC/DCS|Optional Signal, without a tone in Encode (Reverse On), without a signal": [
 2,
@@ -2540,7 +2568,7 @@
 "edited-08-1"
 ],
 "A-Analog, CTCSS/DCS, with a tone in Encode (Reverse On), without a signal": [
-24,
+26,
 0,
 "pair-19-a-0"
 ],
@@ -2555,9 +2583,9 @@
 "tick-07-look-018-0"
 ],
 "A-Analog, CTCSS/DCS, without a tone in Encode (Reverse On), with a signal": [
-6,
+7,
 0,
-"wanted3-02-an25-reverse-first-014"
+"rehearsal3-edited-01-first-035"
 ],
 "A-Analog, CTCSS/DCS, without a tone in Encode (Reverse On), without a signal": [
 2,
@@ -2570,12 +2598,12 @@
 "random-03-31"
 ],
 "A-Analog, Carrier, with a tone in Decode (Reverse Off), without a signal": [
-37,
+38,
 0,
 "pair-20-a-then-b-0"
 ],
 "A-Analog, Carrier, with a tone in Encode (Reverse On), with a signal": [
-18,
+20,
 0,
 "random-06-31"
 ],
@@ -2595,34 +2623,34 @@
 "pair-01-a-0"
 ],
 "A-Analog, Carrier, without a tone in Encode (Reverse On), with a signal": [
-9,
+11,
 0,
 "random-05-30"
 ],
 "A-Analog, Carrier, without a tone in Encode (Reverse On), without a signal": [
-30,
+31,
 0,
 "single-channel-Reverse-a-0"
 ],
 "A-Analog, Optional Signal, with a tone in Decode (Reverse Off), with a signal": [
-23,
+25,
 0,
 "random-01-31"
 ],
 "A-Analog, Optional Signal, with a tone in Decode (Reverse Off), without a signal": [
-5,
+6,
 0,
-"wanted3-02-an12-encode-first-007"
+"rehearsal3-edited-02-first-029"
 ],
 "A-Analog, Optional Signal, with a tone in Encode (Reverse On), with a signal": [
-31,
+32,
 0,
 "random-07-31"
 ],
 "A-Analog, Optional Signal, with a tone in Encode (Reverse On), without a signal": [
-3,
+5,
 0,
-"wanted3-02-an12-both-first-006"
+"rehearsal3-edited-01-first-023"
 ],
 "A-Analog, Optional Signal, without a tone in Decode (Reverse Off), with a signal": [
 13,
@@ -2635,7 +2663,7 @@
 "wanted3-02-an12-encode-first-006"
 ],
 "A-Analog, Optional Signal, without a tone in Encode (Reverse On), with a signal": [
-7,
+8,
 0,
 "wanted-08-c-36"
 ],
@@ -2645,39 +2673,39 @@
 "wanted3-02-an25-reverse-first-006"
 ],
 "D+A TX D, CTC/DCS&Optional Signal, with a tone in Decode (Reverse Off), without a signal": [
-15,
+17,
 0,
-"wanted3-02-da12-plain-first-009"
+"rehearsal3-edited-02-first-028"
 ],
 "D+A TX D, CTC/DCS&Optional Signal, with a tone in Encode (Reverse On), without a signal": [
-17,
+18,
 0,
-"wanted3-02-da12-random-first-018"
+"rehearsal3-edited-02-first-038"
 ],
 "D+A TX D, CTC/DCS&Optional Signal, without a tone in Decode (Reverse Off), without a signal": [
-16,
-0,
-"wanted3-02-da12-plain-first-008"
-],
-"D+A TX D, CTC/DCS&Optional Signal, without a tone in Encode (Reverse On), without a signal": [
-8,
-0,
-"wanted3-02-da12-reverse-first-008"
-],
-"D+A TX D, CTC/DCS|Optional Signal, with a tone in Decode (Reverse Off), without a signal": [
 17,
 0,
-"wanted3-02-da12-plain-first-011"
+"rehearsal3-long-01-first-008"
+],
+"D+A TX D, CTC/DCS&Optional Signal, without a tone in Encode (Reverse On), without a signal": [
+10,
+0,
+"rehearsal3-long-01-first-014"
+],
+"D+A TX D, CTC/DCS|Optional Signal, with a tone in Decode (Reverse Off), without a signal": [
+18,
+0,
+"rehearsal3-long-02-first-012"
 ],
 "D+A TX D, CTC/DCS|Optional Signal, with a tone in Encode (Reverse On), without a signal": [
-16,
+21,
 0,
-"wanted3-02-da12-random-first-011"
+"rehearsal3-long-01-first-003"
 ],
 "D+A TX D, CTC/DCS|Optional Signal, without a tone in Decode (Reverse Off), without a signal": [
-15,
+16,
 0,
-"wanted3-02-da12-plain-first-010"
+"rehearsal3-long-02-first-005"
 ],
 "D+A TX D, CTC/DCS|Optional Signal, without a tone in Encode (Reverse On), without a signal": [
 8,
@@ -2685,12 +2713,12 @@
 "wanted3-02-da12-reverse-first-010"
 ],
 "D+A TX D, CTCSS/DCS, with a tone in Decode (Reverse Off), without a signal": [
-19,
+23,
 0,
 "random-15-32"
 ],
 "D+A TX D, CTCSS/DCS, with a tone in Encode (Reverse On), without a signal": [
-22,
+26,
 0,
 "edited-08-12"
 ],
@@ -2700,17 +2728,17 @@
 "wanted3-02-da12-plain-first-004"
 ],
 "D+A TX D, CTCSS/DCS, without a tone in Encode (Reverse On), without a signal": [
-8,
+10,
 0,
-"wanted3-02-da12-reverse-first-004"
+"rehearsal3-random-01-first-124"
 ],
 "D+A TX D, Carrier, with a tone in Decode (Reverse Off), without a signal": [
-35,
+36,
 0,
 "edited-06-12"
 ],
 "D+A TX D, Carrier, with a tone in Encode (Reverse On), without a signal": [
-15,
+19,
 0,
 "edited-10-12"
 ],
@@ -2725,19 +2753,19 @@
 "tick-07-look-010-0"
 ],
 "D+A TX D, Optional Signal, with a tone in Decode (Reverse Off), without a signal": [
-14,
-0,
-"wanted3-02-da12-plain-first-007"
-],
-"D+A TX D, Optional Signal, with a tone in Encode (Reverse On), without a signal": [
-18,
-0,
-"wanted3-02-da12-random-first-006"
-],
-"D+A TX D, Optional Signal, without a tone in Decode (Reverse Off), without a signal": [
 16,
 0,
-"wanted3-02-da12-plain-first-006"
+"rehearsal3-long-02-first-017"
+],
+"D+A TX D, Optional Signal, with a tone in Encode (Reverse On), without a signal": [
+21,
+0,
+"rehearsal3-edited-01-first-025"
+],
+"D+A TX D, Optional Signal, without a tone in Decode (Reverse Off), without a signal": [
+17,
+0,
+"rehearsal3-long-02-first-009"
 ],
 "D+A TX D, Optional Signal, without a tone in Encode (Reverse On), without a signal": [
 8,
@@ -2745,7 +2773,7 @@
 "wanted3-02-da12-reverse-first-006"
 ],
 "D-Digital, CTC/DCS&Optional Signal, with a tone in Decode (Reverse Off), with a signal": [
-27,
+28,
 0,
 "random-13-30"
 ],
@@ -2755,7 +2783,7 @@
 "wanted3-02-di12-plain-first-009"
 ],
 "D-Digital, CTC/DCS&Optional Signal, with a tone in Encode (Reverse On), with a signal": [
-9,
+11,
 0,
 "edited-11-12"
 ],
@@ -2765,9 +2793,9 @@
 "random-20-30"
 ],
 "D-Digital, CTC/DCS&Optional Signal, without a tone in Decode (Reverse Off), with a signal": [
-14,
+16,
 0,
-"wanted3-02-di12-plain-first-018"
+"rehearsal3-edited-02-first-036"
 ],
 "D-Digital, CTC/DCS&Optional Signal, without a tone in Decode (Reverse Off), without a signal": [
 4,
@@ -2775,9 +2803,9 @@
 "wanted3-02-di12-plain-first-008"
 ],
 "D-Digital, CTC/DCS&Optional Signal, without a tone in Encode (Reverse On), with a signal": [
-6,
+8,
 0,
-"wanted3-02-di12-reverse-first-018"
+"rehearsal3-edited-01-first-032"
 ],
 "D-Digital, CTC/DCS&Optional Signal, without a tone in Encode (Reverse On), without a signal": [
 2,
@@ -2785,24 +2813,24 @@
 "wanted3-02-di12-reverse-first-008"
 ],
 "D-Digital, CTC/DCS|Optional Signal, with a tone in Decode (Reverse Off), with a signal": [
-14,
+18,
 0,
 "random-24-30"
 ],
 "D-Digital, CTC/DCS|Optional Signal, with a tone in Decode (Reverse Off), without a signal": [
-5,
+7,
 0,
 "random-06-30"
 ],
 "D-Digital, CTC/DCS|Optional Signal, with a tone in Encode (Reverse On), with a signal": [
-15,
+16,
 0,
 "random-04-32"
 ],
 "D-Digital, CTC/DCS|Optional Signal, with a tone in Encode (Reverse On), without a signal": [
-5,
+6,
 0,
-"wanted3-02-di12-random-first-011"
+"rehearsal3-edited-01-first-021"
 ],
 "D-Digital, CTC/DCS|Optional Signal, without a tone in Decode (Reverse Off), with a signal": [
 9,
@@ -2825,29 +2853,29 @@
 "wanted3-02-di12-reverse-first-010"
 ],
 "D-Digital, CTCSS/DCS, with a tone in Decode (Reverse Off), with a signal": [
-16,
+17,
 0,
 "edited-02-12"
 ],
 "D-Digital, CTCSS/DCS, with a tone in Decode (Reverse Off), without a signal": [
-7,
+8,
 0,
 "random-11-32"
 ],
 "D-Digital, CTCSS/DCS, with a tone in Encode (Reverse On), with a signal": [
-13,
+16,
 0,
-"wanted3-02-di12-random-first-014"
+"rehearsal3-edited-02-first-027"
 ],
 "D-Digital, CTCSS/DCS, with a tone in Encode (Reverse On), without a signal": [
-4,
+5,
 0,
-"wanted3-02-di25-both-first-004"
+"rehearsal3-long-01-first-004"
 ],
 "D-Digital, CTCSS/DCS, without a tone in Decode (Reverse Off), with a signal": [
-12,
+13,
 0,
-"wanted3-02-di12-plain-first-014"
+"rehearsal3-long-01-first-019"
 ],
 "D-Digital, CTCSS/DCS, without a tone in Decode (Reverse Off), without a signal": [
 4,
@@ -2855,9 +2883,9 @@
 "wanted3-02-di12-plain-first-004"
 ],
 "D-Digital, CTCSS/DCS, without a tone in Encode (Reverse On), with a signal": [
-6,
+7,
 0,
-"wanted3-02-di12-reverse-first-014"
+"rehearsal3-long-02-first-002"
 ],
 "D-Digital, CTCSS/DCS, without a tone in Encode (Reverse On), without a signal": [
 2,
@@ -2865,9 +2893,9 @@
 "wanted3-02-di12-reverse-first-004"
 ],
 "D-Digital, Carrier, with a tone in Decode (Reverse Off), with a signal": [
-12,
+15,
 0,
-"wanted3-02-di12-plain-first-013"
+"rehearsal3-edited-01-first-024"
 ],
 "D-Digital, Carrier, with a tone in Decode (Reverse Off), without a signal": [
 19,
@@ -2875,9 +2903,9 @@
 "tick-01-d-look-007-0"
 ],
 "D-Digital, Carrier, with a tone in Encode (Reverse On), with a signal": [
-13,
+16,
 0,
-"wanted3-02-di12-random-first-013"
+"rehearsal3-edited-01-first-009"
 ],
 "D-Digital, Carrier, with a tone in Encode (Reverse On), without a signal": [
 8,
@@ -2905,7 +2933,7 @@
 "tick-07-look-004-0"
 ],
 "D-Digital, Optional Signal, with a tone in Decode (Reverse Off), with a signal": [
-25,
+26,
 0,
 "wanted-08-amateur-35"
 ],
@@ -2915,9 +2943,9 @@
 "wanted3-02-di12-plain-first-007"
 ],
 "D-Digital, Optional Signal, with a tone in Encode (Reverse On), with a signal": [
-9,
+10,
 0,
-"wanted3-02-di12-random-first-017"
+"rehearsal3-long-02-first-021"
 ],
 "D-Digital, Optional Signal, with a tone in Encode (Reverse On), without a signal": [
 4,
@@ -2935,9 +2963,9 @@
 "wanted3-02-di12-plain-first-006"
 ],
 "D-Digital, Optional Signal, without a tone in Encode (Reverse On), with a signal": [
-6,
+8,
 0,
-"wanted3-02-di12-reverse-first-016"
+"rehearsal3-edited-01-first-038"
 ],
 "D-Digital, Optional Signal, without a tone in Encode (Reverse On), without a signal": [
 2,
@@ -2947,7 +2975,7 @@
 },
 "Channel: TDMA Adaptive": {
 "as the cell of the export": [
-3081,
+3212,
 0,
 "pair-01-a-0"
 ]
@@ -2961,76 +2989,76 @@
 },
 "Channel: Talk Around(Simplex)": {
 "Talk Around(Simplex) Off, Reverse Off": [
-1845,
+1868,
 0,
 "pair-01-a-0"
 ],
 "Talk Around(Simplex) Off, Reverse On": [
-508,
+544,
 0,
 "pair-19-a-0"
 ],
 "Talk Around(Simplex) On, Reverse Off": [
-599,
+633,
 0,
 "pair-12-a-0"
 ],
 "Talk Around(Simplex) On, Reverse On": [
-127,
+165,
 0,
-"tick-07-look-001-0"
+"rehearsal3-edited-01-first-022"
 ]
 },
 "Channel: Transmit Frequency": {
 "as the cell of the export": [
-3081,
+3212,
 0,
 "pair-01-a-0"
 ]
 },
 "Channel: Transmit Power": {
 "as the cell of the export": [
-3081,
+3212,
 0,
 "pair-01-a-0"
 ]
 },
 "Channel: Work Alone": {
 "as the cell of the export": [
-3081,
+3212,
 0,
 "pair-01-a-0"
 ]
 },
 "Contact/Talk Groups: Call Alert": {
 "Group Call, Online Alert": [
-43,
+44,
 0,
 "edited-08-3"
 ],
 "as the cell of the export": [
-263,
+268,
 0,
 "pair-39-a-0"
 ]
 },
 "Contact/Talk Groups: Call Type": {
 "as the cell of the export": [
-306,
+312,
 0,
 "pair-39-a-0"
 ]
 },
 "Contact/Talk Groups: Name": {
 "as the cell of the export": [
-306,
+312,
 0,
 "pair-39-a-0"
 ]
 },
 "Contact/Talk Groups: TG/DMR ID": {
 "as the cell of the export": [
-306,
+312,
 0,
 "pair-39-a-0"
 ]
@@ -3273,68 +3301,68 @@
 "edited-02-0"
 ],
 "Group Call, Online Alert": [
-37,
+40,
 0,
 "random-11-71"
 ],
 "as the cell of the export": [
-417,
+429,
 0,
 "edited-06-2"
 ]
 },
 "Digital Contact List 1: Call Type": {
 "as the cell of the export": [
-463,
+478,
 0,
 "edited-06-2"
 ]
 },
 "Digital Contact List 1: City": {
 "as the cell of the export": [
-466,
+481,
 0,
 "edited-02-0"
 ]
 },
 "Digital Contact List 1: Country": {
 "as the cell of the export": [
-466,
+481,
 0,
 "edited-02-0"
 ]
 },
 "Digital Contact List 1: Name": {
 "as the cell of the export": [
-466,
+481,
 0,
 "edited-02-0"
 ]
 },
 "Digital Contact List 1: Remarks": {
 "as the cell of the export": [
-466,
+481,
 0,
 "edited-02-0"
 ]
 },
 "Digital Contact List 1: Repeater Number": {
 "as the cell of the export": [
-466,
+481,
 0,
 "edited-02-0"
 ]
 },
 "Digital Contact List 1: State/Prov": {
 "as the cell of the export": [
-466,
+481,
 0,
 "edited-02-0"
 ]
 },
 "Digital Contact List 1: TG/DMR ID": {
 "as the cell of the export": [
-463,
+478,
 0,
 "edited-06-2"
 ]
@@ -3607,209 +3635,209 @@
 },
 "FM: Frequency[MHz]": {
 "as the cell of the export": [
-243,
+250,
 0,
 "edited-04-1"
 ]
 },
 "FM: Scan": {
 "as the cell of the export": [
-243,
+250,
 0,
 "edited-04-1"
 ]
 },
 "GPS Roaming, tab ddd.ddddd: East or West": {
 "as the cell of the export": [
-242,
+247,
 0,
 "edited-02-10"
 ]
 },
 "GPS Roaming, tab ddd.ddddd: Latitude Degree": {
 "as the cell of the export": [
-242,
+247,
 0,
 "edited-02-10"
 ]
 },
 "GPS Roaming, tab ddd.ddddd: Longtitude Degree": {
 "as the cell of the export": [
-242,
+247,
 0,
 "edited-02-10"
 ]
 },
 "GPS Roaming, tab ddd.ddddd: North or South": {
 "as the cell of the export": [
-242,
+247,
 0,
 "edited-02-10"
 ]
 },
 "GPS Roaming: East or West": {
 "as the cell of the export": [
-512,
+517,
 0,
 "edited-08-8"
 ]
 },
 "GPS Roaming: Latitude Degree": {
 "as the cell of the export": [
-512,
+517,
 0,
 "edited-08-8"
 ]
 },
 "GPS Roaming: Latitude Minute": {
 "as the cell of the export": [
-512,
+517,
 0,
 "edited-08-8"
 ]
 },
 "GPS Roaming: Longtitude Degree": {
 "as the cell of the export": [
-512,
+517,
 0,
 "edited-08-8"
 ]
 },
 "GPS Roaming: Longtitude Minute": {
 "as the cell of the export": [
-512,
+517,
 0,
 "edited-08-8"
 ]
 },
 "GPS Roaming: North or South": {
 "as the cell of the export": [
-512,
+517,
 0,
 "edited-08-8"
 ]
 },
 "GPS Roaming: OnOff": {
 "as the cell of the export": [
-512,
+517,
 0,
 "edited-08-8"
 ]
 },
 "GPS Roaming: Radius": {
 "feet": [
-103,
+105,
 0,
 "random-07-54"
 ],
 "metres": [
-409,
+412,
 0,
 "edited-08-8"
 ]
 },
 "GPS Roaming: Zone": {
 "a zone that is not there: nothing": [
-43,
+47,
 0,
 "random-11-56"
 ],
 "a zone that is there": [
-469,
+470,
 0,
 "edited-08-8"
 ]
 },
 "GPS/Ranging: Distance Unit": {
 "nobody set it: as in the baseline": [
-375,
+377,
 0,
 "pair-25-a-0"
 ]
 },
 "GPS/Ranging: GPS": {
 "nobody set it: as in the baseline": [
-341,
+342,
 0,
 "pair-25-b-0"
 ]
 },
 "GPS/Ranging: GPS Mode": {
 "nobody set it: as in the baseline": [
-355,
+357,
 0,
 "pair-25-a-0"
 ]
 },
 "GPS/Ranging: GPS Roaming": {
 "nobody set it: as in the baseline": [
-427,
+429,
 0,
 "pair-25-a-0"
 ]
 },
 "GPS/Ranging: GPS Template Information": {
 "nobody set it: as in the baseline": [
-355,
+357,
 0,
 "pair-25-a-0"
 ]
 },
 "GPS/Ranging: GPS Template Text": {
 "nobody set it: as in the baseline": [
-388,
+390,
 0,
 "pair-25-a-0"
 ]
 },
 "GPS/Ranging: Get GPS Positioning": {
 "nobody set it: as in the baseline": [
-375,
+377,
 0,
 "pair-25-a-0"
 ]
 },
 "GPS/Ranging: Ranging Interval[s]": {
 "nobody set it: as in the baseline": [
-179,
+181,
 0,
 "pair-25-a-0"
 ]
 },
 "GPS/Ranging: Time Zone": {
 "nobody set it: as in the baseline": [
-375,
+377,
 0,
 "pair-25-a-0"
 ]
 },
 "Hot Key: Call Object": {
 "as the cell of the export": [
-3504,
+3576,
 0,
 "random-03-table-0"
 ]
 },
 "Hot Key: Call Type": {
 "as the cell of the export": [
-3504,
+3576,
 0,
 "random-03-table-0"
 ]
 },
 "Hot Key: Content": {
 "0": [
-3486,
+3549,
 0,
 "random-03-table-0"
 ],
 "Hot Text": [
-9,
+14,
 0,
 "cell-hotkey-content-2-40-1-table-0"
 ],
 "State Information": [
-9,
+13,
 0,
 "cell-hotkey-content-4-40-1-table-0"
 ]
@@ -3821,21 +3849,21 @@
 "wanted-03-contact-a-keys-0"
 ],
 "as the cell of the export": [
-3502,
+3574,
 0,
 "random-03-table-0"
 ]
 },
 "Hot Key: Menu": {
 "as the cell of the export": [
-3504,
+3576,
 0,
 "random-03-table-0"
 ]
 },
 "Hot Key: Mode": {
 "as the cell of the export": [
-3504,
+3576,
 0,
 "random-03-table-0"
 ]
@@ -4192,14 +4220,14 @@
 },
 "Power-on: Power-on Display, line 1": {
 "nobody set it: as in the baseline": [
-158,
+160,
 0,
 "pair-24-a-0"
 ]
 },
 "Power-on: Power-on Display, line 2": {
 "nobody set it: as in the baseline": [
-158,
+160,
 0,
 "pair-24-a-0"
 ]
@@ -4255,70 +4283,70 @@
 },
 "Prefabricated SMS: Content": {
 "as the cell of the export": [
-205,
+212,
 0,
 "edited-02-6"
 ]
 },
 "Radio ID List: Radio ID": {
 "as the cell of the export": [
-211,
+217,
 0,
 "edited-12-4"
 ]
 },
 "Radio ID List: Radio ID Name": {
 "as the cell of the export": [
-211,
+217,
 0,
 "edited-12-4"
 ]
 },
 "Receive Group Call List: Receive Group Name": {
 "as the cell of the export": [
-203,
+211,
 0,
 "random-03-45"
 ]
 },
 "Roaming Channel: Color Code": {
 "as the cell of the export": [
-278,
+286,
 0,
 "edited-04-2"
 ]
 },
 "Roaming Channel: Name": {
 "as the cell of the export": [
-278,
+286,
 0,
 "edited-04-2"
 ]
 },
 "Roaming Channel: Receive Frequency": {
 "as the cell of the export": [
-278,
+286,
 0,
 "edited-04-2"
 ]
 },
 "Roaming Channel: Slot": {
 "as the cell of the export": [
-278,
+286,
 0,
 "edited-04-2"
 ]
 },
 "Roaming Channel: Transmit Frequency": {
 "as the cell of the export": [
-278,
+286,
 0,
 "edited-04-2"
 ]
 },
 "Roaming Zone: Roaming Zone Name": {
 "as the cell of the export": [
-215,
+222,
 0,
 "edited-02-9"
 ]
@@ -4360,63 +4388,63 @@
 },
 "Scan List: Dropout Delay Time[s]": {
 "as the cell of the export": [
-378,
+384,
 0,
 "pair-37-a-0"
 ]
 },
 "Scan List: Dwell Time[s]": {
 "as the cell of the export": [
-378,
+384,
 0,
 "pair-37-a-0"
 ]
 },
 "Scan List: Look Back Time A[s]": {
 "as the cell of the export": [
-378,
+384,
 0,
 "pair-37-a-0"
 ]
 },
 "Scan List: Look Back Time B[s]": {
 "as the cell of the export": [
-378,
+384,
 0,
 "pair-37-a-0"
 ]
 },
 "Scan List: Priority Channel 1": {
 "as the cell of the export": [
-378,
+384,
 0,
 "pair-37-a-0"
 ]
 },
 "Scan List: Priority Channel 2": {
 "as the cell of the export": [
-378,
+384,
 0,
 "pair-37-a-0"
 ]
 },
 "Scan List: Priority Channel Select": {
 "as the cell of the export": [
-378,
+384,
 0,
 "pair-37-a-0"
 ]
 },
 "Scan List: Revert Channel": {
 "as the cell of the export": [
-378,
+384,
 0,
 "pair-37-a-0"
 ]
 },
 "Scan List: Scan List Name": {
 "as the cell of the export": [
-378,
+384,
 0,
 "pair-37-a-0"
 ]
@@ -4500,7 +4528,7 @@
 },
 "Work Mode: Choose Working Mode": {
 "nobody set it: as in the baseline": [
-87,
+88,
 0,
 "pair-22-a-0"
 ]
@@ -4528,35 +4556,35 @@
 },
 "Work Mode: Main Channel Set": {
 "nobody set it: as in the baseline": [
-87,
+88,
 0,
 "pair-22-b-0"
 ]
 },
 "Work Mode: Sub-Channel Mode": {
 "nobody set it: as in the baseline": [
-87,
+88,
 0,
 "pair-22-a-0"
 ]
 },
 "Work Mode: VF/MR(A)": {
 "nobody set it: as in the baseline": [
-159,
+160,
 0,
 "pair-22-a-0"
 ]
 },
 "Work Mode: VF/MR(B)": {
 "nobody set it: as in the baseline": [
-159,
+160,
 0,
 "pair-22-a-0"
 ]
 },
 "Zone: A Channel": {
 "as the cell of the export": [
-305,
+311,
 0,
 "edited-06-4"
 ]
@@ -4568,21 +4596,21 @@
 "wanted2-02-a-after-01"
 ],
 "as the cell of the export": [
-293,
+299,
 0,
 "edited-06-4"
 ]
 },
 "Zone: Zone Hide": {
 "as the cell of the export": [
-305,
+311,
 0,
 "edited-06-4"
 ]
 },
 "Zone: Zone Name": {
 "as the cell of the export": [
-305,
+311,
 0,
 "edited-06-4"
 ]

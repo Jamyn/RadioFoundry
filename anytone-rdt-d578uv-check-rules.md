@@ -26,6 +26,7 @@ All paths may be relative. Both scripts work with three processes, not more; `--
 - Exit code 2 is given before anything is decoded if: an `.rdt` file that the table names is missing or has another SHA-256 than the record; there is an `.rdt` file that the table doesn't name (the two baselines and files with other endings don't matter); the table is damaged or not whole; a value has no second reading, or a third look still has to decide; the layout or the decoder isn't there; the report can't be written.
 - **What is wrong with one sample or one value stops nothing else, and is never passed.** An error in the table (a picture that is missing, a sample that the first script couldn't do), a value with no source, a decoder that crashes, or a process of the check that dies: that sample is not passed, all others are compared, and the last line is `NOT PASSED`. If a place in a picture can't be read by anybody, the check can go on with `--unfinished`; it can't pass then ("The picture can't be read isn't among them: then the check can't be finished, and it isn't passed").
 - **The rehearsal has to meet all of this, as the third set.** For all other open samples "it has to pass on all open samples before" (first plan, which the third takes over in this point) means what the first plan says: every sample is read, and no value is wrong. Values with nothing to compare them with don't stop it there; the report lists them with their number for each field and sample. So does the test. This is for tables that were made with `--older` only.
+- **When the check may run on the third set** (section 25 of the departures; the third plan by itself can't be met here, since it sets no picture aside and wants every open sample to pass). In all open samples together exactly two values are wrong, and no other: Talk Around(Simplex) in line 1 of `random-13` (`first-set`, main, picture `random-13-30`) and in line 3 of `wanted-08-alias` (`main`, picture `wanted-08-alias-37`). Any other wrong value stops it, and so does one of these two that isn't listed. The rehearsal has to pass without any exception, and so has the third set. Nothing is excused in `check.py` or `expect.py`: both pictures count, both values are listed as wrong, and the reports of these two sets end with `NOT PASSED`. `check-test.py` tells at its end whether the condition is met with the decoder that it was given, by sample, line, field and picture. That is a statement about the decoder, so it doesn't change the exit code of the test.
 - For each sample the script first makes, from the table alone, the output that a decoder without a mistake would have, and compares it. If something is wrong there, the table or the script has a mistake, and that is an error of the sample.
 - Two texts are equal if every letter is, spaces and small and capital letters too. A number is compared as the text that the CPS shows. No tolerance (plan: "as exact text or exact number. No tolerance, no trimming and no letter case ignored").
 - A tick is `true` or `false`, never a text.
@@ -45,13 +46,13 @@ All paths may be relative. Both scripts work with three processes, not more; `--
 
 **The picture is the judge.** Rule and picture are compared for every picture when the table is made; the numbers are in `compared-with-pictures.tsv`, for each field and case. If they differ, the picture is the expected value, and the picture, the field and both values are in `picture-and-rule-differ.tsv`. If the decoder, or the format, has the rule and not what the picture shows, that is a wrong value.
 
-If there is no picture, no case that pictures show, and none of the four reasons, nothing says what to expect. Such a value is listed as "no picture, no rule that a picture shows, and no reason of the plan", with its case, and the check isn't passed, unless the decoder says "unknown" under a condition that the format names and the export shows. This isn't a reason of its own: "The list is closed" (third plan, "Values with nothing to compare them with"). None of the four is stretched for it and none is added. Which cases there are is said below, and in `anytone-rdt-d578uv-no-picture.md`.
+If there is no picture, no case that pictures show, and none of the four reasons, nothing says what to expect. Such a value is listed as "no picture, no rule that a picture shows, and no reason of the plan", with its case, and the check isn't passed, unless the decoder says "unknown" under a condition that the format names and the export shows. This isn't a reason of its own: "The list is closed" (third plan, "Values with nothing to compare them with"). None of the four is stretched for it and none is added. Which cases there are is said below, in `anytone-rdt-d578uv-no-picture.md`, and for the rehearsal in `anytone-rdt-d578uv-no-picture-rehearsal3.md`.
 
 What the text about the decoder's output, the layout or the decoder says is no source for any expected value.
 
 ### The open samples and the rules
 
-`check-test.py` makes this comparison with all open samples of the three builds, with those that were added later and with the first set by the procedure for held-back samples. In about 410,000 comparisons two pictures differ from a rule, both in Talk Around(Simplex): `wanted-08-alias-37` and `random-13-30`. They are no first pictures: they were taken after two presses of Tab, and `anytone-rdt-d578uv-tick.md` shows that this takes the tick away. The pictures count all the same: the box is expected without a tick, and the decoder is wrong there if it gives one. The same samples made again, `tick-01-a` and `tick-01-b`, have first pictures, and there the box is ticked. Left out of the comparison are only the fields that change because another field of the same window was set (the value before is no expectation then; the picture is taken as it is):
+`check-test.py` makes this comparison with all open samples of the three builds, with those that were added later, with the first set by the procedure for held-back samples and with the rehearsal by that of the third set. In about 420,000 comparisons two pictures differ from a rule, both in Talk Around(Simplex): `wanted-08-alias-37` and `random-13-30`. They are no first pictures: they were taken after two presses of Tab, and `anytone-rdt-d578uv-tick.md` shows that this takes the tick away. The pictures count all the same: the box is expected without a tick, and the decoder is wrong there if it gives one. The same samples made again, `tick-01-a` and `tick-01-b`, have first pictures, and there the box is ticked. Left out of the comparison are only the fields that change because another field of the same window was set (the value before is no expectation then; the picture is taken as it is):
 
 | field | changes with |
 |---|---|
@@ -66,14 +67,18 @@ What the text about the decoder's output, the layout or the decoder says is no s
 
 The first one (third plan, "Pictures of windows that are opened again"). The record has the list `first_pictures`: file, title, window, tab, line, 5Tone record, and what brought the picture up. The pictures are `<sample>-first-<number>.png`.
 
-- An entry with `opened` begins a window. What follows until the next `opened` belongs to the same opened window and counts for what it shows new: another tab, another 5Tone record, the next page of a table. If it shows a field again and otherwise, the earlier picture counts, and that is in `troubles.tsv`.
+- An entry with `opened` begins a window. What follows until the next `opened` belongs to the same opened window and counts for what it shows new: another tab, another 5Tone record, the next page of a table (`next page`: each further page of a long table is an entry of its own, right behind the page before, with the next number). If it shows a field again and otherwise, the earlier picture counts, and that is in `troubles.tsv`.
 - If the same window and line were opened twice, both are first pictures. If they show different things, no value can agree with both: an error of the sample.
 - **The list and the folder have to be the same.** Each of these is an error of the sample, which is in `errors.tsv` and in the report, and the sample can't pass; its other values are compared all the same: no list, or an empty one; an entry without picture, title, window, line or `after`; a picture in the list and not in the folder; a picture in the folder and not in the list; one named twice; a name of another form; a gap in the numbers, or another order; a title with the number of another line; a file that can't be read; a window that the record says was opened again and that has no first picture; a line of AM Air in the export without a first picture; a window that no open sample has.
 - Pictures that aren't in the list (after Tab, before OK, of lists) are not looked at.
 
 Open samples that were made before have no such list. For them the pictures of `read_again` and `shown` count, and for `tick-*` the first picture of each look at a channel. The records of `wanted3-*` have the list.
 
-No sample was made with all points of the third plan so far. `check-test.py` builds two from open samples, renames their pictures and writes the list, and tries every one of these errors.
+The rehearsal, `rehearsal3-*`, is made with all points of the third plan. `check-test.py` goes through it as through the set. It also builds two samples of this kind from older ones, renames their pictures and writes the list, and tries every one of these errors with them. With copies of the samples of the rehearsal that fill in the table 2Tone, Decode it tries `next page`: with the second page in the list, without it, and with a page that is wrong.
+
+**Optional Setting as it was opened.** This window is photographed when it has just been opened, before a tab is clicked. The list has an entry for this picture with `opened` and without a tab, and the picture counts for what it shows ("This picture is the one that counts for that window", "A picture that counts isn't set aside afterwards, for any reason", third plan). Which of the 17 tabs is in front is taken from the picture alone: the line under the lowest row of tabs is open in one place, and the names of all 16 others are read, each at its own place in one of the three rows. If the line is open nowhere or twice, or a name can't be read, the picture isn't clear, and that is an error of the sample. All fields of that tab are in the table and in the forms, under the name of the tab. If the same tab is clicked in the same opened window, the picture before the click counts. If the window was opened several times, each such picture is a first picture, and they have to agree.
+
+The same is done where the record names the tab: if another one is in front, that is an error. In the pictures of all open samples the two agree.
 
 ### Tables
 
@@ -118,6 +123,7 @@ In these cases the window wasn't opened again and the export has no column for t
 - Every line of the output has as many cells as the export.
 - Members of Zone, ScanList, ReceiveGroupCallList and RoamingZone: the export gives names, for the first three with frequencies or IDs. The output gives line numbers. The number of members has to be equal, and each member, in its order, has to be a line that has this name and these frequencies or this ID. If several lines have them, any of these is right; which of them it is, is listed as `members, number of the line` (reason 4). A member with an empty name in the export names a record that isn't there any more: the output has to give a line that isn't in the list; which one, the CPS doesn't show (reason 4). A name can have the sign `|` in it, which also stands between two names. If the cell can be cut in more than one way, the number of members comes from the frequencies or IDs, and the members have no source; no open sample has such a cell.
 - `5Tone information` always has 16 lines. `2Tone decode`: every line in which the picture shows something.
+- **The table 2Tone, Decode has 16 lines, and a picture shows 12.** A line that no picture that counts shows isn't taken as empty. If the record says that no step set it, it is as in the baseline of the sample, by the rule "nobody set it: as in the baseline"; every seen line of this kind is compared with that rule. If a step set it, or if the record doesn't say which lines were set, nothing says what is there: the place of the line and its four values are listed as having no source, and so is the number of lines in this table. Whatever the decoder gives for such a line is neither right nor wrong. The numbers of the lines that were set come from the record, what was typed there doesn't count. The same goes for 2TONE Decode of a channel whose window wasn't opened, if it depends on such a line.
 - `Encryption Code`, `AES Encryption Code`, `ARC4 Encryption Code`: the lines whose windows were confirmed, or that the filled baseline has.
 - Friend List: its first picture has number, name, DMR ID and callsign of every friend. Compared are the number of friends, their DMR IDs, each as often as it is there, and number, name and callsign if the output gives them. When the table is made, name, ID and callsign are also compared with the line of the export that has this number; a difference is in `troubles.tsv`. The window sorts the friends by name and shows their order in the file nowhere (notes, number 18): the place isn't compared, reason 4.
 - `not_exported` in the output (line 101 of FM and AM Air) isn't compared; the CPS neither shows nor exports it. `notes` of the decoder are counted in the report.
@@ -224,182 +230,182 @@ The cases, and the pictures that show them. The other fields show the cell in ot
 
 | field | case | pictures | one of them |
 |---|---|---|---|
-| AM Air: Name | the name of the export, up to its first byte 0: no line in front is missing, and no line was edited | 268 | `random-03-48` |
-| Channel: 2TONE Decode | 0: the first line | 1,166 | `pair-01-a-0` |
+| AM Air: Name | the name of the export, up to its first byte 0: no line in front is missing, and no line was edited | 364 | `random-03-48` |
+| Channel: 2TONE Decode | 0: the first line | 1,235 | `pair-01-a-0` |
 | Channel: 2TONE Decode | a line that is there | 14 | `single-channel-2TONE_Decode-a-0` |
-| Channel: 2TONE Decode | the list is empty: nothing | 1,865 | `program-only-ok-channel-new-0` |
-| Channel: 2Tone ID | a line that is there | 2,370 | `pair-01-a-0` |
+| Channel: 2TONE Decode | the list is empty: nothing | 1,927 | `program-only-ok-channel-new-0` |
+| Channel: 2Tone ID | a line that is there | 2,501 | `pair-01-a-0` |
 | Channel: 2Tone ID | the list is empty: nothing | 711 | `program-only-ok-channel-new-0` |
-| Channel: 5Tone ID | a line that is there | 2,370 | `pair-01-a-0` |
+| Channel: 5Tone ID | a line that is there | 2,501 | `pair-01-a-0` |
 | Channel: 5Tone ID | the list is empty: nothing | 711 | `program-only-ok-channel-new-0` |
-| Channel: Band Width | A+D TX A, 12.5K | 327 | `pair-02-a-0` |
-| Channel: Band Width | A+D TX A, 25K | 123 | `tick-01-d-look-012-0` |
-| Channel: Band Width | A-Analog | 916 | `pair-01-a-0` |
-| Channel: Band Width | D+A TX D, 12.5K | 287 | `pair-03-a-0` |
-| Channel: Band Width | D+A TX D, 25K | 160 | `wanted3-02-da25-both-first-002` |
-| Channel: Band Width | D-Digital, 12.5K | 1,108 | `pair-01-b-0` |
-| Channel: Band Width | D-Digital, 25K | 160 | `wanted3-02-di25-both-first-002` |
-| Channel: Color Code | 15 with DMR MODE 2 | 3 | `wanted3-02-ad12-random-first-012` |
-| Channel: Color Code | 15 with DMR MODE 3 | 5 | `wanted3-02-ad12-random-first-008` |
+| Channel: Band Width | A+D TX A, 12.5K | 341 | `pair-02-a-0` |
+| Channel: Band Width | A+D TX A, 25K | 140 | `rehearsal3-edited-01-first-029` |
+| Channel: Band Width | A-Analog | 949 | `pair-01-a-0` |
+| Channel: Band Width | D+A TX D, 12.5K | 307 | `pair-03-a-0` |
+| Channel: Band Width | D+A TX D, 25K | 174 | `rehearsal3-edited-01-first-025` |
+| Channel: Band Width | D-Digital, 12.5K | 1,127 | `pair-01-b-0` |
+| Channel: Band Width | D-Digital, 25K | 174 | `rehearsal3-edited-01-first-024` |
+| Channel: Color Code | 15 with DMR MODE 2 | 4 | `rehearsal3-random-01-first-129` |
+| Channel: Color Code | 15 with DMR MODE 3 | 8 | `rehearsal3-edited-01-first-029` |
 | Channel: DMR MODE | 0 with Simplex Off | 153 | `program-only-ok-channel-new-0` |
-| Channel: DMR MODE | 0 with Simplex On | 1,847 | `pair-01-a-0` |
-| Channel: DMR MODE | 1 with Simplex Off | 724 | `edited-02-12` |
-| Channel: DMR MODE | 2 with Simplex On | 164 | `pair-04-a-0` |
-| Channel: DMR MODE | 3 with Simplex On | 193 | `pair-06-a-0` |
-| Channel: DTMF ID | a line that is there | 2,352 | `pair-01-a-0` |
-| Channel: DTMF ID | the list is empty: nothing | 729 | `program-only-ok-channel-new-0` |
-| Channel: Optional Signal | A+D TX A, 2Tone | 73 | `tick-01-d-look-012-0` |
-| Channel: Optional Signal | A+D TX A, 5Tone | 70 | `wanted3-02-ad12-both-first-032` |
-| Channel: Optional Signal | A+D TX A, DTMF | 70 | `wanted3-02-ad12-both-first-012` |
-| Channel: Optional Signal | A+D TX A, Off | 237 | `pair-02-a-0` |
-| Channel: Optional Signal | A-Analog | 916 | `pair-01-a-0` |
-| Channel: Optional Signal | D+A TX D, 2Tone | 70 | `wanted3-02-da12-plain-first-022` |
-| Channel: Optional Signal | D+A TX D, 5Tone | 70 | `wanted3-02-da12-plain-first-032` |
-| Channel: Optional Signal | D+A TX D, DTMF | 70 | `wanted3-02-da12-plain-first-012` |
-| Channel: Optional Signal | D+A TX D, Off | 237 | `pair-03-a-0` |
-| Channel: Optional Signal | D-Digital | 1,268 | `pair-01-b-0` |
+| Channel: DMR MODE | 0 with Simplex On | 1,876 | `pair-01-a-0` |
+| Channel: DMR MODE | 1 with Simplex Off | 752 | `edited-02-12` |
+| Channel: DMR MODE | 2 with Simplex On | 194 | `pair-04-a-0` |
+| Channel: DMR MODE | 3 with Simplex On | 237 | `pair-06-a-0` |
+| Channel: DTMF ID | a line that is there | 2,398 | `pair-01-a-0` |
+| Channel: DTMF ID | the list is empty: nothing | 814 | `program-only-ok-channel-new-0` |
+| Channel: Optional Signal | A+D TX A, 2Tone | 80 | `rehearsal3-edited-02-first-030` |
+| Channel: Optional Signal | A+D TX A, 5Tone | 75 | `rehearsal3-edited-01-first-030` |
+| Channel: Optional Signal | A+D TX A, DTMF | 76 | `rehearsal3-edited-01-first-029` |
+| Channel: Optional Signal | A+D TX A, Off | 250 | `pair-02-a-0` |
+| Channel: Optional Signal | A-Analog | 949 | `pair-01-a-0` |
+| Channel: Optional Signal | D+A TX D, 2Tone | 74 | `rehearsal3-edited-02-first-028` |
+| Channel: Optional Signal | D+A TX D, 5Tone | 78 | `rehearsal3-edited-02-first-024` |
+| Channel: Optional Signal | D+A TX D, DTMF | 83 | `rehearsal3-edited-01-first-025` |
+| Channel: Optional Signal | D+A TX D, Off | 246 | `pair-03-a-0` |
+| Channel: Optional Signal | D-Digital | 1,301 | `pair-01-b-0` |
 | Channel: R5ToneEot | 100 | 6 | `single-channel-R5ToneEot-b-0` |
-| Channel: R5ToneEot | a line that is there | 2,266 | `pair-01-a-0` |
-| Channel: R5ToneEot | an empty line: the first line that has a code | 98 | `wanted-08-alias-35` |
+| Channel: R5ToneEot | a line that is there | 2,303 | `pair-01-a-0` |
+| Channel: R5ToneEot | an empty line: the first line that has a code | 192 | `wanted-08-alias-35` |
 | Channel: R5ToneEot | the list is empty: customize | 711 | `program-only-ok-channel-new-0` |
 | Channel: R5toneBot | 100 | 7 | `single-channel-R5toneBot-b-0` |
-| Channel: R5toneBot | a line that is there | 2,262 | `pair-01-a-0` |
-| Channel: R5toneBot | an empty line: the first line that has a code | 101 | `wanted-08-alias-35` |
+| Channel: R5toneBot | a line that is there | 2,300 | `pair-01-a-0` |
+| Channel: R5toneBot | an empty line: the first line that has a code | 194 | `wanted-08-alias-35` |
 | Channel: R5toneBot | the list is empty: customize | 711 | `program-only-ok-channel-new-0` |
-| Channel: Squelch Mode | A+D TX A, CTC/DCS&Optional Signal, with a tone in Decode (Reverse Off), without a signal | 17 | `wanted3-02-ad12-encode-first-009` |
-| Channel: Squelch Mode | A+D TX A, CTC/DCS&Optional Signal, with a tone in Encode (Reverse On), without a signal | 14 | `wanted3-02-ad12-both-first-008` |
+| Channel: Squelch Mode | A+D TX A, CTC/DCS&Optional Signal, with a tone in Decode (Reverse Off), without a signal | 18 | `rehearsal3-edited-02-first-023` |
+| Channel: Squelch Mode | A+D TX A, CTC/DCS&Optional Signal, with a tone in Encode (Reverse On), without a signal | 15 | `rehearsal3-long-01-first-007` |
 | Channel: Squelch Mode | A+D TX A, CTC/DCS&Optional Signal, without a tone in Decode (Reverse Off), without a signal | 17 | `wanted3-02-ad12-encode-first-008` |
 | Channel: Squelch Mode | A+D TX A, CTC/DCS&Optional Signal, without a tone in Encode (Reverse On), without a signal | 8 | `wanted3-02-ad25-reverse-first-008` |
-| Channel: Squelch Mode | A+D TX A, CTC/DCS\|Optional Signal, with a tone in Decode (Reverse Off), without a signal | 16 | `wanted3-02-ad12-encode-first-011` |
-| Channel: Squelch Mode | A+D TX A, CTC/DCS\|Optional Signal, with a tone in Encode (Reverse On), without a signal | 16 | `wanted3-02-ad12-both-first-010` |
+| Channel: Squelch Mode | A+D TX A, CTC/DCS\|Optional Signal, with a tone in Decode (Reverse Off), without a signal | 18 | `rehearsal3-edited-01-first-037` |
+| Channel: Squelch Mode | A+D TX A, CTC/DCS\|Optional Signal, with a tone in Encode (Reverse On), without a signal | 21 | `rehearsal3-edited-02-first-030` |
 | Channel: Squelch Mode | A+D TX A, CTC/DCS\|Optional Signal, without a tone in Decode (Reverse Off), without a signal | 16 | `wanted3-02-ad12-encode-first-010` |
-| Channel: Squelch Mode | A+D TX A, CTC/DCS\|Optional Signal, without a tone in Encode (Reverse On), without a signal | 8 | `wanted3-02-ad25-reverse-first-010` |
-| Channel: Squelch Mode | A+D TX A, CTCSS/DCS, with a tone in Decode (Reverse Off), without a signal | 31 | `random-03-30` |
-| Channel: Squelch Mode | A+D TX A, CTCSS/DCS, with a tone in Encode (Reverse On), without a signal | 21 | `random-01-32` |
-| Channel: Squelch Mode | A+D TX A, CTCSS/DCS, without a tone in Decode (Reverse Off), without a signal | 16 | `wanted3-02-ad12-encode-first-004` |
-| Channel: Squelch Mode | A+D TX A, CTCSS/DCS, without a tone in Encode (Reverse On), without a signal | 8 | `wanted3-02-ad25-reverse-first-004` |
-| Channel: Squelch Mode | A+D TX A, Carrier, with a tone in Decode (Reverse Off), without a signal | 30 | `edited-03-12` |
-| Channel: Squelch Mode | A+D TX A, Carrier, with a tone in Encode (Reverse On), without a signal | 19 | `random-02-30` |
-| Channel: Squelch Mode | A+D TX A, Carrier, without a tone in Decode (Reverse Off), without a signal | 135 | `pair-02-a-0` |
+| Channel: Squelch Mode | A+D TX A, CTC/DCS\|Optional Signal, without a tone in Encode (Reverse On), without a signal | 10 | `rehearsal3-long-02-first-011` |
+| Channel: Squelch Mode | A+D TX A, CTCSS/DCS, with a tone in Decode (Reverse Off), without a signal | 33 | `random-03-30` |
+| Channel: Squelch Mode | A+D TX A, CTCSS/DCS, with a tone in Encode (Reverse On), without a signal | 23 | `random-01-32` |
+| Channel: Squelch Mode | A+D TX A, CTCSS/DCS, without a tone in Decode (Reverse Off), without a signal | 17 | `rehearsal3-edited-02-first-037` |
+| Channel: Squelch Mode | A+D TX A, CTCSS/DCS, without a tone in Encode (Reverse On), without a signal | 10 | `rehearsal3-edited-01-first-030` |
+| Channel: Squelch Mode | A+D TX A, Carrier, with a tone in Decode (Reverse Off), without a signal | 33 | `edited-03-12` |
+| Channel: Squelch Mode | A+D TX A, Carrier, with a tone in Encode (Reverse On), without a signal | 20 | `random-02-30` |
+| Channel: Squelch Mode | A+D TX A, Carrier, without a tone in Decode (Reverse Off), without a signal | 136 | `pair-02-a-0` |
 | Channel: Squelch Mode | A+D TX A, Carrier, without a tone in Encode (Reverse On), without a signal | 19 | `random-08-32` |
-| Channel: Squelch Mode | A+D TX A, Optional Signal, with a tone in Decode (Reverse Off), without a signal | 17 | `edited-04-12` |
-| Channel: Squelch Mode | A+D TX A, Optional Signal, with a tone in Encode (Reverse On), without a signal | 19 | `wanted3-02-ad12-both-first-006` |
-| Channel: Squelch Mode | A+D TX A, Optional Signal, without a tone in Decode (Reverse Off), without a signal | 15 | `wanted3-02-ad12-encode-first-006` |
-| Channel: Squelch Mode | A+D TX A, Optional Signal, without a tone in Encode (Reverse On), without a signal | 8 | `wanted3-02-ad25-reverse-first-006` |
-| Channel: Squelch Mode | A-Analog, CTC/DCS&Optional Signal, with a tone in Decode (Reverse Off), with a signal | 14 | `random-05-31` |
+| Channel: Squelch Mode | A+D TX A, Optional Signal, with a tone in Decode (Reverse Off), without a signal | 19 | `edited-04-12` |
+| Channel: Squelch Mode | A+D TX A, Optional Signal, with a tone in Encode (Reverse On), without a signal | 22 | `rehearsal3-edited-02-first-033` |
+| Channel: Squelch Mode | A+D TX A, Optional Signal, without a tone in Decode (Reverse Off), without a signal | 17 | `rehearsal3-edited-02-first-034` |
+| Channel: Squelch Mode | A+D TX A, Optional Signal, without a tone in Encode (Reverse On), without a signal | 9 | `rehearsal3-random-02-first-118` |
+| Channel: Squelch Mode | A-Analog, CTC/DCS&Optional Signal, with a tone in Decode (Reverse Off), with a signal | 16 | `random-05-31` |
 | Channel: Squelch Mode | A-Analog, CTC/DCS&Optional Signal, with a tone in Decode (Reverse Off), without a signal | 4 | `wanted3-02-an12-encode-first-009` |
-| Channel: Squelch Mode | A-Analog, CTC/DCS&Optional Signal, with a tone in Encode (Reverse On), with a signal | 21 | `random-19-31` |
+| Channel: Squelch Mode | A-Analog, CTC/DCS&Optional Signal, with a tone in Encode (Reverse On), with a signal | 24 | `random-19-31` |
 | Channel: Squelch Mode | A-Analog, CTC/DCS&Optional Signal, with a tone in Encode (Reverse On), without a signal | 5 | `edited-07-12` |
-| Channel: Squelch Mode | A-Analog, CTC/DCS&Optional Signal, without a tone in Decode (Reverse Off), with a signal | 10 | `wanted3-02-an12-encode-first-018` |
+| Channel: Squelch Mode | A-Analog, CTC/DCS&Optional Signal, without a tone in Decode (Reverse Off), with a signal | 11 | `rehearsal3-long-01-first-021` |
 | Channel: Squelch Mode | A-Analog, CTC/DCS&Optional Signal, without a tone in Decode (Reverse Off), without a signal | 4 | `wanted3-02-an12-encode-first-008` |
 | Channel: Squelch Mode | A-Analog, CTC/DCS&Optional Signal, without a tone in Encode (Reverse On), with a signal | 6 | `wanted3-02-an25-reverse-first-018` |
 | Channel: Squelch Mode | A-Analog, CTC/DCS&Optional Signal, without a tone in Encode (Reverse On), without a signal | 2 | `wanted3-02-an25-reverse-first-008` |
-| Channel: Squelch Mode | A-Analog, CTC/DCS\|Optional Signal, with a tone in Decode (Reverse Off), with a signal | 26 | `edited-06-1` |
+| Channel: Squelch Mode | A-Analog, CTC/DCS\|Optional Signal, with a tone in Decode (Reverse Off), with a signal | 32 | `edited-06-1` |
 | Channel: Squelch Mode | A-Analog, CTC/DCS\|Optional Signal, with a tone in Decode (Reverse Off), without a signal | 4 | `wanted3-02-an12-encode-first-011` |
-| Channel: Squelch Mode | A-Analog, CTC/DCS\|Optional Signal, with a tone in Encode (Reverse On), with a signal | 17 | `random-11-31` |
-| Channel: Squelch Mode | A-Analog, CTC/DCS\|Optional Signal, with a tone in Encode (Reverse On), without a signal | 4 | `wanted3-02-an12-both-first-010` |
-| Channel: Squelch Mode | A-Analog, CTC/DCS\|Optional Signal, without a tone in Decode (Reverse Off), with a signal | 13 | `wanted3-02-an12-encode-first-020` |
+| Channel: Squelch Mode | A-Analog, CTC/DCS\|Optional Signal, with a tone in Encode (Reverse On), with a signal | 19 | `random-11-31` |
+| Channel: Squelch Mode | A-Analog, CTC/DCS\|Optional Signal, with a tone in Encode (Reverse On), without a signal | 5 | `rehearsal3-long-02-first-018` |
+| Channel: Squelch Mode | A-Analog, CTC/DCS\|Optional Signal, without a tone in Decode (Reverse Off), with a signal | 14 | `rehearsal3-edited-02-first-042` |
 | Channel: Squelch Mode | A-Analog, CTC/DCS\|Optional Signal, without a tone in Decode (Reverse Off), without a signal | 4 | `wanted3-02-an12-encode-first-010` |
-| Channel: Squelch Mode | A-Analog, CTC/DCS\|Optional Signal, without a tone in Encode (Reverse On), with a signal | 6 | `wanted3-02-an25-reverse-first-020` |
+| Channel: Squelch Mode | A-Analog, CTC/DCS\|Optional Signal, without a tone in Encode (Reverse On), with a signal | 7 | `rehearsal3-random-01-first-123` |
 | Channel: Squelch Mode | A-Analog, CTC/DCS\|Optional Signal, without a tone in Encode (Reverse On), without a signal | 2 | `wanted3-02-an25-reverse-first-010` |
 | Channel: Squelch Mode | A-Analog, CTCSS/DCS, with a tone in Decode (Reverse Off), with a signal | 113 | `pair-21-a-0` |
 | Channel: Squelch Mode | A-Analog, CTCSS/DCS, with a tone in Decode (Reverse Off), without a signal | 114 | `pair-17-a-0` |
 | Channel: Squelch Mode | A-Analog, CTCSS/DCS, with a tone in Encode (Reverse On), with a signal | 22 | `edited-08-1` |
-| Channel: Squelch Mode | A-Analog, CTCSS/DCS, with a tone in Encode (Reverse On), without a signal | 24 | `pair-19-a-0` |
+| Channel: Squelch Mode | A-Analog, CTCSS/DCS, with a tone in Encode (Reverse On), without a signal | 26 | `pair-19-a-0` |
 | Channel: Squelch Mode | A-Analog, CTCSS/DCS, without a tone in Decode (Reverse Off), with a signal | 12 | `wanted3-02-an12-encode-first-014` |
 | Channel: Squelch Mode | A-Analog, CTCSS/DCS, without a tone in Decode (Reverse Off), without a signal | 8 | `tick-07-look-018-0` |
-| Channel: Squelch Mode | A-Analog, CTCSS/DCS, without a tone in Encode (Reverse On), with a signal | 6 | `wanted3-02-an25-reverse-first-014` |
+| Channel: Squelch Mode | A-Analog, CTCSS/DCS, without a tone in Encode (Reverse On), with a signal | 7 | `rehearsal3-edited-01-first-035` |
 | Channel: Squelch Mode | A-Analog, CTCSS/DCS, without a tone in Encode (Reverse On), without a signal | 2 | `wanted3-02-an25-reverse-first-004` |
 | Channel: Squelch Mode | A-Analog, Carrier, with a tone in Decode (Reverse Off), with a signal | 35 | `random-03-31` |
-| Channel: Squelch Mode | A-Analog, Carrier, with a tone in Decode (Reverse Off), without a signal | 37 | `pair-20-a-then-b-0` |
-| Channel: Squelch Mode | A-Analog, Carrier, with a tone in Encode (Reverse On), with a signal | 18 | `random-06-31` |
+| Channel: Squelch Mode | A-Analog, Carrier, with a tone in Decode (Reverse Off), without a signal | 38 | `pair-20-a-then-b-0` |
+| Channel: Squelch Mode | A-Analog, Carrier, with a tone in Encode (Reverse On), with a signal | 20 | `random-06-31` |
 | Channel: Squelch Mode | A-Analog, Carrier, with a tone in Encode (Reverse On), without a signal | 6 | `wanted-08-b-36` |
 | Channel: Squelch Mode | A-Analog, Carrier, without a tone in Decode (Reverse Off), with a signal | 78 | `random-06-32` |
 | Channel: Squelch Mode | A-Analog, Carrier, without a tone in Decode (Reverse Off), without a signal | 172 | `pair-01-a-0` |
-| Channel: Squelch Mode | A-Analog, Carrier, without a tone in Encode (Reverse On), with a signal | 9 | `random-05-30` |
-| Channel: Squelch Mode | A-Analog, Carrier, without a tone in Encode (Reverse On), without a signal | 30 | `single-channel-Reverse-a-0` |
-| Channel: Squelch Mode | A-Analog, Optional Signal, with a tone in Decode (Reverse Off), with a signal | 23 | `random-01-31` |
-| Channel: Squelch Mode | A-Analog, Optional Signal, with a tone in Decode (Reverse Off), without a signal | 5 | `wanted3-02-an12-encode-first-007` |
-| Channel: Squelch Mode | A-Analog, Optional Signal, with a tone in Encode (Reverse On), with a signal | 31 | `random-07-31` |
-| Channel: Squelch Mode | A-Analog, Optional Signal, with a tone in Encode (Reverse On), without a signal | 3 | `wanted3-02-an12-both-first-006` |
+| Channel: Squelch Mode | A-Analog, Carrier, without a tone in Encode (Reverse On), with a signal | 11 | `random-05-30` |
+| Channel: Squelch Mode | A-Analog, Carrier, without a tone in Encode (Reverse On), without a signal | 31 | `single-channel-Reverse-a-0` |
+| Channel: Squelch Mode | A-Analog, Optional Signal, with a tone in Decode (Reverse Off), with a signal | 25 | `random-01-31` |
+| Channel: Squelch Mode | A-Analog, Optional Signal, with a tone in Decode (Reverse Off), without a signal | 6 | `rehearsal3-edited-02-first-029` |
+| Channel: Squelch Mode | A-Analog, Optional Signal, with a tone in Encode (Reverse On), with a signal | 32 | `random-07-31` |
+| Channel: Squelch Mode | A-Analog, Optional Signal, with a tone in Encode (Reverse On), without a signal | 5 | `rehearsal3-edited-01-first-023` |
 | Channel: Squelch Mode | A-Analog, Optional Signal, without a tone in Decode (Reverse Off), with a signal | 13 | `wanted3-02-an12-encode-first-016` |
 | Channel: Squelch Mode | A-Analog, Optional Signal, without a tone in Decode (Reverse Off), without a signal | 4 | `wanted3-02-an12-encode-first-006` |
-| Channel: Squelch Mode | A-Analog, Optional Signal, without a tone in Encode (Reverse On), with a signal | 7 | `wanted-08-c-36` |
+| Channel: Squelch Mode | A-Analog, Optional Signal, without a tone in Encode (Reverse On), with a signal | 8 | `wanted-08-c-36` |
 | Channel: Squelch Mode | A-Analog, Optional Signal, without a tone in Encode (Reverse On), without a signal | 2 | `wanted3-02-an25-reverse-first-006` |
-| Channel: Squelch Mode | D+A TX D, CTC/DCS&Optional Signal, with a tone in Decode (Reverse Off), without a signal | 15 | `wanted3-02-da12-plain-first-009` |
-| Channel: Squelch Mode | D+A TX D, CTC/DCS&Optional Signal, with a tone in Encode (Reverse On), without a signal | 17 | `wanted3-02-da12-random-first-018` |
-| Channel: Squelch Mode | D+A TX D, CTC/DCS&Optional Signal, without a tone in Decode (Reverse Off), without a signal | 16 | `wanted3-02-da12-plain-first-008` |
-| Channel: Squelch Mode | D+A TX D, CTC/DCS&Optional Signal, without a tone in Encode (Reverse On), without a signal | 8 | `wanted3-02-da12-reverse-first-008` |
-| Channel: Squelch Mode | D+A TX D, CTC/DCS\|Optional Signal, with a tone in Decode (Reverse Off), without a signal | 17 | `wanted3-02-da12-plain-first-011` |
-| Channel: Squelch Mode | D+A TX D, CTC/DCS\|Optional Signal, with a tone in Encode (Reverse On), without a signal | 16 | `wanted3-02-da12-random-first-011` |
-| Channel: Squelch Mode | D+A TX D, CTC/DCS\|Optional Signal, without a tone in Decode (Reverse Off), without a signal | 15 | `wanted3-02-da12-plain-first-010` |
+| Channel: Squelch Mode | D+A TX D, CTC/DCS&Optional Signal, with a tone in Decode (Reverse Off), without a signal | 17 | `rehearsal3-edited-02-first-028` |
+| Channel: Squelch Mode | D+A TX D, CTC/DCS&Optional Signal, with a tone in Encode (Reverse On), without a signal | 18 | `rehearsal3-edited-02-first-038` |
+| Channel: Squelch Mode | D+A TX D, CTC/DCS&Optional Signal, without a tone in Decode (Reverse Off), without a signal | 17 | `rehearsal3-long-01-first-008` |
+| Channel: Squelch Mode | D+A TX D, CTC/DCS&Optional Signal, without a tone in Encode (Reverse On), without a signal | 10 | `rehearsal3-long-01-first-014` |
+| Channel: Squelch Mode | D+A TX D, CTC/DCS\|Optional Signal, with a tone in Decode (Reverse Off), without a signal | 18 | `rehearsal3-long-02-first-012` |
+| Channel: Squelch Mode | D+A TX D, CTC/DCS\|Optional Signal, with a tone in Encode (Reverse On), without a signal | 21 | `rehearsal3-long-01-first-003` |
+| Channel: Squelch Mode | D+A TX D, CTC/DCS\|Optional Signal, without a tone in Decode (Reverse Off), without a signal | 16 | `rehearsal3-long-02-first-005` |
 | Channel: Squelch Mode | D+A TX D, CTC/DCS\|Optional Signal, without a tone in Encode (Reverse On), without a signal | 8 | `wanted3-02-da12-reverse-first-010` |
-| Channel: Squelch Mode | D+A TX D, CTCSS/DCS, with a tone in Decode (Reverse Off), without a signal | 19 | `random-15-32` |
-| Channel: Squelch Mode | D+A TX D, CTCSS/DCS, with a tone in Encode (Reverse On), without a signal | 22 | `edited-08-12` |
+| Channel: Squelch Mode | D+A TX D, CTCSS/DCS, with a tone in Decode (Reverse Off), without a signal | 23 | `random-15-32` |
+| Channel: Squelch Mode | D+A TX D, CTCSS/DCS, with a tone in Encode (Reverse On), without a signal | 26 | `edited-08-12` |
 | Channel: Squelch Mode | D+A TX D, CTCSS/DCS, without a tone in Decode (Reverse Off), without a signal | 16 | `wanted3-02-da12-plain-first-004` |
-| Channel: Squelch Mode | D+A TX D, CTCSS/DCS, without a tone in Encode (Reverse On), without a signal | 8 | `wanted3-02-da12-reverse-first-004` |
-| Channel: Squelch Mode | D+A TX D, Carrier, with a tone in Decode (Reverse Off), without a signal | 35 | `edited-06-12` |
-| Channel: Squelch Mode | D+A TX D, Carrier, with a tone in Encode (Reverse On), without a signal | 15 | `edited-10-12` |
+| Channel: Squelch Mode | D+A TX D, CTCSS/DCS, without a tone in Encode (Reverse On), without a signal | 10 | `rehearsal3-random-01-first-124` |
+| Channel: Squelch Mode | D+A TX D, Carrier, with a tone in Decode (Reverse Off), without a signal | 36 | `edited-06-12` |
+| Channel: Squelch Mode | D+A TX D, Carrier, with a tone in Encode (Reverse On), without a signal | 19 | `edited-10-12` |
 | Channel: Squelch Mode | D+A TX D, Carrier, without a tone in Decode (Reverse Off), without a signal | 147 | `pair-03-a-0` |
 | Channel: Squelch Mode | D+A TX D, Carrier, without a tone in Encode (Reverse On), without a signal | 17 | `tick-07-look-010-0` |
-| Channel: Squelch Mode | D+A TX D, Optional Signal, with a tone in Decode (Reverse Off), without a signal | 14 | `wanted3-02-da12-plain-first-007` |
-| Channel: Squelch Mode | D+A TX D, Optional Signal, with a tone in Encode (Reverse On), without a signal | 18 | `wanted3-02-da12-random-first-006` |
-| Channel: Squelch Mode | D+A TX D, Optional Signal, without a tone in Decode (Reverse Off), without a signal | 16 | `wanted3-02-da12-plain-first-006` |
+| Channel: Squelch Mode | D+A TX D, Optional Signal, with a tone in Decode (Reverse Off), without a signal | 16 | `rehearsal3-long-02-first-017` |
+| Channel: Squelch Mode | D+A TX D, Optional Signal, with a tone in Encode (Reverse On), without a signal | 21 | `rehearsal3-edited-01-first-025` |
+| Channel: Squelch Mode | D+A TX D, Optional Signal, without a tone in Decode (Reverse Off), without a signal | 17 | `rehearsal3-long-02-first-009` |
 | Channel: Squelch Mode | D+A TX D, Optional Signal, without a tone in Encode (Reverse On), without a signal | 8 | `wanted3-02-da12-reverse-first-006` |
-| Channel: Squelch Mode | D-Digital, CTC/DCS&Optional Signal, with a tone in Decode (Reverse Off), with a signal | 27 | `random-13-30` |
+| Channel: Squelch Mode | D-Digital, CTC/DCS&Optional Signal, with a tone in Decode (Reverse Off), with a signal | 28 | `random-13-30` |
 | Channel: Squelch Mode | D-Digital, CTC/DCS&Optional Signal, with a tone in Decode (Reverse Off), without a signal | 4 | `wanted3-02-di12-plain-first-009` |
-| Channel: Squelch Mode | D-Digital, CTC/DCS&Optional Signal, with a tone in Encode (Reverse On), with a signal | 9 | `edited-11-12` |
+| Channel: Squelch Mode | D-Digital, CTC/DCS&Optional Signal, with a tone in Encode (Reverse On), with a signal | 11 | `edited-11-12` |
 | Channel: Squelch Mode | D-Digital, CTC/DCS&Optional Signal, with a tone in Encode (Reverse On), without a signal | 6 | `random-20-30` |
-| Channel: Squelch Mode | D-Digital, CTC/DCS&Optional Signal, without a tone in Decode (Reverse Off), with a signal | 14 | `wanted3-02-di12-plain-first-018` |
+| Channel: Squelch Mode | D-Digital, CTC/DCS&Optional Signal, without a tone in Decode (Reverse Off), with a signal | 16 | `rehearsal3-edited-02-first-036` |
 | Channel: Squelch Mode | D-Digital, CTC/DCS&Optional Signal, without a tone in Decode (Reverse Off), without a signal | 4 | `wanted3-02-di12-plain-first-008` |
-| Channel: Squelch Mode | D-Digital, CTC/DCS&Optional Signal, without a tone in Encode (Reverse On), with a signal | 6 | `wanted3-02-di12-reverse-first-018` |
+| Channel: Squelch Mode | D-Digital, CTC/DCS&Optional Signal, without a tone in Encode (Reverse On), with a signal | 8 | `rehearsal3-edited-01-first-032` |
 | Channel: Squelch Mode | D-Digital, CTC/DCS&Optional Signal, without a tone in Encode (Reverse On), without a signal | 2 | `wanted3-02-di12-reverse-first-008` |
-| Channel: Squelch Mode | D-Digital, CTC/DCS\|Optional Signal, with a tone in Decode (Reverse Off), with a signal | 14 | `random-24-30` |
-| Channel: Squelch Mode | D-Digital, CTC/DCS\|Optional Signal, with a tone in Decode (Reverse Off), without a signal | 5 | `random-06-30` |
-| Channel: Squelch Mode | D-Digital, CTC/DCS\|Optional Signal, with a tone in Encode (Reverse On), with a signal | 15 | `random-04-32` |
-| Channel: Squelch Mode | D-Digital, CTC/DCS\|Optional Signal, with a tone in Encode (Reverse On), without a signal | 5 | `wanted3-02-di12-random-first-011` |
+| Channel: Squelch Mode | D-Digital, CTC/DCS\|Optional Signal, with a tone in Decode (Reverse Off), with a signal | 18 | `random-24-30` |
+| Channel: Squelch Mode | D-Digital, CTC/DCS\|Optional Signal, with a tone in Decode (Reverse Off), without a signal | 7 | `random-06-30` |
+| Channel: Squelch Mode | D-Digital, CTC/DCS\|Optional Signal, with a tone in Encode (Reverse On), with a signal | 16 | `random-04-32` |
+| Channel: Squelch Mode | D-Digital, CTC/DCS\|Optional Signal, with a tone in Encode (Reverse On), without a signal | 6 | `rehearsal3-edited-01-first-021` |
 | Channel: Squelch Mode | D-Digital, CTC/DCS\|Optional Signal, without a tone in Decode (Reverse Off), with a signal | 9 | `wanted3-02-di12-plain-first-020` |
 | Channel: Squelch Mode | D-Digital, CTC/DCS\|Optional Signal, without a tone in Decode (Reverse Off), without a signal | 4 | `wanted3-02-di12-plain-first-010` |
 | Channel: Squelch Mode | D-Digital, CTC/DCS\|Optional Signal, without a tone in Encode (Reverse On), with a signal | 6 | `wanted3-02-di12-reverse-first-020` |
 | Channel: Squelch Mode | D-Digital, CTC/DCS\|Optional Signal, without a tone in Encode (Reverse On), without a signal | 2 | `wanted3-02-di12-reverse-first-010` |
-| Channel: Squelch Mode | D-Digital, CTCSS/DCS, with a tone in Decode (Reverse Off), with a signal | 16 | `edited-02-12` |
-| Channel: Squelch Mode | D-Digital, CTCSS/DCS, with a tone in Decode (Reverse Off), without a signal | 7 | `random-11-32` |
-| Channel: Squelch Mode | D-Digital, CTCSS/DCS, with a tone in Encode (Reverse On), with a signal | 13 | `wanted3-02-di12-random-first-014` |
-| Channel: Squelch Mode | D-Digital, CTCSS/DCS, with a tone in Encode (Reverse On), without a signal | 4 | `wanted3-02-di25-both-first-004` |
-| Channel: Squelch Mode | D-Digital, CTCSS/DCS, without a tone in Decode (Reverse Off), with a signal | 12 | `wanted3-02-di12-plain-first-014` |
+| Channel: Squelch Mode | D-Digital, CTCSS/DCS, with a tone in Decode (Reverse Off), with a signal | 17 | `edited-02-12` |
+| Channel: Squelch Mode | D-Digital, CTCSS/DCS, with a tone in Decode (Reverse Off), without a signal | 8 | `random-11-32` |
+| Channel: Squelch Mode | D-Digital, CTCSS/DCS, with a tone in Encode (Reverse On), with a signal | 16 | `rehearsal3-edited-02-first-027` |
+| Channel: Squelch Mode | D-Digital, CTCSS/DCS, with a tone in Encode (Reverse On), without a signal | 5 | `rehearsal3-long-01-first-004` |
+| Channel: Squelch Mode | D-Digital, CTCSS/DCS, without a tone in Decode (Reverse Off), with a signal | 13 | `rehearsal3-long-01-first-019` |
 | Channel: Squelch Mode | D-Digital, CTCSS/DCS, without a tone in Decode (Reverse Off), without a signal | 4 | `wanted3-02-di12-plain-first-004` |
-| Channel: Squelch Mode | D-Digital, CTCSS/DCS, without a tone in Encode (Reverse On), with a signal | 6 | `wanted3-02-di12-reverse-first-014` |
+| Channel: Squelch Mode | D-Digital, CTCSS/DCS, without a tone in Encode (Reverse On), with a signal | 7 | `rehearsal3-long-02-first-002` |
 | Channel: Squelch Mode | D-Digital, CTCSS/DCS, without a tone in Encode (Reverse On), without a signal | 2 | `wanted3-02-di12-reverse-first-004` |
-| Channel: Squelch Mode | D-Digital, Carrier, with a tone in Decode (Reverse Off), with a signal | 12 | `wanted3-02-di12-plain-first-013` |
+| Channel: Squelch Mode | D-Digital, Carrier, with a tone in Decode (Reverse Off), with a signal | 15 | `rehearsal3-edited-01-first-024` |
 | Channel: Squelch Mode | D-Digital, Carrier, with a tone in Decode (Reverse Off), without a signal | 19 | `tick-01-d-look-007-0` |
-| Channel: Squelch Mode | D-Digital, Carrier, with a tone in Encode (Reverse On), with a signal | 13 | `wanted3-02-di12-random-first-013` |
+| Channel: Squelch Mode | D-Digital, Carrier, with a tone in Encode (Reverse On), with a signal | 16 | `rehearsal3-edited-01-first-009` |
 | Channel: Squelch Mode | D-Digital, Carrier, with a tone in Encode (Reverse On), without a signal | 8 | `random-19-30` |
 | Channel: Squelch Mode | D-Digital, Carrier, without a tone in Decode (Reverse Off), with a signal | 11 | `wanted3-02-di12-plain-first-012` |
 | Channel: Squelch Mode | D-Digital, Carrier, without a tone in Decode (Reverse Off), without a signal | 923 | `pair-01-b-0` |
 | Channel: Squelch Mode | D-Digital, Carrier, without a tone in Encode (Reverse On), with a signal | 6 | `wanted3-02-di12-reverse-first-012` |
 | Channel: Squelch Mode | D-Digital, Carrier, without a tone in Encode (Reverse On), without a signal | 11 | `tick-07-look-004-0` |
-| Channel: Squelch Mode | D-Digital, Optional Signal, with a tone in Decode (Reverse Off), with a signal | 25 | `wanted-08-amateur-35` |
+| Channel: Squelch Mode | D-Digital, Optional Signal, with a tone in Decode (Reverse Off), with a signal | 26 | `wanted-08-amateur-35` |
 | Channel: Squelch Mode | D-Digital, Optional Signal, with a tone in Decode (Reverse Off), without a signal | 4 | `wanted3-02-di12-plain-first-007` |
-| Channel: Squelch Mode | D-Digital, Optional Signal, with a tone in Encode (Reverse On), with a signal | 9 | `wanted3-02-di12-random-first-017` |
+| Channel: Squelch Mode | D-Digital, Optional Signal, with a tone in Encode (Reverse On), with a signal | 10 | `rehearsal3-long-02-first-021` |
 | Channel: Squelch Mode | D-Digital, Optional Signal, with a tone in Encode (Reverse On), without a signal | 4 | `wanted3-02-di12-random-first-006` |
 | Channel: Squelch Mode | D-Digital, Optional Signal, without a tone in Decode (Reverse Off), with a signal | 15 | `wanted3-02-di12-plain-first-016` |
 | Channel: Squelch Mode | D-Digital, Optional Signal, without a tone in Decode (Reverse Off), without a signal | 4 | `wanted3-02-di12-plain-first-006` |
-| Channel: Squelch Mode | D-Digital, Optional Signal, without a tone in Encode (Reverse On), with a signal | 6 | `wanted3-02-di12-reverse-first-016` |
+| Channel: Squelch Mode | D-Digital, Optional Signal, without a tone in Encode (Reverse On), with a signal | 8 | `rehearsal3-edited-01-first-038` |
 | Channel: Squelch Mode | D-Digital, Optional Signal, without a tone in Encode (Reverse On), without a signal | 2 | `wanted3-02-di12-reverse-first-006` |
-| Channel: Talk Around(Simplex) | Talk Around(Simplex) Off, Reverse Off | 1,845 | `pair-01-a-0` |
-| Channel: Talk Around(Simplex) | Talk Around(Simplex) Off, Reverse On | 508 | `pair-19-a-0` |
-| Channel: Talk Around(Simplex) | Talk Around(Simplex) On, Reverse Off | 599 | `pair-12-a-0` |
-| Channel: Talk Around(Simplex) | Talk Around(Simplex) On, Reverse On | 127 | `tick-07-look-001-0` |
-| Contact/Talk Groups: Call Alert | Group Call, Online Alert | 43 | `edited-08-3` |
+| Channel: Talk Around(Simplex) | Talk Around(Simplex) Off, Reverse Off | 1,868 | `pair-01-a-0` |
+| Channel: Talk Around(Simplex) | Talk Around(Simplex) Off, Reverse On | 544 | `pair-19-a-0` |
+| Channel: Talk Around(Simplex) | Talk Around(Simplex) On, Reverse Off | 633 | `pair-12-a-0` |
+| Channel: Talk Around(Simplex) | Talk Around(Simplex) On, Reverse On | 165 | `rehearsal3-edited-01-first-022` |
+| Contact/Talk Groups: Call Alert | Group Call, Online Alert | 44 | `edited-08-3` |
 | Digital Contact List 1: Call Alert | All Call, Online Alert | 12 | `edited-02-0` |
-| Digital Contact List 1: Call Alert | Group Call, Online Alert | 37 | `random-11-71` |
-| GPS Roaming: Radius | feet | 103 | `random-07-54` |
-| GPS Roaming: Radius | metres | 409 | `edited-08-8` |
-| GPS Roaming: Zone | a zone that is not there: nothing | 43 | `random-11-56` |
-| GPS Roaming: Zone | a zone that is there | 469 | `edited-08-8` |
-| Hot Key: Content | 0 | 3,486 | `random-03-table-0` |
-| Hot Key: Content | Hot Text | 9 | `cell-hotkey-content-2-40-1-table-0` |
-| Hot Key: Content | State Information | 9 | `cell-hotkey-content-4-40-1-table-0` |
+| Digital Contact List 1: Call Alert | Group Call, Online Alert | 40 | `random-11-71` |
+| GPS Roaming: Radius | feet | 105 | `random-07-54` |
+| GPS Roaming: Radius | metres | 412 | `edited-08-8` |
+| GPS Roaming: Zone | a zone that is not there: nothing | 47 | `random-11-56` |
+| GPS Roaming: Zone | a zone that is there | 470 | `edited-08-8` |
+| Hot Key: Content | 0 | 3,549 | `random-03-table-0` |
+| Hot Key: Content | Hot Text | 14 | `cell-hotkey-content-2-40-1-table-0` |
+| Hot Key: Content | State Information | 13 | `cell-hotkey-content-4-40-1-table-0` |
 | Hot Key: Digi Call Type | Group Call without a Call Object | 2 | `wanted-03-contact-a-keys-0` |
 | Zone: B Channel | an empty cell: the first member | 12 | `wanted2-02-a-after-01` |
 
@@ -409,12 +415,13 @@ Fields as the cell of the export without two pictures: none.
 
 | case | why |
 |---|---|
-| `All Call` in Digital Contact List 1, and the export lacks a line with a smaller number: Call Type and TG/DMR ID | Three pictures show it, one sample in each build (`edited-02-0`): `Group Call` and an empty box, though the export has `All Call` and an ID. One sample is no rule: it isn't clear whether the CPS shows every such contact so, or whether something else is the cause. With no line missing in front, the pictures show `All Call` and the ID. The lists of the third set have gaps, so this will occur there |
+| `All Call` in Digital Contact List 1, and the export lacks a line with a smaller number: Call Type and TG/DMR ID | Three pictures show it, one sample in each build (`edited-02-0`): `Group Call` and an empty box, though the export has `All Call` and an ID. One sample is no rule: it isn't clear whether the CPS shows every such contact so, or whether something else is the cause. With no line missing in front, the pictures show `All Call` and the ID. The lists of the third set have gaps, so this will occur there. It does in the rehearsal, in `rehearsal3-long-02`, line 10861, whose window wasn't opened again. There will be no more open samples for it. If the format names this condition as unknown before the check, and the export of the sample shows it, the "unknown" is accepted under exactly this condition and counts as not solved. If the decoder gives a value, that value has no source, and the check isn't passed. The cells of the export are compared in any case |
 | Radius in feet, and the two factors give different numbers | 46 of the numbers up to 30000, such as 12500; no picture shows one of them |
 | DMR MODE 1 with Simplex `On`, 2 or 3 with `Off` | no open sample has it |
 | a Content of Hot Key with a line that isn't there | no picture shows it |
 | Call Alert `Ring` or `Online Reminder` for a contact that isn't `Private Call`; in Contact/Talk Groups also `All Call` with `Online Alert` | pictures show only `Online Alert`, as `None`. `All Call` with `Ring` is in open samples: `long-030017`, `long-065003`, `long-066007`, `wanted-17-import`, all without a picture of that line |
 | DTMF ID, 2Tone ID, 5Tone ID, 2TONE Decode with a line that isn't there, though the list has others | no open sample has it |
+| 2Tone, Decode: a line that was set and that no picture that counts shows | In the rehearsal `first_pictures` has only the first page of this table, lines 1 to 12. The second page was photographed, but it isn't in the list. Seven lines in `rehearsal3-edited-01`, `-random-01` and `-random-02` are left without a source. The plan counts "the next picture" after "the keys that move on inside a long table"; it also says that the record has a list of these pictures. If the list has the page, the script takes it. The samples are made again with every further page in the list (`next page`). A line that is set and that still no page shows whole stays without a source |
 | Hot Key, `Person Call` or `All Call` without a Call Object | no open sample has it |
 | a text in a cell that none of these rules covers | |
 

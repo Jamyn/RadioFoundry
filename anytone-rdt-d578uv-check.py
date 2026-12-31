@@ -54,6 +54,7 @@ BASELINES = ('baseline-new', 'baseline-filled')
 
 # lists whose records name records of another list by their line
 MEMBERS = ('Zone', 'ScanList', 'ReceiveGroupCallList', 'RoamingZone')
+CELLS = {'2Tone decode': ['2Tone decode: ' + f for f in ('1st Tone Frequency[Hz]', '2nd Tone Frequency[Hz]', 'Response', 'Name')]}
 WITHOUT_EXPORT = ('5Tone information', 'Friend List', 'Encryption Code', '2Tone decode')
 TABLES = ('APRS', 'GPSRoaming', 'HotKey_QuickCall', 'AES Encryption Code', 'ARC4 Encryption Code')
 NOT_SPELLED = 'Commercial Mode 000013'          # the survey breaks the line in the middle of this name
@@ -566,8 +567,9 @@ class Check:
         for k in sorted(set(have) - set(want)):
             self.r.bad(k if what in ('fields', 'fields of the line') else 'list ' + k, place, 'not expected')
 
-    def walk(self, n, want, lines, each):
-        """Number of records and their places; each(number, line) for every line that both have. want: numbers -> anything."""
+    def walk(self, n, want, lines, each, whole=True):
+        """Number of records and their places; each(number, line) for every line that both have. want: numbers -> anything.
+        whole: whether all lines are known, so that their number can be compared."""
         r, field, before, order, left, found = self.r, n + ': place', -1, True, set(want), 0
         for l in lines:
             k = l.get('line') if isinstance(l, dict) else None
@@ -587,7 +589,8 @@ class Check:
                     r.bad(n, 'line %d' % k, 'the line has another form (%s)' % type(e).__name__)
             else:
                 r.bad(field, 'line %d' % k, 'a line twice' if k in want else 'a record too many')
-        self.number(n + ': number of records', '', len(want), len(lines))
+        if whole:
+            self.number(n + ': number of records', '', len(want), len(lines))
         if not order:
             r.bad(field, '', 'lines twice, not in order or without a number')
         for k in sorted(left):
@@ -692,6 +695,13 @@ class Check:
         if isinstance(want, list):
             self.r.skip(n + ': place', '', want[1])
             return
+        hidden, r = {int(k): case for k, case in x['hidden'].get(n, {}).items()}, self.r
+        if hidden:                                        # lines that were set and that no picture that counts shows
+            for k, case in sorted(hidden.items()):
+                for f in [n + ': place'] + [g for g in CELLS[n]]:
+                    r.count(r.open, (f, case), 'line %d' % k)
+            r.count(r.open, (n + ': number of records', next(iter(hidden.values()))), '')
+            lines = [l for l in lines if not (isinstance(l, dict) and type(l.get('line')) is int and l['line'] in hidden)]
 
         def each(k, l):
             place, have, row = 'line %d' % k, l.get('fields') if isinstance(l.get('fields'), dict) else {}, want[str(k)]
@@ -701,7 +711,7 @@ class Check:
                     off = f == FUNCTION_NAME and k in x['named'] and row.get(FUNCTION) == 'Squelch Off'
                     self.value(f, place, v, have[f], [SQUELCH] if off else [], told.get(str(k), {}).get(f))
 
-        self.walk(n, {int(k): None for k in sorted(want, key=int)}, lines, each)
+        self.walk(n, {int(k): None for k in sorted(want, key=int)}, lines, each, not hidden)
 
     def friends(self, x, lines):
         """The window sorts the friends by name: compared are their IDs, each as often as it is there, their number, and whatever else
@@ -975,7 +985,7 @@ def table_lines(path):
             at += len(l)
     if not head or head.get('kind') != 'expected values':
         raise ValueError('no table of expected values')
-    if head.get('version') != 4:
+    if head.get('version') != 5:
         raise ValueError('a table of another version')
     if not end or end.get('samples') != len(samples):
         raise ValueError('the table is not whole')

@@ -6,8 +6,8 @@
   anytone-rdt-d578uv-check-test.py BUNDLE UNTOUCHED.json READINGS.tsv READINGS-FIRST-SET.tsv WORK OUT.txt
 
 BUNDLE is the folder with main, second, control, opened-by-second,
-opened-by-control, first-set, added-tick, added-long and added-wanted3, the
-layout and the decoder. UNTOUCHED.json is made by "anytone-rdt-d578uv-expect.py
+opened-by-control, first-set, added-tick, added-long, added-wanted3 and
+added-rehearsal3, the layout and the decoder. UNTOUCHED.json is made by "anytone-rdt-d578uv-expect.py
 untouched", the two tables of readings have the values that were read by eye. The
 first set of held-back samples goes through the procedure for held-back samples,
 but its pictures were read by the script and only what it couldn't read by eye.
@@ -28,6 +28,7 @@ import json
 import multiprocessing
 import os
 import random
+import re
 import resource
 import shutil
 import struct
@@ -460,6 +461,8 @@ def conditions(layout):
 def one_set(job):
     """Table and check of all samples of one build"""
     bundle, folder, build, target, more, untouched, readings, bench = job
+    if folder == REHEARSAL:
+        return rehearsal_set(bundle, build, target, untouched, bench)
     base = os.path.join(bundle, folder)
     way = [] if isinstance(more, int) else ['--open']
     extra = ['--count', str(more), '--reading', readings, '--reading', readings] if isinstance(more, int) else (
@@ -479,7 +482,7 @@ def one_set(job):
 
 def check_set(bench, target, samples, decoder, way, name=''):
     return subprocess.run([sys.executable, '-I', '-B', CHECK, os.path.join(target, 'expected.jsonl'), samples, bench.layout, decoder,
-                           os.path.join(target, name + 'report.txt'), os.path.join(target, name + 'differences.tsv'), '--older'] + way,
+                           os.path.join(target, name + 'report.txt'), os.path.join(target, name + 'differences.tsv')] + ([] if way == ['--strict'] else ['--older'] + way),
                           stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
 
 
@@ -488,6 +491,8 @@ def open_samples(bundle, untouched, readings, readings_first, work, bench):
     shows = collections.Counter()
     a = whole_sets(bundle, untouched, readings, work, bench, SETS, '== All open samples of every build ==', DIFFER, shows)
     b = whole_sets(bundle, untouched, None, work, bench, ADDED, '== The open samples that were added later: tick, long and wanted3 ==', DIFFER, shows)
+    a = a + whole_sets(bundle, untouched, None, work, bench, [('added-rehearsal3-main', REHEARSAL, 'main', 0)], '== The rehearsal of the third set, as the third set: every value with a second reading ==',
+                       'The second reading is made here from what the script reads, so it tests the way and not the reading. ' + DIFFER, shows)
     c = whole_sets(bundle, untouched, readings_first, work, bench, [(n, f, os.path.basename(f), k) for n, f, k in FIRST], '== The first set of held-back samples, by the procedure for held-back samples ==',
                    'Every build by itself, without --open, with --count, the baselines not counted, every value read by eye given as both readings. ' + DIFFER, shows)
     say()
@@ -568,7 +573,15 @@ def whole_sets(bundle, untouched, readings, work, bench, sets, title, remark, sh
             if l[:1].isdigit() and l.split(' ', 1)[1].startswith(('samples', 'values', 'errors')):
                 say('    ' + l)
         rows_of = lambda f: [l.split('\t') for l in open(os.path.join(target, f), encoding='utf-8').read().split('\n')[1:] if l]
-        if first is not None:
+        if first is not None and first[0] == 'strict':
+            _, without, form, seen = first
+            test('%s without a second reading: exit code 4, no error, and the form for the second reader has every value and gives none' % folder,
+                 without == 4 and {f[:2] for f in form} == set(seen) and all(f[2] == '' for f in form), '%d values' % len(form))
+            opened = {q['picture'][:-4] for n in os.listdir(os.path.join(bundle, folder, 'records')) if n.startswith(R3)
+                      for q in json.load(open(os.path.join(bundle, folder, 'records', n), encoding='utf-8'))['first_pictures'] if q['window'] == 'optional' and not q['tab']}
+            asked = collections.Counter(p for p, f, *_ in form if p in opened)
+            test('the window Optional Setting as it was opened is asked for too, in every such picture', opened and set(asked) == opened, '%d values in %d pictures' % (sum(asked.values()), len(opened)))
+        elif first is not None:
             test('%s without readings: the table is not finished, and people are asked for just what was read by eye' % folder,
                  first == (1 if by_eye_of(by_eye, folder, bundle) else 0, by_eye_of(by_eye, folder, bundle)), '%d values' % len(first[1]))
         test('%s: no sample left out, no error in one, nothing to look at, every picture read' % folder,
@@ -599,8 +612,9 @@ def whole_sets(bundle, untouched, readings, work, bench, sets, title, remark, sh
                 where[c[1], c[3]].add(c[0])
         for (f, what), n in sorted(kinds.items(), key=lambda x: (-x[1], x[0])):
             say('    decoder and CPS differ: %s: %s, %d values in %d samples, for example %s' % (f, what, n, len(where[f, what]), min(where[f, what])))
-        test('%s: exit code and last line of the report say the same, and it is "passed" only without a difference' % folder,
-             (code == 0) == report.rstrip().endswith('\nPASSED') and (code == 0) == (not kinds), 'exit code %d' % code)
+        strict, no_source = first is not None and first[0] == 'strict', int(re.search(r'\n(\d+) values with no source', report)[1])
+        test('%s: exit code and last line of the report say the same, and it is "passed" only without a difference%s' % (folder, ' and without a value that has no source' if strict else ''),
+             (code == 0) == report.rstrip().endswith('\nPASSED') and (code == 0) == (not kinds and not (strict and no_source)), 'exit code %d' % code)
         if code:
             apart.append(folder)
     say()
@@ -1777,31 +1791,539 @@ def long_tests(bundle, untouched, work, bench):
             inside = [x['sample'] for x in xs if x['sample'].endswith(('-edited', '-filled'))]
             three_tables(bench, work, target, samples, [], inside + ['long-500000'])
             name = inside[0]
-            for what, change, field in (
-                    ('a line of a long list one number further, into the gap or behind the end', 'move', 'DigitalContactList: place'),
-                    ('the last line of a long list missing', 'less', 'DigitalContactList: number of records'),
-                    ('two lines in the middle exchanged', 'swap', 'DigitalContactList, column 1')):
-                def alter(t, x):
-                    L = list(t.rows[x['exports']['DigitalContactList']])
-                    if change == 'less':
-                        L.pop()
-                    elif change == 'move':
-                        L[-1] = [str(int(L[-1][0]) + 1)] + L[-1][1:]
-                    else:
-                        i = len(L) // 2
-                        L[i], L[i + 1] = L[i][:1] + L[i + 1][1:], L[i + 1][:1] + L[i][1:]
-                    t.set_rows(x, 'exports', 'DigitalContactList', L)
-                code, wrong, _ = altered_run(bench, work, target, samples, name, alter)
-                test('%s (%s): not passed' % (what, name), code == 1 and any(w[0] == field for w in wrong or ()), '%d wrong values' % len(wrong or ()))
+            long_changes(bench, work, target, samples, name)
         else:
             far = [(x['sample'], int(f[0])) for x in xs for f in x['friends'] if size(x) > C.HEAVY and f[0].isdigit()]
             test('friends in far lines of long lists, read from their pictures', max(l for _, l in far) > 100000, '%d friends in %d samples, up to line %d' % (len(far), len({s for s, _ in far}), max(l for _, l in far)))
             boxes = [x['sample'] for x in xs if size(x) < C.HEAVY]
             three_tables(bench, work, target, samples, boxes, [])
             name = far[0][0]
-            code, wrong, _ = altered_run(bench, work, target, samples, name, lambda t, x: x['friends'][0].__setitem__(2, x['friends'][0][2][:-1] + str((int(x['friends'][0][2][-1]) + 1) % 10)))
-            test('one digit of the DMR ID of a friend changed (%s): not passed' % name, code == 1 and any(w[0] == 'Friend List: TG/DMR ID' for w in wrong or ()))
+            other_friend(bench, work, target, samples, name)
         os.remove(decoder)
+
+
+# ---------------------------------------------------------------- the rehearsal of the third set
+
+REHEARSAL = os.path.join('added-rehearsal3', 'main')
+R3 = 'rehearsal3-'
+BEHIND = 'All Call, and a line in front is missing'
+
+
+def second_of(base, names, path):
+    """A second reading of every value of these samples, made from what the script reads: it tests the way, not the reading."""
+    if not E.FONT:
+        E.start(E.LETTERS)
+    got = {}
+
+    class Listening(E.Sample):
+        def put(self, out, where, pic, field, v, *more, **named):
+            super().put(out, where, pic, field, v, *more, **named)
+            got[pic, field] = v
+    for n in names:
+        Listening(E.FONT[0], base, n).read()
+    with open(path, 'w', encoding='utf-8') as f:
+        for (p, field), v in sorted(got.items()):
+            t = '' if isinstance(v, E.Unread) else '(not shown)' if isinstance(v, E.NoBox) else E.spelled(v)
+            f.write('\t'.join((p, field, t, C.sha(os.path.join(base, 'pictures', p + '.png')))) + '\n')
+    return got
+
+
+def rehearsal_set(bundle, build, target, untouched, bench):
+    """As the third set: without --older and --open; first without a second reading, then with one."""
+    base = os.path.join(bundle, REHEARSAL)
+    names = sorted(n[:-5] for n in os.listdir(os.path.join(base, 'records')) if n.startswith(R3))
+    make = lambda *extra: subprocess.run([sys.executable, '-I', '-B', EXPECT, 'table', base, target, '--untouched', untouched, '--build', build, '--count', str(len(names)), *extra],
+                                         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    a = make()
+    form = [tuple(l.split('\t')) for l in open(os.path.join(target, 'read-by-the-script-only.tsv'), encoding='utf-8').read().split('\n')[1:] if l]
+    second = os.path.join(target, 'second.tsv')
+    got = second_of(base, names, second)
+    first = 'strict', a.returncode, form, got
+    a = make('--reading', second)
+    if a.returncode:
+        return REHEARSAL, None, a.stdout[-1000:] + a.stderr[-1000:], None
+    b = check_set(bench, target, os.path.join(base, 'samples'), bench.decoder, ['--strict'])
+    return REHEARSAL, b.returncode, b.stderr[-2000:], first
+
+
+SECOND_PAGE = 'next page'
+DECODE = '2Tone decode'
+
+
+class Rehearsed(FirstFolder):
+    """A sample of the rehearsal whose list first_pictures can be made anew"""
+
+    def __init__(self, bundle, work, name):
+        Folder.__init__(self, bundle, work, name, REHEARSAL)
+        self.rec = json.load(open(os.path.join(self.base, 'records', name + '.json'), encoding='utf-8'))
+
+    def relist(self, entries):
+        """entries: [(entry, file)]; the pictures get their names and numbers in this order"""
+        for q in self.rec['first_pictures']:
+            os.remove(self.picture(q['picture'][:-4]))
+        self.rec['first_pictures'] = []
+        for i, (q, source) in enumerate(entries):
+            name = '%s-first-%03d' % (self.name, i + 1)
+            self.rec['first_pictures'].append(dict(q, picture=name + '.png'))
+            link(source, self.picture(name))
+        self.save()
+
+    def pages(self, second=True, source=None):
+        """2Tone, Decode with the second page as a first picture right behind the first one, or without it. source: another file as that page"""
+        entries, page = [], os.path.join(self.base, 'pictures', self.name + '-2tone-decode-1.png')
+        for q in self.rec['first_pictures']:
+            file = os.path.realpath(self.picture(q['picture'][:-4]))
+            if (q['window'], q['tab'], q['after']) == ('2tone', '2tone-decode', SECOND_PAGE):
+                page = file
+            else:
+                entries.append((q, file))
+        k = next(i for i, (q, _) in enumerate(entries) if (q['window'], q['tab']) == ('2tone', '2tone-decode'))
+        self.first_page, self.second_page = entries[k][1], page
+        if second:
+            entries.insert(k + 1, (dict(entries[k][0], after=SECOND_PAGE), source or page))
+            self.page = '%s-first-%03d' % (self.name, k + 2)
+        self.relist(entries)
+
+    def lines_set(self):
+        return {c[0] for s in self.rec['steps'] if s['step'][:2] == ['table', '2tone-decode'] for c in s['cells']}
+
+
+def next_page_tests(bundle, untouched, work, bench, jobs):
+    """The second page of a long table is a first picture too: copies of samples of the rehearsal, with that page and without it"""
+    say()
+    say('== The next page of a table ==')
+    if not E.FONT:
+        E.start(E.LETTERS)
+    E.shown_rules()
+    base = os.path.join(bundle, REHEARSAL)
+    records = {n[:-5]: json.load(open(os.path.join(base, 'records', n), encoding='utf-8')) for n in sorted(os.listdir(os.path.join(base, 'records'))) if n.startswith(R3)}
+    names = [n for n, r in records.items() if any(q['tab'] == '2tone-decode' for q in r['first_pictures'])]
+    data = {n: open(os.path.join(base, 'samples', n + '.rdt'), 'rb').read() for n in names}
+    main = min(n for n in names if 'edited' in n)
+    other = next(n for n in names if n != main)
+
+    def built(job):
+        """The table of a copy, and the check of it with the answer that has no mistake, or with another one"""
+        name, change, more = job
+        d = Rehearsed(bundle, work, name)
+        change(d)
+        code, made, lists = d.make(untouched, d.second(), older=False)
+        got = {'code': code, 'made': made, 'lists': lists, 'set': d.lines_set(), 'page': getattr(d, 'page', None)}
+        if made:
+            for what, (altered, extra) in {'right': (None, ''), **more}.items():
+                x = copy.deepcopy(made.samples[name])
+                if altered:
+                    altered(made, x)
+                p = perfect_decoder(d.at, os.path.join(d.at, 'out', 'expected.jsonl'), extra)
+                got[what] = bench.run(made, x, data[name], p, strict=True)
+        d.gone()
+        return got
+    lines = lambda g, n: {int(k): v for k, v in g['made'].samples[n]['lines'][DECODE].items()} if g['made'] else {}
+    hidden = lambda g, n: {int(k) for k in g['made'].samples[n]['hidden'].get(DECODE, ())} if g['made'] else None
+    H = DECODE + ': place: ' + E.HIDDEN
+    clean = lambda g: g['code'] == 0 and not any(g['lists'][q] for q in ('errors', 'troubles', 'unread'))
+    row = "q = d['tables' if '2Tone decode' in d['tables'] else 'lists']['2Tone decode']; "
+    given = row + "q['lines'] = sorted(list(q['lines']) + [{'line': 14, 'fields': {}}], key=lambda l: l['line'])"
+    missing = row + "q['lines'] = [l for l in q['lines'] if l['line'] != 14]"
+    todo = [(n, lambda d: d.pages(), {'gone': (None, missing)} if n == main else {}) for n in names] + [(n, lambda d: d.pages(False), {'given': (None, given)} if n == main else {}) for n in names]
+    got = list(jobs.map(built, todo))
+    full, bare = dict(zip(names, got)), dict(zip(names, got[len(names):]))
+
+    def form(name):
+        d = Rehearsed(bundle, work, name)
+        d.pages()
+        code, _, lists = d.make(untouched, older=False)
+        d.gone()
+        return code, {r[1] for r in lists['read-by-the-script-only'] if r[0] == d.page}
+    forms = dict(zip(names, jobs.map(form, names)))
+    for n in names:
+        f, b = full[n], bare[n]
+        far = {k for k in f['set'] if k > 12}
+        test('%s with the second page in the list, after "%s": no error, all %d lines that were set have a source, and the check passes' % (n, SECOND_PAGE, len(f['set'])),
+             clean(f) and hidden(f, n) == set() and set(lines(f, n)) >= f['set'] and f['right'][0] == 0 and f['right'][2].rstrip().endswith('\nPASSED'), 'exit code %d' % f['code'])
+        code, asked = forms[n]
+        test('that page is in the form for the second reader, with every field of the lines %s' % ', '.join(map(str, sorted(far))),
+             code == 4 and far and all('line %d, %s: %s' % (k, DECODE, q) in asked for k in far for q in ('1st Tone Frequency[Hz]', '2nd Tone Frequency[Hz]', 'Response', 'Name')), '%d places' % len(asked))
+        same = {k: v for k, v in lines(b, n).items()}
+        test('without it: the same values in all other lines, these lines have no source, and the check does not pass',
+             clean(b) and hidden(b, n) == far and all(lines(f, n)[k] == v for k, v in same.items() if k not in far) and b['right'][0] == 1 and b['right'][1] == [] and H in b['right'][2])
+    test('line 14 of %s, seen on the second page and left out by the decoder: a wrong value' % main, full[main]['gone'][0] == 1 and bool(full[main]['gone'][1]))
+    test('the same line, seen nowhere, left out or given by the decoder: not a wrong value, and not passed', all(
+        q[0] == 1 and q[1] == [] and H in q[2] for q in (bare[main]['right'], bare[main]['given'])))
+
+    def altered(t, x):
+        v = x['lines'][DECODE]['14']
+        v[DECODE + ': Name'] = v[DECODE + ': Name'][:-1] + ('x' if v[DECODE + ': Name'][-1] != 'x' else 'y')
+
+    def set_more(d):
+        d.pages()
+        s = next(s for s in d.rec['steps'] if s['step'][:2] == ['table', '2tone-decode'])
+        s['cells'].append([16] + s['cells'][-1][1:])
+        s['step'][2].append([16] + s['step'][2][-1][1:])
+        d.save()
+
+    def elsewhere(d):
+        d.pages(source=os.path.join(base, 'pictures', next(q['picture'] for q in d.rec['first_pictures'] if q['window'] == 'channel')))
+
+    def unlisted(d):
+        d.pages()
+        d.rec['first_pictures'] = [q for q in d.rec['first_pictures'] if q['picture'][:-4] != d.page]
+        d.save()
+
+    def no_file(d):
+        d.pages()
+        os.remove(d.picture(d.page))
+
+    def first_again(d):
+        d.pages(False)
+        d.pages(source=d.first_page)
+    foreign = Rehearsed(bundle, work, other)
+    foreign.pages()
+    strange = foreign.second_page
+    foreign.gone()
+    todo = [(main, lambda d: d.pages(), {'altered': (altered, '')}), (main, set_more, {}), (main, elsewhere, {}), (main, unlisted, {}), (main, no_file, {}), (main, first_again, {}),
+            (main, lambda d: d.pages(source=strange), {})]
+    a, m, e, u, f, g, s = jobs.map(built, todo)
+    F = full[main]
+    far = {k for k in F['set'] if k > 12}
+    test('one letter of the name in line 14 altered: not passed, and that value is named', a['altered'][0] == 1 and [w[:2] for w in a['altered'][1]] == [(DECODE + ': Name', 'line 14')])
+    test('line 16 was set too, and the second page does not show it whole: it alone has no source', clean(m) and hidden(m, main) == {16} and m['right'][0] == 1 and m['right'][1] == [])
+    test('the page is a picture of another window: every place of the table in it is listed for a third look, and the table is not finished',
+         e['code'] == 4 and e['made'] is None and {l[1] for l in e['lists']['unread']} == {e['page']}, '%d places' % len(e['lists']['unread']))
+    test('the page is in the folder and not in the list: an error', u['code'] == 3 and any(l[1] == u['page'] for l in u['lists']['errors']))
+    test('the page is in the list and not in the folder: an error', f['code'] == 3 and any(l[1] == f['page'] for l in f['lists']['errors']))
+    test('the keys moved nothing, the second page is the first one again: the lines behind it have no source', clean(g) and hidden(g, main) == far and g['right'][0] == 1)
+    near = {k for k in lines(F, main) if k <= 12}
+    test('the second page shows other values in lines of the first page (that of %s): the first page counts, and it is noted' % other,
+         s['code'] == 0 and s['lists']['troubles'] and all(lines(s, main)[k] == lines(F, main)[k] for k in near) and any(lines(s, main).get(k) != lines(F, main)[k] for k in far),
+         '%d to look at' % len(s['lists']['troubles']))
+    d = Rehearsed(bundle, work, main)
+    d.pages()
+    values = d.values()
+    code, _, _ = d.make(untouched, d.second({q: None for q in values if q[0] == d.page}), older=False)
+    d.gone()
+    test('the second reader wrote nothing for the second page: the table is not finished', code == 4, 'exit code %d' % code)
+
+
+# ---------------------------------------------------------------- the two values of section 25 of the departures
+
+AFTER_TABS = {('first-set-main', 'random-13', 'Channel: Talk Around(Simplex)', 'line 1'): 'random-13-30',
+              ('main', 'wanted-08-alias', 'Channel: Talk Around(Simplex)', 'line 3'): 'wanted-08-alias-37'}
+
+
+def only_the_two(work, names):
+    """Whether the two values named in section 25 of the departures are the only wrong ones in all open samples. names: the folders of all sets.
+    What stands against it, in words; nothing, if it is so."""
+    against, found = [], {}
+    for name in names:
+        d = os.path.join(work, name)
+        rows = lambda f: [l.split('\t') for l in open(os.path.join(d, f), encoding='utf-8').read().split('\n')[1:] if l]
+        try:
+            wrong, pictures, errors, undone = rows('differences.tsv'), rows('picture-and-rule-differ.tsv'), rows('errors.tsv'), rows('samples-not-done.tsv')
+            count = int(re.search(r'\n\d+ values compared, (\d+) wrong\n', open(os.path.join(d, 'report.txt'), encoding='utf-8').read())[1])
+        except (OSError, TypeError):
+            against.append('%s: there is no result' % name)
+            continue
+        more = []
+        for w in wrong:
+            k = name, *w[:3]
+            pic = AFTER_TABS.get(k)
+            if pic and k not in found and w[3:] == ['another value', 'false', 'true'] and [q[1] for q in pictures if (q[0], q[2]) == (k[1], k[2])] == [pic]:
+                found[k] = pic
+            else:
+                more.append(w)
+        if more:
+            against.append('%s: %d other wrong values in %d samples' % (name, len(more), len({w[0] for w in more})))
+        if count != len(wrong):
+            against.append('%s: the report names %d wrong values, and the list has %d' % (name, count, len(wrong)))
+        if errors or undone:
+            against.append('%s: %d errors, %d samples not done' % (name, len(errors), len(undone)))
+    against += ['%s, %s: the value of picture %s is not listed as wrong' % (k[1], k[3], p) for k, p in AFTER_TABS.items() if k not in found]
+    return against
+
+
+def section_25(work, names, rehearsal):
+    """Said with every decoder; it is no failure of this test if a decoder doesn't meet it"""
+    say()
+    say('== The condition for the third set (departures, section 25) ==')
+    say('Only two values may be wrong in all open samples, both Talk Around(Simplex): line 1 of random-13 (first-set, main, picture random-13-30), and line 3 of '
+        'wanted-08-alias (main, picture wanted-08-alias-37). The rehearsal has to pass without any exception. This is about the decoder named above, not about the check.')
+    against = only_the_two(work, names)
+    for l in against:
+        say('    ' + l)
+    say('    The two values and no other are wrong: %s' % ('NO' if against else 'YES'))
+    report = os.path.join(work, rehearsal, 'report.txt')
+    passed = os.path.exists(report) and open(report, encoding='utf-8').read().rstrip().endswith('\nPASSED')
+    say('    The rehearsal passes: %s' % ('YES' if passed else 'NO'))
+    say('    The condition is %s.' % ('met' if passed and not against else 'NOT MET'))
+    return passed and not against
+
+
+def section_25_tests(work):
+    say()
+    say('== The same condition, with made-up results ==')
+    head = {'differences.tsv': 'sample\tfield\tplace\twhat\texpected\tdecoder', 'picture-and-rule-differ.tsv': 'sample\tpicture\tfield\tpicture\trule\tcase',
+            'errors.tsv': 'sample\twhere\twhat', 'samples-not-done.tsv': 'sample\twhat'}
+    A = 'Channel: Talk Around(Simplex)'
+    first, second = ['random-13', A, 'line 1', 'another value', 'false', 'true'], ['wanted-08-alias', A, 'line 3', 'another value', 'false', 'true']
+    late = {'first-set-main': ['random-13', 'random-13-30', A, '[ ]', '[x]', ''], 'main': ['wanted-08-alias', 'wanted-08-alias-37', A, '[ ]', '[x]', '']}
+    names = ['main', 'second', 'first-set-main']
+
+    def result(wrong, pictures=late, errors=None, count=None, leave_out=None):
+        with tempfile.TemporaryDirectory(dir=work) as d:
+            for n in names:
+                if n == leave_out:
+                    continue
+                os.mkdir(os.path.join(d, n))
+                parts = {'differences.tsv': wrong.get(n, []), 'picture-and-rule-differ.tsv': [pictures[n]] if n in pictures else [], 'errors.tsv': [errors] if errors and n == 'second' else [],
+                         'samples-not-done.tsv': []}
+                for f, rows in parts.items():
+                    with open(os.path.join(d, n, f), 'w', encoding='utf-8') as q:
+                        q.write('\n'.join([head[f]] + ['\t'.join(r) for r in rows]) + '\n')
+                with open(os.path.join(d, n, 'report.txt'), 'w', encoding='utf-8') as q:
+                    q.write('x\n9 values compared, %d wrong\n' % (len(wrong.get(n, [])) if count is None else count))
+            return only_the_two(d, names)
+    both = {'first-set-main': [first], 'main': [second]}
+    other = lambda i, v: {'first-set-main': [first[:i] + [v] + first[i + 1:]], 'main': [second]}
+    test('exactly these two: met', result(both) == [])
+    bad = {'none wrong': result({}), 'one of them only': result({'main': [second]}), 'one more in the same sample': result({**both, 'main': [second, second[:2] + ['line 4'] + second[3:]]}),
+           'one more in another set': result({**both, 'second': [second]}), 'another line': result(other(2, 'line 2')), 'another field': result(other(1, 'Channel: Band Width')),
+           'another sample': result(other(0, 'random-14')), 'the wrong way round': result(other(4, 'true')), 'missing in the output': result(other(3, 'missing in the output')),
+           'one of them twice': result({**both, 'main': [second, second]}), 'no picture that differs': result(both, {}),
+           'another picture': result(both, {**late, 'main': ['wanted-08-alias', 'wanted-08-alias-38', A, '[ ]', '[x]', '']}), 'an error in a table': result(both, errors=['a', 'b', 'c']),
+           'a list that is shorter than the report says': result(both, count=5), 'a set without a result': result(both, leave_out='second')}
+    test('%d others, each with something more, less or else: not met' % len(bad), all(bad.values()), '; '.join(k for k, v in bad.items() if not v))
+
+
+def opened_optional_tests(bundle, untouched, work, jobs):
+    """Optional Setting just opened, before a tab is clicked: the record doesn't say which tab is in front, the picture does"""
+    say()
+    say('== Optional Setting as it was opened ==')
+    if not E.FONT:
+        E.start(E.LETTERS)
+    font, tabs, plain, apart = E.FONT[0], collections.Counter(), 0, []
+    for folder, prefix in ((REHEARSAL, R3), (os.path.join('first-set', 'main'), 'random-2')):
+        base = os.path.join(bundle, folder)
+        for n in sorted(os.listdir(os.path.join(base, 'records'))):
+            if not n.startswith(prefix):
+                continue
+            rec, name = json.load(open(os.path.join(base, 'records', n), encoding='utf-8')), n[:-5]
+            entries = [(q['picture'][:-4], q['tab']) for q in rec['first_pictures'] if q['window'] == 'optional'] if 'first_pictures' in rec else [
+                ('%s-%d' % (name, i), q['tab']) for i, q in enumerate(rec['read_again']) if q['window'] == 'optional']
+            for pic, tab in entries:
+                w, h, rows = E.picture(os.path.join(base, 'pictures', pic + '.png'))
+                front = E.front_tab(font, rows, (w, h))
+                if not tab:
+                    plain += 1
+                    tabs['opened', front] += 1
+                elif front != tab:
+                    apart.append(pic)
+                else:
+                    tabs[tab] += 1
+    test('the tab in front, told by the picture, is the one that was clicked by the record: all 17 tabs', not apart and len([t for t in tabs if type(t) is str]) == 17,
+         '%d pictures; %d more were taken before a click' % (sum(n for t, n in tabs.items() if type(t) is str), plain))
+
+    w, h, rows = E.picture(os.path.join(bundle, REHEARSAL, 'pictures', R3 + 'random-02-first-019.png'))
+
+    def filled(x0, x1, y0, y1, colour):
+        out = [bytearray(r) for r in rows]
+        for y in range(y0, y1):
+            out[y][3 * x0:3 * x1] = colour * (x1 - x0)
+        return out
+    line, ground = b'\x64' * 3, b'\xf0' * 3
+    changes = {'the line under the tabs closed everywhere': filled(289, 376, 102, 103, line), 'the line open under a second tab': filled(32, 109, 102, 103, ground),
+               'the name of a tab in the lowest row gone': filled(34, 108, 85, 100, ground), 'the name of a tab in a row behind gone': filled(54, 120, 44, 60, ground),
+               'a stroke through the name of a tab': filled(140, 180, 92, 93, b'\0\0\0'), 'the whole head of the window gone': filled(20, 740, 40, 104, ground)}
+    for what, r in changes.items():
+        try:
+            got = E.front_tab(font, [bytes(q) for q in r], (w, h))
+        except E.Unread as e:
+            got = e
+        test('%s: no tab is told' % what, isinstance(got, E.Unread), str(got))
+
+    def run(job):
+        what, change, _ = job
+        d = FirstFolder(bundle, work)
+        change(d)
+        d.save()
+        code, made, lists = d.make(untouched, d.second(), older=False)
+        d.gone()
+        return code, made, lists
+
+    def entries(d):
+        return [q for q in d.rec['first_pictures'] if q['window'] == 'optional']
+
+    def just_opened(d, spoil=None):
+        """In front of every tab that was clicked the picture of the window as it was opened, here with that tab"""
+        out = []
+        for q in d.rec['first_pictures']:
+            if q['window'] == 'optional':
+                out.append((dict(q, tab='', after='opened'), q['picture'][:-4]))
+                q = dict(q, after='tab')
+            out.append((q, q['picture'][:-4]))
+        sources = [os.path.realpath(d.picture(p)) for _, p in out]
+        for p in {p for _, p in out}:
+            os.remove(d.picture(p))
+        d.rec['first_pictures'] = []
+        for i, ((q, _), source) in enumerate(zip(out, sources)):
+            name = '%s-first-%03d' % (d.name, i + 1)
+            d.rec['first_pictures'].append(dict(q, picture=name + '.png'))
+            if spoil and q['window'] == 'optional' and not q['tab']:
+                spoil, _ = None, write_picture(d.picture(name), *spoil(*E.picture(source)))
+            else:
+                link(source, d.picture(name))
+
+    def headless(w, h, rows):
+        rows = [bytearray(r) for r in rows]
+        for y in range(40, 104):
+            rows[y][60:3 * 740] = ground * 720
+        return w, h, rows
+    plain = FirstFolder(bundle, work)
+    _, right, _ = plain.make(untouched, plain.second(), older=False)
+    plain.gone()
+    same = lambda m: m is not None and all(m.samples[EVERY][k] == right.samples[EVERY][k] for k in ('fields', 'pictured', 'lines'))
+    n = len(entries(FirstFolder(bundle, work)))
+    todo = [('%d pictures of the window as it was opened, each with a tab in front that the record does not name: the same table' % n, just_opened,
+             lambda c, m, l: c == 0 and same(m)),
+            ('in one of them the head of the window is gone: an error of the sample, exit code 3', lambda d: just_opened(d, headless),
+             lambda c, m, l: c == 3 and len(l['errors']) == 1 and 'which tab is in front is not clear' in l['errors'][0][2]),
+            ('the record names another tab than the picture has in front: an error', lambda d: entries(d)[0].update(tab=entries(d)[1]['tab']),
+             lambda c, m, l: c == 3 and any('is in front, and the record says' in e[2] for e in l['errors']))]
+    for (what, _, wanted), (code, made, lists) in zip(todo, jobs.map(run, todo)):
+        test(what, wanted(code, made, lists), 'exit code %d, %d errors' % (code, len(lists['errors'])))
+
+
+def long_changes(bench, work, target, samples, name):
+    """A long list altered in its places and its order"""
+    for what, change, field in (
+            ('a line of a long list one number further, into the gap or behind the end', 'move', 'DigitalContactList: place'),
+            ('the last line of a long list missing', 'less', 'DigitalContactList: number of records'),
+            ('two lines in the middle exchanged', 'swap', 'DigitalContactList, column 1')):
+        def alter(t, x):
+            L = list(t.rows[x['exports']['DigitalContactList']])
+            if change == 'less':
+                L.pop()
+            elif change == 'move':
+                L[-1] = [str(int(L[-1][0]) + 1)] + L[-1][1:]
+            else:
+                i = len(L) // 2
+                L[i], L[i + 1] = L[i][:1] + L[i + 1][1:], L[i + 1][:1] + L[i][1:]
+            t.set_rows(x, 'exports', 'DigitalContactList', L)
+        code, wrong, _ = altered_run(bench, work, target, samples, name, alter)
+        test('%s (%s): not passed' % (what, name), code == 1 and any(w[0] == field for w in wrong or ()), '%d wrong values' % len(wrong or ()))
+
+
+def other_friend(bench, work, target, samples, name):
+    code, wrong, _ = altered_run(bench, work, target, samples, name, lambda t, x: x['friends'][0].__setitem__(2, x['friends'][0][2][:-1] + str((int(x['friends'][0][2][-1]) + 1) % 10)))
+    test('one digit of the DMR ID of a friend changed (%s): not passed' % name, code == 1 and any(w[0] == 'Friend List: TG/DMR ID' for w in wrong or ()))
+
+
+def rehearsal_tests(bundle, untouched, work, bench, jobs):
+    """The rehearsal, gone through as the set will be: what has no source, and the tables with which the checker has to fail"""
+    say()
+    say('== The rehearsal of the third set ==')
+    target, base = os.path.join(work, 'added-rehearsal3-main'), os.path.join(bundle, REHEARSAL)
+    samples, path = os.path.join(base, 'samples'), os.path.join(target, 'expected.jsonl')
+    head, lines, _, where = C.table_lines(path)
+    xs, rows = {x['sample']: x for x in map(json.loads, lines)}, C.Rows(path, where)
+    say('With the answer that has no mistake, made from the table:')
+    p = perfect_decoder(work, path)
+    b = check_set(bench, target, samples, p, ['--strict'], 'right-')
+    os.remove(p)
+    report = open(os.path.join(target, 'right-report.txt'), encoding='utf-8').read()
+    listed = collections.defaultdict(set)
+    for l in report.split('== No picture, no rule')[1].split('\n==')[0].split('\n')[1:]:
+        if l.startswith('    '):
+            listed[what].add(l.strip())
+        elif l:
+            what = l.rsplit(':', 1)[0]
+    hidden, behind = set(), set()
+    for n, x in xs.items():
+        set_lines = {c[0] for s in json.load(open(os.path.join(base, 'records', n + '.json'), encoding='utf-8'))['steps'] if s['step'][:2] == ['table', '2tone-decode'] for c in s['cells']}
+        shown = {int(k.split(',')[0][5:]) for k in (r[1] for r in (l.split('\t') for l in open(os.path.join(target, 'second.tsv'), encoding='utf-8')) if r[0].startswith(n + '-')) if '2Tone decode' in k}
+        hidden |= {(n, k) for k in set_lines - shown}
+        contacts = rows[x['exports']['DigitalContactList']]
+        behind |= {(n, int(r[0])) for i, r in enumerate(contacts) if r[8] == 'All Call' and int(r[0]) != i + 1 and r[0] not in x['pictured'].get('DigitalContactList', {})}
+    H = '2Tone decode: %s: ' + E.HIDDEN
+    place = lambda S: {'%s, line %d' % q for q in S}
+    wanted = {H % f: place(hidden) for f in ('place', '1st Tone Frequency[Hz]', '2nd Tone Frequency[Hz]', 'Response', 'Name')}
+    wanted[H % 'number of records'] = {n for n, _ in hidden}
+    wanted.update({'Digital Contact List 1: %s: %s' % (f, BEHIND): place(behind) for f in ('Call Type', 'TG/DMR ID')})
+    test('no value is wrong%s' % (', but it is not passed: some values have no source and none of the four reasons' if hidden or behind else ', every value has a source or a reason: passed'),
+         b.returncode == (1 if hidden or behind else 0) and '\n== Wrong values: 0 ==' in report)
+    wanted = {k: v for k, v in wanted.items() if v}
+    test('these are the lines of 2Tone, Decode that were set and that no first picture shows, and every All Call behind a missing line without a picture; nothing else',
+         dict(listed) == wanted, '%d lines in %d samples, and %d contact' % (len(hidden), len({n for n, _ in hidden}), len(behind)))
+    whole = sorted(n for n in xs if n not in {m for m, _ in hidden | behind})
+    for n in whole:
+        code, wrong, report = altered_run(bench, work, target, samples, n, lambda t, x: None)
+        test('%s, in which every value has a source or one of the four reasons: passed' % n, code == 0 and report.rstrip().endswith('\nPASSED'))
+
+    say('  The three tables that the third plan adds, from the rehearsal:')
+    boxes = [n for n in whole if len(rows[xs[n]['exports']['Channel']]) and not C.Rows(path, where).size(xs[n]) > C.HEAVY]
+    boxes += [n for n in [R3 + 'random-01'] if n not in boxes]
+    long = sorted(n for n in xs if n.startswith(R3 + 'long'))
+    three_tables(bench, work, target, samples, boxes, long)
+    say('  The older ones of this kind, from the rehearsal:')
+    long_changes(bench, work, target, samples, R3 + 'long-02')
+    for n in long:
+        other_friend(bench, work, target, samples, n)
+
+    lost = [(n, i, r[0]) for n in xs if 'edited' in n for i, r in enumerate(rows[xs[n]['exports']['Channel']]) if r[9] == '']
+    seen = [q for q in lost if q[2] in xs[q[0]]['pictured'].get('Channel', {})]
+    test('channels that lost their contact through an inserted one: expected without it, as the export has them', lost and seen, '%d channels, %d of them opened again' % (len(lost), len(seen)))
+    n, i, r = next(q for q in seen if q[0] in whole)
+
+    def contact(t, x):
+        L = [list(q) for q in t.rows[x['exports']['Channel']]]
+        L[i][9] = t.rows[x['exports']['ContactTalkGroups']][0][2]
+        t.set_rows(x, 'exports', 'Channel', L)
+    code, wrong, _ = altered_run(bench, work, target, samples, n, contact)
+    test('one of them with a contact (%s, line %s): not passed, and that cell is named' % (n, r), code == 1 and wrong == [('Channel, column 9', 'line ' + r, 'another value')])
+
+    def closed(t, x):
+        t.set_rows(x, 'exports', 'ContactTalkGroups', [[str(j + 1)] + q[1:] for j, q in enumerate(t.rows[x['exports']['ContactTalkGroups']])])
+    code, wrong, _ = altered_run(bench, work, target, samples, n, closed)
+    test('the lines of a list with gaps numbered without gaps (%s): not passed' % n, code == 1 and any(w[0] == 'ContactTalkGroups: place' for w in wrong))
+
+    rich, other = R3 + 'random-02', R3 + 'random-01'
+    table = Table(path, {rich, other})
+    data = {n: open(os.path.join(samples, n + '.rdt'), 'rb').read() for n in (rich, other)}
+    code, wrong, _ = bench.run(table, table.samples[rich], data[rich], strict=True)
+    C.SHARED.update(rows=table.rows, choices=json.load(open(C.choices_file(), encoding='utf-8'))['choices'], when=conditions(json.load(open(bench.layout, encoding='utf-8'))))
+    d, res = C.decode(bench.decoder, bench.layout, os.path.join(samples, rich + '.rdt'), work), C.Result(rich, Listed())
+    C.compare(table.samples[rich], d, res)
+    x, changed = agreed(table, rich, None, list(res.file))
+    code, wrong, _ = bench.run(table, x, data[rich], strict=True)
+    test('%s, with %d values that are known to differ set to what the decoder says: nothing is wrong any more' % (rich, changed),
+         wrong == [] and code == (1 if rich in {n for n, _ in hidden | behind} else 0))
+    named = lambda wrong, f: any(w[0] in (f, '2Tone decode: place' if f == '2Tone decode: number of records' else f) for w in wrong or ())
+    A = altered_values(table, x)
+    bad = [what for (_, what, _, f), (code, wrong, _) in zip(A, jobs.map(lambda a: bench.run(table, a[2], data[rich], strict=True), A)) if code != 1 or not named(wrong, f)]
+    test('one value of that table altered, %d kinds: each time the altered value is among those named as wrong' % len(A), not bad, '; '.join(bad))
+    code, wrong, _ = bench.run(table, dict(copy.deepcopy(table.samples[other]), sample=rich), data[rich], strict=True, more=['--open'])
+    test('the table of another sample: not passed', code == 1, '; '.join(sorted({w[2] for w in wrong})))
+    y = dict(copy.deepcopy(table.samples[other]), sample=rich)
+    y.pop('sha256')
+    code, wrong, _ = bench.run(table, y, data[rich], strict=True, more=['--open'])
+    test('the same, SHA-256 of the file not looked at', code == 1 and len(wrong) > 100, '%d wrong' % len(wrong))
+    y = copy.deepcopy(x)
+    y.pop('sha256')
+    b = data[rich]
+    for what, c in (('cut off in the middle', b[:len(b) // 2]), ('cut off by one byte', b[:-1]), ('empty', b''), ('one byte 0 at the end', b + b'\0'), ('the file twice', b + b)):
+        code, wrong, _ = bench.run(table, y, c, strict=True, more=['--open'])
+        test('a damaged file, %s: not passed' % what, code == 1 and [w[0] for w in wrong] == ['file'])
+
+    def fake(a):
+        what, change, _ = a
+        p = os.path.join(work, 'fake-r-%s.py' % hashlib.sha256(what.encode()).hexdigest()[:12])
+        with open(p, 'w') as f:
+            f.write(FAKE % {'decoder': bench.decoder, 'change': change})
+        got = bench.run(table, x, b, p, strict=True)
+        os.remove(p)
+        return got
+    bad = [what for (what, _, f), (code, wrong, _) in zip(FAKES, jobs.map(fake, FAKES)) if code != 1 or not wrong or f is not None and not named(wrong, f)]
+    test('the %d decoders that do something wrong, with this sample: not passed, and what is wrong is named' % len(FAKES), not bad, '; '.join(bad))
 
 def new_condition_tests(bundle, work, bench, jobs):
     """Conditions with a number or with other lines in them: accepted where the exports, the record or the pictures show them, and nowhere else"""
@@ -2126,12 +2648,18 @@ def main(argv):
         copied_tests(bundle, work)
         one_bad_sample_tests(bundle, untouched, work, bench)
         long_tests(bundle, untouched, work, bench)
+        opened_optional_tests(bundle, untouched, work, jobs)
+        next_page_tests(bundle, untouched, work, bench, jobs)
+        section_25_tests(work)
+        rehearsal_tests(bundle, untouched, work, bench, jobs)
         new_condition_tests(bundle, work, bench, jobs)
         set_tests(bundle, untouched, work, bench, jobs)
         mixed_tests(bundle, untouched)
     condition_tests(layout)
     picture_tests(bundle, untouched, work)
     table_tests(bundle, untouched, work)
+    say()
+    section_25(work, [n for n, *_ in SETS] + [n for n, *_ in ADDED] + [n for n, *_ in FIRST] + ['added-rehearsal3-main'], 'added-rehearsal3-main')
     say()
     say('Sets on which the check does not pass, because the decoder and the CPS differ: %s' % (', '.join(apart) or 'none'))
     say('%d tests failed%s' % (len(FAILED), ': ' + '; '.join(FAILED) if FAILED else ''))
