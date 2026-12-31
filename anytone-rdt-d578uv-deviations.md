@@ -303,6 +303,8 @@ No picture of an open sample shows such a window. The plan allows a rule in plac
 - Nothing of it counts as read rightly, and the claim names it.
 - The channels that the third set opens again are drawn as before, these two lines included. Their pictures stay in the set and are read like all others.
 
+The author of the script then made two pictures of the title bars alone, in a job of its own that makes no sample (`view-titles`, run 52928424681): `Channel Information Edit---VFO A` and `Channel Information Edit---VFO B`. They show nothing of what is in the windows.
+
 No more open samples are made for this. It was written down before anybody had opened a sample of the third set, and before layout, decoder and check were frozen for it.
 
 ## What these departures change
