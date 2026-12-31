@@ -28,7 +28,8 @@ were made without a list of first pictures; the third set has none. They passed
 if every sample is read and no value is wrong, as the first plan says: values
 with nothing to compare them with are listed with their number and stop nothing.
 --jobs: how many processes, 3 if not given, and not more. Samples with long
-lists are done one at a time.
+lists are done one at a time. --proposals: takes a table that was made with
+--proposal; the report and its last line say so.
 """
 import bisect
 import collections
@@ -1184,6 +1185,8 @@ def run(table, samples, layout, decoder, report, differences, ways):
         raise ValueError('this table has samples whose first pictures are not listed; the third set has none of this kind')
     if head.get('open') and not is_open:
         raise ValueError('this table is one of open samples; values can be missing')
+    if head.get('proposals') and 'proposals' not in ways:
+        raise ValueError('this table was made with proposals that no plan has (%s); the check of the plan is made without them' % ', '.join(head['proposals']))
     if len(set(names)) != len(names):
         raise ValueError('the table names a sample twice')
     if bool(head.get('twice')) == bool(head.get('older')):
@@ -1232,7 +1235,8 @@ def run(table, samples, layout, decoder, report, differences, ways):
                 if os.path.exists(p):
                     with open(p, encoding='utf-8') as g:
                         shutil.copyfileobj(g, f)
-    return write(head, end, results, every, table, layout, decoder, report, differences)
+    rests = collections.Counter(w for l in lines for w, _, _ in json.loads(l).get('proposed', ()))
+    return write(head, end, results, every, table, layout, decoder, report, differences, rests)
 
 
 def gather(results, what):
@@ -1247,7 +1251,7 @@ def gather(results, what):
     return out
 
 
-def write(head, end, results, every, table, layout, decoder, report, differences):
+def write(head, end, results, every, table, layout, decoder, report, differences, rests):
     older = bool(head.get('older'))
     compared, values, told = every.compared, every.values, every.told
     wrong, unknown, skipped, no_source = [gather(results, w) for w in ('wrong', 'unknown', 'skipped', 'open')]
@@ -1276,14 +1280,21 @@ def write(head, end, results, every, table, layout, decoder, report, differences
     out.append('  %s  script that made the table' % head['script'])
     out.append('  %s  untouched values that it used' % head['untouched'])
     out.append('  %s  rules that pictures of open samples show' % head['rules'])
+    if head.get('proposals'):
+        out += ['', 'THE TABLE WAS MADE WITH PROPOSALS THAT NO PLAN HAS, so this is no check of the plan:'] + [
+            '  %s: %d values rest on it' % (w, rests[w]) for w in head['proposals']]
     several = lambda L: len(L) <= 60
-    out += ['', '%d samples, %d of them without a wrong value or an error' % (len(results), sum(r.right(older) for r in results)),
+    out += ['', '%d samples, in %d of them every value is right, was read and has a source' % (len(results), sum(r.right(older) for r in results)),
+            'not so: %d samples with a wrong value, %d with an error, %d with a value that nobody has read, %d with a value without a source (one '
+            'sample can be in several)' % tuple(sum(bool(x) for x in L) for L in zip(*[(r.wrong, r.errors, r.unread, r.open and not older)
+                                                                                        for r in results] or [(0,) * 4])),
             '%d values compared, %d wrong' % (sum(compared.values()), total(wrong)),
             '%d values of them told by a rule, not seen in a picture' % sum(told.values()),
             '%d values unknown and not solved' % total(unknown),
             '%d values not compared, for a reason of the plan' % total(skipped),
             '%d values with no source and no reason of the plan' % total(no_source),
-            '%d values of pictures that nobody has read' % unread,
+            '%d values of pictures that nobody has read; a value that several pictures show counts once here, and in to-read.tsv once for each '
+            'picture' % unread,
             '%d values of pictures that were read only once' % end['once'] if not older else
             'the pictures were read once, by the script; that is enough for these older open samples only',
             '%d errors in the samples or the table' % len(errors),
@@ -1354,7 +1365,7 @@ def write(head, end, results, every, table, layout, decoder, report, differences
         why += ['%d unknown' % never_said[f]] if never_said[f] else []
         why += ['%d with no source' % nowhere[f]] if nowhere[f] else []
         out.append('  %s: %s' % (f, '; '.join(why)))
-    out += ['', 'PASSED' if passed else 'NOT PASSED', '']
+    out += ['', ('PASSED' if passed else 'NOT PASSED') + (', WITH PROPOSALS THAT NO PLAN HAS' if head.get('proposals') else ''), '']
     with open(report, 'w', encoding='utf-8') as f:
         f.write('\n'.join(out))
     print('\n'.join([l for l in out if re.match(r'\d+ (samples|values|errors)', l)][:8] + [out[-2]]))
@@ -1368,7 +1379,7 @@ def main(argv):
         i = argv.index('--jobs')
         JOBS = max(1, min(3, int(argv[i + 1]))) if argv[i + 1].isdigit() else JOBS
         del argv[i:i + 2]
-    ways = {x[2:] for x in argv[1:] if x in ('--open', '--look', '--older', '--unfinished')}
+    ways = {x[2:] for x in argv[1:] if x in ('--open', '--look', '--older', '--unfinished', '--proposals')}
     a = [x for x in argv[1:] if x[2:] not in ways or x[:2] != '--']
     if len(a) != 6:
         print(__doc__, file=sys.stderr)

@@ -500,7 +500,7 @@ def open_samples(bundle, untouched, readings, readings_first, work, bench):
     """All sets, two beside each other; for each of them the scripts use two processes"""
     shows = collections.Counter()
     sets = [(n, f, b, m, readings) for n, f, b, m in SETS] + [(n, f, b, m, None) for n, f, b, m in (*ADDED, ('added-rehearsal3-main', REHEARSAL, 'main', 0))]
-    sets += [(n, f, os.path.basename(f), k, readings_first) for n, f, k in FIRST]
+    sets += [(n, f, os.path.basename(f), k, readings_first) for n, f, k in FIRST] + [(n, f, b, m, None) for n, f, b, m in SECOND_SET]
     pool = concurrent.futures.ThreadPoolExecutor(2)              # two sets beside each other, in this order: main, which takes longest, first
     for n, f, b, m, eye in sets:
         WAITING[os.path.join(work, n)] = pool.submit(one_set, (bundle, f, b, os.path.join(work, n), m, untouched, eye, bench))
@@ -510,6 +510,7 @@ def open_samples(bundle, untouched, readings, readings_first, work, bench):
                        'The second reading is made here from what the script reads, so it tests the way and not the reading. ' + DIFFER, shows)
     c = whole_sets(bundle, untouched, readings_first, work, bench, [(n, f, os.path.basename(f), k) for n, f, k in FIRST], '== The first set of held-back samples, by the procedure for held-back samples ==',
                    'Every build by itself, without --open, with --count, the baselines not counted, every value read by eye given as both readings. ' + DIFFER, shows)
+    e = second_set(bundle, untouched, work, bench)
     say()
     say('== The rules for windows that were not opened again ==')
     cases = json.load(open(E.RULES_FILE, encoding='utf-8'))
@@ -520,7 +521,14 @@ def open_samples(bundle, untouched, readings, readings_first, work, bench):
          '; '.join('%s, %s: %d, not %d' % (k + (shows[k], used[k])) for k in apart[:5]))
     test('%d pictures say something else than a rule: just the two that were taken after two presses of Tab' % shows['differ'],
          sorted(l[0] for l in cases['late']) == ['random-13-30', 'wanted-08-alias-37'] and shows['differ'] == 2)
-    return a + b + c
+    return a + b + c + e
+
+
+def second_set(bundle, untouched, work, bench):
+    """The set of the second check. Its pictures aren't counted for the rules, which were made without them."""
+    return whole_sets(bundle, untouched, None, work, bench, SECOND_SET, '== The second set of held-back samples, open since its check ==',
+                      'No picture is set aside, as the third plan says. ' + DIFFER + ' Pictures that show something else than a rule are listed as a failed test: the departures name only two, in other sets.',
+                      collections.Counter())
 
 
 DIFFER = 'Where the check does not pass here, the decoder and the CPS differ. That is listed, and neither counted as a failure of this test nor taken into the check.'
@@ -811,6 +819,8 @@ def table_tests(bundle, untouched, work):
 
 FIRST = (('first-set-main', os.path.join('first-set', 'main'), 36), ('first-set-second', os.path.join('first-set', 'second'), 12),
          ('first-set-control', os.path.join('first-set', 'control'), 12))
+SECOND_SET = (('second-set-main', os.path.join('second-set', 'main'), 'main', []), ('second-set-second', os.path.join('second-set', 'second'), 'second', []),
+              ('second-set-control', os.path.join('second-set', 'control'), 'control', []))
 EVERY = 'random-23'                     # it has a picture of every window, twelve of tables, and lines in every list
 STATE = 'cell-hotkey-state-1'           # an open sample with the one kind of table that no sample of the first set has
 RED = b'\xff\0\0'
@@ -1564,6 +1574,157 @@ def second_reading_tests(bundle, untouched, work, bench, jobs):
     test('a text that looks like a mark has a backslash in front, and is read as the text', all(E.spelled(m) == '\\' + m for m in marks))
 
 
+# read by eye in enlarged pictures of first-set/main, by the section "Texts at an edge" of the reading text
+AT_EDGE = (('edited-01-4', 'GPS Roaming, tab ddd.ddddd: Zone', 'vG48oHgcuOoj2(edge)'), ('random-10-59', 'GPS Roaming, tab ddd.ddddd: Zone', 'I3p#9J BJ-IRBG(edge)'),
+           ('random-21-57', 'GPS Roaming, tab ddd.ddddd: Zone', 'NK#BzgPNQ-H(edge)'), ('random-01-38', 'Scan List: Priority Channel 1', 'He.gs9+Oxhowh#Q(edge)'),
+           ('random-24-58', 'GPS Roaming, tab ddd.ddddd: Zone', 'GO5v5i6BYRC(cut)'), ('random-13-table-0', 'line 2, Hot Key: Call Object', '(cut)jQiXDm/+I8RkJ(edge)'),
+           ('random-24-table-0', 'line 2, Hot Key: Call Object', '(edge)*V MtAOGJbK4(edge)'), ('random-02-table-0', 'line 19, Hot Key: Call Object', '/mes7T5pL-D'),
+           ('random-01-table-0', 'line 18, Hot Key: Call Object', '(cut)cOz4ISVnyaq(cut)'))
+
+
+def places_read(bundle, name, folder=os.path.join('first-set', 'main')):
+    """A sample as the script reads it: {(picture, field): (value, width, whether the text stands in the middle)}"""
+    got = {}
+
+    class Listening(E.Sample):
+        def put(self, out, where, pic, field, v, text=None, names=(), width=None, middle=False, likely=None):
+            super().put(out, where, pic, field, v, text, names, width, middle, likely)
+            got[pic, field] = v, width, middle
+    sam = Listening(E.FONT[0], os.path.join(bundle, folder), name, older=True)
+    sam.read()
+    return sam, got
+
+
+def edge_tests(bundle, untouched, work, bench, jobs):
+    """The proposals: off unless they are given, and what the mark (edge) says and doesn't say"""
+    say()
+    say('== Proposals that no plan has: off unless they are given ==')
+    if not E.FONT:
+        E.start(E.LETTERS)
+    text = open(os.path.join(HERE, 'anytone-rdt-d578uv-reading.md'), encoding='utf-8').read()
+    test('the text for the readers has the mark, and says that it holds only if the form does', '`%s`' % E.EDGE in text and '`# with (edge)`' in text)
+    E.PROPOSALS.clear()
+    fails, tried, marked, ends = [], collections.Counter(), collections.Counter(), {}
+    by_eye = {(p, f): r for p, f, r in AT_EDGE}
+    seen = {}
+    other = 'ABCDEFGHKMNabdehknopqsuvxyz0123456789'
+    for name in sorted({p.rsplit('-', 1)[0].removesuffix('-table') for p, _, _ in AT_EDGE}):
+        sam, got = places_read(bundle, name)
+        for (p, f), (v, width, middle) in got.items():
+            g = f.split(', ', 1)[1] if f.startswith('line ') else f
+            if type(v) is not str or not width or g in E.SEVERAL or not v.strip(' ') or not middle and g not in sam.font.box_of:
+                continue
+            look = (E.first_line(sam.font, v, width - 4) or v if middle else v).strip(' ')
+            if any(c != ' ' and c not in sam.font.glyph for c in look) or sam.font.width(look) < width - 40:
+                continue
+            E.PROPOSALS.add('edge')
+            says = lambda r: sam.says(v, r, f, width, middle, p)
+            right = sam.at_edge(look, g, width, middle, p)
+            if (p, f) in by_eye:
+                seen[p, f] = says(by_eye[p, f])
+            if not right:
+                fails.append((p, f, 'no way to write it down'))
+            for r in right:
+                a = next((m for m in (E.CUT, E.EDGE) if r.startswith(m)), '')
+                b = next((m for m in (E.CUT, E.EDGE) if r.endswith(m)), '')
+                core = r[len(a):len(r) - len(b)]
+                marked[a, b] += 1
+                if not says(r) or core not in look:
+                    fails.append((p, f, 'right'))
+                next_to = lambda c: other[(other.find(c) + 1) % len(other)]
+                for what, x in (('another last letter', core[:-1] + next_to(core[-1])), ('another first letter', next_to(core[0]) + core[1:]),
+                                ('another letter inside', core[:len(core) // 2] + next_to(core[len(core) // 2]) + core[len(core) // 2 + 1:]),
+                                ('one letter less inside', core[:len(core) // 2] + core[len(core) // 2 + 1:]), ('a letter more at the end', core + '8'),
+                                ('a letter more in front', '8' + core), ('two letters less at the end', core[:-2]), ('two letters less in front', core[2:]),
+                                ('another text', core[::-1])):
+                    for c, d in {(a, b), (a, E.CUT), (a, E.EDGE), (a, '')}:
+                        if x.strip(' ') and x != core and x not in look or what.startswith('two'):
+                            tried[what] += 1
+                            if says(c + x + d):
+                                fails.append((p, f, what))
+                # a letter less that is seen whole, with a column between it and the edge or not
+                if core[:-1].strip(' ') and not any(q.endswith(core[:-1].rstrip(' ') + b) for q in right):
+                    tried['one letter less at the end'] += 1
+                    if says(a + core[:-1].rstrip(' ') + b):
+                        fails.append((p, f, 'one letter less at the end'))
+            E.PROPOSALS.clear()
+            if any(sam.says(v, r, f, width, middle, p) for r in right if E.EDGE in r):
+                fails.append((p, f, 'taken without the proposal'))
+            if (p, f) == ('edited-01-4', AT_EDGE[0][1]):
+                E.PROPOSALS.add('edge')
+                same = lambda t, r: sam.says(t, r, f, width, middle, p)
+                r = by_eye[p, f]
+                core = r[:-len(E.EDGE)]
+                ends = {'goes on': same(v, r), 'ends': same(core, r), 'goes on with others': same(core + 'WW', r), 'another last letter': not same(core[:-1] + '3', r),
+                        'and goes on': not same(core[:-1] + '3Y3', r), 'said to end, but it goes on': not same(v, core), 'said to be cut there': not same(core, core + E.CUT)}
+                E.PROPOSALS.clear()
+    test('%d places read by eye, by the new section: the same as the text' % len(by_eye), len(seen) == len(by_eye) and all(seen.values()), ', '.join(k[0] for k, ok in seen.items() if not ok))
+    test('a text whose last seen letter touches the edge: (edge) is right if it ends there and if it goes on; another last letter is a difference in both cases', ends and all(ends.values()),
+         ', '.join(k for k, ok in ends.items() if not ok))
+    test('every text near an edge in the same samples: at least one way to write it down; other letters, more or fewer letters and another text are a difference; and without the proposal the mark is one',
+         not fails and len(tried) == 10, '%s; %s' % (', '.join('%s: %d' % x for x in sorted(tried.items())), fails[:5]))
+    say('    %d ways with the mark on the right side, %d on the left, %d with (cut) on a side' % (
+        sum(n for (_, b), n in marked.items() if b == E.EDGE), sum(n for (a, _), n in marked.items() if a == E.EDGE), sum(n for k, n in marked.items() if E.CUT in k)))
+
+    d = FirstFolder(bundle, work)
+    whole = d.second()
+    data = os.path.join(d.base, 'samples', EVERY + '.rdt')
+    code, plain, _ = d.make(untouched, whole, older=False)
+    shutil.copyfile(os.path.join(d.at, 'out', 'expected.jsonl'), os.path.join(d.at, 'plain.jsonl'))
+    good = perfect_decoder(work, os.path.join(d.at, 'plain.jsonl'))
+    code, made, lists = d.make(untouched, whole, more=['--proposal', 'edge', '--proposal', 'underscore', '--proposal', 'missing-member'], older=False)
+    os.makedirs(os.path.join(d.at, 'samples'))
+    link(data, os.path.join(d.at, 'samples', EVERY + '.rdt'))
+
+    def check(*more):
+        for f in ('r.txt', 'd.tsv'):
+            if os.path.exists(os.path.join(d.at, f)):
+                os.remove(os.path.join(d.at, f))
+        p = subprocess.run([sys.executable, '-I', '-B', CHECK, os.path.join(d.at, 'out', 'expected.jsonl'), os.path.join(d.at, 'samples'), bench.layout_for(good), good,
+                            os.path.join(d.at, 'r.txt'), os.path.join(d.at, 'd.tsv'), *more], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        there = os.path.join(d.at, 'r.txt')
+        return p.returncode, open(there, encoding='utf-8').read() if os.path.exists(there) else '', p.stderr
+    test('a table made with all three: the table names them, and a sample that none of them concerns has the same values', code == 0 and made is not None and plain.head['proposals'] == []
+         and made.head['proposals'] == sorted(E.PROPOSED) and all(made.samples[EVERY][k] == plain.samples[EVERY][k] for k in ('fields', 'pictured', 'lines', 'members')))
+    code, report, error = check()
+    test('the check refuses it: exit code 2, nothing decoded', code == 2 and not report and 'proposals that no plan has' in error)
+    code, report, _ = check('--proposals')
+    test('told so, it goes on, and the report says it at the beginning, with a number for each, and in its last line', code == 0 and 'THE TABLE WAS MADE WITH PROPOSALS THAT NO PLAN HAS' in report
+         and all('  %s: 0 values rest on it' % w in report for w in E.PROPOSED) and report.rstrip().endswith('\nPASSED, WITH PROPOSALS THAT NO PLAN HAS'))
+    code, _, _ = d.make(untouched, whole, more=['--proposal', 'something'], older=False)
+    test('another word is refused', code == 2)
+    form = d.make(untouched, more=['--proposal', 'edge'], older=False)[2]['read-by-the-script-only']
+    test('the form says that the mark holds, and only then', form[0] == ('# with (edge)',) and d.make(untouched, older=False)[2]['read-by-the-script-only'][0] != form[0])
+    d.gone()
+
+    # open samples of the third set: the readings that its check had
+    if not os.path.isdir(os.path.join(bundle, 'third-set')):
+        say('    The third set is not in this bundle.')
+        return
+    known = os.path.join(bundle, 'third-set-check', 'main')
+
+    def third(job):
+        name, words = job
+        with tempfile.TemporaryDirectory(dir=work) as out:
+            a = subprocess.run([sys.executable, '-I', '-B', EXPECT, 'table', os.path.join(bundle, 'third-set', 'main'), out, '--untouched', untouched, '--build', 'main', '--only', name, '--count', '1',
+                                '--jobs', '1', '--reading', os.path.join(known, 'second-reading.tsv'), '--third', os.path.join(known, 'third-look.tsv')] + [x for w in words for x in ('--proposal', w)],
+                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+            t = Table(os.path.join(out, 'expected.jsonl'), {name})
+            return a.returncode, t.samples[name]
+    icons, group = ('third-random-05', 'third-random-17'), 'third-edited-05'
+    todo = [(n, w) for n in icons for w in ((), ('underscore',))] + [(group, ()), (group, ('missing-member',))]
+    got = dict(zip(todo, jobs.map(third, todo)))
+    icon = 'APRS: APRS Map Icon'
+    but = lambda a, b, k: {q: v for q, v in a.items() if q not in k} == {q: v for q, v in b.items() if q not in k}
+    test('APRS Map Icon with nothing but _ in the export: without the word the picture alone counts, an empty box; with it the value of the export, listed as one that rests on the proposal; no other value changes',
+         all(got[n, ()][1]['fields'][icon] == '' and got[n, ()][1]['proposed'] == [] and got[n, ('underscore',)][1]['fields'][icon] == '_'
+             and [q[::2] for q in got[n, ('underscore',)][1]['proposed']] == [['underscore', icon]] and but(got[n, ()][1]['fields'], got[n, ('underscore',)][1]['fields'], {icon})
+             and but(got[n, ()][1], got[n, ('underscore',)][1], {'fields', 'proposed'}) for n in icons))
+    a, b = got[group, ()][1], got[group, ('missing-member',)][1]
+    test('a group whose only member is gone: without the word nothing tells which member it has; with it one that is missing; nothing else changes',
+         b['proposed'] == [['missing-member', '', 'ReceiveGroupCallList, line 2: members']] and a['members'] != b['members'] and but(a, b, {'members', 'proposed'}))
+
+
 ALONE = set()                           # files of this run
 
 
@@ -1727,7 +1888,7 @@ def one_bad_sample_tests(bundle, untouched, work, bench):
             ('a list of the output has another form', None, 'd["lists"]["Zone"] = {"lines": [7, None, {}, {"line": "1"}]}', (), {}),
             ('a line of the output has another form', None, 'd["lists"]["RadioIDList"] = {"lines": [{"line": 1, "export": 3, "fields": []}]}', (), {})):
         code, wrong, report = run(change, decoder, more, **end)
-        test(what + ': not passed, and the two others are compared', code == 1 and report.rstrip().endswith('NOT PASSED') and '\n3 samples, 2 of them without a wrong value or an error\n' in report,
+        test(what + ': not passed, and the two others are compared', code == 1 and report.rstrip().endswith('NOT PASSED') and '\n3 samples, in 2 of them every value is right, was read and has a source\n' in report,
              'exit code %d' % code)
     x = copy.deepcopy(t.samples[names[0]])
     x['fields'][next(f for f, v in sorted(x['fields'].items()) if isinstance(v, str) and v)] = ['!', 'a case']
@@ -1770,7 +1931,7 @@ def one_bad_sample_tests(bundle, untouched, work, bench):
             link(os.path.join(bundle, 'main', 'samples', n + '.rdt'), os.path.join(s, n + '.rdt'))
         q = check_set(bench, out, s, good, [])
         report = open(os.path.join(out, 'report.txt'), encoding='utf-8').read()
-        test('and the check with that table: not passed, two of three samples without an error', q.returncode == 1 and '\n3 samples, 2 of them without' in report and report.rstrip().endswith('NOT PASSED'))
+        test('and the check with that table: not passed, two of three samples right', q.returncode == 1 and '\n3 samples, in 2 of them every value is right, was read and has a source\n' in report and report.rstrip().endswith('NOT PASSED'))
         os.remove(good)
 
     def end(i):
@@ -3134,6 +3295,7 @@ def part(name, bundle, untouched, work):
          'unreadable': lambda: unreadable_tests(bundle, untouched, work, jobs),
          'first': lambda: first_picture_tests(bundle, untouched, work, jobs),
          'second': lambda: second_reading_tests(bundle, untouched, work, bench, jobs),
+         'edge': lambda: edge_tests(bundle, untouched, work, bench, jobs),
          'around': lambda: talk_around_tests(bundle, work),
          'copied': lambda: copied_tests(bundle, work),
          'bad': lambda: one_bad_sample_tests(bundle, untouched, work, bench),
@@ -3152,7 +3314,7 @@ def part(name, bundle, untouched, work):
          'table': lambda: table_tests(bundle, untouched, work)}[name]()
 
 
-ORDER = ('own', 'several', 'unreadable', 'first', 'second', 'around', 'copied', 'bad', 'long', 'optional', 'page', 'section 25', 'vfo', 'zone', 'rehearsal', 'conditions',
+ORDER = ('own', 'several', 'unreadable', 'first', 'second', 'edge', 'around', 'copied', 'bad', 'long', 'optional', 'page', 'section 25', 'vfo', 'zone', 'rehearsal', 'conditions',
          'set', 'mixed', 'cells', 'picture', 'table')
 LANES = (('long', 'rehearsal'), tuple(n for n in ORDER if n not in ('long', 'rehearsal')))         # these two need the most memory, so never both
 
@@ -3221,7 +3383,7 @@ def main(argv):
     apart = open_samples(bundle, untouched, readings, readings_first, work, bench)
     beside(argv[1:5], work)
     say()
-    section_25(work, [n for n, *_ in SETS] + [n for n, *_ in ADDED] + [n for n, *_ in FIRST] + ['added-rehearsal3-main'], 'added-rehearsal3-main')
+    section_25(work, [n for n, *_ in SETS] + [n for n, *_ in ADDED] + [n for n, *_ in FIRST] + [n for n, *_ in SECOND_SET] + ['added-rehearsal3-main'], 'added-rehearsal3-main')
     say()
     say('Sets on which the check does not pass, because the decoder and the CPS differ: %s' % (', '.join(apart) or 'none'))
     say('%d tests failed%s' % (len(FAILED), ': ' + '; '.join(FAILED) if FAILED else ''))

@@ -36,7 +36,7 @@ A line whose `text` is empty counts as not read yet. So every line gets somethin
 
 White letters on a blue ground are only marked; write them down as black ones. A thin upright line in a box that you type into can be the caret and isn't a letter.
 
-If a text looks exactly like one of these marks, write a backslash in front of it.
+If a text looks exactly like one of these marks, write a backslash in front of it. `(cut)`, `(edge)` and `(new line)` are explained below.
 
 ### Texts
 
@@ -44,9 +44,55 @@ If a text looks exactly like one of these marks, write a backslash in front of i
 - All letters are those of the Windows code page 1252: Latin letters, also with accents, digits, and signs.
 - Spaces **within** a text: as many as there are; two are wider than one. Spaces at the beginning and at the end aren't written, since nobody can see them.
 - Numbers as they stand there, with every zero in front and behind, the point and the unit if it is in the box.
-- **A text that is too long for its box** is cut. Write the letters that are whole, and `(cut)` right behind them, without a space, if it goes on at the right; in front of them, if it goes on at the left; on both sides, if it does so on both. A letter of which only a part is seen isn't written, unless there is no doubt which one it is. So a letter of which only two of its five columns are seen is written if these are the same as in a whole letter beside it. `(cut)` is written whenever the text goes on, also if the last letter that is seen is whole and only the measures of the text and its place show that it goes on. The columns Call Object and Content of the table Hot Key can be cut on both sides.
+- **A text that is too long for its box** is cut. Write the letters that are whole, and `(cut)` right behind them, without a space, if it goes on at the right; in front of them, if it goes on at the left; on both sides, if it does so on both. A letter of which only a part is seen isn't written, unless there is no doubt which one it is. So a letter of which only two of its five columns are seen is written if these are the same as in a whole letter beside it. `(cut)` is written whenever the text goes on, also if the last letter that is seen is whole and only the measures of the text and its place show that it goes on. The columns Call Object and Content of the table Hot Key can be cut on both sides. If the form has the line `# with (edge)`, the section "Texts at an edge" holds in place of this point.
 - **A box with several lines** (Prefabricated SMS): write the lines one behind the other, with `(new line)` between them, without spaces around it. Don't think about whether a word was broken at the end of a line.
+- A box of one line doesn't show the lowest dots of a letter. So `_` can't be seen there, and `j`, `g`, `y`, `(` and `,` can look cut off below. A box without a single dot is `(empty)`, also if you think that it has `_`.
 - These are easy to take for each other: `0` and `O`, `1`, `l`, `I` and `|`, `5` and `S`, `8` and `B`, `VV` and `W`, `rn` and `m`, `,` and `.`, `;` and `:`, `'` and `"`, `-` and `_`. Compare them with the same letter elsewhere.
+
+### Texts at an edge
+
+This section holds only if the form has the line `# with (edge)`. If it hasn't, skip it.
+
+Enlarge the picture until you can count single dots, at least twelve times and without smoothing (at eight times the palest column of a letter is easily missed). A dot counts if it hasn't the colour of the ground, also a very pale one.
+
+**1. Where the room for the text ends.** Only these places can cut a text:
+
+| place | left | right |
+|---|---|---|
+| a box of one line, with or without an arrow | a text is never cut there, and nothing is written in front of it, however near the frame it begins | inside the frame at the right end of the white (or grey) ground there is a pale line from top to bottom; if the box has an arrow, the line is between the text and the button. The last two columns in front of this line are always empty. The room ends in front of these two |
+| table Hot Key, column Call Object | the three columns behind the black line are always empty. The room begins behind them | the two columns in front of the black line are always empty. The room ends in front of them |
+| table Hot Key, column Content | the same as Call Object | the room ends right at the pale line of the frame; no column in front of it stays empty |
+
+The edge is the end of the room, not the line. "The last letter touches the edge" means that it has a dot in the last column of the room. No other place cuts a text: neither the other columns of Hot Key, nor the other tables, nor the box with several lines, nor the 14 small boxes of Power-on Display. No mark is written there, even if the text fills the place.
+
+**2. What is written.** Count the empty columns between the last dot of the text and the edge:
+
+| empty columns | what it means | write |
+|---|---|---|
+| none: the last letter touches the edge | it can be whole, or a part of a letter. Compare it dot by dot, with the colours, with the same letter in a place where it is surely whole, in this picture or another one of the folder. No part of a letter looks the same as another whole letter | if it is the same: the letter, and `(edge)` right behind it. If a column is missing or a dot has another colour: don't write this letter, and `(cut)` in its place, right behind the letter before it |
+| 1, 2, 3 or 4 | the last letter is whole, but another one could stand behind it with nothing of it to be seen | the letter, and `(edge)` right behind it |
+| 5 or more | the text ends there | the letter and nothing behind it |
+
+In the columns Call Object and Content of Hot Key the same is done on the left, with the first dot of the text and the mark in front. Each side is looked at by itself. In all other places only the right side is.
+
+**3. Nothing else counts.** It doesn't matter what you think the text is, whether another place shows it whole, whether it stands in the middle, or how wide it would have to be. Don't leave out a letter that is whole, and never write one of which a part is missing. A mark stands right beside a letter, without a space, also if there was a space. A side has one mark or none. A cell of Hot Key shows only the first line of a long text with spaces; write what is seen, by the same table.
+
+Examples, with a made-up text `Kilo Bravo 77`:
+
+| seen | write |
+|---|---|
+| all of it, and 9 empty columns | `Kilo Bravo 77` |
+| all of it, and 2 empty columns | `Kilo Bravo 77(edge)` |
+| up to the first `7`, and 1 empty column | `Kilo Bravo 7(edge)` |
+| up to the first `7`, which touches the edge and looks like any other `7` | `Kilo Bravo 7(edge)` |
+| up to the first `7`, which touches the edge and has one column less than another `7` | `Kilo Bravo(cut)` |
+| up to `Bra`, and the left half of the `v` | `Kilo Bra(cut)` |
+| Call Object: the right half of the `K`, and the rest with 1 empty column | `(cut)ilo Bravo 77(edge)` |
+| Call Object: all of it, 3 empty columns on the left and 4 on the right | `(edge)Kilo Bravo 77(edge)` |
+
+Easily taken for another letter when a part is missing: `n` and a part of `m`, `l` and a part of `I` or `d`, `v` and a part of `w`, `c` and a part of `o`. The colours at the edge tell them apart.
+
+If a text has no letter that is whole, write `(unreadable)`.
 
 ## Which picture
 

@@ -7,6 +7,7 @@
   anytone-rdt-d578uv-expect.py table FOLDER OUT --untouched UNTOUCHED.json --build NAME --count N
                  [--reading SECOND.tsv [--reading ANOTHER.tsv]] [--third THIRD.tsv] [--jobs N]
                  [--only NAME ...] [--records FOLDER2 --prefix P] [--older] [--open] [--learn]
+                 [--proposal WORD ...]
   anytone-rdt-d578uv-expect.py rules RULES.json OUT ...
 
 It reads exports, records and pictures, and nothing else: no .rdt file, no
@@ -50,6 +51,9 @@ the name without P. The check refuses such tables unless it is told.
 --learn: uses every rule, also those that no picture shows, so that they can be
 compared with the pictures. "rules" makes anytone-rdt-d578uv-expect-rules.json
 from such tables: which case of which rule pictures of open samples show.
+--proposal: a rule that no plan has yet, off if it isn't given; edge,
+missing-member or underscore, see anytone-rdt-d578uv-proposals-4.md. The table
+and the report name it, and the check refuses the table unless it is told.
 
 A reading is a line with picture, field, text and the SHA-256 of the picture, a
 tab between them. Every folder needs its own readings: the builds have pictures
@@ -203,6 +207,7 @@ class Letters:
             n = len(rows[0]) // 3
             self.glyph[c] = (g['left'], g['advance'], [b''.join(r[3 * x:3 * x + 3] for r in rows) for x in range(n)])
         self.known = {}
+        self.box_of = {g['name'] + ': ' + f: (k, b) for k, g in self.windows.items() for f, b in g['boxes'].items()}
 
     @staticmethod
     def fits(want, parts, n):
@@ -1075,6 +1080,9 @@ def settle_record(rec):
 NOT_SHOWN = object()                             # a reading: this isn't in the picture
 CANT = object()                                  # a reading: it is there, and can't be read
 CUT, NEW_LINE = '(cut)', '(new line)'            # in a reading: the text goes on beyond its place; the next line of a box
+EDGE = '(edge)'                 # whole up to the edge, and nobody can see whether it goes on; only with the proposal of this name
+PROPOSALS = set()               # words of --proposal: rules that no plan has yet. Without them the rules are those of the third plan
+PROPOSED = ('edge', 'missing-member', 'underscore')
 # tabs with a table: by their place in the window, or by name -> which table; "other": all of it is in an export
 TABS = {('hotkey', 661): 'keys', ('hotkey', 401): 'state', ('hotkey', 140): 'other', ('2tone', 320): 'decode',
         ('hotkey', 'keys'): 'keys', ('hotkey', 'state'): 'state', ('hotkey', 'quick'): 'other', ('2tone', '2tone-decode'): 'decode',
@@ -1152,7 +1160,7 @@ class Sample:
         """errors: the sample can't pass any more, whatever the decoder says. troubles: to look at."""
         self.readings, self.third = readings or {}, third or {}
         self.unread, self.differs, self.troubles, self.errors, self.used, self.shown_in = [], [], [], [], set(), {}
-        self.values, self.line_of, self.buttons = {}, {}, []
+        self.values, self.line_of, self.buttons, self.proposed = {}, {}, [], []
 
     # ---- pictures
 
@@ -1170,6 +1178,11 @@ class Sample:
     def trouble(self, where, what):
         if (where, what) not in self.troubles:
             self.troubles.append((where, what))
+
+    def propose(self, word, where, what):
+        """A value that rests on a proposal: the report counts them."""
+        if (word, where, what) not in self.proposed:
+            self.proposed.append((word, where, what))
 
     def error(self, where, what):
         if (where, what) not in self.errors:
@@ -1192,7 +1205,72 @@ class Sample:
             i = v.find(core, i + 1)
         return False
 
-    def says(self, v, r, field, width, middle):
+    def at_edge(self, v, field, width, middle, pic):
+        """The ways to write down a text of which the picture shows a part, or whose end is so near the edge that it can go on unseen.
+        Only with --proposal edge. No letter of which a part is missing looks like another one that is whole, so whoever compares
+        them dot by dot sees which it is, also if the letter touches the edge."""
+        g = self.font.glyph
+        if field in SEVERAL or not width or not v.strip(' ') or any(c != ' ' and c not in g for c in v):
+            return set()
+        if middle:                                            # a cell of Hot Key; the frame of the table hides the last dots of the last one
+            v, room = v.strip(' '), min(width - 4, 786 - 464 if field.endswith('Content') else width - 4)
+            pen = (width - 4 - self.font.width(v)) // 2
+        else:
+            v, room = v.strip(' '), width - 2
+            pen = self.pen(pic, field, v, room)
+            if pen is None:
+                return set()
+        at = []            # (place in the text, first column, the one behind the last, darkest dot that is seen, darkest one that isn't)
+        for i, c in enumerate(v):
+            if c == ' ':
+                pen += self.font.space
+                continue
+            left, step, m = g[c]
+            ink = [(pen + left + x, max(k)) for x, k in enumerate(m) if any(k)]
+            at.append((i, ink[0][0], ink[-1][0] + 1, max([d for x, d in ink if 0 <= x < room], default=0), max([d for x, d in ink if not 0 <= x < room], default=0)))
+            pen += step
+        whole = [k for k, (_, a, b, _, _) in enumerate(at) if (a >= 0 or not middle) and b <= room]
+        if not whole:
+            return set()
+
+        def side(k, step, end, gap):
+            """[(number of the last letter that is written, mark behind it)]. A dot counts as pale up to level 2 of 6."""
+            others = at[k + 1:] if step > 0 else at[:k][::-1]
+            if not any(x[3] for x in others):                 # nothing of another letter is seen
+                return [(k, EDGE)] * (gap <= 6) + [(k, '')] * (k == end)
+            out = [(k, CUT)]
+            if max(x[3] for x in others) < 3:
+                out.append((k, EDGE))                         # nothing of it but pale dots, which are easily missed
+            if gap == 0:                                      # the other letter has dots in the last column of this one: it doesn't look whole
+                out += [(k, EDGE)] + [(k - step, CUT)] * (k - step in whole)
+            if others[0][4] < 3 and not any(x[3] for x in others[1:]):
+                out.append((k + step, EDGE))                  # only pale dots of it are missing
+            return out
+        right = side(whole[-1], 1, len(at) - 1, room - at[whole[-1]][2])
+        left = side(whole[0], -1, 0, at[whole[0]][1]) if middle else [(0, '')]
+        return {a + v[at[i][0]:at[j][0] + 1] + b for i, a in left for j, b in right if i <= j}
+
+    def pen(self, pic, field, v, room):
+        """Where the text begins in this box: the place for which its letters have dots in the same columns as the picture."""
+        key, box = self.font.box_of[field]
+        try:
+            L, _ = levels(self.png(pic)[2], box)
+            some = [any(any(q[3 * x:3 * x + 3]) for q in L) for x in range(room)]
+            begin = some.index(True)
+        except (TypeError, ValueError, IndexError):
+            return None
+        for pen in (begin - self.font.glyph[v[0]][0] + d for d in (0, -1, 1)):
+            has, at = set(), pen
+            for c in v:
+                if c != ' ':
+                    left, step, m = self.font.glyph[c]
+                    has |= {at + left + x for x, k in enumerate(m) if any(k)}
+                at += self.font.space if c == ' ' else step
+            if [x in has for x in range(begin, room)] == some[begin:]:
+                return pen
+        return None
+
+    def says(self, v, r, field, width, middle, pic=None):
         """Whether a second or third reading says the same as what the script has read."""
         if isinstance(v, bool) or isinstance(r, bool):
             return v is r
@@ -1203,6 +1281,8 @@ class Sample:
         if field in SEVERAL:                                 # where a line of the box ends, nobody sees whether there is a space
             return re.fullmatch(' *' + ' *'.join(re.escape(l.strip(' ')) for l in r.split(NEW_LINE)) + ' *', v) is not None
         look = v if not middle else first_line(self.font, v, width - 4) or v       # a cell of Hot Key shows the first line of its text
+        if 'edge' in PROPOSALS:
+            return look.strip(' ') == r.strip(' ') or r in self.at_edge(look, field.split(', ', 1)[-1] if field.startswith('line ') else field, width, middle, pic)
         return look.strip(' ') == r.strip(' ') or (r.startswith(CUT) or r.endswith(CUT)) and self.fits(look, r, width, middle)
 
     def put_twice(self, out, where, pic, field, v, names, width, middle, likely):
@@ -1214,10 +1294,10 @@ class Sample:
         def value(r):
             if r is CANT:
                 return None
-            if can and self.says(v, r, field, width, middle):
+            if can and self.says(v, r, field, width, middle, pic):
                 return v
-            if isinstance(r, str) and (CUT in r or NEW_LINE in r):
-                hit = {n for n in names if self.fits(n, r, width, middle)}
+            if isinstance(r, str) and (CUT in r or NEW_LINE in r or 'edge' in PROPOSALS and EDGE in r):
+                hit = {n for n in names if (self.says(n, r, field, width, middle, pic) if 'edge' in PROPOSALS else self.fits(n, r, width, middle))}
                 return likely if likely in hit else next(iter(hit)) if len(hit) == 1 else None
             return r.strip(' ') if type(r) is str else r
         alike = lambda a, b: type(a) is type(b) and a == b
@@ -1231,6 +1311,11 @@ class Sample:
                 t = value(third)
                 right, w = (right and alike(t, w)) if right else (t is not None and any(alike(t, x) for x in votes)), t
             if right:
+                if 'underscore' in PROPOSALS and w == '' and type(w) is str and isinstance(likely, str) and set(likely.strip(' ')) == {'_'} and field not in SEVERAL:
+                    w = likely                               # its line stands below the last row that the box shows: no picture has a dot of it
+                    self.propose('underscore', pic, field)
+                if any(isinstance(x, str) and EDGE in x for x in (*L, third)):
+                    self.propose('edge', pic, field)
                 if w is not NOT_SHOWN:
                     out[where] = w
                 return
@@ -1527,6 +1612,8 @@ class Sample:
     def cell_of(self, key, row, full):
         """The cell of the export behind a box that shows it as it is."""
         n, f = LISTS.get(key), full.split(': ', 1)[1]
+        if 'underscore' in PROPOSALS and key == 'aprs/' and f in APRS and self.exports.get('APRS'):      # one line, which isn't in a list
+            return self.exports['APRS'][0][APRS[f][0]] if APRS[f][1] is same else None
         rule = FIELDS[n][1].get(f) if n in FIELDS else None
         if rule and rule[1] is same and isinstance(rule[0], int):
             r = self.line(n, row)
@@ -2020,6 +2107,13 @@ def member_lines(sam, name):
     for r in ch.get(name, []):
         cols = {'Zone': (2, 3, 4), 'ScanList': (2, 3, 4), 'ReceiveGroupCallList': (2, 3), 'RoamingZone': (2,)}[name]
         parts = [r[c].split('|') if r[c] else [] for c in cols]
+        if 'missing-member' in PROPOSALS and name == 'ReceiveGroupCallList' and r[2] == '' and r[3] == '-1':
+            parts = [[''], ['-1']]                        # one member, which isn't there any more: every such member is an empty name and -1
+            sam.propose('missing-member', '', '%s, line %s: members' % (name, r[0]))
+        elif 'missing-member' in PROPOSALS and not any(parts):        # no member, or one that isn't there any more: the cells are the same
+            out[r[0]] = {'number': None}
+            sam.propose('missing-member', '', '%s, line %s: members' % (name, r[0]))
+            continue
         if len({len(p) for p in parts}) != 1:             # a name with | in it: the numbers tell how many there are
             out[r[0]] = {'number': len(parts[1])}
             continue
@@ -2919,6 +3013,7 @@ def one_expected(job):
             at = at.tb_next
         x = {'sample': name, 'failed': '%s: %s (%s, line %d)' % (type(e).__name__, str(e)[:200], at.tb_frame.f_code.co_name, at.tb_lineno)}
     x['errors'] = sam.errors if sam else []
+    x['proposed'] = sam.proposed if sam else []
     x['lists'] = {k: v for k, v in vars(sam).items() if k in ('differs', 'unread', 'troubles', 'used')} if sam else dict(differs=[], unread=[], troubles=[], used=())
     where, once = os.path.join(records or folder, 'pictures'), {}
     for (p, f), second in (sam.values if sam else {}).items():
@@ -2995,10 +3090,10 @@ def make(args):
         say = lambda o: f.write(json.dumps(o, ensure_ascii=False, sort_keys=True, separators=(',', ':')) + '\n')
         say({'kind': 'expected values', 'version': VERSION, 'open': is_open, 'older': args['older'], 'build': args['build'], 'samples': names,
              'letters': sha(LETTERS), 'script': sha(os.path.abspath(__file__)), 'untouched': sha(args['untouched']), 'twice': twice,
-             'rules': sha(RULES_FILE) if os.path.exists(RULES_FILE) else None, 'reasons': REASONS})
+             'rules': sha(RULES_FILE) if os.path.exists(RULES_FILE) else None, 'reasons': REASONS, 'proposals': sorted(PROPOSALS)})
         for x in spread(one_expected, work, heavy(folder, names)):
             if 'broken' in x:
-                x = {'sample': names[x['number']], 'failed': x['broken'], 'errors': [], 'lists': dict(differs=[], unread=[], troubles=[], used=(), values={})}
+                x = {'sample': names[x['number']], 'failed': x['broken'], 'errors': [], 'proposed': [], 'lists': dict(differs=[], unread=[], troubles=[], used=(), values={})}
             name, L = x['sample'], x.pop('lists')
             unread += [(name,) + tuple(k) for k in L['unread']]
             troubles += [(name,) + tuple(k) for k in L['troubles']]
@@ -3039,9 +3134,10 @@ def make(args):
     hashes = {p: sha(q) if os.path.exists(q) else '' for p in {u[0] for u in look} for q in [os.path.join(where, 'pictures', p + '.png')]}
     once, apart = sorted(once & waiting), sorted(apart & waiting)
     listing(target, 'unread.tsv', ('sample', 'picture', 'field'), unread)
-    listing(target, 'to-read.tsv', ('picture', 'field', 'text', 'SHA-256 of the picture'), [(p, f, '', hashes[p]) for p, f in look])
+    says = [('# with (edge)',)] if 'edge' in PROPOSALS else []           # which way to write down a text at an edge holds for this form
+    listing(target, 'to-read.tsv', ('picture', 'field', 'text', 'SHA-256 of the picture'), says + [(p, f, '', hashes[p]) for p, f in look])
     listing(target, 'read-by-the-script-only.tsv', ('picture', 'field', 'text', 'SHA-256 of the picture'),
-            [(p, f, '', h) for p, (h, L) in sorted(seen.items()) for f, second in L if not second])
+            says + [(p, f, '', h) for p, (h, L) in sorted(seen.items()) for f, second in L if not second])
     listing(target, 'one-reading-only.tsv', ('picture', 'field'), once)
     listing(target, 'readings-differ.tsv', ('picture', 'field', 'first', 'second'), [k + tuple(spelled(s[k]) for s in sets) for k in apart])
     listing(target, 'readings-not-used.tsv', ('table', 'picture', 'field', 'why'), not_used)
@@ -3064,6 +3160,8 @@ def make(args):
     os.replace(tmp, done)
     print('expected.jsonl', sha(done))
     open(os.path.join(target, 'expected.sha256'), 'w').write(sha(done) + '  expected.jsonl\n')
+    if PROPOSALS:
+        print('MADE WITH PROPOSALS THAT NO PLAN HAS: %s. The check refuses this table unless it is told.' % ', '.join(sorted(PROPOSALS)))
     if twice and single:
         print('THE TABLE IS NOT FINISHED: %d values of pictures have no second reading (read-by-the-script-only.tsv is the form for it). No check can pass with it.' % single)
     if unread or differs:
@@ -3116,7 +3214,7 @@ def main(argv):
         return 0
     if len(argv) >= 4 and argv[1] == 'table':
         a = {'folder': argv[2], 'out': argv[3], 'untouched': None, 'records': None, 'prefix': '', 'reading': [], 'third': None,
-             'only': [], 'open': False, 'older': False, 'learn': False, 'count': None, 'jobs': None, 'build': ''}
+             'only': [], 'proposal': [], 'open': False, 'older': False, 'learn': False, 'count': None, 'jobs': None, 'build': ''}
         i = 4
         while i < len(argv):
             k = argv[i][2:]
@@ -3130,7 +3228,9 @@ def main(argv):
             else:
                 a[k] = int(argv[i + 1]) if k in ('count', 'jobs') else argv[i + 1]
             i += 2
-        if i == len(argv) and a['untouched'] and len(a['reading']) < 3:
+        if i == len(argv) and a['untouched'] and len(a['reading']) < 3 and set(a['proposal']) <= set(PROPOSED):
+            PROPOSALS.clear()
+            PROPOSALS.update(a['proposal'])
             JOBS[0] = max(1, min(a['jobs'] or 3, 3))
             try:
                 return make(a)
