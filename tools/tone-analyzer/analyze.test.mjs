@@ -115,3 +115,33 @@ test("the WAV file and the post", () => {
 	assert.match(as("plain"), /\n392 \+ 784 Hz, 200 ms\n/);
 	assert.doesNotMatch(as("plain"), /[*`[\]]/);
 });
+
+test("steps written as text and read back", () => {
+	const read = (t) => engine.fromText(t), flat = (r) => r.steps.map((s) => [s.ms, ...s.notes.map((n) => (n.db ? [n.f, n.db] : n.f))]);
+	const text = "392 (-4) + 784 Hz, 200 ms\npause, 80 ms\n1570 Hz, 40 ms";
+	assert.deepEqual(flat(read(text)), [[200, [392, -4], 784], [80], [40, 1570]]);
+	assert.equal(engine.toText(read(text).steps), text);
+	for (const t of ["1570Hz 40ms\n0 Hz 80 ms", "1570/40, 0/80", "- 1570 40\n- 0 80", "1. 1570 Hz: 40 ms\n2. Pause 80", "1570 hz | 40\r\n\r\n0, 80"]) assert.deepEqual(flat(read(t)), [[40, 1570], [80]], t);
+	assert.deepEqual(flat(read("1568Hz + 784Hz 40ms")), [[40, 784, 1568]]);
+	assert.match(read("1570 Hz, 40 ms\n1570 Hz").error, /^Line 2:/);
+	for (const t of ["5 Hz, 40 ms", "30000 Hz, 40 ms", "1000 Hz, 0 ms", "1000 Hz, 20000 ms", "1000 (-90) Hz, 40 ms", "1.2.3 Hz, 40 ms", "1000 Hz, 9000 ms\n".repeat(7)]) assert.ok(read(t).error, t);
+	assert.deepEqual(read("").steps, []);
+});
+
+test("a shared post becomes the same steps, without its second list", () => {
+	const steps = engine.fromText("262 Hz, 200 ms\n392 + 784 Hz, 200 ms\npause, 1000 ms\n1047 + 3141 Hz, 100 ms").steps;
+	const parts = engine.fitRadio(engine.oneNote(steps), RADIO);
+	for (const f of ["discord", "reddit", "forum", "plain"]) assert.deepEqual(engine.fromText(engine.post("My 2nd tone", steps, parts, true, f)).steps, steps, f);
+});
+
+test("a post for hand-written single notes has one list and doesn't claim a recording", () => {
+	const steps = engine.fromText("1570 Hz, 40 ms\n1050 Hz, 40 ms").steps, text = engine.post("Mine", steps, engine.fitRadio(engine.oneNote(steps), RADIO), false, "discord", false);
+	assert.equal(text.match(/1570/g).length, 1);
+	assert.doesNotMatch(text, /record/);
+});
+
+test("written tones, made into a sound and analyzed, come back", () => {
+	const text = "784 (-3) + 1568 Hz, 40 ms\n523 (-3) + 1046 Hz, 40 ms\npause, 60 ms\n700 Hz, 120 ms\n900 Hz, 120 ms", steps = engine.fromText(text).steps;
+	const got = read(engine.synth(steps, SR)).map((s) => ({ ...s, ms: Math.round(s.ms / 10) * 10 }));
+	assert.deepEqual(short(got), short(steps));
+});
