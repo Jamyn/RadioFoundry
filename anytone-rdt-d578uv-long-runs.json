@@ -10,12 +10,12 @@
   },
   "runs": [
     {
-      "name": "selftest-frozen",
+      "name": "controls-frozen",
       "packages": [
         "base11"
       ],
       "command": [
-        "anytone-rdt-d578uv-selftest.py",
+        "anytone-rdt-d578uv-controls.py",
         "/bundle",
         "/scripts/anytone-rdt-d578uv-layout.json"
       ]
