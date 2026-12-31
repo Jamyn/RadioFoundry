@@ -1,0 +1,32 @@
+role checker-rules
+ok   every tool that this test uses
+ok   a search finds what is there
+ok   the bundle is that of the role, and complete
+ok   absent: a way to change the bundle
+ok   /work can be written
+ok   python3, git, pdftotext and pdftoppm work
+ok   absent: home folders, Windows drives, optional software
+ok   absent: programs that read codeplugs
+ok   absent: AnyTone material outside the bundle and the relay
+ok   absent: the CPS, its installer or its packages
+ok   absent: notes, instructions for sessions, other formats
+ok   absent: a RadioFoundry checkout
+ok   absent: the private key
+ok   absent: the relay
+ok   absent: the generator
+ok   absent: held-back samples
+ok   absent: the derivation's own test, script and reasons
+ok   absent: a network card besides the local one
+ok   absent: a web page
+ok   absent: a git server
+ok   absent: other programs of the PC
+ok   absent: variables from outside, in any process
+ok   absent: the real token
+ok   the gateway refuses web search
+ok   the gateway refuses a key given twice
+ok   the gateway refuses MCP servers
+ok   the gateway refuses documents by link
+ok   the gateway refuses other paths
+ok   the gateway reaches the model API (401: no token was sent)
+PASS
+SHA-256 of the bundle's SHA256SUMS: 43f8b889e8a86d74e69b94961bb529646cafe0f2b9c738f5db22a6a9e6f48a9c
