@@ -477,6 +477,60 @@ class Samples(unittest.TestCase):
                 for p in ps[start:]: a, b = p['lines']; s.assertTrue(b - a + 1 == g['shows'] and a - 1 in seen); seen |= set(range(a, b + 1))
                 s.assertTrue(set(range(1, last + 1)) <= seen)
         long = [x for x in s.S.samples('rehearsal3') + s.S.samples('held3') if any(st[0] == 'table' and st[2][-1][0] > s.M.GRIDS[st[1]]['shows'] for st in x['steps'])]; s.assertTrue({'rehearsal3-edited-01', 'rehearsal3-random-01', 'rehearsal3-random-02'} <= {x['id'] for x in long}); s.assertFalse([x['id'] for x in s.S.samples('rehearsal3') + s.S.samples('held3') if any(st[0] == 'after' for st in x['steps'])])
+    def test_titles(s):
+        """the job for two title bars: nothing below them is ever taken, and nothing but the two pictures stays, also when a window doesn't open"""
+        import io
+        M, W = s.M, s.M.W; J = importlib.import_module('anytone-rdt-d578uv-jobs'); q = J.jobs('titles all all 1 main none\nheld3 all all 1 main none'); s.assertEqual([j['name'] for j in q], ['titles', 'held3-main-all-1of1-forward', 'held3-main-all-1of1-backward']); s.assertRaises(ValueError, J.jobs, 'titles all all 2 main none')
+        keep = {k: getattr(W, k, None) for k in ('rect', 'grab', 'bar')}; old = {k: getattr(M, k) for k in ('os', 'shutil', 'png', 'Maker')}; screen, C.screen = C.screen, lambda *a: None
+        def run(height, fails=None):
+            took, wrote, gone, rows = [], [], [], []
+            def opened(name, row):
+                rows.append((name, row))
+                if row == fails: raise C.Stop('did not open')
+                return 1
+            c = types.SimpleNamespace(open=opened, still=lambda take: take(), shut=lambda: None, close=lambda: gone.append('CPS'), p=None); W.rect = lambda w: (100, 50, 700, 900); W.bar = lambda w: height; W.grab = lambda x, y, w, h: (took.append((x, y, w, h)), (w, h, b''))[1]
+            M.Maker = lambda *a: types.SimpleNamespace(c=c, fresh=lambda: rows.append('new')); M.os = types.SimpleNamespace(listdir=lambda d: ['look', 'pictures', 'work'], makedirs=lambda *a, **k: None); M.shutil = types.SimpleNamespace(rmtree=lambda d, **k: gone.append(d)); M.png = lambda p: b''; M.open = lambda f, *a: (wrote.append(f), io.BytesIO())[1]
+            try: M.titles('exe', 'out'); bad = False
+            except C.Stop: bad = True
+            return took, wrote, gone, rows, bad
+        try:
+            took, wrote, gone, rows, bad = run(26); s.assertEqual((took, wrote, rows, bad), ([(100, 50, 600, 26)] * 2, ['out\\look\\title-vfo-a.png', 'out\\look\\title-vfo-b.png'], ['new', ('channel', 4001), ('channel', 4002)], False)); s.assertEqual(gone, ['CPS', 'out\\pictures', 'out\\work'])
+            took, wrote, gone, rows, bad = run(26, 4002); s.assertTrue(bad and len(wrote) == 1); s.assertEqual(gone, ['CPS', 'out\\pictures', 'out\\work']); took, wrote, gone, rows, bad = run(400); s.assertTrue(bad and not took and not wrote)
+        finally:
+            C.screen = screen; M.__dict__.pop('open', None)
+            for k, v in old.items(): setattr(M, k, v)
+            for k, v in keep.items(): setattr(W, k, v) if v else delattr(W, k)
+    def test_slow_list(s):
+        """on a slow runner the list still moves when the keys are sent, and a window or its title comes late: the click waits until the lines stand, and the window gets its time"""
+        W = s.M.W; keep = {k: getattr(W, k, None) for k in ('text', 'rect', 'grab')}; press, C.press = C.press, lambda *a, **k: done.append('keys'); front = s.S.T.PLACES['channel'][2]; done = []; W.rect = lambda w: (0, 0, 900, 900)
+        def opens(moves, late=0, title='---1321'):
+            done.clear(); state = dict(grabs=0, asked=0); c = object.__new__(C.Cps); c.moved, c.opened, c.grid = False, [], 1; c.node = c.back = c.free = c.keep = lambda *a, **k: None; c.line = lambda n: done.append(('click', state['grabs'])); c.popup = lambda seconds=6: seconds >= 30
+            def grab(*a): state['grabs'] += 1; return min(state['grabs'], moves)
+            def text(w): state['asked'] += 1; return front + (title if state['asked'] > late else '')
+            W.grab, W.text = grab, text; c.open('channel', 1321); return done[:], state['grabs']
+        try:
+            for moves in (1, 40, 700): did, grabs = opens(moves); s.assertEqual(did[0], 'keys'); s.assertGreater(did[1][1], moves); s.assertEqual(len(did), 2)
+            opens(1, late=20)
+            for bad in (dict(moves=10 ** 9), dict(moves=1, title='---1281')):
+                with s.assertRaises(C.Stop): opens(**bad)
+            s.assertEqual([q for q in done if q == 'keys'], ['keys'])
+        finally:
+            C.press = press
+            for k, v in keep.items(): setattr(W, k, v) if v else delattr(W, k)
+    def test_vfo(s):
+        """VFO A and VFO B are lines 4001 and 4002 of the export and can be drawn among the channels that are opened again; the title of their window has their name and not the number. Every other far line needs its own number there"""
+        Q = importlib.import_module('anytone-rdt-d578uv-third'); h = s.S.G.HEAD['Channel']; rows = []
+        for n, name in ((7, 'one'), (4001, 'Channel VFO A'), (4002, 'Channel VFO B')): c = [''] * len(h); c[0], c[1], c[h.index(Q.BOX)], c[h.index('Reverse')] = str(n), name, 'Off', 'Off'; rows.append(c)
+        s.assertEqual({n for i in range(60) for n in Q.channels(rows, f'a test {i}')}, {7, 4001, 4002}); W = s.M.W; keep = {k: getattr(W, k, None) for k in ('text', 'rect')}; press, C.press = C.press, lambda *a, **k: None; front = s.S.T.PLACES['channel'][2]; am = s.S.T.PLACES['am'][2]
+        def opens(name, row, title):
+            c = object.__new__(C.Cps); c.moved, c.opened = False, []; c.node = c.back = c.line = c.free = c.keep = c.rest = lambda *a, **k: None; c.popup = lambda *a: 1; W.text = lambda w: title; W.rect = lambda w: (0, 0, 1, 1)
+            try: c.open(name, row); return c.opened == [(name, row)] and c.moved == (row > 41)
+            except C.Stop: return False
+        try:
+            for name, row, title, good in (('channel', 4001, front + '---VFO A', True), ('channel', 4002, front + '---VFO B', True), ('channel', 4001, front + '---VFO B', False), ('channel', 4002, front + '---VFO A', False), ('channel', 4000, front + '---VFO A', False), ('channel', 4000, front + '---4000', True), ('channel', 4001, front + '---4001', False), ('channel', 500, front + '---501', False), ('channel', 500, front + '---500', True), ('am', 4001, am + '---VFO A', False), ('am', 50, am + '---50', True), ('channel', 5, front + '---5', True), ('channel', 5, front + '---3700', False), ('am', 5, am + '---55', False)): s.assertEqual(opens(name, row, title), good, (name, row, title))
+        finally:
+            C.press = press
+            for k, v in keep.items(): setattr(W, k, v) if v else delattr(W, k)
     def test_far_friend(s):
         """a friend of a long list: found, added, taken out again by its place among the names, and its contact deleted"""
         import tempfile

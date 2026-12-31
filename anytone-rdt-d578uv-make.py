@@ -379,7 +379,21 @@ def other_build(m, then, out):
         except Exception: open(f'{out}\\failed\\{then}-{f}.txt', 'w', encoding='utf-8').write(traceback.format_exc()); rows.append([f'{then}-opened-{f[:-4]}', 'build', 'failed', '', f[:-4], 1, '']); m.c.close(); m.usual = False; m.start()
         print(*rows[-1][:3], flush=True)
     return rows, machine
+def titles(exe, out):
+    """no samples: the title bars of the windows of VFO A and VFO B in a new codeplug, cut out of the picture that a window that is opened again gets, and nothing else. What the CPS leaves besides is taken away, also if it goes wrong"""
+    def clear(): [shutil.rmtree(f'{out}\\{d}', ignore_errors=True) for d in os.listdir(out) if d != 'look']
+    def late(): print('stopped by the clock', flush=True); m.c.p.kill() if m.c else None; clear(); os._exit(4)
+    os.makedirs(out + '\\look', exist_ok=True); C.screen(1920, 1080); m = Maker(exe, out); limit = threading.Timer(1500, late); limit.daemon = True; limit.start()
+    try:
+        m.fresh()
+        for row, name in C.VFO.items():
+            w = m.c.open('channel', row); x, y, r, b = W.rect(w); h = W.bar(w)
+            if not 15 < h < 45: raise C.Stop(f'a title bar {h} high')
+            p = F.Picture(*m.c.still(lambda: W.grab(x, y, r - x, h))); m.c.shut(); open(f"{out}\\look\\title-{name.lower().replace(' ', '-')}.png", 'wb').write(png(p)); print('title bar of line', row, 'taken', p.w, p.h, flush=True)
+    finally:
+        limit.cancel(); m.c.close() if m.c else None; clear()
 def main():
+    if sys.argv[4] == 'titles': return titles(sys.argv[1], sys.argv[3])
     exe, machine, out, what, groups, part, order, few, then = sys.argv[1:10]; machine = json.load(open(machine, encoding='utf-8-sig')); P = importlib.import_module('anytone-rdt-d578uv-samples'); xs = P.samples(what); part = tuple(map(int, part.split('/')))
     if groups.startswith('ids='): xs = [x for x in xs if x['id'] in groups[4:].split(',')]
     elif groups != 'all': xs = [x for x in xs if x['group'] in groups.split(',')]

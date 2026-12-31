@@ -1,5 +1,9 @@
-# The third held-back set, by the locked plan 3: all of it, every sample on two runners in opposite order. Runs 52828279673 and 52843311498 don't count: the further page of a long table wasn't in the list of first pictures.
+# What the third held-back set still lacks. Five samples draw VFO A or VFO B among the channels that are opened again: their windows have a name in the title and not a number, and the script stopped there on every runner; each on both runners, one sample to a job.
+# Two samples stopped twice on one slow runner, because the list was still moving or the window came late: each on that runner only. And one job without samples, for the pictures of two title bars.
 # kind  groups  of each group  jobs  build  build that opens the files afterwards
-held3 ids=third-random-01,third-random-02,third-random-03,third-random-04,third-random-05,third-random-06,third-random-07,third-random-08,third-random-09,third-random-10,third-random-11,third-random-12,third-random-13,third-random-14,third-random-15,third-random-16,third-random-17,third-random-18,third-random-19,third-random-20,third-random-21,third-random-22,third-random-23,third-random-24,third-edited-01,third-edited-02,third-edited-03,third-edited-04,third-edited-05,third-edited-06,third-edited-07,third-edited-08,third-edited-09,third-edited-10,third-edited-11,third-edited-12,third-long-01,third-long-02,third-long-03,third-long-04,third-long-05,third-long-06,third-long-07,third-long-08 all 22 main none
-held3 ids=third-random-02,third-random-05,third-random-08,third-random-11,third-random-14,third-random-17,third-random-20,third-random-23,third-edited-02,third-edited-04,third-edited-06,third-edited-08,third-edited-10,third-edited-12,third-long-01,third-long-03,third-long-04 all 9 second none
-held3 ids=third-random-02,third-random-05,third-random-08,third-random-11,third-random-14,third-random-17,third-random-20,third-random-23,third-edited-02,third-edited-04,third-edited-06,third-edited-08,third-edited-10,third-edited-12,third-long-01,third-long-03,third-long-04 all 9 control none
+held3 ids=third-random-09,third-random-24,third-edited-04,third-edited-06,third-long-03 all 5 main none
+held3 ids=third-edited-04,third-edited-06,third-long-03 all 3 second none
+held3 ids=third-edited-04,third-edited-06,third-long-03 all 3 control none
+held3 ids=third-edited-01 all 1 main none backward
+held3 ids=third-edited-02 all 1 control none backward
+titles all all 1 main none
