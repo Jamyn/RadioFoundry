@@ -55,11 +55,15 @@ jobs:
           mkdir -p "$RUNNER_TEMP/work/tmp"; docker pull -q "$IMAGE" > /dev/null
           docker run --rm --network none --user "$(id -u):$(id -g)" --read-only -e TMPDIR=/work/tmp -e HOME=/work \
             -v "$GITHUB_WORKSPACE:/scripts:ro" -v "$RUNNER_TEMP/bundle:/bundle:ro" -v "$RUNNER_TEMP/work:/work" -w /work "$IMAGE" \
-            sh -c 'python3 -B /scripts/'"$COMMAND"' > /work/out.txt 2> /work/err.txt; echo $? > /work/code.txt; cat /sys/fs/cgroup/memory.peak > /work/peak.txt' &
-          wait $!; rm -rf "$RUNNER_TEMP/work/tmp"
-          echo "exit code $(cat "$RUNNER_TEMP/work/code.txt"), ${SECONDS} s, at most $(( $(cat "$RUNNER_TEMP/work/peak.txt") / 1048576 )) MB with the files that were read"
-          (cd "$RUNNER_TEMP/work" && sha256sum out.txt)
-          exit "$(cat "$RUNNER_TEMP/work/code.txt")"
+            sh -c 'python3 -B /scripts/'"$COMMAND"' > /work/out.txt 2> /work/err.txt; code=$?; cat /sys/fs/cgroup/memory.peak > /work/peak.txt; exit $code' && code=0 || code=$?
+          rm -rf "$RUNNER_TEMP/work/tmp"
+          # what the container wrote is only data: no links, and the peak has to be a number
+          cd "$RUNNER_TEMP/work"; peak=0
+          if [ -f peak.txt ] && [ ! -L peak.txt ]; then v=$(head -c 20 peak.txt); if [[ $v =~ ^[0-9]+$ ]]; then peak=$v; fi; fi
+          echo "exit code $code, ${SECONDS} s, at most $(( 10#$peak / 1048576 )) MB with the files that were read"
+          if [ -f out.txt ] && [ ! -L out.txt ]; then sha256sum out.txt; fi
+          rm -rf code.txt; echo "$code" > code.txt
+          exit "$code"
       - name: Encrypt what came out
         if: always()
         run: |
