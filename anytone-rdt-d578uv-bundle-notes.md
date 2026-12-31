@@ -33,8 +33,9 @@ They are listed in `anytone-rdt-d578uv-left-out.tsv`; the reasons are in `anyton
 | 52720711763, 52729545450, 52731796693 | 05b4da6, 9a63a66, 426e07b | `long-*`, see below |
 | 52776891516, 52782844052 | 84ef1ca, 47efb9e | `wanted3-*`, see below |
 | 52788094773, 52816964300, 52852151833 | 6314536, db0eda4, 726b2d5 | `rehearsal3-*`, see below |
+| 52985523489 | 01c7bb4 | `zonebox-1` and `zonebox-2`, see below |
 
-Without `tick-*`, `long-*`, `wanted3-*` and `rehearsal3-*`, which have tables of their own, there are 4200 open samples of the main build; the 89 `wanted-*` and the 17 `wanted2-*` were made with that build only. The builds that were tried make the same file from the same steps: no sample made by two of them differs. All samples were made on 2026-12-27 and 2026-12-28, `wanted-*` and `wanted2-*` on 2026-12-29, `tick-*`, `long-*` and `wanted3-*` after them, on Windows Server 2025 with code page 1252.
+Without `tick-*`, `long-*`, `wanted3-*`, `rehearsal3-*` and `zonebox-*`, which have tables of their own, there are 4200 open samples of the main build; the 89 `wanted-*` and the 17 `wanted2-*` were made with that build only. The builds that were tried make the same file from the same steps: no sample made by two of them differs. All samples were made on 2026-12-27 and 2026-12-28, `wanted-*` and `wanted2-*` on 2026-12-29, `tick-*`, `long-*`, `wanted3-*`, `rehearsal3-*` and `zonebox-*` after them, on Windows Server 2025 with code page 1252.
 
 ## How to read a record
 
@@ -217,6 +218,21 @@ They were made on 2026-12-30, after `wanted3-*`, by the main build on two runner
 - A channel whose contact stood behind a contact that was inserted has no contact afterwards, in the window and in the export.
 - In `long-01`, the friend nearest to the beginning is in line 185: the numbers in the first lines are so short that they are in longer ones too, and a search in the Friend List would find several contacts.
 
+## The samples `zonebox-1` and `zonebox-2`
+
+They were made on 2026-12-31 by the main build on two runners in opposite order: run 52985523489, commit 01c7bb4. Table: `anytone-rdt-d578uv-hashes-zonebox-main.tsv`, archives `samples-zonebox-*`, script `anytone-rdt-d578uv-zonebox.py`. The question was what Optional Setting, tab Work Mode, shows in MEM Zone(A) and MEM Zone(B) when the codeplug has zones but none on line 1, and nobody has confirmed any window.
+
+Both start from `new`. The steps are File, New and the import of channels and zones; no window was opened before the file was saved. After a new start the file was opened, Optional Setting was opened, its tab Work Mode clicked and photographed at once, without a key, and the window closed with Cancel. Then the file was saved again, with the same SHA-256, and exported.
+
+| Sample | Channels on lines | Zones on lines | First zone | MEM Zone(A) | MEM Zone(B) |
+|---|---|---|---|---|---|
+| `zonebox-1` | 1 to 10 | 4, 9, 15, 23 | KESTREL HILL | KESTREL HILL | KESTREL HILL |
+| `zonebox-2` | 1 to 12 | 17, 26, 40, 58, 142 | COPPER LANE | COPPER LANE | COPPER LANE |
+
+- **Both boxes show the first zone that is there**, whatever its line. The pictures are the same on both runners. In `first_pictures` of the record they are `zonebox-1-first-002.png` and `zonebox-2-first-002.png`, with `tab` "Work Mode"; `-first-001.png` is the window as it opens, at the tab GPS/Ranging.
+- What the boxes show after OK wasn't tried here.
+- The export has the channel on line 1 as the B Channel of every zone, also where that channel isn't in the zone, and not the one that was imported. See "The import changes or drops".
+
 ## Known exceptions
 
 For these the CPS changes, drops, hides or exports something else than what was entered. The expected value is always the one that comes back; this list says where the export can't be the judge, or where export and window differ.
@@ -231,7 +247,7 @@ For these the CPS changes, drops, hides or exports something else than what was 
 ### The import changes or drops
 
 - DTMF Encode: all 16 codes become copies of the first one. The codes are therefore typed in their window.
-- Zone: the B Channel becomes the A Channel. The B Channel is therefore chosen in the window.
+- Zone: the B Channel isn't taken. As long as the window of the zone isn't confirmed, the export has the channel on line 1 as its B Channel, also where that channel isn't in the zone; without a channel on line 1 it has nothing. That is so in every such zone of `zonebox-*`, `rehearsal3-random-*` and `tick-01-*`, and, without a channel on line 1, of `wanted2-01-*` to `wanted2-04-*`. An earlier version of these notes said that the B Channel becomes the A Channel; that was wrong. The B Channel is therefore chosen in the window.
 - Receive groups: private contacts among the members are dropped.
 - Hot Key Quick Call isn't taken. It is chosen in the window.
 - AM Air: the numbers of the lines aren't kept; line 33 becomes line 1.
