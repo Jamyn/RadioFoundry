@@ -1,4 +1,9 @@
-# What the rehearsal of the third held-back set still lacks: the long list whose friends couldn't be chosen, on both runners, and the second random sample on the runner that didn't get to it.
+# What the third held-back set still lacks. Five samples draw VFO A or VFO B among the channels that are opened again: their windows have a name in the title and not a number, and the script stopped there on every runner; each on both runners, one sample to a job.
+# Two samples stopped twice on one slow runner, because the list was still moving or the window came late: each on that runner only. And one job without samples, for the pictures of two title bars.
 # kind  groups  of each group  jobs  build  build that opens the files afterwards
-rehearsal3 ids=rehearsal3-long-01 all 1 main none forward
-rehearsal3 ids=rehearsal3-long-01,rehearsal3-random-02 all 1 main none backward
+held3 ids=third-random-09,third-random-24,third-edited-04,third-edited-06,third-long-03 all 5 main none
+held3 ids=third-edited-04,third-edited-06,third-long-03 all 3 second none
+held3 ids=third-edited-04,third-edited-06,third-long-03 all 3 control none
+held3 ids=third-edited-01 all 1 main none backward
+held3 ids=third-edited-02 all 1 control none backward
+titles all all 1 main none

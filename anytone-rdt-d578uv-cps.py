@@ -93,6 +93,7 @@ def until(f, seconds, step=0.1):
         if r or time.time() > end: return r
         time.sleep(step)
 def any_of(f, fields): return any(g[1] <= f[1] and g[2] <= f[2] and f[1] + f[3] <= g[1] + g[3] and f[2] + f[4] <= g[2] + g[4] for g in fields)
+VFO = {4001: 'VFO A', 4002: 'VFO B'}                         # the last two lines of the list of channels: the export numbers them, the title of the window names them
 class Cps:
     wait = 300                                              # seconds for what the CPS does with a whole codeplug; far more for long lists
     def __init__(s, exe, out): s.exe, s.out, s.n, s.asked_on = exe, out, 0, []; U.SetCaretBlinkTime(0xffffffff); os.makedirs(out, exist_ok=True); s.start()
@@ -180,7 +181,15 @@ class Cps:
         s.mouse(x, y0 + 45 + 20 * row - 20, double)
     def back(s):
         """a list that was moved stays where it is, also when another one is chosen: goes to its first line"""
-        if s.moved: s.line(1, double=False); time.sleep(0.2); press('ctrl', 'home'); time.sleep(0.2); s.moved = False
+        if s.moved: s.line(1, double=False); time.sleep(0.2); press('ctrl', 'home'); time.sleep(0.2); s.rest(); s.moved = False
+    def rest(s, seconds=180):
+        """waits until a list that the arrow keys move has come to rest: the CPS works off thousands of keys one by one, and answers in between. Its line numbers have to stay the same for a second"""
+        s.free(); x, y, _, b = W.rect(s.grid); take = lambda: W.grab(x, y + 30, 130, b - y - 30); end = time.time() + seconds; p = take(); since = time.time()
+        while time.time() < since + 1:
+            time.sleep(0.1); q = take()
+            if q != p: p, since = q, time.time()
+            if time.time() > end: raise Stop('the list does not come to rest')
+        s.free()
     def edit(s, row, *keys):
         """selects a line of the list and presses keys of its own menu: delete, ctrl+c copy, x cut, v paste, i insert, u move up, d move down"""
         s.back(); s.line(row, double=False); time.sleep(0.2); press(*keys); time.sleep(0.4); return s.said()
@@ -453,10 +462,10 @@ class Cps:
         if record:
             time.sleep(0.4)
             s.moved = s.moved or row > 41; s.back()             # 41 lines are in view. To one further down the arrow keys go, and then it is the last one in view
-            if row > 41: press('down', times=row - 1); s.free(); time.sleep(0.4)
+            if row > 41: press('down', times=row - 1); s.rest(); time.sleep(0.4)
             s.moved = row > 41; s.line(min(row, 41))
-        w = s.popup(); want = f'{title}---' if record else title
-        if not w or not W.text(w).startswith(want) or (not record and W.text(w) != title) or (row > 41 and W.text(w) != f'{title}---{row}'): s.keep('stopped-' + name); raise Stop(f'window of {name} did not open')
+        w = s.popup(30 if record else 6); want = f'{title}---{VFO.get(row, row) if name == "channel" else row}' if record else title; whole = not record or row > 41 or name in ('channel', 'am')      # on a slow runner a window can take its time
+        if not w or not until(lambda: W.text(w) == want if whole else W.text(w).startswith(f'{title}---'), 3): s.keep('stopped-' + name); raise Stop(f'window of {name} did not open')
         s.opened.append((name, row))
         if name == 'gpsdeg': s.at(w, 298, 123); time.sleep(0.3)      # its second tab, with the place in decimal degrees
         U.SetCursorPos(W.rect(w)[0] + 90, W.rect(w)[1] + 12); time.sleep(0.05); return w      # lists mark the line under the mouse, which looks like a field

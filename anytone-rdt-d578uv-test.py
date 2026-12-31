@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 The RadioFoundry Authors
 """Tests of the scripts that need no CPS and no Windows. The combo box here behaves like those of the CPS: an arrow key past an end leaves the box and the next one changes its neighbour."""
-import importlib, inspect, itertools, os, random, sys, tempfile, types, unittest
+import multiprocessing, importlib, inspect, itertools, os, random, sys, tempfile, types, unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 F = importlib.import_module('anytone-rdt-d578uv-fields')
 class U:
@@ -119,6 +119,12 @@ def open_there(M):
     png = M.png; M.png = lambda p: b''; M.open = lambda *a, **k: io.BytesIO()
     def back(): M.png = png; del M.open
     return back
+def line_marks(a):
+    """a long list as marks of its lines without their numbers, how many lines it has, how many of the numbers entered by hand are there already or twice, and, if it has friends, whether they are as the plan says: as many as wanted, near both ends and in every part between, none in a line that is edited"""
+    import array
+    q, hand, f = a; L = importlib.import_module('anytone-rdt-d578uv-long'); rows = L.lines(q); have = {r[1] for r in rows}; n = len(rows); there = None
+    if f: got = sorted(L.pick(rows, f['seed'], f['many'], f['but'])); m = f['many'] - 2; near = max(100, n // 50); there = len(set(got)) == f['many'] and not set(got) & set(f['but']) and got[0] <= near and got[-1] >= n - near and all(100 + (n - 200) * i // m <= k <= 100 + (n - 200) * (i + 1) // m for i, k in enumerate(got[1:-1]))
+    return array.array('q', (hash(tuple(r[1:])) for r in rows)), n, len(hand) - len(set(hand) - have), there
 class Samples(unittest.TestCase):
     """every sample can be carried out as far as that can be told without the CPS"""
     @classmethod
@@ -219,13 +225,16 @@ class Samples(unittest.TestCase):
         """the lists of files that don't count name jobs and samples that there are, and each only once"""
         Q = importlib.import_module('anytone-rdt-d578uv-compare'); J = importlib.import_module('anytone-rdt-d578uv-jobs'); no = Q.left_out(); ids = {k: {x['id'] for x in v} for k, v in (('open', s.open), ('held', s.held), ('held2', s.fresh))}; s.assertEqual(len(no), 584)
         for job, sample in no: s.assertRegex(job, r'^(open|held2?)-(main|second|control)-[a-z_]+-\d+of\d+-(forward|backward)$'); s.assertIn(sample, ids[job.split('-')[0]])
+    def others(s):
+        """what the second and the control build make of the third held-back set"""
+        o = importlib.import_module('anytone-rdt-d578uv-held-back-3').OTHERS; return {f'third-{k}-{n:02}' for k, ns in o.items() for n in ns} | {'baseline-new'}
     def test_tables(s):
         """the tables on the branch: every sample is there, both runners made it with the same SHA-256, and that hash is in a table that a run signed"""
         Q = importlib.import_module('anytone-rdt-d578uv-compare'); signed = {}; more = {'baseline-new', 'baseline-filled'}
         for d, _, fs in os.walk(Q.HERE + '/anytone-rdt-d578uv-signed-tables'):
             for f in fs:
                 for r in Q.rows(f'{d}/{f}') if 'looks' not in f else []: signed.setdefault((f, r['sample']), set()).update((r['sha256'], r.get('other_sha256')))
-        for name, want in (('open-main', {x['id'] for x in s.open} | more), ('held-back-main', {x['id'] for x in s.held} | {'baseline-new'}), ('open-second', None), ('open-control', None), ('open-main_second', None), ('open-main_control', None), ('held-back-second', None), ('held-back-control', None), ('held-back-2-main', {x['id'] for x in s.fresh} | {'baseline-new'}), ('held-back-2-second', None), ('held-back-2-control', None), ('long-main', {x['id'] for x in s.S.samples('long')} | {'baseline-new'}), ('long-second', {'long-070013', 'long-070013-edited', 'baseline-new'}), ('long-control', {'long-070013', 'long-070013-edited', 'baseline-new'}), ('wanted3-main', {x['id'] for x in s.S.samples('wanted3')} | {'baseline-new'}), ('rehearsal3-main', {x['id'] for x in s.S.samples('rehearsal3')} | {'baseline-new'}), ('tick-main', None), ('tick-second', None), ('tick-control', None)):
+        for name, want in (('open-main', {x['id'] for x in s.open} | more), ('held-back-main', {x['id'] for x in s.held} | {'baseline-new'}), ('open-second', None), ('open-control', None), ('open-main_second', None), ('open-main_control', None), ('held-back-second', None), ('held-back-control', None), ('held-back-2-main', {x['id'] for x in s.fresh} | {'baseline-new'}), ('held-back-2-second', None), ('held-back-2-control', None), ('long-main', {x['id'] for x in s.S.samples('long')} | {'baseline-new'}), ('long-second', {'long-070013', 'long-070013-edited', 'baseline-new'}), ('long-control', {'long-070013', 'long-070013-edited', 'baseline-new'}), ('wanted3-main', {x['id'] for x in s.S.samples('wanted3')} | {'baseline-new'}), ('rehearsal3-main', {x['id'] for x in s.S.samples('rehearsal3')} | {'baseline-new'}), ('held-back-3-main', {x['id'] for x in s.S.samples('held3')} | {'baseline-new'}), ('held-back-3-second', s.others()), ('held-back-3-control', s.others()), ('tick-main', None), ('tick-second', None), ('tick-control', None)):
             f = f'anytone-rdt-d578uv-hashes-{name}.tsv'; rs = Q.rows(f'{Q.HERE}/{f}'); s.assertEqual({r['result'] for r in rs}, {'same'}); s.assertEqual(len(rs), len({r['sample'] for r in rs})); s.assertTrue(want is None or {r['sample'] for r in rs} == want, name)
             for r in rs: s.assertIn(r['sha256'], signed[f, r['sample']])
     def test_wanted_apart(s):
@@ -260,7 +269,7 @@ class Samples(unittest.TestCase):
             if l == 'Contact': x = next(x for x in range(p.w) if any(min(p.at(x, y)) < 240 for y in range(p.h))) + 1; p = p.crop(x, 0, p.w - x, p.h)      # a button leaves out the first column
             return F.Picture(p.w, p.h, p.rgb.replace(b'\xff\xff\xff', b'\x00\x78\xd4')) if l == 'Radio ID' and state['tab'] < 2 else p
         c = types.SimpleNamespace(open=lambda *a: 1, tab=lambda *a: 0, picture=lambda w: draw('X', ink[0]), crop=crop, field=lambda w, n, l: name if l == 'Channel Name' else ('off' if l == 'Receive Group List' else 'combo', l), shut=lambda: state.update(shut=state['shut'] + 1), focus=lambda *a: 0, clear=lambda *a: state.update(box=''), text_in=lambda w, f: state['box'])
-        m = object.__new__(L.Maker); m.c = c; m.words, m.trace = {}, False; m.lists = [{'RadioIDList': [['3', '99', 'ID PLUM', '']], 'ContactTalkGroups': [['8', '77', 'TG OBOE']]}]; m.after = [('channel', '', 11)]; old = (C.press, C.type_text, L.png, L.W, L.FIXED); state['tab'] = 0; m.out = 'x'; import io; L.open = lambda *a: io.BytesIO()
+        m = object.__new__(L.Maker); m.c = c; m.at_once = False; m.words, m.trace = {}, False; m.lists = [{'RadioIDList': [['3', '99', 'ID PLUM', '']], 'ContactTalkGroups': [['8', '77', 'TG OBOE']]}]; m.after = [('channel', '', 11)]; old = (C.press, C.type_text, L.png, L.W, L.FIXED); state['tab'] = 0; m.out = 'x'; import io; L.open = lambda *a: io.BytesIO()
         try:
             C.press = lambda *a, **k: state.update(tab=state['tab'] + 1); C.type_text = lambda t: state.update(box=t); L.png = lambda p: b''; L.FIXED = ['Off', '8']; L.W = types.SimpleNamespace(text=lambda w: 'Channel Information Edit---11'); r, = m.show('z')
         finally:
@@ -443,6 +452,88 @@ class Samples(unittest.TestCase):
         for q, f in own + [(L.spec('a test', 60000, order), dict(seed='a test', many=8)) for order in ('up', 'down')]: s.picked(L, q, f)
     def picked(s, L, q, f):
         rows = L.lines(q); got = L.pick(rows, f['seed'], f['many'], f.get('but', ())); n = len(rows); s.assertEqual(len(set(got)), f['many']); s.assertFalse(set(got) & set(f.get('but', ()))); s.assertLessEqual(min(got), max(100, n // 50)); s.assertGreaterEqual(max(got), n - max(100, n // 50)); s.assertTrue(all(rows[k - 1][8] == 'Private Call' and L.alone(rows[k - 1][1], rows) for k in got))
+    def again(s, looks=(), grids=None, friends=None, tables=(), after=()):
+        """opens windows again with a CPS that only writes down what is done with it: (what was done, first_pictures)"""
+        import io
+        M = s.M; done = []; files = []; clock = M.time; pic = F.Picture(1, 1, b'\0\0\0'); note = lambda what, back=None: lambda *a, **k: (done.append(what), back)[1]; keep = (C.press, {k: getattr(M.W, k, None) for k in ('rect', 'grab', 'text')}); png, M.png = M.png, lambda p: b''
+        c = types.SimpleNamespace(open=lambda *a: (done.append('open ' + a[0]), 1)[1], tab=note('tab'), at=note('click'), put=note('record'), shut=note('shut'), picture=note('later picture', pic), crop=note('look', pic), field=lambda *a: None, still=lambda take: (done.append('FIRST'), take())[1])
+        c.reach = lambda w, g, line, bottom, col=None: (done.append('keys to the next page'), (g['y'], line))[1]; C.press = note('key'); M.W.rect = lambda w: (0, 0, 1, 1); M.W.grab = lambda *a: (1, 1, b'\0\0\0'); M.W.text = lambda w: 'a title'
+        try:
+            M.time = types.SimpleNamespace(sleep=lambda n: None, time=clock.time); M.open = lambda f, *a, **k: (files.append(f.split('\\')[-1]), io.BytesIO())[1]; m = M.Maker.__new__(M.Maker); m.c, m.out, m.now, m.at_once, m.pictures, m.watch, m.texts, m.looks, m.grids, m.friends, m.tables, m.after, m.lists, m.words = c, 'out', 'x', True, [], None, {}, list(looks), grids or {}, friends, list(tables), list(after), [], {}
+            m.learn = lambda *a: None; m.show('x') if after else m.read_again('x'); s.assertEqual(sorted(q['picture'] for q in m.pictures), sorted(f for f in files if '-first-' in f)); return done, m.pictures
+        finally:
+            C.press, old = keep; M.png = png; M.time = clock; M.__dict__.pop('open', None)
+            for k, v in old.items(): setattr(M.W, k, v) if v else delattr(M.W, k)
+    def test_first_pictures(s):
+        """in a window that is opened again, everything that comes into view is photographed at once, before anything else is done, and is in the list in order: the window, a tab, a record of 5Tone, and every further page of a long table"""
+        pic = F.Picture(1, 1, b'\0\0\0'); brings = ('open', 'tab', 'record', 'keys')
+        def right(done, tabs=0):
+            for i, q in enumerate(done):
+                if q.startswith(brings): s.assertEqual(done[i + 1], 'FIRST', done)
+            s.assertEqual(done.count('FIRST'), sum(q.startswith(brings) for q in done) + tabs, done)
+        done, ps = s.again(looks=[('channel', '', 7, None, {}), ('optional', 'BT', 1, None, {}), ('5tone', '', 1, 4, {})], friends=pic, tables=[('hotkey', [1, 1], {})]); right(done, 1); s.assertEqual([(p['window'], p['tab'], p['row'], p['no'], p['after']) for p in ps], [('channel', '', 7, None, 'opened'), ('optional', '', 1, None, 'opened'), ('optional', 'BT', 1, None, 'tab'), ('5tone', '', 1, None, 'opened'), ('5tone', '', 1, 4, 'record chosen'), ('friend', '', 1, None, 'opened'), ('hotkey', '', 1, None, 'opened'), ('hotkey', '[1, 1]', 1, None, 'tab')])
+        done, ps = s.again(after=[('optional', 'Other', 1), ('channel', '', 3)]); right(done); s.assertEqual([p['after'] for p in ps], ['opened', 'tab', 'opened'])
+        done, ps = s.again(grids={'2tone-decode': (15, [pic, pic])}); s.assertEqual(done, ['open 2tone', 'FIRST', 'click', 'FIRST', 'click', 'key', 'later picture', 'keys to the next page', 'FIRST', 'later picture', 'shut']); s.assertEqual([(p['picture'], p['tab'], p['after'], p.get('lines')) for p in ps], [('x-first-001.png', '', 'opened', None), ('x-first-002.png', '2tone-decode', 'tab', None), ('x-first-003.png', '2tone-decode', 'next page', [4, 15])])
+        for name, g in s.M.GRIDS.items():                     # every table, filled down to any line
+            for last in range(1, g['lines'] + 1):
+                done, ps = s.again(grids={name: (last, [])}); right(done, 1 if g['tab'] else 0); s.assertEqual([p['picture'] for p in ps], [f'x-first-{i:03}.png' for i in range(1, len(ps) + 1)]); start = 2 if g['tab'] else 1; seen = set(range(1, g['shows'] + 1)); s.assertTrue(all(p['after'] == 'next page' and p['window'] == g['window'] for p in ps[start:]))
+                for p in ps[start:]: a, b = p['lines']; s.assertTrue(b - a + 1 == g['shows'] and a - 1 in seen); seen |= set(range(a, b + 1))
+                s.assertTrue(set(range(1, last + 1)) <= seen)
+        long = [x for x in s.S.samples('rehearsal3') + s.S.samples('held3') if any(st[0] == 'table' and st[2][-1][0] > s.M.GRIDS[st[1]]['shows'] for st in x['steps'])]; s.assertTrue({'rehearsal3-edited-01', 'rehearsal3-random-01', 'rehearsal3-random-02'} <= {x['id'] for x in long}); s.assertFalse([x['id'] for x in s.S.samples('rehearsal3') + s.S.samples('held3') if any(st[0] == 'after' for st in x['steps'])])
+    def test_titles(s):
+        """the job for two title bars: nothing below them is ever taken, and nothing but the two pictures stays, also when a window doesn't open"""
+        import io
+        M, W = s.M, s.M.W; J = importlib.import_module('anytone-rdt-d578uv-jobs'); q = J.jobs('titles all all 1 main none\nheld3 all all 1 main none'); s.assertEqual([j['name'] for j in q], ['titles', 'held3-main-all-1of1-forward', 'held3-main-all-1of1-backward']); s.assertRaises(ValueError, J.jobs, 'titles all all 2 main none')
+        keep = {k: getattr(W, k, None) for k in ('rect', 'grab', 'bar')}; old = {k: getattr(M, k) for k in ('os', 'shutil', 'png', 'Maker')}; screen, C.screen = C.screen, lambda *a: None
+        def run(height, fails=None):
+            took, wrote, gone, rows = [], [], [], []
+            def opened(name, row):
+                rows.append((name, row))
+                if row == fails: raise C.Stop('did not open')
+                return 1
+            c = types.SimpleNamespace(open=opened, still=lambda take: take(), shut=lambda: None, close=lambda: gone.append('CPS'), p=None); W.rect = lambda w: (100, 50, 700, 900); W.bar = lambda w: height; W.grab = lambda x, y, w, h: (took.append((x, y, w, h)), (w, h, b''))[1]
+            M.Maker = lambda *a: types.SimpleNamespace(c=c, fresh=lambda: rows.append('new')); M.os = types.SimpleNamespace(listdir=lambda d: ['look', 'pictures', 'work'], makedirs=lambda *a, **k: None); M.shutil = types.SimpleNamespace(rmtree=lambda d, **k: gone.append(d)); M.png = lambda p: b''; M.open = lambda f, *a: (wrote.append(f), io.BytesIO())[1]
+            try: M.titles('exe', 'out'); bad = False
+            except C.Stop: bad = True
+            return took, wrote, gone, rows, bad
+        try:
+            took, wrote, gone, rows, bad = run(26); s.assertEqual((took, wrote, rows, bad), ([(100, 50, 600, 26)] * 2, ['out\\look\\title-vfo-a.png', 'out\\look\\title-vfo-b.png'], ['new', ('channel', 4001), ('channel', 4002)], False)); s.assertEqual(gone, ['CPS', 'out\\pictures', 'out\\work'])
+            took, wrote, gone, rows, bad = run(26, 4002); s.assertTrue(bad and len(wrote) == 1); s.assertEqual(gone, ['CPS', 'out\\pictures', 'out\\work']); took, wrote, gone, rows, bad = run(400); s.assertTrue(bad and not took and not wrote)
+        finally:
+            C.screen = screen; M.__dict__.pop('open', None)
+            for k, v in old.items(): setattr(M, k, v)
+            for k, v in keep.items(): setattr(W, k, v) if v else delattr(W, k)
+    def test_slow_list(s):
+        """on a slow runner the list still moves when the keys are sent, and a window or its title comes late: the click waits until the lines stand, and the window gets its time"""
+        W = s.M.W; keep = {k: getattr(W, k, None) for k in ('text', 'rect', 'grab')}; press, C.press = C.press, lambda *a, **k: done.append('keys'); front = s.S.T.PLACES['channel'][2]; done = []; W.rect = lambda w: (0, 0, 900, 900)
+        def opens(moves, late=0, title='---1321'):
+            done.clear(); state = dict(grabs=0, asked=0); c = object.__new__(C.Cps); c.moved, c.opened, c.grid = False, [], 1; c.node = c.back = c.free = c.keep = lambda *a, **k: None; c.line = lambda n: done.append(('click', state['grabs'])); c.popup = lambda seconds=6: seconds >= 30
+            def grab(*a): state['grabs'] += 1; return min(state['grabs'], moves)
+            def text(w): state['asked'] += 1; return front + (title if state['asked'] > late else '')
+            W.grab, W.text = grab, text; c.open('channel', 1321); return done[:], state['grabs']
+        try:
+            for moves in (1, 40, 700): did, grabs = opens(moves); s.assertEqual(did[0], 'keys'); s.assertGreater(did[1][1], moves); s.assertEqual(len(did), 2)
+            opens(1, late=20)
+            for bad in (dict(moves=10 ** 9), dict(moves=1, title='---1281')):
+                with s.assertRaises(C.Stop): opens(**bad)
+            s.assertEqual([q for q in done if q == 'keys'], ['keys'])
+        finally:
+            C.press = press
+            for k, v in keep.items(): setattr(W, k, v) if v else delattr(W, k)
+    def test_vfo(s):
+        """VFO A and VFO B are lines 4001 and 4002 of the export and can be drawn among the channels that are opened again; the title of their window has their name and not the number. Every other far line needs its own number there"""
+        Q = importlib.import_module('anytone-rdt-d578uv-third'); h = s.S.G.HEAD['Channel']; rows = []
+        for n, name in ((7, 'one'), (4001, 'Channel VFO A'), (4002, 'Channel VFO B')): c = [''] * len(h); c[0], c[1], c[h.index(Q.BOX)], c[h.index('Reverse')] = str(n), name, 'Off', 'Off'; rows.append(c)
+        s.assertEqual({n for i in range(60) for n in Q.channels(rows, f'a test {i}')}, {7, 4001, 4002}); W = s.M.W; keep = {k: getattr(W, k, None) for k in ('text', 'rect')}; press, C.press = C.press, lambda *a, **k: None; front = s.S.T.PLACES['channel'][2]; am = s.S.T.PLACES['am'][2]
+        def opens(name, row, title):
+            c = object.__new__(C.Cps); c.moved, c.opened = False, []; c.node = c.back = c.line = c.free = c.keep = c.rest = lambda *a, **k: None; c.popup = lambda *a: 1; W.text = lambda w: title; W.rect = lambda w: (0, 0, 1, 1)
+            try: c.open(name, row); return c.opened == [(name, row)] and c.moved == (row > 41)
+            except C.Stop: return False
+        try:
+            for name, row, title, good in (('channel', 4001, front + '---VFO A', True), ('channel', 4002, front + '---VFO B', True), ('channel', 4001, front + '---VFO B', False), ('channel', 4002, front + '---VFO A', False), ('channel', 4000, front + '---VFO A', False), ('channel', 4000, front + '---4000', True), ('channel', 4001, front + '---4001', False), ('channel', 500, front + '---501', False), ('channel', 500, front + '---500', True), ('am', 4001, am + '---VFO A', False), ('am', 50, am + '---50', True), ('channel', 5, front + '---5', True), ('channel', 5, front + '---3700', False), ('am', 5, am + '---55', False)): s.assertEqual(opens(name, row, title), good, (name, row, title))
+        finally:
+            C.press = press
+            for k, v in keep.items(): setattr(W, k, v) if v else delattr(W, k)
     def test_far_friend(s):
         """a friend of a long list: found, added, taken out again by its place among the names, and its contact deleted"""
         import tempfile
@@ -453,6 +544,31 @@ class Samples(unittest.TestCase):
             try:
                 r = m.do_long_friend(dict(lines=[1, 2, 3])); s.assertEqual([q[0] for q in r['friends']], ['1', '2', '3']); s.assertEqual(have, ['5001', '5002', '5003']); did.clear(); r = m.do_long_friend(dict(out=[2])); s.assertEqual(did[0], 61 + 17); s.assertEqual([q[0] for q in r['friends']], ['1', '2']); r = m.do_long_line(dict(friend=1), 'delete'); s.assertEqual(r['line'], 2); s.assertEqual([q[0] for q in m.want], ['1', '3', '4'])
             finally: C.press = M.C.press = keep; old()
+    def test_third_set(s):
+        """the third set that is held back: what the plan says of it, at least two values of every field for every build, nothing shared with a sample that anyone has seen, and no number by hand that its long list has already. Values are never printed, only how many"""
+        import re
+        P = importlib.import_module('anytone-rdt-d578uv-samples'); H = importlib.import_module('anytone-rdt-d578uv-held-back-3'); B = importlib.import_module('anytone-rdt-d578uv-held-back'); L = H.L; xs = P.samples('held3'); s.third(xs); s.assertEqual(xs, H.samples())
+        s.assertEqual([x['id'] for x in xs], [f'third-random-{n:02}' for n in range(1, 25)] + [f'third-edited-{n:02}' for n in range(1, 13)] + [f'third-long-{n:02}' for n in range(1, 9)]); s.assertFalse({x['group'] for x in xs} & {x['group'] for k in ('open', 'held', 'held2', 'tick', 'long', 'rehearsal3', 'wanted3') for x in P.samples(k)})
+        for few in (xs, [x for x in xs if int(x['id'][-2:]) in H.OTHERS[x['id'].split('-')[1]]]): s.assertEqual({k for k, v in s.values(few).items() if len(v) < 2} - s.ONE, set())
+        s.assertEqual([len(H.OTHERS[k]) for k in ('random', 'edited', 'long')], [8, 6, 3])
+        n = sorted(q[0] for q in H.LONG); opened = [x for k in ('long', 'rehearsal3', 'longtry', 'thirdtry', 'wanted3', 'wanted3try') for x in P.samples(k)]; long = lambda ys: [st[1] for x in ys for st in x['steps'] if st[0] == 'long']; s.assertFalse(set(n) & {q['lines'] for q in long(opened)}); s.assertEqual([sum(a < k <= b for k in n) for a, b in ((20000, 50000), (50000, 100000), (100000, 300000), (300000, 490000), (L.MOST - 10, L.MOST - 1))], [2, 2, 2, 1, 1]); s.assertGreaterEqual(sum(q[4] for q in H.LONG), 3)
+        def texts(q):
+            if isinstance(q, str): return set(q.split('|')) | {q}
+            return set().union(*map(texts, q.values() if isinstance(q, dict) else q)) if isinstance(q, (dict, list, tuple)) else set()
+        def every(xs):
+            out = set(); todo = [st[1:] for x in xs for st in x['steps'] if st[0] not in ('long', 'again')]
+            while todo:
+                q = todo.pop()
+                if isinstance(q, str): out.add(q)
+                elif isinstance(q, dict): todo += q.values()
+                elif isinstance(q, (list, tuple)): todo += q
+            return out | {t for q in out if '|' in q for t in q.split('|')}
+        known = {t for q in P.K.CHOICES.values() for l, c in q.items() for t in [l, *(texts(c) if isinstance(c, list) else ())]} | {t for q in P.COLUMNS.values() for v in q for t in texts(str(v))} | texts([list(map(list, P.V.fields()))]) | texts(P.G.HEAD) | texts([P.G.aprs()]) | {t for e in B.EDITS for t in e} | {'hotkey', 'talker_alias', 'All Checked', 'soft', 'ctrl', 'keys', 'quick', '2tone-decode', 'Copy', 'Insert(Paste)', 'ZZTEST', 'MADE UP', 'Normal Encryption'}
+        rest = s.open + s.held + s.fresh + P.samples('tick') + opened; both = {t for t in every(xs) & every(rest) - known if (re.search('[A-Za-z]', t) and len(t) > 3 or re.fullmatch(r'\d{6,}', t)) and not re.fullmatch(r'ZZ\dZZ[A-Z]|Q[A-Z]\dZZ[A-Z]|D[0-7]{3}[NI]', t)}; s.assertEqual(len(both), 0)
+        qs = long(opened); mine = [(x, q) for x in xs for q in long([x])]
+        with multiprocessing.get_context('fork').Pool(os.cpu_count()) as pool: marks = pool.map(line_marks, [(q, (), None) for q in qs] + [(q, [v for st in x['steps'] if st[0] == 'long-line' and st[2] != 'delete' for l, v in st[2] if l == 'TG/DMR ID'], next(st[1] for st in x['steps'] if st[0] == 'long-friend')) for x, q in mine], 1)
+        seen = set().union(*(m[0] for m in marks[:len(qs)]))
+        for (x, q), (got, count, twice, friends) in zip(mine, marks[len(qs):]): s.assertTrue(seen.isdisjoint(got), x['id']); s.assertEqual((count, twice, friends), (q['lines'], 0, True), x['id']); seen.update(got)
     def test_no_real_callsigns(s):
         """callsigns are of forms that aren't issued: with Q or ZZ in front"""
         for x in s.open + s.held + s.fresh:
