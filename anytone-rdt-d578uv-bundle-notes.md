@@ -34,8 +34,9 @@ They are listed in `anytone-rdt-d578uv-left-out.tsv`; the reasons are in `anyton
 | 52776891516, 52782844052 | 84ef1ca, 47efb9e | `wanted3-*`, see below |
 | 52788094773, 52816964300, 52852151833 | 6314536, db0eda4, 726b2d5 | `rehearsal3-*`, see below |
 | 52985523489 | 01c7bb4 | `zonebox-1` and `zonebox-2`, see below |
+| 53048196429, 53051890417, 53055068084 | f35afa0, 6ff66d4, 8ac630f | `asked4-*`, see below |
 
-Without `tick-*`, `long-*`, `wanted3-*`, `rehearsal3-*` and `zonebox-*`, which have tables of their own, there are 4200 open samples of the main build; the 89 `wanted-*` and the 17 `wanted2-*` were made with that build only. The builds that were tried make the same file from the same steps: no sample made by two of them differs. All samples were made on 2026-12-27 and 2026-12-28, `wanted-*` and `wanted2-*` on 2026-12-29, `tick-*`, `long-*`, `wanted3-*`, `rehearsal3-*` and `zonebox-*` after them, on Windows Server 2025 with code page 1252.
+Without `tick-*`, `long-*`, `wanted3-*`, `rehearsal3-*`, `zonebox-*` and `asked4-*`, which have tables of their own, there are 4200 open samples of the main build; the 89 `wanted-*` and the 17 `wanted2-*` were made with that build only. The builds that were tried make the same file from the same steps: no sample made by two of them differs. All samples were made on 2026-12-27 and 2026-12-28, `wanted-*` and `wanted2-*` on 2026-12-29, `tick-*`, `long-*`, `wanted3-*`, `rehearsal3-*` and `zonebox-*` after them, on Windows Server 2025 with code page 1252.
 
 ## How to read a record
 
@@ -233,6 +234,152 @@ Both start from `new`. The steps are File, New and the import of channels and zo
 - What the boxes show after OK wasn't tried here.
 - The export has the channel on line 1 as the B Channel of every zone, also where that channel isn't in the zone, and not the one that was imported. See "The import changes or drops".
 
+## The samples `asked4-*`
+
+They were made on 2026-12-31 by the main build on two runners in opposite order. Table: `anytone-rdt-d578uv-hashes-asked4-main.tsv`, archives `samples-asked4-*`, script `anytone-rdt-d578uv-asked4.py`. `asked4-a2-b-1` is the first sample of row b in group A2 of the list that asks for them. All start from `new`. They were saved, opened after a new start, looked at, saved again and exported. The windows that are named come first and in the order of the list, each photographed at once (`first_pictures`), and none is confirmed with OK.
+
+| Run | Commit | What is in its archives |
+|---|---|---|
+| 53048196429 | f35afa0 | groups A1, A2, A3 and A7 |
+| 53051890417 | 6ff66d4 | groups A4, A5, A6 and A8 to A15 |
+| 53055068084 | 8ac630f | `asked4-a8-a` and `asked4-a8-b` |
+
+**Run 53051890417 has `asked4-a8-a` and `asked4-a8-b` too. Those don't count; take the ones of run 53055068084.** Their files have another SHA-256 than the table on the branch. They were made again because the edits hit texts that no hot key had, see below.
+
+Added to the record: `read` is the text of boxes in those windows, `chosen` a record that was meant and the one that the box showed when it was entered, `offered` a picture of every list to choose from with the number of its choices, where 8 also stands for more than 8 (it is how many the list shows at once), `refused` what the CPS said when it didn't take a window. `item` is a choice from the menu of a list line, `back` an import of a list that was there before, without the lines that are named.
+
+**In the A2 samples the record names the wrong text for hot keys.** In `cells`, the number of a `content` is right, but the name behind it isn't: the list has `Off` first and the script counted without it, so the key has the text in front of the one that is named, and `Off` where the first one is named. This also holds for the same name in `step`. The files, the exports and the pictures are right. It is corrected in the script, and the two samples of A8 that count were made with the correction.
+
+"Its old line" is the line on which a record stood before the edit.
+
+### A1: the windows of Channel VFO A and Channel VFO B
+
+- Each of the four samples shows in both windows what was entered, before any other window was opened. `a1-a` is the same file as `new`.
+- Reverse can't be had with D+A TX D: the box is grey. If it is ticked while the type is A-Analog and the type is changed then, the tick is gone. `a1-d` did that, so its B has no Reverse.
+- An analog channel has no box BT Hands Free that can be used (`passed_over`).
+
+### A2: hot keys whose contact goes to another line, or goes away
+
+- **Insert(Paste), Move Up, Move Down: a hot key keeps the line, not the contact.** Call Object is whoever is on the old line now, and empty if nobody is, in the window and in the export. That isn't the same as `Off`.
+- **Delete, cut and paste: Call Object is `Off`,** also where another contact was pasted onto the old line (`a2-f`, key 2).
+- **Digi Call Type: window and export differ.** If `Group Call`, `Person Call` or `All Call` was chosen, the export keeps that one, whatever becomes of the contact. The window shows the type of the contact that is there now, and `Off` if there is none. `Off`, `Call Tip`, `Hot Text` and `State Information` stay in both, also with an empty Call Object.
+- `a2-h`: without a contact, Digi Call Type offers `Off`, `Hot Text`, `Call Tip` and `State Information` only. So the keys 3, 6 and 10 have `Off` there.
+
+### A3: zones whose A Channel or B Channel goes to another line
+
+- **Insert(Paste): zones follow,** members, A Channel and B Channel (`a3-a`).
+- **Move Up, Move Down: zones don't follow.** Each member, A Channel and B Channel is whoever is on the old line now. If nobody is, the export has an empty member between two `|` and an empty A or B Channel. The window leaves such a member out, without a gap, and shows the first member that is there as A or B Channel.
+- **Delete, cut and paste: the member is gone** from every zone. A Channel is the first member that is left. B Channel is the first one that is left, too, but the next one if that is the A Channel (`a3-f`, zone 11).
+- A zone without members isn't kept: made by hand with OK (`a3-g`) or imported with empty cells (`a3-h`), it is gone after the file was opened, and its line opens as a new zone.
+- In the two zones that nobody confirmed, the export has the channel on line 1 as B Channel, or nothing if line 1 has none, while the window shows the first member.
+
+### A7: Optional Setting and AM Air
+
+| Sample | What the window shows |
+|---|---|
+| a, b | FM Work Channel: the first line that is there, 5 and 3 |
+| c, k, o | with no FM channel, zone or roaming zone, the box is empty; Startup Channel A and B are `VFO` |
+| d, e | the chosen line cut or deleted: the first line that is there |
+| f, g | AM Work Channel 2 after line 1 was deleted, or cut and pasted at the end. **The window of AM Air line 1 still opens with something in it:** 108.00000 and the name that belongs to line 2; line 2 has its own frequency and the name of line 3. The export says the same. These two and e have another SHA-256 when they are saved again |
+| h, i | the zone of MEM Zone(B) cut: the first zone. MEM Zone(A) keeps its own |
+| l, p | the only zone, or all roaming zones deleted: empty, and `VFO` |
+| m, n | the offsets that were chosen are gone from the list, or the whole list: `Off` |
+
+### A4: scan lists whose priority channels go away
+
+- **Deleted, or cut and pasted on a far line: Priority Channel shows `Off`** and is exported as `Off`. If the deleted channel was on line 1, the export is empty instead (`a4-b`, list 2).
+- `a4-c`: after "Move Down" on the empty line in front of it, the channel is on another line, and its old line is empty. The window shows `Off`, the export is empty. The other priority channels behind the inserted line follow it.
+- Priority Channel Select stays as it was. The members are as in A3.
+
+### A5: channels that name a code or a number that the list doesn't have
+
+| Samples | Fields | Export | Window |
+|---|---|---|---|
+| a, b | DTMF ID, 2Tone ID, 5Tone ID | the first line that is there, 2 in a and 1 in b, instead of the number that was imported | the same |
+| a, b | R5toneBot, R5ToneEot, imported as 0 | 0 | the first line that is there |
+| c, d | 2TONE Decode | the first line of the table that has something instead of a line that hasn't; 0 stays 0 | the first line also for 0 |
+| c, d, e, f | DTMF ID, 2Tone ID, 5Tone ID with empty lists | 1 | empty |
+| e, f | R5toneBot, R5ToneEot with an empty 5Tone Encode | the number that was imported, up to 100 | `customize` for every number, also 0 |
+| g, h | AES Digital Encryption, ARC4 Encryption Code, after the number of their line was set to `Off` | the line, 3 | `Off`; the others show the number that was typed for their line |
+
+- For g and h, Encryption Type in Optional Setting was set to `Extend Encryption` first. **The export has the line of an AES number in the column Digital Encryption;** AES Digital Encryption has "Normal Encryption" there in every channel. The CPS takes `Off` as AES Encryption Id and as ARC4 No.; the key behind it wasn't touched.
+
+### A6: emergency channels and codes that go away
+
+- **Insert(Paste): both channels follow** (a).
+- **Everything else: the box shows the first channel of its type,** analog or digital: after "Move Down" (b), a change of the channel's type (c, d), cut and paste (e) and delete (f). In d the first analog channel is the one that was digital before.
+- g, h: without a channel of its type the box is empty. The other one keeps its channel.
+- i: with 5Tone chosen and no codes, Analog Emergency ID has nothing to choose and stays empty (`passed_over`). k: after line 4 of DTMF Encode is gone it shows 1.
+- In b, the old line of the analog channel is empty and that of the digital one has an analog channel. What is shown when a channel of the same type comes onto the old line isn't in any sample.
+
+### A8: hot key texts and friends that go away
+
+- a, b: the hot keys whose text was deleted, cut and pasted on a far line, or emptied in the table State Information show `Off` as Content. Digi Call Type stays, and so do the other keys. **The export differs:** in the column Content it has the number of the line on which the text stood, also after the text is gone from it.
+- c, d: the friends whose contact was deleted, or cut with Ctrl+X, are gone from the Friend List. The other five keep the number of their line.
+
+### A9: lists whose only member goes away
+
+| Step | Receive Group Call List (a, b) | Zone, Scan List (c to f) | Roaming Zone (g, h) |
+|---|---|---|---|
+| a line inserted in front of the member | the group doesn't follow: the member is whoever is on the old line now; if nobody is, it is a missing one | follows | not offered |
+| "Move Down" on the empty line in front of it | not in a sample | the member is a missing one | not offered |
+| deleted, or cut and pasted on a far line | the group is gone | the list is gone | the zone is gone |
+
+- **A missing member** is an empty name in the export, for a receive group with `-1` as its number. The window doesn't show it: its list of members is empty, or has only the others.
+- **None of the four lists keeps a record without members** that was imported so. So an empty name in the export of a record means a missing member, not that there is none, in all of these samples.
+
+### A10: DMR MODE, Simplex, Color Code, Talk Around
+
+- a to d: DMR MODE `Repeater`, chosen once in the window on an empty line, is exported as 0 with Simplex `Off`, for each type. These are the pairs that were wanted.
+- Color Code comes back as it was chosen, in the export. For A-Analog it is grey.
+- **Talk Around(Simplex) and Reverse can't both be ticked: the one that is ticked last takes the other one away.** In c, Reverse was ticked last, in d Talk Around. D-Digital and D+A TX D have no Reverse. So of 16 combinations 10 can be had.
+- e, f: DMR MODE 1 with Simplex `On`, or 2 or 3 with `Off`, can't be had. The window offers four choices:
+
+| Last choice in the window | DMR MODE | Simplex |
+|---|---|---|
+| `Repeater`, on an empty line, nothing chosen before | 0 | Off |
+| `Repeater`, after another choice was confirmed with OK | 1 | Off |
+| `DMO/simplex` | 0 | On |
+| `DCDM/Double Slot` | 2 | On |
+| `DCDM TS split` | 3 | On |
+
+- f: the pairs 1 and `On`, 2 and `Off`, 3 and `Off` are imported without a word, and exported as 1 and `Off`, 2 and `On`, 3 and `On`.
+
+### A11: Call Alert
+
+- a: by hand, Call Alert is `None` as soon as the Call Type changes, so nothing else can be had if it is set first. Contact/Talk Groups takes one All Call: the second and the third turned out as `Group Call` with their old number, without a word.
+- c: Digital Contact List refuses a second All Call: "Number is invalid or already exists, please change the number!" The window was closed with Cancel (`refused`), and those three contacts are as they were imported.
+- b, d: the import takes every combination, and several All Calls, and the export has them as they were imported. **The window shows something else for group calls and all calls:** `Online Alert` where `Ring` was imported, and `None` where `Online Alert` was.
+- An All Call shows 16777215 in the window, in grey. The export has the number that was imported, or 16777215 if All Call was chosen by hand.
+
+### A12: All Call behind a missing line
+
+The All Call has its name, type and texts in the window and in the export in all five, and so have the contacts in front of it and behind it. In e it is on line 2741, line 1203 was deleted, and the whole export is in the archive `samples-*` only.
+
+### A13: 5Tone, Information Function Name
+
+After the option was changed from `Call All` to `Squelch Off`, Function Name is empty for each number, with and without `Remotely Kill` in between. In b the number 16 was set to `Remotely Wake Up` first, because the CPS asks for that before it takes `Remotely Kill`; Decoding Response is `Beep Tone & Respond` afterwards.
+
+### A14: numbers
+
+| Sample | Entered | Shown after it was opened again |
+|---|---|---|
+| a | Radius 12500, 12881, 13643, 14170, 29264, 29791 m, then `Inch System` | 41010, 42260, 44760, 46490, 96010, 97740; exported in metres as imported |
+| b | 13262, 14024, 14551, 14932, 15313, 29645 | 43510, 46010, 47740, 48990, 50240, 97260; exported as imported |
+| c to f | 625, 812, 1875, 9995 `Feet`, then `Meter` | 191, 247, 572, 3046 |
+| g | 411.12343, 462.98767, 141.33332, 167.77778 | 411.12340, 462.98760, 141.33330, 167.77780 |
+| h | 402.71831, 477.64219, 137.90904, 172.05056 | 402.71830, 477.64220, 137.90910, 172.05060 |
+| i, k | AM Air 118.12345, 121.00001, 133.99999 | the same in the window; 118.1235, 121.0000, 134.0000 in the export |
+| l, m | APRS TG 70000 and Transmission Frequency [MHz] 700.5; 16777215 and 1299.975 | exported as imported. **The window has no box for these two columns:** the eight numbers and frequencies that it shows have columns of their own, and are 0 |
+
+VFO Scan doesn't round alike everywhere: 462.98767 became .98760, and 137.90904 became .90910.
+
+### A15: letters that a box can't show
+
+- `_` can be seen in names and messages. Alone in the small boxes APRS Symbol Table and APRS Map Icon it can't: the picture is empty. Marked and copied, the text is `_` there and in all other boxes (`marked`), and so is the export.
+- `.`, `,`, `|` and `;` are taken as APRS Map Icon. In c, `.` was changed to `,`, in d `|` to `;`, and the last one came back.
+- A tab is taken by the import, inside Your Call Sign (`e-1`) and as APRS Map Icon (`e-2`). The first shows as a gap, the second as nothing. Copied and exported, both are a tab.
+
 ## Known exceptions
 
 For these the CPS changes, drops, hides or exports something else than what was entered. The expected value is always the one that comes back; this list says where the export can't be the judge, or where export and window differ.
@@ -257,7 +404,7 @@ For these the CPS changes, drops, hides or exports something else than what was 
 - Channel, TDMA Adaptive changes with DMR MODE. Talk around ("Simplex") is exported as "On" with DMR MODE 0.
 - Channel, DTMF ID 2 becomes 1 if there are no codes. A second tone of 0 becomes 288.0.
 - Channel VFO B imported alone, without VFO A: comes back as VFO A with default values.
-- Scan List with priority channels, Auto Repeater Offset Frequencys and AES Encryption Code made by hand: refused, "ImportFromFileErrorr". The CPS doesn't even take back its own export of a scan list with priority channels. Times are 0.0 after an import. They are set in the windows.
+- Scan List with priority channels and AES Encryption Code made by hand: refused, "ImportFromFileErrorr". The CPS doesn't even take back its own export of a scan list with priority channels. Times are 0.0 after an import. They are set in the windows. An earlier version of these notes said the same of Auto Repeater Offset Frequencys. That was wrong: the CPS takes this list if each number has " MHz" behind it (`asked4-a7-m` and `-n`), and refuses it without.
 - Digital Contact List, City: letters outside ASCII become "?".
 - Names: letters of code page 1252 are kept, all others become "?". Typed in a window, some letters that code page 1252 has, such as the euro sign and "ž", came back as "?" too (seen in Scan List Name). The record has the text that came back.
 
@@ -285,7 +432,7 @@ For these the CPS changes, drops, hides or exports something else than what was 
 - Optional Setting: a Short Key set to "Alarm" or "Monitor" greys out the Long Key of the same button, which then is "Off". The choices of long keys that the sweeps lose in this way are in `sweep-keys`.
 - 5Tone: some settings take the window back to information record 1.
 - Contact/Talk Groups: there has to be at least one group call. A contact that was cut and pasted has the number of its new line as TG/DMR ID: 40 in `wanted2-01-b`, 33 in `wanted2-04-c`.
-- Digital Contact List and Contact/Talk Groups: a second "All Call" isn't taken.
+- Digital Contact List and Contact/Talk Groups: a second "All Call" isn't taken in the window. The import takes several (`asked4-a11-*`).
 - APRS: Latitude, North or South, Longitude and East or West can only be changed with Fixed Location Beacon "On". Latitude and Longitude are rounded: 29.03438 comes back as 29.03433. Digipeater Path turns small letters into capitals.
 - 5Tone, Information Function Option "Remotely Kill" and "Remotely Stun" are only taken if another record has "Remotely Wake Up". Samples with them set record 16 (or 15) to it, and sample `cell-5tone-wake-up` holds that record alone.
 - GPS Template Text and 5Tone Information Function Name lose spaces at their end. An empty Roaming Zone Name doesn't stay empty.
