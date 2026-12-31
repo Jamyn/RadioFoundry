@@ -569,6 +569,31 @@ class Samples(unittest.TestCase):
         with multiprocessing.get_context('fork').Pool(os.cpu_count()) as pool: marks = pool.map(line_marks, [(q, (), None) for q in qs] + [(q, [v for st in x['steps'] if st[0] == 'long-line' and st[2] != 'delete' for l, v in st[2] if l == 'TG/DMR ID'], next(st[1] for st in x['steps'] if st[0] == 'long-friend')) for x, q in mine], 1)
         seen = set().union(*(m[0] for m in marks[:len(qs)]))
         for (x, q), (got, count, twice, friends) in zip(mine, marks[len(qs):]): s.assertTrue(seen.isdisjoint(got), x['id']); s.assertEqual((count, twice, friends), (q['lines'], 0, True), x['id']); seen.update(got)
+    def test_zonebox(s):
+        """the two samples about the zone boxes: zones with gaps and none on line 1, no window confirmed, nothing shared with a sample that is held back; and the tab is photographed as soon as the file is open again, without a key, and closed before anything else is done"""
+        import re
+        Z = importlib.import_module('anytone-rdt-d578uv-zonebox'); P = s.S; M = s.M; xs = Z.samples(); h = P.G.HEAD['Channel']; s.assertEqual([x['id'] for x in xs], ['zonebox-1', 'zonebox-2']); s.assertEqual(xs, Z.samples()); lines = []; words = []
+        for x in xs:
+            s.assertEqual([st[0] for st in x['steps']], ['new', 'import']); s.assertEqual(x['base'], 'new'); d = x['steps'][1][1]; s.assertEqual(list(d), ['Channel', 'Zone']); by = {c[1]: c for c in d['Channel']}; s.assertEqual([int(c[0]) for c in d['Channel']], list(range(1, len(by) + 1))); at = [int(z[0]) for z in d['Zone']]; lines.append(at)
+            s.assertTrue(at[0] > 1 and len(at) > 3 and at[-1] <= 250 and all_ok(zip(at, at[1:]), lambda q: q[1] - q[0] > 1)); s.assertTrue(all_ok(d['Channel'], lambda c: len(c[1]) <= 16 and all_ok(c[2:4], lambda v: 400 <= float(v) <= 480))); s.assertEqual(len({v for c in d['Channel'] for v in c[2:4]}), 2 * len(by))
+            for z in d['Zone']:
+                m = z[2].split('|'); s.assertTrue(len(set(m)) == len(m) and len(z[1]) <= 16 and z[11] == '0'); s.assertEqual([z[3], z[4]], ['|'.join(by[c][i] for c in m) for i in (2, 3)])
+                for i in (5, 8): s.assertIn(z[i], m); s.assertEqual(z[i:i + 3], by[z[i]][1:4])
+            words.append(set(by) | {z[1] for z in d['Zone']})
+        s.assertFalse(set(lines[0]) & set(lines[1])); s.assertFalse(words[0] & words[1]); parts = {w for q in words for n in q for w in (n, *n.split()) if len(w) > 3}
+        def texts(q): return set(re.split(r'[| ]', q)) | {q} if isinstance(q, str) else set().union(*map(texts, q.values() if isinstance(q, dict) else q)) if isinstance(q, (dict, list, tuple)) else set()
+        s.assertEqual(len(parts & texts([x['steps'] for k in ('held', 'held2', 'held3') for x in P.samples(k)])), 0); s.assertFalse({x['id'] for x in xs} & {x['id'] for x in s.open})
+        done = []; note = lambda what, back=None: lambda *a, **k: (done.append(' '.join([what, *(q for q in a if isinstance(q, str) and '\\' not in q)])), back)[1]; keep = {k: M.__dict__[k] for k in ('Maker', 'main', 'digest', 'G', 'png', 'shutil')}; text = getattr(M.W, 'text', None); picture = {k: getattr(M.W, k, None) for k in ('rect', 'grab')}; press = C.press; old = sys.argv, P.samples; import io
+        def main():
+            s.assertEqual(sys.argv, ['x', 'exe', 'machine', 'out', 'wanted3', 'all', '0/1', 'forward', 'all', 'none']); s.assertEqual(P.samples('wanted3'), xs); m = M.Maker.__new__(M.Maker); m.out, m.tmp, m.at_once, m.watch, m.want = 'out', 'out', True, None, None; m.times = []
+            m.c = types.SimpleNamespace(main=0, asked_on=[], save=note('save'), load=note('load'), exports=note('export'), open=note('open', 1), tab=lambda w, t: done.append('tab ' + t), shut=note('shut', True), still=lambda take: (done.append('picture'), take())[1])
+            m.base = lambda *a: ('path', dict(sha256='0'), None); m.clean = note('clean'); m.step = lambda what, *a: (done.append(what), {})[1]; m.fresh = note('fresh'); m.tones = lambda *a: None; r = m.sample(xs[0], []); s.assertEqual([(q['picture'], q['window'], q['tab'], q['after']) for q in r['first_pictures']], [('zonebox-1-first-001.png', 'optional', '', 'opened'), ('zonebox-1-first-002.png', 'optional', 'Work Mode', 'tab')]); s.assertEqual(r['read_again'], [])
+        try:
+            C.press = note('KEY'); M.main = main; M.digest = lambda p: dict(sha256='1', size=1); M.png = lambda p: b''; M.G = types.SimpleNamespace(compare=lambda *a: []); M.shutil = types.SimpleNamespace(rmtree=lambda *a, **k: None); M.W.text = lambda w: 'a title'; M.W.rect = lambda w: (0, 0, 1, 1); M.W.grab = lambda *a: (1, 1, b'\0\0\0'); M.open = lambda *a, **k: io.BytesIO(); Z.make(['x', 'exe', 'machine', 'out', 'zonebox', 'all', '0/1', 'forward', 'all', 'none'])
+        finally:
+            C.press = press; sys.argv, P.samples = old; M.__dict__.update(keep); M.__dict__.pop('open', None)
+            for k, v in dict(picture, text=text).items(): setattr(M.W, k, v) if v else delattr(M.W, k)
+        s.assertEqual(done, ['clean path', 'new', 'import', 'save', 'fresh', 'load', 'open optional', 'picture', 'tab Work Mode', 'picture', 'shut', 'save', 'export']); s.assertIs(M.Maker, keep['Maker'])
     def test_no_real_callsigns(s):
         """callsigns are of forms that aren't issued: with Q or ZZ in front"""
         for x in s.open + s.held + s.fresh:
