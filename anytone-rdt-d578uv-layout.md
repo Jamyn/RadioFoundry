@@ -878,7 +878,7 @@ Export columns are only named where no field of a window is.
 | byte | bits | what |
 |---|---|---|
 | 0 ... 1 |  | constant 0000 in all samples, meaning unknown |
-| 2 |  | UNKNOWN: differs between samples (1 in 4242, 0 in 73) |
+| 2 |  | UNKNOWN: differs between samples (1 in 4244, 0 in 73) |
 | 3 |  | export column "Call Type" of APRS |
 | 4 ... 5 |  | export column "APRS TG" of APRS |
 | 6 |  | constant 00 in all samples, meaning unknown |
@@ -1707,8 +1707,8 @@ nothing known
 |---|---|---|---|---|---|
 | Choose Working Mode | n122 + 470: 0 = `Amateur mode`, 1 = `Professional mode` | sure | window | 2 | `single-Work_Mode-Choose_Working_Mode-a`, `edited-02`, `single-Work_Mode-Choose_Working_Mode-b`, ... 101 different files in all |
 | Display mode | n38 + 1: 0 = `Channel`, 1 = `Frequency` | sure | window | 2 | `single-Work_Mode-Display_mode-a`, `rehearsal3-edited-02`, `single-Work_Mode-Display_mode-b`, ... 135 different files in all |
-| MEM Zone(A) | n38 + 43: the number of a line of list Zone, less 1: 0 in the file is line 1, 1 is line 2; shown is column "Zone Name" of that line; a line that doesn't exist, while the list has others: the first line that is there (pictures: a line that is missing between two others: `wanted2-03-a-after-06`, `wanted2-03-c-after-06`); if there is no line to choose at all: an empty box (pictures: `single-Work_Mode-Choose_Working_Mode-a-0`, `single-Work_Mode-Display_mode-a-0`, `single-Work_Mode-Main_Channel_Set-a-0` and others, 4 pictures of 4 samples) | sure | window | 31 | `single-Work_Mode-MEM_Zone_A-a`, `single-Work_Mode-MEM_Zone_A-b`, `edited-02`, ... 48 different files in all |
-| MEM Zone(B) | n38 + 44: the number of a line of list Zone, less 1: 0 in the file is line 1, 1 is line 2; shown is column "Zone Name" of that line; a line that doesn't exist, while the list has others: unknown; if there is no line to choose at all: an empty box (pictures: `single-Work_Mode-Choose_Working_Mode-a-0`, `single-Work_Mode-Display_mode-a-0`, `single-Work_Mode-Main_Channel_Set-a-0` and others, 4 pictures of 4 samples) | sure | window | 33 | `single-Work_Mode-MEM_Zone_B-a`, `single-Work_Mode-MEM_Zone_B-b`, `edited-02`, ... 53 different files in all |
+| MEM Zone(A) | n38 + 43: the number of a line of list Zone, less 1: 0 in the file is line 1, 1 is line 2; shown is column "Zone Name" of that line; a line that doesn't exist, while the list has others: the first line that is there (pictures: a line that is missing in front of the first one: `zonebox-1-first-002`, `zonebox-2-first-002`; a line that is missing between two others: `wanted2-03-a-after-06`, `wanted2-03-c-after-06`); if there is no line to choose at all: an empty box (pictures: `single-Work_Mode-Choose_Working_Mode-a-0`, `single-Work_Mode-Display_mode-a-0`, `single-Work_Mode-Main_Channel_Set-a-0` and others, 4 pictures of 4 samples) | sure | window | 31 | `single-Work_Mode-MEM_Zone_A-a`, `single-Work_Mode-MEM_Zone_A-b`, `edited-02`, ... 48 different files in all |
+| MEM Zone(B) | n38 + 44: the number of a line of list Zone, less 1: 0 in the file is line 1, 1 is line 2; shown is column "Zone Name" of that line; a line that doesn't exist, while the list has others: the first line that is there, **but only for** a line that is missing in front of the first one. For a line that is missing behind the last one or a line that is missing between two others it is **unknown**: no picture shows this box then, and other rules than "the first line", such as "the next line that is there", fit all pictures as well (pictures: a line that is missing in front of the first one: `zonebox-1-first-002`, `zonebox-2-first-002`); if there is no line to choose at all: an empty box (pictures: `single-Work_Mode-Choose_Working_Mode-a-0`, `single-Work_Mode-Display_mode-a-0`, `single-Work_Mode-Main_Channel_Set-a-0` and others, 4 pictures of 4 samples) | sure | window | 33 | `single-Work_Mode-MEM_Zone_B-a`, `single-Work_Mode-MEM_Zone_B-b`, `edited-02`, ... 53 different files in all |
 | Main Channel Set | n38 + 54: 0 = `A`, 1 = `B` | sure | window | 2 | `single-Work_Mode-Main_Channel_Set-a`, `edited-02`, `single-Work_Mode-Main_Channel_Set-b`, ... 101 different files in all |
 | Sub-Channel Mode | n38 + 55: 0 = `Off`, 1 = `On` | sure | window | 2 | `single-Work_Mode-Sub_Channel_Mode-a`, `edited-02`, `single-Work_Mode-Sub_Channel_Mode-b`, ... 101 different files in all |
 | VF/MR(A) | n38 + 33: 0 = `MEM`, 1 = `VFO` | sure | window | 2 | `single-Work_Mode-VF_MR_A-a`, `edited-02`, `edited-10`, ... 43 different files in all |
@@ -1818,7 +1818,7 @@ Fields of the window:
 | field | where and how | how sure | judged by | values seen | samples that show it |
 |---|---|---|---|---|---|
 | Mode | n56 + 1: 0 = `Call`, 1 = `Menu` | sure | export, column "Mode" | 2 | `cell-hotkey-analog-object-1`, `cell-hotkey-analog-object-24`, `cell-hotkey-analog-object-3`, ... 96 different files in all |
-| Menu | n56 + 2: 0 = `Off`, 1 = `SMS`, 2 = `New SMS`, 3 = `Hot Text`, 4 = `Received SMS`, 5 = `Send SMS`, 6 = `Contact List`, 7 = `Manual Dial`, 8 = `Call Log`, 9 = `Dialed Call`, 10 = `Received Call`, 11 = `Missed Call`, 12 = `Zone`, 13 = `Radio Set` | sure | export, column "Menu" | 14 | `single-2tone-1st_Tone_Duration_s-a`, `cell-hotkey-menu-1-a`, `cell-hotkey-menu-10-a`, ... 3886 different files in all |
+| Menu | n56 + 2: 0 = `Off`, 1 = `SMS`, 2 = `New SMS`, 3 = `Hot Text`, 4 = `Received SMS`, 5 = `Send SMS`, 6 = `Contact List`, 7 = `Manual Dial`, 8 = `Call Log`, 9 = `Dialed Call`, 10 = `Received Call`, 11 = `Missed Call`, 12 = `Zone`, 13 = `Radio Set` | sure | export, column "Menu" | 14 | `single-2tone-1st_Tone_Duration_s-a`, `cell-hotkey-menu-1-a`, `cell-hotkey-menu-10-a`, ... 3888 different files in all |
 | Call Type | n56 + 3: 0 = `Off`, 1 = `Analog`, 2 = `Digital` | sure | export, column "Call Type" | 3 | `cell-hotkey-call-type-0-1`, `cell-hotkey-call-type-2-1`, `cell-hotkey-call-type-0-24`, ... 90 different files in all |
 | Call Object | depends on n56 + 3: 0: always `Off`; 1: n56 + 4: 0 = `Off`, 1 ... 4 = `QuickCall 1`, `QuickCall 2` ... `QuickCall 4`; 2: n56 + 4, 2 bytes: the number of a line of list ContactTalkGroups; shown is column "Name"; 0 = `Off` | sure | export, column "Call Object" | 176 | `cell-hotkey-analog-object-1`, `cell-hotkey-contact-1-1`, `cell-hotkey-contact-2-1`, ... 87 different files in all |
 | Digi Call Type | n56 + 6: 0 = `Off`, 1 = `Group Call`, 2 = `Person Call`, 3 = `All Call`, 4 = `Hot Text`, 5 = `Call Tip`, 6 = `State Information`. **What the box shows depends on another setting.** It shows just this for: `Off` and `Hot Text` and `Call Tip` and `State Information` always; `Group Call` and `Person Call` and `All Call` if Hot Key: Call Object in n56 + 4, 2 bytes is not 0 (Off). It shows **`Off`** instead of `Group Call` if Hot Key: Call Object in n56 + 4, 2 bytes is 0 (Off). For `Group Call` that shows `Off` there are 2 lines with a picture of the window before any key or click (for example wanted-03-contact-a (line 2)). Else: unknown | sure | window, column "Content" (other words than the window) | 7 | `cell-hotkey-content-2-40-1`, `cell-hotkey-content-4-40-1`, `cell-hotkey-digital-type-1-1`, ... 66 different files in all |
@@ -1835,9 +1835,9 @@ Export:
 | column | name | where and how | how sure | values seen |
 |---|---|---|---|---|
 | 1 | No. | the line number of the record | sure | 4002 |
-| 2 | Channel Name | the text n59 | sure | 11091 |
-| 3 | Receive Frequency | n58 + 2, 4 bytes: number x 1/100000, written with 5 decimals | sure | 9691 |
-| 4 | Transmit Frequency | A (n58 + 2, 4 bytes: number x 1/100000, written with 5 decimals) plus or minus B (n58 + 7, 4 bytes: number x 1/100000, written with 5 decimals); sign: n58 + 6: 0 = `0`, 1 = `+`, 2 = `-`; 0 = just A. Written with 5 decimals | sure | 9709 |
+| 2 | Channel Name | the text n59 | sure | 11113 |
+| 3 | Receive Frequency | n58 + 2, 4 bytes: number x 1/100000, written with 5 decimals | sure | 9710 |
+| 4 | Transmit Frequency | A (n58 + 2, 4 bytes: number x 1/100000, written with 5 decimals) plus or minus B (n58 + 7, 4 bytes: number x 1/100000, written with 5 decimals); sign: n58 + 6: 0 = `0`, 1 = `+`, 2 = `-`; 0 = just A. Written with 5 decimals | sure | 9723 |
 | 5 | Channel Type | n58 + 11: 0 = `A-Analog`, 1 = `D-Digital`, 2 = `A+D TX A`, 3 = `D+A TX D` | sure | 4 |
 | 6 | Transmit Power | n58 + 12: 0 = `Low`, 1 = `Mid`, 2 = `High`, 3 = `Turbo` | sure | 4 |
 | 7 | Band Width | n58 + 13: 0 = `12.5K`, 1 = `25K` | sure | 2 |
@@ -1983,16 +1983,16 @@ The first line of this export has other names than its columns: `No.`, `Zone Nam
 | column | name | where and how | how sure | values seen |
 |---|---|---|---|---|
 | 1 | No. | the line number of the record | sure | 250 |
-| 2 | Zone Name | the text n68 | sure | 872 |
-| 3 | Zone Channel Member | members in n66, 2 bytes each: the number of a line of list Channel, less 1: 0 in the file is line 1, 1 is line 2; shown is column "Channel Name" of each in their order, with `\|` between; no such line: an empty text | sure | 892 |
-| 4 | Zone Channel Member RX Frequency | members in n66, 2 bytes each: the number of a line of list Channel, less 1: 0 in the file is line 1, 1 is line 2; shown is column "Receive Frequency" of each in their order, with `\|` between; no such line: an empty text | sure | 893 |
-| 5 | Zone Channel Member TX Frequency | members in n66, 2 bytes each: the number of a line of list Channel, less 1: 0 in the file is line 1, 1 is line 2; shown is column "Transmit Frequency" of each in their order, with `\|` between; no such line: an empty text | sure | 895 |
-| 6 | A Channel | n67 + 0, 2 bytes: the number of a line of list Channel, less 1: 0 in the file is line 1, 1 is line 2; shown is column "Channel Name" | sure | 823 |
-| 7 | A Channel RX Frequency | n67 + 0, 2 bytes: the number of a line of list Channel, less 1: 0 in the file is line 1, 1 is line 2; shown is column "Receive Frequency" | sure | 809 |
-| 8 | A Channel TX Frequency | n67 + 0, 2 bytes: the number of a line of list Channel, less 1: 0 in the file is line 1, 1 is line 2; shown is column "Transmit Frequency" | sure | 809 |
-| 9 | (no name) | n67 + 2, 2 bytes: the number of a line of list Channel, less 1: 0 in the file is line 1, 1 is line 2; shown is column "Channel Name"; no such line: an empty text (exports: a line that is missing in front of the first one: `wanted2-01-a`, `wanted2-01-b`, `wanted2-01-c`) | sure | 198 |
-| 10 | B Channel RX Frequency | n67 + 2, 2 bytes: the number of a line of list Channel, less 1: 0 in the file is line 1, 1 is line 2; shown is column "Receive Frequency"; no such line: an empty text (exports: a line that is missing in front of the first one: `wanted2-01-a`, `wanted2-01-b`, `wanted2-01-c`) | sure | 198 |
-| 11 | B Channel TX Frequency | n67 + 2, 2 bytes: the number of a line of list Channel, less 1: 0 in the file is line 1, 1 is line 2; shown is column "Transmit Frequency"; no such line: an empty text (exports: a line that is missing in front of the first one: `wanted2-01-a`, `wanted2-01-b`, `wanted2-01-c`) | sure | 198 |
+| 2 | Zone Name | the text n68 | sure | 881 |
+| 3 | Zone Channel Member | members in n66, 2 bytes each: the number of a line of list Channel, less 1: 0 in the file is line 1, 1 is line 2; shown is column "Channel Name" of each in their order, with `\|` between; no such line: an empty text | sure | 901 |
+| 4 | Zone Channel Member RX Frequency | members in n66, 2 bytes each: the number of a line of list Channel, less 1: 0 in the file is line 1, 1 is line 2; shown is column "Receive Frequency" of each in their order, with `\|` between; no such line: an empty text | sure | 902 |
+| 5 | Zone Channel Member TX Frequency | members in n66, 2 bytes each: the number of a line of list Channel, less 1: 0 in the file is line 1, 1 is line 2; shown is column "Transmit Frequency" of each in their order, with `\|` between; no such line: an empty text | sure | 904 |
+| 6 | A Channel | n67 + 0, 2 bytes: the number of a line of list Channel, less 1: 0 in the file is line 1, 1 is line 2; shown is column "Channel Name" | sure | 831 |
+| 7 | A Channel RX Frequency | n67 + 0, 2 bytes: the number of a line of list Channel, less 1: 0 in the file is line 1, 1 is line 2; shown is column "Receive Frequency" | sure | 817 |
+| 8 | A Channel TX Frequency | n67 + 0, 2 bytes: the number of a line of list Channel, less 1: 0 in the file is line 1, 1 is line 2; shown is column "Transmit Frequency" | sure | 816 |
+| 9 | (no name) | n67 + 2, 2 bytes: the number of a line of list Channel, less 1: 0 in the file is line 1, 1 is line 2; shown is column "Channel Name"; no such line: an empty text (exports: a line that is missing in front of the first one: `wanted2-01-a`, `wanted2-01-b`, `wanted2-01-c`) | sure | 200 |
+| 10 | B Channel RX Frequency | n67 + 2, 2 bytes: the number of a line of list Channel, less 1: 0 in the file is line 1, 1 is line 2; shown is column "Receive Frequency"; no such line: an empty text (exports: a line that is missing in front of the first one: `wanted2-01-a`, `wanted2-01-b`, `wanted2-01-c`) | sure | 200 |
+| 11 | B Channel TX Frequency | n67 + 2, 2 bytes: the number of a line of list Channel, less 1: 0 in the file is line 1, 1 is line 2; shown is column "Transmit Frequency"; no such line: an empty text (exports: a line that is missing in front of the first one: `wanted2-01-a`, `wanted2-01-b`, `wanted2-01-c`) | sure | 200 |
 | 12 | Zone Hide | n70 + 0: 0 = `0`, 1 = `1` | sure | 2 |
 
 Fields of the window:
@@ -2616,7 +2616,7 @@ Fields of the window:
 
 | where | list | values (in how many samples) | samples |
 |---|---|---|---|
-| n122 + 2 |  | 1 (4242), 0 (73) | `column-aprs-filter-3`, `column-aprs-filters`, `column-aprs-none`, `edited-01`, `edited-02`, `edited-03` |
+| n122 + 2 |  | 1 (4244), 0 (73) | `column-aprs-filter-3`, `column-aprs-filters`, `column-aprs-none`, `edited-01`, `edited-02`, `edited-03` |
 
 All other bytes that differ between samples belong to a field, to a number of records or letters, or to the places in the table above.
 
@@ -2974,7 +2974,7 @@ A reader has to give these as unknown, not guess them. This is the whole list: w
 | Volume/Audio: Maximum Volume | if the code in n41 + 5 isn't one of those given |
 | Work Mode: Choose Working Mode | if the code in n122 + 470 isn't one of those given |
 | Work Mode: Display mode | if the code in n38 + 1 isn't one of those given |
-| Work Mode: MEM Zone(B) | if it names a line of list Zone that doesn't exist (and the list has others) |
+| Work Mode: MEM Zone(B) | if it names a line that is missing behind the last one or a line that is missing between two others, in list Zone: no picture shows the box then |
 | Work Mode: Main Channel Set | if the code in n38 + 54 isn't one of those given |
 | Work Mode: Sub-Channel Mode | if the code in n38 + 55 isn't one of those given |
 | Work Mode: VF/MR(A) | if the code in n38 + 33 isn't one of those given |

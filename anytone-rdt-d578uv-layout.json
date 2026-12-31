@@ -26757,6 +26757,14 @@
      "wanted2-03-c"
     ],
     "gone_in_shown_by": {
+     "before": {
+      "names": [
+       "zonebox-1-first-002",
+       "zonebox-2-first-002"
+      ],
+      "pictures": 2,
+      "samples": 2
+     },
      "between": {
       "names": [
        "wanted2-03-a-after-06",
@@ -26810,6 +26818,20 @@
      "rehearsal3-random-02",
      "tick-01-b"
     ],
+    "gone": "first",
+    "gone_in": [
+     "before"
+    ],
+    "gone_in_shown_by": {
+     "before": {
+      "names": [
+       "zonebox-1-first-002",
+       "zonebox-2-first-002"
+      ],
+      "pictures": 2,
+      "samples": 2
+     }
+    },
     "empty": "",
     "empty_shown_by": {
      "names": [
@@ -28050,7 +28072,7 @@
       "single-2tone-1st_Tone_Duration_s-a",
       "cell-hotkey-menu-1-a",
       "cell-hotkey-menu-10-a",
-      "... 3886 different files in all"
+      "... 3888 different files in all"
      ]
     },
     {
@@ -28583,7 +28605,7 @@
     "first": 0
    },
    "most_records": 4002,
-   "records_seen": 73799,
+   "records_seen": 73825,
    "columns": [
     {
      "name": "No.",
@@ -28601,7 +28623,7 @@
        "n59"
       ]
      },
-     "values_seen": 11091,
+     "values_seen": 11113,
      "sure": "sure"
     },
     {
@@ -28623,9 +28645,9 @@
        1
       ],
       "decimals": 5,
-      "seen": 9691
+      "seen": 9710
      },
-     "values_seen": 9691,
+     "values_seen": 9710,
      "sure": "sure"
     },
     {
@@ -28649,7 +28671,7 @@
         1
        ],
        "decimals": 5,
-       "seen": 9691
+       "seen": 9710
       },
       "sign": {
        "as": "table",
@@ -28685,9 +28707,9 @@
        "seen": 41
       },
       "decimals": 5,
-      "seen": 3709
+      "seen": 3725
      },
-     "values_seen": 9709,
+     "values_seen": 9723,
      "sure": "sure"
     },
     {
@@ -34081,7 +34103,7 @@
     "first": 0
    },
    "most_records": 250,
-   "records_seen": 10387,
+   "records_seen": 10396,
    "behind": {
     "node": "n69",
     "bytes": 1
@@ -34103,7 +34125,7 @@
        "n68"
       ]
      },
-     "values_seen": 872,
+     "values_seen": 881,
      "sure": "sure"
     },
     {
@@ -34120,9 +34142,9 @@
       "first": 0,
       "between": "|",
       "missing": "",
-      "seen": 892
+      "seen": 901
      },
-     "values_seen": 892,
+     "values_seen": 901,
      "files_that_show_a_place": 422,
      "sure": "sure"
     },
@@ -34140,9 +34162,9 @@
       "first": 0,
       "between": "|",
       "missing": "",
-      "seen": 893
+      "seen": 902
      },
-     "values_seen": 893,
+     "values_seen": 902,
      "files_that_show_a_place": 422,
      "sure": "sure"
     },
@@ -34160,9 +34182,9 @@
       "first": 0,
       "between": "|",
       "missing": "",
-      "seen": 895
+      "seen": 904
      },
-     "values_seen": 895,
+     "values_seen": 904,
      "files_that_show_a_place": 422,
      "sure": "sure"
     },
@@ -34181,9 +34203,9 @@
       "first": 0,
       "words": {},
       "missing": null,
-      "seen": 827
+      "seen": 835
      },
-     "values_seen": 823,
+     "values_seen": 831,
      "files_that_show_a_place": 422,
      "sure": "sure"
     },
@@ -34202,9 +34224,9 @@
       "first": 0,
       "words": {},
       "missing": null,
-      "seen": 827
+      "seen": 835
      },
-     "values_seen": 809,
+     "values_seen": 817,
      "files_that_show_a_place": 422,
      "sure": "sure"
     },
@@ -34223,9 +34245,9 @@
       "first": 0,
       "words": {},
       "missing": null,
-      "seen": 824
+      "seen": 831
      },
-     "values_seen": 809,
+     "values_seen": 816,
      "files_that_show_a_place": 422,
      "sure": "sure"
     },
@@ -34244,7 +34266,7 @@
       "first": 0,
       "words": {},
       "missing": "",
-      "seen": 200,
+      "seen": 202,
       "missing_in": {
        "before": [
         "wanted2-01-a",
@@ -34254,7 +34276,7 @@
        ]
       }
      },
-     "values_seen": 198,
+     "values_seen": 200,
      "files_that_show_a_place": 68,
      "sure": "sure"
     },
@@ -34273,7 +34295,7 @@
       "first": 0,
       "words": {},
       "missing": "",
-      "seen": 200,
+      "seen": 202,
       "missing_in": {
        "before": [
         "wanted2-01-a",
@@ -34283,7 +34305,7 @@
        ]
       }
      },
-     "values_seen": 198,
+     "values_seen": 200,
      "files_that_show_a_place": 68,
      "sure": "sure"
     },
@@ -34302,7 +34324,7 @@
       "first": 0,
       "words": {},
       "missing": "",
-      "seen": 200,
+      "seen": 202,
       "missing_in": {
        "before": [
         "wanted2-01-a",
@@ -34312,7 +34334,7 @@
        ]
       }
      },
-     "values_seen": 198,
+     "values_seen": 200,
      "files_that_show_a_place": 68,
      "sure": "sure"
     },
@@ -34377,7 +34399,7 @@
       "first": 0,
       "words": {},
       "missing": null,
-      "seen": 200,
+      "seen": 202,
       "seen_missing": 12,
       "else": {
        "as": "refs",
@@ -34391,7 +34413,7 @@
        "first": 0,
        "between": "|",
        "missing": "",
-       "seen": 892
+       "seen": 901
       },
       "else_only": "in front"
      },
@@ -35664,7 +35686,7 @@
     "at": 3
    },
    "most_records": 10000,
-   "records_seen": 49607,
+   "records_seen": 49609,
    "columns": [
     {
      "name": "No.",
@@ -37193,7 +37215,7 @@
     "first": 0
    },
    "most_records": 101,
-   "records_seen": 16676,
+   "records_seen": 16680,
    "columns": [
     {
      "name": "No.",
@@ -37790,7 +37812,7 @@
     "first": 0
    },
    "most_records": 250,
-   "records_seen": 13343,
+   "records_seen": 13345,
    "columns": [
     {
      "name": "No.",
@@ -38104,7 +38126,7 @@
     "first": 0
    },
    "most_records": 64,
-   "records_seen": 10806,
+   "records_seen": 10808,
    "columns": [
     {
      "name": "No.",
@@ -38198,7 +38220,7 @@
     "first": 0
    },
    "most_records": 101,
-   "records_seen": 16157,
+   "records_seen": 16161,
    "behind": {
     "node": "n125",
     "bytes": 16,
@@ -44098,7 +44120,7 @@
    ],
    "bytes": 1,
    "values": {
-    "1": 4242,
+    "1": 4244,
     "0": 73
    },
    "samples": [
@@ -46277,7 +46299,7 @@
   ],
   [
    "Work Mode: MEM Zone(B)",
-   "if it names a line of list Zone that doesn't exist (and the list has others)"
+   "if it names a line that is missing behind the last one or a line that is missing between two others, in list Zone: no picture shows the box then"
   ],
   [
    "Work Mode: Main Channel Set",
