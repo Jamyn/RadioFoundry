@@ -633,6 +633,13 @@ class Samples(unittest.TestCase):
             if k == 'a2-g-1' or k == 'a2-g-2': gone = [c['digi']['is'] for c in q.values() if 'digi' in c and c['object']['is'] not in b.values()]; s.assertTrue(one not in b.values() and set(A.OF) <= set(gone))
             if k == 'a2-f': far = [c['object']['is'] for c in q.values() if (line(b, c['object']['is']) or 0) > 45]; s.assertTrue(len(far) == 4 and sum(line(a, n) in b for n in far) == 1)
             if k == 'a2-h': s.assertEqual(a, b)
+        for k in [k for k in xs if k[:3] in ('a2-', 'a8-') and key(k)]:                      # Off is the first choice for Content, then come the texts in the order of their lines
+            lists = {n: v for st in xs[k]['steps'] if st[0] == 'import' for n, v in st[1].items()}; on = {}
+            for c in key(k).values():
+                if 'content' in c: d = {'Hot Text': 'PrefabricatedSMS', 'State Information': 'HotKey_State'}[c['digi']['is']]; e = sorted(lists[d], key=lambda q: int(q[0]))[c['content']['at'] - 1]; s.assertEqual(e[1], c['content']['is']); s.assertGreater(c['content']['at'], 0); on.setdefault(d, set()).add(int(e[0]))
+            if k in ('a8-a', 'a8-b'):
+                s.assertEqual([len(on['PrefabricatedSMS']), len(on['HotKey_State'])], [4, 4]); gone = [st[2] for st in xs[k]['steps'] if st[0] == 'keys' and st[1] == 'Prefabricated SMS' and st[-1] in ('delete', 'x')]; s.assertTrue(len(gone) == 3 and set(gone) <= on['PrefabricatedSMS'])
+                bare = [n for st in xs[k]['steps'] if st[0] == 'rows' and st[1] == 'state' for n, c in st[2] if c == {'text': ''}]; s.assertTrue(len(bare) == (2 if k == 'a8-b' else 0) and set(bare) <= on['HotKey_State'])
         for k in [k for k in xs if k.startswith('a3-')]:
             a, b, downs = play(k, A.CHANNEL); z = {int(r[0]): r[2].split('|') for r in xs[k]['steps'][0][1]['Zone'] if r[2]}; A_, B_ = ([dict(map(lambda v: (v[0], v[1]), st[4]))[l]['is'] for st in chosen(k, 'zone') if len(st[4]) == 2] for l in ('A Channel', 'B Channel')); s.assertTrue(len(z) == 6 and all(5 <= len(m) <= 20 for m in z.values()) and len(a) == 40 and len(A_) == 4 and len(set(A_ + B_)) == 8)
             for st in chosen(k, 'zone'):

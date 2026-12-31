@@ -88,7 +88,7 @@ def vfo(m):
     return steps + [put('channel', n, *other(v, i)) for i, (n, v) in enumerate(zip(more, (a, b, a, b)))] + looks + [then('channel', n) for n in more]
 # ---- A2 and A8: hot keys. A digital call offers five types: Off, the call of the kind of the contact, Hot Text, Call Tip, State Information
 KIND = {'Off': 0, 'Group Call': 1, 'Person Call': 1, 'All Call': 1, 'Hot Text': 2, 'Call Tip': 3, 'State Information': 4}; OF = {'Group Call': 'Group Call', 'Person Call': 'Private Call', 'All Call': 'All Call'}
-def call(pick, name, kind, content=None): return dict(mode=[0, 2], call=[2, 3], object={'contact': pick.index(name) + 1 if name else 0, 'is': name or 'Off'}, digi=at(KIND[kind], kind), **({} if content is None else dict(content=at(*content))))
+def call(pick, name, kind, content=None): return dict(mode=[0, 2], call=[2, 3], object={'contact': pick.index(name) + 1 if name else 0, 'is': name or 'Off'}, digi=at(KIND[kind], kind), **({} if content is None else dict(content=at(content[0] + 1, content[1]))))       # the list for Content has Off in front of the texts
 def texts(m, n=8): return {'PrefabricatedSMS': [[str(k), f'MESSAGE {m.name()}'] for k in m.lines(n, 24)], 'HotKey_State': [[str(k), f'STATE {m.name()}'] for k in m.lines(n, 26)]}
 def hot_keys(m):
     x = m.id.split('-')[2]; r = m.r; free = lambda at, n: n > 1 and n - 1 not in at; there = lambda at, n: n - 1 in at
