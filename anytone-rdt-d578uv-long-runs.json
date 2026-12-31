@@ -1,21 +1,23 @@
 {
   "packages": {
-    "trial": {
-      "list": "6c479146deb43547016fb44aee8b4ce3c20f5d093f4e18dfed7818ea459178c6",
+    "base11": {
+      "list": "8c3f4455c10e7d5e0164241bb9c77f9ae4b91d599e6a988e38acbac123d5e0ed",
       "parts": {
-        "trial.00": "96660d0d263d2a41b0f8bdaa883a5fa41b89bec2125afd45310b36b8b5d5e798"
+        "base11.00": "369119203cc8dd2d9686de949df60ebefd374ea3de9ff0b1cf1a3c6a4d431cf6",
+        "base11.01": "79fa414056a8266e65d0e366f95ef92dfa3bcc4c90440c2de31a90780ffc9901"
       }
     }
   },
   "runs": [
     {
-      "name": "trial",
+      "name": "selftest-frozen",
       "packages": [
-        "trial"
+        "base11"
       ],
       "command": [
-        "anytone-rdt-d578uv-long-run-test.py",
-        "/bundle"
+        "anytone-rdt-d578uv-selftest.py",
+        "/bundle",
+        "/scripts/anytone-rdt-d578uv-layout.json"
       ]
     }
   ]
