@@ -68,36 +68,88 @@ FIXED = {'5Tone information': 16, 'APRS': 1, 'GPSRoaming': 32, 'HotKey_HotKey': 
 EMPTY = ('AESEncryptionCode', 'ARC4EncryptionCode')     # always exported without a line
 NO_TEXT = ('AES Encryption Code', 'ARC4 Encryption Code')
 
-# Conditions under which the layout may say "unknown", and what of the exports, records or pictures has to show
-# that they are met (departures, section 15). A condition that isn't here is never accepted.
+# Conditions under which the layout may say "unknown" (third plan, "Unknown"; departures, section 15): the words of the layout, with n for
+# each place in the file. They are compared letter by letter. A condition that isn't here is never accepted. What the exports, the record
+# or a picture have to show is told by Check.shown, Check.single and Check.one_value; the rules have a table of it.
+PLACE = re.compile(r'\bn\d+(?: \+ \d+)?')
+LINE = "if it names a line that doesn't exist in list %s"
+OTHERS = "if it names a line of list %s that doesn't exist (and the list has others)"
+WHILE_OTHERS = "if it names a line that doesn't exist in list %s, while the list has others: no sample has that"
+NONE = 'if it names a line of list %s and the list is empty: no picture shows the box then'
 ALWAYS = 'always: no place in the file was found for it'
-MISSING = 'if it names a line'
+VFO = 'in line 4001 or 4002, always: no picture shows the window of this line (Channel VFO A or B). The cells of the export are known'
 NO_ZONE = 'if there is no zone'
-NO_KEY = "or its number of letters doesn't fit"       # the record: the window was confirmed with an empty key box
-SQUELCH = 'a function name was typed, and the option is Squelch Off'
-FUNCTION, FUNCTION_NAME = '5Tone Setting: Information Function Option', '5Tone Setting: Information Function Name'
-REFERENCE = {'Channel: Receive Group List': (23,), 'Zone: A Channel': (5,), 'Zone: B Channel': (8,), 'Scan List: Priority Channel 2': (10,)}
-NAMES = {'Channel: DTMF ID': ('DTMFEncode', 16), 'Channel: 2Tone ID': ('2ToneEncode', 17), 'Channel: 5Tone ID': ('5ToneEncode', 18)}
-CONTENT = {'Hot Text': 'PrefabricatedSMS', 'State Information': 'HotKey_State'}
-HOTKEY = 'in line k, if there is no line k in list Channel'
-AM_FIRST = 'in line 1, if the file has no record of it'     # the record: line 1 was deleted; the export lists it all the same
-NO_MEMBERS = 'and the line has no members'
-UNSEEN = ': no picture shows it'            # "if it has A and B is C": every part has to be in the cells of the exported line
+NO_KEY = "if there is a control character in n, 64 bytes, or its number of letters doesn't fit"       # the record: confirmed with an empty key box
+SQUELCH = "if n (5Tone Setting: Information Function Option) has the code 0 and the text n isn't empty"
+HOTKEY = ("in line k, if there is no line k in list Channel: the CPS exports something there that isn't in the file (the same file was exported "
+          'in different ways)')
+AM_FIRST = {'AM Air: Frequency[MHz]': 'in line 1, if the file has no record of it: no picture shows the window of this line; the export has `108.0000`',
+            'AM Air: Scan': 'in line 1, if the file has no record of it: no picture shows the window of this line; the export has `1`',
+            'AM Air: Name': 'in line 1, if the file has no record of it: no sample shows it'}       # the record: line 1 was deleted
+ANALOG = ("if it names a line that doesn't exist in front of the first one or a line that doesn't exist behind the last one or a line that exists "
+          "but isn't offered behind the last one or a line that doesn't exist between two others or a line that exists but isn't offered "
+          'between two others, in list Channel: no picture shows the box then')
+DIGITAL = "if it names a line of list Channel that doesn't exist or isn't offered (and the list has others)"
+DIGITAL_NONE = 'if it names a line of list Channel and none is offered: no picture shows the box then'
+R5TONE = 'if it names a line of list 5ToneEncode and the list is empty, but for the number 0: no picture shows the box then'
+DECODE = ('if it names a line that is missing in front of the first one or a line that is missing behind the last one or a line that is missing '
+          'between two others, in list 2Tone decode: no picture shows the box then')
+ZONE_B = ('if it names a line that is missing behind the last one or a line that is missing between two others, in list Zone: no picture shows the '
+          'box then')
+NO_MEMBERS = "if it names a line that doesn't exist in list Channel and the line has no members"
+B_CHANNEL = ("if it names a line that doesn't exist in list Channel, unless this is in front of all members that are there and the first of these "
+             'has the lowest number: no picture shows the box then')
+PRIORITY_1 = "in the window, if it names a line that doesn't exist in list Channel: no picture shows it. The cell of the export is known"
+NO_NUMBER = 'if it names a line of table %s that has no number'
+GAP = {'Digital Contact List 1: Call Type': 'if it has `All Call` and a line in front of it is missing (one with a smaller number has no record in the '
+       'file): only one record shows it, with `Group Call`: edited-02 (line 3), and the picture was taken after the focus had moved',
+       'Digital Contact List 1: TG/DMR ID': 'if it has any number and Digital Contact List 1: Call Type in n, bits 30 is 32 (All Call) and a line in '
+       'front of it is missing (one with a smaller number has no record in the file): only one record shows it, with an empty box: edited-02 '
+       '(line 3), and the picture was taken after the focus had moved'}
+TWO_FEET = ('if n is 1 (GPS/Ranging: Distance Unit: `Inch System`) and the number in n, 2 bytes gives different whole numbers times 3.2808398 and '
+            'times 3.28084, both rounded: 88 of the numbers up to 30000, the smallest is 12500. The pictures leave open how many decimals the '
+            'factor has')
+TWO_METRES = ('if n is 1 (APRS: Aprs Alt Data unit) and the number in n, 2 bytes gives different whole numbers times 0.304799990 and times '
+              '0.304803706, both rounded, or exactly a half: 189 of the numbers up to 9999. With exactly a half: 625, 1875, 3125, 4375, 5625, '
+              '6875, 8125, 9375; the smallest of the others is 812. The samples leave open how a half is rounded and with how many decimals the '
+              'CPS has the factor')
+FIFTH = 'if the number in n, 3 bytes times 1/100000 needs more than 4 decimals: no sample has that'
+UNSEEN = (': no picture shows it', ': no picture has these settings together')      # "if it has A and B is C": every part has to be in the cells of the line
 
-GAP = 'a line in front of it is missing'
-GAPS = (re.compile(r'if it has `All Call` and a line in front of it is missing \(one with a smaller number has no record in the file\): .*'),
-        re.compile(r'if it has any number and Digital Contact List 1: Call Type in n\d+ \+ \d+, bits 30 is 32 \(All Call\) and a line in front of it '
-                   r'is missing \(one with a smaller number has no record in the file\): .*'))
-VFO = 'the line of the channel is 4001 or 4002'      # Channel VFO A and B, every field of the window (departures, section 26)
-VFO_WORDS = 'if the line is 4001 or 4002 (WORDS OF THE LAYOUT STILL TO BE FILLED IN)'     # the condition as the layout has it, letter by letter
-TWO_FEET = 'the metres give two numbers of feet'
-RADIUS = re.compile(r'if n\d+ \+ \d+ is 1 \(GPS/Ranging: Distance Unit: `Inch System`\) and the number in n\d+ \+ \d+, 2 bytes gives different '
-                    r'whole numbers times 3\.2808398 and times 3\.28084, both rounded: .*', re.S)
-TWO_METRES = 'the feet give two numbers of metres'
-ALTITUDE = re.compile(r'if n\d+ \+ \d+ is 1 \(APRS: Aprs Alt Data unit\) and the number in n\d+ \+ \d+, 2 bytes gives different whole numbers '
-                      r'times 0\.304799990 and times 0\.304803706, both rounded, or exactly a half: .*', re.S)
-FIFTH = 'the window shows a fifth decimal'
-DECIMALS = re.compile(r'if the number in n\d+ \+ \d+, 3 bytes times 1/100000 needs more than 4 decimals: .*')
+FUNCTION, FUNCTION_NAME = '5Tone Setting: Information Function Option', '5Tone Setting: Information Function Name'
+REFERENCE = {'Channel: Radio ID': (12, WHILE_OTHERS % 'RadioIDList'), 'Channel: Scan List': (22, WHILE_OTHERS % 'ScanList'),
+             'Channel: Receive Group List': (23, LINE % 'ReceiveGroupCallList'), 'Zone: A Channel': (5, LINE % 'Channel'),
+             'Scan List: Priority Channel 2': (10, LINE % 'Channel'), 'Hot Key: Call Object': (4, LINE % 'ContactTalkGroups')}
+CELL_REFERENCE = {('Channel', 12): WHILE_OTHERS % 'RadioIDList', ('Channel', 22): WHILE_OTHERS % 'ScanList',
+                  ('Channel', 23): LINE % 'ReceiveGroupCallList', ('RoamingZone', 2): LINE % 'RoamingChannel',
+                  **{('Zone', c): LINE % 'Channel' for c in (5, 6, 7)}, **{('ScanList', c): LINE % 'Channel' for c in (10, 11, 12)},
+                  **{('HotKey_HotKey', c): LINE % 'ContactTalkGroups' for c in (4, 5, 7)}}       # (list, column) -> condition
+NAMES = {'Channel: DTMF ID': ('DTMFEncode', 16), 'Channel: 2Tone ID': ('2ToneEncode', 17), 'Channel: 5Tone ID': ('5ToneEncode', 18)}
+NUMBERED = {'Channel: AES Digital Encryption': 'AES Encryption Code', 'Channel: ARC4 Encryption Code': 'ARC4 Encryption Code'}
+CONTENT = {'Hot Text': 'PrefabricatedSMS', 'State Information': 'HotKey_State'}
+R5 = {'Channel: R5toneBot': 47, 'Channel: R5ToneEot': 48}
+# boxes that are there once: (field, what became of the line that they name) -> condition
+STATES = {('Alarm Setting: Analog Emergency Channel', 'missing'): ANALOG, ('Alarm Setting: Analog Emergency Channel', 'not offered'): ANALOG,
+          ('Alarm Setting: Digital Emergency Channel', 'missing'): DIGITAL, ('Alarm Setting: Digital Emergency Channel', 'not offered'): DIGITAL,
+          ('Alarm Setting: Digital Emergency Channel', 'empty'): DIGITAL_NONE,
+          ('Alarm Setting: Analog Emergency ID, DTMFEncode', 'missing'): OTHERS % 'DTMFEncode',
+          ('Alarm Setting: Analog Emergency ID, 5ToneEncode', 'missing'): OTHERS % '5ToneEncode',
+          ('Alarm Setting: Analog Emergency ID, 5ToneEncode', 'empty'): NONE % '5ToneEncode',
+          ('Work Mode: MEM Zone(B)', 'missing, not in front'): ZONE_B, ('Auto repeater: Roaming Zone', 'empty'): NONE % 'RoamingZone'}
+STATES.update({(f, state): words % l for f, l in (
+    ('AM/FM: AM Work Channel', 'AMAir'), ('AM/FM: FM Work Channel', 'FM'), ('Auto repeater: Auto Repeater(UHF)', 'AutoRepeaterOffsetFrequencys'),
+    ('Auto repeater: Auto Repeater(VHF)', 'AutoRepeaterOffsetFrequencys')) for state, words in (('missing', OTHERS), ('empty', NONE))})
+
+# Conditions about something that only the file has. No export, record or picture can show them, so they are never accepted.
+ONLY_IN_FILE = [re.compile(p) for p in (
+    r"if the code in n(, 2 bytes|, bits (30|c0))? isn't one of those given", r'if n( \([^()]+(\(Simplex\))?\))? has none of the codes \d+(, \d+)*',
+    r'if there is a control character in n(, (6|10) bytes)?', r'if the number in n, 2 bytes is too large for 3 figures',
+    r'if the number in n, 4 bytes has more than 7 figures and is more than 1 off from the rounded one',
+    r"if one of the 1 bytes behind it \(from n\) isn't 0: only 2 values were seen, and it may be longer")]
+
+
+def normal(condition):
+    return PLACE.sub('n', condition)
 
 
 def half_up(n, factor):
@@ -125,15 +177,17 @@ def dmr_mode(r):
     return {'0': 'DMO/simplex', '1': 'Repeater', '2': 'DCDM/Double Slot', '3': 'DCDM TS split'}.get(r[45])
 
 
-# what the export has for a field that a condition names
-CELL = {'Channel': {'Channel: Channel Type': lambda r: r[4], 'Channel: Squelch Mode': lambda r: r[14], 'Channel: Optional Signal': lambda r: r[15],
-                    'Channel: Talk Around(Simplex)': lambda r: r[31], 'Channel: CTCSS/DCS Decode': lambda r: tone_kind(r[7]),
-                    'Channel: DMR MODE': dmr_mode, 'export column "Simplex"': lambda r: r[36]},
+# what the export has for a field that a condition names, as the condition writes it
+CELL = {'Channel': {'Channel: Color Code': lambda r: r[20], 'Channel: Talk Around(Simplex)': lambda r: 'a tick' if r[31] in ('On', '1') else 'no tick',
+                    'Channel: DMR MODE': dmr_mode, 'Channel: Channel Type': lambda r: r[4],
+                    'Channel: Reverse': lambda r: 'ticked' if r[25] in ('On', '1') else 'not ticked',
+                    'export column "DMR MODE"': lambda r: r[45], 'export column "Simplex"': lambda r: r[36]},
         'ContactTalkGroups': {'Contact/Talk Groups: Call Type': lambda r: r[3], 'Contact/Talk Groups: Call Alert': lambda r: r[4]},
         'DigitalContactList': {'Digital Contact List 1: Call Type': lambda r: r[8], 'Digital Contact List 1: Call Alert': lambda r: r[9]},
         'HotKey_HotKey': {'Hot Key: Call Object': lambda r: r[4], 'Hot Key: Digi Call Type': lambda r: r[8]}}
-PART = re.compile(r'((?:export column "[^"]+")|(?:[^`"]+?: [^`"]+?)) in n\d+ \+ \d+(?:, \d+ bytes|, bits? \d+)? is (?:one of )?(\d+ \([^()`]+(?:\(Simplex\))?\)'
-                  r'(?:, \d+ \([^()`]+\))*)')
+PART = re.compile(r'((?:export column "[^"]+")|(?:[^`"]+?: [^`"]+?)) in n(?:, \d+ bytes|, bits? [0-9a-f]+)? is (?:one of )?(.+)')
+CODE = re.compile(r'(\d+)(?: \(([^()]+)\))?')
+HAS = re.compile(r'`[^`]*`(?: or `[^`]*`)*|a tick|no tick|a tick or no tick')
 
 
 class Cells:
@@ -144,22 +198,58 @@ class Cells:
 
     def meets(self, field, condition):
         """Whether every part of "if it has A or B and X is C and ..." is in the cells. What can't be read isn't met."""
-        if not condition.startswith('if it has ') or not condition.endswith(UNSEEN) or field not in self.of:
+        condition = normal(condition)
+        end = next((u for u in UNSEEN if condition.endswith(u)), None)
+        if not condition.startswith('if it has ') or end is None or field not in self.of:
             return False
-        first, *more = re.split(r' and (?=export column "|[A-Z][^`]*?: )', condition[len('if it has '):-len(UNSEEN)])
-        if first == 'a tick':
-            has = {'On', '1'}
-        else:
-            has = set(re.findall(r'`([^`]*)`', first))
-            if ' or '.join('`%s`' % t for t in re.findall(r'`([^`]*)`', first)) != first:
-                return False
-        if self.of[field](self.row) not in has or not more:
+        first, *more = re.split(r' and (?=export column "|[A-Z][^`]*?: )', condition[len('if it has '):-len(end)])
+        if not HAS.fullmatch(first) or not more:
+            return False
+        if self.of[field](self.row) not in (re.findall(r'`([^`]*)`', first) or first.split(' or ')):
             return False
         for part in more:
             m = PART.fullmatch(part)
-            if not m or m[1] not in self.of or self.of[m[1]](self.row) not in re.findall(r'\d+ \(([^()]+)\)', m[2]):
+            codes = [CODE.fullmatch(c) for c in m[2].split(', ')] if m else [None]
+            if not all(codes) or m[1] not in self.of or self.of[m[1]](self.row) not in [c[2] or c[1] for c in codes]:
                 return False
         return True
+
+
+def read_condition(field, condition):
+    """'evidence': a condition for which this script knows what has to show it; 'file': only the file could show it; None: neither"""
+    c = normal(condition)
+    if any(p.fullmatch(c) for p in ONLY_IN_FILE):
+        return 'file'
+    n = next((n for n, of in CELL.items() if field in of), None)
+    if n and c.startswith('if it has ') and c.endswith(UNSEEN):
+        # each part has to be one that can be read, with a field that the export has
+        first, *more = re.split(r' and (?=export column "|[A-Z][^`]*?: )', c[len('if it has '):-len(next(u for u in UNSEEN if c.endswith(u)))])
+        parts = [PART.fullmatch(p) for p in more]
+        return 'evidence' if HAS.fullmatch(first) and parts and all(m and m[1] in CELL[n] and all(CODE.fullmatch(q) for q in m[2].split(', ')) for m in parts) else None
+    m = re.fullmatch(r'(\w+), column "(.*)"', field)
+    known = {ALWAYS} if field in ('Other: Language', 'Channel, column "AES Digital Encryption"', 'ScanList, column "Scan Mode"', 'APRS, column ""') else set()
+    if m:
+        known |= {q for (n, k), q in CELL_REFERENCE.items() if (n, HEADERS.get((n, k))) == (m[1], m[2])}
+        known |= {HOTKEY} if m[1] == 'HotKey_HotKey' and m[2] == 'Call Object TG/DMR ID' else {FIFTH} if m[1] == 'AMAir' else set()
+    else:
+        known |= {VFO} if field.startswith('Channel: ') else set()
+        known |= {q for (f, _), q in STATES.items() if f.split(', ')[0] == field}
+        known |= {REFERENCE[field][1]} if field in REFERENCE else set()
+        known |= {OTHERS % NAMES[field][0]} if field in NAMES else set()
+        known |= {AM_FIRST[field]} if field in AM_FIRST else {GAP[field]} if field in GAP else {R5TONE} if field in R5 else set()
+        known |= {'Hot Key: Content': {LINE % l for l in CONTENT.values()}, 'Channel: 2TONE Decode': {DECODE}, 'Zone: B Channel': {NO_MEMBERS, B_CHANNEL},
+                  'Scan List: Priority Channel 1': {PRIORITY_1}, 'Friend List: TG/DMR ID': {LINE % 'DigitalContactList'},
+                  'Channel: AES Digital Encryption': {NO_NUMBER % 'AES Encryption Code'}, 'Channel: ARC4 Encryption Code': {NO_NUMBER % 'ARC4 Encryption Code'},
+                  'Power-on: Startup Channel A': {NO_ZONE}, 'Power-on: Startup Channel B': {NO_ZONE}, 'GPS Roaming: Radius': {TWO_FEET},
+                  'APRS: Aprs Alt Data': {TWO_METRES}, FUNCTION_NAME: {SQUELCH}, 'AES Encryption Code: Encryption Key': {NO_KEY}}.get(field, set())
+    return 'evidence' if c in known else None
+
+
+# the headers of the columns in CELL_REFERENCE, by which the layout names them
+HEADERS = {('Channel', 12): 'Radio ID', ('Channel', 22): 'Scan List', ('Channel', 23): 'Receive Group List', ('RoamingZone', 2): 'Roaming Channel Member',
+           ('Zone', 5): 'A Channel', ('Zone', 6): 'A Channel RX Frequency', ('Zone', 7): 'A Channel TX Frequency',
+           ('ScanList', 10): 'Priority Channel 2', ('ScanList', 11): 'Priority Channel 2 RX Frequency', ('ScanList', 12): 'Priority Channel 2 TX Frequency',
+           ('HotKey_HotKey', 4): 'Call Object', ('HotKey_HotKey', 5): 'Call Object Call Type', ('HotKey_HotKey', 7): 'Digi Call Type'}
 
 
 def sha(path):
@@ -415,8 +505,8 @@ class Check:
             return
         if isinstance(have, dict) and 'unknown' in have:
             shown = list(shown() if callable(shown) else shown)
-            if isinstance(want, dict) and want.get('gone'):
-                shown.append(MISSING)
+            if isinstance(want, dict) and want.get('gone') and field in NUMBERED:
+                shown.append(NO_NUMBER % NUMBERED[field])
             if isinstance(want, list) and want[2:] == ['key']:
                 shown.append(NO_KEY)
             if any(self.met(c, shown) or any(isinstance(s, Cells) and s.meets(field, c) for s in shown) for c in self.when.get(field, ())):
@@ -461,29 +551,9 @@ class Check:
 
     @staticmethod
     def met(condition, shown):
-        if condition == ALWAYS:
-            return True
-        shown = shown or ()
-        if condition.startswith(MISSING):
-            return MISSING in shown and (not condition.endswith(NO_MEMBERS) or NO_MEMBERS in shown)
-        if condition.startswith(AM_FIRST):
-            return AM_FIRST in shown
-        if condition.endswith("has the code 0 and the text n9 isn't empty"):
-            return SQUELCH in shown
-        if condition.endswith(NO_KEY):
-            return NO_KEY in shown
-        if condition == NO_ZONE:
-            return NO_ZONE in shown
-        if condition.startswith(HOTKEY):
-            return HOTKEY in shown
-        if any(q.fullmatch(condition) for q in GAPS):
-            return GAP in shown
-        if condition == VFO_WORDS:
-            return VFO in shown
-        for q, sign in ((RADIUS, TWO_FEET), (ALTITUDE, TWO_METRES), (DECIMALS, FIFTH)):
-            if q.fullmatch(condition):
-                return sign in shown
-        return False
+        """shown: the conditions that the exports, the record or a picture show to be met, in the words of the layout"""
+        c = normal(condition)
+        return c == ALWAYS or c in (shown or ())
 
     # ---- one sample
 
@@ -531,10 +601,19 @@ class Check:
         no_zone = not self.exported_rows(x, 'Zone') and 'Zone' not in x.get('no_export', ())
         for k in sorted(x['fields']):
             if k in have:
-                shown = ([MISSING] if k in x['gone'] else []) + ([NO_ZONE] if no_zone and k.startswith('Power-on: Startup Channel') else [])
+                shown = self.states(x, k) + ([NO_ZONE] if no_zone and k.startswith('Power-on: Startup Channel') else [])
                 if k == 'APRS: Aprs Alt Data' and x['fields'].get('APRS: Aprs Alt Data unit') == 'Meter' and two_metres(x['feet']):
                     shown.append(TWO_METRES)
                 self.value(k, '', x['fields'][k], have[k], shown, x['told'].get(k))
+
+    @staticmethod
+    def states(x, k):
+        """What became of the line that this box names, by the record and the exports"""
+        if k == 'Alarm Setting: Analog Emergency ID':          # a line of one list or of the other, as the type says
+            kind = text_of(x['fields'].get('Alarm Setting: Analog ENI Type Select'))
+            k += ', ' + {'DTMF': 'DTMFEncode', '5Tone': '5ToneEncode'}.get(kind if isinstance(kind, str) else None, '')
+        c = STATES.get((k, x['states'].get(k)))
+        return [c] if c else []
 
     def whole_list(self, x, n, t):
         if not isinstance(t, dict) or not isinstance(t.get('lines'), Lines):
@@ -628,8 +707,8 @@ class Check:
                         shown = [HOTKEY] if n == 'HotKey_HotKey' and not self.is_there(x, 'Channel', k) else []
                         if n == 'AMAir' and re.fullmatch(r'\d+\.\d{4}[1-9]', str(window.line(k, i, row)[0].get('AM Air: Frequency[MHz]'))):
                             shown.append(FIFTH)
-                        if [n, k, c] in x['gone_cells']:
-                            shown.append(MISSING)
+                        if [n, k, c] in x['gone_cells'] and (n, c) in CELL_REFERENCE and self.others(x, CELL_REFERENCE[n, c]):
+                            shown.append(CELL_REFERENCE[n, c])
                         if any(self.met(q, shown) for q in whens[c]):
                             r.count(r.unknown, names[c], place)
                         else:
@@ -651,23 +730,60 @@ class Check:
     def shown(self, x, n, k, row, f):
         """What the exports and the record show about the conditions of a field of this line."""
         out = [Cells(n, row)] + [VFO] * (n == 'Channel' and k in VFO_LINES)
-        if any([n, k, c] in x['gone_cells'] for c in REFERENCE.get(f, ())):
-            out.append(MISSING)
+        if f in REFERENCE:
+            c, words = REFERENCE[f]
+            if [n, k, c] in x['gone_cells'] and self.others(x, words):
+                out.append(words)
         if f in NAMES:                                     # the cell has a number, and the list has others but not this one
             other, c = NAMES[f]
             if self.lines_of(x, other) and not self.is_there(x, other, int(row[c])):
-                out.append(MISSING)
+                out.append(OTHERS % other)
+        if f in R5 and row[R5[f]] not in ('0', '100') and '5ToneEncode' in x['exports'] and not self.lines_of(x, '5ToneEncode'):
+            out.append(R5TONE)
+        if f == 'Channel: 2TONE Decode' and row[34] != '0':          # the table has no export: pictures, the record and the baseline tell its lines
+            there = x['lines'].get('2Tone decode')
+            if isinstance(there, dict) and there and not x['hidden'].get('2Tone decode') and row[34] not in there:
+                out.append(DECODE)
         if f == 'Hot Key: Content' and row[9] != '0' and row[8] in CONTENT and not self.is_there(x, CONTENT[row[8]], int(row[9])):
-            out.append(MISSING)
-        if n == 'Zone' and row[2] == '':
-            out.append(NO_MEMBERS)
-        if n == 'AMAir' and k == 1 and x['am_first']:
-            out.append(AM_FIRST)
-        if n == 'DigitalContactList' and row[8] == 'All Call' and bisect.bisect_left(self.lines_of(x, n), k) < k - 1:
-            out.append(GAP)
+            out.append(LINE % CONTENT[row[8]])
+        if f == 'Scan List: Priority Channel 1' and row[7] == '' and self.all_named(x):
+            out.append(PRIORITY_1)
+        if f == 'Zone: B Channel' and row[8] == '' and self.all_named(x):
+            if row[2] == '':
+                out.append(NO_MEMBERS)
+            if self.not_in_front(x, k):
+                out.append(B_CHANNEL)
+        if n == 'AMAir' and k == 1 and x['am_first'] and f in AM_FIRST and row[1:3] == ['108.0000', '1']:
+            out.append(AM_FIRST[f])
+        if f in GAP and row[8] == 'All Call' and bisect.bisect_left(self.lines_of(x, n), k) < k - 1:
+            out.append(GAP[f])
         if n == 'GPSRoaming' and f == 'GPS Roaming: Radius' and text_of(x['fields'].get('GPS/Ranging: Distance Unit')) == 'Inch System' and two_feet(row[10]):
             out.append(TWO_FEET)
         return out
+
+    def others(self, x, words):
+        """Whether the list that a condition names has lines, if the condition says so"""
+        return 'while the list has others' not in words or bool(self.lines_of(x, words.split(' list ')[1].split(',')[0]))
+
+    def all_named(self, x):
+        """Whether every exported channel has a name: then an empty cell for a channel names none that is there."""
+        if 'unnamed' not in self.numbers:
+            self.numbers['unnamed'] = [r[0] for r in self.exported_rows(x, 'Channel') if r[1] == '']
+        return 'Channel' in x['exports'] and not self.numbers['unnamed']
+
+    def not_in_front(self, x, k):
+        """B Channel of zone k names a channel that isn't there. Whether it is shown that this isn't the one case that pictures have: the
+        missing line in front of all members, and the first member with the lowest number."""
+        L = [q for q in self.rows[x['members']['Zone']][str(k)].get('lines', ()) if q]
+        if not L:
+            return False
+        if any(max(q) < min(L[0]) for q in L[1:]):             # the first member hasn't the lowest number
+            return True
+        lowest = max(min(q) for q in L) if any(len(q) > 1 for q in L) else min(q[0] for q in L)
+        named = [q for q in x['zone_b'].get(str(k), ()) if not self.is_there(x, 'Channel', q)]
+        if named:                                              # the record says which channel was chosen
+            return all(q > lowest for q in named)
+        return all(self.is_there(x, 'Channel', q) for q in range(1, lowest))      # no line is missing in front of them
 
     def members(self, n, place, want, have):
         """Members: their number, and each at its place in the order."""
@@ -735,7 +851,7 @@ class Check:
                 r.bad(k, 'line %d' % (i + 1), 'not expected' if k in h else 'missing in the output')
         for i, h in list(enumerate(fields)):
             v = h.get(f)
-            if isinstance(v, dict) and 'unknown' in v and gone and any(c.startswith(MISSING) for c in self.when.get(f, ())):
+            if isinstance(v, dict) and 'unknown' in v and gone and any(normal(c) == LINE % 'DigitalContactList' for c in self.when.get(f, ())):
                 r.count(r.unknown, f, 'line %d' % (i + 1))
                 fields.remove(h)
                 gone -= 1
@@ -991,7 +1107,7 @@ def table_lines(path):
             at += len(l)
     if not head or head.get('kind') != 'expected values':
         raise ValueError('no table of expected values')
-    if head.get('version') != 5:
+    if head.get('version') != 6:
         raise ValueError('a table of another version')
     if not end or end.get('samples') != len(samples):
         raise ValueError('the table is not whole')

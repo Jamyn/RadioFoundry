@@ -6,14 +6,15 @@
   anytone-rdt-d578uv-check-test.py BUNDLE UNTOUCHED.json READINGS.tsv READINGS-FIRST-SET.tsv WORK OUT.txt
 
 BUNDLE is the folder with main, second, control, opened-by-second,
-opened-by-control, first-set, added-tick, added-long, added-wanted3 and
+opened-by-control, first-set, added-tick, added-long, added-wanted3, added-zonebox and
 added-rehearsal3, the layout and the decoder. UNTOUCHED.json is made by "anytone-rdt-d578uv-expect.py
 untouched", the two tables of readings have the values that were read by eye. The
 first set of held-back samples goes through the procedure for held-back samples,
 but its pictures were read by the script and only what it couldn't read by eye.
 Samples as the third plan has them, with a list of first pictures and two
-readings of every value, are built from open samples. Never more than three
-processes work at the same time. All paths may be relative. WORK gets the tables
+readings of every value, are built from open samples. Two sets, and then two
+parts of the test, work beside each other, each in processes of its own; all
+together need less than 3 GB. All paths may be relative. WORK gets the tables
 and the values that differ; they are not to be published. OUT.txt can be
 published: it has no value of a sample.
 
@@ -141,15 +142,15 @@ class Bench:
         self.layout = os.path.join(bundle, 'anytone-rdt-d578uv-layout.json')
         self.decoder = os.path.join(bundle, 'anytone-rdt-d578uv-decode.py')
         self.work = work
-        self.named = os.path.join(work, 'layout-with-vfo.json')
+        self.without = os.path.join(work, 'layout-without-vfo.json')
         d = json.load(open(self.layout, encoding='utf-8'))
-        d['unknown_when'] += [['Channel: ' + f, C.VFO_WORDS] for f in E.FIELDS['Channel'][1]] + [[f, C.VFO_WORDS] for f in C.ONLY_WINDOW['Channel']]
-        with open(self.named, 'w', encoding='utf-8') as f:
+        d['unknown_when'] = [q for q in d['unknown_when'] if C.normal(q[1]) != C.VFO]
+        with open(self.without, 'w', encoding='utf-8') as f:
             json.dump(d, f)
 
     def layout_for(self, decoder):
-        """The answers without a mistake say "unknown" for the windows of Channel VFO A and B, so they go with a layout that names it"""
-        return self.named if os.path.basename(decoder).startswith('perfect-') else self.layout
+        """The layout as it is; for the test that needs it, one that doesn't name the windows of Channel VFO A and B as unknown"""
+        return self.without if os.path.basename(decoder).startswith('unnamed-') else self.layout
 
     def run(self, table, x, rdt, decoder=None, strict=False, files=None, lines=None, relative=False, refuse=False, more=(), **end):
         """strict: as for held-back samples. files: {name: content or None} to put beside the sample, or to take away.
@@ -476,7 +477,7 @@ def one_set(job):
     way = [] if isinstance(more, int) else ['--open']
     extra = ['--count', str(more), '--reading', readings, '--reading', readings] if isinstance(more, int) else (
         (['--reading', readings] if readings else []) + (['--records', os.path.join(bundle, 'main')] + more if more else []))
-    make = lambda *extra: subprocess.run([sys.executable, '-I', '-B', EXPECT, 'table', base, target, '--untouched', untouched, '--older', '--build', build, *way, *extra],
+    make = lambda *extra: subprocess.run([sys.executable, '-I', '-B', EXPECT, 'table', base, target, '--untouched', untouched, '--older', '--build', build, '--jobs', '2', *way, *extra],
                                          stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     first = None
     if isinstance(more, int):                   # first without readings, to see what people are asked for
@@ -491,15 +492,20 @@ def one_set(job):
 
 def check_set(bench, target, samples, decoder, way, name=''):
     return subprocess.run([sys.executable, '-I', '-B', CHECK, os.path.join(target, 'expected.jsonl'), samples, bench.layout_for(decoder), decoder,
-                           os.path.join(target, name + 'report.txt'), os.path.join(target, name + 'differences.tsv')] + ([] if way == ['--strict'] else ['--older'] + way),
+                           os.path.join(target, name + 'report.txt'), os.path.join(target, name + 'differences.tsv')] + ['--jobs', '2'] + ([] if way == ['--strict'] else ['--older'] + way),
                           stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
 
 
 def open_samples(bundle, untouched, readings, readings_first, work, bench):
-    """All sets, one after the other; for each of them the scripts use three processes"""
+    """All sets, two beside each other; for each of them the scripts use two processes"""
     shows = collections.Counter()
+    sets = [(n, f, b, m, readings) for n, f, b, m in SETS] + [(n, f, b, m, None) for n, f, b, m in (*ADDED, ('added-rehearsal3-main', REHEARSAL, 'main', 0))]
+    sets += [(n, f, os.path.basename(f), k, readings_first) for n, f, k in FIRST]
+    pool = concurrent.futures.ThreadPoolExecutor(2)              # two sets beside each other, in this order: main, which takes longest, first
+    for n, f, b, m, eye in sets:
+        WAITING[os.path.join(work, n)] = pool.submit(one_set, (bundle, f, b, os.path.join(work, n), m, untouched, eye, bench))
     a = whole_sets(bundle, untouched, readings, work, bench, SETS, '== All open samples of every build ==', DIFFER, shows)
-    b = whole_sets(bundle, untouched, None, work, bench, ADDED, '== The open samples that were added later: tick, long and wanted3 ==', DIFFER, shows)
+    b = whole_sets(bundle, untouched, None, work, bench, ADDED, '== The open samples that were added later: tick, long, wanted3 and zonebox ==', DIFFER, shows)
     a = a + whole_sets(bundle, untouched, None, work, bench, [('added-rehearsal3-main', REHEARSAL, 'main', 0)], '== The rehearsal of the third set, as the third set: every value with a second reading ==',
                        'The second reading is made here from what the script reads, so it tests the way and not the reading. ' + DIFFER, shows)
     c = whole_sets(bundle, untouched, readings_first, work, bench, [(n, f, os.path.basename(f), k) for n, f, k in FIRST], '== The first set of held-back samples, by the procedure for held-back samples ==',
@@ -519,7 +525,7 @@ def open_samples(bundle, untouched, readings, readings_first, work, bench):
 
 DIFFER = 'Where the check does not pass here, the decoder and the CPS differ. That is listed, and neither counted as a failure of this test nor taken into the check.'
 ADDED = tuple(('added-%s-%s' % (k, b), os.path.join('added-' + k, b), b, []) for k, b in (
-    ('tick', 'main'), ('tick', 'second'), ('tick', 'control'), ('long', 'main'), ('long', 'second'), ('long', 'control'), ('wanted3', 'main')))
+    ('tick', 'main'), ('tick', 'second'), ('tick', 'control'), ('long', 'main'), ('long', 'second'), ('long', 'control'), ('wanted3', 'main'), ('zonebox', 'main')))
 LATE = {'first-set-main': ['random-13-30'], 'main': ['wanted-08-alias-37']}
 
 
@@ -561,13 +567,16 @@ def checked_fields(target):
     return yes, no, fair and all(counts[f][1] < 2 or counts[f][2] for f in counts if f not in yes)
 
 
+WAITING = {}                            # folder of a set -> its table and check, which another thread makes
+
+
 def whole_sets(bundle, untouched, readings, work, bench, sets, title, remark, shows):
     """What the scripts say about whole sets. Returns the sets on which the check does not pass."""
     say()
     say(title)
     say(remark)
     work_list = [(bundle, folder, build, os.path.join(work, name), more, untouched, readings, bench) for name, folder, build, more in sets]
-    results = map(one_set, work_list)
+    results = [WAITING.pop(j[3]).result() if j[3] in WAITING else one_set(j) for j in work_list]
     apart = []
     by_eye = [l.rstrip('\n').split('\t') for l in open(readings, encoding='utf-8') if l.strip() and not l.startswith(('#', '<!--'))] if readings else []
     for (folder, code, error, first), job, (name, _, build, _) in zip(results, work_list, sets):
@@ -639,10 +648,15 @@ def by_eye_of(by_eye, folder, bundle):
 
 # (field, list, cells of a line that meet a condition of the layout, by column)
 MET = (
-    ('Channel: Squelch Mode', 'Channel', {14: 'CTCSS/DCS', 7: 'Off'}),
-    ('Channel: Squelch Mode', 'Channel', {14: 'Optional Signal', 7: 'Off'}),
-    ('Channel: Squelch Mode', 'Channel', {14: 'CTC/DCS&Optional Signal', 7: 'Off'}),
-    ('Channel: Squelch Mode', 'Channel', {14: 'CTC/DCS|Optional Signal', 7: 'Off'}),
+    *(('Channel: Color Code', 'Channel', {20: c, 45: '0', 36: 'Off'}) for c in ('0', '2', '4', '5', '7', '8', '10', '12', '13', '15')),
+    *(('Channel: Color Code', 'Channel', {20: str(c), 45: m, 36: 'Off'}) for c in range(16) for m in '23'),
+    *(('Channel: Color Code', 'Channel', {20: str(c), 45: '1', 36: 'On'}) for c in range(16)),
+    ('Channel: Talk Around(Simplex)', 'Channel', {45: '2', 36: 'Off'}),
+    ('Channel: Talk Around(Simplex)', 'Channel', {45: '3', 36: 'Off'}),
+    ('Channel: Talk Around(Simplex)', 'Channel', {45: '1', 36: 'On'}),
+    ('Channel: Talk Around(Simplex)', 'Channel', {31: 'On', 25: 'On', 45: '0', 36: 'Off'}),
+    ('Channel: Talk Around(Simplex)', 'Channel', {4: 'D+A TX D', 45: '0', 36: 'Off'}),
+    ('Channel: Talk Around(Simplex)', 'Channel', {31: 'Off', 25: 'On', 4: 'D-Digital', 45: '0', 36: 'Off'}),
     ('Channel: DMR MODE', 'Channel', {45: '1', 36: 'On'}),
     ('Channel: DMR MODE', 'Channel', {45: '2', 36: 'Off'}),
     ('Channel: DMR MODE', 'Channel', {45: '3', 36: 'Off'}),
@@ -654,12 +668,12 @@ MET = (
     ('Hot Key: Digi Call Type', 'HotKey_HotKey', {4: 'Off', 8: 'All Call'}),
 )
 # an ordinary line, for which no condition is met
-PLAIN = {'Channel': {4: 'D-Digital', 7: 'D023N', 14: 'Carrier', 15: 'DTMF', 31: 'Off', 36: 'Off', 45: '1'},
+PLAIN = {'Channel': {4: 'D-Digital', 7: 'D023N', 14: 'Carrier', 15: 'DTMF', 25: 'Off', 31: 'Off', 36: 'Off', 45: '1'},
          'ContactTalkGroups': {3: 'Private Call', 4: 'None'}, 'DigitalContactList': {8: 'Private Call', 9: 'None'},
          'HotKey_HotKey': {4: 'Some name', 8: 'Off'}}
 
 # what a cell has instead
-OTHER = {'Channel': {4: ('D-Digital', 'A-Analog'), 7: ('D023N',), 14: ('Carrier',), 15: ('DTMF',), 31: ('Off',), 36: ('On', 'Off'), 45: ('0', '1')},
+OTHER = {'Channel': {4: ('D-Digital', 'A-Analog'), 7: ('D023N',), 14: ('Carrier',), 15: ('DTMF',), 20: ('16',), 25: ('Off',), 31: ('Off', 'On'), 36: ('On', 'Off'), 45: ('1', '0')},
          'ContactTalkGroups': {3: ('Private Call',), 4: ('None',)}, 'DigitalContactList': {8: ('Private Call',), 9: ('None',)},
          'HotKey_HotKey': {4: ('Some name',), 8: ('Off',)}}
 
@@ -690,10 +704,13 @@ def condition_tests(layout):
     test('every condition of this kind in the layout is reached (%d)' % len(every), hit == every,
          '; '.join('%s: %s' % q for q in sorted(every - hit)))
     test('an ordinary line meets none', not any(met(f, n, {}) for f, n, _ in MET))
-    strange = ('', ' and X: Y in n1 + 1 is 0 (Off)', ' and Channel: Optional Signal in n1 + 1 is something')
+    pairs = [(met('Channel: DMR MODE', 'Channel', {45: '1', 36: 'Off'}), 'Repeater')] + [(met('Channel: Color Code', 'Channel', {20: c, 45: '0', 36: 'Off'}), c) for c in ('1', '3', '6', '9', '11', '14')]
+    test('settings that pictures have together meet none', not any(q for q, _ in pairs), str([c for q, c in pairs if q]))
+    single_condition_tests(layout)
+    strange = ('', ' and X: Y in n1 + 1 is 0 (Off)', ' and Channel: Reverse in n1 + 1 is something')
     test('a condition that the check cannot read is not met', not any(
-        C.Cells('Channel', [('Optional Signal' if c == 14 else 'Off') for c in range(60)]).meets(
-            'Channel: Squelch Mode', 'if it has `Optional Signal`%s%s' % (t, C.UNSEEN)) for t in strange))
+        C.Cells('Channel', ['Off'] * 60).meets(
+            'Channel: Talk Around(Simplex)', 'if it has no tick%s%s' % (t, u)) for t in strange for u in C.UNSEEN))
 
 
 def picture_tests(bundle, untouched, work):
@@ -1848,7 +1865,7 @@ def rehearsal_set(bundle, build, target, untouched, bench):
     """As the third set: without --older and --open; first without a second reading, then with one."""
     base = os.path.join(bundle, REHEARSAL)
     names = sorted(n[:-5] for n in os.listdir(os.path.join(base, 'records')) if n.startswith(R3))
-    make = lambda *extra: subprocess.run([sys.executable, '-I', '-B', EXPECT, 'table', base, target, '--untouched', untouched, '--build', build, '--count', str(len(names)), *extra],
+    make = lambda *extra: subprocess.run([sys.executable, '-I', '-B', EXPECT, 'table', base, target, '--untouched', untouched, '--build', build, '--jobs', '2', '--count', str(len(names)), *extra],
                                          stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     a = make()
     form = [tuple(l.split('\t')) for l in open(os.path.join(target, 'read-by-the-script-only.tsv'), encoding='utf-8').read().split('\n')[1:] if l]
@@ -2501,8 +2518,8 @@ def vfo_tests(bundle, untouched, work, bench, jobs):
         got = {'code': code, 'made': made, 'lists': lists, 'vfo': getattr(d, 'vfo', {}), 'source': {k: q['picture'][:-4] for k, q in getattr(d, 'source', {}).items()}}
         for what, (vfo, change, layout) in runs.items() if made else ():
             p = perfect_decoder(d.at, os.path.join(d.at, 'out', 'expected.jsonl'), change, vfo)
-            if layout:                                     # as the layout is: without the words of the condition that the check has
-                p = os.rename(p, os.path.join(d.at, 'other.py')) or os.path.join(d.at, 'other.py')
+            if layout:                                     # a layout that doesn't name the condition
+                p = os.rename(p, os.path.join(d.at, 'unnamed-.py')) or os.path.join(d.at, 'unnamed-.py')
             got[what] = bench.run(made, made.samples[name], data, p, strict=True)
         d.gone()
         return got
@@ -2553,9 +2570,10 @@ def vfo_tests(bundle, untouched, work, bench, jobs):
     test('it gives another tick for line 4002: the same', a['tick'][0] == 1 and [w[:2] for w in a['tick'][1]] == [('Channel: Work Alone', 'line 4002')])
     test('it says "unknown" for a field of line 3: wrong, since the condition is not met there', a['elsewhere'][0] == 1 and [w[:2] for w in a['elsewhere'][1]] == [('Channel: Receive Frequency', 'line 3')])
     test('another cell of the export in line 4001: wrong, with and without a picture', all(g['cell'][0] == 1 and [w[:2] for w in g['cell'][1]] == [('Channel, column 2', 'line 4001')] for g in (a, bare)))
-    named = any(c == C.VFO_WORDS for _, c in json.load(open(bench.layout, encoding='utf-8'))['unknown_when'])
-    test('"unknown" with the layout as it is, which %s the condition: %s' % (('names', 'passed') if named else ('does not name', 'every such value is wrong')), all(
-        (g['not named'][0] == 0) == named and bool(g['not named'][1]) != named for g in (a, bare)))
+    names = {f for f, c in json.load(open(bench.layout, encoding='utf-8'))['unknown_when'] if C.normal(c) == C.VFO}
+    test('the layout names the condition for every field of the two windows, and for no other', names == set(fields), '%d fields' % len(names))
+    test('"unknown" with a layout that does not name the condition: every such value is wrong', all(
+        g['not named'][0] == 1 and len(g['not named'][1]) >= 2 * len(fields) - 2 and {w[1] for w in g['not named'][1]} == {'line 4001', 'line 4002'} for g in (a, bare)))
     test('without a picture of them: "unknown" passes', clean(bare) and bare['unknown'][0] == 0 and unknowns(bare['unknown']) >= 2 * len(fields) - 2)
     test('without a picture of them, and the decoder gives values: not wrong, but without a source, and not passed',
          bare['value'][0] == 1 and bare['value'][1] == [] and C.VFO_CASE in bare['value'][2])
@@ -2569,6 +2587,244 @@ def vfo_tests(bundle, untouched, work, bench, jobs):
     test('the picture of line 4001 has a number in its title: an error', error(still, 'the title has a number', [4001]))
     test('the name in the picture is not clear: an error', error(unclear, 'is not clear', [4002]))
     test('the picture of another channel has the name of a VFO: an error', plain['code'] == 3 and ['the title has VFO A' in l[2] for l in plain['lists']['errors']] == [True])
+
+
+def single_condition_tests(layout):
+    """Every condition of the layout by itself: accepted with what shows it, and refused as soon as one part of that is missing"""
+    say()
+    say('== Every condition of the layout by itself ==')
+    when = conditions(layout)
+    kinds = {(f, c): C.read_condition(f, c) for f, l in when.items() for c in l}
+    test('every condition of the layout is one that the check knows', all(kinds.values()), '; '.join('%s: %s' % q for q, k in sorted(kinds.items()) if not k)[:600])
+
+    class Rows(dict):
+        pass
+
+    def sample(**more):
+        x = {'exports': {}, 'states': {}, 'gone_cells': [], 'hidden': {}, 'lines': {}, 'fields': {}, 'friends_gone': False, 'zone_b': {}, 'members': {}, 'am_first': False, 'feet': None}
+        rows = Rows()
+        for n, r in more.pop('lists', {}).items():
+            x['exports'][n] = n
+            rows[n] = r
+        members = more.pop('members', None)
+        if members is not None:
+            x['members']['Zone'] = 'members'
+            rows['members'] = members
+        x.update(more)
+        return x, rows
+
+    def line(k, **cells):
+        r = [''] * 60
+        r[0] = str(k)
+        for c, v in cells.items():
+            r[int(c[1:])] = v
+        return r
+
+    def met(x, rows, field, n=None, k=1, row=None):
+        """The conditions of this field that the check sees as met"""
+        c = C.Check(when, {}, rows, C.Result('x'))
+        c.numbers = {}
+        shown = list(c.states(x, field)) if n is None else c.shown(x, n, k, row, field)
+        return {q for q in when.get(field, ()) if any(isinstance(s, C.Cells) and s.meets(field, C.normal(q)) for s in shown) or c.met(q, shown)}
+    hit, bad = set(), []
+
+    def pair(what, field, yes, no, words=1):
+        """yes: with everything that shows the condition; no: samples each of which lacks a part"""
+        got = met(*yes)
+        if len(got) != words:
+            bad.append('%s: %d conditions met' % (what, len(got)))
+        hit.update((field, q) for q in got)
+        for i, q in enumerate(no):
+            if met(*q) & got:
+                bad.append('%s: accepted without what shows it (%d)' % (what, i + 1))
+    named = lambda k: line(k, c1='N%d' % k)
+    channels = {'Channel': [named(k) for k in (1, 2, 5)]}
+    # a line that a cell named and that is gone: the record and the exports before tell it
+    for f, (c, words) in C.REFERENCE.items():
+        n = {'Channel': 'Channel', 'Zone': 'Zone', 'Scan List': 'ScanList', 'Hot Key': 'HotKey_HotKey'}[f.split(':')[0]]
+        other = words.split(' list ')[1].split(',')[0]
+        r, there = line(1), {other: [named(7)]} if other != 'Channel' else dict(channels)
+        no = [(*sample(lists={n: [r], **there}), f, n, 1, r), (*sample(lists={n: [r], **there}, gone_cells=[[n, 2, c]]), f, n, 1, r)]
+        if 'while the list has others' in words:
+            no.append((*sample(lists={n: [r], other: []}, gone_cells=[[n, 1, c]]), f, n, 1, r))
+        pair(f, f, (*sample(lists={n: [r], **there}, gone_cells=[[n, 1, c]]), f, n, 1, r), no)
+    for f, (other, c) in C.NAMES.items():
+        r, there = line(1, **{'c%d' % c: '3'}), line(1, **{'c%d' % c: '7'})
+        pair(f, f, (*sample(lists={other: [named(7)]}), f, 'Channel', 1, r), [(*sample(lists={other: [named(7)]}), f, 'Channel', 1, there), (*sample(lists={other: []}), f, 'Channel', 1, r)])
+    for f, c in C.R5.items():
+        r = lambda v: line(1, **{'c%d' % c: v})
+        pair(f, f, (*sample(lists={'5ToneEncode': []}), f, 'Channel', 1, r('4')), [(*sample(lists={'5ToneEncode': []}), f, 'Channel', 1, r('0')), (*sample(lists={'5ToneEncode': []}), f, 'Channel', 1, r('100')),
+             (*sample(lists={'5ToneEncode': [named(7)]}), f, 'Channel', 1, r('4')), (*sample(), f, 'Channel', 1, r('4'))])
+    f, r = 'Channel: 2TONE Decode', lambda v: line(1, c34=v)
+    table = {'lines': {'2Tone decode': {'2': {}, '4': {}}}}
+    pair(f, f, (*sample(**table), f, 'Channel', 1, r('3')), [(*sample(**table), f, 'Channel', 1, r('4')), (*sample(**table), f, 'Channel', 1, r('0')), (*sample(lines={'2Tone decode': {}}), f, 'Channel', 1, r('3')),
+         (*sample(lines={'2Tone decode': ['-', '3']}), f, 'Channel', 1, r('3')), (*sample(hidden={'2Tone decode': {'3': 'x'}}, **table), f, 'Channel', 1, r('3'))])
+    f = 'Hot Key: Content'
+    for kind, other in C.CONTENT.items():
+        r = lambda v, t=kind: line(1, c8=t, c9=v, c4='N')
+        pair('%s, %s' % (f, kind), f, (*sample(lists={other: [named(7)]}), f, 'HotKey_HotKey', 1, r('3')), [(*sample(lists={other: [named(7)]}), f, 'HotKey_HotKey', 1, r('7')),
+             (*sample(lists={other: [named(7)]}), f, 'HotKey_HotKey', 1, r('0')), (*sample(lists={other: [named(7)]}), f, 'HotKey_HotKey', 1, r('3', 'Call'))])
+    f, unnamed = 'Scan List: Priority Channel 1', {'Channel': channels['Channel'] + [line(6)]}
+    pair(f, f, (*sample(lists=channels), f, 'ScanList', 1, line(1)), [(*sample(lists=channels), f, 'ScanList', 1, line(1, c7='Off')), (*sample(lists=unnamed), f, 'ScanList', 1, line(1)), (*sample(), f, 'ScanList', 1, line(1))])
+    # B Channel of a zone. Channels 1, 2 and 5 are there
+    f = 'Zone: B Channel'
+    zone = lambda lines, chosen=(), lists=channels: sample(lists=lists, members={'1': {'number': len(lines), 'lines': lines}}, zone_b={'1': list(chosen)} if chosen else {})
+    r, none = line(1, c2='N'), line(1)
+    pair(f + ' of a zone without members', f, (*zone([]), f, 'Zone', 1, none), [(*zone([]), f, 'Zone', 1, line(1, c8='N1')), (*zone([], lists=unnamed), f, 'Zone', 1, none), (*zone([[5]]), f, 'Zone', 1, r)])
+    ways = {'the first member has not the lowest number': zone([[5], [1]]), 'the record names a line behind it': zone([[2], [5]], [4]), 'no line in front is missing': zone([[2], [5]])}
+    refused = {'a line in front is missing, and the record names none': zone([[5]]), 'the record names a line in front': zone([[5]], [3]), 'the chosen line is there': zone([[5]], [2]),
+               'a channel without a name': zone([[5], [1]], lists=unnamed), 'members that are not known': zone([None, None])}
+    for what, s in ways.items():
+        pair('%s, %s' % (f, what), f, (*s, f, 'Zone', 1, r), [(*q, f, 'Zone', 1, r) for q in refused.values()] + [(*s, f, 'Zone', 1, line(1, c2='N', c8='N1'))])
+    for f in C.AM_FIRST:
+        r = line(1, c1='108.0000', c2='1')
+        pair(f, f, (*sample(am_first=True), f, 'AMAir', 1, r), [(*sample(), f, 'AMAir', 1, r), (*sample(am_first=True), f, 'AMAir', 2, r), (*sample(am_first=True), f, 'AMAir', 1, line(1, c1='109.0000', c2='1'))])
+    for f in C.GAP:
+        n, r = 'DigitalContactList', line(3, c8='All Call')
+        gap, whole = {n: [named(1), r]}, {n: [named(1), named(2), r]}
+        pair(f, f, (*sample(lists=gap), f, n, 3, r), [(*sample(lists=whole), f, n, 3, r), (*sample(lists={n: [named(1), line(3, c8='Group Call')]}), f, n, 3, line(3, c8='Group Call'))])
+    f, unit = 'GPS Roaming: Radius', {'GPS/Ranging: Distance Unit': 'Inch System'}
+    number = next(str(i) for i in range(30001) if C.two_feet(str(i)))
+    pair(f, f, (*sample(fields=unit), f, 'GPSRoaming', 1, line(1, c10=number)), [(*sample(fields=unit), f, 'GPSRoaming', 1, line(1, c10='100')), (*sample(), f, 'GPSRoaming', 1, line(1, c10=number)),
+         (*sample(fields={'GPS/Ranging: Distance Unit': 'Metric'}), f, 'GPSRoaming', 1, line(1, c10=number))])
+    # boxes that are there once
+    gone = []
+    for (f, state), words in C.STATES.items():
+        base, _, other = f.partition(', ')
+        if words not in {C.normal(q) for q in when.get(base, ())}:
+            gone.append('%s, %s' % (f, state))
+            continue
+        kind = {'fields': {base.replace('Emergency ID', 'ENI Type Select'): {'DTMFEncode': 'DTMF', '5ToneEncode': '5Tone'}[other]}} if other else {}
+        no = [(*sample(states={}, **kind), base), (*sample(states={f: 'something else'}, **kind), base)]
+        if other:
+            no.append((*sample(states={f: state}), base))
+        pair('%s: %s' % (f, state), base, (*sample(states={f: state}, **kind), base), no)
+    for f in sorted(f for f in when if f.startswith('Channel: ')):
+        if any(C.normal(c) == C.VFO for c in when[f]):
+            r = line(4001, c1='Channel VFO A')
+            got = {(f, q) for q in met(*sample(), f, 'Channel', 4001, r) & met(*sample(), f, 'Channel', 4002, r) if C.normal(q) == C.VFO}
+            if not got or any(C.normal(q) == C.VFO for q in met(*sample(), f, 'Channel', 4000, r)):
+                bad.append(f + ' in the lines 4001 and 4002')
+            hit |= got
+    test('%d conditions are accepted with what shows them, and refused without a part of it' % len(hit), not bad, '; '.join(bad)[:900])
+    if gone:
+        say('  the check knows conditions that this layout does not name; they are not needed: ' + '; '.join(gone))
+
+    bad = []
+    # What is told by one value, or by a cell of the export
+    for f in C.NUMBERED:
+        own = [q for q in when[f] if C.normal(q) == C.NO_NUMBER % C.NUMBERED[f]]
+        r, s = C.Result('x'), C.Result('x')
+        C.Check({f: own}, {}, {}, r).value(f, 'line 1', {'text': '3', 'lines': None, 'gone': True}, {'unknown': 'x'})
+        C.Check({f: own}, {}, {}, s).value(f, 'line 1', {'text': '3', 'lines': None}, {'unknown': 'x'})
+        test('%s: "unknown" is accepted if the picture shows a line without a number, and not otherwise' % f, bool(own) and not r.wrong and bool(s.wrong))
+        hit |= {(f, q) for q in own}
+    for f, words, want in (('AES Encryption Code: Encryption Key', C.NO_KEY, ['-', '1', 'key']), ('5Tone Setting: Information Function Name', C.SQUELCH, ''),
+                           ('Power-on: Startup Channel A', C.NO_ZONE, ''), ('Power-on: Startup Channel B', C.NO_ZONE, ''), ('APRS: Aprs Alt Data', C.TWO_METRES, '190')):
+        own = [q for q in when[f] if C.normal(q) == words]
+        with_it, without = C.Result('x'), C.Result('x')
+        c = lambda r: C.Check({f: own}, {}, {}, r)
+        c(with_it).value(f, '', want, {'unknown': 'x'}, () if words == C.NO_KEY else [words])
+        c(without).value(f, '', want[:2] if words == C.NO_KEY else want, {'unknown': 'x'})
+        if not own or with_it.wrong or not without.wrong:
+            bad.append(f)
+        hit |= {(f, q) for q in own}
+    test('5 conditions of single boxes: the same', not bad, '; '.join(bad))
+    bad = []
+    # cells: accepted by the whole way through a list
+    cells = [((n, c), words) for (n, c), words in C.CELL_REFERENCE.items()] + [(('HotKey_HotKey', 6), C.HOTKEY)] + [(('AMAir', 1), C.FIFTH)]
+    listed = {(f, q) for f, l in when.items() for q in l if ', column "' in f and kinds[f, q] == 'evidence'}
+    always = {(f, q) for f, q in listed if C.normal(q) == C.ALWAYS} | {(f, q) for f, l in when.items() for q in l if C.normal(q) == C.ALWAYS}
+    hit |= always
+    for f, q in sorted(listed - always):
+        n = f.split(', ')[0]
+        at = [c for (m, c), words in cells if m == n and words == C.normal(q) and ({**C.HEADERS, ('HotKey_HotKey', 6): 'Call Object TG/DMR ID', ('AMAir', 1): f.split('"')[1]}).get((m, c)) == f.split('"')[1]]
+        if not at:
+            bad.append('no column for %s' % f)
+            continue
+        c = at[0]
+        other = 'Channel' if C.normal(q) == C.HOTKEY else C.normal(q).split(' list ')[1].split(',')[0] if ' list ' in q else 'Channel'
+        width = c + 3
+        row = ['7'] + ['x'] * (width - 1)
+
+        def run(evidence):
+            lists = {n: [row], **({other: [['7' if n == 'HotKey_HotKey' and c == 6 and not evidence else '9'] + ['N'] * 4]} if other != n else {})}
+            x, rows = sample(lists=lists, gone_cells=[[n, 7, c]] if evidence else [])
+            x.update(lines={}, told_lines={})
+            header = ['h%d' % i for i in range(width)]
+            header[c] = f.split('"')[1]
+            r = C.Result('x')
+            k = C.Check({f: [q]}, {}, rows, r)
+            k.numbers = {}
+
+            class Alone:
+                def __init__(self, *a):
+                    pass
+
+                def line(self, *a):
+                    return {'AM Air: Frequency[MHz]': '118.00003' if evidence else '118.00000'} if n == 'AMAir' else {}, {}
+            real, C.Window = C.Window, Alone
+            try:
+                k.members = lambda *a: None
+                if n in C.MEMBERS:
+                    x['members'][n], rows['m'] = 'm', {'7': None}
+                k.exported(x, n, {'header': header, 'lines': [{'line': 7, 'export': [{'unknown': 'x'} if i == c else v for i, v in enumerate(row)], 'fields': {'AM Air: Frequency[MHz]': '118.00003' if evidence else '118.00000'} if n == 'AMAir' else {}}]})
+            finally:
+                C.Window = real
+            return [w for w in r.wrong if w[0] == '%s, column %d' % (n, c)]
+        if run(True) or not run(False):
+            bad.append('%s: %s' % (f, 'refused with what shows it' if run(True) else 'accepted without it'))
+        hit.add((f, q))
+    test('the cells of the export that name a line which is gone, Hot Key and AM Air: the same', not bad, '; '.join(bad)[:900])
+    own = {(f, c) for (f, c), k in kinds.items() if k == 'evidence' and not C.normal(c).endswith(C.UNSEEN)}
+    friends = {(f, c) for f, c in own if f == 'Friend List: TG/DMR ID'}
+    test('every condition that something can show is reached here or by the cells of one line, but Friend List, which is tested below (%d)' % len(own), hit | friends >= own,
+         '; '.join('%s: %s' % q for q in sorted(own - hit - friends))[:900])
+    file = sorted((f, c) for (f, c), k in kinds.items() if k == 'file')
+    every = sorted({v for k, v in vars(C).items() if k in ('VFO', 'NO_ZONE', 'NO_KEY', 'SQUELCH', 'HOTKEY', 'ANALOG', 'DIGITAL', 'DIGITAL_NONE', 'R5TONE', 'DECODE', 'NO_MEMBERS', 'ZONE_B', 'B_CHANNEL', 'PRIORITY_1', 'TWO_FEET', 'TWO_METRES', 'FIFTH')}
+                   | {*C.AM_FIRST.values(), *C.GAP.values(), *C.STATES.values(), *C.CELL_REFERENCE.values(), *(w for _, w in C.REFERENCE.values())})
+    taken = [(f, c) for f, c in file if C.Check.met(c, every) or any(C.Cells(n, [''] * 60).meets(f, C.normal(c)) for n in C.CELL)]
+    test('the %d conditions about something that only the file has are met by nothing' % len(file), not taken, str(taken[:2]))
+    longer = [c for c in every if any(C.Check.met(c + t, [c]) or C.Check.met(t + c, [c]) or C.Check.met(c[:-1], [c]) for t in (' ', ' or if it is another code'))]
+    test('a condition with other words, however few, is not met', not longer, '; '.join(longer)[:300])
+
+
+def zone_box_tests(bundle, work, bench):
+    """Work Mode, MEM Zone(B), where the zone that it names isn't there"""
+    say()
+    say('== MEM Zone(B) without a zone on line 1 ==')
+    box, words = 'Work Mode: MEM Zone(B)', C.ZONE_B
+
+    class Sam:
+        def __init__(self, before, now):
+            row = lambda k: [str(k), 'Z%d' % k]
+            self.steps, self.exports = [{'step': ['import', {'Zone': [row(k) for k in before]}]}], {'Zone': [row(k) for k in now]}
+    state = lambda named, before, now: E.states(Sam(before, now), {'rows': {}, 'fields': {}}, {box: named}, {}, {}).get(box)
+    met = lambda s: C.Check.met(words, C.Check.states({'fields': {}, 'states': {box: s} if s else {}}, box))
+    tried = {'between two others': (state('Z5', (3, 5, 8), (3, 8)), True), 'behind the last': (state('Z8', (3, 5, 8), (3, 5)), True), 'in front of the first': (state('Z3', (3, 5, 8), (5, 8)), False),
+             'still there': (state('Z5', (3, 5, 8), (3, 5)), False), 'nobody chose one': (state('', (3, 5, 8), (3, 8)), False), 'no zone at all': (state('Z5', (3, 5, 8), ()), False)}
+    bad = [k for k, (s, yes) in tried.items() if met(s) != yes]
+    test('"unknown" is accepted for a chosen zone that is missing between two others or behind the last, and in no other case', not bad, ', '.join(bad))
+    base = os.path.join(bundle, 'added-zonebox', 'main')
+    names = sorted(n[:-5] for n in os.listdir(os.path.join(base, 'records')))
+    t = Table(os.path.join(work, 'added-zonebox-main', 'expected.jsonl'), set(names))
+    for n in names:
+        x, data = t.samples[n], open(os.path.join(base, 'samples', n + '.rdt'), 'rb').read()
+        zones = t.rows[x['exports']['Zone']]
+        own = all(x['fields'][f] == {**x['fields'][f], 'text': zones[0][1], 'lines': [int(zones[0][0])]} for f in (box, 'Work Mode: MEM Zone(A)'))
+        test('%s: both boxes are expected as the first picture shows them, with the first zone, which is not on line 1' % n, own and zones[0][0] != '1')
+        code, wrong, _ = bench.run(t, x, data)
+        test('%s: passed' % n, code == 0 and wrong == [])
+        y = copy.deepcopy(x)
+        y['fields'][box].update(text=zones[1][1], lines=[int(zones[1][0])])
+        code, wrong, _ = bench.run(t, y, data)
+        test('%s, with the second zone expected in MEM Zone(B): that box is wrong, and nothing else' % n, code == 1 and [w[0] for w in wrong] == [box])
+        p = os.path.join(work, 'fake-zone-%s.py' % n)
+        with open(p, 'w') as f:
+            f.write(FAKE % {'decoder': bench.decoder, 'change': "F['%s'] = {'unknown': 'x'}" % box})
+        code, wrong, _ = bench.run(t, x, data, p)
+        os.remove(p)
+        test('%s, and the decoder says "unknown" there: wrong' % n, code == 1 and [w[0] for w in wrong] == [box])
 
 def new_condition_tests(bundle, work, bench, jobs):
     """Conditions with a number or with other lines in them: accepted where the exports, the record or the pictures show them, and nowhere else"""
@@ -2642,6 +2898,7 @@ def set_tests(bundle, untouched, work, bench, jobs):
     data = open(os.path.join(bundle, 'first-set', 'main', 'samples', EVERY + '.rdt'), 'rb').read()
     code, wrong, report = bench.run(table, x, data, strict=True)
     normal = wrong
+    whole = code
     test('the check of this one sample, strict: it ends, and has a report', code in (0, 1) and report.rstrip().endswith('PASSED'), '%d wrong values' % len(wrong))
     for what, change, wanted in (
             ('the two baselines beside the samples', {'baseline-new.rdt': data, 'baseline-filled.rdt': data}, (0, 1)),
@@ -2721,7 +2978,8 @@ def set_tests(bundle, untouched, work, bench, jobs):
         errors = len(lists['errors'])
         code, wrong, report = bench.run(made, made.samples[EVERY], data, strict=True)
         more = [w for w in wrong or () if w not in normal]
-        return code == 1 and report.rstrip().endswith('NOT PASSED') and not (fair and more) and bool(errors) == error, '%s%d values for people, %d errors of the sample' % (
+        as_before = what.startswith('the record has no texts')              # no value comes from them, so the result is that of the whole record
+        return code == (whole if as_before else 1) and report.rstrip().endswith('\nNOT PASSED' if code else '\nPASSED') and not (fair and more) and bool(errors) == error, '%s%d values for people, %d errors of the sample' % (
             '%d more wrong values, as %s; ' % (len(more), more[0][0]) if more else '', asked, errors)
     raw = lambda d, n: open(os.path.join(d.base, 'exports', EVERY, n + '.CSV'), 'rb').read()
 
@@ -2759,32 +3017,12 @@ def set_tests(bundle, untouched, work, bench, jobs):
         ('the record names no window that was opened again', record(lambda r: r.update(read_again=[])), True),
         ('no picture at all', no_pictures, True)]
     for (what, _, fair), (ok, more) in zip(todo, jobs.map(lack, todo)):
-        test(what + ': the table is made, and the check ends with "not passed"' + (' without another wrong value' if fair else ''), ok, more)
+        test(what + ': the table is made, and the check ends ' + ('as with the texts' if 'no texts' in what else 'with "not passed"') + (' without another wrong value' if fair else ''), ok, more)
 
 
-def main(argv):
-    if len(argv) != 7:
-        print(__doc__, file=sys.stderr)
-        return 2
-    bundle, untouched, readings, readings_first, work, target = [os.path.abspath(p) for p in argv[1:]]      # the decoder runs in another folder
-    os.makedirs(work, exist_ok=True)
-    bench = Bench(bundle, work)
-    layout = json.load(open(bench.layout, encoding='utf-8'))
-    dec = module(bench.decoder, 'decoder')
-    say('# SPDX-License-Identifier: MIT')
-    say('# Copyright (c) 2026 The RadioFoundry Authors')
-    say()
-    say('AnyTone D578UV .rdt: test of the check, with open samples')
-    say()
-    say('SHA-256')
-    for p in (CHECK, EXPECT, E.RULES_FILE, C.choices_file(), os.path.abspath(__file__), bench.layout, bench.decoder):
-        say('  %s  %s' % (C.sha(p), os.path.basename(p)))
-    for p, n in ((untouched, 'untouched values (not published)'), (readings, 'readings by eye (not published)'),
-                 (readings_first, 'readings by eye, first set (not published)')):
-        say('  %s  %s' % (C.sha(p), n))
-
+def own_tests(bundle, untouched, work, bench):
+    layout, dec = json.load(open(bench.layout, encoding='utf-8')), module(bench.decoder, 'decoder')
     with concurrent.futures.ThreadPoolExecutor(3) as jobs:
-        apart = open_samples(bundle, untouched, readings, readings_first, work, bench)
         table = Table(os.path.join(work, 'main', 'expected.jsonl'), {RICH, FILLED, COLUMN})
         files = {n: open(os.path.join(bundle, 'main', 'samples', n + '.rdt'), 'rb').read() for n in (RICH, FILLED, COLUMN)}
         C.SHARED.update(rows=table.rows, choices=json.load(open(C.choices_file(), encoding='utf-8'))['choices'], when=conditions(layout))
@@ -2885,25 +3123,103 @@ def main(argv):
                 for g in got:
                     at = [(q[2], g[0] - q[0]) for q in parts if q[0] <= g[0] < q[1]]
                     f.write('\t'.join(map(str, (g[0], '%02x>%02x' % (files[n][g[0]], g[1]), g[2], g[3], at))) + '\n')
-        several_tables(bundle, untouched, work, jobs)
-        unreadable_tests(bundle, untouched, work, jobs)
-        first_picture_tests(bundle, untouched, work, jobs)
-        second_reading_tests(bundle, untouched, work, bench, jobs)
-        talk_around_tests(bundle, work)
-        copied_tests(bundle, work)
-        one_bad_sample_tests(bundle, untouched, work, bench)
-        long_tests(bundle, untouched, work, bench)
-        opened_optional_tests(bundle, untouched, work, jobs)
-        next_page_tests(bundle, untouched, work, bench, jobs)
-        section_25_tests(work)
-        vfo_tests(bundle, untouched, work, bench, jobs)
-        rehearsal_tests(bundle, untouched, work, bench, jobs)
-        new_condition_tests(bundle, work, bench, jobs)
-        set_tests(bundle, untouched, work, bench, jobs)
-        mixed_tests(bundle, untouched)
-    condition_tests(layout)
-    picture_tests(bundle, untouched, work)
-    table_tests(bundle, untouched, work)
+
+
+def part(name, bundle, untouched, work):
+    """One part of the tests, with the tables of the whole sets"""
+    bench = Bench(bundle, work)
+    with concurrent.futures.ThreadPoolExecutor(3) as jobs:
+        {'own': lambda: own_tests(bundle, untouched, work, bench),
+         'several': lambda: several_tables(bundle, untouched, work, jobs),
+         'unreadable': lambda: unreadable_tests(bundle, untouched, work, jobs),
+         'first': lambda: first_picture_tests(bundle, untouched, work, jobs),
+         'second': lambda: second_reading_tests(bundle, untouched, work, bench, jobs),
+         'around': lambda: talk_around_tests(bundle, work),
+         'copied': lambda: copied_tests(bundle, work),
+         'bad': lambda: one_bad_sample_tests(bundle, untouched, work, bench),
+         'long': lambda: long_tests(bundle, untouched, work, bench),
+         'optional': lambda: opened_optional_tests(bundle, untouched, work, jobs),
+         'page': lambda: next_page_tests(bundle, untouched, work, bench, jobs),
+         'section 25': lambda: section_25_tests(work),
+         'vfo': lambda: vfo_tests(bundle, untouched, work, bench, jobs),
+         'zone': lambda: zone_box_tests(bundle, work, bench),
+         'rehearsal': lambda: rehearsal_tests(bundle, untouched, work, bench, jobs),
+         'conditions': lambda: new_condition_tests(bundle, work, bench, jobs),
+         'set': lambda: set_tests(bundle, untouched, work, bench, jobs),
+         'mixed': lambda: mixed_tests(bundle, untouched),
+         'cells': lambda: condition_tests(json.load(open(bench.layout, encoding='utf-8'))),
+         'picture': lambda: picture_tests(bundle, untouched, work),
+         'table': lambda: table_tests(bundle, untouched, work)}[name]()
+
+
+ORDER = ('own', 'several', 'unreadable', 'first', 'second', 'around', 'copied', 'bad', 'long', 'optional', 'page', 'section 25', 'vfo', 'zone', 'rehearsal', 'conditions',
+         'set', 'mixed', 'cells', 'picture', 'table')
+LANES = (('long', 'rehearsal'), tuple(n for n in ORDER if n not in ('long', 'rehearsal')))         # these two need the most memory, so never both
+
+
+def beside(where, work):
+    """The parts, two beside each other, each in a process and a folder of its own; what they say comes in the order of ORDER.
+    A part that ends otherwise than it should counts as failed."""
+    tables = [n for n in os.listdir(work) if os.path.exists(os.path.join(work, n, 'expected.jsonl'))]
+    got = {}
+
+    def lane(names):
+        for n in names:
+            d = os.path.join(work, 'part-' + n.replace(' ', '-'))
+            os.makedirs(d, exist_ok=True)
+            for t in tables:
+                if not os.path.lexists(os.path.join(d, t)):
+                    os.symlink(os.path.join('..', t), os.path.join(d, t))
+            out = os.path.join(d, 'part.json')
+            if os.path.exists(out):
+                os.remove(out)
+            begin = time.monotonic()
+            p = subprocess.run([sys.executable, '-B', os.path.abspath(__file__), '--part', n, where[0], where[1], d], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+            got[n] = (json.load(open(out, encoding='utf-8')) if os.path.exists(out) else [[], []]), p.returncode, p.stderr[-1500:]
+            print('part %s: %d s, exit code %d' % (n, time.monotonic() - begin, p.returncode), file=sys.stderr, flush=True)
+    with concurrent.futures.ThreadPoolExecutor(len(LANES)) as pool:
+        list(pool.map(lane, LANES))
+    for n in ORDER:
+        (said, failed), code, error = got[n]
+        for l in said:
+            say(l)
+        FAILED.extend(failed)
+        if code or not said:
+            print(error, file=sys.stderr)
+            test('the part "%s" of this test ran to its end' % n, False, 'exit code %d' % code)
+
+
+def one_part(argv):
+    name, bundle, untouched, work = argv[2], *[os.path.abspath(p) for p in argv[3:6]]
+    part(name, bundle, untouched, work)
+    with open(os.path.join(work, 'part.json'), 'w', encoding='utf-8') as f:
+        json.dump([OUT, FAILED], f)
+    return 0
+
+
+def main(argv):
+    if len(argv) == 6 and argv[1] == '--part':
+        return one_part(argv)
+    if len(argv) != 7:
+        print(__doc__, file=sys.stderr)
+        return 2
+    bundle, untouched, readings, readings_first, work, target = [os.path.abspath(p) for p in argv[1:]]      # the decoder runs in another folder
+    os.makedirs(work, exist_ok=True)
+    bench = Bench(bundle, work)
+    say('# SPDX-License-Identifier: MIT')
+    say('# Copyright (c) 2026 The RadioFoundry Authors')
+    say()
+    say('AnyTone D578UV .rdt: test of the check, with open samples')
+    say()
+    say('SHA-256')
+    for p in (CHECK, EXPECT, E.RULES_FILE, C.choices_file(), os.path.abspath(__file__), bench.layout, bench.decoder):
+        say('  %s  %s' % (C.sha(p), os.path.basename(p)))
+    for p, n in ((untouched, 'untouched values (not published)'), (readings, 'readings by eye (not published)'),
+                 (readings_first, 'readings by eye, first set (not published)')):
+        say('  %s  %s' % (C.sha(p), n))
+
+    apart = open_samples(bundle, untouched, readings, readings_first, work, bench)
+    beside(argv[1:5], work)
     say()
     section_25(work, [n for n, *_ in SETS] + [n for n, *_ in ADDED] + [n for n, *_ in FIRST] + ['added-rehearsal3-main'], 'added-rehearsal3-main')
     say()

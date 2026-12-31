@@ -4,13 +4,13 @@
 AnyTone D578UV .rdt: test of the check, with open samples
 
 SHA-256
-  7b51c3ab8e1b89d5a97b9ea106c0139ce468beb2d939d81cfc53eaf0a924468c  anytone-rdt-d578uv-check.py
-  c1c50c429ac308cc18b611d937c4430a728f623c4967a4b799a38c8bbde89357  anytone-rdt-d578uv-expect.py
-  f0bea92b9208200c3e003ffa1d738e3d806640c51f257f7e44ba0d1e06ca6228  anytone-rdt-d578uv-expect-rules.json
-  0fa5b59ce81191d932a85d2ebe41c29aebd949b4bf46a78ebb5aff9a59262ae9  anytone-rdt-d578uv-expect-letters.json
-  8c989550814ba6ae469a53de78753427dcfb825a5ee853692228ad3a0c6e65a6  anytone-rdt-d578uv-check-test.py
-  2f09fa9590ebb42349c2d03c22944651d64cf40741e175670470bc9e49af93f0  anytone-rdt-d578uv-layout.json
-  39e0bde8c0f856dd071ad04e9571d5bd005404cb7a25750996470fc289071c65  anytone-rdt-d578uv-decode.py
+  70cc65704b55456b581ab8b7b376c28617ebe7c64e3776ce20ac2420658c8100  anytone-rdt-d578uv-check.py
+  e9f298a88ccebe06f8bfa3f9428a835153c790d2806aab39ed01cbbed8af1582  anytone-rdt-d578uv-expect.py
+  705b5640b2f76c28ff4f0ba5402507c9a8997089ef935cdf9090477ede713c77  anytone-rdt-d578uv-expect-rules.json
+  6995379dda02cd212594a3055a973aee4fa0029fc274fef71d3d7d92b64b35e3  anytone-rdt-d578uv-expect-letters.json
+  6e5d282e41a2b38de66cca62712315d080954e94b5a6845769ecc3b11d5838e1  anytone-rdt-d578uv-check-test.py
+  4b04972b87b87882d47495568bf0965f99a358e96d1fe2f472577dce8f5f2864  anytone-rdt-d578uv-layout.json
+  47d4ba73696f57083ff3349d21a838046b37ccb91238d23194fdabb5a0697a85  anytone-rdt-d578uv-decode.py
   bb5b0dc743fce2238dbe4ca4fec31de0a41834b8daeab79c2dbf78a49ffab7b7  untouched values (not published)
   c5fc27604f3d54383f63169a81d1196c94e812613140ac0d424f23923cf894c0  readings by eye (not published)
   60de49b36d49b4b3c577c96271fcd4ae61a6375bd54752abb93ffd0a5324b996  readings by eye, first set (not published)
@@ -18,13 +18,13 @@ SHA-256
 == All open samples of every build ==
 Where the check does not pass here, the decoder and the CPS differ. That is listed, and neither counted as a failure of this test nor taken into the check.
 
-main, table cc970a44593f3a75c7810b28dd5917a3537bfe735fac7f7d809a751ea9ef9825
-    4200 samples, 4189 of them without a wrong value or an error
-    17431065 values compared, 3457 wrong
-    8203194 values of them told by a rule, not seen in a picture
-    158672 values unknown and not solved
-    731234 values not compared, for a reason of the plan
-    2226 values with no source and no reason of the plan
+main, table 531641fbd53f1db079c6688d5e332724cffb5e98af86890ebddfd7b991cc9cef
+    4200 samples, 4199 of them without a wrong value or an error
+    17056537 values compared, 1 wrong
+    7828666 values of them told by a rule, not seen in a picture
+    645887 values unknown and not solved
+    622011 values not compared, for a reason of the plan
+    2218 values with no source and no reason of the plan
     0 values of pictures that nobody has read
     0 errors in the samples or the table
     0 samples where the decoder has notes
@@ -32,24 +32,20 @@ main, table cc970a44593f3a75c7810b28dd5917a3537bfe735fac7f7d809a751ea9ef9825
     227529 expected values compared with the picture that shows the same field, in 572 fields
   ok      main: the pictures show what the rules say, but for the one taken after Tab: 1 differ
   ok      main: not compared only for the four reasons, and only fields without a column in an export: reason 1: 50210, reason 3: 1493, reason 4: 13
-  ok      main: the report names its build, and the fields that count as checked are those with two values that are all right: 945 fields count as checked, 21 do not
-    no source: Channel: 2TONE Decode: the list that the box shows a line of is not known: 16 values in 4 samples
+  ok      main: the report names its build, and the fields that count as checked are those with two values that are all right: 949 fields count as checked, 17 do not
+    no source: Channel: 2TONE Decode: the list that the box shows a line of is not known: 8 values in 4 samples
     no source: Frequency Mode: how the CPS writes this name is not known: 2 values in 2 samples
     no source: GPS Roaming: Radius: the Distance Unit is not known: 2208 values in 69 samples
-    decoder and CPS differ: Channel: Band Width: another value, 1220 values in 11 samples, for example column-Band_Width-D
-    decoder and CPS differ: Channel: Talk Around(Simplex): another value, 1172 values in 10 samples, for example column-all-1
-    decoder and CPS differ: Channel: Optional Signal: another value, 665 values in 10 samples, for example column-all-1
-    decoder and CPS differ: Channel: Squelch Mode: another value, 393 values in 10 samples, for example column-all-1
-    decoder and CPS differ: Channel: Color Code: another value, 7 values in 5 samples, for example wanted-08-alias
+    decoder and CPS differ: Channel: Talk Around(Simplex): another value, 1 values in 1 samples, for example wanted-08-alias
   ok      main: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 1
 
-second, table 7498488da462ffdb294589a807af1996ea88a620fc2e808b301f817b34ef229d
+second, table d5a99e4c85e8eaa420f99031fec84f704e39cbf4c84c26acb1bb20d925f5cc25
     1424 samples, 1424 of them without a wrong value or an error
-    4268439 values compared, 0 wrong
-    2078868 values of them told by a rule, not seen in a picture
-    42580 values unknown and not solved
-    111491 values not compared, for a reason of the plan
-    2226 values with no source and no reason of the plan
+    4140287 values compared, 0 wrong
+    1950716 values of them told by a rule, not seen in a picture
+    207764 values unknown and not solved
+    74467 values not compared, for a reason of the plan
+    2218 values with no source and no reason of the plan
     0 values of pictures that nobody has read
     0 errors in the samples or the table
     0 samples where the decoder has notes
@@ -58,18 +54,18 @@ second, table 7498488da462ffdb294589a807af1996ea88a620fc2e808b301f817b34ef229d
   ok      second: the pictures show what the rules say: 0 differ
   ok      second: not compared only for the four reasons, and only fields without a column in an export: reason 1: 32895, reason 3: 498, reason 4: 6
   ok      second: the report names its build, and the fields that count as checked are those with two values that are all right: 828 fields count as checked, 134 do not
-    no source: Channel: 2TONE Decode: the list that the box shows a line of is not known: 16 values in 4 samples
+    no source: Channel: 2TONE Decode: the list that the box shows a line of is not known: 8 values in 4 samples
     no source: Frequency Mode: how the CPS writes this name is not known: 2 values in 2 samples
     no source: GPS Roaming: Radius: the Distance Unit is not known: 2208 values in 69 samples
   ok      second: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 0
 
-control, table 12075a49f3501b1f3e4eaa79e43abef610d4edb740a0240d86d05b66e3cf3313
+control, table 0224c836f0258a5a152f8be6fe14a9a3827a90ed528418b1801754e5964fe9da
     292 samples, 292 of them without a wrong value or an error
-    895470 values compared, 0 wrong
-    421740 values of them told by a rule, not seen in a picture
-    8851 values unknown and not solved
-    44414 values not compared, for a reason of the plan
-    2226 values with no source and no reason of the plan
+    869198 values compared, 0 wrong
+    395468 values of them told by a rule, not seen in a picture
+    42723 values unknown and not solved
+    36822 values not compared, for a reason of the plan
+    2218 values with no source and no reason of the plan
     0 values of pictures that nobody has read
     0 errors in the samples or the table
     0 samples where the decoder has notes
@@ -78,17 +74,17 @@ control, table 12075a49f3501b1f3e4eaa79e43abef610d4edb740a0240d86d05b66e3cf3313
   ok      control: the pictures show what the rules say: 0 differ
   ok      control: not compared only for the four reasons, and only fields without a column in an export: reason 1: 26192, reason 3: 20
   ok      control: the report names its build, and the fields that count as checked are those with two values that are all right: 352 fields count as checked, 610 do not
-    no source: Channel: 2TONE Decode: the list that the box shows a line of is not known: 16 values in 4 samples
+    no source: Channel: 2TONE Decode: the list that the box shows a line of is not known: 8 values in 4 samples
     no source: Frequency Mode: how the CPS writes this name is not known: 2 values in 2 samples
     no source: GPS Roaming: Radius: the Distance Unit is not known: 2208 values in 69 samples
   ok      control: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 0
 
-opened-by-second, table 204e5a06ae6217f1582986a08487c06c44de2aa289f0ae06ea08e978a1288678
-    781 samples, 778 of them without a wrong value or an error
-    6569242 values compared, 3082 wrong
-    3066212 values of them told by a rule, not seen in a picture
-    54605 values unknown and not solved
-    481806 values not compared, for a reason of the plan
+opened-by-second, table 2d3954a81a8aac3a3503d3e057e9a7f459f1085e6c948116c6312e9c5bcdeaad
+    781 samples, 781 of them without a wrong value or an error
+    6502048 values compared, 0 wrong
+    2999018 values of them told by a rule, not seen in a picture
+    145210 values unknown and not solved
+    461477 values not compared, for a reason of the plan
     0 values with no source and no reason of the plan
     0 values of pictures that nobody has read
     0 errors in the samples or the table
@@ -97,19 +93,15 @@ opened-by-second, table 204e5a06ae6217f1582986a08487c06c44de2aa289f0ae06ea08e978
     11735 expected values compared with the picture that shows the same field, in 362 fields
   ok      opened-by-second: the pictures show what the rules say: 0 differ
   ok      opened-by-second: not compared only for the four reasons, and only fields without a column in an export: reason 1: 8980, reason 3: 379
-  ok      opened-by-second: the report names its build, and the fields that count as checked are those with two values that are all right: 449 fields count as checked, 511 do not
-    decoder and CPS differ: Channel: Band Width: another value, 1102 values in 3 samples, for example second-column-Band_Width-D
-    decoder and CPS differ: Channel: Talk Around(Simplex): another value, 1100 values in 2 samples, for example second-column-all-1
-    decoder and CPS differ: Channel: Optional Signal: another value, 550 values in 2 samples, for example second-column-all-1
-    decoder and CPS differ: Channel: Squelch Mode: another value, 330 values in 2 samples, for example second-column-all-1
-  ok      opened-by-second: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 1
+  ok      opened-by-second: the report names its build, and the fields that count as checked are those with two values that are all right: 453 fields count as checked, 507 do not
+  ok      opened-by-second: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 0
 
-opened-by-control, table 24d54bcee22da6bb048268ddb8ffa9bfb5e6e6689e8214fba20f6c8888e0335f
-    781 samples, 778 of them without a wrong value or an error
-    6569242 values compared, 3082 wrong
-    3066212 values of them told by a rule, not seen in a picture
-    54605 values unknown and not solved
-    481806 values not compared, for a reason of the plan
+opened-by-control, table e4a9be57d74442865234fd69a643aba599b34a59b8a3fc3a3287e5462fd790e1
+    781 samples, 781 of them without a wrong value or an error
+    6502048 values compared, 0 wrong
+    2999018 values of them told by a rule, not seen in a picture
+    145210 values unknown and not solved
+    461477 values not compared, for a reason of the plan
     0 values with no source and no reason of the plan
     0 values of pictures that nobody has read
     0 errors in the samples or the table
@@ -118,25 +110,21 @@ opened-by-control, table 24d54bcee22da6bb048268ddb8ffa9bfb5e6e6689e8214fba20f6c8
     11735 expected values compared with the picture that shows the same field, in 362 fields
   ok      opened-by-control: the pictures show what the rules say: 0 differ
   ok      opened-by-control: not compared only for the four reasons, and only fields without a column in an export: reason 1: 8980, reason 3: 379
-  ok      opened-by-control: the report names its build, and the fields that count as checked are those with two values that are all right: 449 fields count as checked, 511 do not
-    decoder and CPS differ: Channel: Band Width: another value, 1102 values in 3 samples, for example control-column-Band_Width-D
-    decoder and CPS differ: Channel: Talk Around(Simplex): another value, 1100 values in 2 samples, for example control-column-all-1
-    decoder and CPS differ: Channel: Optional Signal: another value, 550 values in 2 samples, for example control-column-all-1
-    decoder and CPS differ: Channel: Squelch Mode: another value, 330 values in 2 samples, for example control-column-all-1
-  ok      opened-by-control: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 1
+  ok      opened-by-control: the report names its build, and the fields that count as checked are those with two values that are all right: 453 fields count as checked, 507 do not
+  ok      opened-by-control: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 0
 
 Read by eye: 684 values, in 547 fields.
 
-== The open samples that were added later: tick, long and wanted3 ==
+== The open samples that were added later: tick, long, wanted3 and zonebox ==
 Where the check does not pass here, the decoder and the CPS differ. That is listed, and neither counted as a failure of this test nor taken into the check.
 
-added-tick/main, table 2d68042b3154261dcfb4efa6414c3fa84031d31e4f71a4f13abc79b88cf6815e
-    25 samples, 4 of them without a wrong value or an error
-    257147 values compared, 1626 wrong
-    95001 values of them told by a rule, not seen in a picture
-    2122 values unknown and not solved
-    23506 values not compared, for a reason of the plan
-    1362 values with no source and no reason of the plan
+added-tick/main, table 0eaa7c7febe9f2941e522e48e8585391a732eaabe2e263efae60134c9f55cf19
+    25 samples, 25 of them without a wrong value or an error
+    256551 values compared, 0 wrong
+    94388 values of them told by a rule, not seen in a picture
+    5018 values unknown and not solved
+    22856 values not compared, for a reason of the plan
+    1338 values with no source and no reason of the plan
     0 values of pictures that nobody has read
     0 errors in the samples or the table
     0 samples where the decoder has notes
@@ -144,23 +132,18 @@ added-tick/main, table 2d68042b3154261dcfb4efa6414c3fa84031d31e4f71a4f13abc79b88
     13280 expected values compared with the picture that shows the same field, in 178 fields
   ok      added-tick/main: the pictures show what the rules say: 0 differ
   ok      added-tick/main: not compared only for the four reasons, and only fields without a column in an export: reason 1: 4555, reason 3: 10
-  ok      added-tick/main: the report names its build, and the fields that count as checked are those with two values that are all right: 917 fields count as checked, 47 do not
-    no source: Channel: 2TONE Decode: the list that the box shows a line of is not known: 978 values in 12 samples
+  ok      added-tick/main: the report names its build, and the fields that count as checked are those with two values that are all right: 922 fields count as checked, 42 do not
+    no source: Channel: 2TONE Decode: the list that the box shows a line of is not known: 954 values in 12 samples
     no source: GPS Roaming: Radius: the Distance Unit is not known: 384 values in 12 samples
-    decoder and CPS differ: Channel: Optional Signal: another value, 472 values in 16 samples, for example tick-01-a
-    decoder and CPS differ: Channel: Band Width: another value, 464 values in 16 samples, for example tick-01-a
-    decoder and CPS differ: Channel: Talk Around(Simplex): another value, 394 values in 21 samples, for example tick-01-a
-    decoder and CPS differ: Channel: Squelch Mode: another value, 268 values in 16 samples, for example tick-01-a
-    decoder and CPS differ: Channel: Color Code: another value, 28 values in 16 samples, for example tick-01-a
-  ok      added-tick/main: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 1
+  ok      added-tick/main: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 0
 
-added-tick/second, table 0d1a4f9bc7d7e39ca6a9655480495bfa8fa6ee461e50c0ddb2f77bc89da948de
-    21 samples, 1 of them without a wrong value or an error
-    239457 values compared, 1625 wrong
-    90186 values of them told by a rule, not seen in a picture
-    1988 values unknown and not solved
-    23235 values not compared, for a reason of the plan
-    1362 values with no source and no reason of the plan
+added-tick/second, table 135b48df8d45433bd96ec618d5b3180ff625766676d1976f444175807350ec61
+    21 samples, 21 of them without a wrong value or an error
+    239220 values compared, 0 wrong
+    89933 values of them told by a rule, not seen in a picture
+    4420 values unknown and not solved
+    22689 values not compared, for a reason of the plan
+    1338 values with no source and no reason of the plan
     0 values of pictures that nobody has read
     0 errors in the samples or the table
     0 samples where the decoder has notes
@@ -168,23 +151,18 @@ added-tick/second, table 0d1a4f9bc7d7e39ca6a9655480495bfa8fa6ee461e50c0ddb2f77bc
     9295 expected values compared with the picture that shows the same field, in 178 fields
   ok      added-tick/second: the pictures show what the rules say: 0 differ
   ok      added-tick/second: not compared only for the four reasons, and only fields without a column in an export: reason 1: 4487, reason 3: 6
-  ok      added-tick/second: the report names its build, and the fields that count as checked are those with two values that are all right: 917 fields count as checked, 47 do not
-    no source: Channel: 2TONE Decode: the list that the box shows a line of is not known: 978 values in 12 samples
+  ok      added-tick/second: the report names its build, and the fields that count as checked are those with two values that are all right: 922 fields count as checked, 42 do not
+    no source: Channel: 2TONE Decode: the list that the box shows a line of is not known: 954 values in 12 samples
     no source: GPS Roaming: Radius: the Distance Unit is not known: 384 values in 12 samples
-    decoder and CPS differ: Channel: Optional Signal: another value, 472 values in 16 samples, for example tick-01-a
-    decoder and CPS differ: Channel: Band Width: another value, 464 values in 16 samples, for example tick-01-a
-    decoder and CPS differ: Channel: Talk Around(Simplex): another value, 393 values in 20 samples, for example tick-01-a
-    decoder and CPS differ: Channel: Squelch Mode: another value, 268 values in 16 samples, for example tick-01-a
-    decoder and CPS differ: Channel: Color Code: another value, 28 values in 16 samples, for example tick-01-a
-  ok      added-tick/second: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 1
+  ok      added-tick/second: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 0
 
-added-tick/control, table 721cd0e0b8ea5ccb6d9b49664df20a6f3195c2702218b1294dfa19ec5f76a385
-    21 samples, 1 of them without a wrong value or an error
-    239457 values compared, 1625 wrong
-    90186 values of them told by a rule, not seen in a picture
-    1988 values unknown and not solved
-    23235 values not compared, for a reason of the plan
-    1362 values with no source and no reason of the plan
+added-tick/control, table 9784a0c746a0dfd0652335781f111d52e62a983d8158c5b547d02bc5aa1420b3
+    21 samples, 21 of them without a wrong value or an error
+    239220 values compared, 0 wrong
+    89933 values of them told by a rule, not seen in a picture
+    4420 values unknown and not solved
+    22689 values not compared, for a reason of the plan
+    1338 values with no source and no reason of the plan
     0 values of pictures that nobody has read
     0 errors in the samples or the table
     0 samples where the decoder has notes
@@ -192,40 +170,34 @@ added-tick/control, table 721cd0e0b8ea5ccb6d9b49664df20a6f3195c2702218b1294dfa19
     9295 expected values compared with the picture that shows the same field, in 178 fields
   ok      added-tick/control: the pictures show what the rules say: 0 differ
   ok      added-tick/control: not compared only for the four reasons, and only fields without a column in an export: reason 1: 4487, reason 3: 6
-  ok      added-tick/control: the report names its build, and the fields that count as checked are those with two values that are all right: 917 fields count as checked, 47 do not
-    no source: Channel: 2TONE Decode: the list that the box shows a line of is not known: 978 values in 12 samples
+  ok      added-tick/control: the report names its build, and the fields that count as checked are those with two values that are all right: 922 fields count as checked, 42 do not
+    no source: Channel: 2TONE Decode: the list that the box shows a line of is not known: 954 values in 12 samples
     no source: GPS Roaming: Radius: the Distance Unit is not known: 384 values in 12 samples
-    decoder and CPS differ: Channel: Optional Signal: another value, 472 values in 16 samples, for example tick-01-a
-    decoder and CPS differ: Channel: Band Width: another value, 464 values in 16 samples, for example tick-01-a
-    decoder and CPS differ: Channel: Talk Around(Simplex): another value, 393 values in 20 samples, for example tick-01-a
-    decoder and CPS differ: Channel: Squelch Mode: another value, 268 values in 16 samples, for example tick-01-a
-    decoder and CPS differ: Channel: Color Code: another value, 28 values in 16 samples, for example tick-01-a
-  ok      added-tick/control: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 1
+  ok      added-tick/control: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 0
 
-added-long/main, table eb2b6a38a08868fdb81d614c5747be94ec3e18cc0a4fcf9a4a9186d32437380d
-    15 samples, 5 of them without a wrong value or an error
-    4912558 values compared, 10 wrong
-    2211476 values of them told by a rule, not seen in a picture
-    142 values unknown and not solved
-    230 values not compared, for a reason of the plan
+added-long/main, table 99ccc9c6f5cacaf65b6277f634db6d259fa4d3b9a9bc8b154f742d00b2ae2c4a
+    15 samples, 15 of them without a wrong value or an error
+    46070203 values compared, 0 wrong
+    20732938 values of them told by a rule, not seen in a picture
+    2285 values unknown and not solved
+    1964 values not compared, for a reason of the plan
     0 values with no source and no reason of the plan
     0 values of pictures that nobody has read
     0 errors in the samples or the table
-    5 samples where the decoder has notes
+    0 samples where the decoder has notes
   ok      added-long/main: no sample left out, no error in one, nothing to look at, every picture read
     306 expected values compared with the picture that shows the same field, in 9 fields
   ok      added-long/main: the pictures show what the rules say: 0 differ
   ok      added-long/main: not compared only for the four reasons, and only fields without a column in an export: reason 1: 95, reason 3: 14
-  ok      added-long/main: the report names its build, and the fields that count as checked are those with two values that are all right: 38 fields count as checked, 812 do not
-    decoder and CPS differ: file: refused by the decoder, 10 values in 10 samples, for example long-066007
-  ok      added-long/main: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 1
+  ok      added-long/main: the report names its build, and the fields that count as checked are those with two values that are all right: 264 fields count as checked, 675 do not
+  ok      added-long/main: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 0
 
-added-long/second, table 3ac575b798e9c1fe00793c11bc1120c3b8affa4762eb70b56482bb8db4e3a1ac
-    2 samples, 0 of them without a wrong value or an error
-    0 values compared, 2 wrong
-    0 values of them told by a rule, not seen in a picture
-    0 values unknown and not solved
-    0 values not compared, for a reason of the plan
+added-long/second, table 9667526695add3fdc94cf54c9ac03446cd6d0cd17d9f9f948bb69b911653270b
+    2 samples, 2 of them without a wrong value or an error
+    2804946 values compared, 0 wrong
+    1262420 values of them told by a rule, not seen in a picture
+    290 values unknown and not solved
+    40 values not compared, for a reason of the plan
     0 values with no source and no reason of the plan
     0 values of pictures that nobody has read
     0 errors in the samples or the table
@@ -234,16 +206,15 @@ added-long/second, table 3ac575b798e9c1fe00793c11bc1120c3b8affa4762eb70b56482bb8
     72 expected values compared with the picture that shows the same field, in 9 fields
   ok      added-long/second: the pictures show what the rules say: 0 differ
   ok      added-long/second: not compared only for the four reasons, and only fields without a column in an export: reason 1: 10, reason 3: 2
-  ok      added-long/second: the report names its build, and the fields that count as checked are those with two values that are all right: 0 fields count as checked, 1 do not
-    decoder and CPS differ: file: refused by the decoder, 2 values in 2 samples, for example long-070013
-  ok      added-long/second: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 1
+  ok      added-long/second: the report names its build, and the fields that count as checked are those with two values that are all right: 38 fields count as checked, 811 do not
+  ok      added-long/second: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 0
 
-added-long/control, table 15786b52dd008d53fa4ee5fa4a167d31fa3b312f0a5cb1287e1c18c8a3f844b7
-    2 samples, 0 of them without a wrong value or an error
-    0 values compared, 2 wrong
-    0 values of them told by a rule, not seen in a picture
-    0 values unknown and not solved
-    0 values not compared, for a reason of the plan
+added-long/control, table 9d26c76f9cdb220e2c5764e7af8b6ff01b5ec6f15509eedafe03aceccf520917
+    2 samples, 2 of them without a wrong value or an error
+    2804946 values compared, 0 wrong
+    1262420 values of them told by a rule, not seen in a picture
+    290 values unknown and not solved
+    40 values not compared, for a reason of the plan
     0 values with no source and no reason of the plan
     0 values of pictures that nobody has read
     0 errors in the samples or the table
@@ -252,16 +223,15 @@ added-long/control, table 15786b52dd008d53fa4ee5fa4a167d31fa3b312f0a5cb1287e1c18
     72 expected values compared with the picture that shows the same field, in 9 fields
   ok      added-long/control: the pictures show what the rules say: 0 differ
   ok      added-long/control: not compared only for the four reasons, and only fields without a column in an export: reason 1: 10, reason 3: 2
-  ok      added-long/control: the report names its build, and the fields that count as checked are those with two values that are all right: 0 fields count as checked, 1 do not
-    decoder and CPS differ: file: refused by the decoder, 2 values in 2 samples, for example long-070013
-  ok      added-long/control: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 1
+  ok      added-long/control: the report names its build, and the fields that count as checked are those with two values that are all right: 38 fields count as checked, 811 do not
+  ok      added-long/control: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 0
 
-added-wanted3/main, table 5c62490bc3bb4331973734b8516eb485c21394eaba6ae9e43cd7af034cf9559e
-    31 samples, 5 of them without a wrong value or an error
-    187375 values compared, 1112 wrong
-    31464 values of them told by a rule, not seen in a picture
-    1704 values unknown and not solved
-    1308 values not compared, for a reason of the plan
+added-wanted3/main, table ee667f472d65d55b01f0ea0137021c3d7cf7bd291d90428bb34bc077c350cb72
+    31 samples, 31 of them without a wrong value or an error
+    18193157 values compared, 0 wrong
+    8132314 values of them told by a rule, not seen in a picture
+    4952 values unknown and not solved
+    629 values not compared, for a reason of the plan
     0 values with no source and no reason of the plan
     0 values of pictures that nobody has read
     0 errors in the samples or the table
@@ -270,61 +240,60 @@ added-wanted3/main, table 5c62490bc3bb4331973734b8516eb485c21394eaba6ae9e43cd7af
     52498 expected values compared with the picture that shows the same field, in 88 fields
   ok      added-wanted3/main: the pictures show what the rules say: 0 differ
   ok      added-wanted3/main: not compared only for the four reasons, and only fields without a column in an export: reason 1: 519, reason 3: 3
-  ok      added-wanted3/main: the report names its build, and the fields that count as checked are those with two values that are all right: 142 fields count as checked, 748 do not
-    decoder and CPS differ: Channel: Band Width: another value, 440 values in 11 samples, for example wanted3-02-ad25-plain
-    decoder and CPS differ: Channel: Optional Signal: another value, 420 values in 14 samples, for example wanted3-02-ad12-both
-    decoder and CPS differ: Channel: Squelch Mode: another value, 154 values in 16 samples, for example wanted3-02-ad12-both
-    decoder and CPS differ: Channel: Talk Around(Simplex): another value, 87 values in 8 samples, for example wanted3-02-ad12-random
-    decoder and CPS differ: Channel: Color Code: another value, 8 values in 6 samples, for example wanted3-02-ad12-random
-    decoder and CPS differ: file: refused by the decoder, 3 values in 3 samples, for example wanted3-01-a
-  ok      added-wanted3/main: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 1
+  ok      added-wanted3/main: the report names its build, and the fields that count as checked are those with two values that are all right: 180 fields count as checked, 731 do not
+  ok      added-wanted3/main: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 0
+
+added-zonebox/main, table 6eb27c7fe1620b34091e6733ac090c930968d8275481faa1354e6cb844b96acc
+    2 samples, 2 of them without a wrong value or an error
+    5810 values compared, 0 wrong
+    2434 values of them told by a rule, not seen in a picture
+    288 values unknown and not solved
+    950 values not compared, for a reason of the plan
+    0 values with no source and no reason of the plan
+    0 values of pictures that nobody has read
+    0 errors in the samples or the table
+    0 samples where the decoder has notes
+  ok      added-zonebox/main: no sample left out, no error in one, nothing to look at, every picture read
+    0 expected values compared with the picture that shows the same field, in 0 fields
+  ok      added-zonebox/main: the pictures show what the rules say: 0 differ
+  ok      added-zonebox/main: not compared only for the four reasons, and only fields without a column in an export: reason 1: 664
+  ok      added-zonebox/main: the report names its build, and the fields that count as checked are those with two values that are all right: 43 fields count as checked, 805 do not
+  ok      added-zonebox/main: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 0
 
 
 == The rehearsal of the third set, as the third set: every value with a second reading ==
 The second reading is made here from what the script reads, so it tests the way and not the reading. Where the check does not pass here, the decoder and the CPS differ. That is listed, and neither counted as a failure of this test nor taken into the check.
 
-added-rehearsal3/main, table 0c13f9a9d6a49e8fd5f92ed2c991ca2a82aa9443244adf5330e8ff0afda48ad2
-    6 samples, 0 of them without a wrong value or an error
-    805254 values compared, 799 wrong
-    354071 values of them told by a rule, not seen in a picture
-    771 values unknown and not solved
-    7475 values not compared, for a reason of the plan
-    38 values with no source and no reason of the plan
+added-rehearsal3/main, table b8b4c72a797001d1c393161b915f238ce0bc162337ac175545c355fbf9549958
+    6 samples, 6 of them without a wrong value or an error
+    3018289 values compared, 0 wrong
+    1348724 values of them told by a rule, not seen in a picture
+    1541 values unknown and not solved
+    8148 values not compared, for a reason of the plan
+    0 values with no source and no reason of the plan
     0 values of pictures that nobody has read
     0 values of pictures that were read only once
     0 errors in the samples or the table
-    1 samples where the decoder has notes
-  ok      added-rehearsal3/main without a second reading: exit code 4, no error, and the form for the second reader has every value and gives none: 11566 values
+    0 samples where the decoder has notes
+  ok      added-rehearsal3/main without a second reading: exit code 4, no error, and the form for the second reader has every value and gives none: 11710 values
   ok      the window Optional Setting as it was opened is asked for too, in every such picture: 378 values in 42 pictures
   ok      added-rehearsal3/main: no sample left out, no error in one, nothing to look at, every picture read
-    7439 expected values compared with the picture that shows the same field, in 244 fields
+    7455 expected values compared with the picture that shows the same field, in 244 fields
   ok      added-rehearsal3/main: the pictures show what the rules say: 0 differ
   ok      added-rehearsal3/main: not compared only for the four reasons, and only fields without a column in an export: reason 1: 86, reason 3: 1
-  ok      added-rehearsal3/main: the report names its build, and the fields that count as checked are those with two values that are all right: 898 fields count as checked, 67 do not
-    no source: 2Tone decode: 1st Tone Frequency[Hz]: a line that was set, and that no picture that counts shows: 7 values in 3 samples
-    no source: 2Tone decode: 2nd Tone Frequency[Hz]: a line that was set, and that no picture that counts shows: 7 values in 3 samples
-    no source: 2Tone decode: Name: a line that was set, and that no picture that counts shows: 7 values in 3 samples
-    no source: 2Tone decode: Response: a line that was set, and that no picture that counts shows: 7 values in 3 samples
-    no source: 2Tone decode: number of records: a line that was set, and that no picture that counts shows: 3 values in 3 samples
-    no source: 2Tone decode: place: a line that was set, and that no picture that counts shows: 7 values in 3 samples
-    decoder and CPS differ: Channel: Band Width: another value, 248 values in 5 samples, for example rehearsal3-edited-01
-    decoder and CPS differ: Channel: Optional Signal: another value, 224 values in 5 samples, for example rehearsal3-edited-01
-    decoder and CPS differ: Channel: Talk Around(Simplex): another value, 170 values in 5 samples, for example rehearsal3-edited-01
-    decoder and CPS differ: Channel: Squelch Mode: another value, 135 values in 5 samples, for example rehearsal3-edited-01
-    decoder and CPS differ: Channel: Color Code: another value, 21 values in 4 samples, for example rehearsal3-edited-01
-    decoder and CPS differ: file: refused by the decoder, 1 values in 1 samples, for example rehearsal3-long-01
-  ok      added-rehearsal3/main: exit code and last line of the report say the same, and it is "passed" only without a difference and without a value that has no source: exit code 1
+  ok      added-rehearsal3/main: the report names its build, and the fields that count as checked are those with two values that are all right: 904 fields count as checked, 60 do not
+  ok      added-rehearsal3/main: exit code and last line of the report say the same, and it is "passed" only without a difference and without a value that has no source: exit code 0
 
 
 == The first set of held-back samples, by the procedure for held-back samples ==
 Every build by itself, without --open, with --count, the baselines not counted, every value read by eye given as both readings. Where the check does not pass here, the decoder and the CPS differ. That is listed, and neither counted as a failure of this test nor taken into the check.
 
-first-set/main, table 57bb4f4b83eb9104b9e075774bb8cd50d0dbc503d5f26f1a742c441d70f7c347
-    36 samples, 0 of them without a wrong value or an error
-    665465 values compared, 5819 wrong
-    265468 values of them told by a rule, not seen in a picture
-    5715 values unknown and not solved
-    63498 values not compared, for a reason of the plan
+first-set/main, table 2fc4e4bf5918fff0d90c1f560edc77431eb326c3c87417c4c12682d547d3c2b8
+    36 samples, 35 of them without a wrong value or an error
+    668045 values compared, 1 wrong
+    268048 values of them told by a rule, not seen in a picture
+    9889 values unknown and not solved
+    62562 values not compared, for a reason of the plan
     0 values with no source and no reason of the plan
     0 values of pictures that nobody has read
     0 errors in the samples or the table
@@ -334,20 +303,16 @@ first-set/main, table 57bb4f4b83eb9104b9e075774bb8cd50d0dbc503d5f26f1a742c441d70
     14411 expected values compared with the picture that shows the same field, in 181 fields
   ok      first-set/main: the pictures show what the rules say, but for the one taken after Tab: 1 differ
   ok      first-set/main: not compared only for the four reasons, and only fields without a column in an export: reason 1: 382, reason 3: 1
-  ok      first-set/main: the report names its build, and the fields that count as checked are those with two values that are all right: 938 fields count as checked, 25 do not
-    decoder and CPS differ: Channel: Band Width: another value, 1779 values in 36 samples, for example edited-01
-    decoder and CPS differ: Channel: Optional Signal: another value, 1708 values in 36 samples, for example edited-01
-    decoder and CPS differ: Channel: Talk Around(Simplex): another value, 1192 values in 36 samples, for example edited-01
-    decoder and CPS differ: Channel: Squelch Mode: another value, 990 values in 36 samples, for example edited-01
-    decoder and CPS differ: Channel: Color Code: another value, 150 values in 35 samples, for example edited-01
+  ok      first-set/main: the report names its build, and the fields that count as checked are those with two values that are all right: 942 fields count as checked, 21 do not
+    decoder and CPS differ: Channel: Talk Around(Simplex): another value, 1 values in 1 samples, for example random-13
   ok      first-set/main: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 1
 
-first-set/second, table 892280539306e51e69779d69f283107d5aaad7d88fef1b7223c53b740c56bbff
-    12 samples, 0 of them without a wrong value or an error
-    206118 values compared, 1697 wrong
-    82948 values of them told by a rule, not seen in a picture
-    1773 values unknown and not solved
-    19312 values not compared, for a reason of the plan
+first-set/second, table a7c5a74f1d268e2a25f2a97e9414881b87f7e018bbd15d4f15821146ac230c76
+    12 samples, 12 of them without a wrong value or an error
+    206735 values compared, 0 wrong
+    83565 values of them told by a rule, not seen in a picture
+    3165 values unknown and not solved
+    19000 values not compared, for a reason of the plan
     0 values with no source and no reason of the plan
     0 values of pictures that nobody has read
     0 errors in the samples or the table
@@ -357,20 +322,15 @@ first-set/second, table 892280539306e51e69779d69f283107d5aaad7d88fef1b7223c53b74
     4004 expected values compared with the picture that shows the same field, in 178 fields
   ok      first-set/second: the pictures show what the rules say: 0 differ
   ok      first-set/second: not compared only for the four reasons, and only fields without a column in an export: reason 1: 177, reason 3: 1
-  ok      first-set/second: the report names its build, and the fields that count as checked are those with two values that are all right: 931 fields count as checked, 32 do not
-    decoder and CPS differ: Channel: Band Width: another value, 530 values in 12 samples, for example edited-02
-    decoder and CPS differ: Channel: Optional Signal: another value, 502 values in 12 samples, for example edited-02
-    decoder and CPS differ: Channel: Talk Around(Simplex): another value, 335 values in 12 samples, for example edited-02
-    decoder and CPS differ: Channel: Squelch Mode: another value, 278 values in 12 samples, for example edited-02
-    decoder and CPS differ: Channel: Color Code: another value, 52 values in 12 samples, for example edited-02
-  ok      first-set/second: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 1
+  ok      first-set/second: the report names its build, and the fields that count as checked are those with two values that are all right: 936 fields count as checked, 27 do not
+  ok      first-set/second: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 0
 
-first-set/control, table 710c3dd7d18dbda43897001baa98c790b0052bdfb709ad790562551cab636842
-    12 samples, 0 of them without a wrong value or an error
-    206118 values compared, 1697 wrong
-    82948 values of them told by a rule, not seen in a picture
-    1773 values unknown and not solved
-    19312 values not compared, for a reason of the plan
+first-set/control, table eb9a2337d50675d4603dfb27148ef88c8ebb12812fcac6d7bfce118bb2ad8a43
+    12 samples, 12 of them without a wrong value or an error
+    206735 values compared, 0 wrong
+    83565 values of them told by a rule, not seen in a picture
+    3165 values unknown and not solved
+    19000 values not compared, for a reason of the plan
     0 values with no source and no reason of the plan
     0 values of pictures that nobody has read
     0 errors in the samples or the table
@@ -380,13 +340,8 @@ first-set/control, table 710c3dd7d18dbda43897001baa98c790b0052bdfb709ad790562551
     4004 expected values compared with the picture that shows the same field, in 178 fields
   ok      first-set/control: the pictures show what the rules say: 0 differ
   ok      first-set/control: not compared only for the four reasons, and only fields without a column in an export: reason 1: 177, reason 3: 1
-  ok      first-set/control: the report names its build, and the fields that count as checked are those with two values that are all right: 931 fields count as checked, 32 do not
-    decoder and CPS differ: Channel: Band Width: another value, 530 values in 12 samples, for example edited-02
-    decoder and CPS differ: Channel: Optional Signal: another value, 502 values in 12 samples, for example edited-02
-    decoder and CPS differ: Channel: Talk Around(Simplex): another value, 335 values in 12 samples, for example edited-02
-    decoder and CPS differ: Channel: Squelch Mode: another value, 278 values in 12 samples, for example edited-02
-    decoder and CPS differ: Channel: Color Code: another value, 52 values in 12 samples, for example edited-02
-  ok      first-set/control: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 1
+  ok      first-set/control: the report names its build, and the fields that count as checked are those with two values that are all right: 936 fields count as checked, 27 do not
+  ok      first-set/control: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 0
 
 Read by eye: 3 values, in 1 fields.
 
@@ -396,9 +351,8 @@ Read by eye: 3 values, in 1 fields.
   ok      2 pictures say something else than a rule: just the two that were taken after two presses of Tab
 
 == The check passes when everything is right ==
-Sample wanted-08-b. For this and the next parts, 55 values of its table that are known to differ were set to what the decoder says.
+Sample wanted-08-b. For this and the next parts, 0 values of its table that are known to differ were set to what the decoder says.
   ok      passed, exit code 0
-  ok      with the known differences: not passed, exit code 1
   ok      the report has none of 66 names and keys of the sample
 
 == One value of that table altered ==
@@ -431,7 +385,7 @@ Each time the exit code has to be 1, and the altered value among those named as 
 
 == The table of another sample ==
   ok      file of wanted-08-b, table of cell-friends-8: the file is not the one of the record
-  ok      the same, SHA-256 of the file not looked at: 1792 wrong
+  ok      the same, SHA-256 of the file not looked at: 1778 wrong
 
 == Damaged files (the table without the SHA-256 of the file, so that the decoder has to notice) ==
   ok      cut off in the middle: refused by the decoder
@@ -493,8 +447,8 @@ Each time the exit code has to be 1, and the altered value among those named as 
 == Copies with one byte changed ==
   ok      cell-friends-8 has the file of the baseline
   200 copies of the baseline "filled" (the file of cell-friends-8, which is the same), 22872 bytes
-       4 the decoder refuses the file
-     194 the check finds at least one other value
+       5 the decoder refuses the file
+     193 the check finds at least one other value
        0 the decoder gives another value, but it is one that is not compared
        2 nothing changes, and the layout names the place as unknown or without a value (1.0 %)
               1 meaning unknown
@@ -651,23 +605,18 @@ The second reading is made here from what the script reads, and then altered: on
   ok      a text that looks like a mark has a backslash in front, and is read as the text
 
 == Talk Around(Simplex), by the table of the third plan ==
-  ok      added-tick-main: every box is expected as that table says, and those without a picture are listed as told by this rule: seen Off/Off: 23, seen Off/On: 7, seen On/Off: 198, seen On/On: 14, told Off/Off: 347, told Off/On: 284, told On/Off: 404, told On/On: 380
-  ok      added-tick-second: every box is expected as that table says, and those without a picture are listed as told by this rule: seen Off/Off: 23, seen Off/On: 7, seen On/Off: 123, seen On/On: 13, told Off/Off: 339, told Off/On: 284, told On/Off: 397, told On/On: 380
-  ok      added-tick-control: every box is expected as that table says, and those without a picture are listed as told by this rule: seen Off/Off: 23, seen Off/On: 7, seen On/Off: 123, seen On/On: 13, told Off/Off: 339, told Off/On: 284, told On/Off: 397, told On/On: 380
-  ok      added-wanted3-main: every box is expected as that table says, and those without a picture are listed as told by this rule: seen Off/Off: 557, seen Off/On: 395, seen On/Off: 81, seen On/On: 87, told Off/Off: 68
+  ok      added-tick-main: every box is expected as that table says, and those without a picture are listed as told by this rule; for Channel VFO A and B nothing is: VFO A/B: 50, seen Off/Off: 23, seen Off/On: 7, seen On/Off: 198, seen On/On: 14, told Off/Off: 297, told Off/On: 284, told On/Off: 404, told On/On: 380
+  ok      added-tick-second: every box is expected as that table says, and those without a picture are listed as told by this rule; for Channel VFO A and B nothing is: VFO A/B: 42, seen Off/Off: 23, seen Off/On: 7, seen On/Off: 123, seen On/On: 13, told Off/Off: 297, told Off/On: 284, told On/Off: 397, told On/On: 380
+  ok      added-tick-control: every box is expected as that table says, and those without a picture are listed as told by this rule; for Channel VFO A and B nothing is: VFO A/B: 42, seen Off/Off: 23, seen Off/On: 7, seen On/Off: 123, seen On/On: 13, told Off/Off: 297, told Off/On: 284, told On/Off: 397, told On/On: 380
+  ok      added-wanted3-main: every box is expected as that table says, and those without a picture are listed as told by this rule; for Channel VFO A and B nothing is: VFO A/B: 62, seen Off/Off: 557, seen Off/On: 395, seen On/Off: 81, seen On/On: 87, told Off/Off: 6
   ok      all four pairs of cells have pictures
 
 == Records that were copied and inserted ==
   ok      8 samples: every cell is expected as the export has it
   ok      channels without a contact are among them, and that is expected: 7 channels in 2 samples
   ok      one of them was opened again, wanted-08-e, line 2: its button is empty in the picture
-  No open sample has a channel that lost its contact because another one was inserted in front of it; the notes on the second set tell of it.
+  Channels that lost their contact because another one was inserted in front of it are in the rehearsal, see there.
   ok      the button beside Contact in the window shows what the export has, or nothing: 667 pictures of the main build
-    decoder and CPS differ: Channel: Band Width: another value
-    decoder and CPS differ: Channel: Color Code: another value
-    decoder and CPS differ: Channel: Optional Signal: another value
-    decoder and CPS differ: Channel: Squelch Mode: another value
-    decoder and CPS differ: Channel: Talk Around(Simplex): another value
 
 == One bad sample among good ones ==
   ok      three samples and a decoder without a mistake: passed
@@ -686,7 +635,7 @@ The second reading is made here from what the script reads, and then altered: on
   ok      a value with no source in an open sample from before the third plan: passed, as the first plan says, and it is listed with its number: exit code 0
   ok      the same in a sample that has to meet the third plan: not passed: exit code 1
   ok      a table that does not say how often its pictures were read is refused
-  ok      a value of a Channel VFO that a rule tells does not help a field to its two different values, and is counted by itself
+  ok      a value of the window of a Channel VFO does not help a field to its two different values
   ok      the record of one is no JSON: the table is made with the two others, exit code 3
   ok      and the check with that table: not passed, two of three samples without an error
   ok      a process of the table ends in the middle of its work: only that sample is without a result
@@ -695,8 +644,8 @@ The second reading is made here from what the script reads, and then altered: on
 == Long lists ==
 The decoder of the bundle does not know all of them. So the answer without a mistake, made from the table, is given for each file; the check gets it as it gets every other one.
   ok      added-long-main: 15 long lists, every line and every cell of the export is in the table: lines without a contact in long-070013-edited
-  ok      added-long-main: the check passes with the right answers, 46072093 values compared, 0 wrong
-    230 seconds; the largest process of this test so far had 1173 MB, so the check and the decoder have less than 2546 MB together
+  ok      added-long-main: the check passes with the right answers, 46070743 values compared, 0 wrong
+    331 seconds; the largest process of this test so far had 888 MB, so the check and the decoder have less than 1976 MB together
   ok      less than 6 GB
   ok      one digit of one DMR ID changed in the last thousand lines of a long list (long-070013-edited): not passed, and that line is named: exit code 1, 2 wrong values
   ok      one digit of one DMR ID changed in the last thousand lines of a long list (long-100003-filled): not passed, and that line is named: exit code 1, 2 wrong values
@@ -705,8 +654,8 @@ The decoder of the bundle does not know all of them. So the answer without a mis
   ok      the last line of a long list missing (long-070013-edited): not passed: 2 wrong values
   ok      two lines in the middle exchanged (long-070013-edited): not passed: 32 wrong values
   ok      added-wanted3-main: 3 long lists, every line and every cell of the export is in the table: lines without a contact in wanted3-01-c
-  ok      added-wanted3-main: the check passes with the right answers, 18197287 values compared, 0 wrong
-    90 seconds; the largest process of this test so far had 1185 MB, so the check and the decoder have less than 2570 MB together
+  ok      added-wanted3-main: the check passes with the right answers, 18194497 values compared, 0 wrong
+    126 seconds; the largest process of this test so far had 913 MB, so the check and the decoder have less than 2027 MB together
   ok      less than 6 GB
   ok      friends in far lines of long lists, read from their pictures: 25 friends in 3 samples, up to line 500000
   ok      one box of Talk Around(Simplex) turned over in a channel with Reverse On (wanted3-02-ad12-both, line 1): not passed, and that box is named: exit code 1, before 0
@@ -751,15 +700,58 @@ The decoder of the bundle does not know all of them. So the answer without a mis
   ok      exactly these two: met
   ok      15 others, each with something more, less or else: not met
 
+== The windows of Channel VFO A and B ==
+No open sample has a picture of one. These are pictures of other channels of a sample of the rehearsal, with the name in the title, put together from letters of other titles.
+  ok      in all pictures of channels of the rehearsal the title has no name, but a number: 131 pictures
+  ok      each drawing of a letter has the shape of that letter, and of no other: 26 drawings []
+  ok      each drawing of the letters fits those of the same letter from other places: V 0.48, F 0.26, O 0.28, A 0.31, B 0.17
+  ok      both names are read rightly from letters of different titles, none of which is in the data, up to a dot nearer or further apart: 16 titles []
+  ok      11 other or damaged titles: none is taken for one of the two names
+  ok      first pictures of lines 4001 and 4002, without a second reading: exit code 4, no error, and the form has every place of the two windows, as of other channels: 116 places
+  ok      with a second reading: the table is finished, and what the two windows show is expected there: 58 and 58 fields
+  ok      the names put together from other letters, at other places: the same
+  ok      the decoder says "unknown" for every field of the two windows: passed, and all of them are listed as unknown: 116 values
+  ok      it gives what the pictures show: passed
+  ok      it gives another frequency for line 4001: that value is wrong, and no other
+  ok      it gives another tick for line 4002: the same
+  ok      it says "unknown" for a field of line 3: wrong, since the condition is not met there
+  ok      another cell of the export in line 4001: wrong, with and without a picture
+  ok      the layout names the condition for every field of the two windows, and for no other: 58 fields
+  ok      "unknown" with a layout that does not name the condition: every such value is wrong
+  ok      without a picture of them: "unknown" passes
+  ok      without a picture of them, and the decoder gives values: not wrong, but without a source, and not passed
+  ok      the picture of line 4001 has VFO B in its title: an error of the sample, exit code 3: [('rehearsal3-random-02', 'rehearsal3-random-02-first-151', 'the title has VFO B, and the record says line 4001')]
+  ok      then the check does not pass, also with "unknown"
+  ok      the two names exchanged, in the pictures and in the record: errors
+  ok      the record has the title of VFO A for line 4002: an error
+  ok      the record has the number 4001 in the title: an error
+  ok      the picture of line 4001 has a number in its title: an error
+  ok      the name in the picture is not clear: an error
+  ok      the picture of another channel has the name of a VFO: an error
+
+== MEM Zone(B) without a zone on line 1 ==
+  ok      "unknown" is accepted for a chosen zone that is missing between two others or behind the last, and in no other case
+  ok      zonebox-1: both boxes are expected as the first picture shows them, with the first zone, which is not on line 1
+  ok      zonebox-1: passed
+  ok      zonebox-1, with the second zone expected in MEM Zone(B): that box is wrong, and nothing else
+  ok      zonebox-1, and the decoder says "unknown" there: wrong
+  ok      zonebox-2: both boxes are expected as the first picture shows them, with the first zone, which is not on line 1
+  ok      zonebox-2: passed
+  ok      zonebox-2, with the second zone expected in MEM Zone(B): that box is wrong, and nothing else
+  ok      zonebox-2, and the decoder says "unknown" there: wrong
+
 == The rehearsal of the third set ==
 With the answer that has no mistake, made from the table:
   ok      no value is wrong, but it is not passed: some values have no source and none of the four reasons
-  ok      these are the lines of 2Tone, Decode that were set and that no first picture shows, and every All Call behind a missing line without a picture; nothing else: 7 lines in 3 samples, and 1 contact
+  ok      these are the lines of 2Tone, Decode that were set and that no first picture shows, and every All Call behind a missing line without a picture; nothing else: 0 lines in 0 samples, and 1 contact
+  ok      rehearsal3-edited-01, in which every value has a source or one of the four reasons: passed
   ok      rehearsal3-edited-02, in which every value has a source or one of the four reasons: passed
   ok      rehearsal3-long-01, in which every value has a source or one of the four reasons: passed
+  ok      rehearsal3-random-01, in which every value has a source or one of the four reasons: passed
+  ok      rehearsal3-random-02, in which every value has a source or one of the four reasons: passed
   The three tables that the third plan adds, from the rehearsal:
-  ok      one box of Talk Around(Simplex) turned over in a channel with Reverse On (rehearsal3-edited-02, line 116): not passed, and that box is named: exit code 1, before 0
-  ok      one box of Talk Around(Simplex) turned over in a channel with Reverse Off (rehearsal3-edited-02, line 2965): not passed, and that box is named: exit code 1, before 0
+  ok      one box of Talk Around(Simplex) turned over in a channel with Reverse On (rehearsal3-edited-01, line 1071): not passed, and that box is named: exit code 1, before 0
+  ok      one box of Talk Around(Simplex) turned over in a channel with Reverse Off (rehearsal3-edited-01, line 3122): not passed, and that box is named: exit code 1, before 0
   ok      there was a channel of both kinds
   ok      one digit of one DMR ID changed in the last thousand lines of a long list (rehearsal3-long-01): not passed, and that line is named: exit code 1, 2 wrong values
   ok      one digit of one DMR ID changed in the last thousand lines of a long list (rehearsal3-long-02): not passed, and that line is named: exit code 1, 2 wrong values
@@ -770,12 +762,12 @@ With the answer that has no mistake, made from the table:
   ok      one digit of the DMR ID of a friend changed (rehearsal3-long-01): not passed
   ok      one digit of the DMR ID of a friend changed (rehearsal3-long-02): not passed
   ok      channels that lost their contact through an inserted one: expected without it, as the export has them: 204 channels, 38 of them opened again
-  ok      one of them with a contact (rehearsal3-edited-02, line 2): not passed, and that cell is named
-  ok      the lines of a list with gaps numbered without gaps (rehearsal3-edited-02): not passed
-  ok      rehearsal3-random-02, with 58 values that are known to differ set to what the decoder says: nothing is wrong any more
+  ok      one of them with a contact (rehearsal3-edited-01, line 2): not passed, and that cell is named
+  ok      the lines of a list with gaps numbered without gaps (rehearsal3-edited-01): not passed
+  ok      rehearsal3-random-02, with 0 values that are known to differ set to what the decoder says: nothing is wrong any more, and it passes: 0 fields
   ok      one value of that table altered, 25 kinds: each time the altered value is among those named as wrong
   ok      the table of another sample: not passed: the file is not the one of the record
-  ok      the same, SHA-256 of the file not looked at: 3322 wrong
+  ok      the same, SHA-256 of the file not looked at: 3313 wrong
   ok      a damaged file, cut off in the middle: not passed
   ok      a damaged file, cut off by one byte: not passed
   ok      a damaged file, empty: not passed
@@ -786,25 +778,25 @@ With the answer that has no mistake, made from the table:
 == Conditions for "unknown" that need more than the cells of one line ==
   ok      two factors give another number of feet for 88 numbers of metres up to 30000, and of metres for 189 numbers of feet up to 9999, as the layout says
   ok      the feet that were typed are known only if they were typed as feet: [123, None, 1000, None, None]
-  ok      "unknown" for Call Type of an All Call behind a missing line (edited-02): accepted: exit code 1
-  ok      "unknown" for its TG/DMR ID (edited-02): accepted: exit code 1
+  ok      "unknown" for Call Type of an All Call behind a missing line (edited-02): accepted: exit code 0
+  ok      "unknown" for its TG/DMR ID (edited-02): accepted: exit code 0
   ok      "unknown" for Call Type of an All Call, no line missing in front (random-05): a wrong value: exit code 1
   ok      "unknown" for its TG/DMR ID, no line missing in front (random-05): a wrong value: exit code 1
   ok      "unknown" for Call Type of another contact behind the missing line (edited-02): a wrong value: exit code 1
-  ok      "unknown" for Radius in feet, the factors give two numbers (random-15): accepted: exit code 1
+  ok      "unknown" for Radius in feet, the factors give two numbers (random-15): accepted: exit code 0
   ok      "unknown" for Radius in feet, they give the same number (random-15): a wrong value: exit code 1
   ok      "unknown" for Radius in metres (random-15): a wrong value: exit code 1
   ok      "unknown" for Radius, and the unit is not known (random-15): a wrong value: exit code 1
   ok      "unknown" for altitude in metres, typed in metres (random-15): a wrong value: exit code 1
-  ok      "unknown" for altitude in metres, 625 feet typed before (random-15): accepted: exit code 1
-  ok      "unknown" for altitude in metres, 812 feet typed before (random-15): accepted: exit code 1
+  ok      "unknown" for altitude in metres, 625 feet typed before (random-15): accepted: exit code 0
+  ok      "unknown" for altitude in metres, 812 feet typed before (random-15): accepted: exit code 0
   ok      "unknown" for altitude in metres, 1000 feet typed before (random-15): a wrong value: exit code 1
   ok      "unknown" for altitude in feet, 625 typed (random-15): a wrong value: exit code 1
   ok      "unknown" for frequency of an AM Air line, four decimals in the window (random-15): a wrong value: exit code 1
   ok      "unknown" for the same, a fifth decimal in the window (random-15): accepted: exit code 1
 
 == Files and folders that are not as they should be ==
-  ok      the check of this one sample, strict: it ends, and has a report: 72 wrong values
+  ok      the check of this one sample, strict: it ends, and has a report: 0 wrong values
   ok      the two baselines beside the samples: the same result as without
   ok      another kind of file beside them: the same result as without
   ok      an .rdt file that the table does not name: nothing is decoded, no report, exit code 2
@@ -853,10 +845,10 @@ With the answer that has no mistake, made from the table:
   ok      no export of any list: the table is made, and the check ends with "not passed" without another wrong value: 42 values for people, 24 errors of the sample
   ok      the export of Zone is cut off: the table is made, and the check ends with "not passed" without another wrong value: 2 values for people, 2 errors of the sample
   ok      the file of the export of Zone is empty: the table is made, and the check ends with "not passed" without another wrong value: 2 values for people, 2 errors of the sample
-  ok      no line in the exports of Zone, DTMFEncode and RoamingChannel: the table is made, and the check ends with "not passed": 161 more wrong values, as Other: Priority Zone A; 2 values for people, 0 errors of the sample
+  ok      no line in the exports of Zone, DTMFEncode and RoamingChannel: the table is made, and the check ends with "not passed": 159 more wrong values, as Other: Priority Zone A; 2 values for people, 0 errors of the sample
   ok      no line in any export: the table is made, and the check ends with "not passed": 499 more wrong values, as AM/FM: AM Work Channel; 42 values for people, 0 errors of the sample
   ok      windows were opened whose lines are gone: the table is made, and the check ends with "not passed": 20 more wrong values, as APRS: Report Channel 8; 0 values for people, 0 errors of the sample
-  ok      the record has no texts, no "same" and no "other": the table is made, and the check ends with "not passed" without another wrong value: 0 values for people, 0 errors of the sample
+  ok      the record has no texts, no "same" and no "other": the table is made, and the check ends as with the texts without another wrong value: 0 values for people, 0 errors of the sample
   ok      the record names a window that no open sample has: the table is made, and the check ends with "not passed" without another wrong value: 0 values for people, 1 errors of the sample
   ok      the record names no window that was opened again: the table is made, and the check ends with "not passed" without another wrong value: 0 values for people, 13 errors of the sample
   ok      no picture at all: the table is made, and the check ends with "not passed" without another wrong value: 0 values for people, 92 errors of the sample
@@ -865,9 +857,21 @@ With the answer that has no mistake, made from the table:
   ok      60 of them: none stops the script
 
 == Conditions for "unknown" that the export has to show ==
-  ok      13 lines that meet a condition are accepted, and none with one of its cells changed
-  ok      every condition of this kind in the layout is reached (7)
+  ok      73 lines that meet a condition are accepted, and none with one of its cells changed
+  ok      every condition of this kind in the layout is reached (14)
   ok      an ordinary line meets none
+  ok      settings that pictures have together meet none: []
+
+== Every condition of the layout by itself ==
+  ok      every condition of the layout is one that the check knows
+  ok      97 conditions are accepted with what shows them, and refused without a part of it
+  ok      Channel: AES Digital Encryption: "unknown" is accepted if the picture shows a line without a number, and not otherwise
+  ok      Channel: ARC4 Encryption Code: "unknown" is accepted if the picture shows a line without a number, and not otherwise
+  ok      5 conditions of single boxes: the same
+  ok      the cells of the export that name a line which is gone, Hot Key and AM Air: the same
+  ok      every condition that something can show is reached here or by the cells of one line, but Friend List, which is tested below (124)
+  ok      the 438 conditions about something that only the file has are met by nothing: []
+  ok      a condition with other words, however few, is not met
   ok      a condition that the check cannot read is not met
 
 == Where a rule and a picture differ, in the way the held-back samples are done ==
@@ -892,23 +896,9 @@ With the answer that has no mistake, made from the table:
 
 == The condition for the third set (departures, section 25) ==
 Only two values may be wrong in all open samples, both Talk Around(Simplex): line 1 of random-13 (first-set, main, picture random-13-30), and line 3 of wanted-08-alias (main, picture wanted-08-alias-37). The rehearsal has to pass without any exception. This is about the decoder named above, not about the check.
-    main: 3456 other wrong values in 11 samples
-    opened-by-second: 3082 other wrong values in 3 samples
-    opened-by-control: 3082 other wrong values in 3 samples
-    added-tick-main: 1626 other wrong values in 21 samples
-    added-tick-second: 1625 other wrong values in 20 samples
-    added-tick-control: 1625 other wrong values in 20 samples
-    added-long-main: 10 other wrong values in 10 samples
-    added-long-second: 2 other wrong values in 2 samples
-    added-long-control: 2 other wrong values in 2 samples
-    added-wanted3-main: 1112 other wrong values in 26 samples
-    first-set-main: 5818 other wrong values in 36 samples
-    first-set-second: 1697 other wrong values in 12 samples
-    first-set-control: 1697 other wrong values in 12 samples
-    added-rehearsal3-main: 799 other wrong values in 6 samples
-    The two values and no other are wrong: NO
-    The rehearsal passes: NO
-    The condition is NOT MET.
+    The two values and no other are wrong: YES
+    The rehearsal passes: YES
+    The condition is met.
 
-Sets on which the check does not pass, because the decoder and the CPS differ: main, opened-by-second, opened-by-control, added-rehearsal3/main, added-tick/main, added-tick/second, added-tick/control, added-long/main, added-long/second, added-long/control, added-wanted3/main, first-set/main, first-set/second, first-set/control
+Sets on which the check does not pass, because the decoder and the CPS differ: main, first-set/main
 0 tests failed

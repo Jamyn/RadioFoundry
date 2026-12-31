@@ -73,7 +73,7 @@ import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LETTERS = os.path.join(HERE, 'anytone-rdt-d578uv-expect-letters.json')
-VERSION = 5
+VERSION = 6
 
 
 # ---------------------------------------------------------------- pictures
@@ -1823,6 +1823,12 @@ class Named:
         self.decode, self.hidden = decode, hidden  # lines of the table 2Tone decode, or None; those of which nothing is known
         self.zones, self.sms, self.state = texts('Zone'), texts('PrefabricatedSMS'), texts('HotKey_State')
         self.channels = {(r[1], r[2]) for r in X.get('Channel', [])}
+        # whether the first member of a zone has the lowest number of all; left out where a member can be more than one line
+        self.first_lowest = {}
+        for k, m in member_lines(sam, 'Zone').items() if any(r[8] == '' and r[2] for r in X.get('Zone', [])) else ():
+            m = [q for q in m.get('lines', ()) if q]
+            if m and all(len(q) == 1 for q in m):
+                self.first_lowest[k] = m[0][0] == min(q[0] for q in m)
 
     def lines(self, f, text):
         """Which line a text of a picture names."""
@@ -1865,7 +1871,7 @@ def by_window(name, r, N, rows, inches):
             d[f] = numbered(int(r[c]), lines)
         for f, c in (('R5toneBot', 47), ('R5ToneEot', 48)):
             n = int(r[c])                          # counted from 0; 100: customize
-            d[f] = ('customize', '100') if n == 100 else ('customize', 'the list is empty: customize') if N.five == [] else numbered(n + 1, N.five, 'an empty line: the first line that has a code')
+            d[f] = ('customize', '100') if n == 100 else ('customize', 'the list is empty: customize' if n == 0 else 'the list is empty, and another number than 0') if N.five == [] else numbered(n + 1, N.five, 'an empty line: the first line that has a code')
         n, known = int(r[34]), N.decode
         if known is not None and n not in known and N.hidden and (n in N.hidden or not known or min(N.hidden) < min(known)):
             known = None                           # it depends on a line of which nothing is known
@@ -1884,6 +1890,9 @@ def by_window(name, r, N, rows, inches):
         first = {n for n, f in N.channels if (r[2] == n or r[2].startswith(n + '|')) and f == r[3].split('|')[0]}
         case = 'an empty cell: the first member'
         d['B Channel'] = (next(iter(first)) if len(first) == 1 else ['!', case]), case
+        if N.first_lowest.get(r[0]) is False:
+            case += ', which has not the lowest number'
+            d['B Channel'] = d['B Channel'][0], case
     elif name == 'GPSRoaming':
         k = int(r[1]) + 1                          # the export counts the lines from 0
         d['Zone'] = (['!', 'the zones are not known'], 'the zones are not known') if N.zones is None else (
@@ -1909,12 +1918,13 @@ def behind_a_gap(number, rows):
 
 def feet(m):
     """Metres as the window shows them with Inch System: 1000 is 3281. The pictures allow a foot of 0.3048 m and the usual
-    figure 3.28084 (and none shorter). Where the two give different numbers nothing shows which one the CPS has."""
+    figures 3.28084 and 3.2808398 (and none shorter). Where they give different numbers nothing shows which one the CPS has."""
     if not (m.isascii() and m.isdigit()):
         raise ValueError(m)
-    exact, usual = (int(m) * 20000 + 3048) // 6096, (int(m) * 656168 + 100000) // 200000
-    case = 'feet' if exact == usual else 'feet, and 0.3048 m to a foot and the figure 3.28084 give different numbers'
-    return (str(exact) if exact == usual else ['!', case]), case
+    exact, usual, cut_off = (int(m) * 20000 + 3048) // 6096, (int(m) * 656168 + 100000) // 200000, (int(m) * 65616796 + 10000000) // 20000000
+    same_number = exact == usual == cut_off
+    case = 'feet' if same_number else 'feet, and 0.3048 m to a foot and the figures 3.28084 and 3.2808398 give different numbers'
+    return (str(exact) if same_number else ['!', case]), case
 
 
 class Derived:
@@ -2462,6 +2472,7 @@ def evidence(sam, ground, out):
                     was[full] = None
     old = channels_before(sam, ground)
     now = {int(r[0]): r for r in sam.exports.get('Channel', [])}
+    out['states'] = states(sam, ground, was, old, now)
     for f, v in was.items():
         l, c = SHOWS[f]
         if not v or v in NO_LINE or v.startswith('Channel VFO') or not sam.exports.get(l):
@@ -2480,12 +2491,73 @@ def evidence(sam, ground, out):
     out['feet'] = feet_typed(sam, ground)
     out['am_first'] = am_first(sam)
     out['gone_cells'] = gone_cells(sam, ground)
+    out['zone_b'] = zone_b(sam, ground)
     ids = {r[1] for r in sam.exports.get('DigitalContactList', [])}
     chosen = [i for s in sam.steps if s['step'][0] == 'friend' for i in s['step'][1]] + [i for i in ground['friends'] if isinstance(i, str)]
     for s in sam.steps:                                      # long lists: the record has the friends as they were after each step
         if s['step'][0] == 'long-friend' and isinstance(s.get('friends'), list):
             chosen = [f[1] for f in s['friends'] if isinstance(f, list) and len(f) > 1]
     out['friends_gone'] = len({i for i in chosen if i not in ids})
+
+
+ALARM = {'Alarm Setting: Analog Emergency Channel': 'A', 'Alarm Setting: Digital Emergency Channel': 'D'}      # the types that are offered
+NO_OFF = ('Work Mode: MEM Zone(B)', 'AM/FM: FM Work Channel', 'AM/FM: AM Work Channel', 'Auto repeater: Roaming Zone', *ALARM)     # always a line
+
+
+def states(sam, ground, was, old, now):
+    """{field: state} of the boxes with a line of a list, by the record and the exports: 'empty': there is no line to choose; 'missing': the
+    line that was chosen isn't there any more; 'not offered': it is there, but the box doesn't offer it. For MEM Zone(B) 'missing,
+    not in front' says that a line in front of it is there. For Analog Emergency Channel
+    'not offered' is only said if the line stands behind the first one that is offered."""
+    out = {}
+    for f in (*NO_OFF, 'Auto repeater: Auto Repeater(UHF)', 'Auto repeater: Auto Repeater(VHF)'):
+        l, c = SHOWS[f]
+        if l not in sam.exports:
+            continue
+        v = was.get(f)
+        named = bool(v) and v not in NO_LINE and not v.startswith('Channel VFO')
+        rows = [r for r in sam.exports[l] if f not in ALARM or r[0] not in ('4001', '4002')]
+        offered = [r for r in rows if f not in ALARM or r[4][:1] == ALARM[f]]
+        if not offered:
+            if named or f in NO_OFF:
+                out[f] = 'empty'
+            continue
+        if not named:
+            continue
+        before = old if l == 'Channel' else {int(r[0]): r for r in rows_before(sam, l, ground) if len(r) > c and str(r[0]).isdigit()}
+        at = [int(v)] if c == 0 and v.isdigit() else [k for k, r in before.items() if r[c] == v]
+        there, good = {int(r[0]) for r in rows}, {int(r[0]) for r in offered}
+        if v not in {r[c] for r in rows} and not (at and all(k in there for k in at)) or f in ALARM and at and not any(k in there for k in at):
+            out[f] = 'missing'
+            if f == 'Work Mode: MEM Zone(B)' and at and all(k > min(there) for k in at):
+                out[f] = 'missing, not in front'
+        elif f in ALARM and at and not any(k in good for k in at):
+            if ALARM[f] == 'D' or all(k > min(good) for k in at if k in there):
+                out[f] = 'not offered'
+    # Analog Emergency ID: a number of the DTMF codes or of the 5Tone codes
+    f = 'Alarm Setting: Analog Emergency ID'
+    v = [e[-1] for s in sam.steps for e in s.get('entered', []) if e[0] == 'Analog Emergency ID'] or [was.get(f, ground['fields'].get(f))]
+    v = v[-1]['text'] if isinstance(v[-1], dict) else v[-1]
+    if isinstance(v, str) and v.isdigit():
+        for l in ('DTMFEncode', '5ToneEncode'):
+            if l in sam.exports and v not in {r[0] for r in sam.exports[l]}:
+                out[f + ', ' + l] = 'missing' if sam.exports[l] else 'empty'
+    return out
+
+
+def zone_b(sam, ground):
+    """{line of a zone: [the lines that the channel had which was chosen last as its B Channel]}, if the record tells it"""
+    lines = {}
+    for k, r in channels_before(sam, ground).items():
+        lines.setdefault(r[1], []).append(k)
+    out = {}
+    for s in sam.steps:
+        k = s['step']
+        if k[0] == 'window' and k[1] == 'zone':
+            for e in s.get('entered', []):
+                if e[0] == 'B Channel' and len(e) > 2 and e[2] in lines:
+                    out[str(k[3])] = lines[e[2]]
+    return out
 
 
 def rows_before(sam, name, ground):
@@ -2560,10 +2632,12 @@ def named_records(sam):
 
 
 # cells of exports that name a record of another list, for which the layout has a condition: (list, column, the other list, its column)
-REFERS = (('Channel', 23, 'ReceiveGroupCallList', 1), ('Zone', 5, 'Channel', 1), ('Zone', 6, 'Channel', 1), ('Zone', 7, 'Channel', 1),
+REFERS = (('Channel', 12, 'RadioIDList', 2), ('Channel', 22, 'ScanList', 1), ('HotKey_HotKey', 4, 'ContactTalkGroups', 2),
+          ('HotKey_HotKey', 5, 'ContactTalkGroups', 2), ('HotKey_HotKey', 7, 'ContactTalkGroups', 2),
+          ('Channel', 23, 'ReceiveGroupCallList', 1), ('Zone', 5, 'Channel', 1), ('Zone', 6, 'Channel', 1), ('Zone', 7, 'Channel', 1),
           ('Zone', 8, 'Channel', 1),
           ('ScanList', 10, 'Channel', 1), ('ScanList', 11, 'Channel', 1), ('ScanList', 12, 'Channel', 1))
-NAME_COLUMN = {('Zone', 6): 5, ('Zone', 7): 5, ('ScanList', 11): 10, ('ScanList', 12): 10}
+NAME_COLUMN = {('HotKey_HotKey', 5): 4, ('HotKey_HotKey', 7): 4, ('Zone', 6): 5, ('Zone', 7): 5, ('ScanList', 11): 10, ('ScanList', 12): 10}
 
 
 def gone_cells(sam, ground):
@@ -2571,8 +2645,8 @@ def gone_cells(sam, ground):
     out = []
     for n, c, other, oc in REFERS:
         there = {r[oc] for r in sam.exports.get(other, [])}
-        box = {'Channel': ('channel', 'Receive Group List'), 'Zone': ('zone', 'B Channel' if c == 8 else 'A Channel'),
-               'ScanList': ('scan', 'Priority Channel 2')}[n]
+        box = {'Channel': ('channel', {12: 'Radio ID', 22: 'Scan List', 23: 'Receive Group List'}.get(c)), 'HotKey_HotKey': ('', ''),
+               'Zone': ('zone', 'B Channel' if c == 8 else 'A Channel'), 'ScanList': ('scan', 'Priority Channel 2')}[n]
         nc = NAME_COLUMN.get((n, c), c)
         before = {str(r[0]): r[nc] for r in rows_before(sam, n, ground) if len(r) > nc}
         for s in sam.steps:
@@ -2585,6 +2659,13 @@ def gone_cells(sam, ground):
             v = before.get(r[0])
             if isinstance(v, str) and v not in NO_LINE and v not in there and r[nc] != v:
                 out.append([n, int(r[0]), c])
+    # RoamingZone, column 2: the cell that was imported can't be cut into names that are there any more
+    there = {r[5] for r in sam.exports.get('RoamingChannel', [])} - {''}
+    before = {str(r[0]): r[2] for r in rows_before(sam, 'RoamingZone', ground) if len(r) > 2}
+    for r in sam.exports.get('RoamingZone', []):
+        v = before.get(r[0])
+        if isinstance(v, str) and v and v != r[2] and not cuts(v, there):
+            out.append(['RoamingZone', int(r[0]), 2])
     return out
 
 

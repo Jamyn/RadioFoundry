@@ -3,7 +3,7 @@
 
 # AnyTone AT-D578UV: what no picture of a window shows
 
-An export of the CPS and the window of the same record can say different things. This is a list of the fields and conditions for which an export has a value, and for which the open samples don't tell what the window has: neither a picture of such a window, nor at least two pictures of the same case from which a rule can be read. It was made from the exports, records and pictures of all open samples (`main`, `second`, `control`, `first-set`, `opened-by-*`, `tick-*`, `long-*`, `wanted3-*`) and from the notes on them.
+An export of the CPS and the window of the same record can say different things. This is a list of the fields and conditions for which an export has a value, and for which the open samples don't tell what the window has: neither a picture of such a window, nor at least two pictures of the same case from which a rule can be read. It was made from the exports, records and pictures of all open samples (`main`, `second`, `control`, `first-set`, `opened-by-*`, `tick-*`, `long-*`, `wanted3-*`, `zonebox-*`) and from the notes on them.
 
 Columns of an export count from 0; the first one has the number of the line. "Not in any export" means: none of the open samples has it. Whether the CPS takes it from an import isn't known then, unless it is said.
 
@@ -29,11 +29,11 @@ With no line missing in front, the windows show the call type and the ID of the 
 
 For `All Call` with `Online Alert`, and for `Group Call` with `Online Alert`, pictures show `None` in the window. So it is likely here too, but nothing shows it.
 
-### 3. GPS Roaming: Radius in feet, for 46 numbers
+### 3. GPS Roaming: Radius in feet, for 88 numbers
 
 **When:** Distance Unit in the tab GPS/Ranging is `Inch System`. The export has metres (column 10), the window whole feet.
 
-**What there is:** 103 pictures in feet. They agree with a foot of 0.3048 m and also with the usual figure of 3.28084 feet to a metre, both rounded half up. The two give different numbers for 46 of the numbers of metres up to 30000: 12500, 12881, 13262 and so on, always 381 more, up to 29645. No picture shows one of them.
+**What there is:** 103 pictures in feet. They agree with a foot of 0.3048 m, which is 3.2808398 feet to a metre, and also with the usual figure of 3.28084, both rounded half up. The two figures give different numbers for 88 of the numbers of metres up to 30000: the smallest is 12500, the largest 29791. No picture shows one of them.
 
 **Where, without a picture of that line:** `random-15` of `first-set`, line 8, in all three builds.
 
@@ -71,6 +71,8 @@ What pictures show for the other channels is known; that it is the same here isn
 | Channel: DMR MODE | column 45 has 2 or 3 and Simplex is `Off` | 2 and 3 with `On` are shown as `DCDM/Double Slot` and `DCDM TS split` |
 | Channel: DTMF ID, 2Tone ID, 5Tone ID | the number in column 16, 17 or 18 is one that DTMF Encode, 2Tone Encode or 5Tone Encode doesn't have, though the list has others | if the list has the line, its number is shown; if the list is empty, nothing |
 | Channel: 2TONE Decode | column 34 has a number other than 0 of a line on which the table has nothing, though it has something on others | for 0 the first line that has something is shown |
+| Channel: R5toneBot, R5ToneEot | column 47 or 48 has a number other than 0, and the list 5Tone Encode is empty | for 0 pictures show the box; with codes in the list, the one on the line after the number is shown |
+| Zone: B Channel | the cell is empty, the zone has members, and the first of them hasn't the lowest number | where the first member has the lowest number, it is shown |
 | Hot Key: Content | column 9 has the number of a message, or of a line of State Information, that isn't there | 0 is shown as `Off`, a line that is there with its text |
 | Hot Key: Digi Call Type | `Person Call` or `All Call` in column 8 and `Off` as Call Object | `Group Call` with `Off` is shown as `Off`, in two pictures |
 | Contact/Talk Groups: Call Alert | `Group Call` with `Ring`; `All Call` with `Ring` or `Online Alert` | `Group Call` with `Online Alert` is shown as `None` |

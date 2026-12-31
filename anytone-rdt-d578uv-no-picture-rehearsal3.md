@@ -34,6 +34,6 @@ This is case 7 of the older list.
 ## Cases of the older list that these samples don't have
 
 - `All Call` with `Ring` in Digital Contact List 1. The two contacts with `All Call` have `None` (`rehearsal3-long-01`, line 43241) and `Online Alert` (`rehearsal3-long-02`).
-- GPS Roaming, Radius in feet, for one of the 46 numbers. `rehearsal3-random-01` has `Inch System`, but none of these numbers.
+- GPS Roaming, Radius in feet, for one of the 88 numbers. `rehearsal3-random-01` has `Inch System`, but none of these numbers.
 - GPS Roaming, Radius, if the unit isn't seen; Channel, 2TONE Decode, if the table isn't seen. Column 34 of the channels is 0 in all six samples, and the first line of the table is always in view.
 - AM Air, Name, behind a missing line. Every line of AM Air was opened again.
