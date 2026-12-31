@@ -23,7 +23,7 @@ button { background:transparent; border:1px solid var(--accent); color:var(--acc
 button.main { background:var(--accent); color:var(--on); } button.small { padding:2px 8px; }
 :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 input, select, textarea { background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:5px 8px; }
-input[type=number] { width:6.5em; } input[type=text] { width:100%; }
+input, select { max-width:100%; } input[type=number] { width:6.5em; } input[type=text] { width:100%; }
 .row { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:end; margin:8px 0; }
 .row label { display:grid; font-size:.875rem; color:var(--dim); } .row label > * { color:var(--ink); font-size:1rem; }
 canvas { display:block; width:100%; height:280px; background:#0b1110; border-radius:6px; touch-action:pan-y; cursor:crosshair; }
@@ -251,9 +251,9 @@ const ToneEngine = (() => {
 		return v;
 	};
 
-	// The sample near `at` where the sound changes from one fit to the next (null is silence)
-	function edge(y, sr, at, before, after) {
-		const r = Math.round(.012 * sr), lo = Math.max(0, at - r), hi = Math.min(y.length, at + r);
+	// The sample near `at`, inside from..to, where the sound changes from one fit to the next (null is silence)
+	function edge(y, sr, at, before, after, from, to) {
+		const r = Math.round(.012 * sr), lo = Math.max(from, at - r), hi = Math.min(to, at + r);
 		let cost = 0, best = 0, where = lo;
 		for (let i = lo; i < hi; i++) {
 			cost += (y[i] - model(before, i)) ** 2 - (y[i] - model(after, i)) ** 2;
@@ -325,15 +325,21 @@ const ToneEngine = (() => {
 				if (touch(p, q) && p.fit.notes.length && q.fit.notes.length && same(p.fit, q.fit)) { p.b = q.b; measure(p); segs.splice(i + 1, 1); i--; }
 			}
 			segs.forEach((s, i) => {
-				const next = segs[i + 1];
-				if (!touch(segs[i - 1], s)) s.a = edge(y, sr, s.a, null, s.fit);
-				if (touch(s, next)) s.b = next.a = edge(y, sr, s.b, s.fit, next.fit); else s.b = edge(y, sr, s.b, s.fit, null);
+				const prev = segs[i - 1], next = segs[i + 1];
+				if (!touch(prev, s)) s.a = edge(y, sr, s.a, null, s.fit, prev ? prev.b : 0, s.b);
+				if (touch(s, next)) s.b = next.a = edge(y, sr, s.b, s.fit, next.fit, s.a, next.b);
+				else s.b = edge(y, sr, s.b, s.fit, null, s.a, next ? next.a : y.length);
 			});
 			segs = segs.filter((s) => s.b - s.a > .012 * sr);
 			segs.forEach(measure);
 		}
 		segs = segs.filter((s) => { const ok = s.fit.notes.length && s.fit.match >= .35; if (!ok) left++; return ok; });
+		const top = (s) => Math.max(...s.fit.notes.map((n) => n.a)), by = (s, n) => n && Math.max(s.a - n.b, n.a - s.b) < .005 * sr && top(n) > 4 * top(s);
+		// a very short sound right against one 12 dB louder is that one's ringing
+		segs = segs.filter((s, i, all) => s.b - s.a >= .03 * sr || !(by(s, all[i - 1]) || by(s, all[i + 1])));
 		const loud = Math.max(1e-9, ...segs.flatMap((s) => s.fit.notes.map((n) => n.a))), steps = [];
+		// what is left 30 dB under the loudest note is ringing or a compression leftover, not a step
+		segs = segs.filter((s) => s.fit.notes.some((n) => n.a > loud * 10 ** (-30 / 20)));
 		segs.forEach((s, i) => {
 			const prev = segs[i - 1], gap = prev ? (s.a - prev.b) / sr * 1000 : 0;
 			if (gap >= 4) steps.push({ t0: prev.b / sr, t1: s.a / sr, ms: gap, notes: [] });
@@ -529,10 +535,11 @@ function update() {
 	$("post").value = steps.length ? E.post($("name").value || "Radio tone", steps, parts, raised) : "";
 }
 
-const X0 = 44;
+const X0 = 56;
 function draw(drag) {
 	const cv = $("view"), dpr = devicePixelRatio || 1, w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr), g = cv.getContext("2d"), x0 = X0 * dpr;
 	if (!audio || !w) return;
+	if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
 	const secs = audio.length / SR, px = (t) => x0 + t / secs * (w - x0), py = (f) => h - f / topHz * h;
 	if (!picture || picture.width !== w || picture.height !== h) {
 		picture = new ImageData(w, h);

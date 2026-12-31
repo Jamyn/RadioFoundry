@@ -60,6 +60,15 @@ test("the same beep twice", () => check([[50, [1600, 0]], [30], [50, [1600, 0]]]
 test("dual tone dialing", () => check([[100, [697, 0], [1209, 0]], [50], [100, [941, 0], [1477, 0]]]));
 test("neighboring notes a semitone apart", () => check([[120, [523, 0]], [120, [554, 0]], [120, [587, 0]]]));
 test("a long steady tone stays one step", () => check([[3000, [1000, 0]]]));
+test("faint leftovers after the tones are not steps", () => {
+	const got = read(clip([...PERMIT, [20, [480, -48], [683, -41], [1332, -34]]], { lead: 0, hum: 0, noise: 0 }));
+	assert.deepEqual(short(got), [[40, 784, 1568], [40, 523, 1046], [40, 784, 1568], [40, 659, 1318]]);
+});
+const BEEPS = (...after) => clip([[100, [1047, 0]], ...after, [80, [1047, 0]]], { hum: 0, noise: 0 });
+test("a faint leftover just after a tone doesn't take the tone's end", () =>
+	assert.deepEqual(short(read(BEEPS([10], [22, [3000, -32]], [58]))), [[100, 1047], [90], [80, 1047]]));
+test("a tone's ringing is part of the pause after it", () =>
+	assert.deepEqual(short(read(BEEPS([18, [1062, -18], [3110, -19]], [62]))), [[100, 1047], [80], [80, 1047]]));
 test("hiss alone and silence give nothing", () => {
 	assert.deepEqual(read(clip([[1000]], { noise: .3 })), []);
 	assert.deepEqual(read(new Float32Array(SR)), []);
