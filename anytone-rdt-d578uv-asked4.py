@@ -268,7 +268,7 @@ def by_hand(m):
     if x in 'ab': where = [n + 2 for n in m.lines(10, 34)]; return [new(n, DIGITAL if x == 'a' else (MIXED_A, MIXED_D)[i % 2], i % 4 > 1, ('DMR MODE', 'Repeater'), ('Color Code', c)) for i, (n, c) in enumerate(zip(where, '0 2 4 5 7 8 10 12 13 15'.split()))] + [then('channel', n) for n in where]
     if x in 'cd':
         where = [n + 2 for n in m.lines(16, 36)]; ticks = [(k, t, v) for k in kinds for t in (False, True) for v in (False, True)]; r.shuffle(ticks) if x == 'd' else None
-        return [new(n, k, (i + i // 4) % 2 == 1, ('DMR MODE', 'Repeater'), ('Color Code', str(1 if x == 'c' else r.randrange(15))), ('Talk Around(Simplex)', t), ('Reverse', v)) for i, (n, (k, t, v)) in enumerate(zip(where, ticks))] + [then('channel', n) for n in where]
+        return [new(n, k, (i + i // 4) % 2 == 1, ('DMR MODE', 'Repeater'), ('Color Code', str(1 if x == 'c' else r.randrange(15))), *((('Talk Around(Simplex)', t), ('Reverse', v)) if x == 'c' else (('Reverse', v), ('Talk Around(Simplex)', t)))) for i, (n, (k, t, v)) in enumerate(zip(where, ticks))] + [then('channel', n) for n in where]
     where = [n + 2 for n in m.lines(12, 34)]
     if x == 'e': pairs = [(a, b) for a in MODES for b in MODES if a != b]; return [st for i, (n, (a, b)) in enumerate(zip(where, pairs)) for st in (new(n, DIGITAL, i % 2 == 1, ('DMR MODE', a)), put('channel', n, ('DMR MODE', b)))] + [then('channel', n) for n in where]
     ch = []

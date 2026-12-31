@@ -92,7 +92,13 @@ def make(argv):
                 except C.Stop as e: raise C.Stop(f'{table}, {label} = {v!a}: {e}')
                 entered.append([label, v] + ([c.text] if c.text is not None else [])); f = c.field(w, table, label)
                 if name and f and name.isupper(): s.chosen.append([window, row, label, name, F.word(c.crop(w, f))])
-            C.press('tab'); time.sleep(0.2); s.save_as(c.picture(w), f'{len(s.log) + 1:02}-{window}'); said += c.ok(w); return dict(entered=entered, passed_over=passed, said=said)
+            C.press('tab'); time.sleep(0.2); s.save_as(c.picture(w), f'{len(s.log) + 1:02}-{window}'); out = dict(entered=entered, passed_over=passed, said=said)
+            try: said += c.ok(w)
+            except C.Crash: raise
+            except C.Stop as e:                                # the CPS says that it doesn't take what was entered, and the window stays. That is a result: the window is closed without OK, and the line keeps what it had
+                if 'stays after OK' not in str(e): raise
+                out['refused'] = str(e); c.shut()
+            return out
         def do_rows(s, grid, lines):
             """lines of a table inside a window, from the top down. A cell that doesn't offer the choice is passed over"""
             c = s.c; g = M.GRIDS[grid]; w = c.open(g['window']); said, entered, passed = [], [], []; bottom = g['shows']

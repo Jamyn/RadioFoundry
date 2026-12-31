@@ -1,4 +1,3 @@
 # asked4: groups or names, how many jobs, and forward or backward if only one runner is asked for
-# a second trial: what was corrected after the first one, and kinds of steps that it didn't have. Its files don't count
-a1-b,a1-c,a1-d,a2-h,a7-m,a7-n,a10-a,a10-b,a10-c,a10-e,a10-f 6 forward
-a5-g,a5-h,a6-i,a6-k,a8-d,a9-b,a11-b,a11-c,a11-d,a12-b,a12-d,a14-g,a14-k,a15-a,a15-c,a15-e-2 6 forward
+# the groups that are needed first, on two runners in opposite order
+a1,a2,a3,a7 6
