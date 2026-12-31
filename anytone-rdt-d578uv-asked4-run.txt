@@ -1,3 +1,3 @@
 # asked4: groups or names, how many jobs, and forward or backward if only one runner is asked for
-# the other groups, on two runners in opposite order
-a4,a5,a6,a8,a9,a10,a11,a12,a13,a14,a15 6
+# these two again: in run 53051890417 their edits hit texts that no hot key had, because the script counted the list of texts without its first line, Off
+a8-a,a8-b 1
