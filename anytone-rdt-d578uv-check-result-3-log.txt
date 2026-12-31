@@ -1,0 +1,30 @@
+44 samples, 22 of them without a wrong value or an error
+31580746 values compared, 215 wrong
+14133806 values of them told by a rule, not seen in a picture
+10321 values unknown and not solved
+45417 values not compared, for a reason of the plan
+1 values with no source and no reason of the plan
+21 values of pictures that nobody has read
+0 values of pictures that were read only once
+NOT PASSED
+main: exit code 1
+17 samples, 7 of them without a wrong value or an error
+3945077 values compared, 207 wrong
+1746377 values of them told by a rule, not seen in a picture
+4470 values unknown and not solved
+23840 values not compared, for a reason of the plan
+0 values with no source and no reason of the plan
+7 values of pictures that nobody has read
+0 values of pictures that were read only once
+NOT PASSED
+second: exit code 1
+17 samples, 7 of them without a wrong value or an error
+3945077 values compared, 207 wrong
+1746377 values of them told by a rule, not seen in a picture
+4470 values unknown and not solved
+23840 values not compared, for a reason of the plan
+0 values with no source and no reason of the plan
+7 values of pictures that nobody has read
+0 values of pictures that were read only once
+NOT PASSED
+control: exit code 1
