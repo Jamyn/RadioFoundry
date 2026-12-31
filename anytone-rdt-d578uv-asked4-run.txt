@@ -1,0 +1,4 @@
+# A trial of the samples of the fourth list, on one runner: the four groups that are needed first, and some of each other kind. Its files are thrown away.
+# groups or names  jobs  one runner only
+a1,a2,a3,a7 8 forward
+a4-c,a5-a,a5-c,a5-e,a5-g,a6-a,a6-c,a6-i,a6-k,a8-b,a8-c,a9-a,a9-e,a9-h,a10-a,a10-e,a11-a,a11-c,a12-a,a12-e,a13-b,a14-a,a14-c,a14-i,a14-l,a15-a,a15-c,a15-e-1 4 forward
