@@ -141,7 +141,7 @@ def set_of(root, st, name):
     return where_all(root, st, 'samples').get(name + '.rdt', '')
 
 
-SET_NAMES = {'': '', 'first-set': ', first set (held back once, open now)', 'added-long': ', added later: long lists of digital contacts', 'added-tick': ', added later: Talk Around', 'added-wanted3': ', added later: friends in far lines, channels of every type', 'added-rehearsal3': ', added last: channels of every kind, lists with gaps, windows photographed at once'}
+SET_NAMES = {'': '', 'first-set': ', first set (held back once, open now)', 'added-long': ', added later: long lists of digital contacts', 'added-tick': ', added later: Talk Around', 'added-wanted3': ', added later: friends in far lines, channels of every type', 'added-rehearsal3': ', added later: channels of every kind, lists with gaps, windows photographed at once', 'added-zonebox': ', added last: zones, none of them on line 1, and no window confirmed'}
 
 
 def looks_told(root):
@@ -1770,6 +1770,118 @@ def with_settings(x):
     return x, out['fields'] if l is None else {r['line']: r for r in out['lists'][l]['lines'] if r['line'] in lines}
 
 
+# OK in one tab of Optional Setting can write boxes of its other tabs that nobody touched (wanted2-02-a to -f: nothing was chosen in the tabs Work Mode and AM/FM, and the file names the first line of the list for MEM Zone(A) and (B) and for FM Work Channel, not line 1 any more. Other windows had been confirmed there too, and lists were edited. But besides the imports, OK in Optional Setting is the only step that all samples have in common in which FM Work Channel or MEM Zone(B) came to the first line in this way: for the first also wanted2-03-a to -c, for the second rehearsal3-edited-01; an import alone leaves line 1 (records-FM-place-2, zonebox-1). The Priority Zones stay as they are in wanted2-02-e and -f). A step that changes the channels writes the two Emergency Channels
+# (records-Channel-place-17, only an import: the file names line 17). A picture taken after such a step says nothing about a line that isn't there
+WITH_CHANNELS = {'Alarm Setting: Analog Emergency Channel', 'Alarm Setting: Digital Emergency Channel'}
+
+
+def before_ok(root):
+    """[(box, case, picture, line that the box has to show or None)]: windows just before OK in which a box names a line that isn't there. The number is that of the baseline: nothing was entered in the box, its window hadn't been confirmed before, and no step before writes it. The lines are those of the import, or of the baseline, and those that a window made"""
+    there, out, base = set(names_of(root, 'main', 'pictures')), [], {}
+    boxes_ = collections.defaultdict(list)
+    for box, (l, kind, _) in NAMES_LINE.items():
+        own, at, width, first, words = box_of(box)
+        if own is None:
+            boxes_[box.split(': ')[0]].append((box, box.split(': ')[1], l, at, width, first, words))
+    for b in ('new', 'filled'):
+        F = reader.File(LAYOUT, open(where_is(root, 'main', 'samples', 'baseline-%s.rdt' % b), 'rb').read())
+        base[b] = {box: (F.code({'at': at, 'w': width}), to_choose(F, box), sorted(F.lists[l])) for x in boxes_.values() for box, _, l, at, width, _, _ in x}
+    made_by = {'zone': 'Zone', 'roamzone': 'RoamingZone', 'offset': 'AutoRepeaterOffsetFrequencys', 'fm': 'FM', 'am': 'AMAir'}
+    for f in names_of(root, 'main', 'records'):
+        rec = json.load(open(where_is(root, 'main', 'records', f), encoding='utf-8'))
+        if rec.get('base') not in base:
+            continue
+        n, lists, done, edited, channels = -1, {}, set(), set(), False
+        for st in rec['steps']:
+            q = st.get('step') if isinstance(st, dict) else st
+            if not q:
+                continue
+            if q[0] == 'import':
+                lists.update({l: {int(r[0]) for r in rows_} for l, rows_ in q[1].items() if l in made_by.values()})
+                channels |= 'Channel' in q[1]
+            elif q[0] in ('edit', 'far', 'menu'):
+                edited.add(q[1])
+            if q[0] not in ('window', 'look'):
+                done |= {q[1]} if q[0] in ('press', 'cells') else set()
+                continue
+            n += 1
+            p, entered = '%s-entered-%d.png' % (f[:-5], n), {x[0] for x in (st.get('entered') if isinstance(st, dict) else None) or []}
+            w = q[2] if q[1] == 'optional' else WINDOWS.get(q[1])
+            for box, field, l, _, _, first, words in boxes_.get(w, ()) if q[1] not in done and p in there else ():
+                code, offered, all_ = base[rec['base']][box]
+                if field in entered or edited or l == 'Channel' and (channels or box not in WITH_CHANNELS):
+                    continue
+                offered = sorted(lists.get(l, offered))
+                if str(code) not in words and code + 1 - first not in offered:
+                    out.append((box, missing_place(code + 1 - first, offered) if offered else 'empty list', p, (q[1], q[2]), offered[0] if offered else None))
+            if q[0] == 'window':
+                done.add(q[1])
+                channels |= q[1] == 'channel'
+                if q[1] in made_by and q[3] != 'table':
+                    l = made_by[q[1]]
+                    lists.setdefault(l, set(next((x[2] for b, x in base[rec['base']].items() if NAMES_LINE[b][0] == l), ()))).add(q[3])
+    return out
+
+
+def shown_before_ok(root, pool, judge, odd):
+    """the pictures of before_ok: does the reader know these boxes in these cases, and does the picture show the first line? -> what is to be said"""
+    found, by = before_ok(root), collections.defaultdict(list)
+    for box, case, p, _, _ in found:
+        by[box, case].append(p)
+    enc = {'%s: %s' % (f['window'], f['field']): f['enc'] for f in LAYOUT['fields']}
+    where = {'in front': 'before', 'behind': 'behind', 'between': 'between'}
+    for (box, case), pics in sorted(by.items()):
+        e = enc[box]
+        known = 'empty' in e if case == 'empty list' else 'gone' in e and any(x.startswith(where[case]) for x in e.get('gone_in', [where[case]]))
+        if not known:
+            odd.append('%s, %s: a picture shows it (%s), and the layout calls it unknown' % (box, case, pics[0]))
+    # source: the picture named here. The file names line 1, the zones are 3, 6, 11 and 27, and both boxes show the zone of line 3. Taken just before OK: Display mode was set, and the focus had moved; no box of a zone was touched. The drawing in the box has to be the same as in the window that was opened again, when the file names line 3
+    name, box = 'rehearsal3-edited-02', 'Work Mode: MEM Zone(B)'
+    F = reader.File(LAYOUT, open(where_is(root, 'main', 'samples', name + '.rdt'), 'rb').read())
+    text, same = F.cell('Zone', 3, 1), []
+    for b in ('MEM Zone(A)', 'MEM Zone(B)'):
+        at = next(tuple(map(int, k.split(','))) for k, v in PLACES['optional', 'Work Mode'][1].items() if v == b and k[0] != 't')
+        draw = []
+        for p in ('-entered-1.png', '-1.png'):
+            w, h, R = png(where_is(root, 'main', 'pictures', name + p))
+            _, _, bw, bh = next(x for x in boxes(R, w, h) if x[:2] == at)
+            draw.append(drawing(R, *at, bw - 18, bh))
+        same.append(draw[0] == draw[1] and draw[0] is not None and F.code(enc['Work Mode: ' + b]) + 1 - enc['Work Mode: ' + b]['first'] == 3)
+    if not all(same) or [(p, line) for b, _, p, _, line in found if b == box and line] != [(name + '-entered-1.png', 3)]:
+        odd.append('%s: the picture %s-entered-1.png: %s; pictures found: %s' % (box, name, same, [x for x in found if x[0] == box and x[4]]))
+    # source: bundle notes, "The samples zonebox-1 and zonebox-2": no window was confirmed before the file was saved, none of the zones is on line 1, the file was opened again and the tab was photographed as soon as it had been clicked. The files name line 1 in both boxes, and both show the first zone. The text is compared with all others where the pictures are compared; here: the two boxes have the same drawing, and it isn't that of the other sample
+    reopened = {}
+    for sample, zones in (('zonebox-1', [4, 9, 15, 23]), ('zonebox-2', [17, 26, 40, 58, 142])):
+        F = reader.File(LAYOUT, open(where_is(root, 'main', 'samples', sample + '.rdt'), 'rb').read())
+        w, h, R = png(where_is(root, 'main', 'pictures', sample + '-first-002.png'))
+        ok = sorted(F.lists['Zone']) == zones
+        for b in ('MEM Zone(A)', 'MEM Zone(B)'):
+            at = next(tuple(map(int, k.split(','))) for k, v in PLACES['optional', 'Work Mode'][1].items() if v == b and k[0] != 't')
+            _, _, bw, bh = next(x for x in boxes(R, w, h) if x[:2] == at)
+            reopened.setdefault(sample, []).append(drawing(R, *at, bw - 18, bh))
+            e, got = enc['Work Mode: ' + b], reader.decode(LAYOUT, F.data)['fields']['Work Mode: ' + b]
+            ok = ok and F.code(e) + 1 - e['first'] == 1 and got.get('line') == zones[0] and got.get('text') == F.cell('Zone', zones[0], 1)
+            if sample + '-first-002' not in e.get('gone_in_shown_by', {}).get('before', {'names': ()})['names'] and b == 'MEM Zone(B)':
+                odd.append('%s: the layout doesn\'t name the picture %s-first-002 for a line in front of all zones' % (box, sample))
+        if not ok or None in reopened[sample] or reopened[sample][0] != reopened[sample][1]:
+            odd.append('%s: MEM Zone(A) and (B) aren\'t the first zone in the file, the reader or the picture' % sample)
+    if reopened['zonebox-1'][0] == reopened['zonebox-2'][0]:
+        odd.append('zonebox-1 and -2: the same drawing for two names')
+    # every number in both boxes, in files with the zones 3, 5, 8 and 12, or 3, 6, 11 and 27, and in the two named above. (A) has pictures of a line between two others, so it shows the first line in each case; (B) has only pictures of a line in front of all
+    for sample in ('wanted2-02-a', name, 'zonebox-1', 'zonebox-2'):
+        F = reader.File(LAYOUT, open(where_is(root, 'main', 'samples', sample + '.rdt'), 'rb').read())
+        zones = sorted(F.lists['Zone'])
+        for b in ('Work Mode: MEM Zone(A)', box):
+            jobs = [(sample, None, [(None, enc[b]['at'], 1, c)]) for c in range(256)]
+            for x, got in pool.imap(with_settings, jobs, chunksize=16):
+                n = x[2][0][3] + 1
+                line = n if n in zones else zones[0] if b != box or n < zones[0] else None
+                judge(b + ', a list with others', got[b], F.cell('Zone', line, 1) if line else None, 'line %d in %s' % (n, sample), n)
+                if line and got[b].get('line') != line:
+                    odd.append('%s, line %d in %s: the reader gives the line %s, it has to be %d' % (b, n, sample, got[b].get('line'), line))
+    return '   Pictures just before OK in which a box of a window that is there once names a line that isn\'t there, because it is as the baseline has it: ' + '; '.join('%s, %s: %d (%s)' % (b, c, len(p), min(p)) for (b, c), p in sorted(by.items())) + '. `%s-entered-1.png` shows "%s" in MEM Zone(A) and (B), the zone of line 3. The windows of zonebox-1 and zonebox-2, opened again, show the first zone in both boxes, line 4 and line 17; the files name line 1' % (name, text)
+
+
 def missing_lines(root, pool, pictured, judge, odd):
     """boxes that name a line that isn't there: with an empty list, in a list with others where the export has one text for each such line, and the lines that the export has without a record"""
     seen = set().union(*pool.imap_unordered(lines_in_pictures, pictured, chunksize=32))
@@ -1962,9 +2074,11 @@ def not_pictured_part(root, pool, say):
     missing_lines(root, pool, [x for x in all_pictures(root) if os.path.getsize(where_is(root, x[0], 'samples', x[1] + '.rdt')) < 1000000], judge, odd)
     say('   Settings of a channel that the opened windows of all samples have together, and the places of missing lines: from the exports. Copies of %s, baseline-filled, baseline-new and %s get every combination and every number; the box has to be unknown where no picture has it, and given elsewhere:' % (base, name))
     vfo = vfo_lines(root, pool, judge, odd)
+    left = shown_before_ok(root, pool, judge, odd)
     for w, c in sorted(count.items()):
         say('      %s: %s' % (w, ', '.join('%s: %d' % x for x in sorted(c.items()))))
     say(vfo)
+    say(left)
     for x in odd[:12]:
         say('      ' + x)
     return bool(odd) or len(count) < 7 or any('OTHERWISE' in c for c in count.values())

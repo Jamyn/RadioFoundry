@@ -47,7 +47,8 @@ COMES_BACK = {('DTMF Setting', 'PTT ID Pause Time[s]'): (lambda v: isinstance(v,
 
 # source: bundle notes, table "The samples wanted-*", numbers 2 and 3; pictures wanted-02-b-5.png, -6.png, wanted-08-c-81.png, -d-82.png, -e-82.png (each of the eight Report Channels in one of them at least); Analog Emergency Channel: picture program-only-ok-alarm-filled-entered-0.png of the baseline, whose file names a digital channel there; nothing was entered in the window: what a drop-down shows when the line that the file names isn't
 # offered (any more). 'first': the first line that is offered. For the lists of zones and roaming zones the texts in the records of the samples say it (shown_for_missing)
-GONE = {('Alarm Setting', 'Analog Emergency Channel'): 'first', **{('APRS', 'Report Channel %d' % k): 'Current Channel' for k in range(1, 9)}}
+# MEM Zone(B): pictures zonebox-1-first-002.png (zones 4, 9, 15 and 23) and zonebox-2-first-002.png (zones 17, 26, 40, 58 and 142): the codeplugs were saved without opening any window and opened again, the files name line 1, and the box shows the name of the first zone. missing_cases finds the pictures of this kind for each box. If there is none, it looks for one just before OK, and says so if such a box has no entry here
+GONE = {('Alarm Setting', 'Analog Emergency Channel'): 'first', ('Work Mode', 'MEM Zone(B)'): 'first', **{('APRS', 'Report Channel %d' % k): 'Current Channel' for k in range(1, 9)}}
 GONE_IN = {('Alarm Setting', 'Analog Emergency Channel'): 'program-only-ok-alarm-filled'}   # the sample with the picture named above; its baseline is the file that was open then
 # source: bundle notes ("MEM", which is the first choice) and pictures wanted-08-b-21.png (second choice: VFO), wanted-03-fm-b-0.png (first choice: MEM): the survey names the words of these lists in another order. For the other lists that it describes in a sentence, pictures have the order that it names
 WORDS = {('AM/FM', 'FM VFO/MEM'): ['MEM', 'VFO'], ('AM/FM', 'AM VFO/MEM'): ['MEM', 'VFO']}
@@ -650,6 +651,27 @@ def first_looks(rc, name):
     return {'%s-look-%03d-0' % (name, x['number']): (int(x['channel']), x['first']) for x in rc.get('looks') or [] if x['sample'] == name and x['look'] == 'look' and x['first']}
 
 
+def steps_told(rc, name, root):
+    """(pictures just before OK of windows that are there once: (number of the step, tab or window, picture, fields that were entered), what each step can have written: number of the step -> kinds). Source: bundle notes: `<name>-entered-<n>.png` is window number n of the sample just before OK; a window that was opened for its picture only counts too"""
+    there, n, before_ok, kinds = index_of(root, 'main', 'pictures'), -1, [], {}
+    for nr, st in enumerate(rc['steps']):
+        q = st.get('step') if isinstance(st, dict) else st
+        if not q:
+            continue
+        if q[0] in ('window', 'look'):
+            n += 1
+            p = '%s-entered-%d' % (name, n)
+            if q[3] == 1 and p + '.png' in there and WINDOWS.get(q[1]) not in LINES:
+                before_ok.append((nr, q[2] if q[1] == 'optional' else WINDOWS[q[1]], p, frozenset(f[0] for f in (st.get('entered') if isinstance(st, dict) else None) or [])))
+        if q[0] == 'import':
+            kinds[nr] = {'import of %s' % l for l in q[1]}
+        elif q[0] in ('edit', 'far', 'menu'):
+            kinds[nr] = {'edit of %s' % LINES.get(q[1], q[1])}
+        elif q[0] not in ('look', 'reopen', 'after'):   # these write nothing
+            kinds[nr] = {'%s %s' % ('window' if q[0] in ('press', 'cells') else q[0], q[1])} if len(q) > 1 and isinstance(q[1], str) else {str(q[0])}   # `press` and `cells` use a window and confirm it
+    return before_ok, kinds
+
+
 def load(job):
     root, name, SV = job
     s = Sample()
@@ -665,7 +687,7 @@ def load(job):
         if k in s.win and (isinstance(s.win[k], str) or k[0] in LINES):
             s.win[k] = t
     s.pics = {'%s-%d' % (name, k): (w['window'], w['row']) for k, w in enumerate(rc.get('read_again') or []) if 'window' in w and w.get('row') != 'table'}   # picture -> which line of which list
-    s.tabs = {**{'%s-%d' % (name, k): w.get('tab') for k, w in enumerate(rc.get('read_again') or []) if w.get('window') == 'optional'}, **{os.path.basename(w['picture'])[:-4]: w['tab'] for w in rc.get('shown') or [] if w['window'] == 'optional'}}   # picture of Optional Setting -> its tab
+    s.tabs = {**{'%s-%d' % (name, k): w.get('tab') for k, w in enumerate(rc.get('read_again') or []) if w.get('window') == 'optional'}, **{os.path.basename(w['picture'])[:-4]: w['tab'] for w in [*(rc.get('shown') or []), *(rc.get('first_pictures') or [])] if w['window'] == 'optional'}}   # picture of Optional Setting -> its tab; '': as it opens
     s.pics = {k: (w, (rc['read_again'][int(k[len(name) + 1:])].get('no') or 0) + 1 if w == '5tone' else row) for k, (w, row) in s.pics.items()}
     s.pics.update({os.path.basename(w['picture'])[:-4]: (w['window'], w['row']) for w in rc.get('shown') or []})
     s.pics.update({'%s-after-line-%d' % (name, x[0]): ('digital', x[0]) for x in (rc.get('long') or {}).get('shown') or []})   # source: bundle notes, "The samples long-*": the window of this line after the file was opened again
@@ -676,7 +698,7 @@ def load(job):
     s.of = 'changed_later' in rc   # was it saved from another sample?
     s.first = first_looks(rc, name)
     s.pics.update({p: ('channel', row) for p, (row, _) in s.first.items()})
-    s.opened = {os.path.basename(w['picture'])[:-4]: (w['window'], (w.get('no') or 0) + 1 if w['window'] == '5tone' else w['row']) for w in rc.get('first_pictures') or [] if w['window'] in WINDOWS and not w['tab']}   # source: bundle notes, "The samples wanted3-*": taken as soon as the window stood, before any key or click
+    s.opened = {os.path.basename(w['picture'])[:-4]: (w['window'], (w.get('no') or 0) + 1 if w['window'] == '5tone' else w['row']) for w in rc.get('first_pictures') or [] if w['window'] in WINDOWS and not w['tab'] or w['window'] == 'optional' and w['tab']}   # source: bundle notes, "The samples wanted3-*" and "The samples zonebox-1 and zonebox-2": taken as soon as the window stood, before any key or click; a tab of Optional Setting: as soon as it had been clicked
     s.pics.update(s.opened)
     s.said = {'%s-%d' % (name, k): ({f for f in w.get('same') or [] if isinstance(f, str)}, {f for f in w.get('other') or [] if isinstance(f, str)}) for k, w in enumerate(rc.get('read_again') or []) if 'changed_later' not in rc}   # picture -> fields that looked as before OK, and those that never did
     s.touched = {(st['step'][2] if st['step'][1] == 'optional' else WINDOWS[st['step'][1]], st['step'][3], f[0]) for st in rc['steps'] if s.base and isinstance(st, dict) and 'entered' in st and st['step'][0] == 'window' for f in st['entered']}
@@ -685,10 +707,12 @@ def load(job):
     s.friends = next((sorted(x[1] for x in st['friends']) for st in reversed(rc['steps']) if s.base and isinstance(st, dict) and 'friends' in st), None)   # source: bundle notes, "wanted3-01-*": the DMR IDs of all friends after the last step long-friend
     s.steps = [st['step'] for st in rc['steps'] if isinstance(st, dict) and 'step' in st and st['step'][0] != 'import'] if s.base else []
     s.things = things(rc) if s.base else 0
+    s.before_ok, s.kinds = steps_told(rc, name, root) if s.base and 'changed_later' not in rc else ([], {})
     s.cells = [(st['step'][1], *c) for st in rc['steps'] if s.base and isinstance(st, dict) and 'step' in st and st['step'][0] == 'table' for c in st['cells']]
     edits = [(nr, st['step']) for nr, st in enumerate(rc['steps']) if s.base and isinstance(st, dict) and 'step' in st and st['step'][0] in ('edit', 'far', 'menu')]
     s.later = {k: tuple(nr2 for nr2, _ in edits if nr2 > nr) for k, nr in when.items() if edits and edits[-1][0] > nr}   # edits of lists after the entry
     s.edits = dict(edits)
+    s.rows_made = [(nr, (st['step'][1], st['step'][3])) for nr, st in enumerate(rc['steps']) if s.base and isinstance(st, dict) and 'step' in st and st['step'][0] == 'window']   # which step made a line by its window
     s.imported = {l: {int(r[0]): r for r in R} for st in rc['steps'] if s.base and isinstance(st, dict) and 'step' in st and st['step'][0] == 'import' for l, R in st['step'][1].items() if R and str(R[0][0]).isdigit()}
     if name in POWER_ON:
         s.win['Power-on', 1, 'Power-on Display, line 1'], s.win['Power-on', 1, 'Power-on Display, line 2'] = POWER_ON[name]
@@ -2103,10 +2127,14 @@ class Fields:
         return out
 
     def then(self, s, l, key):
-        """the lines that a list had when a field was entered, and where each of them is now (None: deleted). Later edits are undone, the last one first"""
+        """the lines that a list had when a field was entered, and where each of them is now (None: deleted)"""
+        return self.before_edits(s, l, s.later.get(key, ()))
+
+    def before_edits(self, s, l, edits):
+        """the lines that a list had before these edits (numbers of the steps), and where each of them is now (None: deleted). The edits are undone, the last one first"""
         shown = {int(r[0]) for r in s.exp[l][1:]} if l in s.exp else None   # one record of FM and AM Air isn't shown
         cur = {p: p for p in self.places(s, l) if shown is None or p in shown}
-        for nr in reversed(s.later.get(key, ())):
+        for nr in reversed(edits):
             q = s.edits[nr]
             if LINES.get(q[1]) != l:
                 continue
@@ -4859,16 +4887,70 @@ class Boxes:
                     out.setdefault(s.name, {}).setdefault(row, p)
         return out
 
+    def window_step(self, w):
+        """the kind of step that writes this window or tab. Optional Setting is one window: OK in one tab can write boxes of the others"""
+        return 'window %s' % next((q for q, t in WINDOWS.items() if t == w), 'optional')
+
+    def writes(self, key, e):
+        """Which steps, other than OK in its own window, write this box into the file? From the files of the samples in which that window was never confirmed: where the code isn't that of the baseline any more, one of the steps has written it; where it still is, though the line isn't there or isn't offered, none has"""
+        own, changed, left = self.window_step(key[0]), [], set()
+        for s in self.S.values():
+            if s.base not in self.S or not s.kinds:
+                continue
+            kinds = set().union(*s.kinds.values())
+            if own in kinds:
+                continue
+            c = self.code(e, None, s.vec)
+            if c != self.code(e, None, self.S[s.base].vec):
+                changed.append(kinds)
+            elif str(c) not in e['words'] and c + 1 - e['first'] not in self.offered_now(s, e):
+                left |= kinds
+        one = {k for x in changed if len(x) == 1 for k in x}
+        for x in changed:
+            if not x & one:   # not explained by a step that is known to write it: any of the others can have done it
+                rest = x - left or x
+                one |= rest if len(rest) == 1 else set()
+        for x in changed:
+            if not x & one:
+                one |= x - left or x
+        return one
+
+    def offered_now(self, s, e, lines=None):
+        """the lines of a list that the box offers: of the file, or of `lines`, (line at that time, line now)"""
+        L = self.lines(s, e['list'])
+        return sorted(a for a, b in ([(n, n) for n in L] if lines is None else lines) if not e.get('only') or b in L and L[b][4].startswith(e['only']) and not (e['vfo'] == 'never' and a in e['vfo_lines']))
+
+    def left_before_ok(self, key, e):
+        """Pictures of the window just before OK in which this box is as the file left it: nothing was entered in it, its window wasn't confirmed before, and none of the steps before is one that writes it. So the file still had the code of the baseline then. (sample, picture, vector of the baseline, lines at that time), and the steps that write the box"""
+        own, writes, out = self.window_step(key[0]), self.writes(key, e), []
+        for s in self.S.values():
+            for nr, w, p, entered in s.before_ok if s.base in self.S and any(w == key[0] for _, w, _, _ in s.before_ok) else ():
+                before = set().union(*[k for n, k in s.kinds.items() if n < nr])
+                if w != key[0] or key[1] in entered or own in before or before & writes:
+                    continue
+                later = [n for n in s.edits if n > nr]
+                made = {}   # the lines of the list that a window of its own made: line -> first step
+                for n, st in s.rows_made:
+                    if LINES.get(WINDOWS.get(st[0])) == e['list']:
+                        made.setdefault(st[1], n)
+                if any('import of %s' % e['list'] in k for n, k in s.kinds.items() if n > nr):
+                    continue
+                lines = [(a, b) for a, b in self.fl.before_edits(s, e['list'], later) if made.get(a, -1) < nr or a in s.imported.get(e['list'], ())]
+                if e.get('only') and any(b is None for _, b in lines) or e.get('only') and any(k & {'window channel'} for n, k in s.kinds.items() if n > nr):
+                    continue   # the type that the channel had then isn't known
+                out.append((s, p, self.S[s.base].vec, lines))
+        return out, writes
+
     def missing_cases(self):
         """Which cases of a missing line have a picture? Where a box shows the first line instead and the missing one is between two others, only "the first line" fits. Without such a picture "the next line that is there" and others fit as well: then only the cases with a picture are known. With an empty list the box is known where a picture has one"""
         for key, l, f, e, by, by_code in self.boxes_with_lines():
             seen, empty = collections.defaultdict(list), collections.defaultdict(list)
 
-            def add(s, vec, p):
+            def add(s, vec, p, then=None):
                 if by and str(self.code(by, l, vec)) != by_code:
                     return
-                L = self.lines(s, e['list'])
-                there = [n for n in sorted(L) if not e.get('only') or L[n][4].startswith(e['only']) and not (e['vfo'] == 'never' and n in e['vfo_lines'])]
+                L = self.lines(s, e['list']) if then is None else dict(then)
+                there = self.offered_now(s, e, then)
                 c = self.code(e, l, vec)
                 n = c + 1 - e['first']
                 if str(c) in e['words'] or n in there or n == 0 and e['lead']:
@@ -4885,6 +4967,16 @@ class Boxes:
             if key in GONE_IN and GONE_IN[key] in self.S:
                 s = self.S[GONE_IN[key]]
                 add(s, self.S[s.base].vec, '%s-entered-0, with %s open' % (s.name, s.base))
+            if not l and not by and not seen:   # no window that was opened again shows it: is there a picture just before OK?
+                pics, writes = self.left_before_ok(key, e)
+                none = {c: list(v) for c, v in empty.items()}
+                for s, p, vec, lines in pics:
+                    add(s, vec, p, lines)
+                self.log('  %s: %s: pictures just before OK in which it is as the baseline has it: %d; it names a missing line in %s. Other steps that write it: %s' % (*key, len(pics), '; '.join('%s (%d, %s)' % (k, len(v), sorted(v)[0]) for k, v in sorted(seen.items())) or 'none', ', '.join(sorted(writes)) or 'none'))
+                if seen and e.get('gone') is None:
+                    self.log('  %s: %s: NOT TAKEN INTO ACCOUNT: the table GONE doesn\'t say what these pictures show' % key)
+                empty.clear()   # the pictures of reopened windows say this
+                empty.update(none)
             if e.get('gone') == 'first' and 'between' not in seen:
                 e['gone_in'] = sorted(seen)
             if e.get('gone') is not None:

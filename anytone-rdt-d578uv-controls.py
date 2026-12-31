@@ -5,15 +5,21 @@
 
     python3 anytone-rdt-d578uv-controls.py /bundle LAYOUT.json > anytone-rdt-d578uv-controls.txt
 
-files:   in every file three bytes are put in near the beginning, two bytes of settings change places, and the codes of one setting are raised by 7. The layout has to show just that, and everything else as before.
+files:   in every file three bytes are put in near the beginning, two bytes of settings change places, and the codes of one setting are raised by 7. In every record of a digital contact the four bits with the highest bits of the line number are turned round by one place, so that the bit that is never used stands below them. The layout has to show just that, and everything else as before.
 records: in all records the names of two settings are exchanged, the values of a third are shuffled among its samples, and all samples of a fourth are taken away. The first two have to change places, the others must not be found.
 fewer:   every second sample is taken away, but for those of the groups single, text, number, cell, needed and program: many texts were only ever set in one or two of these, and without them the analysis can't know that a text stands there (it then stops or loses its way; that was tried).
+         Which half is taken away matters for the same reason: with the samples of odd numbers the structure is found, with those of even numbers it isn't, in any useful time. So this control says something about the half that is used, not about any half.
+         The samples with long lists (added-long) and those that came after them (added-wanted3, added-rehearsal3, added-zonebox) are counted for themselves, each set apart, so that they don't change which half of the others it is. When they were counted together with the others, it was the other half, and the search for the structure came to no end.
          What is still found should be the same, or be marked as likely. Then the samples that were taken away are read with the layout found without them.
-first:   all samples of the first set (random-*, edited-*; they were held back once) are taken away, with their pictures. Then they are read with the layout found without them, as if they had never been seen.
-pictures: the texts that were read from the pictures (table SHOWN of the analysis) are changed in several ways, one after the other. A wrong text has to stop the analysis, a text that is changed everywhere has to change the layout.
+first:   all samples of the added sets are taken away, with their pictures: first-set (random-*, edited-*; they were held back once), added-tick, added-long, added-wanted3, added-rehearsal3, added-zonebox. Without added-long and the two after it no sample has more than 10,000 digital contacts, and without added-wanted3 and added-rehearsal3 no friend is in a line above 59 and few channels have a type other than A-Analog together with the other settings that count. Then they are read with the layout found without them, as if they had never been seen. Of the long lists only those may be read whose lines have numbers of two bytes; the others have to be refused.
+pictures: the texts that were read from the pictures (table SHOWN of the analysis) are changed in several ways, one after the other. A wrong text has to stop the analysis, a text that is changed everywhere has to change the layout. And the lines of the channels whose window is unknown because no picture shows it have to go from the layout as soon as there is a picture. A picture just before OK counts for a line that isn't there only if nothing before wrote the box: made-up steps before it, and steps taken away, have to change that. And the pictures of windows that were opened again, which the layout names for MEM Zone(B), are taken away: the picture just before OK has to take their place, and without that one too the case has to be unknown.
+
+The five run one after the other, each in a process of its own, because the long lists need much memory.
 """
-import sys, os, re, json, copy, random, gc, io, collections, difflib, importlib.util
+import sys, os, re, json, copy, random, gc, io, signal, itertools, collections, difflib, importlib.util
 from multiprocessing import get_context
+
+sys.dont_write_bytecode = True
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -29,6 +35,11 @@ def program(name):
 def place(layout, name):
     f = next(f for f in layout['fields'] if f['window'] + ': ' + f['field'] == name)
     return f['enc']
+
+
+def every_field(layout):
+    """the fields of windows, those that are there once and those on the lines of lists and tables"""
+    return {f['window'] + ': ' + f['field']: f for fs in [layout['fields'], *(x.get('fields', []) for part in ('lists', 'tables') for x in layout[part].values())] for f in fs}
 
 
 def absolute(reader, layout, data, at):
@@ -48,6 +59,39 @@ def absolute(reader, layout, data, at):
     return found[0] + at[1]
 
 
+CONTACTS = 'DigitalContactList'
+
+
+def turned(reader, layout, data):
+    """the file with the lowest four bits of the byte with the highest bits of a line number turned round by one place, in all records of digital contacts"""
+    l = layout['lists'][CONTACTS]
+    first = next(n for n in layout['structure'] if n['id'] == l['node'])['item'][0]['id']
+
+    class Trace(reader.Reader):
+        def parts(self, nodes, p, out, last=None):
+            for nd in nodes:
+                q = super().parts([nd], p, out, last)
+                if nd['id'] == first:
+                    found.append(p)
+                if nd['t'] == 'list':
+                    last = out[nd['id']]
+                p = q
+            return p
+    found, d = [], bytearray(data)
+    Trace(layout, data, {}).parts(layout['structure'], 0, {})
+    for p in found:
+        c = d[p + l['number']['more']['at']]
+        d[p + l['number']['more']['at']] = c & 0xf0 | c << 1 & 0xf | c >> 3 & 1
+    return bytes(d)
+
+
+def numbers_said(layout):
+    """how the lines of the digital contacts are numbered, in short"""
+    n = layout['lists'][CONTACTS]['number']
+    m = n.get('more')
+    return '%d bytes at byte %d%s' % (n['w'], n.get('at', 0), ', highest bits in bits %02x of byte %d, bits %02x beside them never set, first in line %d' % (m['mask'], m['at'], m['never_set'], n['split']['first_line_with']) if m else ', no more bits')
+
+
 # the settings that are used; any others would do
 SWAP = 'Display: Menu Exit Time[s]', 'Alert Tone: SMS Alert'
 RAISE = 'Power-on: Power-on Interface'
@@ -60,7 +104,26 @@ AWAY = 'Record: Record Function'
 READ_WRONG = [(('Channel', 'DMR MODE'), {'Repeater': 'DMO/simplex', 'DMO/simplex': 'Repeater'}, 'the two texts change places'), (('Channel', 'DTMF ID'), {'2': '4'}, 'stop'), (('GPS Roaming', 'Zone'), {'ZONE ALPHA': 'ZONE GAMMA', 'ZONE GAMMA': 'ZONE ALPHA'}, 'stop'),
               (('Zone', 'B Channel'), {'STORK 13': 'STORK 14'}, 'stop'), (('Hot Key', 'Content'), {'STATE NO 4': 'Hot text number 3', 'Hot text number 3': 'STATE NO 4'}, 'stop'), (('ARC4 Encryption Code', 'No.'), {'Off': 'None'}, 'the other word'),
               (('2Tone decode', '2nd Tone Frequency[Hz]'), {'': '-'}, 'the other word'), (('Channel', 'R5toneBot'), {'customize': 'own'}, 'the other word'), (('Contact/Talk Groups', 'Call Alert'), {'None': 'Ring', 'Ring': 'None'}, 'another rule for each'),
+              (('Channel', 'Band Width'), {'12.5K': '25K', '25K': '12.5K'}, 'the two texts change places'), (('Channel', 'Optional Signal'), {'DTMF': '2Tone'}, 'another text for `DTMF`'),
+              (('Channel', 'Color Code'), {'0': '1', '1': '0'}, 'the two texts change places, and 15 is shown as `1` with DMR MODE 2 and 3'), (('Channel', 'Squelch Mode'), {'Carrier': 'CTCSS/DCS', 'CTCSS/DCS': 'Carrier'}, 'the two texts change places in every rule'), (('Channel', 'Squelch Mode'), {'CTCSS/DCS': 'Optional Signal'}, 'another text for `CTCSS/DCS`'),
               (('Channel', 'Talk Around(Simplex)'), {'ticked': 'not ticked', 'not ticked': 'ticked'}, 'stop'), (('Digital Contact List 1', 'TG/DMR ID'), {'16777215': '16777216'}, 'the other number')]
+
+
+def before(kinds, key, pictures, add=(), away=()):
+    """the steps before the window of this box, with a kind of step added to the first one or taken away"""
+    at = min(nr for nr, w, _, _ in pictures if w == key[0])
+    return {n: (k | set(add) if n == min(kinds) else k) - set(away) if n < at else k for n, k in kinds.items()}
+
+
+# (box, what is changed, samples, change of the pictures and steps, pictures that have to be found). A picture counts only if the file still named the line of the baseline: OK in another tab before writes the box
+FIVE = {'tick-01-b': 21, 'wanted-08-alias': 21, 'wanted-08-amateur': 22, 'wanted-08-d': 22, 'wanted-08-e': 21}
+BEFORE_OK = [
+    (('Work Mode', 'MEM Zone(B)'), 'the records as they are', (), None, ['rehearsal3-edited-02-entered-1']),
+    (('Work Mode', 'MEM Zone(B)'), 'a made-up OK in another tab before', ('rehearsal3-edited-02',), lambda p, k, key: (p, before(k, key, p, add=['window optional'])), []),
+    (('Work Mode', 'MEM Zone(B)'), 'a made-up choice in the box', ('rehearsal3-edited-02',), lambda p, k, key: ([(*x[:3], x[3] | {key[1]}) for x in p], k), []),
+    (('AM/FM', 'FM Work Channel'), 'the records as they are', (), None, []),
+    (('AM/FM', 'FM Work Channel'), 'five samples without the OK in other tabs before', tuple(FIVE), lambda p, k, key: (p, before(k, key, p, away=['window optional'])), ['%s-entered-%d' % x for x in FIVE.items()]),
+]
 
 
 def read_wrong(A, say):
@@ -69,7 +132,10 @@ def read_wrong(A, say):
 
     def several(self):
         for key, change, should in READ_WRONG:
-            A.SHOWN = {k: {change.get(t, t): p for t, p in v.items()} if k == key else v for k, v in right.items()}
+            texts = {}
+            for t, p in right[key].items():   # two texts can become the same
+                texts[change.get(t, t)] = (texts.get(change.get(t, t), '') + ' ' + p).strip()
+            A.SHOWN = {k: texts if k == key else v for k, v in right.items()}
             trial = A.Boxes(self.layout, copy.deepcopy(self.out))
             trial.log = lambda *a: None
             try:
@@ -84,10 +150,44 @@ def read_wrong(A, say):
             say.append('%s: %s with %s; has to happen: %s; %s' % (*key, ', '.join('`%s` read as `%s`' % x for x in change.items()), should, got[:600]))
         A.SHOWN = right
         run(self)
+        for key, what, names, change, should in BEFORE_OK:
+            kept = {n: (self.S[n].before_ok, self.S[n].kinds) for n in names if n in self.S}
+            for n in kept:
+                self.S[n].before_ok, self.S[n].kinds = change(*kept[n], key)
+            e = next(e for k, _, _, e, _, _ in self.boxes_with_lines() if k == key)
+            got = sorted(p for s, p, vec, lines in self.left_before_ok(key, e)[0] if str(self.code(e, None, vec)) not in e['words'] and self.offered_now(s, e, lines) and self.code(e, None, vec) + 1 - e['first'] not in self.offered_now(s, e, lines))
+            for n, (a, b) in kept.items():
+                self.S[n].before_ok, self.S[n].kinds = a, b
+            say.append('%s: %s: %s: pictures just before OK that show it with a line that isn\'t there; has to happen: %s; found: %s%s' % (*key, what, ', '.join(sorted(should)) or 'none', ', '.join(got) or 'none', '' if got == sorted(should) else ' - OTHERWISE'))
+        key, zb = ('Work Mode', 'MEM Zone(B)'), [s for s in self.S.values() if s.name.startswith('zonebox-')]
+        for what, no_pics, no_ok, should in (('the pictures as they are', False, False, {'before': ['zonebox-1-first-002', 'zonebox-2-first-002']}), ('without those of zonebox-*', True, False, {'before': ['rehearsal3-edited-02-entered-1']}), ('without any', True, True, {})):
+            kept = [(s, s.pics, s.before_ok) for s in self.S.values()]
+            for s in zb if no_pics else ():
+                s.pics = {}
+            for s in self.S.values() if no_ok else ():
+                s.before_ok = []
+            trial = A.Boxes(self.layout, copy.deepcopy(self.out))
+            trial.log = lambda *a: None
+            trial.missing_cases()
+            e = next(e for k, _, _, e, _, _ in trial.boxes_with_lines() if k == key)
+            got = {k: v['names'] for k, v in e['gone_in_shown_by'].items()}
+            for s, a, b in kept:
+                s.pics, s.before_ok = a, b
+            good = got == should and e.get('gone_in') == sorted(should)
+            say.append('%s: %s, %s: the pictures of a line that isn\'t there; has to happen: %s; found: %s, known: %s%s' % (*key, what, json.dumps(should), json.dumps(got), e.get('gone_in'), '' if good else ' - OTHERWISE'))
+        own = [row for s in self.S.values() for v, row in s.pics.values() if v == 'channel']   # which channels have a picture of their window
+        a, b = A.CHANNEL_LINES - 1, A.CHANNEL_LINES
+        for more, should in (((), [a, b]), ((a,), [b]), ((b,), [a]), ((a, b), [])):
+            got = (self.windows_without_picture([*own, *more]) or {'lines': []})['lines']
+            say.append('Channel, lines without a picture of their window, with %s; has to happen: %s; found: %s%s' % ('a made-up picture of ' + ' and '.join(map(str, more)) if more else 'the pictures as they are', should or 'none', got or 'none', '' if got == should else ' - OTHERWISE'))
     A.Boxes.run = several
 
 
+LONGEST = 3600   # seconds for one analysis
+
+
 def experiment(x):
+    """-> kind, the new layout if samples are to be read with it, their names, what is to be said"""
     kind, root, path = x
     gc.disable()
     A, reader = program('analyse'), program('decode')
@@ -95,7 +195,7 @@ def experiment(x):
     SV, lines = A.survey(root)
     S = A.load_all(root, SV)
     say, rnd = [], random.Random(3)
-    names = {f['window'] + ': ' + f['field']: f for f in old['fields']}
+    names = every_field(old)
     if kind == 'files':
         a, b, c = (place(old, n)['at'] for n in (*SWAP, RAISE))
         for s in S:
@@ -103,6 +203,7 @@ def experiment(x):
             i, j, k = (absolute(reader, old, s.data, x) for x in (a, b, c))
             d[i], d[j] = d[j], d[i]
             d[k] = (d[k] + 7) % 256
+            d = bytearray(turned(reader, old, bytes(d)))
             d[16:16] = b'\x05\x06\x07'
             s.data = bytes(d)
     if kind == 'records':
@@ -127,21 +228,34 @@ def experiment(x):
     if kind == 'fewer':
         n = len(S)
         keep = ('single', 'text', 'number', 'cell', 'needed', 'program', 'baseline')
-        left_out = [s for k, s in enumerate(S) if not (k % 2 or s.name.startswith(keep))]
-        S = [s for k, s in enumerate(S) if k % 2 or s.name.startswith(keep)]
+        sets = collections.defaultdict(list)
+        for s in S:
+            p = A.where_is(root, 'main', 'samples', s.name + '.rdt')
+            sets[next((x for x in ('added-long', 'added-wanted3', 'added-rehearsal3', 'added-zonebox') if x in p), '')].append(s.name)
+        odd = {x for some in sets.values() for x in some[1::2]}
+        left_out = [s.name for s in S if s.name in odd and not s.name.startswith(keep)]
+        S = [s for s in S if s.name not in odd or s.name.startswith(keep)]
         say.append('%d of %d samples left' % (len(S), n))
     if kind == 'first':
         away = {s.name for s in S if not os.path.exists(os.path.join(root, 'main', 'samples', s.name + '.rdt'))}
-        left_out, S = [s for s in S if s.name in away], [s for s in S if s.name not in away]
+        left_out, S = [s.name for s in S if s.name in away], [s for s in S if s.name not in away]
         say.append('%d samples left, %d taken away' % (len(S), len(left_out)))
+    s = None   # nor is the last sample needed any more
     log = open(os.environ['CONTROL_LOG'] + kind, 'w', buffering=1) if 'CONTROL_LOG' in os.environ else io.StringIO()   # to look at while it runs
+    if hasattr(signal, 'SIGALRM'):   # an analysis that has lost its way may not come to an end
+        def too_long(*_):
+            raise SystemExit('no end after %d minutes' % (LONGEST // 60))
+        signal.signal(signal.SIGALRM, too_long)
+        signal.alarm(LONGEST)
     try:
         new = A.derive(S, SV, lines, root, lambda *a: log.write(' '.join(map(str, a)) + '\n'))
+        if hasattr(signal, 'SIGALRM'):
+            signal.alarm(0)
     except SystemExit as e:
-        return kind, say + ['the analysis stopped: %s' % e, '' if 'CONTROL_LOG' in os.environ else log.getvalue()[-300:]]
+        return kind, None, [], say + ['the analysis stopped: %s' % e, '' if 'CONTROL_LOG' in os.environ else log.getvalue()[-300:]]
     if kind == 'pictures':
         plain = lambda x: json.dumps({k: v for k, v in x.items() if k != 'builds'}, sort_keys=True)
-        return kind, say + ['with the right table again the layout is %s' % ('the same as before' if plain(json.loads(json.dumps(new))) == plain(old) else 'ANOTHER ONE')]
+        return kind, None, [], say + ['with the right table again the layout is %s' % ('the same as before' if plain(json.loads(json.dumps(new))) == plain(old) else 'ANOTHER ONE')]
     # parts of the file are numbered in their order: if one isn't found, all behind it have other numbers. So they are matched by their kinds, in the order of the file
     every = lambda L: [x for n in L['structure'] for x in [n] + n.get('item', []) + n.get('then', [])]
     ids = lambda L: [x['id'] for x in every(L)]
@@ -157,14 +271,15 @@ def experiment(x):
 
     def plain(e, back=back):
         if isinstance(e, dict):
-            return {k: plain(v, back) for k, v in e.items() if k not in ('seen', 'place_shown_by', 'gone_shown_by', 'beyond_shown_by', 'within', 'taken_from', 'taken_over', 'untouched')}
-        if isinstance(e, list) and len(e) == 2 and e[0] in back and isinstance(e[1], int):
+            return {k: plain(v, back) for k, v in e.items() if k not in ('seen', 'place_shown_by', 'gone_shown_by', 'gone_in_shown_by', 'empty_shown_by', 'missing_in', 'pictures', 'pictures_without', 'beyond_shown_by', 'within', 'taken_from', 'taken_over', 'untouched', 'evidence')}
+        if isinstance(e, list) and len(e) == 2 and isinstance(e[0], str) and e[0] in back and isinstance(e[1], int):
             return [back[e[0]], e[1]]
         return [plain(x, back) for x in e] if isinstance(e, list) else back.get(e, e) if isinstance(e, str) else e
     size = {x['id']: x.get('n') for x in every(old)}
     say.append('parts of the file with another size: %s' % (', '.join('%s: %s bytes, were %s' % (back[x['id']], x.get('n'), size[back[x['id']]]) for x in every(new) if x['id'] in back and x.get('n') != size[back[x['id']]]) or 'none'))
+    say.append('numbers of the lines of digital contacts: %s; were: %s' % (numbers_said(new), numbers_said(old)))
     say.append('size field: file size less %d, was %d' % (new['check']['size']['less'], old['check']['size']['less']))
-    N = {f['window'] + ': ' + f['field']: f for f in new['fields']}
+    N = every_field(new)
     # the same place and the same way of writing, all codes known before with the same text: fewer samples only show fewer of them
     pairs = lambda e: ({(k, str(v)) for k, v in e['codes'].items()} if isinstance(e.get('codes'), dict) else {(str(v), i) for i, v in enumerate(e.get('codes') or ())})
     same, less, other, lost = 0, [], [], []
@@ -176,12 +291,15 @@ def experiment(x):
         x, y = plain(a, {}), plain(b)
         if x == y:
             same += 1
-        elif x and x.get('at') == y.get('at') and x.get('as') == y.get('as') and x.get('mask') == y.get('mask') and x.get('first') == y.get('first') and pairs(y) <= pairs(x):
+            continue
+        if 'shown_by' in (x.get('as'), y.get('as')):   # what the box shows depends on another setting: the place and the codes are compared; the rules can be fewer
+            x, y = (e['of'] if e.get('as') == 'shown_by' else e for e in (x, y))
+        if x and x.get('at') == y.get('at') and x.get('as') == y.get('as') and x.get('mask') == y.get('mask') and x.get('first') == y.get('first') and pairs(y) <= pairs(x):
             less.append(k)
         else:
             keys = sorted(q for q in {*x, *y} if x.get(q) != y.get(q))
             other.append('%s (%s): %s, was %s' % (k, N[k]['sure'] + (', marked: same place as ' + N[k]['same_place_as'] if 'same_place_as' in N[k] else ''), str({q: y.get(q) for q in keys})[:160], str({q: x.get(q) for q in keys})[:160]))
-    say.append('settings: %d as before, %d at the same place and in the same way with other limits or fewer known choices, %d otherwise, %d not found' % (same, len(less), len(other), len(lost)))
+    say.append('settings: %d as before, %d at the same place and in the same way with other limits, fewer known choices or fewer rules for the box, %d otherwise, %d not found' % (same, len(less), len(other), len(lost)))
     say += ['   otherwise: ' + x for x in other]
     if less:
         say.append('   same place and way: ' + '; '.join(less))
@@ -200,24 +318,60 @@ def experiment(x):
                 other.append('%s, column %s: %s' % (l, c['name'], str(plain(d))[:140]))
     say.append('columns of exports: %d as before, %d otherwise' % (same, len(other)))
     say += ['   otherwise: ' + x for x in other[:20]]
-    if kind in ('fewer', 'first'):   # a real test: the samples that were left out are read with the new layout
-        wrong, unknown, values, same_files = collections.Counter(), collections.Counter(), 0, 0
-        for s in left_out:
-            a = dict(leaves(reader.decode(old, s.data)))
-            try:
-                b = dict(leaves(reader.decode(new, s.data)))
-            except reader.Refused as e:
-                wrong['refused: %s' % str(e)[:60]] += 1
-                continue
-            values += len(a)
-            bad = [k for k in a.keys() | b.keys() if a.get(k) != b.get(k)]
-            for k in bad:
-                (unknown if isinstance(b.get(k), str) and b[k].startswith('unknown') else wrong)[re.sub(r'/\d+(?=/|$)', '/n', k[0]) if 'export/' not in k[0] else re.sub(r'lines/\d+', 'lines/n', k[0])] += 1
-            same_files += not bad
-        say.append('the %d samples that were left out, read with the new layout: %d values; %d files without any difference to the full layout; otherwise %d, unknown instead %d' % (len(left_out), values, same_files, sum(wrong.values()), sum(unknown.values())))
-        say += ['   otherwise in %d: %s' % (n, k) for k, n in sorted(wrong.items(), key=lambda x: (-x[1], x[0]))]
-        say.append('   unknown instead: ' + '; '.join('%s (%d)' % x for x in sorted(unknown.items(), key=lambda x: (-x[1], x[0]))))
-    return kind, say
+    some = kind in ('fewer', 'first')   # a real test: the samples that were left out are read with the new layout
+    return kind, new if some else None, left_out if some else [], say
+
+
+def begin(old, new):
+    global OLD, NEW, READER
+    gc.disable()
+    OLD, NEW, READER = old, new, program('decode')
+
+
+def read_one(path):
+    """one sample read with both layouts -> its name, how many values it has, how many of which are another one, how many unknown. The lines of a list one after the other: a long one isn't held in the memory"""
+    wrong, unknown = collections.Counter(), collections.Counter()
+    data, name = open(path, 'rb').read(), os.path.basename(path)[:-4]
+    try:
+        b = READER.decode(NEW, data, at_once=False)
+    except READER.Refused as e:
+        wrong['refused: %s' % str(e)[:60]] += 1
+        return name, 0, wrong, unknown
+    a = READER.decode(OLD, data, at_once=False)
+    values = 0
+
+    def compare(x, y, at=''):
+        nonlocal values
+        values += sum(1 for _ in leaves(x, at))
+        for k, _, v in differences(x, y, at):
+            (unknown if isinstance(v, str) and v.startswith('unknown') else wrong)[re.sub(r'/\d+(?=/|$)', '/n', k[0]) if 'export/' not in k[0] else re.sub(r'lines/\d+', 'lines/n', k[0])] += 1
+    lines = [{l: x['lists'][l].pop('lines') for l in x['lists']} for x in (a, b)]
+    compare(a, b)
+    for l in {**lines[0], **lines[1]}:
+        for i, (x, y) in enumerate(itertools.zip_longest(lines[0].get(l, ()), lines[1].get(l, ()))):
+            compare(x, y, 'lists/%s/lines/%d' % (l, i))
+    return name, values, wrong, unknown
+
+
+def read_left_out(root, old, new, names):
+    where = program('analyse').where_is
+    paths = [where(root, 'main', 'samples', n + '.rdt') for n in names]
+    paths.sort(key=lambda p: -os.path.getsize(p))
+    wrong, unknown, values, same_files, long = collections.Counter(), collections.Counter(), 0, 0, {}
+    with get_context('spawn').Pool(max(1, min(3, os.cpu_count() - 1, int(free_memory() * 0.8 // 1.5e9))), begin, (old, new)) as pool:
+        for name, n, w, u in pool.imap_unordered(read_one, paths, 1):
+            if os.path.getsize(where(root, 'main', 'samples', name + '.rdt')) > 1e6:
+                long[name] = 'refused' if any(k.startswith('refused') for k in w) else 'otherwise' if w else 'as with the full layout' + (', %d values unknown' % sum(u.values()) if u else '')
+            values += n
+            same_files += not w and not u
+            wrong.update(w)
+            unknown.update(u)
+    say = ['the %d samples that were left out, read with the new layout: %d values; %d files without any difference to the full layout; otherwise %d, unknown instead %d' % (len(names), values, same_files, sum(wrong.values()), sum(unknown.values()))]
+    say += ['   otherwise in %d: %s' % (n, k) for k, n in sorted(wrong.items(), key=lambda x: (-x[1], x[0]))]
+    if long:
+        say.append('   files with a long list: ' + '; '.join('%s: %s' % x for x in sorted(long.items())))
+    say.append('   unknown instead: ' + '; '.join('%s (%d)' % x for x in sorted(unknown.items(), key=lambda x: (-x[1], x[0]))))
+    return say
 
 
 def leaves(x, name=''):
@@ -238,17 +392,47 @@ def leaves(x, name=''):
         yield (name,), x
 
 
+def differences(a, b, name=''):
+    """(name, value of a, value of b) where they aren't the same; part by part, so that a long list isn't held a second time"""
+    both = lambda t: isinstance(a, t) and isinstance(b, t)
+    if a == b:
+        return
+    if both(dict) and not {'unknown', 'choice'} & {*a, *b}:
+        for k in {**a, **b}:
+            if k not in ('notes', 'unexplained'):
+                yield from differences(a.get(k), b.get(k), name + ('/' if name else '') + k)
+    elif both(list):
+        if len(a) != len(b):
+            yield (name + '/number',), len(a), len(b)
+        for i in range(max(len(a), len(b))):
+            yield from differences(a[i] if i < len(a) else None, b[i] if i < len(b) else None, '%s/%d' % (name, i))
+    else:
+        x, y = dict(leaves(a, name)), dict(leaves(b, name))
+        yield from ((k, x.get(k), y.get(k)) for k in sorted({*x, *y}) if x.get(k) != y.get(k))
+
+
+def free_memory():
+    try:
+        return 1024 * int(re.search(r'MemAvailable:\s+(\d+)', open('/proc/meminfo').read()).group(1))
+    except (OSError, AttributeError):
+        return 4e9
+
+
 def main(argv):
     if len(argv) < 3 or set(argv[3:]) - {'files', 'records', 'fewer', 'first', 'pictures'}:
         print(__doc__, file=sys.stderr)
         return 2
     jobs = [(k, argv[1], argv[2]) for k in (argv[3:] or ['files', 'records', 'fewer', 'first', 'pictures'])]
     print('SPDX-License-Identifier: MIT\nCopyright (c) 2026 The RadioFoundry Authors\n\nControls of the analysis, made by anytone-rdt-d578uv-controls.py. Settings used: change places %s; codes raised %s; names exchanged %s; shuffled %s; taken away %s.' % (' / '.join(SWAP), RAISE, ' / '.join(EXCHANGE), SHUFFLE, AWAY))
-    with get_context('spawn').Pool(3) as pool:   # each needs about a gigabyte of memory
-        for kind, say in pool.imap(experiment, jobs):
-            print('\n%s\n' % kind)
-            for x in say:
-                print('   ' + x)
+    old = json.load(open(argv[2], encoding='utf-8'))
+    for x in jobs:   # one at a time: each needs several GB
+        with get_context('spawn').Pool(1) as pool:
+            kind, new, names, say = pool.apply(experiment, (x,))
+        if new:
+            say += read_left_out(argv[1], old, new, names)
+        print('\n%s\n' % kind)
+        for x in say:
+            print('   ' + x, flush=True)
     return 0
 
 

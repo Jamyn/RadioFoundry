@@ -13,11 +13,12 @@ Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by
    main              main build, added later: long lists of digital contacts: 15 files, all read; 15 of them with exports (360 lists); 0 entries in windows compared
    second            second build, added later: long lists of digital contacts: 2 files, all read; 2 of them with exports (48 lists); 0 entries in windows compared
    control           control build, added later: long lists of digital contacts: 2 files, all read; 2 of them with exports (48 lists); 0 entries in windows compared
-   main              main build, added last: channels of every kind, lists with gaps, windows photographed at once: 6 files, all read; 6 of them with exports (144 lists); 1559 entries in windows compared
+   main              main build, added later: channels of every kind, lists with gaps, windows photographed at once: 6 files, all read; 6 of them with exports (144 lists); 1559 entries in windows compared
    main              main build, added later: Talk Around: 25 files, all read; 25 of them with exports (600 lists); 2747 entries in windows compared
    second            second build, added later: Talk Around: 21 files, all read; 21 of them with exports (504 lists); 2741 entries in windows compared
    control           control build, added later: Talk Around: 21 files, all read; 21 of them with exports (504 lists); 2741 entries in windows compared
    main              main build, added later: friends in far lines, channels of every type: 31 files, all read; 31 of them with exports (744 lists); 84 entries in windows compared
+   main              main build, added last: zones, none of them on line 1, and no window confirmed: 2 files, all read; 2 of them with exports (48 lists); 0 entries in windows compared
    main              main build, first set (held back once, open now): 36 files, all read; 36 of them with exports (864 lists); 17884 entries in windows compared
    second            second build, first set (held back once, open now): 12 files, all read; 12 of them with exports (288 lists); 4859 entries in windows compared
    control           control build, first set (held back once, open now): 12 files, all read; 12 of them with exports (288 lists); 4859 entries in windows compared
@@ -72,21 +73,21 @@ Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by
       5Tone Setting: Information Function Name, line 8, random-03-77.png: the record has ".", the box shows ""
       5Tone Setting: Information Function Name, line 1, random-07-77.png: the record has "RAe", the box shows ""
       5Tone Setting: Information Function Name, line 1, random-23-77.png: the record has "XZe", the box shows ""
-   Range of the frequency mode against the title of the window: 6054 titles, 14 modes; 0 otherwise 
+   Range of the frequency mode against the title of the window: 6056 titles, 14 modes; 0 otherwise 
    Fields with a column of an export: 149; the layout says for each whether the words are the same, and that is wrong for 0
    Lines that the CPS shows and that have no record: fields with a value of a form that no line with a record has: 0; lists whose lines then have other fields: 0
 
 3. Not compared
 
    Fields for which the reader said "unknown" or gave a text where the record has only the number of a choice (then the export is what is compared):
-   APRS, column 64 : 7661
-   Channel, column 29 AES Digital Encryption: 167585
+   APRS, column 64 : 7663
+   Channel, column 29 AES Digital Encryption: 167611
    Channel: Busy Lock/TX Permit: 139
    Channel: Receive Group List: 3
    Channel: Squelch Mode: 44
    Contact/Talk Groups: Call Alert: 159
    Digital Contact List 1: Call Alert: 97
-   HotKey_HotKey, column 7 Call Object TG/DMR ID: 137008
+   HotKey_HotKey, column 7 Call Object TG/DMR ID: 137034
    Other: Language: 63
    Scan List: Priority Channel 1: 115
    Scan List: Priority Channel 2: 84
@@ -98,26 +99,25 @@ Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by
    Entries compared by the name of the line, not by the number of the choice, because the CPS offered all channels there and not only the digital ones (the file doesn't tell which): APRS: Report Channel 1: 4, APRS: Report Channel 2: 4, APRS: Report Channel 3: 4, APRS: Report Channel 4: 4, APRS: Report Channel 5: 4, APRS: Report Channel 6: 4, APRS: Report Channel 7: 4, APRS: Report Channel 8: 4
    Fields never compared by an entry in a window: Contact/Talk Groups: Call Alert (its column of the export is: 3 values); Hot Key: Call Object (its column of the export is: 176 values); Hot Key: Call Type (its column of the export is: 3 values); Hot Key: Content (its column of the export is: 9 values); Hot Key: Digi Call Type (its column of the export is: 7 values); Hot Key: Menu (its column of the export is: 14 values); Hot Key: Mode (its column of the export is: 2 values); Hot Key: State Information (its column of the export is: 904 values); Other: Language (NOT COMPARED AT ALL); Power-on: Power-on Display, line 1 (NOT COMPARED AT ALL); Power-on: Power-on Display, line 2 (NOT COMPARED AT ALL)
    What the reader gave as "unknown" in all files, compared or not:
-   Channel, 58 fields of the window: 15334 each, no picture shows the window of this line (Channel VFO A or B)
+   Channel, 58 fields of the window: 15338 each, no picture shows the window of this line (Channel VFO A or B)
    AES Encryption Code: Encryption Key: 6, the number of letters doesn't fit
    AM Air: Frequency[MHz]: 2, no picture shows the window of this line; the export has `N.N`
    AM Air: Name: 2, no sample shows it
    AM Air: Scan: 2, no picture shows the window of this line; the export has `N`
    AM/FM: FM Work Channel: 22, line N of FM doesn't exist
-   APRS, column "": 7667, not found in the samples
+   APRS, column "": 7669, not found in the samples
    Alarm Setting: Digital Emergency Channel: 1, line N of Channel isn't one that is offered here
    Alarm Setting: Digital Emergency Channel: 14, the file names line N of Channel, but there is none to choose; no picture shows the box then
    Auto repeater: Roaming Zone: 69, the file names line N of RoamingZone, but there is none to choose; no picture shows the box then
-   Channel, column "AES Digital Encryption": 167624, not found in the samples
+   Channel, column "AES Digital Encryption": 167650, not found in the samples
    Digital Contact List 1: Call Alert: 4, what the box has for 'Ring' with these other settings: no picture shows it
    Digital Contact List 1: Call Type: 8, what the box has for 'All Call' with these other settings: only one record shows it, with `Group Call`: edited-N (line N), and the picture was taken after the focus had moved
    Digital Contact List 1: TG/DMR ID: 8, what the box has for 'N' with these other settings: only one record shows it, with an empty box: edited-N (line N), and the picture was taken after the focus had moved
    GPS Roaming: Radius: 3, the samples leave open whether the CPS shows N or N here (rounding)
-   HotKey_HotKey, column "Call Object TG/DMR ID": 137125, not in the file: the CPS exports this line from line N of Channel, which doesn't exist
-   Other: Language: 7667, no place in the file was found for it
+   HotKey_HotKey, column "Call Object TG/DMR ID": 137151, not in the file: the CPS exports this line from line N of Channel, which doesn't exist
+   Other: Language: 7669, no place in the file was found for it
    Scan List: Priority Channel 1: 2, the file names line N of Channel, which doesn't exist; the export has '', but no picture shows what the window has
    ScanList, column "Scan Mode": 17504, not found in the samples
-   Work Mode: MEM Zone(B): 1, line N of Zone doesn't exist
    Values read by eye from 72 pictures (table PICTURES in this script): 265, of which the reader gives another one for 0; it says "unknown" for Other: Language: 2
 
 4. A new codeplug and what the survey says about it ("New: ...")
@@ -606,7 +606,7 @@ Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by
        16  Channel, column 17 DTMF ID
        16  Channel, column 18 2Tone ID
        18  Channel, column 19 5Tone ID
-    11091  Channel, column 2 Channel Name
+    11113  Channel, column 2 Channel Name
         4  Channel, column 20 PTT ID
        16  Channel, column 21 Color Code
         2  Channel, column 22 Slot
@@ -616,7 +616,7 @@ Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by
         2  Channel, column 26 Reverse
         2  Channel, column 27 TDMA
         2  Channel, column 28 TDMA Adaptive
-     9691  Channel, column 3 Receive Frequency
+     9710  Channel, column 3 Receive Frequency
         6  Channel, column 30 Digital Encryption
         2  Channel, column 31 Call Confirmation
         2  Channel, column 32 Talk Around(Simplex)
@@ -627,7 +627,7 @@ Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by
         2  Channel, column 37 Simplex
         2  Channel, column 38 APRS RX
         3  Channel, column 39 Analog APRS PTT Mode
-     9709  Channel, column 4 Transmit Frequency
+     9723  Channel, column 4 Transmit Frequency
         2  Channel, column 40 Digital APRS PTT Mode
         3  Channel, column 41 APRS Report Type
         8  Channel, column 42 Digital APRS Report Channel
@@ -998,17 +998,17 @@ Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by
         3  Work Mode: VF/MR(A)
         3  Work Mode: VF/MR(B)
       250  Zone, column 1 No.
-      198  Zone, column 10 B Channel RX Frequency
-      198  Zone, column 11 B Channel TX Frequency
+      200  Zone, column 10 B Channel RX Frequency
+      200  Zone, column 11 B Channel TX Frequency
         2  Zone, column 12 Zone Hide 
-      872  Zone, column 2 Zone Name
-      892  Zone, column 3 Zone Channel Member
-      893  Zone, column 4 Zone Channel Member RX Frequency
-      895  Zone, column 5 Zone Channel Member TX Frequency
-      823  Zone, column 6 A Channel
-      809  Zone, column 7 A Channel RX Frequency
-      809  Zone, column 8 A Channel TX Frequency
-      198  Zone, column 9 
+      881  Zone, column 2 Zone Name
+      901  Zone, column 3 Zone Channel Member
+      902  Zone, column 4 Zone Channel Member RX Frequency
+      904  Zone, column 5 Zone Channel Member TX Frequency
+      831  Zone, column 6 A Channel
+      817  Zone, column 7 A Channel RX Frequency
+      816  Zone, column 8 A Channel TX Frequency
+      200  Zone, column 9 
        10  Zone: A Channel
        11  Zone: B Channel
         3  Zone: Zone Hide
@@ -1080,7 +1080,7 @@ Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by
 
 8. What the pictures show
 
-   Pictures of windows and tables that were opened again: main (added-tick) 1123, main (added-rehearsal3) 649, second (added-tick) 552, control (added-tick) 552, main (first-set) 2309, second (first-set) 615, control (first-set) 615, main 9124, main (added-wanted3) 1222, main (added-long) 34, second (added-long) 8, control (added-long) 8, second 1344, control 212. Compared: 409629 boxes, 3621 buttons, 128064 cells of tables, 6188 letters of the power-on display, 74698 ticks
+   Pictures of windows and tables that were opened again: main (added-tick) 1123, main (added-rehearsal3) 649, second (added-tick) 552, control (added-tick) 552, main (first-set) 2309, second (first-set) 615, control (first-set) 615, main 9124, main (added-wanted3) 1222, main (added-long) 34, second (added-long) 8, control (added-long) 8, main (added-zonebox) 2, second 1344, control 212. Compared: 409645 boxes, 3621 buttons, 128064 cells of tables, 6188 letters of the power-on display, 74698 ticks
    Pictures of Talk Around(Simplex) that say nothing about the opened window, because the focus had left a frequency box and the two frequencies are different: 14; the reader has a tick in each of them
       control/tick-01-a-30.png, line 1: the focus is in Transmit Frequency, the frequencies are "168.60625" and "417.68750"; the box is not ticked
       control/tick-01-b-37.png, line 3: the focus is in Transmit Frequency, the frequencies are "469.45250" and "402.04000"; the box is not ticked
@@ -1120,18 +1120,18 @@ Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by
       Channel: Contact: 2518 pictures, 134 texts, 134 drawings; 85 of them in one picture only
       Channel: Contact, greyed out: 1061 pictures, 86 texts, 86 drawings; 58 of them in one picture only
       The name on a button: one drawing for different texts, or one text with different drawings: 0
-      widths of 12696 different texts in boxes: 12546 within 1 pixel of the sum of their letters, 12696 within 2.5
+      widths of 12698 different texts in boxes: 12548 within 1 pixel of the sum of their letters, 12698 within 2.5
       widths of 2459 different texts in tables: 2457 within 1 pixel of the sum of their letters, 2459 within 2.5
    d) Drawings that are wider or narrower than the letters of the text: 0
-      ink of 12443 different texts in boxes: 11518 within 2 of the sum of their letters
+      ink of 12445 different texts in boxes: 11520 within 2 of the sum of their letters
       Drawings with more or less ink than the letters of the text: 0
    e) The box shows something and the reader says "unknown": Digital Contact List 1: Call Type: 3 (for example main/edited-02-0.png); Digital Contact List 1: TG/DMR ID: 3 (for example main/edited-02-0.png); Other: Language: 514 (for example main/rehearsal3-random-02-23.png)
    f) Would a wrong text be noticed? 4000 drawings, each with other texts:
-      a letter changed: 3811 noticed, 189 not
-      a letter missing: 3857 noticed, 10 not
-      another text of the same field: 3973 noticed, 27 not
+      a letter changed: 3803 noticed, 197 not
+      a letter missing: 3860 noticed, 6 not
+      another text of the same field: 3971 noticed, 29 not
       one decimal more: 698 noticed, 0 not
-      the number of the line instead of the text: 2332 noticed, 1 not
+      the number of the line instead of the text: 2336 noticed, 1 not
 
 9. Numbers that the CPS calculates and rounds
 
@@ -1154,7 +1154,7 @@ Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by
       metres times 3.281: wrong for 36
       metres divided by 0.3048, cut off: wrong for 33
       numbers from 1 to 30000 for which the ways that fit differ: 88; the reader says "unknown" for 88 (12500, 12881, 13262, 13643, 14024, 14170, 14405, 14551, 14786 ...); otherwise than it should: 0 
-   AM Air: Frequency[MHz], five decimals in the file and four shown: last figure in the samples: 0 (16157 times). The reader, for 1000 numbers: ending in 0: 100 given, 0 unknown; others: 0 given, 900 unknown
+   AM Air: Frequency[MHz], five decimals in the file and four shown: last figure in the samples: 0 (16161 times). The reader, for 1000 numbers: ending in 0: 100 given, 0 unknown; others: 0 given, 900 unknown
 
 10. What no picture shows
 
@@ -1187,9 +1187,12 @@ Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by
       Power-on: Startup Zone A, nothing to choose: given, as it has to be: 256
       Power-on: Startup Zone B, nothing to choose: given, as it has to be: 256
       Scan List: Priority Channel 1, a list with others: given, as it has to be: 43, unknown, as it has to be: 3950
+      Work Mode: MEM Zone(A), a list with others: given, as it has to be: 1024
       Work Mode: MEM Zone(A), nothing to choose: given, as it has to be: 256
+      Work Mode: MEM Zone(B), a list with others: given, as it has to be: 40, unknown, as it has to be: 984
       Work Mode: MEM Zone(B), nothing to choose: given, as it has to be: 256
       Zone: B Channel: given, as it has to be: 117, unknown, as it has to be: 15
    Lines 4001 and 4002 of the channels: pictures of their windows in all samples: 0. In 9 samples and in 66 copies with another setting in both lines every field of the window has to be unknown, and every cell of the export given as the CPS has it; without the entry of the layout the reader would give 116 values there
+   Pictures just before OK in which a box of a window that is there once names a line that isn't there, because it is as the baseline has it: Alarm Setting: Analog Emergency Channel, empty list: 23 (needed-alarm-48-entered-0.png); Alarm Setting: Analog Emergency Channel, in front: 547 (needed-alarm-49-entered-0.png); Other: Priority Zone A, empty list: 22 (single-Other-Address_Book_Is_Sent_With_Its_Own_Code-a-entered-0.png); Other: Priority Zone B, empty list: 22 (single-Other-Address_Book_Is_Sent_With_Its_Own_Code-a-entered-0.png); Power-on: Startup Zone A, empty list: 14 (cell-power-on-text-1-entered-0.png); Power-on: Startup Zone B, empty list: 14 (cell-power-on-text-1-entered-0.png); Work Mode: MEM Zone(A), empty list: 4 (single-Work_Mode-Choose_Working_Mode-a-entered-0.png); Work Mode: MEM Zone(A), in front: 1 (rehearsal3-edited-02-entered-1.png); Work Mode: MEM Zone(B), empty list: 4 (single-Work_Mode-Choose_Working_Mode-a-entered-0.png); Work Mode: MEM Zone(B), in front: 1 (rehearsal3-edited-02-entered-1.png). `rehearsal3-edited-02-entered-1.png` shows "nD." in MEM Zone(A) and (B), the zone of line 3. The windows of zonebox-1 and zonebox-2, opened again, show the first zone in both boxes, line 4 and line 17; the files name line 1
 
 Result: passed
