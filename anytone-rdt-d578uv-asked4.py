@@ -83,7 +83,7 @@ def vfo(m):
         return out + [('Optional Signal', signal), ('Squelch Mode', at(3 + i)), ('PTT ID', ('Start', 'Start&End')[i]), ('Scrambler Set', ('2.9k', '4.095k')[i]), ('Custom CTCSS', ('77.7', '199.9')[i]), *[(t, True) for t in ('PTT Prohibit', 'APRS RX', 'Work Alone', 'Auto Scan', 'BT Hands Free', 'Compander')]]
     if x == 'b': a, b = digital(DIGITAL, 1, 0), analog(ANALOG, 0, 0)
     elif x == 'c': a, b = analog(ANALOG, 1, 1), digital(DIGITAL, 0, 1)
-    else: a, b = ([('Channel Type', kind), *own(freq(uhf)), *records(i)[:2], ('CTCSS/DCS Decode', 'CTCSS'), ('Color Code', str(6 + 5 * i)), ('Talk Around(Simplex)', True), *([('Reverse', True)] if i else [])] for i, (kind, uhf) in enumerate(((MIXED_A, 1), (MIXED_D, 0))))
+    else: a, b = ([*([('Channel Type', ANALOG), ('Reverse', True)] if i else []), ('Channel Type', kind), *own(freq(uhf)), *records(i)[:2], ('CTCSS/DCS Decode', 'CTCSS'), ('Color Code', str(6 + 5 * i)), ('Talk Around(Simplex)', True)] for i, (kind, uhf) in enumerate(((MIXED_A, 1), (MIXED_D, 0))))
     more = [int(c[0]) for c in m.r.sample(ch, 4)]; steps = [bring(**d), codes, put('channel', 4001, *a), put('channel', 4002, *b)]; other = lambda v, i: [(k, m.mhz() if k in ('Receive Frequency', 'Transmit Frequency') else w) for k, w in v]      # the ordinary channels have frequencies of their own
     return steps + [put('channel', n, *other(v, i)) for i, (n, v) in enumerate(zip(more, (a, b, a, b)))] + looks + [then('channel', n) for n in more]
 # ---- A2 and A8: hot keys. A digital call offers five types: Off, the call of the kind of the contact, Hot Text, Call Tip, State Information
@@ -216,7 +216,7 @@ def codes(m):
 def alarms(m):
     x = m.id[-1]; r = m.r
     if x == 'i': return [put('alarm', 1, ('Analog Emergency Alarm', 'Both'), ('Analog ENI Type Select', '5Tone'), ('Analog Emergency ID', at(0))), then('alarm')]
-    if x == 'k': codes = {i: f'{r.randint(100, 999)}{"ABCD"[i % 4]}{i}' for i in range(1, 7)}; return [put('dtmf', 1, *[(f'M{i}', t) for i, t in codes.items()]), put('alarm', 1, ('Analog Emergency Alarm', 'Both'), ('Analog ENI Type Select', 'DTMF'), ('Analog Emergency ID', at(3, codes[4]))), AGAIN, bring(DTMFEncode=[[str(i), t] for i, t in codes.items() if i != 4]), then('alarm')]
+    if x == 'k': codes = {i: f'{r.randint(100, 999)}{"ABCD"[i % 4]}{i}' for i in range(1, 7)}; return [put('dtmf', 1, *[(f'M{i}', t) for i, t in codes.items()]), put('alarm', 1, ('Analog Emergency Alarm', 'Both'), ('Analog ENI Type Select', 'DTMF'), ('Analog Emergency ID', at(3, '4'))), AGAIN, bring(DTMFEncode=[[str(i), t] for i, t in codes.items() if i != 4]), then('alarm')]
     def draw(): lines = m.lines(12 if x in 'gh' else 20, 36); return lines, [r.choice((DIGITAL, ANALOG)) for _ in lines]
     def of(q, kind): return [n for n, k in zip(*q) if k == kind]
     def pick(q): d, a = of(q, DIGITAL), of(q, ANALOG); return (*q, *((d[0], a[0]) if x == 'd' else (r.choice(d[1:-1]), r.choice(a[1:-1])))) if min(len(d), len(a)) > 4 else None
@@ -244,9 +244,9 @@ def optional(m):
     if x == 'k': return [keys('Zone', 1, 'delete'), option('Power-on', ('Default Startup Channel', 'On')), then('optional', tab='Power-on')]
     if x == 'l': ch, z = zone((4,)); own = z[0][2].split('|'); return [bring(Channel=ch, Zone=z), option('Power-on', ('Default Startup Channel', 'On'), work('Startup Zone A', z, 4), ('Startup Channel A', at(3, own[2])), work('Startup Zone B', z, 4), ('Startup Channel B', at(2, own[1]))), AGAIN, keys('Zone', 4, 'delete'), then('optional', tab='Power-on')]
     look = then('optional', tab='Auto repeater')
-    if x in 'mn':                                             # the import of this list was refused before, so its lines are entered by hand after it was tried
+    if x in 'mn':                                             # the CPS takes this list only with the unit behind the number, as it exports it
         d = [[str(n), f'{r.randrange(1, 380) / 40 + 0.025:.5f}'] for n in ((1, 2, 4, 6, 9) if x == 'm' else (1, 3, 5, 8))]; u, v = 2, 3; pick = lambda i: at(1 + i, d[i][1]); gone = [int(d[u][0]), int(d[v][0])] if x == 'm' else [int(q[0]) for q in d]
-        return [bring(AutoRepeaterOffsetFrequencys=d), *[put('offset', int(n), ('Offset Frequency[MHz]', f)) for n, f in d], option('Auto repeater', ('Auto Repeater(UHF)', pick(u)), ('Auto Repeater(VHF)', pick(v))), ['back', 'AutoRepeaterOffsetFrequencys', gone], look]
+        return [bring(AutoRepeaterOffsetFrequencys=[[n, f + ' MHz'] for n, f in d]), option('Auto repeater', ('Auto Repeater(UHF)', pick(u)), ('Auto Repeater(VHF)', pick(v))), ['back', 'AutoRepeaterOffsetFrequencys', gone], look]
     if x == 'o': return [keys('Roaming Zone', 1, 'delete'), look]
     ro = [[str(n), m.mhz(), m.mhz(), str(r.randrange(16)), 'Slot2', m.name()] for n in m.lines(10, 24)]; z = [[str(n), m.name(), '|'.join(q[5] for q in r.sample(ro, 3))] for n in m.lines(3, 16)]
     return [bring(RoamingChannel=ro, RoamingZone=z), option('Auto repeater', work('Roaming Zone', z, int(z[1][0]))), AGAIN, *[keys('Roaming Zone', int(q[0]), 'delete') for q in z], look]

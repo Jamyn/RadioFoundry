@@ -9,7 +9,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); A =
 KINDS = {'keys': 'hotkey', 'state': 'hotkey', 'quick': 'hotkey', '2tone-decode': '2tone'}
 OFFERS = {'DMR MODE', 'Call Alert', 'Busy Lock/TX Permit', 'Information Decoding Response'}      # what these boxes offer depends on other settings, so it is always photographed
 CALLS = {2: ['None', 'Online Alert'], 3: ['None', 'Ring', 'Online Alert']}      # Call Alert of a contact: a group call has no Ring
-TYPES = {}                                                   # Digi Call Type without a Call Object: by how many choices it offers
+TYPES = {4: ['Off', 'Hot Text', 'Call Tip', 'State Information']}      # Digi Call Type without a Call Object, as the first trial showed it: by how many choices it offers
+THIN = {'APRS Symbol Table', 'APRS Map Icon'}                  # boxes with one sign. A thin one has so few dark pixels that it looks grey, but they can always be used
 def jobs(text):
     """every line: groups or names with commas, how many jobs, and forward or backward if only one runner is asked for"""
     out = []; known = [x['id'] for x in A.samples()]
@@ -57,7 +58,7 @@ def make(argv):
             """opens the list of a box, takes a picture of it and closes it: how many choices it has. One with eight lines or more is also gone through, choice by choice"""
             c = s.c; c.at(w, *f[5]); q = until(c.list, 1.5)
             if not q: return 0
-            time.sleep(0.15); p, n = s.popup(); C.press('esc'); time.sleep(0.15); until(lambda: not c.list(), 1)
+            time.sleep(0.15); p, n = s.popup(); inside = p.crop(2, 2, p.w - 4, p.h - 4).rgb; n = 0 if n == 1 and inside == inside[:3] * (len(inside) // 3) else n; C.press('esc'); time.sleep(0.15); until(lambda: not c.list(), 1)      # a list without a choice opens with one empty line
             if n >= 8: ps = c.walk(w, f); p, n = stack(ps), len(ps)
             return s.offer(p, n, label)
         # steps
@@ -71,17 +72,17 @@ def make(argv):
                     if not q: passed.append([label, 'no list opens']); continue
                     time.sleep(0.4); s.offer(c.picture(q), None, label); c.contact(v['contact']); time.sleep(0.3); said += c.said(); entered.append([label, v]); s.chosen.append([window, row, label, v['is'], F.word(c.crop(w, M.CONTACT))]); continue
                 f = c.field(w, table, label); text = f and f[0] in ('check', 'text', 'area')
-                if not f or f[0] == 'off' or text and c.greyed(w, f) and not time.sleep(0.15) and c.greyed(w, f): passed.append([label, 'greyed out' if f else 'not there']); continue
-                if isinstance(v, dict) and 'first' in v:       # the first choice of a list that also takes text
+                if not f or f[0] == 'off' or text and label not in THIN and c.greyed(w, f) and not time.sleep(0.15) and c.greyed(w, f): passed.append([label, 'greyed out' if f else 'not there']); continue
+                if isinstance(v, dict) and 'first' in v:       # the first choice of a list that also takes text. It opens at the number that is there, so the keys go up to its top, and Enter takes what is there
                     c.at(w, *f[5]); q = until(c.list, 1.5)
                     if not q: passed.append([label, 'no list opens']); continue
-                    time.sleep(0.15); p, n = s.popup(); s.offer(p, n, label); c.item(q, 0, n); time.sleep(0.3); said += c.said(); entered.append([label, v, c.text_in(w, f)]); continue
+                    time.sleep(0.15); C.press('pgup', times=45); time.sleep(0.2); p, n = s.popup(); s.offer(p, n, label); C.press('enter'); time.sleep(0.3); said += c.said(); entered.append([label, v, c.text_in(w, f)]); continue
                 if isinstance(v, dict) or label in OFFERS and f[0] == 'combo':
                     n = s.choices(w, f, label)
                     if isinstance(v, dict): name = v.get('is'); v = [v['at'], n] if 'at' in v else [CALLS[n].index(v['text']), n] if n in CALLS and v['text'] in CALLS[n] else [n, n]
                     elif isinstance(v, str) and n != len(A.K.CHOICES.get(table, {}).get(label, ())): passed.append([label, f'offers {n} choices']); continue
                     else: name = None
-                    if not 0 <= v[0] < v[1]:
+                    if not isinstance(v, str) and not 0 <= v[0] < v[1]:
                         if n >= 8: raise C.Stop(f'{label} has {n} choices only')
                         passed.append([label, f'offers {n} choices']); continue
                 else: name = None
