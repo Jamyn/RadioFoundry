@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 The RadioFoundry Authors -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The recording must not leave the browser: this blocks every network request the page could make. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Radio tone analyzer</title>
+<style>
+:root { color-scheme: light dark; --bg:#f4f5f3; --card:#fff; --ink:#1c2321; --dim:#5b6663; --line:#d5dad7; --accent:#0b6e5f; --on:#fff; --warn:#8a4b00; }
+@media (prefers-color-scheme: dark) { :root { --bg:#141918; --card:#1d2423; --ink:#e6ebe9; --dim:#9aa7a3; --line:#35403d; --accent:#4fc3ae; --on:#0c1513; --warn:#f0b35c; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui, sans-serif; }
+main { max-width:1040px; margin:0 auto; padding:24px 16px 64px; }
+h1 { font-size:1.6rem; margin:0; } h2 { font-size:1.15rem; margin:0 0 8px; }
+p { margin:4px 0 12px; } .dim { color:var(--dim); } .warn { color:var(--warn); }
+section { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:16px; margin-top:16px; }
+#drop { border:2px dashed var(--line); text-align:center; padding:28px 16px; } #drop.over { border-color:var(--accent); }
+button, select, input, textarea { font:inherit; color:inherit; }
+button { background:transparent; border:1px solid var(--accent); color:var(--accent); border-radius:6px; padding:6px 12px; cursor:pointer; }
+button.main { background:var(--accent); color:var(--on); } button.small { padding:2px 8px; }
+:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+input, select, textarea { background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:5px 8px; }
+input[type=number] { width:6.5em; } input[type=text] { width:100%; }
+.row { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:end; margin:8px 0; }
+.row label { display:grid; font-size:.875rem; color:var(--dim); } .row label > * { color:var(--ink); font-size:1rem; }
+canvas { display:block; width:100%; height:280px; background:#0b1110; border-radius:6px; touch-action:pan-y; cursor:crosshair; }
+.scroll { overflow-x:auto; } table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; }
+th { text-align:left; font-size:.875rem; color:var(--dim); font-weight:600; } th, td { padding:4px 8px 4px 0; border-bottom:1px solid var(--line); }
+#steps td:nth-child(2) { min-width:14em; } #steps td:nth-child(3) { min-width:9em; }
+#lists { display:flex; flex-wrap:wrap; gap:16px 32px; } #lists table { width:auto; } #lists td { padding-right:24px; }
+textarea { width:100%; height:22em; font:14px/1.45 ui-monospace, monospace; }
+[hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+<h1>Radio tone analyzer</h1>
+<p class="dim">Turns a recording of radio beeps into a list of frequencies and lengths. The recording is analyzed in this browser and isn't uploaded anywhere.</p>
+
+<section id="drop">
+	<p>Drop an MP3, WAV or M4A file here, or choose one.</p>
+	<input type="file" id="file" accept="audio/*,video/mp4,.mp3,.wav,.m4a,.ogg,.flac" aria-label="Recording">
+	<p id="status" role="status"></p>
+</section>
+
+<div id="results" hidden>
+<section>
+	<h2>Recording</h2>
+	<canvas id="view" role="img" aria-label="Spectrogram of the recording with the detected notes"></canvas>
+	<p class="dim">Drag across the picture to analyze only that part.</p>
+	<div class="row">
+		<label>From (s)<input type="number" id="from" min="0" step="0.01"></label>
+		<label>To (s)<input type="number" id="to" min="0" step="0.01"></label>
+		<label>Ignore below (Hz)<input type="number" id="fmin" min="60" max="1000" step="10" value="150"></label>
+		<label>Leave out notes quieter than<select id="rel"><option value="-10">-10 dB</option><option value="-15">-15 dB</option><option value="-20" selected>-20 dB</option><option value="-26">-26 dB</option><option value="-32">-32 dB</option></select></label>
+		<label>Round lengths to<select id="grid"><option value="1">1 ms</option><option value="5">5 ms</option><option value="10" selected>10 ms</option><option value="20">20 ms</option></select></label>
+		<button id="again" class="main">Analyze again</button>
+		<button id="all">Use the whole recording</button>
+	</div>
+</section>
+
+<section>
+	<h2>Full version</h2>
+	<p class="dim">Every note in each step. You can correct any value. A step with no notes is a pause.</p>
+	<p id="notice" class="warn"></p>
+	<div class="scroll"><table id="steps"><thead><tr><th>Step</th><th>Notes (Hz)</th><th>Levels (dB)</th><th>Length (ms)</th><th>Match</th><th></th></tr></thead><tbody></tbody></table></div>
+	<p class="dim">Match is how much of the recorded sound the listed notes account for. Check any step under 90% by ear: it can be noise, echo, a voice or a sliding pitch.</p>
+	<div class="row"><button id="playOrig">Play original</button><button id="playFull">Play full version</button><button class="stop">Stop</button><button id="saveFull">Save as WAV</button></div>
+</section>
+
+<section>
+	<h2>One note per step</h2>
+	<p class="dim">For radios that can't play several notes at once.</p>
+	<div class="row">
+		<label>Note to keep<select id="pick"><option value="low">Lowest</option><option value="loud">Loudest</option><option value="high">Highest</option></select></label>
+		<label>Octave<select id="oct"><option value="auto">Raise parts with notes under 300 Hz</option><option value="0">As recorded</option><option value="1">One octave up</option><option value="-1">One octave down</option></select></label>
+		<label>Radio<select id="preset"><option value="any">No limits</option><option value="rf">RadioFoundry signaling tone</option><option value="five">Five steps</option><option value="custom">Custom</option></select></label>
+	</div>
+	<div class="row" id="limits">
+		<label>Steps<input type="number" id="lSteps" min="1"></label>
+		<label>Total (ms)<input type="number" id="lTotal" min="10"></label>
+		<label>Longest step (ms)<input type="number" id="lStep" min="10"></label>
+		<label>Highest note (Hz)<input type="number" id="lHz" min="100"></label>
+		<label>Round notes to (Hz)<input type="number" id="lRound" min="1" value="10"></label>
+	</div>
+	<p id="partsNote" class="dim"></p>
+	<div id="lists"></div>
+	<div class="row"><button id="playOne">Play one-note version</button><button class="stop">Stop</button><button id="saveOne">Save as WAV</button></div>
+</section>
+
+<section>
+	<h2>Post to share</h2>
+	<div class="row"><label style="flex:1">Name of the sound<input type="text" id="name"></label><button id="copy" class="main">Copy post</button></div>
+	<textarea id="post" spellcheck="false" aria-label="Post to share"></textarea>
+</section>
+</div>
+</main>
+
+<script id="engine">
+// The analysis, with no page code in it: analyze.test.mjs loads this block on its own.
+const ToneEngine = (() => {
+	const TAU = 2 * Math.PI;
+
+	function fft(re, im) {
+		const n = re.length;
+		for (let i = 1, j = 0; i < n; i++) {
+			let b = n >> 1;
+			for (; j & b; b >>= 1) j ^= b;
+			j ^= b;
+			if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; }
+		}
+		for (let len = 2; len <= n; len <<= 1) {
+			const h = len >> 1, cs = new Float64Array(h), sn = new Float64Array(h);
+			for (let k = 0; k < h; k++) { cs[k] = Math.cos(TAU * k / len); sn[k] = -Math.sin(TAU * k / len); }
+			for (let i = 0; i < n; i += len) for (let k = 0; k < h; k++) {
+				const a = i + k, b = a + h, r = re[b] * cs[k] - im[b] * sn[k], m = re[b] * sn[k] + im[b] * cs[k];
+				re[b] = re[a] - r; im[b] = im[a] - m; re[a] += r; im[a] += m;
+			}
+		}
+	}
+
+	// Magnitudes of y[i0..i1) under a Hann window, scaled so that a sine reads as its amplitude
+	function spectrum(y, i0, i1, size) {
+		const re = new Float64Array(size), im = new Float64Array(size), n = i1 - i0;
+		let sum = 0;
+		for (let i = 0; i < n; i++) { const w = .5 - .5 * Math.cos(TAU * (i + .5) / n); sum += w; re[i] = (y[i0 + i] || 0) * w; }
+		fft(re, im);
+		const out = new Float64Array(size / 2);
+		for (let k = 0; k < out.length; k++) out[k] = 2 * Math.hypot(re[k], im[k]) / sum;
+		return out;
+	}
+
+	// Fourth order high-pass, run both ways so that it doesn't move the step edges
+	function highpass(x, sr, fc) {
+		const y = Float64Array.from(x), w = TAU * fc / sr, c = Math.cos(w);
+		const pass = (q) => {
+			const al = Math.sin(w) / (2 * q), a0 = 1 + al, b0 = (1 + c) / 2 / a0, b1 = -(1 + c) / a0, a1 = -2 * c / a0, a2 = (1 - al) / a0;
+			let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+			for (let i = 0; i < y.length; i++) {
+				const v = y[i], o = b0 * v + b1 * x1 + b0 * x2 - a1 * y1 - a2 * y2;
+				x2 = x1; x1 = v; y2 = y1; y1 = o; y[i] = o;
+			}
+		};
+		for (let k = 0; k < 2; k++) { pass(.5412); pass(1.3066); y.reverse(); }
+		return y;
+	}
+
+	function solve(A, b) {
+		const n = b.length;
+		for (let i = 0; i < n; i++) {
+			let p = i;
+			for (let r = i + 1; r < n; r++) if (Math.abs(A[r][i]) > Math.abs(A[p][i])) p = r;
+			[A[i], A[p]] = [A[p], A[i]]; [b[i], b[p]] = [b[p], b[i]];
+			const d = A[i][i] || 1e-12;
+			for (let r = i + 1; r < n; r++) {
+				const m = A[r][i] / d;
+				if (!m) continue;
+				for (let k = i; k < n; k++) A[r][k] -= m * A[i][k];
+				b[r] -= m * b[i];
+			}
+		}
+		for (let i = n - 1; i >= 0; i--) {
+			for (let k = i + 1; k < n; k++) b[i] -= A[i][k] * b[k];
+			b[i] /= A[i][i] || 1e-12;
+		}
+		return b;
+	}
+
+	function lsq(cols, y) {
+		const n = cols.length, A = [], b = [];
+		for (let i = 0; i < n; i++) {
+			A.push(new Float64Array(n));
+			let s = 0;
+			for (let k = 0; k < y.length; k++) s += cols[i][k] * y[k];
+			b.push(s);
+			for (let j = 0; j <= i; j++) {
+				let v = 0;
+				for (let k = 0; k < y.length; k++) v += cols[i][k] * cols[j][k];
+				A[i][j] = v; A[j][i] = v;
+			}
+			A[i][i] *= 1 + 1e-9;
+		}
+		return solve(A, b);
+	}
+
+	// The sines that make up y[i0..i1): the strongest one left is added until the next is under o.rel dB. With o.freqs the
+	// notes are given and only their levels are measured.
+	function fitNotes(y, sr, i0, i1, o) {
+		const trim = Math.min(Math.round(.006 * sr), Math.floor((i1 - i0) * .15));
+		i0 += trim; i1 -= trim;
+		const most = Math.round(.5 * sr);
+		if (i1 - i0 > most) { i0 = Math.round((i0 + i1 - most) / 2); i1 = i0 + most; }
+		const n = i1 - i0, seg = y.slice(i0, i1), mid = (i0 + i1) / 2, T = n / sr;
+		let energy = 0;
+		for (const v of seg) energy += v * v;
+		let notes = [], res = seg, left = energy;
+		const refit = (freqs, tune) => {
+			let co;
+			for (let it = 0; it < (tune ? 5 : 1); it++) {
+				const cols = [];
+				for (const f of freqs) {
+					const c = new Float64Array(n), s = new Float64Array(n);
+					for (let k = 0; k < n; k++) { const p = TAU * f * (i0 + k - mid) / sr; c[k] = Math.cos(p); s[k] = Math.sin(p); }
+					cols.push(c, s);
+				}
+				co = lsq(cols, seg);
+				if (tune && it < 4) {
+					const all = cols.slice();
+					freqs.forEach((f, j) => {
+						const d = new Float64Array(n);
+						for (let k = 0; k < n; k++) d[k] = TAU * (i0 + k - mid) / sr * (co[2 * j + 1] * cols[2 * j][k] - co[2 * j] * cols[2 * j + 1][k]);
+						all.push(d);
+					});
+					const step = lsq(all, seg), lim = .3 / T;
+					freqs = freqs.map((f, j) => f + Math.max(-lim, Math.min(lim, step[2 * freqs.length + j])));
+					continue;
+				}
+				res = Float64Array.from(seg);
+				for (let j = 0; j < cols.length; j++) for (let k = 0; k < n; k++) res[k] -= co[j] * cols[j][k];
+			}
+			left = 0;
+			for (const v of res) left += v * v;
+			notes = freqs.map((f, j) => ({ f, c: co[2 * j], s: co[2 * j + 1], a: Math.hypot(co[2 * j], co[2 * j + 1]) }));
+		};
+		if (o.freqs) { if (o.freqs.length) refit(o.freqs, false); } else {
+			const size = Math.max(16384, 2 ** Math.ceil(Math.log2(n * 2))), apart = Math.max(1.5 / T, 25);
+			while (notes.length < 8 && energy > 0) {
+				const m = spectrum(res, 0, n, size), hz = sr / size, top = Math.min(o.fmax || 8000, sr * .45);
+				let best = 0;
+				for (let k = Math.ceil(o.fmin / hz); k < top / hz; k++)
+					if (m[k] > (best ? m[best] : 0) && m[k] >= m[k - 1] && m[k] >= m[k + 1] && notes.every((q) => Math.abs(q.f - k * hz) > apart)) best = k;
+				const loud = Math.max(0, ...notes.map((q) => q.a));
+				if (!best || m[best] < loud * 10 ** (o.rel / 20)) break;
+				const before = { notes, res, left };
+				refit([...notes.map((q) => q.f), best * hz], true);
+				if (before.left - left < energy * .001) { ({ notes, res, left } = before); break; }
+			}
+			const loud = Math.max(0, ...notes.map((q) => q.a)), keep = notes.filter((q) => q.a >= loud * 10 ** (o.rel / 20));
+			if (keep.length < notes.length) refit(keep.map((q) => q.f), true);
+		}
+		notes.sort((p, q) => p.f - q.f);
+		return { notes, mid, sr, match: energy ? Math.max(0, 1 - left / energy) : 0 };
+	}
+
+	const model = (fit, i) => {
+		let v = 0;
+		if (fit) for (const q of fit.notes) { const p = TAU * q.f * (i - fit.mid) / fit.sr; v += q.c * Math.cos(p) + q.s * Math.sin(p); }
+		return v;
+	};
+
+	// The sample near `at` where the sound changes from one fit to the next (null is silence)
+	function edge(y, sr, at, before, after) {
+		const r = Math.round(.012 * sr), lo = Math.max(0, at - r), hi = Math.min(y.length, at + r);
+		let cost = 0, best = 0, where = lo;
+		for (let i = lo; i < hi; i++) {
+			cost += (y[i] - model(before, i)) ** 2 - (y[i] - model(after, i)) ** 2;
+			if (cost < best) { best = cost; where = i + 1; }
+		}
+		return where;
+	}
+
+	// Stretches with sound in them, as [start, end] sample pairs
+	function activeParts(y, sr) {
+		const hop = Math.round(sr / 1000), w = 8, lv = [];
+		const e = [];
+		for (let i = 0; i < y.length; i += hop) { let s = 0; for (let k = i; k < Math.min(i + hop, y.length); k++) s += y[k] * y[k]; e.push(s / hop); }
+		for (let i = 0; i < e.length; i++) { let s = 0, n = 0; for (let k = Math.max(0, i - w / 2); k < Math.min(e.length, i + w / 2); k++) { s += e[k]; n++; } lv.push(Math.sqrt(s / n)); }
+		const sorted = lv.filter((v) => v > 0).sort((a, b) => a - b);
+		if (!sorted.length) return [];
+		const peak = sorted[sorted.length - 1], floor = sorted[Math.floor(sorted.length * .08)];
+		if (peak < 1e-4) return [];
+		// a clip cut tight around its tones has no silence to measure
+		const thr = floor > peak * .06 ? peak * .03 : Math.max(floor * 3, peak * .015);
+		const parts = [];
+		let start = -1, quiet = 0;
+		for (let i = 0; i <= lv.length; i++) {
+			if (i < lv.length && lv[i] > thr) { if (start < 0) start = i; quiet = 0; } else if (start >= 0 && (++quiet > 4 || i === lv.length)) {
+				const end = i - quiet + 1;
+				if (end - start >= 15) parts.push([start * hop, Math.min(end * hop, y.length)]);
+				start = -1; quiet = 0;
+			}
+		}
+		return parts;
+	}
+
+	// Where the spectrum changes inside a..b, comparing up to `ms` on each side
+	function changes(y, sr, a, b, ms, thr, fmin) {
+		const hop = Math.round(.002 * sr), least = Math.round(.012 * sr), full = Math.round(ms / 1000 * sr), size = 4096;
+		const k0 = Math.floor(fmin * .8 * size / sr), k1 = Math.ceil(7000 * size / sr), d = [];
+		for (let t = a + least; t <= b - least; t += hop) {
+			const w = Math.min(full, t - a, b - t, size), p = spectrum(y, t - w, t, size), q = spectrum(y, t, t + w, size);
+			let pq = 0, pp = 0, qq = 0;
+			for (let k = k0; k < k1; k++) { pq += p[k] * q[k]; pp += p[k] * p[k]; qq += q[k] * q[k]; }
+			d.push({ t, v: 1 - pq / Math.sqrt(pp * qq + 1e-30) });
+		}
+		const out = [];
+		for (const c of d.filter((q) => q.v > thr).sort((p, q) => q.v - p.v))
+			if (out.every((t) => Math.abs(t - c.t) >= .016 * sr)) out.push(c.t);
+		return out.sort((p, q) => p - q);
+	}
+
+	const same = (p, q) => {
+		const main = (f) => { const top = Math.max(...f.notes.map((n) => n.a)); return f.notes.filter((n) => n.a > top * .2); };
+		const a = main(p), b = main(q);
+		return a.length === b.length && a.every((n, i) => Math.abs(n.f - b[i].f) < Math.max(5, n.f * .015) && Math.abs(Math.log2(n.a / b[i].a)) < .75);
+	};
+
+	// Samples to steps: { t0, t1 (s), ms, notes: [{ f, db }], match }. A pause has no notes.
+	function analyze(x, sr, opt = {}) {
+		const o = { fmin: 150, rel: -20, ...opt }, y = highpass(x, sr, o.fmin * .8);
+		let segs = [], left = 0;
+		for (const [a, b] of activeParts(y, sr)) {
+			const cuts = (from, to, ms, thr) => { const c = [from, ...changes(y, sr, from, to, ms, thr, o.fmin), to]; return c.slice(1).map((e, i) => [c[i], e]); };
+			for (const [c, d] of cuts(a, b, 15, .12)) for (const [e, f] of cuts(c, d, 40, .05)) segs.push({ a: e, b: f });
+		}
+		const measure = (s) => { s.fit = fitNotes(y, sr, s.a, s.b, o); };
+		segs.forEach(measure);
+		const touch = (p, q) => p && q && p.b === q.a;
+		for (let pass = 0; pass < 3; pass++) {
+			for (let i = 0; i < segs.length - 1; i++) {
+				const p = segs[i], q = segs[i + 1];
+				if (touch(p, q) && p.fit.notes.length && q.fit.notes.length && same(p.fit, q.fit)) { p.b = q.b; measure(p); segs.splice(i + 1, 1); i--; }
+			}
+			segs.forEach((s, i) => {
+				const next = segs[i + 1];
+				if (!touch(segs[i - 1], s)) s.a = edge(y, sr, s.a, null, s.fit);
+				if (touch(s, next)) s.b = next.a = edge(y, sr, s.b, s.fit, next.fit); else s.b = edge(y, sr, s.b, s.fit, null);
+			});
+			segs = segs.filter((s) => s.b - s.a > .012 * sr);
+			segs.forEach(measure);
+		}
+		segs = segs.filter((s) => { const ok = s.fit.notes.length && s.fit.match >= .35; if (!ok) left++; return ok; });
+		const loud = Math.max(1e-9, ...segs.flatMap((s) => s.fit.notes.map((n) => n.a))), steps = [];
+		segs.forEach((s, i) => {
+			const prev = segs[i - 1], gap = prev ? (s.a - prev.b) / sr * 1000 : 0;
+			if (gap >= 4) steps.push({ t0: prev.b / sr, t1: s.a / sr, ms: gap, notes: [] });
+			steps.push({ t0: s.a / sr, t1: s.b / sr, ms: (s.b - s.a) / sr * 1000, match: s.fit.match, notes: s.fit.notes.map((n) => ({ f: n.f, db: 20 * Math.log10(n.a / loud) })) });
+		});
+		return { steps, left };
+	}
+
+	// How much of the recording between t0 and t1 the given notes account for
+	const matchOf = (x, sr, t0, t1, freqs, fmin = 150) => fitNotes(highpass(x, sr, fmin * .8), sr, Math.round(t0 * sr), Math.round(t1 * sr), { freqs }).match;
+
+	// One note per step: [{ hz, ms }], 0 Hz is a pause
+	function oneNote(steps, { pick = "low", octave = "auto", maxHz = Infinity } = {}) {
+		const out = [];
+		let part = [];
+		const flush = () => {
+			const up = octave === "auto" ? (part.some((s) => s.hz && s.hz < 300) ? 1 : 0) : +octave;
+			for (const s of part) { if (s.hz) { s.hz *= 2 ** up; while (s.hz > maxHz) s.hz /= 2; } out.push(s); }
+			part = [];
+		};
+		for (const s of steps) {
+			const by = { low: (p, q) => p.f - q.f, high: (p, q) => q.f - p.f, loud: (p, q) => q.db - p.db }[pick];
+			part.push({ hz: s.notes.length ? [...s.notes].sort(by)[0].f : 0, ms: s.ms });
+			if (!s.notes.length && s.ms >= 100) flush();
+		}
+		flush();
+		return out;
+	}
+
+	// Rounds a one-note list and cuts it to what a radio takes, in parts split at the longest pause
+	function fitRadio(list, { steps = Infinity, total = Infinity, step = Infinity, hz = 1, ms = 10 } = {}) {
+		const flat = [];
+		step = Math.min(step, total);
+		for (const s of list) {
+			const f = Math.round(s.hz / hz) * hz;
+			let len = Math.max(ms, Math.round(s.ms / ms) * ms);
+			const prev = flat[flat.length - 1];
+			if (prev && prev.hz === f) { len += prev.ms; flat.pop(); }
+			flat.push({ hz: f, ms: len });
+		}
+		const chop = (part) => part.flatMap((s) => { const r = []; for (let l = s.ms; l > 0; l -= step) r.push({ hz: s.hz, ms: Math.min(l, step) }); return r; });
+		const cut = (part) => {
+			while (part.length && !part[0].hz) part = part.slice(1);
+			while (part.length && !part[part.length - 1].hz) part = part.slice(0, -1);
+			if (!part.length) return [];
+			const c = chop(part);
+			if (c.length <= steps && c.reduce((n, s) => n + s.ms, 0) <= total) return [c];
+			let gap = -1;
+			part.forEach((s, i) => { if (!s.hz && (gap < 0 || s.ms > part[gap].ms)) gap = i; });
+			if (gap >= 0) return [...cut(part.slice(0, gap)), ...cut(part.slice(gap + 1))];
+			const out = [[]];
+			let sum = 0;
+			for (const s of c) {
+				if (out[out.length - 1].length >= steps || sum + s.ms > total) { out.push([]); sum = 0; }
+				out[out.length - 1].push(s); sum += s.ms;
+			}
+			return out;
+		};
+		return cut(flat);
+	}
+
+	// Steps ({ ms, notes }) to samples, with 2 ms fades so that the edges don't click
+	function synth(steps, sr) {
+		const lens = steps.map((s) => Math.round(s.ms / 1000 * sr)), out = new Float32Array(lens.reduce((a, b) => a + b, 0));
+		let at = 0, peak = 0;
+		steps.forEach((s, i) => {
+			const n = lens[i], r = Math.min(Math.round(.002 * sr), n >> 1);
+			for (let k = 0; k < n; k++) {
+				let v = 0;
+				for (const q of s.notes) v += 10 ** (q.db / 20) * Math.sin(TAU * q.f * k / sr);
+				v *= Math.min(1, k / r, (n - 1 - k) / r);
+				out[at + k] = v; peak = Math.max(peak, Math.abs(v));
+			}
+			at += n;
+		});
+		if (peak) for (let i = 0; i < out.length; i++) out[i] *= .8 / peak;
+		return out;
+	}
+
+	function wav(x, sr) {
+		const v = new DataView(new ArrayBuffer(44 + 2 * x.length)), str = (p, s) => [...s].forEach((c, i) => v.setUint8(p + i, c.charCodeAt(0)));
+		str(0, "RIFF"); v.setUint32(4, 36 + 2 * x.length, true); str(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+		v.setUint32(24, sr, true); v.setUint32(28, 2 * sr, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, "data"); v.setUint32(40, 2 * x.length, true);
+		x.forEach((s, i) => v.setInt16(44 + 2 * i, Math.round(Math.max(-1, Math.min(1, s)) * 32767), true));
+		return v.buffer;
+	}
+
+	function post(name, steps, parts, raised) {
+		const table = (rows) => { const w = Math.max(...rows.map((r) => r[0].length)) + 2, l = Math.max(...rows.map((r) => r[1].length)); return "```\n" + rows.map((r) => r[0].padEnd(w) + r[1].padStart(l) + " ms").join("\n") + "\n```"; };
+		const sounds = steps.filter((s) => s.notes.length), multi = sounds.some((s) => s.notes.length > 1), total = steps.reduce((n, s) => n + s.ms, 0);
+		const out = [`**${name}**, measured from a recording`];
+		out.push(`${sounds.length} step${sounds.length === 1 ? "" : "s"} with sound, ${total < 1000 ? total + " ms" : +(total / 1000).toFixed(2) + " seconds"} in total.${multi ? ' "+" means notes played at the same time.' : ""}`);
+		out.push(table(steps.map((s) => [s.notes.length ? s.notes.map((n) => Math.round(n.f)).join(" + ") + " Hz" : "pause", String(s.ms)])));
+		out.push((multi ? "Most radios can only play one note per step. This is a close version for them" : "This is the version to type into a radio")
+			+ (raised ? ", with low notes moved up an octave so they carry better on a small speaker" : "") + "."
+			+ (parts.some((p) => p.some((s) => !s.hz)) ? " 0 Hz is a pause." : ""));
+		parts.forEach((p, i) => { if (parts.length > 1) out.push(`**Part ${i + 1}**`); out.push(table(p.map((s) => [s.hz + " Hz", String(s.ms)]))); });
+		out.push("Any attached clips are recreated from the measurements, not original recordings.");
+		return out.join("\n");
+	}
+
+	return { analyze, matchOf, oneNote, fitRadio, synth, wav, post, spectrum };
+})();
+</script>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id), E = ToneEngine, SR = 44100, LONGEST = 30;
+let audio = null, sel = [0, 0], steps = [], parts = [], raised = false, picture = null, topHz = 5000, ctx = null, playing = null;
+
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+const num = (id) => { const v = parseFloat($(id).value); return v > 0 ? v : Infinity; };
+const slice = () => audio.subarray(Math.round(sel[0] * SR), Math.round(sel[1] * SR));
+
+async function open(file) {
+	if (!file) return;
+	stop();
+	$("status").textContent = "Reading the recording…";
+	try {
+		const buf = await new OfflineAudioContext(1, 1, SR).decodeAudioData(await file.arrayBuffer());
+		audio = mono(buf);
+	} catch {
+		$("status").textContent = "This browser can't read that file. Convert it to WAV or MP3 and try again.";
+		return;
+	}
+	const secs = audio.length / SR;
+	sel = [0, Math.min(secs, LONGEST)];
+	$("name").value = file.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ");
+	$("results").hidden = false;
+	picture = null;
+	run();
+	if (secs > LONGEST) $("status").textContent = `Only the first ${LONGEST} seconds were analyzed. Drag across the picture to choose another part.`;
+}
+
+// The channels' average, or the louder channel where the average cancels out
+function mono(buf) {
+	const ch = [...Array(buf.numberOfChannels).keys()].map((i) => buf.getChannelData(i));
+	const power = (x) => { let s = 0; for (const v of x) s += v * v; return s; };
+	const avg = ch[0].map((_, i) => ch.reduce((s, c) => s + c[i], 0) / ch.length), loud = ch.reduce((a, b) => power(b) > power(a) ? b : a);
+	return power(avg) < power(loud) * .2 ? loud : avg;
+}
+
+function run() {
+	$("status").textContent = "Analyzing…";
+	$("from").value = sel[0].toFixed(2); $("to").value = sel[1].toFixed(2);
+	setTimeout(() => {
+		const grid = +$("grid").value, r = E.analyze(slice(), SR, { fmin: Math.max(60, +$("fmin").value || 150), rel: +$("rel").value });
+		steps = r.steps.map((s) => ({ ...s, ms: Math.max(grid, Math.round(s.ms / grid) * grid) }));
+		const n = steps.filter((s) => s.notes.length).length, notes = [];
+		$("status").textContent = n ? `Found ${n} step${n === 1 ? "" : "s"} with sound.` : "No steady tones were found. Choose a part with only the beeps in it, or leave out fewer quiet notes.";
+		if (r.left) notes.push(`${r.left} sound${r.left === 1 ? " was" : "s were"} left out because ${r.left === 1 ? "it isn't a steady tone" : "they aren't steady tones"}.`);
+		if (slice().some((v) => Math.abs(v) > .97)) notes.push("The recording is very loud and may be clipped, so the levels of the notes can be off.");
+		$("notice").textContent = notes.join(" ");
+		topHz = Math.max(4000, ...steps.flatMap((s) => s.notes.map((q) => q.f * 1.25)));
+		picture = null;
+		table(); update(); draw();
+	}, 20);
+}
+
+function table() {
+	const body = $("steps").tBodies[0];
+	body.replaceChildren(...steps.map((s, i) => {
+		const list = (v) => v.split(/[^\d.-]+/).map(parseFloat).filter(Number.isFinite);
+		const hz = el("input", { type: "text", value: s.notes.map((n) => Math.round(n.f)).join(" + "), placeholder: "pause" });
+		const db = el("input", { type: "text", value: s.notes.map((n) => Math.round(n.db)).join(", ") });
+		const ms = el("input", { type: "number", min: 1, value: s.ms });
+		hz.setAttribute("aria-label", `Step ${i + 1} notes`); db.setAttribute("aria-label", `Step ${i + 1} levels`); ms.setAttribute("aria-label", `Step ${i + 1} length`);
+		hz.onchange = () => {
+			const old = s.notes;
+			s.notes = list(hz.value).filter((f) => f >= 20 && f <= 20000).map((f, k) => ({ f, db: (old.find((n) => Math.abs(n.f - f) < 20) || old[k] || { db: -6 }).db })).sort((p, q) => p.f - q.f);
+			s.match = s.t1 && s.notes.length ? E.matchOf(slice(), SR, s.t0, s.t1, s.notes.map((n) => n.f), Math.max(60, +$("fmin").value || 150)) : undefined;
+			table(); update(); draw();
+		};
+		db.onchange = () => { const v = list(db.value); s.notes.forEach((n, k) => { if (k < v.length) n.db = Math.min(0, v[k]); }); table(); update(); };
+		ms.onchange = () => { s.ms = Math.max(1, Math.round(+ms.value) || s.ms); table(); update(); };
+		const btn = (text, label, fn) => { const b = el("button", { className: "small", textContent: text, title: label, onclick: () => { fn(); table(); update(); draw(); } }); b.setAttribute("aria-label", `${label} step ${i + 1}`); return b; };
+		const match = el("td", { textContent: s.match === undefined ? "" : Math.floor(s.match * 100) + "%", className: s.match < .9 ? "warn" : "" });
+		return el("tr", {}, el("td", { textContent: i + 1 }), el("td", {}, hz), el("td", {}, db), el("td", {}, ms), match,
+			el("td", {}, btn("+", "Add a step after", () => steps.splice(i + 1, 0, { ms: 100, notes: [{ f: 1000, db: -6 }] })), " ", btn("×", "Remove", () => steps.splice(i, 1))));
+	}));
+}
+
+function update() {
+	const list = E.oneNote(steps, { pick: $("pick").value, octave: $("oct").value, maxHz: num("lHz") });
+	const plain = E.oneNote(steps, { pick: $("pick").value, octave: 0, maxHz: num("lHz") });
+	raised = list.some((s, i) => s.hz > plain[i].hz);
+	parts = E.fitRadio(list, { steps: num("lSteps"), total: num("lTotal"), step: num("lStep"), hz: Math.min(num("lRound"), 100), ms: Math.min(10, +$("grid").value) });
+	$("partsNote").textContent = (raised ? "Low notes were moved up an octave. " : "") + (parts.length > 1 ? `The sound is too long for one tone on this radio, so it is split into ${parts.length} parts. The pauses between the parts are left out.` : "");
+	$("lists").replaceChildren(...parts.map((p, i) => el("div", {}, ...(parts.length > 1 ? [el("strong", { textContent: `Part ${i + 1}` })] : []),
+		el("table", {}, el("thead", {}, el("tr", {}, el("th", { textContent: "Frequency" }), el("th", { textContent: "Length" }))),
+			el("tbody", {}, ...p.map((s) => el("tr", {}, el("td", { textContent: s.hz ? s.hz + " Hz" : "0 Hz (pause)" }), el("td", { textContent: s.ms + " ms" }))))),
+		el("span", { className: "dim", textContent: `${p.length} steps, ${p.reduce((n, s) => n + s.ms, 0)} ms` }))));
+	$("post").value = steps.length ? E.post($("name").value || "Radio tone", steps, parts, raised) : "";
+}
+
+const X0 = 44;
+function draw(drag) {
+	const cv = $("view"), dpr = devicePixelRatio || 1, w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr), g = cv.getContext("2d"), x0 = X0 * dpr;
+	if (!audio || !w) return;
+	const secs = audio.length / SR, px = (t) => x0 + t / secs * (w - x0), py = (f) => h - f / topHz * h;
+	if (!picture || picture.width !== w || picture.height !== h) {
+		picture = new ImageData(w, h);
+		const size = 2048, win = 1200, cols = w - x0;
+		for (let c = 0; c < cols; c += 2) {
+			const at = Math.round(c / cols * audio.length), m = E.spectrum(audio, at - win / 2, at + win / 2, size);
+			for (let r = 0; r < h; r++) {
+				const k = (h - 1 - r) / h * topHz * size / SR, i = Math.floor(k), a = m[i] + (m[i + 1] - m[i]) * (k - i);
+				const v = Math.max(0, Math.min(1, (20 * Math.log10(a + 1e-9) + 70) / 60));
+				for (let d = 0; d < 2 && c + d < cols; d++) picture.data.set([11 + 244 * v, 17 + 170 * v * v, 16 + 60 * v * v, 255], 4 * (r * w + x0 + c + d));
+			}
+		}
+	}
+	g.putImageData(picture, 0, 0);
+	g.fillStyle = "#0b1110"; g.fillRect(0, 0, x0, h);
+	g.fillStyle = "#b9c6c2"; g.font = `${11 * dpr}px system-ui`; g.textAlign = "right"; g.textBaseline = "middle";
+	for (let f = 1000; f < topHz; f += 1000) g.fillText(f + " Hz", x0 - 3 * dpr, py(f));
+	const s = drag || sel;
+	g.fillStyle = "rgba(0,0,0,.6)"; g.fillRect(x0, 0, px(s[0]) - x0, h); g.fillRect(px(s[1]), 0, w - px(s[1]), h);
+	if (drag) return;
+	g.strokeStyle = "#5ff0d8"; g.lineWidth = 2 * dpr;
+	for (const q of steps) if (q.t1) for (const n of q.notes) { g.beginPath(); g.moveTo(px(sel[0] + q.t0), py(n.f)); g.lineTo(px(sel[0] + q.t1), py(n.f)); g.stroke(); }
+}
+
+function stop() { if (playing) { playing.onended = null; try { playing.stop(); } catch { /* already ended */ } playing = null; } }
+function play(x) {
+	stop();
+	if (!x.length) return;
+	ctx = ctx || new AudioContext();
+	ctx.resume();
+	const b = ctx.createBuffer(1, x.length, SR);
+	b.copyToChannel(x, 0);
+	playing = ctx.createBufferSource(); playing.buffer = b; playing.connect(ctx.destination); playing.start();
+}
+const oneSteps = () => parts.flatMap((p, i) => [...(i ? [{ ms: 500, notes: [] }] : []), ...p.map((s) => ({ ms: s.ms, notes: s.hz ? [{ f: s.hz, db: 0 }] : [] }))]);
+function save(x, kind) {
+	if (!x.length) return;
+	const a = el("a", { href: URL.createObjectURL(new Blob([E.wav(x, SR)], { type: "audio/wav" })), download: `${($("name").value || "tone").trim().replace(/[^\w]+/g, "-").toLowerCase()}-${kind}.wav` });
+	document.body.append(a); a.click(); a.remove();
+	setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+
+$("file").onchange = (e) => open(e.target.files[0]);
+for (const t of ["dragover", "dragleave", "drop"]) addEventListener(t, (e) => { e.preventDefault(); $("drop").classList.toggle("over", t === "dragover"); if (t === "drop") open(e.dataTransfer.files[0]); });
+$("again").onclick = () => {
+	const end = audio.length / SR, a = Math.max(0, Math.min(end, +$("from").value || 0)), b = Math.min(end, +$("to").value || end, a + LONGEST);
+	if (b - a >= .03) sel = [a, b];
+	run();
+};
+$("all").onclick = () => { sel = [0, Math.min(audio.length / SR, LONGEST)]; run(); };
+$("playOrig").onclick = () => play(Float32Array.from(slice()));
+$("playFull").onclick = () => play(E.synth(steps, SR));
+$("playOne").onclick = () => play(E.synth(oneSteps(), SR));
+$("saveFull").onclick = () => save(E.synth(steps, SR), "full");
+$("saveOne").onclick = () => save(E.synth(oneSteps(), SR), "one-note");
+document.querySelectorAll(".stop").forEach((b) => { b.onclick = stop; });
+$("preset").onchange = () => {
+	const p = { any: ["", "", "", ""], rf: [10, 900, 900, 3400], five: [5, "", "", ""] }[$("preset").value];
+	if (p) ["lSteps", "lTotal", "lStep", "lHz"].forEach((id, i) => { $(id).value = p[i]; });
+	update();
+};
+for (const id of ["lSteps", "lTotal", "lStep", "lHz"]) $(id).oninput = () => { $("preset").value = "custom"; update(); };
+for (const id of ["pick", "oct", "lRound", "name"]) $(id).oninput = update;
+$("copy").onclick = async () => {
+	try { await navigator.clipboard.writeText($("post").value); } catch { $("post").select(); document.execCommand("copy"); }
+	$("copy").textContent = "Copied"; setTimeout(() => { $("copy").textContent = "Copy post"; }, 1500);
+};
+{
+	let from = null;
+	const at = (e) => { const r = $("view").getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left - X0) / (r.width - X0))) * audio.length / SR; };
+	const range = (e) => [Math.min(from, at(e)), Math.max(from, at(e))];
+	$("view").onpointerdown = (e) => { from = at(e); $("view").setPointerCapture(e.pointerId); };
+	$("view").onpointermove = (e) => { if (from !== null) draw(range(e)); };
+	$("view").onpointercancel = () => { from = null; draw(); };
+	$("view").onpointerup = (e) => {
+		if (from === null) return;
+		const r = range(e); from = null;
+		if (r[1] - r[0] < .03) { draw(); return; }
+		sel = [r[0], Math.min(r[1], r[0] + LONGEST)]; run();
+	};
+}
+addEventListener("resize", () => draw());
+</script>
+</body>
+</html>
