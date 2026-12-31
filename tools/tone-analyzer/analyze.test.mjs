@@ -69,6 +69,16 @@ test("a faint leftover just after a tone doesn't take the tone's end", () =>
 	assert.deepEqual(short(read(BEEPS([10], [22, [3000, -32]], [58]))), [[100, 1047], [90], [80, 1047]]));
 test("a tone's ringing is part of the pause after it", () =>
 	assert.deepEqual(short(read(BEEPS([18, [1062, -18], [3110, -19]], [62]))), [[100, 1047], [80], [80, 1047]]));
+test("a room's echo adds no notes and no steps", () => {
+	const dry = clip([[300], ...PERMIT, [80], [80, [1047, 0]], [400]], { hum: 0, noise: 0 }), x = Float32Array.from(dry), taps = [];
+	seed = 1;
+	for (let i = 0; i < 120; i++) { const d = .002 + .24 * (rnd() + .5); taps.push([Math.round(d * SR), rnd() * 10 ** (-3 * d / .3)]); }
+	const g = 10 ** (-15 / 20) / Math.sqrt(taps.reduce((n, [, a]) => n + a * a, 0));
+	for (const [d, a] of taps) for (let i = d; i < x.length; i++) x[i] += g * a * dry[i - d];
+	const got = short(read(x));
+	assert.deepEqual(got.map((s) => s.length - 1), [2, 2, 2, 2, 0, 1], JSON.stringify(got));
+	assert.deepEqual(got.map((s) => s[0]), [40, 40, 40, 40, 80, 80]);
+});
 test("hiss alone and silence give nothing", () => {
 	assert.deepEqual(read(clip([[1000]], { noise: .3 })), []);
 	assert.deepEqual(read(new Float32Array(SR)), []);
@@ -99,4 +109,9 @@ test("the WAV file and the post", () => {
 	assert.match(text, /10 steps with sound, 3\.6 seconds/);
 	assert.match(text, /392 \+ 784 Hz +200 ms/);
 	assert.match(text, /\*\*Part 2\*\*/);
+	const as = (f) => engine.post("Test", got, engine.fitRadio(engine.oneNote(got), RADIO), true, f);
+	assert.match(as("reddit"), /\n\n {4}262 Hz +200 ms\n {4}392/);
+	assert.match(as("forum"), /^\[b\]Test\[\/b\][\s\S]*\[code\]\n262 Hz/);
+	assert.match(as("plain"), /\n392 \+ 784 Hz, 200 ms\n/);
+	assert.doesNotMatch(as("plain"), /[*`[\]]/);
 });

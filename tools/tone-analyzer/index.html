@@ -5,8 +5,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- The recording must not leave the browser: this blocks every network request the page could make. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<!-- The recording must not leave the browser: this blocks every network request the page could make.
+     data: is the page's own recorder code, which a browser only loads from an address (Chromium refuses blob: in a
+     page opened from disk). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' data:; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
 <title>Radio tone analyzer</title>
 <style>
 :root { color-scheme: light dark; --bg:#f4f5f3; --card:#fff; --ink:#1c2321; --dim:#5b6663; --line:#d5dad7; --accent:#0b6e5f; --on:#fff; --warn:#8a4b00; }
@@ -26,11 +28,17 @@ input, select, textarea { background:var(--bg); border:1px solid var(--line); bo
 input, select { max-width:100%; } input[type=number] { width:6.5em; } input[type=text] { width:100%; }
 .row { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:end; margin:8px 0; }
 .row label { display:grid; font-size:.875rem; color:var(--dim); } .row label > * { color:var(--ink); font-size:1rem; }
-canvas { display:block; width:100%; height:280px; background:#0b1110; border-radius:6px; touch-action:pan-y; cursor:crosshair; }
+meter { width:min(280px, 100%); height:1em; }
+canvas { display:block; width:100%; height:220px; background:#0b1110; border-radius:6px; } #view { touch-action:pan-y; cursor:crosshair; }
+.pic { margin:12px 0 4px; display:flex; flex-wrap:wrap; gap:2px 16px; }
 .scroll { overflow-x:auto; } table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; }
 th { text-align:left; font-size:.875rem; color:var(--dim); font-weight:600; } th, td { padding:4px 8px 4px 0; border-bottom:1px solid var(--line); }
 #steps td:nth-child(2) { min-width:14em; } #steps td:nth-child(3) { min-width:9em; }
 #lists { display:flex; flex-wrap:wrap; gap:16px 32px; } #lists table { width:auto; } #lists td { padding-right:24px; }
+fieldset { border:0; padding:0; margin:8px 0; display:flex; flex-wrap:wrap; gap:8px; } legend { font-size:.875rem; padding:0 0 4px; }
+#formats label { border:1px solid var(--accent); color:var(--accent); border-radius:6px; padding:6px 12px; cursor:pointer; }
+#formats label:has(:checked) { background:var(--accent); color:var(--on); } #formats label:has(:focus-visible) { outline:2px solid var(--accent); outline-offset:2px; }
+#formats input { position:absolute; opacity:0; width:0; }
 textarea { width:100%; height:22em; font:14px/1.45 ui-monospace, monospace; }
 [hidden] { display:none !important; }
 </style>
@@ -41,16 +49,27 @@ textarea { width:100%; height:22em; font:14px/1.45 ui-monospace, monospace; }
 <p class="dim">Turns a recording of radio beeps into a list of frequencies and lengths. The recording is analyzed in this browser and isn't uploaded anywhere.</p>
 
 <section id="drop">
-	<p>Drop an MP3, WAV or M4A file here, or choose one.</p>
-	<input type="file" id="file" accept="audio/*,video/mp4,.mp3,.wav,.m4a,.ogg,.flac" aria-label="Recording">
+	<p>Drop an MP3, WAV or M4A file here, choose one, or record the sound with a microphone.</p>
+	<div class="row" style="justify-content:center;align-items:center">
+		<input type="file" id="file" accept="audio/*,video/mp4,.mp3,.wav,.m4a,.ogg,.flac" aria-label="Recording">
+		<button id="mic">Record from microphone</button>
+	</div>
+	<p class="dim">For the best result, hold the microphone close to the radio's speaker in a quiet room.</p>
+	<div id="live" hidden><meter id="level" min="0" max="1" low="0.05" high="0.9" optimum="0.4" aria-label="Microphone level"></meter> <span id="hint" class="warn"></span></div>
 	<p id="status" role="status"></p>
+	<p id="micNote" class="warn"></p>
 </section>
 
 <div id="results" hidden>
 <section>
-	<h2>Recording</h2>
+	<h2>Compare</h2>
+	<p class="pic"><strong>Original</strong> <span class="dim">Drag across the picture to analyze only that part.</span></p>
 	<canvas id="view" role="img" aria-label="Spectrogram of the recording with the detected notes"></canvas>
-	<p class="dim">Drag across the picture to analyze only that part.</p>
+	<p class="pic"><strong>Recreated</strong>
+		<label><input type="radio" name="made" value="full" checked>Full version</label>
+		<label><input type="radio" name="made" value="one">One note per step</label></p>
+	<canvas id="made" role="img" aria-label="Spectrogram of the recreated sound, on the same scale as the original"></canvas>
+	<div class="row"><button id="playOrig">Play original</button><button id="playMade">Play recreated</button><button class="stop">Stop</button></div>
 	<div class="row">
 		<label>From (s)<input type="number" id="from" min="0" step="0.01"></label>
 		<label>To (s)<input type="number" id="to" min="0" step="0.01"></label>
@@ -59,6 +78,7 @@ textarea { width:100%; height:22em; font:14px/1.45 ui-monospace, monospace; }
 		<label>Round lengths to<select id="grid"><option value="1">1 ms</option><option value="5">5 ms</option><option value="10" selected>10 ms</option><option value="20">20 ms</option></select></label>
 		<button id="again" class="main">Analyze again</button>
 		<button id="all">Use the whole recording</button>
+		<button id="saveRec" hidden>Save recording</button>
 	</div>
 </section>
 
@@ -68,7 +88,7 @@ textarea { width:100%; height:22em; font:14px/1.45 ui-monospace, monospace; }
 	<p id="notice" class="warn"></p>
 	<div class="scroll"><table id="steps"><thead><tr><th>Step</th><th>Notes (Hz)</th><th>Levels (dB)</th><th>Length (ms)</th><th>Match</th><th></th></tr></thead><tbody></tbody></table></div>
 	<p class="dim">Match is how much of the recorded sound the listed notes account for. Check any step under 90% by ear: it can be noise, echo, a voice or a sliding pitch.</p>
-	<div class="row"><button id="playOrig">Play original</button><button id="playFull">Play full version</button><button class="stop">Stop</button><button id="saveFull">Save as WAV</button></div>
+	<div class="row"><button id="playFull">Play full version</button><button class="stop">Stop</button><button id="saveFull">Save as WAV</button></div>
 </section>
 
 <section>
@@ -93,6 +113,10 @@ textarea { width:100%; height:22em; font:14px/1.45 ui-monospace, monospace; }
 
 <section>
 	<h2>Post to share</h2>
+	<fieldset id="formats"><legend class="dim">Format</legend>
+		<label><input type="radio" name="format" value="discord" checked>Discord</label><label><input type="radio" name="format" value="reddit">Reddit</label><label><input type="radio" name="format" value="forum">Forum</label><label><input type="radio" name="format" value="plain">Plain text</label>
+	</fieldset>
+	<p id="postNote" class="dim"></p>
 	<div class="row"><label style="flex:1">Name of the sound<input type="text" id="name"></label><button id="copy" class="main">Copy post</button></div>
 	<textarea id="post" spellcheck="false" aria-label="Post to share"></textarea>
 </section>
@@ -104,8 +128,11 @@ textarea { width:100%; height:22em; font:14px/1.45 ui-monospace, monospace; }
 const ToneEngine = (() => {
 	const TAU = 2 * Math.PI;
 
+	const twiddles = new Map();
 	function fft(re, im) {
 		const n = re.length;
+		if (!twiddles.has(n)) twiddles.set(n, [Float64Array.from({ length: n / 2 }, (_, k) => Math.cos(TAU * k / n)), Float64Array.from({ length: n / 2 }, (_, k) => -Math.sin(TAU * k / n))]);
+		const [cs, sn] = twiddles.get(n);
 		for (let i = 1, j = 0; i < n; i++) {
 			let b = n >> 1;
 			for (; j & b; b >>= 1) j ^= b;
@@ -113,10 +140,9 @@ const ToneEngine = (() => {
 			if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; }
 		}
 		for (let len = 2; len <= n; len <<= 1) {
-			const h = len >> 1, cs = new Float64Array(h), sn = new Float64Array(h);
-			for (let k = 0; k < h; k++) { cs[k] = Math.cos(TAU * k / len); sn[k] = -Math.sin(TAU * k / len); }
+			const h = len >> 1, d = n / len;
 			for (let i = 0; i < n; i += len) for (let k = 0; k < h; k++) {
-				const a = i + k, b = a + h, r = re[b] * cs[k] - im[b] * sn[k], m = re[b] * sn[k] + im[b] * cs[k];
+				const a = i + k, b = a + h, c = cs[k * d], z = sn[k * d], r = re[b] * c - im[b] * z, m = re[b] * z + im[b] * c;
 				re[b] = re[a] - r; im[b] = im[a] - m; re[a] += r; im[a] += m;
 			}
 		}
@@ -203,7 +229,9 @@ const ToneEngine = (() => {
 				const cols = [];
 				for (const f of freqs) {
 					const c = new Float64Array(n), s = new Float64Array(n);
-					for (let k = 0; k < n; k++) { const p = TAU * f * (i0 + k - mid) / sr; c[k] = Math.cos(p); s[k] = Math.sin(p); }
+					const w = TAU * f / sr, dc = Math.cos(w), ds = Math.sin(w);
+					let u = Math.cos(w * (i0 - mid)), v = Math.sin(w * (i0 - mid));
+					for (let k = 0; k < n; k++) { c[k] = u; s[k] = v; const t = u * dc - v * ds; v = v * dc + u * ds; u = t; }
 					cols.push(c, s);
 				}
 				co = lsq(cols, seg);
@@ -226,7 +254,7 @@ const ToneEngine = (() => {
 			notes = freqs.map((f, j) => ({ f, c: co[2 * j], s: co[2 * j + 1], a: Math.hypot(co[2 * j], co[2 * j + 1]) }));
 		};
 		if (o.freqs) { if (o.freqs.length) refit(o.freqs, false); } else {
-			const size = Math.max(16384, 2 ** Math.ceil(Math.log2(n * 2))), apart = Math.max(1.5 / T, 25);
+			const size = Math.max(4096, 2 ** Math.ceil(Math.log2(n * 2))), apart = Math.max(1.5 / T, 25);
 			while (notes.length < 8 && energy > 0) {
 				const m = spectrum(res, 0, n, size), hz = sr / size, top = Math.min(o.fmax || 8000, sr * .45);
 				let best = 0;
@@ -273,7 +301,7 @@ const ToneEngine = (() => {
 		const peak = sorted[sorted.length - 1], floor = sorted[Math.floor(sorted.length * .08)];
 		if (peak < 1e-4) return [];
 		// a clip cut tight around its tones has no silence to measure
-		const thr = floor > peak * .06 ? peak * .03 : Math.max(floor * 3, peak * .015);
+		const thr = floor > peak * .06 ? peak * .03 : Math.max(floor * 2, peak * .015);
 		const parts = [];
 		let start = -1, quiet = 0;
 		for (let i = 0; i <= lv.length; i++) {
@@ -288,10 +316,12 @@ const ToneEngine = (() => {
 
 	// Where the spectrum changes inside a..b, comparing up to `ms` on each side
 	function changes(y, sr, a, b, ms, thr, fmin) {
-		const hop = Math.round(.002 * sr), least = Math.round(.012 * sr), full = Math.round(ms / 1000 * sr), size = 4096;
-		const k0 = Math.floor(fmin * .8 * size / sr), k1 = Math.ceil(7000 * size / sr), d = [];
+		const hop = Math.round(.002 * sr), least = Math.round(.012 * sr), full = hop * Math.round(ms / 2), size = 4096;
+		const k0 = Math.floor(fmin * .8 * size / sr), k1 = Math.ceil(7000 * size / sr), d = [], seen = new Map();
+		// the window after one point is the window before a later one
+		const look = (i, j) => { const key = i * 8192 + j - i; if (!seen.has(key)) seen.set(key, spectrum(y, i, j, size)); return seen.get(key); };
 		for (let t = a + least; t <= b - least; t += hop) {
-			const w = Math.min(full, t - a, b - t, size), p = spectrum(y, t - w, t, size), q = spectrum(y, t, t + w, size);
+			const w = Math.min(full, t - a, b - t, size), p = look(t - w, t), q = look(t, t + w);
 			let pq = 0, pp = 0, qq = 0;
 			for (let k = k0; k < k1; k++) { pq += p[k] * q[k]; pp += p[k] * p[k]; qq += q[k] * q[k]; }
 			d.push({ t, v: 1 - pq / Math.sqrt(pp * qq + 1e-30) });
@@ -302,10 +332,25 @@ const ToneEngine = (() => {
 		return out.sort((p, q) => p - q);
 	}
 
+	const loudest = (notes) => notes.reduce((p, q) => (q.a > p.a ? q : p), { a: 0 });
+
+	// Takes a room's echo out: a note that is 9 dB or more under the same note in the last 0.3 s is still that one
+	// fading. s.notes is what is left. A step that is mostly echo is dropped.
+	function dropEcho(segs, sr) {
+		const kept = [];
+		for (const s of segs) {
+			const near = Math.max(15, .5 * sr / (s.b - s.a)), past = kept.filter((k) => s.a - k.b < .3 * sr).flatMap((k) => k.notes);
+			const echo = (n) => past.some((m) => Math.abs(m.f - n.f) < Math.max(near, m.f * .02) && n.a < m.a * .35);
+			s.notes = echo(loudest(s.fit.notes)) ? [] : s.fit.notes.filter((n) => !echo(n));
+			if (s.notes.length) kept.push(s);
+		}
+		return kept;
+	}
+
 	const same = (p, q) => {
-		const main = (f) => { const top = Math.max(...f.notes.map((n) => n.a)); return f.notes.filter((n) => n.a > top * .2); };
+		const main = (s) => { const top = loudest(s.notes).a; return s.notes.filter((n) => n.a > top * .2); };
 		const a = main(p), b = main(q);
-		return a.length === b.length && a.every((n, i) => Math.abs(n.f - b[i].f) < Math.max(5, n.f * .015) && Math.abs(Math.log2(n.a / b[i].a)) < .75);
+		return a.length === b.length && a.every((n, i) => Math.abs(n.f - b[i].f) < Math.max(5, n.f * .015) && Math.abs(Math.log2(n.a / b[i].a)) < 1.5);
 	};
 
 	// Samples to steps: { t0, t1 (s), ms, notes: [{ f, db }], match }. A pause has no notes.
@@ -316,13 +361,14 @@ const ToneEngine = (() => {
 			const cuts = (from, to, ms, thr) => { const c = [from, ...changes(y, sr, from, to, ms, thr, o.fmin), to]; return c.slice(1).map((e, i) => [c[i], e]); };
 			for (const [c, d] of cuts(a, b, 15, .12)) for (const [e, f] of cuts(c, d, 40, .05)) segs.push({ a: e, b: f });
 		}
-		const measure = (s) => { s.fit = fitNotes(y, sr, s.a, s.b, o); };
+		const measure = (s) => { if (s.from !== s.a || s.to !== s.b) { s.fit = fitNotes(y, sr, s.a, s.b, o); s.from = s.a; s.to = s.b; } };
 		segs.forEach(measure);
 		const touch = (p, q) => p && q && p.b === q.a;
 		for (let pass = 0; pass < 3; pass++) {
+			segs = dropEcho(segs, sr);
 			for (let i = 0; i < segs.length - 1; i++) {
 				const p = segs[i], q = segs[i + 1];
-				if (touch(p, q) && p.fit.notes.length && q.fit.notes.length && same(p.fit, q.fit)) { p.b = q.b; measure(p); segs.splice(i + 1, 1); i--; }
+				if (touch(p, q) && same(p, q)) { p.b = q.b; measure(p); segs.splice(i + 1, 1); i--; }
 			}
 			segs.forEach((s, i) => {
 				const prev = segs[i - 1], next = segs[i + 1];
@@ -333,17 +379,19 @@ const ToneEngine = (() => {
 			segs = segs.filter((s) => s.b - s.a > .012 * sr);
 			segs.forEach(measure);
 		}
-		segs = segs.filter((s) => { const ok = s.fit.notes.length && s.fit.match >= .35; if (!ok) left++; return ok; });
-		const top = (s) => Math.max(...s.fit.notes.map((n) => n.a)), by = (s, n) => n && Math.max(s.a - n.b, n.a - s.b) < .005 * sr && top(n) > 4 * top(s);
+		// eight sines fit a short piece of noise fairly well, so more notes need a better match
+		segs = segs.filter((s) => { const ok = s.fit.match >= .35 + .05 * s.fit.notes.length; if (!ok) left++; return ok; });
+		segs = dropEcho(segs, sr);
+		const top = (s) => loudest(s.notes).a, by = (s, n) => n && Math.max(s.a - n.b, n.a - s.b) < .005 * sr && top(n) > 4 * top(s);
 		// a very short sound right against one 12 dB louder is that one's ringing
 		segs = segs.filter((s, i, all) => s.b - s.a >= .03 * sr || !(by(s, all[i - 1]) || by(s, all[i + 1])));
-		const loud = Math.max(1e-9, ...segs.flatMap((s) => s.fit.notes.map((n) => n.a))), steps = [];
+		const loud = Math.max(1e-9, ...segs.map(top)), steps = [];
 		// what is left 30 dB under the loudest note is ringing or a compression leftover, not a step
-		segs = segs.filter((s) => s.fit.notes.some((n) => n.a > loud * 10 ** (-30 / 20)));
+		segs = segs.filter((s) => top(s) > loud * 10 ** (-30 / 20));
 		segs.forEach((s, i) => {
 			const prev = segs[i - 1], gap = prev ? (s.a - prev.b) / sr * 1000 : 0;
 			if (gap >= 4) steps.push({ t0: prev.b / sr, t1: s.a / sr, ms: gap, notes: [] });
-			steps.push({ t0: s.a / sr, t1: s.b / sr, ms: (s.b - s.a) / sr * 1000, match: s.fit.match, notes: s.fit.notes.map((n) => ({ f: n.f, db: 20 * Math.log10(n.a / loud) })) });
+			steps.push({ t0: s.a / sr, t1: s.b / sr, ms: (s.b - s.a) / sr * 1000, match: s.fit.match, notes: s.notes.map((n) => ({ f: n.f, db: 20 * Math.log10(n.a / loud) })) });
 		});
 		return { steps, left };
 	}
@@ -427,18 +475,27 @@ const ToneEngine = (() => {
 		return v.buffer;
 	}
 
-	function post(name, steps, parts, raised) {
-		const table = (rows) => { const w = Math.max(...rows.map((r) => r[0].length)) + 2, l = Math.max(...rows.map((r) => r[1].length)); return "```\n" + rows.map((r) => r[0].padEnd(w) + r[1].padStart(l) + " ms").join("\n") + "\n```"; };
+	const lined = (rows) => { const w = Math.max(...rows.map((r) => r[0].length)) + 2, l = Math.max(...rows.map((r) => r[1].length)); return rows.map((r) => r[0].padEnd(w) + r[1].padStart(l) + " ms"); };
+	const FORMATS = {
+		discord: { gap: "\n", bold: (t) => `**${t}**`, list: (rows) => "```\n" + lined(rows).join("\n") + "\n```" },
+		reddit: { gap: "\n\n", bold: (t) => `**${t}**`, list: (rows) => lined(rows).map((l) => "    " + l).join("\n") },
+		forum: { gap: "\n\n", bold: (t) => `[b]${t}[/b]`, list: (rows) => "[code]\n" + lined(rows).join("\n") + "\n[/code]" },
+		// spaces don't line up in a proportional font
+		plain: { gap: "\n\n", bold: (t) => t, list: (rows) => rows.map((r) => `${r[0]}, ${r[1]} ms`).join("\n") },
+	};
+
+	function post(name, steps, parts, raised, format = "discord") {
+		const { gap, bold, list } = FORMATS[format];
 		const sounds = steps.filter((s) => s.notes.length), multi = sounds.some((s) => s.notes.length > 1), total = steps.reduce((n, s) => n + s.ms, 0);
-		const out = [`**${name}**, measured from a recording`];
+		const out = [`${bold(name)}, measured from a recording`];
 		out.push(`${sounds.length} step${sounds.length === 1 ? "" : "s"} with sound, ${total < 1000 ? total + " ms" : +(total / 1000).toFixed(2) + " seconds"} in total.${multi ? ' "+" means notes played at the same time.' : ""}`);
-		out.push(table(steps.map((s) => [s.notes.length ? s.notes.map((n) => Math.round(n.f)).join(" + ") + " Hz" : "pause", String(s.ms)])));
+		out.push(list(steps.map((s) => [s.notes.length ? s.notes.map((n) => Math.round(n.f)).join(" + ") + " Hz" : "pause", String(s.ms)])));
 		out.push((multi ? "Most radios can only play one note per step. This is a close version for them" : "This is the version to type into a radio")
 			+ (raised ? ", with low notes moved up an octave so they carry better on a small speaker" : "") + "."
 			+ (parts.some((p) => p.some((s) => !s.hz)) ? " 0 Hz is a pause." : ""));
-		parts.forEach((p, i) => { if (parts.length > 1) out.push(`**Part ${i + 1}**`); out.push(table(p.map((s) => [s.hz + " Hz", String(s.ms)]))); });
+		parts.forEach((p, i) => { if (parts.length > 1) out.push(bold(`Part ${i + 1}`)); out.push(list(p.map((s) => [s.hz + " Hz", String(s.ms)]))); });
 		out.push("Any attached clips are recreated from the measurements, not original recordings.");
-		return out.join("\n");
+		return out.join(gap);
 	}
 
 	return { analyze, matchOf, oneNote, fitRadio, synth, wav, post, spectrum };
@@ -447,8 +504,8 @@ const ToneEngine = (() => {
 
 <script>
 "use strict";
-const $ = (id) => document.getElementById(id), E = ToneEngine, SR = 44100, LONGEST = 30;
-let audio = null, sel = [0, 0], steps = [], parts = [], raised = false, picture = null, topHz = 5000, ctx = null, playing = null;
+const $ = (id) => document.getElementById(id), E = ToneEngine, SR = 44100, LONGEST = 10, WAIT = 30;
+let audio = null, sel = [0, 0], steps = [], parts = [], raised = false, topHz = 5000, ctx = null, playing = null, rec = null;
 
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 const num = (id) => { const v = parseFloat($(id).value); return v > 0 ? v : Infinity; };
@@ -457,6 +514,8 @@ const slice = () => audio.subarray(Math.round(sel[0] * SR), Math.round(sel[1] * 
 async function open(file) {
 	if (!file) return;
 	stop();
+	if (rec) rec.end();
+	$("micNote").textContent = "";
 	$("status").textContent = "Reading the recording…";
 	try {
 		const buf = await new OfflineAudioContext(1, 1, SR).decodeAudioData(await file.arrayBuffer());
@@ -465,13 +524,80 @@ async function open(file) {
 		$("status").textContent = "This browser can't read that file. Convert it to WAV or MP3 and try again.";
 		return;
 	}
+	show(file.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " "), false);
+}
+
+function show(name, recorded) {
 	const secs = audio.length / SR;
 	sel = [0, Math.min(secs, LONGEST)];
-	$("name").value = file.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ");
+	$("name").value = name;
+	$("saveRec").hidden = !recorded;
 	$("results").hidden = false;
-	picture = null;
 	run();
 	if (secs > LONGEST) $("status").textContent = `Only the first ${LONGEST} seconds were analyzed. Drag across the picture to choose another part.`;
+}
+
+// Records raw samples: up to WAIT seconds for a sound to start, then up to LONGEST from there. The browser's voice
+// processing is asked to stay off, because it takes a steady tone for noise.
+async function record() {
+	stop();
+	$("micNote").textContent = "";
+	$("mic").disabled = true;
+	$("status").textContent = "Allow this page to use the microphone.";
+	const voice = ["echoCancellation", "noiseSuppression", "autoGainControl"];
+	let stream = null, ac = null;
+	const release = () => { if (stream) stream.getTracks().forEach((t) => t.stop()); if (ac && ac.state !== "closed") ac.close(); };
+	try {
+		stream = await navigator.mediaDevices.getUserMedia({ audio: { ...Object.fromEntries(voice.map((v) => [v, false])), channelCount: 1 } });
+		ac = new AudioContext();
+		await ac.audioWorklet.addModule("data:text/javascript," + encodeURIComponent("registerProcessor('tap', class extends AudioWorkletProcessor { process(i) { if (i[0][0]) this.port.postMessage(i[0][0].slice()); return true; } });"));
+		await ac.resume();
+	} catch (e) {
+		release();
+		$("mic").disabled = false;
+		$("status").textContent = { NotAllowedError: "The browser didn't allow the microphone. Allow it in the browser's site settings and try again.", NotFoundError: "No microphone was found." }[e.name]
+			|| "The microphone couldn't be started. Record the sound with another app and choose the file here.";
+		return;
+	}
+	const rate = ac.sampleRate, blocks = [], settings = stream.getAudioTracks()[0].getSettings(), tap = new AudioWorkletNode(ac, "tap", { numberOfOutputs: 0 });
+	let count = 0, heard = -1, floor = Infinity, top = 0, bar = 0, sum = 0, n = 0;
+	const end = () => { if (!rec) return; rec = null; tap.port.onmessage = null; release(); $("live").hidden = true; $("mic").textContent = "Record from microphone"; };
+	const finish = async () => {
+		if (!rec) return;
+		end();
+		const all = new Float32Array(count);
+		let at = 0;
+		for (const b of blocks) { all.set(b, at); at += b.length; }
+		const from = Math.max(0, heard < 0 ? count - LONGEST * rate : heard - Math.round(.3 * rate)), part = all.subarray(from);
+		if (part.length < .05 * rate) { $("status").textContent = "The recording is too short. Try again."; return; }
+		const oc = new OfflineAudioContext(1, Math.ceil(part.length / rate * SR), SR), b = oc.createBuffer(1, part.length, rate), src = oc.createBufferSource();
+		b.copyToChannel(part, 0); src.buffer = b; src.connect(oc.destination); src.start();
+		audio = (await oc.startRendering()).getChannelData(0);
+		if (voice.some((v) => settings[v] === true)) $("micNote").textContent = "This browser kept its voice processing on, which can remove steady tones. If steps are missing, record the sound with another app and choose the file here.";
+		show("Radio tone", true);
+	};
+	rec = { end, finish };
+	$("live").hidden = false; $("hint").textContent = ""; $("mic").disabled = false; $("mic").textContent = "Stop recording";
+	$("status").textContent = "Waiting for the sound…";
+	stream.getAudioTracks()[0].onended = finish;
+	tap.port.onmessage = ({ data }) => {
+		blocks.push(data); count += data.length;
+		for (const v of data) { const a = Math.abs(v); if (a > bar) bar = a; sum += v * v; }
+		n += data.length;
+		if (n < .03 * rate) return;
+		// the first 0.2 s is the microphone starting up, and then the room's own level
+		const level = Math.sqrt(sum / n);
+		if (count > .2 * rate) { if (heard < 0 && count > .4 * rate && level > Math.max(.004, floor * 4)) heard = count - n; floor = Math.min(floor, level); }
+		top = Math.max(top, bar); $("level").value = bar;
+		const secs = Math.floor((count - heard) / rate);
+		if (heard >= 0) {
+			$("status").textContent = `Recording… ${secs} of ${LONGEST} seconds`;
+			$("hint").textContent = top > .97 ? "Too loud. Move the microphone away from the radio." : top < .03 ? "Too quiet. Move the microphone closer." : "";
+		}
+		bar = 0; sum = 0; n = 0;
+		if (heard >= 0 ? count - heard >= LONGEST * rate : count >= WAIT * rate) finish();
+	};
+	ac.createMediaStreamSource(stream).connect(tap);
 }
 
 // The channels' average, or the louder channel where the average cancels out
@@ -494,8 +620,7 @@ function run() {
 		if (slice().some((v) => Math.abs(v) > .97)) notes.push("The recording is very loud and may be clipped, so the levels of the notes can be off.");
 		$("notice").textContent = notes.join(" ");
 		topHz = Math.max(4000, ...steps.flatMap((s) => s.notes.map((q) => q.f * 1.25)));
-		picture = null;
-		table(); update(); draw();
+		table(); update();
 	}, 20);
 }
 
@@ -511,11 +636,11 @@ function table() {
 			const old = s.notes;
 			s.notes = list(hz.value).filter((f) => f >= 20 && f <= 20000).map((f, k) => ({ f, db: (old.find((n) => Math.abs(n.f - f) < 20) || old[k] || { db: -6 }).db })).sort((p, q) => p.f - q.f);
 			s.match = s.t1 && s.notes.length ? E.matchOf(slice(), SR, s.t0, s.t1, s.notes.map((n) => n.f), Math.max(60, +$("fmin").value || 150)) : undefined;
-			table(); update(); draw();
+			table(); update();
 		};
 		db.onchange = () => { const v = list(db.value); s.notes.forEach((n, k) => { if (k < v.length) n.db = Math.min(0, v[k]); }); table(); update(); };
 		ms.onchange = () => { s.ms = Math.max(1, Math.round(+ms.value) || s.ms); table(); update(); };
-		const btn = (text, label, fn) => { const b = el("button", { className: "small", textContent: text, title: label, onclick: () => { fn(); table(); update(); draw(); } }); b.setAttribute("aria-label", `${label} step ${i + 1}`); return b; };
+		const btn = (text, label, fn) => { const b = el("button", { className: "small", textContent: text, title: label, onclick: () => { fn(); table(); update(); } }); b.setAttribute("aria-label", `${label} step ${i + 1}`); return b; };
 		const match = el("td", { textContent: s.match === undefined ? "" : Math.floor(s.match * 100) + "%", className: s.match < .9 ? "warn" : "" });
 		return el("tr", {}, el("td", { textContent: i + 1 }), el("td", {}, hz), el("td", {}, db), el("td", {}, ms), match,
 			el("td", {}, btn("+", "Add a step after", () => steps.splice(i + 1, 0, { ms: 100, notes: [{ f: 1000, db: -6 }] })), " ", btn("×", "Remove", () => steps.splice(i, 1))));
@@ -532,48 +657,84 @@ function update() {
 		el("table", {}, el("thead", {}, el("tr", {}, el("th", { textContent: "Frequency" }), el("th", { textContent: "Length" }))),
 			el("tbody", {}, ...p.map((s) => el("tr", {}, el("td", { textContent: s.hz ? s.hz + " Hz" : "0 Hz (pause)" }), el("td", { textContent: s.ms + " ms" }))))),
 		el("span", { className: "dim", textContent: `${p.length} steps, ${p.reduce((n, s) => n + s.ms, 0)} ms` }))));
-	$("post").value = steps.length ? E.post($("name").value || "Radio tone", steps, parts, raised) : "";
+	const first = steps.find((s) => s.t1);
+	made = E.synth(madeKind() === "full" ? steps : oneSteps(), SR);
+	madeAt = sel[0] + (first ? first.t0 : 0);
+	draw();
+	const format = document.querySelector("[name=format]:checked").value;
+	$("post").value = steps.length ? E.post($("name").value || "Radio tone", steps, parts, raised, format) : "";
+	$("postNote").textContent = {
+		discord: $("post").value.length > 2000 ? "This is over Discord's limit of 2,000 characters for one message. Split it into two messages." : "",
+		reddit: "On the Reddit website, switch the editor to Markdown before you paste.",
+		forum: "For forums that use tags in square brackets, such as [b] and [code].",
+		plain: "For Facebook, email and anywhere else.",
+	}[format];
 }
 
-const X0 = 56;
-function draw(drag) {
-	const cv = $("view"), dpr = devicePixelRatio || 1, w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr), g = cv.getContext("2d"), x0 = X0 * dpr;
-	if (!audio || !w) return;
-	if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
-	const secs = audio.length / SR, px = (t) => x0 + t / secs * (w - x0), py = (f) => h - f / topHz * h;
-	if (!picture || picture.width !== w || picture.height !== h) {
-		picture = new ImageData(w, h);
-		const size = 2048, win = 1200, cols = w - x0;
-		for (let c = 0; c < cols; c += 2) {
-			const at = Math.round(c / cols * audio.length), m = E.spectrum(audio, at - win / 2, at + win / 2, size);
-			for (let r = 0; r < h; r++) {
-				const k = (h - 1 - r) / h * topHz * size / SR, i = Math.floor(k), a = m[i] + (m[i + 1] - m[i]) * (k - i);
-				const v = Math.max(0, Math.min(1, (20 * Math.log10(a + 1e-9) + 70) / 60));
-				for (let d = 0; d < 2 && c + d < cols; d++) picture.data.set([11 + 244 * v, 17 + 170 * v * v, 16 + 60 * v * v, 255], 4 * (r * w + x0 + c + d));
-			}
+// The original and the recreated sound, one above the other on the same time and pitch scale
+const X0 = 56, pictures = {};
+let made = new Float32Array(0), madeAt = 0, span = 1;
+
+function paint(id, x, at, w, h, x0) {
+	const key = [w, h, span, topHz, at].join(), old = pictures[id];
+	if (old && old.key === key && old.x === x) return old.img;
+	const img = new ImageData(w, h), size = 2048, win = 1200, cols = w - x0;
+	let peak = 1e-4;
+	for (const v of x) peak = Math.max(peak, Math.abs(v));
+	for (let p = 0; p < img.data.length; p += 4) img.data.set([11, 17, 16, 255], p);
+	for (let c = 0; c < cols; c += 2) {
+		const mid = Math.round((c / cols * span - at) * SR);
+		if (mid < -win / 2 || mid > x.length + win / 2) continue;
+		const m = E.spectrum(x, mid - win / 2, mid + win / 2, size);
+		for (let r = 0; r < h; r++) {
+			const k = (h - 1 - r) / h * topHz * size / SR, i = Math.floor(k), a = (m[i] + (m[i + 1] - m[i]) * (k - i)) / peak;
+			const v = Math.max(0, Math.min(1, (20 * Math.log10(a + 1e-9) + 60) / 55));
+			for (let d = 0; d < 2 && c + d < cols; d++) img.data.set([11 + 244 * v, 17 + 170 * v * v, 16 + 60 * v * v, 255], 4 * (r * w + x0 + c + d));
 		}
 	}
-	g.putImageData(picture, 0, 0);
-	g.fillStyle = "#0b1110"; g.fillRect(0, 0, x0, h);
-	g.fillStyle = "#b9c6c2"; g.font = `${11 * dpr}px system-ui`; g.textAlign = "right"; g.textBaseline = "middle";
-	for (let f = 1000; f < topHz; f += 1000) g.fillText(f + " Hz", x0 - 3 * dpr, py(f));
-	const s = drag || sel;
-	g.fillStyle = "rgba(0,0,0,.6)"; g.fillRect(x0, 0, px(s[0]) - x0, h); g.fillRect(px(s[1]), 0, w - px(s[1]), h);
-	if (drag) return;
-	g.strokeStyle = "#5ff0d8"; g.lineWidth = 2 * dpr;
-	for (const q of steps) if (q.t1) for (const n of q.notes) { g.beginPath(); g.moveTo(px(sel[0] + q.t0), py(n.f)); g.lineTo(px(sel[0] + q.t1), py(n.f)); g.stroke(); }
+	pictures[id] = { key, x, img };
+	return img;
 }
 
-function stop() { if (playing) { playing.onended = null; try { playing.stop(); } catch { /* already ended */ } playing = null; } }
-function play(x) {
+function draw(drag) {
+	const dpr = devicePixelRatio || 1;
+	if (!audio) return;
+	span = Math.max(audio.length / SR, madeAt + made.length / SR);
+	for (const [id, x, at] of [["view", audio, 0], ["made", made, madeAt]]) {
+		const cv = $(id), w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr), g = cv.getContext("2d"), x0 = X0 * dpr;
+		if (!w) continue;
+		if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+		const px = (t) => x0 + t / span * (w - x0), py = (f) => h - f / topHz * h;
+		g.putImageData(paint(id, x, at, w, h, x0), 0, 0);
+		g.fillStyle = "#0b1110"; g.fillRect(0, 0, x0, h);
+		g.fillStyle = "#b9c6c2"; g.font = `${11 * dpr}px system-ui`; g.textAlign = "right"; g.textBaseline = "middle";
+		for (let f = 1000; f < topHz; f += 1000) g.fillText(f + " Hz", x0 - 3 * dpr, py(f));
+		if (id === "view") {
+			const s = drag || sel;
+			g.fillStyle = "rgba(0,0,0,.6)"; g.fillRect(x0, 0, px(s[0]) - x0, h); g.fillRect(px(s[1]), 0, w - px(s[1]), h);
+			g.strokeStyle = "#5ff0d8"; g.lineWidth = 2 * dpr;
+			if (!drag) for (const q of steps) if (q.t1) for (const n of q.notes) { g.beginPath(); g.moveTo(px(sel[0] + q.t0), py(n.f)); g.lineTo(px(sel[0] + q.t1), py(n.f)); g.stroke(); }
+		}
+		if (playing) { g.fillStyle = "#fff"; g.fillRect(px(playing.at + ctx.currentTime - playing.t0), 0, 2 * dpr, h); }
+	}
+}
+
+function stop() { if (!playing) return; playing.src.onended = null; try { playing.src.stop(); } catch { /* already ended */ } playing = null; draw(); }
+// Plays x, with a line moving over the pictures from `at` seconds
+function play(x, at) {
 	stop();
 	if (!x.length) return;
 	ctx = ctx || new AudioContext();
 	ctx.resume();
-	const b = ctx.createBuffer(1, x.length, SR);
+	const b = ctx.createBuffer(1, x.length, SR), src = ctx.createBufferSource(), me = { src, at, t0: ctx.currentTime };
 	b.copyToChannel(x, 0);
-	playing = ctx.createBufferSource(); playing.buffer = b; playing.connect(ctx.destination); playing.start();
+	src.buffer = b; src.connect(ctx.destination); src.onended = stop; src.start();
+	playing = me;
+	const tick = () => { if (playing === me) { draw(); requestAnimationFrame(tick); } };
+	tick();
 }
+const madeKind = () => document.querySelector("[name=made]:checked").value;
+const playFull = () => play(E.synth(steps, SR), madeAt), playOne = () => play(E.synth(oneSteps(), SR), madeAt);
 const oneSteps = () => parts.flatMap((p, i) => [...(i ? [{ ms: 500, notes: [] }] : []), ...p.map((s) => ({ ms: s.ms, notes: s.hz ? [{ f: s.hz, db: 0 }] : [] }))]);
 function save(x, kind) {
 	if (!x.length) return;
@@ -582,6 +743,10 @@ function save(x, kind) {
 	setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 }
 
+$("mic").hidden = !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.AudioWorkletNode);
+$("mic").onclick = () => (rec ? rec.finish() : record());
+addEventListener("pagehide", () => { if (rec) rec.end(); });
+$("saveRec").onclick = () => save(audio, "recording");
 $("file").onchange = (e) => open(e.target.files[0]);
 for (const t of ["dragover", "dragleave", "drop"]) addEventListener(t, (e) => { e.preventDefault(); $("drop").classList.toggle("over", t === "dragover"); if (t === "drop") open(e.dataTransfer.files[0]); });
 $("again").onclick = () => {
@@ -590,9 +755,10 @@ $("again").onclick = () => {
 	run();
 };
 $("all").onclick = () => { sel = [0, Math.min(audio.length / SR, LONGEST)]; run(); };
-$("playOrig").onclick = () => play(Float32Array.from(slice()));
-$("playFull").onclick = () => play(E.synth(steps, SR));
-$("playOne").onclick = () => play(E.synth(oneSteps(), SR));
+$("playOrig").onclick = () => play(Float32Array.from(slice()), sel[0]);
+$("playMade").onclick = () => (madeKind() === "full" ? playFull() : playOne());
+$("playFull").onclick = () => { document.querySelector("[name=made][value=full]").checked = true; update(); playFull(); };
+$("playOne").onclick = () => { document.querySelector("[name=made][value=one]").checked = true; update(); playOne(); };
 $("saveFull").onclick = () => save(E.synth(steps, SR), "full");
 $("saveOne").onclick = () => save(E.synth(oneSteps(), SR), "one-note");
 document.querySelectorAll(".stop").forEach((b) => { b.onclick = stop; });
@@ -602,6 +768,7 @@ $("preset").onchange = () => {
 	update();
 };
 for (const id of ["lSteps", "lTotal", "lStep", "lHz"]) $(id).oninput = () => { $("preset").value = "custom"; update(); };
+for (const b of document.querySelectorAll("[name=format], [name=made]")) b.onchange = () => { stop(); update(); };
 for (const id of ["pick", "oct", "lRound", "name"]) $(id).oninput = update;
 $("copy").onclick = async () => {
 	try { await navigator.clipboard.writeText($("post").value); } catch { $("post").select(); document.execCommand("copy"); }
@@ -609,7 +776,7 @@ $("copy").onclick = async () => {
 };
 {
 	let from = null;
-	const at = (e) => { const r = $("view").getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left - X0) / (r.width - X0))) * audio.length / SR; };
+	const at = (e) => { const r = $("view").getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left - X0) / (r.width - X0))) * span; };
 	const range = (e) => [Math.min(from, at(e)), Math.max(from, at(e))];
 	$("view").onpointerdown = (e) => { from = at(e); $("view").setPointerCapture(e.pointerId); };
 	$("view").onpointermove = (e) => { if (from !== null) draw(range(e)); };
@@ -618,7 +785,7 @@ $("copy").onclick = async () => {
 		if (from === null) return;
 		const r = range(e); from = null;
 		if (r[1] - r[0] < .03) { draw(); return; }
-		sel = [r[0], Math.min(r[1], r[0] + LONGEST)]; run();
+		sel = [r[0], Math.min(r[1], r[0] + LONGEST, audio.length / SR)]; run();
 	};
 }
 addEventListener("resize", () => draw());
