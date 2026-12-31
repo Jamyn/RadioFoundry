@@ -8,8 +8,12 @@
 LAYOUT.json is anytone-rdt-d578uv-layout.json; everything that is particular to the format comes from there. OUT.json is described in anytone-rdt-d578uv-output.md.
 Exit code: 0 read; 1 refused (the message says why, OUT.json isn't written); 2 wrong call, or a file that can't be opened.
 """
-import sys, json, itertools
+import sys, gc, json, itertools
 from fractions import Fraction
+
+
+WHOLE = {'as', 'at', 'w', 'order', 'mask', 'mul', 'add', 'decimals', 'seen', 'words', 'no_finer'}   # a number with nothing else to it
+SAY = 20   # so many notes of one kind are written out
 
 
 class Refused(Exception):
@@ -17,7 +21,10 @@ class Refused(Exception):
 
 
 class Unknown(Exception):
-    """the samples don't tell what the CPS shows for this"""
+    """the samples don't tell what the CPS shows for this; more: what the file has"""
+    def __init__(self, why, **more):
+        super().__init__(why)
+        self.more = more
 
 
 class Undecided(Exception):
@@ -29,8 +36,10 @@ class Undecided(Exception):
 # ---------------------------------------------------------------- the parts of the file, one after the other
 
 class Reader:
-    def __init__(self, layout, data, full):
+    def __init__(self, layout, data, full, kept=None):
         self.L, self.b, self.full, self.odd = layout, data, full, []
+        self.ways = full
+        self.kept = {} if kept is None else kept   # lists that were read in an earlier try: (part, place, ways) -> result
 
     def number(self, p, w, what):
         if p + w > len(self.b):
@@ -41,6 +50,11 @@ class Reader:
         b = self.b
         for nd in nodes:
             t, name = nd['t'], nd['id']
+            if t in ('list', 'block') and self.full:
+                v, p = self.once(nd, p)
+                last = v
+                out[name] = v
+                continue
             if t == 'bytes':
                 q = p + nd['n']
                 v = b[p:q]
@@ -100,6 +114,30 @@ class Reader:
             p = q
         return p
 
+    def once(self, nd, p):
+        """a list, for a file that is tried in several ways: only what is inside it can change how it is read"""
+        inside = [nd['item']]
+        ways = []
+        for nodes in inside:
+            for x in nodes:
+                if x['id'] in self.full:
+                    ways.append((x['id'], self.full[x['id']]))
+                inside += [x[k] for k in ('then', 'item') if k in x]
+        k = nd['id'], p, tuple(ways)
+        if k not in self.kept:
+            R, out = Reader(self.L, self.b, {}, self.kept), {}
+            R.ways, R.full = dict(ways), {}
+            try:
+                q = R.parts([nd], p, out)
+                self.kept[k] = out[nd['id']], q, R.odd, None
+            except (Refused, Undecided) as e:
+                self.kept[k] = None, None, [], e
+        v, q, odd, e = self.kept[k]
+        if e:
+            raise e
+        self.odd += odd
+        return v, q
+
     def text(self, nd, p):
         b, m = self.b, nd['max']
         q = b.find(0, p)
@@ -109,8 +147,8 @@ class Reader:
             if len(v) and min(v) < 32:
                 raise Refused('a control character in the text ' + nd['id'])
             return v, q
-        if nd.get('open') and nd['id'] in self.full:
-            m = self.full[nd['id']]
+        if nd.get('open') and nd['id'] in self.ways:
+            m = self.ways[nd['id']]
         elif nd.get('open') and (q < 0 or q - p > nd['longest_seen']):
             raise Undecided(nd['id'], nd['longest_seen'], (q if q >= 0 else len(b)) - p)
         if m is not None and (q < 0 or q - p >= m):
@@ -125,30 +163,37 @@ class Reader:
 
     def packed(self, nd, p):
         """texts of letters of fewer than 8 bits, each closed by a letter 0; then up to the next whole byte"""
-        b, bits, out, cur, i = self.b, nd['bits'], [], bytearray(), 0
-        mask = (1 << bits) - 1
-        while len(out) < nd['n']:
-            k = p + i * bits // 8
-            if k >= len(b):
+        b, bits, out, got, i = self.b, nd['bits'], [], bytearray(), 0
+        little, end, ones = nd['order'] == 'little', 0, (1 << bits) - 1
+        turns = range(0, 8 * bits, bits) if little else range(7 * bits, -1, -bits)
+        while len(out) < nd['n']:   # eight letters at a time: they fill whole bytes
+            k = p + end // 8 * bits
+            if k + i % 8 * bits // 8 >= len(b):
                 raise Refused('the file ends in ' + nd['id'])
-            pair = b[k:k + 2].ljust(2, b'\0')
-            s = i * bits % 8
-            c = (int.from_bytes(pair, 'little') >> s if nd['order'] == 'little' else int.from_bytes(pair, 'big') >> (16 - s - bits)) & mask
-            i += 1
-            if c:
-                if c < 32:
+            word = int.from_bytes(b[k:k + bits].ljust(bits, b'\0'), nd['order'])
+            got += bytes([word >> j & ones for j in turns])
+            end += 8
+            while len(out) < nd['n']:
+                z = got.find(0, i)
+                if z < 0:
+                    break
+                t = bytes(got[i:z])
+                if t and min(t) < 32:
                     raise Refused('a control character in the text ' + nd['id'])
-                cur.append(c)
-            else:
-                out.append(bytes(cur))
-                cur = bytearray()
+                out.append(t)
+                i = z + 1
+            if len(out) < nd['n'] and len(got) > i and min(got[i:]) < 32:
+                raise Refused('a control character in the text ' + nd['id'])
+        q = p + (i * bits + 7) // 8
+        if q > len(b):
+            raise Refused('the file ends in ' + nd['id'])
         rest = -(i * bits) % 8
         if rest:
-            last = b[p + i * bits // 8]
-            fill = last >> (8 - rest) if nd['order'] == 'little' else last & ((1 << rest) - 1)
+            last = b[q - 1]
+            fill = last >> (8 - rest) if little else last & ((1 << rest) - 1)
             if fill != self.L['check']['padding']:
                 self.odd.append('%s at %d: the bits that fill up the last byte are %d, in all samples %s' % (nd['id'], p, fill, self.L['check']['padding']))
-        return out, p + (i * bits + 7) // 8
+        return out, q
 
 
 # ---------------------------------------------------------------- one file
@@ -156,7 +201,7 @@ class Reader:
 class File:
     def __init__(self, layout, data):
         self.L, self.data = layout, data
-        self.notes = []
+        self.notes, self.said, self.kept = [], {}, {}
         C = layout['check']
         n = C['size']
         if len(data) < 64:
@@ -166,15 +211,21 @@ class File:
         self.lists = {}   # name -> place -> record
         for name, l in layout['lists'].items():
             recs, places = self.tree[l['node']], []
+            first = self.item(l['node'])[0]['id']
+            number = l['number']
+            odd = (number['more']['at'], number['more']['never_set']) if number and 'more' in number else None
             for k, r in enumerate(recs):
                 r = dict(r)
                 r['behind'] = self.tree[l['behind']['node']][k] if 'behind' in l else {}
                 r.update(r['behind'])
-                pl = l['number']
-                r['place'] = self.code({'at': [self.item(l['node'])[0]['id'], pl.get('at', 0)], 'w': pl['w']}, r) + 1 - pl['first'] if pl else k + 1
+                if odd and r[first][odd[0]] & odd[1]:
+                    raise Refused('%s, record %d: bits %02x of byte %d aren\'t 0. Beside them stand the highest bits of the number of the line, so it isn\'t known which line this is; no sample has that' % (name, k + 1, odd[1], odd[0]))
+                r['place'] = line_code(r[first], number) + 1 - number['first'] if number else k + 1
                 r['list'] = name
                 places.append(r['place'])
                 recs[k] = r
+            if places and min(places) < 1:
+                raise Refused('%s: a record has the line number %d; the first line of a list is 1' % (name, min(places)))
             if name in C['ascending'] and any(a >= b for a, b in zip(places, places[1:])):
                 raise Refused('the numbers of the records of %s don\'t go up' % name)
             if name in C['never_twice'] and len(set(places)) < len(places):
@@ -182,6 +233,10 @@ class File:
             if places and max(places) > C['highest_place'][name]:
                 self.notes.append('%s: line %d; the samples have none above %d' % (name, max(places), C['highest_place'][name]))
             self.lists[name] = dict(zip(places, recs))
+        for x in C['named_up_to']:   # this list names lines of the other one; which bytes its numbers have is only shown by low lines
+            high = max((self.code(x, r) + 1 - x['first'] for r in self.lists[x['list']].values()), default=0)
+            if high > x['highest_named']:
+                self.notes.append('%s names line %d of %s; the samples have none above %d there, so it isn\'t shown how a higher one is written. The number is read as in other places of the file' % (x['list'], high, x['of'], x['highest_named']))
         for x in C['lengths']:
             for r in self.tree[layout['lists'][x['list']]['node']] if x['list'] else [None]:
                 have, text = self.code({'at': x['at']}, r), r[x['text']] if r else self.tree[x['text']]
@@ -191,36 +246,46 @@ class File:
             for r in self.tree[layout['lists'][x['list']]['node']] if x['list'] and 'bits' in x else []:
                 have = self.bytes(x['at'], 1, r)[0] & x['bits']
                 if str(have) not in x['values']:
-                    self.notes.append('%s, byte %d of line %d of %s: bits %02x; the meaning is unknown' % (*x['at'], r['place'], x['list'], have))
+                    self.note(1, x, '%s, byte %d of line %d of %s: bits %02x; the meaning is unknown' % (*x['at'], r['place'], x['list'], have))
         for x in C['unused_texts']:
             for r in self.tree[layout['lists'][x['list']]['node']]:
                 have = self.text(r[x['node']][x['k']])
                 if have not in x['values']:
-                    self.notes.append('line %d of %s: text %d behind the record is %r, in the samples only %s; the meaning is unknown' % (r['place'], x['list'], x['k'] + 1, have, x['values']))
+                    self.note(2, x, 'line %d of %s: text %d behind the record is %r, in the samples only %s; the meaning is unknown' % (r['place'], x['list'], x['k'] + 1, have, x['values']))
         for x in C['between_members']:
             for r in self.tree[layout['lists'][x['list']]['node']]:
                 odd = set(r[x['node']][x['byte']::x['step']]) - set(x['values'])
                 if odd:
-                    self.notes.append('line %d of %s: byte %d of a member is %s, in all samples %s; the meaning is unknown' % (r['place'], x['list'], x['byte'], sorted(odd), x['values']))
+                    self.note(3, x, 'line %d of %s: byte %d of a member is %s, in all samples %s; the meaning is unknown' % (r['place'], x['list'], x['byte'], sorted(odd), x['values']))
         for name, l in layout['lists'].items():
             for k, r in enumerate(self.tree[l['behind']['node']] if l.get('behind', {}).get('zeros_behind_text') else [], 1):
                 b = b''.join(x for x in r.values() if isinstance(x, bytes))
                 if 0 in b and any(b[b.index(0):]):
-                    self.notes.append('entry %d of %s: something stands behind the closing 0 of the text; the meaning is unknown' % (k, l['behind']['node']))
+                    self.note(4, name, 'entry %d of %s: something stands behind the closing 0 of the text; the meaning is unknown' % (k, l['behind']['node']))
         for x in layout['constant']:
             for r in self.tree[layout['lists'][x['list']]['node']] if x['list'] else [None]:
                 have = self.bytes(x['at'], x['bytes'], r)
                 if 'bits' in x:
                     have = bytes([have[0] & x['bits']])
                 if have.hex() != x['value']:
-                    self.notes.append('%s, byte %d%s: %s, but %s in all samples; the meaning is unknown' % (x['at'][0], x['at'][1], ' of line %d of %s' % (r['place'], x['list']) if r else '', have.hex(), x['value']))
+                    self.note(5, x, '%s, byte %d%s: %s, but %s in all samples; the meaning is unknown' % (x['at'][0], x['at'][1], ' of line %d of %s' % (r['place'], x['list']) if r else '', have.hex(), x['value']))
+        for (_, key), n in self.said.items():
+            if n > SAY:
+                self.notes.append('%s: %d more notes like this' % (key, n - SAY))
+
+    def note(self, kind, x, text):
+        """the same thing can be odd in each line of a long list: only the first ones are written out"""
+        key = kind, x if isinstance(x, str) else '%s, %s' % (x.get('list') or 'the file', ' '.join(map(str, x.get('at') or [x.get('node')])))
+        self.said[key] = self.said.get(key, 0) + 1
+        if self.said[key] <= SAY:
+            self.notes.append(text)
 
     def item(self, node):
         return next(n for n in self.L['structure'] if n['id'] == node)['item']
 
     def read(self):
         """a text that is longer than in any sample can be read in several ways; the one is taken with which the whole file fits"""
-        good, bad, todo, tried = [], None, [{}], 0
+        good, bad, todo, tried, kept = [], None, [{}], 0, {}
         while todo:
             full = todo.pop(0)
             tried += 1
@@ -228,7 +293,7 @@ class File:
                 raise Refused('too many ways to read this file')
             tree = {}
             try:
-                R = Reader(self.L, self.data, full)
+                R = Reader(self.L, self.data, full, kept)
                 end = R.parts(self.L['structure'], 0, tree)
                 if end != len(self.data):
                     raise Refused('%d bytes are left at the end' % (len(self.data) - end))
@@ -242,7 +307,7 @@ class File:
                 bad = bad or e
         if not good:
             raise bad
-        self.notes += good[0][2]
+        self.notes += good[0][2][:SAY] + (['%d more notes about the ends of lists or texts' % (len(good[0][2]) - SAY)] if len(good[0][2]) > SAY else [])
         if any(t != good[0][1] for _, t, _ in good):
             raise Refused('a text is longer than in any sample, and the file can be read in %d ways' % len(good))
         if good[0][0]:
@@ -255,7 +320,7 @@ class File:
             pl = l['number']
             if pl and name in self.L['check']['ascending']:
                 first = self.item(l['node'])[0]['id']
-                v = [int.from_bytes(r[first][pl.get('at', 0):pl.get('at', 0) + pl['w']], 'little') for r in tree[l['node']]]
+                v = [line_code(r[first], pl) for r in tree[l['node']]]
                 if any(a >= b for a, b in zip(v, v[1:])):
                     raise Refused('the numbers of the records of %s don\'t go up' % name)
         for x in self.L['check']['lengths']:
@@ -296,10 +361,20 @@ class File:
         r = self.lists[name].get(place)
         return None if r is None else self.value(self.L['lists'][name]['columns'][column]['enc'], r)
 
+    def keep(self, key, make):
+        if key not in self.kept:
+            self.kept[key] = make()
+        return self.kept[key]
+
+    def first_missing(self, name):
+        """the smallest line number that has no record"""
+        there = self.lists[name]
+        return self.keep(('missing', name), lambda: next(n for n in itertools.count(1) if n not in there))
+
     def met(self, w, r):
         """a condition on another setting of the same line"""
         if w['is'] in ('missing', 'there'):   # is a line in front of this one missing?
-            return (sum(p < r['place'] for p in self.lists[w['list']]) < r['place'] - 1) == (w['is'] == 'missing')
+            return (self.first_missing(w['list']) < r['place']) == (w['is'] == 'missing')
         return (self.code(w, r) in w['codes']) == (w['is'] == 'in')
 
     def one_result(self, v, u):
@@ -350,6 +425,8 @@ class File:
             c = self.code(e, r)
             if str(c) in e.get('words', {}):
                 return e['words'][str(c)]
+            if e['decimals'] == 0 and e['mul'] == [1, 1] and e['add'][1] == 1 and e.keys() <= WHOLE:
+                return str(c + e['add'][0])
             v = c * Fraction(*e['mul']) + Fraction(*e['add'])
             if any(self.bytes([e['at'][0], e['at'][1] + e['w']], e.get('zero_behind', 0), r)):
                 raise Unknown('the bytes behind the number aren\'t 0; no sample has that')
@@ -410,14 +487,21 @@ class File:
             t = self.cell(e['list'], c + 1 - e['first'], e['column'])
             if t is None and 'else' in e:   # the box shows the first member then
                 there = [n for n in self.members(e['else'], r) if n in self.lists[e['list']]]
+                if there and 'else_only' in e and not c + 1 - e['first'] < there[0] == min(there):
+                    raise Unknown('line %d of %s doesn\'t exist; no picture shows the box for a line in this place' % (c + 1 - e['first'], e['list']), missing_line=c + 1 - e['first'])
                 if there:
                     return self.cell(e['list'], there[0], e['else']['column'])
             if t is None and e['missing'] is None:
-                raise Unknown('line %d of %s doesn\'t exist' % (c + 1 - e['first'], e['list']))
+                raise Unknown('line %d of %s doesn\'t exist' % (c + 1 - e['first'], e['list']), missing_line=c + 1 - e['first'])
+            if t is None and 'missing_for' in e and self.lists[e['list']]:   # the text for a missing line was only seen with an empty list
+                raise Unknown('line %d of %s doesn\'t exist, though others do; no sample has that' % (c + 1 - e['first'], e['list']), missing_line=c + 1 - e['first'])
             return e['missing'] if t is None else t
         if a == 'shown_by':   # the box doesn't always show the text that belongs to the code: another setting says when
             t = self.value(e['of'], r)
             fits = lambda rule: any(x == '*' or t is x or t == x for x in rule['own']) and all(self.met(w, r) for w in rule['where'])   # '*': any number
+            for x in e.get('no_picture', ()):   # these come first
+                if fits(x):
+                    raise Unknown('what the box has for %r with these other settings: %s' % (t, x['why']))
             for rule in e['rules']:
                 if fits(rule):
                     return rule.get('shows', t)
@@ -432,7 +516,7 @@ class File:
             return e['between'].join(out)
         if a == 'listed':
             t, h = self.value(e['is'], r), e['holds']
-            return e['listed'] if t == e['when'] and r['place'] in {self.code(h, x) + 1 - h['first'] for x in self.lists[e['list']].values()} else t
+            return e['listed'] if t == e['when'] and r['place'] in self.keep(('listed', e['list']), lambda: {self.code(h, x) + 1 - h['first'] for x in self.lists[e['list']].values()}) else t
         if a == 'same_line':
             t = self.cell(e['list'], r['place'], e['column'])
             if t is None and not e['other']:
@@ -485,17 +569,31 @@ class File:
         return e['codes'][str(c)]
 
     # -- what a field of a window shows
+    def like_column(self, f):
+        """does the window show what the export has? Then what the field is, made from that text; else None"""
+        e = f['enc']
+        choice = e and e['as'] == 'choice' and e.get('texts')
+        if not e or e['as'] == 'choice' and not choice or f.get('same_words') and not choice and e['as'] not in ('tick', 'shown_by'):
+            return lambda t: t
+        if choice and f['same_words']:   # the window and the export use the same words
+            return lambda t: {'choice': e['texts'].index(t) if t in e['texts'] else None, 'text': t}
+        return None
+
+    def like_export(self, f, e, r):
+        """the text of the export, for a window that has the same words"""
+        t = self.value(e, r)
+        n = self.missing(e, r) if f.get('missing_not_pictured') else None
+        if n is not None:
+            raise Unknown('the file names line %d of %s, which doesn\'t exist; the export has %r, but no picture shows what the window has' % (n, e['list'], t), missing_line=n)
+        return t
+
     def field(self, f, r=None):
         """text, true/false, or an object with more about a choice or a line of a list"""
         e = f['enc']
         if r is not None and isinstance(f.get('column'), int):
-            shown = lambda: self.value(self.L['lists'][r['list']]['columns'][f['column']]['enc'], r)
-            choice = e and e['as'] == 'choice' and e.get('texts')
-            if not e or e['as'] == 'choice' and not choice or f.get('same_words') and not choice and e['as'] not in ('tick', 'shown_by'):
-                return shown()
-            if choice and f['same_words']:   # the window and the export use the same words
-                t = shown()
-                return {'choice': e['texts'].index(t) if t in e['texts'] else None, 'text': t}
+            how = self.like_column(f)
+            if how:
+                return how(self.like_export(f, self.L['lists'][r['list']]['columns'][f['column']]['enc'], r))
         if e is None:
             raise Unknown('no place in the file was found for it')
         if e['as'] == 'case' and any(x['as'] == 'line' for x in e['cases'].values()):   # another setting says from which list the lines are
@@ -564,29 +662,54 @@ class File:
         vfo = {'never': lambda p: False, 'always': lambda p: True}.get(e.get('vfo'), fits)
         return [p for p in there if (vfo if p in e.get('vfo_lines', ()) else fits)(p)]
 
+    def choices(self, e):
+        """the lines that a drop-down shows, and how many are above each; worked out once"""
+        return self.keep(('offered', e['list'], e.get('only'), e.get('vfo'), tuple(e.get('vfo_lines', ()))), lambda: (lambda x: (x, {n: k for k, n in enumerate(x)}))(self.offered(e)))
+
     def line(self, e, c):
         """a drop-down with lines of a list: which one, what is its name, and how many are above it"""
-        there = self.offered(e)
+        there, at = self.choices(e)
         w = e['words'].get(str(c))
         n = c + 1 - e['first']
         if w is None and n == 0 and e['lead']:
             w = e['lead'][0]
         missing = {}
-        if w is None and n not in there:
+        if w is None and n not in at:
             missing = {'missing_line': n}   # the file names this line, but it isn't offered; what follows is what the box shows then
             if e.get('gone') and e['gone'] != 'first':
                 w = e['gone']
-            elif not there and e.get('empty'):
+            elif e.get('gone') == '':
+                return {'choice': None, 'text': '', **missing}   # nothing chosen: an empty box
+            elif not there and ('empty' not in e or c not in e.get('empty_for', (c,))):
+                raise Unknown('the file names line %d of %s, but there is none to choose; no picture shows the box then' % (n, e['list']), missing_line=n)
+            elif not there and e['empty']:
                 w = e['empty']
-            elif not there or e.get('gone') == '':
-                return {'choice': None, 'text': '', **missing}   # nothing to choose, or nothing chosen: an empty box
+            elif not there:
+                return {'choice': None, 'text': '', **missing}   # nothing to choose: an empty box
             elif e.get('gone') == 'first':
+                if 'gone_in' in e and missing_case(n, there, n in self.lists[e['list']]) not in e['gone_in']:
+                    raise Unknown('the file names line %d of %s, which isn\'t %s; no picture shows what the box has for a line in this place' % (n, e['list'], 'offered' if e.get('only') else 'there'), missing_line=n)
                 n = there[0]
             else:
-                raise Unknown('line %d of %s %s' % (n, e['list'], 'isn\'t one that is offered here' if n in self.lists[e['list']] else 'doesn\'t exist'))
+                raise Unknown('line %d of %s %s' % (n, e['list'], 'isn\'t one that is offered here' if n in self.lists[e['list']] else 'doesn\'t exist'), missing_line=n)
         if w is not None:
             return {'choice': e['lead'].index(w) if w in e['lead'] else len(e['lead']) + len(there) + e['tail'].index(w), 'text': w, **missing}
-        return {'choice': len(e['lead']) + there.index(n), 'text': str(n) if e['shown'] == 0 else self.cell(e['list'], n, e['shown']), 'list': e['list'], 'line': n, **missing}
+        return {'choice': len(e['lead']) + at[n], 'text': str(n) if e['shown'] == 0 else self.cell(e['list'], n, e['shown']), 'list': e['list'], 'line': n, **missing}
+
+
+def missing_case(n, there, known):
+    """where is a line that isn't among those that are there? known: it exists, but isn't offered"""
+    return ('no line' if n < 1 else 'before' if n < there[0] else 'behind' if n > there[-1] else 'between') + (', not offered' if known else '')
+
+
+def line_code(b, pl):
+    """the number of the line as the record has it; 'more': its highest bits stand in some bits of another byte"""
+    a = pl.get('at', 0)
+    c = int.from_bytes(b[a:a + pl['w']], 'little')
+    if 'more' in pl:
+        m = pl['more']['mask']
+        c += (b[pl['more']['at']] & m) // (m & -m) << 8 * pl['w']
+    return c
 
 
 def figures(v, n):
@@ -609,14 +732,42 @@ def decimals(v, n):
 
 # ---------------------------------------------------------------- OUT.json
 
-def decode(layout, data):
+def reads(e):
+    """the bytes on which a value depends, if it depends on a few codes only: [(at, how many)]; else None"""
+    if not e:
+        return None
+    if e['as'] in ('table', 'choice', 'tick') and 'list' not in e:
+        return [(e['at'], e.get('w', 1))]
+    if e['as'] == 'shown_by':
+        of, where = reads(e['of']), [w for x in e['rules'] + e['not_seen'] + e.get('no_picture', []) for w in x['where']]
+        if of and all('at' in w for w in where):
+            return of + [(w['at'], w.get('w', 1)) for w in where]
+    return None
+
+
+def decode(layout, data, at_once=True):
+    """what OUT.json says. With at_once=False the lines of a list are made when they are asked for, once, one after the other: a long list doesn't have to be held in the memory"""
     F = File(layout, data)
 
     def get(f, *a):
         try:
             return f(*a)
         except Unknown as e:
-            return {'unknown': str(e)}
+            return {'unknown': str(e), **e.more}
+
+    def once(f, x, e):
+        """f(x, record), worked out once for each combination of the codes on which it depends: most lines of a long list have the same few"""
+        on = reads(e)
+        if on is None:
+            return lambda r: get(f, x, r)
+        met = {}
+
+        def fast(r):
+            k = tuple([F.bytes(at, w, r) for at, w in on])
+            if k not in met:
+                met[k] = get(f, x, r)
+            return met[k]
+        return fast
     M = layout['mode']
     mode = str(F.code({'at': M['at']}))
     if mode not in M['codes']:
@@ -624,35 +775,53 @@ def decode(layout, data):
     out = {'file': {'bytes': len(data), 'signature': [x['text'] for x in layout['check']['signature']], 'frequency_mode': {'code': int(mode), 'name': M['codes'][mode], 'range': M['ranges'].get(mode)}}, 'fields': {}, 'lists': {}, 'tables': {}, 'unexplained': [{'at': x['at'], 'value': F.bytes(x['at'], x['bytes']).hex()} for x in layout['unknown'] if not x['list']], 'notes': F.notes}
     for f in layout['fields']:
         out['fields'][f['window'] + ': ' + f['field']] = get(F.field, f)
+
+    def line(name, l, p, r, columns, fields, subs):
+        x = {'line': p, 'in_file': 'always' not in r}
+        if 'columns' in l:
+            if 'always' in r:
+                x['export'] = [get(F.value, c['enc'], r) if v == 'record' else v for c, v in zip(l['columns'], r['always'])]
+                x['fields'] = dict(l['always_fields'][str(p)])
+            else:
+                x['export'] = [f(r) for f in columns]
+                gone = {str(k): n for k, n in ((k, F.missing(c['enc'], r)) for k, c in enumerate(l['columns']) if c['enc'] and c['enc']['as'] == 'ref') if n is not None}
+                if gone:
+                    x['missing_lines'] = gone   # column of the export -> the line that the file names there, which doesn't exist
+        if 'always' not in r:
+            if p in l.get('window_unknown', {}).get('lines', ()):   # no picture shows what the window has for such a line
+                x['fields'] = {f: {'unknown': l['window_unknown']['why']} for f, _, _ in fields}
+            else:
+                x['fields'] = {f: v(r) if k is None else x['export'][k] if isinstance(x['export'][k], dict) else v(x['export'][k]) for f, k, v in fields}
+            if subs:
+                x['members'] = F.members(subs[0], r)
+        return x
+
+    def all_lines(name, l, places):
+        """the lines of a list; a window with a fixed number of lines has also those without a record"""
+        E = [c['enc'] for c in l.get('columns', [])]
+        columns = [once(F.value, e, e) for e in E]
+        fields = []
+        for f in l['fields']:
+            k = f['column'] if isinstance(f.get('column'), int) else None
+            how = F.like_column(f) if k is not None and not f.get('missing_not_pictured') else None
+            fields.append((f['window'] + ': ' + f['field'], k if how else None, how or once(F.field, f, f['enc'])))
+        subs = [e for e in E if e and e['as'] == 'refs']
+        there = F.lists[name]
+        for p in places:
+            if p in there:
+                yield line(name, l, p, there[p], columns, fields, subs)
+            elif str(p) in l.get('always_shown', {}):
+                yield line(name, l, p, {'place': p, 'list': name, 'always': l['always_shown'][str(p)]}, columns, fields, subs)
+            else:
+                yield {'line': p, 'in_file': False, 'fields': dict(l['without_record']['shows'])}
     for name, l in layout['lists'].items():
-        rows, hidden = [], []
-        lines = dict(F.lists[name])
-        for p, always in l.get('always_shown', {}).items():
-            if int(p) not in lines:
-                lines[int(p)] = {'place': int(p), 'list': name, 'always': always}
-        for p, r in sorted(lines.items()):
-            x = {'line': p, 'in_file': 'always' not in r}
-            if 'columns' in l:
-                if 'always' in r:
-                    x['export'] = [get(F.value, c['enc'], r) if v == 'record' else v for c, v in zip(l['columns'], r['always'])]
-                    x['fields'] = dict(l['always_fields'][str(p)])
-                else:
-                    x['export'] = [get(F.value, c['enc'], r) for c in l['columns']]
-                    gone = {str(k): n for k, n in ((k, F.missing(c['enc'], r)) for k, c in enumerate(l['columns'])) if n is not None}
-                    if gone:
-                        x['missing_lines'] = gone   # column of the export -> the line that the file names there, which doesn't exist
-            if 'always' not in r:
-                x['fields'] = {f['window'] + ': ' + f['field']: get(F.field, f, r) for f in l['fields']}
-                subs = [c['enc'] for c in l.get('columns', []) if c['enc'] and c['enc']['as'] == 'refs']
-                if subs:
-                    x['members'] = F.members(subs[0], r)
-            (hidden if p in l.get('not_exported', ()) else rows).append(x)
-        empty = l.get('without_record')
-        if empty:   # a window with a fixed number of lines
-            rows = sorted(rows + [{'line': p, 'in_file': False, 'fields': dict(empty['shows'])} for p in range(1, empty['lines'] + 1) if p not in lines], key=lambda x: x['line'])
-        out['lists'][name] = {'header': [c['name'] for c in l['columns']] if 'columns' in l else None, 'lines': rows}
+        places = set(F.lists[name]) | {int(p) for p in l.get('always_shown', {})}
+        hidden = sorted(places & set(l.get('not_exported', ())))
+        places = sorted((places | set(range(1, l['without_record']['lines'] + 1) if l.get('without_record') else ())) - set(hidden))
+        rows = all_lines(name, l, places)
+        out['lists'][name] = {'header': l['header'] if 'columns' in l else None, 'lines': list(rows) if at_once or not places else rows}
         if hidden:
-            out['lists'][name]['not_exported'] = hidden
+            out['lists'][name]['not_exported'] = list(all_lines(name, l, hidden))
     for name, t in layout['tables'].items():
         rows = []
         for k in range(t['lines']):
@@ -664,8 +833,29 @@ def decode(layout, data):
             if t.get('fields'):
                 x['fields'] = {f['window'] + ': ' + f['field']: get(F.field, dict(f, enc=moved(f['enc'], k * f['step']))) for f in t['fields']}
             rows.append(x)
-        out['tables'][name] = {'header': [c['name'] for c in t['columns']] or None, 'lines': rows}
+        out['tables'][name] = {'header': t.get('header'), 'lines': rows}
     return out
+
+
+def write(out, f):
+    """one object, written so that a long list takes little time: each field and each line of a list stands in a line of its own"""
+    text = json.JSONEncoder(ensure_ascii=False).encode
+
+    def rows(x, depth):
+        pad = '\n' + ' ' * depth
+        if isinstance(x, dict) and x and depth < 4:
+            for k, (a, v) in enumerate(x.items()):
+                f.write('%s%s%s: ' % ('{' if not k else ',', pad, text(a)))
+                rows(v, depth + 1)
+            f.write('\n' + ' ' * (depth - 1) + '}')
+        elif not isinstance(x, (dict, list, str, int, type(None))) or isinstance(x, list) and x and isinstance(x[0], dict):
+            for k, v in enumerate(x):
+                f.write('%s%s%s' % ('[' if not k else ',', pad, text(v)))
+            f.write('\n' + ' ' * (depth - 1) + ']')
+        else:
+            f.write(text(x))
+    rows(out, 1)
+    f.write('\n')
 
 
 def line_start(t):
@@ -688,14 +878,14 @@ def main(argv):
     except (OSError, ValueError) as e:
         print('can\'t open: %s' % e, file=sys.stderr)
         return 2
+    gc.disable()   # nothing here refers to itself: looking for that again and again takes a third of the time for a long list
     try:
-        out = decode(layout, data)
+        out = decode(layout, data, at_once=False)
     except Refused as e:
         print('refused: %s' % e, file=sys.stderr)
         return 1
     with open(argv[3], 'w', encoding='utf-8') as f:
-        json.dump(out, f, ensure_ascii=False, indent=1)
-        f.write('\n')
+        write(out, f)
     return 0
 
 
