@@ -31,7 +31,7 @@ All paths may be relative. Both scripts work with three processes, not more; `--
 - Two texts are equal if every letter is, spaces and small and capital letters too. A number is compared as the text that the CPS shows. No tolerance (plan: "as exact text or exact number. No tolerance, no trimming and no letter case ignored").
 - A tick is `true` or `false`, never a text.
 - Something that is missing in the output (list, field, column, record, member) is a wrong value, and so is something that is there and not expected (plan: "that there are **no more** records or members than expected").
-- **A field counts as checked in a build only if at least two different values of it were compared in that build and none was wrong** (third plan, "Pass rule"). The report of each build lists the fields that count and those that don't, with the reason: one value only, nothing compared and for which of the four reasons, unknown, told by a rule for Channel VFO only, or a table with a fixed number of lines (third plan, "What can't be had"). It doesn't change passed or not passed.
+- **A field counts as checked in a build only if at least two different values of it were compared in that build and none was wrong** (third plan, "Pass rule"). The report of each build lists the fields that count and those that don't, with the reason: one value only, nothing compared and for which of the four reasons, unknown, or a table with a fixed number of lines (third plan, "What can't be had"). It doesn't change passed or not passed. Which fields may end like this because the samples have only one value of them is said below, "Fields that may have one value only".
 - The decoder is run on each file by itself, in a new empty folder, with the file under the name `file.rdt`. These are wrong values, and the sample then has no others: the decoder refuses the file; it ends with a code other than 0; it hasn't ended after 600 seconds and one more for every 10,000 bytes of the file; it wrote nothing; what it wrote isn't a JSON object of the described form, or has a key twice.
 
 ## Where the expected value comes from
@@ -70,11 +70,12 @@ The first one (third plan, "Pictures of windows that are opened again"). The rec
 - An entry with `opened` begins a window. What follows until the next `opened` belongs to the same opened window and counts for what it shows new: another tab, another 5Tone record, the next page of a table (`next page`: each further page of a long table is an entry of its own, right behind the page before, with the next number). If it shows a field again and otherwise, the earlier picture counts, and that is in `troubles.tsv`.
 - If the same window and line were opened twice, both are first pictures. If they show different things, no value can agree with both: an error of the sample.
 - **The list and the folder have to be the same.** Each of these is an error of the sample, which is in `errors.tsv` and in the report, and the sample can't pass; its other values are compared all the same: no list, or an empty one; an entry without picture, title, window, line or `after`; a picture in the list and not in the folder; a picture in the folder and not in the list; one named twice; a name of another form; a gap in the numbers, or another order; a title with the number of another line; a file that can't be read; a window that the record says was opened again and that has no first picture; a line of AM Air in the export without a first picture; a window that no open sample has.
+- **Channel VFO A and B.** The title of a channel's window ends with the number of the line, for line 4001 with `VFO A` and for line 4002 with `VFO B` (departures, section 26). An entry with `row` 4001 or 4002 has to have the title with that name, and no other line may have it. The end of the title is also read from the picture of every channel: a number or one of the two names. Another name than that of the line, a number for one of these two lines, a name for another channel, or an end that isn't clear for one of these two lines: each is an error of the sample, and nothing is taken from this picture. No open sample has such a title, so the letters are cut from other titles. Titles are drawn at fractions of a dot, and the same letter isn't the same dot by dot. So each letter is put where it fits best, and what is left of its ink decides. Between drawings from different places at most 0.31 of the ink is left for F, O, A and B, and 0.48 for V; the limits are 0.4 and 0.55. Another of these letters in place of V leaves at least 0.83. A or B in place of the other leaves at least 0.84, and one of the two has to leave more than 0.7. Of the whole name at most 0.35 may be left. The fields of the window are read, and are in the form for the second reader, as for any other channel. The title isn't in the form (`anytone-rdt-d578uv-reading.md` doesn't ask for it).
 - Pictures that aren't in the list (after Tab, before OK, of lists) are not looked at.
 
 Open samples that were made before have no such list. For them the pictures of `read_again` and `shown` count, and for `tick-*` the first picture of each look at a channel. The records of `wanted3-*` have the list.
 
-The rehearsal, `rehearsal3-*`, is made with all points of the third plan. `check-test.py` goes through it as through the set. It also builds two samples of this kind from older ones, renames their pictures and writes the list, and tries every one of these errors with them. With copies of the samples of the rehearsal that fill in the table 2Tone, Decode it tries `next page`: with the second page in the list, without it, and with a page that is wrong.
+The rehearsal, `rehearsal3-*`, is made with all points of the third plan. `check-test.py` goes through it as through the set. It also builds two samples of this kind from older ones, renames their pictures and writes the list, and tries every one of these errors with them. With copies of the samples of the rehearsal that fill in the table 2Tone, Decode it tries `next page`: with the second page in the list, without it, and with a page that is wrong. The three samples in which such a table is filled in were made again, and have the second page in the list. With copies of `rehearsal3-random-02` it tries the windows of Channel VFO A and B: pictures of two other channels, with the name in the title.
 
 **Optional Setting as it was opened.** This window is photographed when it has just been opened, before a tab is clicked. The list has an entry for this picture with `opened` and without a tab, and the picture counts for what it shows ("This picture is the one that counts for that window", "A picture that counts isn't set aside afterwards, for any reason", third plan). Which of the 17 tabs is in front is taken from the picture alone: the line under the lowest row of tabs is open in one place, and the names of all 16 others are read, each at its own place in one of the three rows. If the line is open nowhere or twice, or a name can't be read, the picture isn't clear, and that is an error of the sample. All fields of that tab are in the table and in the forms, under the name of the tab. If the same tab is clicked in the same opened window, the picture before the click counts. If the window was opened several times, each such picture is a first picture, and they have to agree.
 
@@ -146,6 +147,7 @@ Third plan, "Unknown": only for a field, or a condition of a field, that `unknow
 | "... is 1 (GPS/Ranging: Distance Unit: `Inch System`) and the number ... gives different whole numbers times 3.2808398 and times 3.28084, both rounded ..." (GPS Roaming: Radius) | the expected Distance Unit is `Inch System`, by the picture of its tab, or by the baseline if nothing touched it; and the metres in column 10 of the export give two different numbers with these two factors, rounded half up. It is `random-15`, line 8, and no picture shows it |
 | "... is 1 (APRS: Aprs Alt Data unit) and the number ... gives different whole numbers times 0.304799990 and times 0.304803706, both rounded, or exactly a half ..." (APRS: Aprs Alt Data) | the expected unit is `Meter`; and the record has the number in feet: it was typed while the unit was `Feet`, and the unit changed afterwards, with no number typed since. This number gives two different numbers of metres with these two factors, or times 0.3048 exactly a half. A number that was typed in metres never meets it, because nothing shows which feet the CPS has made of it. Only `pair-36-ba` and `wanted-09-feet-then-meter` typed feet and then changed the unit, and neither number meets it |
 | "if the number ... times 1/100000 needs more than 4 decimals ..." (AMAir, column 1) | a picture of the line opened again: the window AM Air shows the frequency with five decimals, and the fifth isn't 0. No sample has it. Without such a picture it isn't accepted |
+| `VFO_WORDS`, still to be filled in: the line of the channel is 4001 or 4002 (every field of Channel) | the number of the line in the export of the channels, column 0. The departures say it: "What the windows of lines 4001 and 4002 show is unknown, and the written format names it with this condition before the check. The export shows whether the condition is met" (section 26). It is accepted for each field for which `unknown_when` of the layout names the condition, whether there is a picture of the window or not, and counts as not solved. For any other line it is a wrong value. The cells of the export (`export`) are compared, and there "unknown" isn't accepted for this reason |
 | "always: no place in the file was found for it" | nothing: it is named for every file |
 | "if it names a line ... that doesn't exist" (also "or isn't offered", "(and the list has others)") | the field showed a record when it was set (picture before OK), or in the baseline, and the export of that list has no record of that name now. For Digital Emergency Channel also: the line on which that channel stood isn't there or is an A-Analog channel now. For Analog Emergency ID: no line with that number in the export of the 5Tone codes. For a cell of an export: the name that was imported or chosen isn't in the other list any more, and the cell doesn't have it any more. For a friend: his ID isn't in the exported contacts. For ARC4 Encryption Code and AES Digital Encryption: no line of the table has the number that the window shows |
 | the same for Channel: DTMF ID, 2Tone ID and 5Tone ID | the exported list has lines, but not the one with the number in the cell |
@@ -163,6 +165,8 @@ Third plan, "Unknown": only for a field, or a condition of a field, that `unknow
 The check as it was frozen the first time refused this, for a condition of Talk Around(Simplex) that the layout had then: in its first run over the first set it called 3 such values in main and 1 in each of the other two builds wrong (`random-02` line 2, `random-03` line 3, `random-22` line 2; `random-03` line 3). The reason was a mistake in the check. It compared the word that the window shows for the line with the name that the condition has behind the code. It was changed because of what the export shows and what the plan says, and was asked and confirmed before the second freeze. All other conditions in this table were looked at in the same way: in each of them the export has the very text that the condition names (Channel Type, Squelch Mode, Optional Signal, CTCSS/DCS Decode, Simplex, Call Type, Call Alert, Call Object, Digi Call Type), so nothing else changed.
 
 Conditions about something that only the file has are never accepted, because no export, record or picture can show them: "if the code ... isn't one of those given", "has none of the codes", "if there is a control character", "is too large for 3 figures", "has more than 7 figures", "if one of the bytes behind it isn't 0". If the decoder says "unknown" for one of them, it is a wrong value. This holds too where the export has a text that no sample had before: "if the code isn't one of those given" names no code, and the export has the text and not the code. Otherwise every value that the layout doesn't know would be excused by not knowing it.
+
+**What has to be filled in:** `VFO_WORDS` in `anytone-rdt-d578uv-check.py` is the one place for the words that the new layout has for the condition of Channel VFO A and B. They are compared letter by letter with those of `unknown_when`. As long as the words of the two aren't the same, every "unknown" for these windows is a wrong value.
 
 The layout and the decoder of this bundle are still the old ones. Where the text of a condition changes with the new layout, this table has to be looked at again; a condition that isn't in it stays a wrong value.
 
@@ -191,6 +195,26 @@ What earlier versions of these rules left out for reasons of their own:
 | N15, N16 (no export; two pictures that differ) | | an error of the sample |
 
 Reason 2 and reason 3 come from a picture: a field that two readings mark as `(not shown)`, or a greyed out drop-down that shows nothing. An empty box to type in looks the same whether it is greyed out or not, so it is compared as empty, which is stricter. A greyed out field that shows a text is compared with that text.
+
+### What "no window" and "no export" rest on
+
+That Channel VFO A and B have no window was wrong. Nobody had seen that there is none; it had only not been found. So here is every place of these rules that says such a thing, and what is known. "Seen" means that pictures or exports show it; "not found" means that nobody met a window for it, which is less.
+
+| what is said | where it is used | what it rests on |
+|---|---|---|
+| A key that was confirmed with an empty box is shown nowhere (AES, Encryption Code, ARC4) | reason 4, the value `key` | Seen: these windows can be opened, and the box of the key is empty in every picture of them. `AESEncryptionCode.CSV` and `ARC4EncryptionCode.CSV` have a column for the key, and no line in any sample. Encryption Code has no export (list of the menu Export). Not found: another window that shows a key |
+| Which of several lines with the same name a field means; which line that is missing now a member meant | reason 4, `<field>, number of the line` | Seen: the windows and the exports have the name, for members also frequencies or an ID, and no number of a line. Not looked at: a drop-down while its list is open, where one might see at which place the choice stands; no picture that counts is taken like that. The name, frequencies and ID are compared all the same |
+| The order of the friends in the file | reason 4, `Friend List: place` | Seen: the window sorts by name (notes, number 18). Not found: another window or an export with the order. The friends themselves are compared |
+| 5Tone, 2Tone and DTMF settings, Talk Alias, Alarm Setting, Optional Setting and Encryption Code have no export | reason 1, if the window wasn't opened again | Seen: the menu Export in the survey and `all.LST` have no such list. The windows can all be opened, and are in pictures |
+| Fields of Channel, ScanList and other lists that "only the window has" | reason 1 | Seen: the first lines of the exports have no such column. `check-test.py` looks at every value with a reason and fails if its field has a column |
+| Channel, column 28; ScanList, column 5; APRS, columns 44, 45, 56 and 63: no window shows them | they aren't left out: the cells are compared with the export | Seen: none of the pictures of these windows has a field for them, and the survey read the windows with all boxes of Tool > Options ticked. If a window did show one of them, the check would lose nothing |
+| Radius if the unit isn't seen, `All Call` behind a gap, a number in the table 2Tone, Decode that isn't in view, and the other cases without a rule below | no source | They have a window. In these samples it wasn't opened again, or the page wasn't photographed. None of them is called "no window" |
+| 5Tone information, APRS, GPS Roaming, Hot Key and Quick Call always have the same number of lines | the number is compared | Seen in every export; third plan, "What can't be had" |
+| Device Information shows model, band and version, which can't be changed | no field is expected for it; a first picture of a window that these rules don't know is an error of the sample | The survey opened it. No open sample has a picture of it that counts |
+| Tool, Default Channel Information, is the channel window with the values for new channels | no value is taken from it. The samples `program-default-channel-*` used it, and it didn't change the file (first plan) | The survey opened it |
+| Set, Set Initialization "opened no window that could be seen" (survey) | not used: no step of a sample goes there | Not found only: the same kind of sentence as that for Channel VFO. No value of the check rests on it |
+
+It was also looked for in the exports: 4001 and 4002 of the channels are the only lines that every export has, that nobody has entered, and that no picture shows. The others that are always there, line 1 of the channels and of AM Air and the lines of the tables with a fixed number of lines, are in pictures.
 
 ## Fields that have a rule of their own
 
@@ -224,7 +248,12 @@ The third plan has a table for the window Channel ("Other fields of the window C
 
 **Records that were copied and inserted.** What the export and the window have is expected, also for channels whose contact is gone afterwards: columns 9 to 11 are empty then. The window shows the contact on a button beside the label Contact, for which the decoder has no field; the script reads it from each picture of a channel and compares it with column 9. A greyed out button is only looked at for whether it has a text.
 
-**Channel VFO A and B**, lines 4001 and 4002: no window of them can be opened, so no picture shows them. Reason 4 isn't meant for them ("The CPS has no window **and no export** for it"), for there is an export. Their cells are compared with the export as all others. What the windows of other channels show for such cells is expected here too, by the rules that pictures show for them, and a difference is a wrong value ("a rule may say what the window shows, and only if pictures of open samples show that rule. Such values are listed as told by a rule, with the rule"). The report lists them by themselves, as told by a rule that no picture of a VFO shows. They don't count as confirmed by a picture, and they don't help a field to its two different values.
+**Channel VFO A and B**, lines 4001 and 4002, have a window like every channel (departures, section 26, which corrects section 24). No picture of an open sample shows one. "A rule may say what the window shows, and only if pictures of open samples show that rule" (third plan): none does, so there is no rule for these two lines, and what pictures show for other channels isn't taken over.
+
+- Their cells are compared with the export as all others.
+- If a first picture shows the window, what it shows is expected, as for any other channel. "Unknown" is accepted under the condition of the table above, and counts as not solved. If the decoder gives a value, it is compared, and a wrong one is a wrong value.
+- If no first picture shows it, "unknown" is accepted in the same way. If the decoder gives a value, that value has no source: it is listed as such, and the check isn't passed. For the fields that no export has a column for it is reason 1.
+- Nothing of these windows counts as read rightly, and the claim names it. So a value of theirs doesn't help a field to its two different values, also if a picture shows it and the decoder has it right.
 
 The cases, and the pictures that show them. The other fields show the cell in other words; their case is "as the cell of the export", and each has at least two pictures too, unless it is named here as one without.
 
@@ -239,14 +268,14 @@ The cases, and the pictures that show them. The other fields show the cell in ot
 | Channel: 5Tone ID | a line that is there | 2,501 | `pair-01-a-0` |
 | Channel: 5Tone ID | the list is empty: nothing | 711 | `program-only-ok-channel-new-0` |
 | Channel: Band Width | A+D TX A, 12.5K | 341 | `pair-02-a-0` |
-| Channel: Band Width | A+D TX A, 25K | 140 | `rehearsal3-edited-01-first-029` |
+| Channel: Band Width | A+D TX A, 25K | 140 | `rehearsal3-edited-01-first-030` |
 | Channel: Band Width | A-Analog | 949 | `pair-01-a-0` |
 | Channel: Band Width | D+A TX D, 12.5K | 307 | `pair-03-a-0` |
-| Channel: Band Width | D+A TX D, 25K | 174 | `rehearsal3-edited-01-first-025` |
+| Channel: Band Width | D+A TX D, 25K | 174 | `rehearsal3-edited-01-first-026` |
 | Channel: Band Width | D-Digital, 12.5K | 1,127 | `pair-01-b-0` |
-| Channel: Band Width | D-Digital, 25K | 174 | `rehearsal3-edited-01-first-024` |
-| Channel: Color Code | 15 with DMR MODE 2 | 4 | `rehearsal3-random-01-first-129` |
-| Channel: Color Code | 15 with DMR MODE 3 | 8 | `rehearsal3-edited-01-first-029` |
+| Channel: Band Width | D-Digital, 25K | 174 | `rehearsal3-edited-01-first-025` |
+| Channel: Color Code | 15 with DMR MODE 2 | 4 | `rehearsal3-random-01-first-130` |
+| Channel: Color Code | 15 with DMR MODE 3 | 8 | `rehearsal3-edited-01-first-030` |
 | Channel: DMR MODE | 0 with Simplex Off | 153 | `program-only-ok-channel-new-0` |
 | Channel: DMR MODE | 0 with Simplex On | 1,876 | `pair-01-a-0` |
 | Channel: DMR MODE | 1 with Simplex Off | 752 | `edited-02-12` |
@@ -255,13 +284,13 @@ The cases, and the pictures that show them. The other fields show the cell in ot
 | Channel: DTMF ID | a line that is there | 2,398 | `pair-01-a-0` |
 | Channel: DTMF ID | the list is empty: nothing | 814 | `program-only-ok-channel-new-0` |
 | Channel: Optional Signal | A+D TX A, 2Tone | 80 | `rehearsal3-edited-02-first-030` |
-| Channel: Optional Signal | A+D TX A, 5Tone | 75 | `rehearsal3-edited-01-first-030` |
-| Channel: Optional Signal | A+D TX A, DTMF | 76 | `rehearsal3-edited-01-first-029` |
+| Channel: Optional Signal | A+D TX A, 5Tone | 75 | `rehearsal3-edited-01-first-031` |
+| Channel: Optional Signal | A+D TX A, DTMF | 76 | `rehearsal3-edited-01-first-030` |
 | Channel: Optional Signal | A+D TX A, Off | 250 | `pair-02-a-0` |
 | Channel: Optional Signal | A-Analog | 949 | `pair-01-a-0` |
 | Channel: Optional Signal | D+A TX D, 2Tone | 74 | `rehearsal3-edited-02-first-028` |
 | Channel: Optional Signal | D+A TX D, 5Tone | 78 | `rehearsal3-edited-02-first-024` |
-| Channel: Optional Signal | D+A TX D, DTMF | 83 | `rehearsal3-edited-01-first-025` |
+| Channel: Optional Signal | D+A TX D, DTMF | 83 | `rehearsal3-edited-01-first-026` |
 | Channel: Optional Signal | D+A TX D, Off | 246 | `pair-03-a-0` |
 | Channel: Optional Signal | D-Digital | 1,301 | `pair-01-b-0` |
 | Channel: R5ToneEot | 100 | 6 | `single-channel-R5ToneEot-b-0` |
@@ -276,14 +305,14 @@ The cases, and the pictures that show them. The other fields show the cell in ot
 | Channel: Squelch Mode | A+D TX A, CTC/DCS&Optional Signal, with a tone in Encode (Reverse On), without a signal | 15 | `rehearsal3-long-01-first-007` |
 | Channel: Squelch Mode | A+D TX A, CTC/DCS&Optional Signal, without a tone in Decode (Reverse Off), without a signal | 17 | `wanted3-02-ad12-encode-first-008` |
 | Channel: Squelch Mode | A+D TX A, CTC/DCS&Optional Signal, without a tone in Encode (Reverse On), without a signal | 8 | `wanted3-02-ad25-reverse-first-008` |
-| Channel: Squelch Mode | A+D TX A, CTC/DCS\|Optional Signal, with a tone in Decode (Reverse Off), without a signal | 18 | `rehearsal3-edited-01-first-037` |
+| Channel: Squelch Mode | A+D TX A, CTC/DCS\|Optional Signal, with a tone in Decode (Reverse Off), without a signal | 18 | `rehearsal3-edited-01-first-038` |
 | Channel: Squelch Mode | A+D TX A, CTC/DCS\|Optional Signal, with a tone in Encode (Reverse On), without a signal | 21 | `rehearsal3-edited-02-first-030` |
 | Channel: Squelch Mode | A+D TX A, CTC/DCS\|Optional Signal, without a tone in Decode (Reverse Off), without a signal | 16 | `wanted3-02-ad12-encode-first-010` |
 | Channel: Squelch Mode | A+D TX A, CTC/DCS\|Optional Signal, without a tone in Encode (Reverse On), without a signal | 10 | `rehearsal3-long-02-first-011` |
 | Channel: Squelch Mode | A+D TX A, CTCSS/DCS, with a tone in Decode (Reverse Off), without a signal | 33 | `random-03-30` |
 | Channel: Squelch Mode | A+D TX A, CTCSS/DCS, with a tone in Encode (Reverse On), without a signal | 23 | `random-01-32` |
 | Channel: Squelch Mode | A+D TX A, CTCSS/DCS, without a tone in Decode (Reverse Off), without a signal | 17 | `rehearsal3-edited-02-first-037` |
-| Channel: Squelch Mode | A+D TX A, CTCSS/DCS, without a tone in Encode (Reverse On), without a signal | 10 | `rehearsal3-edited-01-first-030` |
+| Channel: Squelch Mode | A+D TX A, CTCSS/DCS, without a tone in Encode (Reverse On), without a signal | 10 | `rehearsal3-edited-01-first-031` |
 | Channel: Squelch Mode | A+D TX A, Carrier, with a tone in Decode (Reverse Off), without a signal | 33 | `edited-03-12` |
 | Channel: Squelch Mode | A+D TX A, Carrier, with a tone in Encode (Reverse On), without a signal | 20 | `random-02-30` |
 | Channel: Squelch Mode | A+D TX A, Carrier, without a tone in Decode (Reverse Off), without a signal | 136 | `pair-02-a-0` |
@@ -291,7 +320,7 @@ The cases, and the pictures that show them. The other fields show the cell in ot
 | Channel: Squelch Mode | A+D TX A, Optional Signal, with a tone in Decode (Reverse Off), without a signal | 19 | `edited-04-12` |
 | Channel: Squelch Mode | A+D TX A, Optional Signal, with a tone in Encode (Reverse On), without a signal | 22 | `rehearsal3-edited-02-first-033` |
 | Channel: Squelch Mode | A+D TX A, Optional Signal, without a tone in Decode (Reverse Off), without a signal | 17 | `rehearsal3-edited-02-first-034` |
-| Channel: Squelch Mode | A+D TX A, Optional Signal, without a tone in Encode (Reverse On), without a signal | 9 | `rehearsal3-random-02-first-118` |
+| Channel: Squelch Mode | A+D TX A, Optional Signal, without a tone in Encode (Reverse On), without a signal | 9 | `rehearsal3-random-02-first-119` |
 | Channel: Squelch Mode | A-Analog, CTC/DCS&Optional Signal, with a tone in Decode (Reverse Off), with a signal | 16 | `random-05-31` |
 | Channel: Squelch Mode | A-Analog, CTC/DCS&Optional Signal, with a tone in Decode (Reverse Off), without a signal | 4 | `wanted3-02-an12-encode-first-009` |
 | Channel: Squelch Mode | A-Analog, CTC/DCS&Optional Signal, with a tone in Encode (Reverse On), with a signal | 24 | `random-19-31` |
@@ -306,7 +335,7 @@ The cases, and the pictures that show them. The other fields show the cell in ot
 | Channel: Squelch Mode | A-Analog, CTC/DCS\|Optional Signal, with a tone in Encode (Reverse On), without a signal | 5 | `rehearsal3-long-02-first-018` |
 | Channel: Squelch Mode | A-Analog, CTC/DCS\|Optional Signal, without a tone in Decode (Reverse Off), with a signal | 14 | `rehearsal3-edited-02-first-042` |
 | Channel: Squelch Mode | A-Analog, CTC/DCS\|Optional Signal, without a tone in Decode (Reverse Off), without a signal | 4 | `wanted3-02-an12-encode-first-010` |
-| Channel: Squelch Mode | A-Analog, CTC/DCS\|Optional Signal, without a tone in Encode (Reverse On), with a signal | 7 | `rehearsal3-random-01-first-123` |
+| Channel: Squelch Mode | A-Analog, CTC/DCS\|Optional Signal, without a tone in Encode (Reverse On), with a signal | 7 | `rehearsal3-random-01-first-124` |
 | Channel: Squelch Mode | A-Analog, CTC/DCS\|Optional Signal, without a tone in Encode (Reverse On), without a signal | 2 | `wanted3-02-an25-reverse-first-010` |
 | Channel: Squelch Mode | A-Analog, CTCSS/DCS, with a tone in Decode (Reverse Off), with a signal | 113 | `pair-21-a-0` |
 | Channel: Squelch Mode | A-Analog, CTCSS/DCS, with a tone in Decode (Reverse Off), without a signal | 114 | `pair-17-a-0` |
@@ -314,7 +343,7 @@ The cases, and the pictures that show them. The other fields show the cell in ot
 | Channel: Squelch Mode | A-Analog, CTCSS/DCS, with a tone in Encode (Reverse On), without a signal | 26 | `pair-19-a-0` |
 | Channel: Squelch Mode | A-Analog, CTCSS/DCS, without a tone in Decode (Reverse Off), with a signal | 12 | `wanted3-02-an12-encode-first-014` |
 | Channel: Squelch Mode | A-Analog, CTCSS/DCS, without a tone in Decode (Reverse Off), without a signal | 8 | `tick-07-look-018-0` |
-| Channel: Squelch Mode | A-Analog, CTCSS/DCS, without a tone in Encode (Reverse On), with a signal | 7 | `rehearsal3-edited-01-first-035` |
+| Channel: Squelch Mode | A-Analog, CTCSS/DCS, without a tone in Encode (Reverse On), with a signal | 7 | `rehearsal3-edited-01-first-036` |
 | Channel: Squelch Mode | A-Analog, CTCSS/DCS, without a tone in Encode (Reverse On), without a signal | 2 | `wanted3-02-an25-reverse-first-004` |
 | Channel: Squelch Mode | A-Analog, Carrier, with a tone in Decode (Reverse Off), with a signal | 35 | `random-03-31` |
 | Channel: Squelch Mode | A-Analog, Carrier, with a tone in Decode (Reverse Off), without a signal | 38 | `pair-20-a-then-b-0` |
@@ -327,7 +356,7 @@ The cases, and the pictures that show them. The other fields show the cell in ot
 | Channel: Squelch Mode | A-Analog, Optional Signal, with a tone in Decode (Reverse Off), with a signal | 25 | `random-01-31` |
 | Channel: Squelch Mode | A-Analog, Optional Signal, with a tone in Decode (Reverse Off), without a signal | 6 | `rehearsal3-edited-02-first-029` |
 | Channel: Squelch Mode | A-Analog, Optional Signal, with a tone in Encode (Reverse On), with a signal | 32 | `random-07-31` |
-| Channel: Squelch Mode | A-Analog, Optional Signal, with a tone in Encode (Reverse On), without a signal | 5 | `rehearsal3-edited-01-first-023` |
+| Channel: Squelch Mode | A-Analog, Optional Signal, with a tone in Encode (Reverse On), without a signal | 5 | `rehearsal3-edited-01-first-024` |
 | Channel: Squelch Mode | A-Analog, Optional Signal, without a tone in Decode (Reverse Off), with a signal | 13 | `wanted3-02-an12-encode-first-016` |
 | Channel: Squelch Mode | A-Analog, Optional Signal, without a tone in Decode (Reverse Off), without a signal | 4 | `wanted3-02-an12-encode-first-006` |
 | Channel: Squelch Mode | A-Analog, Optional Signal, without a tone in Encode (Reverse On), with a signal | 8 | `wanted-08-c-36` |
@@ -343,13 +372,13 @@ The cases, and the pictures that show them. The other fields show the cell in ot
 | Channel: Squelch Mode | D+A TX D, CTCSS/DCS, with a tone in Decode (Reverse Off), without a signal | 23 | `random-15-32` |
 | Channel: Squelch Mode | D+A TX D, CTCSS/DCS, with a tone in Encode (Reverse On), without a signal | 26 | `edited-08-12` |
 | Channel: Squelch Mode | D+A TX D, CTCSS/DCS, without a tone in Decode (Reverse Off), without a signal | 16 | `wanted3-02-da12-plain-first-004` |
-| Channel: Squelch Mode | D+A TX D, CTCSS/DCS, without a tone in Encode (Reverse On), without a signal | 10 | `rehearsal3-random-01-first-124` |
+| Channel: Squelch Mode | D+A TX D, CTCSS/DCS, without a tone in Encode (Reverse On), without a signal | 10 | `rehearsal3-random-01-first-125` |
 | Channel: Squelch Mode | D+A TX D, Carrier, with a tone in Decode (Reverse Off), without a signal | 36 | `edited-06-12` |
 | Channel: Squelch Mode | D+A TX D, Carrier, with a tone in Encode (Reverse On), without a signal | 19 | `edited-10-12` |
 | Channel: Squelch Mode | D+A TX D, Carrier, without a tone in Decode (Reverse Off), without a signal | 147 | `pair-03-a-0` |
 | Channel: Squelch Mode | D+A TX D, Carrier, without a tone in Encode (Reverse On), without a signal | 17 | `tick-07-look-010-0` |
 | Channel: Squelch Mode | D+A TX D, Optional Signal, with a tone in Decode (Reverse Off), without a signal | 16 | `rehearsal3-long-02-first-017` |
-| Channel: Squelch Mode | D+A TX D, Optional Signal, with a tone in Encode (Reverse On), without a signal | 21 | `rehearsal3-edited-01-first-025` |
+| Channel: Squelch Mode | D+A TX D, Optional Signal, with a tone in Encode (Reverse On), without a signal | 21 | `rehearsal3-edited-01-first-026` |
 | Channel: Squelch Mode | D+A TX D, Optional Signal, without a tone in Decode (Reverse Off), without a signal | 17 | `rehearsal3-long-02-first-009` |
 | Channel: Squelch Mode | D+A TX D, Optional Signal, without a tone in Encode (Reverse On), without a signal | 8 | `wanted3-02-da12-reverse-first-006` |
 | Channel: Squelch Mode | D-Digital, CTC/DCS&Optional Signal, with a tone in Decode (Reverse Off), with a signal | 28 | `random-13-30` |
@@ -358,12 +387,12 @@ The cases, and the pictures that show them. The other fields show the cell in ot
 | Channel: Squelch Mode | D-Digital, CTC/DCS&Optional Signal, with a tone in Encode (Reverse On), without a signal | 6 | `random-20-30` |
 | Channel: Squelch Mode | D-Digital, CTC/DCS&Optional Signal, without a tone in Decode (Reverse Off), with a signal | 16 | `rehearsal3-edited-02-first-036` |
 | Channel: Squelch Mode | D-Digital, CTC/DCS&Optional Signal, without a tone in Decode (Reverse Off), without a signal | 4 | `wanted3-02-di12-plain-first-008` |
-| Channel: Squelch Mode | D-Digital, CTC/DCS&Optional Signal, without a tone in Encode (Reverse On), with a signal | 8 | `rehearsal3-edited-01-first-032` |
+| Channel: Squelch Mode | D-Digital, CTC/DCS&Optional Signal, without a tone in Encode (Reverse On), with a signal | 8 | `rehearsal3-edited-01-first-033` |
 | Channel: Squelch Mode | D-Digital, CTC/DCS&Optional Signal, without a tone in Encode (Reverse On), without a signal | 2 | `wanted3-02-di12-reverse-first-008` |
 | Channel: Squelch Mode | D-Digital, CTC/DCS\|Optional Signal, with a tone in Decode (Reverse Off), with a signal | 18 | `random-24-30` |
 | Channel: Squelch Mode | D-Digital, CTC/DCS\|Optional Signal, with a tone in Decode (Reverse Off), without a signal | 7 | `random-06-30` |
 | Channel: Squelch Mode | D-Digital, CTC/DCS\|Optional Signal, with a tone in Encode (Reverse On), with a signal | 16 | `random-04-32` |
-| Channel: Squelch Mode | D-Digital, CTC/DCS\|Optional Signal, with a tone in Encode (Reverse On), without a signal | 6 | `rehearsal3-edited-01-first-021` |
+| Channel: Squelch Mode | D-Digital, CTC/DCS\|Optional Signal, with a tone in Encode (Reverse On), without a signal | 6 | `rehearsal3-edited-01-first-022` |
 | Channel: Squelch Mode | D-Digital, CTC/DCS\|Optional Signal, without a tone in Decode (Reverse Off), with a signal | 9 | `wanted3-02-di12-plain-first-020` |
 | Channel: Squelch Mode | D-Digital, CTC/DCS\|Optional Signal, without a tone in Decode (Reverse Off), without a signal | 4 | `wanted3-02-di12-plain-first-010` |
 | Channel: Squelch Mode | D-Digital, CTC/DCS\|Optional Signal, without a tone in Encode (Reverse On), with a signal | 6 | `wanted3-02-di12-reverse-first-020` |
@@ -376,7 +405,7 @@ The cases, and the pictures that show them. The other fields show the cell in ot
 | Channel: Squelch Mode | D-Digital, CTCSS/DCS, without a tone in Decode (Reverse Off), without a signal | 4 | `wanted3-02-di12-plain-first-004` |
 | Channel: Squelch Mode | D-Digital, CTCSS/DCS, without a tone in Encode (Reverse On), with a signal | 7 | `rehearsal3-long-02-first-002` |
 | Channel: Squelch Mode | D-Digital, CTCSS/DCS, without a tone in Encode (Reverse On), without a signal | 2 | `wanted3-02-di12-reverse-first-004` |
-| Channel: Squelch Mode | D-Digital, Carrier, with a tone in Decode (Reverse Off), with a signal | 15 | `rehearsal3-edited-01-first-024` |
+| Channel: Squelch Mode | D-Digital, Carrier, with a tone in Decode (Reverse Off), with a signal | 15 | `rehearsal3-edited-01-first-025` |
 | Channel: Squelch Mode | D-Digital, Carrier, with a tone in Decode (Reverse Off), without a signal | 19 | `tick-01-d-look-007-0` |
 | Channel: Squelch Mode | D-Digital, Carrier, with a tone in Encode (Reverse On), with a signal | 16 | `rehearsal3-edited-01-first-009` |
 | Channel: Squelch Mode | D-Digital, Carrier, with a tone in Encode (Reverse On), without a signal | 8 | `random-19-30` |
@@ -390,12 +419,12 @@ The cases, and the pictures that show them. The other fields show the cell in ot
 | Channel: Squelch Mode | D-Digital, Optional Signal, with a tone in Encode (Reverse On), without a signal | 4 | `wanted3-02-di12-random-first-006` |
 | Channel: Squelch Mode | D-Digital, Optional Signal, without a tone in Decode (Reverse Off), with a signal | 15 | `wanted3-02-di12-plain-first-016` |
 | Channel: Squelch Mode | D-Digital, Optional Signal, without a tone in Decode (Reverse Off), without a signal | 4 | `wanted3-02-di12-plain-first-006` |
-| Channel: Squelch Mode | D-Digital, Optional Signal, without a tone in Encode (Reverse On), with a signal | 8 | `rehearsal3-edited-01-first-038` |
+| Channel: Squelch Mode | D-Digital, Optional Signal, without a tone in Encode (Reverse On), with a signal | 8 | `rehearsal3-edited-01-first-039` |
 | Channel: Squelch Mode | D-Digital, Optional Signal, without a tone in Encode (Reverse On), without a signal | 2 | `wanted3-02-di12-reverse-first-006` |
 | Channel: Talk Around(Simplex) | Talk Around(Simplex) Off, Reverse Off | 1,868 | `pair-01-a-0` |
 | Channel: Talk Around(Simplex) | Talk Around(Simplex) Off, Reverse On | 544 | `pair-19-a-0` |
 | Channel: Talk Around(Simplex) | Talk Around(Simplex) On, Reverse Off | 633 | `pair-12-a-0` |
-| Channel: Talk Around(Simplex) | Talk Around(Simplex) On, Reverse On | 165 | `rehearsal3-edited-01-first-022` |
+| Channel: Talk Around(Simplex) | Talk Around(Simplex) On, Reverse On | 165 | `rehearsal3-edited-01-first-023` |
 | Contact/Talk Groups: Call Alert | Group Call, Online Alert | 44 | `edited-08-3` |
 | Digital Contact List 1: Call Alert | All Call, Online Alert | 12 | `edited-02-0` |
 | Digital Contact List 1: Call Alert | Group Call, Online Alert | 40 | `random-11-71` |
@@ -421,9 +450,30 @@ Fields as the cell of the export without two pictures: none.
 | a Content of Hot Key with a line that isn't there | no picture shows it |
 | Call Alert `Ring` or `Online Reminder` for a contact that isn't `Private Call`; in Contact/Talk Groups also `All Call` with `Online Alert` | pictures show only `Online Alert`, as `None`. `All Call` with `Ring` is in open samples: `long-030017`, `long-065003`, `long-066007`, `wanted-17-import`, all without a picture of that line |
 | DTMF ID, 2Tone ID, 5Tone ID, 2TONE Decode with a line that isn't there, though the list has others | no open sample has it |
-| 2Tone, Decode: a line that was set and that no picture that counts shows | In the rehearsal `first_pictures` has only the first page of this table, lines 1 to 12. The second page was photographed, but it isn't in the list. Seven lines in `rehearsal3-edited-01`, `-random-01` and `-random-02` are left without a source. The plan counts "the next picture" after "the keys that move on inside a long table"; it also says that the record has a list of these pictures. If the list has the page, the script takes it. The samples are made again with every further page in the list (`next page`). A line that is set and that still no page shows whole stays without a source |
+| 2Tone, Decode: a line that was set and that no picture that counts shows | A picture has room for 12 of the 16 lines. The second page is a first picture of its own (`next page`). `rehearsal3-edited-01`, `-random-01` and `-random-02` were made again with it, and now every line of the table has a source in all six samples of the rehearsal. A line that is set and that still no page shows whole stays without a source |
+| every field of the window of Channel VFO A and B | no open sample has a picture of it; see above |
 | Hot Key, `Person Call` or `All Call` without a Call Object | no open sample has it |
 | a text in a cell that none of these rules covers | |
+
+## Fields that may have one value only
+
+"A field counts as checked only if at least two different values of it were compared, for each build by itself" (third plan, "Pass rule"). For these it can happen that all samples of a build have the same value. Then every value of the field is compared, and a wrong one is a wrong value, but the field isn't among those that the claim calls checked. The report names them with the reason "only one value". What is said here comes from open samples: the first set, which has as many samples of each build as a held-back set, or about so, and the rehearsal.
+
+| field | why | seen in |
+|---|---|---|
+| number of records of 5Tone information, APRS, GPS Roaming, Hot Key and Quick Call; the place of the one record of APRS | tables with a fixed number of lines (third plan, "What can't be had") | every sample |
+| Other: Language | the list has one choice (third plan, "What can't be had"). If the format says "unknown" for it, that is the reason in the report | every sample |
+| APRS, columns 44, 45 and 56 (`APRS TG`, `Call Type`, `Transmission Frequency [MHz]`) | no window shows them, and they keep the value of a new codeplug. Another value comes only by an import, as in `wanted-19-b`, `-c-1`, `-c-2` and `-d` (third plan, "What can't be had") | all samples of the first set in all builds, and the rehearsal |
+| Channel, column 28; ScanList, column 5; APRS, column 63 | the same, and no open sample at all has a second value. If the format says "unknown" for them, that is the reason in the report | every sample |
+| Channel, column 34 (2TONE Decode) | The CPS offers the field only if Optional Signal is `2Tone`. The steps of the first set ask for it in 80 channels of the main build and 23 of each other build, those of the rehearsal in 9, and each time the record has it under `passed_over`. The cell is 0 in every sample. Other values are only in `single-channel-2TONE_Decode-a`, `-b` and `sweep-needed-2-*`. For 0 the window shows the first line of the table 2Tone, Decode, so the field of the window can have two values although the column has one | all samples of the first set in all builds, and the rehearsal |
+| Channel: AES Digital Encryption, and column 29 (Digital Encryption) | the CPS offers AES Digital Encryption only with the right kind of encryption, and the records have it mostly under `passed_over`: 77 of 80 times in the main build of the first set, always in its second and control build (23 times each) and in the rehearsal (9 times) | the second and the control build of the first set, and the rehearsal. In the main build of the first set both had two values |
+| Frequency Mode | only `random-06`, `-12`, `-18` and `-24` change the mode, and these are samples of the main build | the second and the control build of the first set |
+| AM/FM: AM VFO/MEM; Auto repeater: Auto Roaming Start Condition | chance: a list of two choices, and 12 samples. AM VFO/MEM was passed over in 4 of 6 cases, Auto Roaming Start Condition got the same choice all 6 times | the second and the control build of the first set |
+| Hot Key: Content, and its columns HotKey_HotKey 9 and HotKey_QuickCall 2 | the first set has no step in these tables. The rehearsal has such steps, and several values | all builds of the first set |
+
+The rehearsal has 56 fields with one value, most of them by chance: six samples are few for ticks and short lists. The first set has 13 in the main build and 20 in each other build, all of them in the table above. In the samples with fewer files, those of the second and the control build, more fields can end like this by chance. No list made before the samples can be complete there; the report of each build is what counts.
+
+These don't count either, for another reason: AM Air, column 3 (sign `P`); `Friend List: place` and `<field>, number of the line` (reason 4); and every field that the format names as unknown in all files.
 
 ## Long lists
 
@@ -763,7 +813,7 @@ expect.py table FOLDER OUT --untouched UNTOUCHED.json --build main --count 44 --
 How a value is written down is in `anytone-rdt-d578uv-reading.md`, the same for the second reader and for the third look. When two readings are compared, these are the same:
 
 - Texts that differ only in spaces at their ends, since nobody can see them.
-- A text and the part of it that has room in its place, if the reading says so with `(cut)`: the part has to be there letter by letter, at the end that is seen, and has to fill the place but for one letter. A cell of the tab Hot Key shows only the first line of a text that is broken at a space; that line is the whole text there.
+- A text and the part of it that has room in its place, if the reading says so with `(cut)`: the part has to be there letter by letter, at the end that is seen, and has to fill the place but for one letter. So `(cut)` is right also if the last letter that is seen is whole, and a letter of which only a part is seen may be in the reading or not. A cell of the tab Hot Key shows only the first line of a text that is broken at a space; that line is the whole text there.
 - In a box with several lines, the letters of each line have to be equal; whether there is a space where a line ends, nobody sees.
 - `(not shown)` for the box of a tone, if the window has no box there because the choice beside it is `Off`.
 

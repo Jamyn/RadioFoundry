@@ -141,6 +141,15 @@ class Bench:
         self.layout = os.path.join(bundle, 'anytone-rdt-d578uv-layout.json')
         self.decoder = os.path.join(bundle, 'anytone-rdt-d578uv-decode.py')
         self.work = work
+        self.named = os.path.join(work, 'layout-with-vfo.json')
+        d = json.load(open(self.layout, encoding='utf-8'))
+        d['unknown_when'] += [['Channel: ' + f, C.VFO_WORDS] for f in E.FIELDS['Channel'][1]] + [[f, C.VFO_WORDS] for f in C.ONLY_WINDOW['Channel']]
+        with open(self.named, 'w', encoding='utf-8') as f:
+            json.dump(d, f)
+
+    def layout_for(self, decoder):
+        """The answers without a mistake say "unknown" for the windows of Channel VFO A and B, so they go with a layout that names it"""
+        return self.named if os.path.basename(decoder).startswith('perfect-') else self.layout
 
     def run(self, table, x, rdt, decoder=None, strict=False, files=None, lines=None, relative=False, refuse=False, more=(), **end):
         """strict: as for held-back samples. files: {name: content or None} to put beside the sample, or to take away.
@@ -165,7 +174,7 @@ class Bench:
                     with open(os.path.join(s, f), 'wb') as g:
                         g.write(b)
             rep, dif = os.path.join(d, 'report'), os.path.join(d, 'differences')
-            a = [CHECK, t, s, self.layout, decoder or self.decoder, rep, dif]
+            a = [CHECK, t, s, self.layout_for(decoder or self.decoder), decoder or self.decoder, rep, dif]
             if relative:
                 a = [os.path.relpath(p, self.work) for p in a]
             p = subprocess.run([sys.executable, '-I', '-B'] + a + ['--jobs', '1', *more] + ['--older'] * (not strict) + ([] if strict or refuse else ['--open']),
@@ -481,7 +490,7 @@ def one_set(job):
 
 
 def check_set(bench, target, samples, decoder, way, name=''):
-    return subprocess.run([sys.executable, '-I', '-B', CHECK, os.path.join(target, 'expected.jsonl'), samples, bench.layout, decoder,
+    return subprocess.run([sys.executable, '-I', '-B', CHECK, os.path.join(target, 'expected.jsonl'), samples, bench.layout_for(decoder), decoder,
                            os.path.join(target, name + 'report.txt'), os.path.join(target, name + 'differences.tsv')] + ([] if way == ['--strict'] else ['--older'] + way),
                           stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
 
@@ -1145,6 +1154,9 @@ name = x['sample']
 rows = c.Rows(%(table)r, where)
 rows.for_sample(x)
 d = c.perfect(x, rows, json.load(open(c.choices_file(), encoding='utf-8'))['choices'])
+if %(vfo)r and 'Channel' in d['lists']:            # nothing says what the windows of Channel VFO A and B show
+    q = d['lists']['Channel']
+    q['lines'] = [dict(l, fields={f: {'unknown': 'x'} for f in l['fields']}) if l['line'] in c.VFO_LINES else l for l in q['lines']]
 %(change)s
 say = lambda o: json.dumps(o, ensure_ascii=False)
 with open(out, 'w', encoding='utf-8', errors='surrogatepass') as f:
@@ -1161,11 +1173,12 @@ with open(out, 'w', encoding='utf-8', errors='surrogatepass') as f:
 '''
 
 
-def perfect_decoder(work, table, change=''):
-    """A decoder that gives the right answer to every sample of a table: with it an altered value is all that is wrong"""
-    p = os.path.join(work, 'perfect-%s.py' % hashlib.sha256((table + change).encode()).hexdigest()[:12])
+def perfect_decoder(work, table, change='', vfo=True):
+    """A decoder that gives the right answer to every sample of a table: with it an altered value is all that is wrong. vfo: whether it says
+    "unknown" for the windows of Channel VFO A and B; it goes with the layout that names this, see Bench"""
+    p = os.path.join(work, 'perfect-%s.py' % hashlib.sha256((table + change + str(vfo)).encode()).hexdigest()[:12])
     with open(p, 'w', encoding='utf-8') as f:
-        f.write(PERFECT % {'check': CHECK, 'table': table, 'change': change})
+        f.write(PERFECT % {'check': CHECK, 'table': table, 'change': change, 'vfo': vfo})
     return p
 
 
@@ -1401,7 +1414,7 @@ def second_reading_tests(bundle, untouched, work, bench, jobs):
         if not os.listdir(s):
             link(os.path.join(d.base, 'samples', EVERY + '.rdt'), os.path.join(s, EVERY + '.rdt'))
         r = os.path.join(d.at, 'r.txt')
-        p = subprocess.run([sys.executable, '-I', '-B', CHECK, os.path.join(d.at, 'out', 'expected.jsonl'), s, bench.layout, good, r, os.path.join(d.at, 'd.tsv'), *more],
+        p = subprocess.run([sys.executable, '-I', '-B', CHECK, os.path.join(d.at, 'out', 'expected.jsonl'), s, bench.layout_for(good), good, r, os.path.join(d.at, 'd.tsv'), *more],
                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
         text = open(r, encoding='utf-8').read() if os.path.exists(r) else ''
         return p.returncode, text, p.stderr
@@ -1607,10 +1620,14 @@ def talk_around_tests(bundle, work):
             for i, r in enumerate(channels):
                 w, cases = window.line(int(r[0]), i, r)
                 pair = tuple('On' if c in ('On', '1') else 'Off' for c in (r[31], r[25]))
+                if r[0] in ('4001', '4002'):                 # nothing shows the windows of Channel VFO A and B
+                    n['VFO', ('A', 'B')] += 1
+                    wrong += w[AROUND] != ['!', C.VFO_CASE]
+                    continue
                 n['seen' if AROUND not in cases else 'told', pair] += 1
                 wrong += w[AROUND] is not (pair in ticked) or AROUND in cases and 'Talk Around(Simplex) %s, Reverse %s' % pair not in cases[AROUND]
         total += n
-        test('%s: every box is expected as that table says, and those without a picture are listed as told by this rule' % name, not wrong and n,
+        test('%s: every box is expected as that table says, and those without a picture are listed as told by this rule; for Channel VFO A and B nothing is' % name, not wrong and n,
              ', '.join('%s %s/%s: %d' % (k, *p, v) for (k, p), v in sorted(n.items())))
     test('all four pairs of cells have pictures', all(total['seen', (a, b)] for a in ('On', 'Off') for b in ('On', 'Off')))
 
@@ -1636,7 +1653,7 @@ def copied_tests(bundle, work):
     x = t.samples['wanted-08-e']
     row = next(r for r in t.rows[x['exports']['Channel']] if r[9] == '' and int(r[0]) < 4)
     test('one of them was opened again, wanted-08-e, line %s: its button is empty in the picture' % row[0], button(bundle, 'main', 'wanted-08-e', int(row[0])) == '')
-    say('  No open sample has a channel that lost its contact because another one was inserted in front of it; the notes on the second set tell of it.')
+    say('  Channels that lost their contact because another one was inserted in front of it are in the rehearsal, see there.')
     compared = [l.split('\t') for l in open(os.path.join(target, 'compared-with-pictures.tsv'), encoding='utf-8').read().split('\n') if l.startswith('Channel: Contact\t')]
     test('the button beside Contact in the window shows what the export has, or nothing', compared and not int(compared[0][3]), '%s pictures of the main build' % compared[0][2])
     for f, what in sorted({(d[1], d[3]) for d in differ if d[0] in names}):
@@ -1709,9 +1726,8 @@ def one_bad_sample_tests(bundle, untouched, work, bench):
     os.remove(p)
     r = C.Result('x')
     r.good('a field', 'one', 'a rule')
-    r.good('a field', 'two', 'a rule' + C.VFO)
-    test('a value of a Channel VFO that a rule tells does not help a field to its two different values, and is counted by itself',
-         len(r.values['a field']) == 1 and r.compared['a field'] == 2 and r.told['a field', 'a rule' + C.VFO] == 1)
+    r.good('a field', 'two', None, False)
+    test('a value of the window of a Channel VFO does not help a field to its two different values', len(r.values['a field']) == 1 and r.compared['a field'] == 2)
     with tempfile.TemporaryDirectory(dir=work) as d:
         for k in ('exports', 'records', 'pictures'):
             os.mkdir(os.path.join(d, k))
@@ -1779,7 +1795,7 @@ def long_tests(bundle, untouched, work, bench):
         test('%s: %d long lists, every line and every cell of the export is in the table' % (name, n), n and whole == n, 'lines without a contact in %s' % (', '.join(gaps) or 'none'))
         decoder = perfect_decoder(work, t)
         begun = time.monotonic()
-        p = subprocess.Popen([sys.executable, '-I', '-B', CHECK, t, samples, bench.layout, decoder, os.path.join(target, 'right-report.txt'),
+        p = subprocess.Popen([sys.executable, '-I', '-B', CHECK, t, samples, bench.layout_for(decoder), decoder, os.path.join(target, 'right-report.txt'),
                               os.path.join(target, 'right-differences.tsv'), '--older', '--open'], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
         said, error = p.communicate()
         most = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss / 1024
@@ -2294,9 +2310,11 @@ def rehearsal_tests(bundle, untouched, work, bench, jobs):
     d, res = C.decode(bench.decoder, bench.layout, os.path.join(samples, rich + '.rdt'), work), C.Result(rich, Listed())
     C.compare(table.samples[rich], d, res)
     x, changed = agreed(table, rich, None, list(res.file))
-    code, wrong, _ = bench.run(table, x, data[rich], strict=True)
-    test('%s, with %d values that are known to differ set to what the decoder says: nothing is wrong any more' % (rich, changed),
-         wrong == [] and code == (1 if rich in {n for n, _ in hidden | behind} else 0))
+    code, wrong, report = bench.run(table, x, data[rich], strict=True)
+    open_ones = [l for l in report.split('== No picture, no rule')[1].split('\n==')[0].split('\n')[1:] if l and not l.startswith('    ')]
+    test('%s, with %d values that are known to differ set to what the decoder says: nothing is wrong any more%s' % (
+        rich, changed, ', and only what it gives for the windows of Channel VFO A and B has no source' if open_ones else ', and it passes'),
+         wrong == [] and code == (1 if open_ones else 0) and (rich in {n for n, _ in hidden | behind} or all(C.VFO_CASE in l for l in open_ones)), '%d fields' % len(open_ones))
     named = lambda wrong, f: any(w[0] in (f, '2Tone decode: place' if f == '2Tone decode: number of records' else f) for w in wrong or ())
     A = altered_values(table, x)
     bad = [what for (_, what, _, f), (code, wrong, _) in zip(A, jobs.map(lambda a: bench.run(table, a[2], data[rich], strict=True), A)) if code != 1 or not named(wrong, f)]
@@ -2324,6 +2342,233 @@ def rehearsal_tests(bundle, untouched, work, bench, jobs):
         return got
     bad = [what for (what, _, f), (code, wrong, _) in zip(FAKES, jobs.map(fake, FAKES)) if code != 1 or not wrong or f is not None and not named(wrong, f)]
     test('the %d decoders that do something wrong, with this sample: not passed, and what is wrong is named' % len(FAKES), not bad, '; '.join(bad))
+
+
+# ---------------------------------------------------------------- the windows of Channel VFO A and B
+
+NAME_AT = {4001: 'VFO A', 4002: 'VFO B'}
+
+
+def title_letters(bundle, other=False):
+    """The letters of "VFO A" and "VFO B" cut from titles of the rehearsal: {letter: columns}. other: from other titles, where there are some"""
+    base, titles = os.path.join(bundle, REHEARSAL), {}
+    for n in sorted(os.listdir(os.path.join(base, 'records'))):
+        for q in json.load(open(os.path.join(base, 'records', n), encoding='utf-8')).get('first_pictures', ()):
+            titles.setdefault(re.sub(r'---\d+$', '', q['title']), os.path.join(base, 'pictures', q['picture']))
+    list_window = os.path.join(base, 'pictures', R3 + 'edited-01-far.png')           # the main window: its title is two dots lower
+    places = {'V': (list_window, 241, 249) if other else (list_window, 73, 81), 'F': (list_window, 258, 263) if other else (titles['FM Channel Edit'], 28, 33),
+              'O': (titles['ZONE_BARS'], 35, 44) if other else (titles['Optional Setting'], 28, 37), 'M': (list_window, 321, 331),
+              'A': (titles['ZONE_BARS'], 71, 79) if other else (titles['AM Channel Edit'], 28, 36), 'B': (titles['Analog Address Book Edit'], 115, 121) if other else (titles['ZONE_BARS'], 65, 70)}
+    out = {}
+    for c, (p, a, b) in places.items():
+        rows, top = E.picture(p)[2], 8 if p == list_window else 6
+        out[c] = [bytes(rows[y][3 * a:3 * b]) for y in range(top, top + 15)]
+    return out
+
+
+def turned_letters(letters):
+    """Letters as columns of 15 dots instead of rows"""
+    return [(c, [bytes(r[3 * x] for r in rows) for x in range(len(rows[0]) // 3)]) for c, rows in letters.items()]
+
+
+def looks_like(c, columns):
+    """Whether a drawing has the shape of this letter. It asks nothing about where the drawing comes from."""
+    rows = [[x for x, q in enumerate(columns) if q[y] < 0xf3 - 60] for y in range(3, 12)]
+    if not all(rows) or any(q[y] < 0xf3 - 60 for q in columns for y in (*range(3), *range(12, 15))):
+        return False
+    first, last = [r[0] for r in rows], [r[-1] for r in rows]
+    wide = [b - a + 1 for a, b in zip(first, last)]
+    falls = lambda L: all(a >= b for a, b in zip(L, L[1:]))
+    split = lambda y: len(rows[y]) < wide[y]                            # paper between two strokes
+    if c == 'V':
+        return falls(last) and falls(first[::-1]) and wide[0] >= 6 and wide[-1] <= 2 and split(0)
+    if c == 'A':
+        return falls(last[::-1]) and falls(first) and wide[0] <= 2 and wide[-1] >= 6 and split(8) and not split(6)
+    if c == 'O':
+        return wide[4] >= 7 and max(wide[0], wide[8]) < wide[4] and split(4) and not split(0) and not split(8)
+    straight = max(first) - min(first) == 0
+    if c == 'F':
+        return straight and wide[0] >= 4 and wide[4] >= 3 and max(wide[y] for y in (1, 2, 3, 5, 6, 7, 8)) <= 2
+    return c == 'B' and straight and min(wide) >= 4 and split(2) and split(6) and not split(0) and not split(4) and not split(8)
+
+
+def named_title(source, target, name, letters, at=(0, 9, 15, 27)):
+    """The picture of a channel's window with this name in its title instead of the number"""
+    w, h, rows = E.picture(source)
+    rows = [bytearray(r) for r in rows]
+    for y in range(6, 21):
+        rows[y][3 * 174:3 * (w - 60)] = b'\xf3' * (3 * (w - 60 - 174))
+        for c, x in zip(name.replace(' ', ''), at):
+            part = letters[c][y - 6]
+            rows[y][3 * (174 + x):3 * (174 + x) + len(part)] = part
+    write_picture(target, w, h, rows)
+
+
+class WithVFO(Rehearsed):
+    """A sample of the rehearsal in which the windows of lines 4001 and 4002 were opened again too. They show what the windows of two other
+    channels show, and the export has the cells of those channels there."""
+
+    def __init__(self, bundle, work, name, names=None, titles=None, letters=None, at=(0, 9, 15, 27)):
+        super().__init__(bundle, work, name)
+        channels = [q for q in self.rec['first_pictures'] if q['window'] == 'channel']
+        self.source, self.vfo = {4001: channels[0], 4002: channels[-1]}, {}
+        rows = open(os.path.join(self.base, self.export('Channel')), 'rb').read().split(b'\r\n')
+        cells = {int(r.split(b'","')[0].strip(b'"')): r for r in rows[1:] if r}
+        for line, q in self.source.items():
+            p = '%s-first-%03d' % (name, len(self.rec['first_pictures']) + 1)
+            shown, said = (names or {}).get(line, NAME_AT[line]), (titles or {}).get(line, NAME_AT[line])
+            if shown:
+                named_title(self.picture(q['picture'][:-4]), self.picture(p), shown, letters or title_letters(bundle), at)
+            else:
+                link(self.picture(q['picture'][:-4]), self.picture(p))             # the number stays in the title
+            self.rec['first_pictures'].append(dict(q, picture=p + '.png', row=line, title='Channel Information Edit---' + said, after='opened'))
+            self.vfo[line] = p
+            own, other = cells[line].split(b'","'), cells[q['row']].split(b'","')
+            rows[rows.index(cells[line])] = b'","'.join(own[:2] + other[2:])
+        self.replace(self.export('Channel'), b'\r\n'.join(rows))
+        self.save()
+
+
+def vfo_tests(bundle, untouched, work, bench, jobs):
+    """Channel VFO A and B: their pictures are read as any other; without one nothing says what the window shows (departures, section 26)"""
+    say()
+    say('== The windows of Channel VFO A and B ==')
+    say('No open sample has a picture of one. These are pictures of other channels of a sample of the rehearsal, with the name in the title, put together from letters of other titles.')
+    if not E.FONT:
+        E.start(E.LETTERS)
+    E.shown_rules()
+    name = R3 + 'random-02'
+    data = open(os.path.join(bundle, REHEARSAL, 'samples', name + '.rdt'), 'rb').read()
+    letters, others = title_letters(bundle), title_letters(bundle, True)
+    fields = sorted(['Channel: ' + f for f in E.FIELDS['Channel'][1]] + C.ONLY_WINDOW['Channel'])
+
+    # titles by themselves
+    font, base = E.FONT[0], os.path.join(bundle, REHEARSAL)
+    numbers = [q['picture'] for n in sorted(os.listdir(os.path.join(base, 'records'))) for q in json.load(open(os.path.join(base, 'records', n), encoding='utf-8')).get('first_pictures', ())
+               if q['window'] == 'channel']
+    test('in all pictures of channels of the rehearsal the title has no name, but a number', all(E.title_name(font, E.picture(os.path.join(base, 'pictures', p))[2]) is None for p in numbers),
+         '%d pictures' % len(numbers))
+    data_letters = font.title['letters']
+    drawn = [(c, [bytes.fromhex(x) for x in g]) for c, L in data_letters.items() for g in L] + [(c, g) for L in (letters, others) for c, g in turned_letters(L)]
+    wrong_shape = [c for c, g in drawn if looks_like(c, g) != (c != 'M')]
+    test('each drawing of a letter has the shape of that letter, and of no other', not wrong_shape and not any(looks_like(o, g) for c, g in drawn for o in 'VFOAB' if o != c), '%d drawings %s' % (len(drawn), wrong_shape))
+    ink = lambda g: [tuple((E.GROUND - min(v, E.GROUND)) / E.GROUND for v in q) for q in g]
+    alone = {}
+    for c, L in data_letters.items():
+        L = [ink([bytes.fromhex(x) for x in g]) for g in L]
+        for k, g in enumerate(L):
+            around = [(0.0,) * 15] * 4
+            alone.setdefault(c, []).append(E.title_letter(around + g + around, 4, L[:k] + L[k + 1:], 2.5)[0])
+    test('each drawing of the letters fits those of the same letter from other places', all(max(v) < (0.55 if c == 'V' else 0.4) for c, v in alone.items()), ', '.join('%s %.2f' % (c, max(v)) for c, v in alone.items()))
+    source, bad, tried = os.path.join(base, 'pictures', numbers[0]), [], 0
+    with tempfile.TemporaryDirectory(dir=work) as d:
+        p = os.path.join(d, 'title.png')
+
+        def read():
+            try:
+                return E.title_name(font, E.picture(p)[2])
+            except E.Unread as e:
+                return e
+        for n in NAME_AT.values():
+            for L in (letters, others):
+                same = {c: [x.hex() for x in g] for c, g in turned_letters(L)}         # these drawings themselves are taken out of the data
+                font.title['letters'] = {c: [g for g in D if g != same[c]] for c, D in data_letters.items()}
+                for at in ((0, 9, 14, 26), (0, 9, 15, 27), (1, 9, 15, 26), (1, 10, 16, 28)):
+                    named_title(source, p, n, L, at)
+                    tried += 1
+                    bad += [(n, at, read())] if read() != n else []
+        font.title['letters'] = data_letters
+        test('both names are read rightly from letters of different titles, none of which is in the data, up to a dot nearer or further apart', not bad, '%d titles %s' % (tried, bad[:2]))
+        strange = {}
+        for what, n in (('VFO F', 'VFO F'), ('VFO', 'VFO'), ('OFV A', 'OFV A'), ('VFO O', 'VFO O'), ('AFO B', 'AFO B'), ('MFO A', 'MFO A'), ('MFO B', 'MFO B')):
+            named_title(source, p, n, letters)
+            strange[what] = read()
+        named_title(source, p, 'VFO A', letters)
+        w, h, rows = E.picture(p)
+        for what, x0, x1, y0, y1 in (('a letter painted over', 201, 210, 9, 17), ('the name painted over', 174, 211, 9, 14), ('more letters behind it', 217, 229, 9, 17), ('the beginning painted over', 60, 70, 9, 17)):
+            r = [bytearray(q) for q in rows]
+            for y in range(y0, y1):
+                r[y][3 * x0:3 * x1] = b'\0' * 3 * (x1 - x0)
+            write_picture(p, w, h, r)
+            strange[what] = read()
+        test('%d other or damaged titles: none is taken for one of the two names' % len(strange), not any(v in NAME_AT.values() for v in strange.values()), '; '.join(k for k, v in strange.items() if v in NAME_AT.values()))
+
+    def built(job):
+        make, second, runs = job
+        d = make()
+        reading = d.second() if second else None
+        code, made, lists = d.make(untouched, *([reading] if second else []), older=False)
+        got = {'code': code, 'made': made, 'lists': lists, 'vfo': getattr(d, 'vfo', {}), 'source': {k: q['picture'][:-4] for k, q in getattr(d, 'source', {}).items()}}
+        for what, (vfo, change, layout) in runs.items() if made else ():
+            p = perfect_decoder(d.at, os.path.join(d.at, 'out', 'expected.jsonl'), change, vfo)
+            if layout:                                     # as the layout is: without the words of the condition that the check has
+                p = os.rename(p, os.path.join(d.at, 'other.py')) or os.path.join(d.at, 'other.py')
+            got[what] = bench.run(made, made.samples[name], data, p, strict=True)
+        d.gone()
+        return got
+    line = lambda k: "q = d['lists']['Channel']; q['lines'] = list(q['lines']); l = next(l for l in q['lines'] if l['line'] == %d); " % k
+    wrong = line(4001) + "l['fields']['Channel: Receive Frequency'] = '1.00000'"
+    tick = line(4002) + "l['fields']['Channel: Work Alone'] = not l['fields']['Channel: Work Alone']"
+    unknown = line(3) + "l['fields']['Channel: Receive Frequency'] = {'unknown': 'x'}"
+    cell = line(4001) + "l['export'] = l['export'][:2] + ['1.00000'] + l['export'][3:]"
+    right = lambda **k: lambda: WithVFO(bundle, work, name, **k)
+    todo = [(right(), False, {}),
+            (right(), True, {'unknown': (True, '', False), 'right': (False, '', False), 'wrong': (False, wrong, False), 'tick': (False, tick, False), 'elsewhere': (True, unknown, False),
+                             'cell': (True, cell, False), 'not named': (True, '', True)}),
+            (right(letters=others, at=(1, 9, 15, 26)), True, {}),
+            (lambda: Rehearsed(bundle, work, name), True, {'unknown': (True, '', False), 'value': (False, '', False), 'not named': (True, '', True), 'cell': (True, cell, False)}),
+            (right(names={4001: 'VFO B'}), True, {'unknown': (True, '', False)}),
+            (right(names={4001: 'VFO B', 4002: 'VFO A'}, titles={4001: 'VFO B', 4002: 'VFO A'}), True, {}),
+            (right(titles={4002: 'VFO A'}), True, {}), (right(titles={4001: '4001'}), True, {}), (right(names={4001: ''}), True, {}), (right(names={4002: 'VFO F'}), True, {})]
+
+    def ordinary():                                        # an ordinary channel whose picture has the name of a VFO in its title
+        d = Rehearsed(bundle, work, name)
+        q = next(q for q in d.rec['first_pictures'] if q['window'] == 'channel')
+        source = os.path.realpath(d.picture(q['picture'][:-4]))
+        named_title(source, d.picture(q['picture'][:-4]), 'VFO A', letters)
+        return d
+    todo.append((ordinary, True, {}))
+    form, a, b, bare, wrong_name, turned, record, number, still, unclear, plain = jobs.map(built, todo)
+    asked = {(p, f) for p, f, *_ in form['lists']['read-by-the-script-only']}
+    same = all({f for p, f in asked if p == form['vfo'][k]} == {f for p, f in asked if p == form['source'][k]} for k in NAME_AT)
+    n = sum(p in form['vfo'].values() for p, _ in asked)
+    test('first pictures of lines 4001 and 4002, without a second reading: exit code 4, no error, and the form has every place of the two windows, as of other channels',
+         form['code'] == 4 and not form['lists']['errors'] and same and n > 60, '%d places' % n)
+
+    def shown(g, k):
+        v = g['made'].samples[name]['pictured']['Channel']
+        return v.get(str(k))
+    clean = lambda g: g['code'] == 0 and not g['lists']['errors'] and not g['lists']['troubles']
+    rows = lambda g: next(iter(g['made'].samples[name]['pictured']['Channel']))
+    first = {k: next(q['row'] for q in json.load(open(os.path.join(base, 'records', name + '.json'), encoding='utf-8'))['first_pictures'] if q['picture'][:-4] == a['source'][k]) for k in NAME_AT}
+    text = lambda v: v['text'] if isinstance(v, dict) else v
+    alike = lambda g: all({f: text(v) for f, v in shown(g, k).items()} == {f: text(v) for f, v in shown(g, first[k]).items()} for k in NAME_AT)
+    test('with a second reading: the table is finished, and what the two windows show is expected there', clean(a) and alike(a), '%d and %d fields' % tuple(len(shown(a, k)) for k in sorted(NAME_AT)))
+    test('the names put together from other letters, at other places: the same', clean(b) and alike(b))
+    unknowns = lambda r: int(re.search(r'\n(\d+) values unknown and not solved', r[2])[1])
+    test('the decoder says "unknown" for every field of the two windows: passed, and all of them are listed as unknown', a['unknown'][0] == 0 and unknowns(a['unknown']) >= 2 * len(fields) - 2,
+         '%d values' % unknowns(a['unknown']))
+    test('it gives what the pictures show: passed', a['right'][0] == 0 and unknowns(a['right']) == 0)
+    test('it gives another frequency for line 4001: that value is wrong, and no other', a['wrong'][0] == 1 and [w[:2] for w in a['wrong'][1]] == [('Channel: Receive Frequency', 'line 4001')])
+    test('it gives another tick for line 4002: the same', a['tick'][0] == 1 and [w[:2] for w in a['tick'][1]] == [('Channel: Work Alone', 'line 4002')])
+    test('it says "unknown" for a field of line 3: wrong, since the condition is not met there', a['elsewhere'][0] == 1 and [w[:2] for w in a['elsewhere'][1]] == [('Channel: Receive Frequency', 'line 3')])
+    test('another cell of the export in line 4001: wrong, with and without a picture', all(g['cell'][0] == 1 and [w[:2] for w in g['cell'][1]] == [('Channel, column 2', 'line 4001')] for g in (a, bare)))
+    named = any(c == C.VFO_WORDS for _, c in json.load(open(bench.layout, encoding='utf-8'))['unknown_when'])
+    test('"unknown" with the layout as it is, which %s the condition: %s' % (('names', 'passed') if named else ('does not name', 'every such value is wrong')), all(
+        (g['not named'][0] == 0) == named and bool(g['not named'][1]) != named for g in (a, bare)))
+    test('without a picture of them: "unknown" passes', clean(bare) and bare['unknown'][0] == 0 and unknowns(bare['unknown']) >= 2 * len(fields) - 2)
+    test('without a picture of them, and the decoder gives values: not wrong, but without a source, and not passed',
+         bare['value'][0] == 1 and bare['value'][1] == [] and C.VFO_CASE in bare['value'][2])
+    # names that do not fit
+    error = lambda g, words, at: g['code'] == 3 and [l[1] for l in g['lists']['errors']] == [g['vfo'].get(k, k) for k in at] and all(words in l[2] for l in g['lists']['errors'])
+    test('the picture of line 4001 has VFO B in its title: an error of the sample, exit code 3', error(wrong_name, 'the title has VFO B', [4001]) and shown(wrong_name, 4001) is None, str(wrong_name['lists']['errors'][:2]))
+    test('then the check does not pass, also with "unknown"', wrong_name['unknown'][0] == 1)
+    test('the two names exchanged, in the pictures and in the record: errors', turned['code'] == 3 and {l[1] for l in turned['lists']['errors']} == set(turned['vfo'].values()))
+    test('the record has the title of VFO A for line 4002: an error', error(record, 'its title does not have the name', [4002]))
+    test('the record has the number 4001 in the title: an error', error(number, 'its title does not have the name', [4001]))
+    test('the picture of line 4001 has a number in its title: an error', error(still, 'the title has a number', [4001]))
+    test('the name in the picture is not clear: an error', error(unclear, 'is not clear', [4002]))
+    test('the picture of another channel has the name of a VFO: an error', plain['code'] == 3 and ['the title has VFO A' in l[2] for l in plain['lists']['errors']] == [True])
 
 def new_condition_tests(bundle, work, bench, jobs):
     """Conditions with a number or with other lines in them: accepted where the exports, the record or the pictures show them, and nowhere else"""
@@ -2651,6 +2896,7 @@ def main(argv):
         opened_optional_tests(bundle, untouched, work, jobs)
         next_page_tests(bundle, untouched, work, bench, jobs)
         section_25_tests(work)
+        vfo_tests(bundle, untouched, work, bench, jobs)
         rehearsal_tests(bundle, untouched, work, bench, jobs)
         new_condition_tests(bundle, work, bench, jobs)
         set_tests(bundle, untouched, work, bench, jobs)

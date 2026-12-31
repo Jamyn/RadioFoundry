@@ -57,9 +57,11 @@ For `All Call` with `Online Alert`, and for `Group Call` with `Online Alert`, pi
 
 ### 7. Channel VFO A and B
 
-**When:** always. Lines 4001 and 4002 of the export of channels have a value in every column. The CPS has no window for them that was found, so no picture shows how Band Width, Optional Signal, Squelch Mode, Color Code, Talk Around(Simplex), DMR MODE, the IDs or R5toneBot and R5ToneEot of a VFO look.
+**When:** always. Lines 4001 and 4002 of the export of channels have a value in every column. The CPS opens a window for each of them, like that of any channel. Its title ends with `VFO A` for line 4001 and with `VFO B` for line 4002, where other channels have their number. No open sample has a picture of such a window. So for every field of the window it isn't known what it shows, also for those that show the cell of the export unchanged for other channels.
 
-What pictures show for the other channels is known; that it is the same here isn't.
+What pictures show for the other channels is known; that it is the same here isn't. An earlier version of this list said that no window had been found for these lines. That was wrong.
+
+**What there is:** the export of every sample has both lines.
 
 ## Cases that no open export has
 

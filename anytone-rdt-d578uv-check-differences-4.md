@@ -35,7 +35,7 @@ Number 8 also concerns `added-long`: 10 files of `main`, 2 of `second` and 2 of 
 
 **All values of `wanted3-02-*` are seen**, in the first pictures of the windows. In the older sets nearly all are taken over from the cells of the export named below, as the pictures of `wanted3-02-*` and `tick-*` show them for the same cells. Seen there are number 1 in `tick-06` and `tick-07` (14 values in `main`, 13 in each of the other builds), both values of number 2, and one value each of numbers 3 and 4, on line 23 of `tick-01-d` in each build.
 
-**In `rehearsal3-*`** a part is seen, also in the first pictures of the windows: 32 of the 170 values of number 1, 37 of 248 of number 3, 37 of 224 of number 4, 12 of 130 of number 5, all 5 of number 6, and 3 of 21 of number 7. The others are taken over in the same way. These samples show no kind of difference that the other sets don't have.
+**In `rehearsal3-*`** (`rehearsal3-edited-01`, `-random-01` and `-random-02` as they were made again; the numbers of the pictures here are the new ones) a part is seen, also in the first pictures of the windows: 32 of the 170 values of number 1, 37 of 248 of number 3, 37 of 224 of number 4, 12 of 130 of number 5, all 5 of number 6, and 3 of 21 of number 7. The others are taken over in the same way. These samples show no kind of difference that the other sets don't have.
 
 ## 1. Talk Around(Simplex) with Reverse `On`
 
@@ -43,7 +43,7 @@ Number 8 also concerns `added-long`: 10 files of `main`, 2 of `second` and 2 of 
 
 **The CPS shows** no tick, from the first picture on. **The decoder gives** a tick.
 
-**Where to see it:** `wanted3-02-ad12-random-first-004`, `-009`, `-011` and `-015`; `tick-07`, lines 1 to 4, in the first look of each. `anytone-rdt-d578uv-tick.md` and `-tick-looks.tsv` have more. Also `rehearsal3-edited-01-first-022`, `-023`, `-025` and `-033`.
+**Where to see it:** `wanted3-02-ad12-random-first-004`, `-009`, `-011` and `-015`; `tick-07`, lines 1 to 4, in the first look of each. `anytone-rdt-d578uv-tick.md` and `-tick-looks.tsv` have more. Also `rehearsal3-edited-01-first-023`, `-024`, `-026` and `-034`.
 
 **For comparison:** with `On` and Reverse `Off` the first picture has the tick, and the decoder gives it.
 
@@ -65,9 +65,9 @@ The first pictures of the same channels, made again as `tick-01-a` and `tick-01-
 
 | Channel Type | pictures |
 |---|---|
-| `A+D TX A` | `wanted3-02-ad25-plain-first-002` to `-005`, `rehearsal3-edited-01-first-029`, `rehearsal3-edited-02-first-030` |
-| `D+A TX D` | `wanted3-02-da25-both-first-002` to `-005`, `rehearsal3-edited-01-first-025`, `rehearsal3-long-02-first-007` |
-| `D-Digital` | `wanted3-02-di25-both-first-002` to `-005`, `rehearsal3-edited-01-first-024`, `rehearsal3-edited-02-first-027` |
+| `A+D TX A` | `wanted3-02-ad25-plain-first-002` to `-005`, `rehearsal3-edited-01-first-030`, `rehearsal3-edited-02-first-030` |
+| `D+A TX D` | `wanted3-02-da25-both-first-002` to `-005`, `rehearsal3-edited-01-first-026`, `rehearsal3-long-02-first-007` |
+| `D-Digital` | `wanted3-02-di25-both-first-002` to `-005`, `rehearsal3-edited-01-first-025`, `rehearsal3-edited-02-first-027` |
 
 **For comparison:** for `A-Analog` the window shows what the export has.
 
@@ -77,7 +77,7 @@ The first pictures of the same channels, made again as `tick-01-a` and `tick-01-
 
 **The CPS shows** `Off`, greyed out. **The decoder gives** the text of the export.
 
-**Where to see it:** `wanted3-02-ad12-both-first-012` to `-015`, `wanted3-02-da12-plain-first-012` to `-015`; for `A+D TX A` also `rehearsal3-edited-01-first-029`, `-030` and `-034`, for `D+A TX D` also `rehearsal3-edited-01-first-025` and `-027`.
+**Where to see it:** `wanted3-02-ad12-both-first-012` to `-015`, `wanted3-02-da12-plain-first-012` to `-015`; for `A+D TX A` also `rehearsal3-edited-01-first-030`, `-031` and `-035`, for `D+A TX D` also `rehearsal3-edited-01-first-026` and `-028`.
 
 **For comparison:** `A-Analog` and `D-Digital` show what the export has.
 
@@ -91,9 +91,9 @@ The first pictures of the same channels, made again as `tick-01-a` and `tick-01-
 
 | export, column 14 | pictures |
 |---|---|
-| `Optional Signal` | `wanted3-02-ad12-plain-first-017`, `wanted3-02-da12-plain-first-017`, `rehearsal3-edited-01-first-036`, `rehearsal3-long-02-first-017` |
+| `Optional Signal` | `wanted3-02-ad12-plain-first-017`, `wanted3-02-da12-plain-first-017`, `rehearsal3-edited-01-first-037`, `rehearsal3-long-02-first-017` |
 | `CTC/DCS&Optional Signal` | `wanted3-02-ad12-plain-first-019`, `wanted3-02-da12-plain-first-019`, `rehearsal3-edited-02-first-028` |
-| `CTC/DCS\|Optional Signal` | `wanted3-02-ad12-plain-first-021`, `wanted3-02-da12-plain-first-021`, `rehearsal3-random-02-first-122`, `rehearsal3-long-02-first-012` |
+| `CTC/DCS\|Optional Signal` | `wanted3-02-ad12-plain-first-021`, `wanted3-02-da12-plain-first-021`, `rehearsal3-random-02-first-123`, `rehearsal3-long-02-first-012` |
 
 ## 6. Squelch Mode with Reverse `On` and no tone in Encode
 
@@ -110,7 +110,7 @@ The first pictures of the same channels, made again as `tick-01-a` and `tick-01-
 | `A+D TX A` | `wanted3-02-ad25-reverse-first-005`, `-015` | number 5 | number 5 |
 | `D+A TX D` | `wanted3-02-da12-reverse-first-005`, `-015` | number 5 | number 5 |
 
-In the rehearsal: `CTCSS/DCS` in `rehearsal3-edited-01-first-030` (`A+D TX A`), `rehearsal3-random-01-first-124` and `rehearsal3-random-02-first-121` (`D+A TX D`), `rehearsal3-long-02-first-002` (`D-Digital`); `CTC/DCS|Optional Signal` in `rehearsal3-random-01-first-123` (`A-Analog`).
+In the rehearsal: `CTCSS/DCS` in `rehearsal3-edited-01-first-031` (`A+D TX A`), `rehearsal3-random-01-first-125` and `rehearsal3-random-02-first-122` (`D+A TX D`), `rehearsal3-long-02-first-002` (`D-Digital`); `CTC/DCS|Optional Signal` in `rehearsal3-random-01-first-124` (`A-Analog`).
 
 Taken over: line 185 of `tick-01-d`, `-ok`, `-ok-at-once` and `-ok-after-1` in each build, and line 144 of `random-14` (`first-set`, main).
 
@@ -124,8 +124,8 @@ Taken over: line 185 of `tick-01-d`, `-ok`, `-ok-at-once` and `-ok-after-1` in e
 
 | column 45 | pictures |
 |---|---|
-| `2` | `wanted3-02-ad12-random-first-012`, `wanted3-02-ad25-random-first-007`, `wanted3-02-da12-random-first-023`, `rehearsal3-random-01-first-129` |
-| `3` | `wanted3-02-ad12-random-first-008`, `wanted3-02-an12-random-first-007`, `wanted3-02-an25-random-first-008`, `wanted3-02-di25-random-first-025`, `-031`, `rehearsal3-edited-01-first-029`, `-033`, `rehearsal3-long-01-first-006` |
+| `2` | `wanted3-02-ad12-random-first-012`, `wanted3-02-ad25-random-first-007`, `wanted3-02-da12-random-first-023`, `rehearsal3-random-01-first-130` |
+| `3` | `wanted3-02-ad12-random-first-008`, `wanted3-02-an12-random-first-007`, `wanted3-02-an25-random-first-008`, `wanted3-02-di25-random-first-025`, `-031`, `rehearsal3-edited-01-first-030`, `-034`, `rehearsal3-long-01-first-006` |
 
 ## 8. Files that the decoder refuses
 

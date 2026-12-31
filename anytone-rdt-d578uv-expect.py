@@ -193,6 +193,7 @@ class Letters:
     def __init__(self, path=LETTERS):
         d = json.load(open(path, encoding='utf-8'))
         self.windows, self.choices, self.new = d['windows'], d['choices'], d['new']
+        self.title = d['title']
         self.glyph = {}
         self.space = d['letters'][' ']['advance']
         for c, g in d['letters'].items():
@@ -599,6 +600,63 @@ def front_tab(font, R, size):
     return found[0][at]
 
 
+VFO_LINES = {4001: 'VFO A', 4002: 'VFO B'}            # the lines of Channel whose window has a name in its title, not a number
+TITLE_LEFT, TITLE_TOP, GROUND = 24, 6, 0xf3
+
+
+def title_letter(rest, at, drawings, span):
+    """The best place for a letter of the title near a column: how much of its ink differs there, the place, its columns, the first one"""
+    best, none = None, (0.0,) * 15
+    for g in drawings:
+        total, g = sum(map(sum, g)), [none] + g + [none]
+        for q in range(max(0, int((at - span) * 8)), int((at + span) * 8) + 1):
+            i, d = divmod(q, 8)
+            moved = [tuple(a * d / 8 + b * (8 - d) / 8 for a, b in zip(g[x], g[x + 1])) for x in range(len(g) - 1)]
+            # in the first and the last column the letter beside it may stand too: there only ink that is missing counts
+            e = sum(max(0, a - b) if x in (0, len(moved) - 1) else abs(a - b)
+                    for x, column in enumerate(moved) for a, b in zip(column, rest[i + x] if i + x < len(rest) else none)) / total
+            if best is None or e < best[0]:
+                best = e, q / 8, moved, i
+    return best
+
+
+def title_name(font, R):
+    """The name behind "Channel Information Edit---" in the title of a window: VFO A, VFO B, or None if what stands there is as short as a
+    number. The letters of titles are drawn at fractions of a dot, so they never are the same dot by dot. Each letter is put to the place
+    where it fits best. Compared with drawings from other places only, the right one leaves up to a third of its ink (V, which has only
+    slanting lines, up to a half); a wrong one of these five leaves more than four fifths in place of V or A, and more than two fifths elsewhere."""
+    dots = [bytes(R[y][3 * x] for y in range(TITLE_TOP, TITLE_TOP + 15)) for x in range(TITLE_LEFT, len(R[0]) // 3 - 60)]
+    begin = [bytes.fromhex(c) for c in font.title['beginning']]
+    rest = dots[len(begin):]
+    ink = lambda L: [tuple((GROUND - min(v, GROUND)) / GROUND for v in c) for c in L]
+    rest = ink(rest)
+    used = [i for i, c in enumerate(rest) if any(c)]
+    if dots[:len(begin)] != begin:
+        raise Unread('another title')
+    if not used or used[-1] < 28:                       # the longest numbers end at column 25
+        return None
+    letters = {c: [ink([bytes.fromhex(x) for x in g]) for g in L] for c, L in font.title['letters'].items()}
+    at, drawn = 0.5, [[0.0] * 15 for _ in range(len(rest) + 80)]
+    for c, further in (('V', 8.5), ('F', 5.5), ('O', 12)):
+        e, at, moved, i = title_letter(rest, at, letters[c], 2.5)
+        if e > (0.55 if c == 'V' else 0.4):
+            raise Unread('the title: no %s' % c)
+        for x, column in enumerate(moved):
+            for y, v in enumerate(column):
+                drawn[i + x][y] = min(1, drawn[i + x][y] + v)
+        at += further
+    fits = {c: title_letter(rest, at, letters[c], 2.5) for c in 'AB'}
+    c = min(fits, key=lambda q: fits[q][0])
+    if fits[c][0] > 0.4 or max(f[0] for f in fits.values()) < 0.7:
+        raise Unread('the title: the last letter')
+    for x, column in enumerate(fits[c][2]):
+        for y, v in enumerate(column):
+            drawn[fits[c][3] + x][y] = min(1, drawn[fits[c][3] + x][y] + v)
+    if sum(abs(a - b) for x, column in enumerate(drawn) for a, b in zip(column, rest[x] if x < len(rest) else (0.0,) * 15)) > 0.35 * sum(map(sum, drawn)):
+        raise Unread('the title: something more stands there')
+    return 'VFO ' + c
+
+
 DECODE = (('1st Tone Frequency[Hz]', 58, 136), ('2nd Tone Frequency[Hz]', 140, 219),
           ('Response', 223, 366), ('Name', 370, 605))
 
@@ -964,7 +1022,7 @@ CELL = 'as the cell of the export'               # the case of every other field
 UNTOUCHED = 'nobody set it: as in the baseline'
 AM_CASE = 'the name of the export, up to its first byte 0: no line in front is missing, and no line was edited'
 MODE_CASE = 'the frequency mode that the record chose last'
-VFO = ' (Channel VFO: as for the other channels)'
+VFO_CASE = 'Channel VFO A or B (line 4001 or 4002): no open sample has a picture of its window'
 
 # fields that change when another field of the same window is set: field -> the fields that do it
 CHANGED_BY = {
@@ -1301,6 +1359,9 @@ class Sample:
             n = re.search(r'---(\d+)$', x['title'])
             if n and type(x['row']) is int and int(n[1]) != x['row']:
                 self.error(pic, 'the title is that of another line than first_pictures says')
+            name = re.search(r'---(VFO .*)$', x['title'])
+            if x['window'] == 'channel' and (name and name[1]) != VFO_LINES.get(x['row']):
+                self.error(pic, 'first_pictures has line %s of Channel, and its title does not have the name of that line' % x['row'])
             tab = x.get('tab') or ''
             place = x['window'], tab if isinstance(tab, str) else str(tab), x['row'], x.get('no')
             opened.add(place[:2] + (x['row'],))
@@ -1367,6 +1428,19 @@ class Sample:
                     self.trouble(pic, 'which tab is in front is not clear (%s); the record says %s' % (front, key[9:]))
                 elif 'optional/' + front != key:
                     self.error(pic, 'the tab %s is in front, and the record says %s' % (front, key[9:]))
+                    continue
+            if key == 'channel/' and (self.first or row in VFO_LINES):
+                try:
+                    name = title_name(self.font, p[2])
+                except Unread as e:
+                    name = e
+                if row in VFO_LINES and isinstance(name, Unread):
+                    self.error(pic, 'line %d of Channel: the name in the title is not clear (%s)' % (row, name))
+                    continue
+                if isinstance(name, Unread):
+                    self.trouble(pic, 'the title is not clear (%s)' % name)
+                elif name != VFO_LINES.get(row):
+                    self.error(pic, 'the title has %s, and the record says line %s' % (name or 'a number', row))
                     continue
             if key not in self.font.windows:
                 if self.first and w['key'].startswith('hotkey/'):
@@ -1798,8 +1872,6 @@ def by_window(name, r, N, rows, inches):
         d['2TONE Decode'] = numbered(n, known)
         d['DMR MODE'] = ({('0', 'On'): 'DMO/simplex', ('0', 'Off'): 'Repeater'}.get((r[45], r[36])) or {
             '1': 'Repeater', '2': 'DCDM/Double Slot', '3': 'DCDM TS split'}[r[45]], '%s with Simplex %s' % (r[45], r[36]))
-        if r[0] in ('4001', '4002'):
-            d = {f: (v, c + VFO) for f, (v, c) in d.items()}
     elif name == 'ContactTalkGroups':
         d['Call Alert'] = (r[4], CELL) if r[3] == 'Private Call' or r[4] == 'None' else ('None', '%s, %s' % (r[3], r[4]))
     elif name == 'DigitalContactList':
@@ -1860,17 +1932,12 @@ class Derived:
         self.spec, self.other, own = {}, {}, set()
         for f, (cols, how) in self.fields.items():
             seen = LEARN[0] or SHOWN.get((f, CELL))
-            vfo = VFO if name == 'Channel' else None
             if how is same:
                 self.spec[f] = {'cell': cols}
             else:
                 self.spec[f] = {'values': [self.safe(cols, how, r, f, choices) for r in rows]}
             for k, r in enumerate(rows) if not seen and f.split(': ', 1)[1] not in OWN.get(name, ()) else ():
                 self.set(r, k, f, (['!', CELL], CELL))
-            if vfo:
-                for k in range(len(rows) - 1, max(-1, len(rows) - 3), -1):        # the last two lines, if they are the VFO
-                    if rows[k][0] in ('4001', '4002'):
-                        self.set(rows[k], k, f, (self.get(number_of(name, rows[k], k), f, rows)[0], CELL + VFO))
         if name in OWN:
             for k, r in enumerate(rows):
                 if name == 'DigitalContactList' and r[8] == 'Private Call':
@@ -1881,7 +1948,10 @@ class Derived:
                     d = {f: (['!', 'a text that no open sample has'], 'a text that no open sample has') for f in OWN[name]}
                 for f, (v, case) in d.items():
                     f = first + ': ' + f
-                    self.set(r, k, f, by_rule(f, v, case.removesuffix(VFO)) if not case.endswith(VFO) else (by_rule(f, v, case.removesuffix(VFO))[0], case))
+                    self.set(r, k, f, by_rule(f, v, case))
+        for k in range(max(0, len(rows) - 2), len(rows)) if name == 'Channel' else ():        # the last two lines, if they are the VFO
+            if rows[k][0] in ('4001', '4002'):
+                self.other[rows[k][0]] = {f: [['!', VFO_CASE], VFO_CASE] for f in self.fields}
 
     @staticmethod
     def safe(cols, how, r, f, choices):
@@ -2899,7 +2969,7 @@ def make(args):
     listing(target, 'compared-with-pictures.tsv', ('field', 'case', 'compared', 'differ', 'one of the pictures'),
             [k + (str(a), str(b), p) for k, (a, b, p) in sorted(compared.items())])
     listing(target, 'told-by-a-rule.tsv', ('field', 'case', 'values', 'samples', 'pictures of open samples that show it'),
-            [k + (str(a), str(b), str(SHOWN.get(k[:1] + (k[1].removesuffix(VFO),), ''))) for k, (a, b) in sorted(told.items())])
+            [k + (str(a), str(b), str(SHOWN.get(k, ''))) for k, (a, b) in sorted(told.items())])
     listing(target, 'troubles.tsv', ('sample', 'where', 'what'), troubles)
     listing(target, 'errors.tsv', ('sample', 'where', 'what'), errors)
     listing(target, 'samples-not-done.tsv', ('sample', 'error'), failed)

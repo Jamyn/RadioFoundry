@@ -50,28 +50,28 @@
 },
 "2Tone decode: 1st Tone Frequency[Hz]": {
 "nobody set it: as in the baseline": [
-703,
+707,
 0,
 "random-03-table-11"
 ]
 },
 "2Tone decode: 2nd Tone Frequency[Hz]": {
 "nobody set it: as in the baseline": [
-703,
+707,
 0,
 "random-03-table-11"
 ]
 },
 "2Tone decode: Name": {
 "nobody set it: as in the baseline": [
-703,
+707,
 0,
 "random-03-table-11"
 ]
 },
 "2Tone decode: Response": {
 "nobody set it: as in the baseline": [
-703,
+707,
 0,
 "random-03-table-11"
 ]
@@ -1953,7 +1953,7 @@
 "A+D TX A, 25K": [
 140,
 0,
-"rehearsal3-edited-01-first-029"
+"rehearsal3-edited-01-first-030"
 ],
 "A-Analog": [
 949,
@@ -1968,7 +1968,7 @@
 "D+A TX D, 25K": [
 174,
 0,
-"rehearsal3-edited-01-first-025"
+"rehearsal3-edited-01-first-026"
 ],
 "D-Digital, 12.5K": [
 1127,
@@ -1978,7 +1978,7 @@
 "D-Digital, 25K": [
 174,
 0,
-"rehearsal3-edited-01-first-024"
+"rehearsal3-edited-01-first-025"
 ]
 },
 "Channel: Busy Lock/TX Permit": {
@@ -2027,12 +2027,12 @@
 "15 with DMR MODE 2": [
 4,
 0,
-"rehearsal3-random-01-first-129"
+"rehearsal3-random-01-first-130"
 ],
 "15 with DMR MODE 3": [
 8,
 0,
-"rehearsal3-edited-01-first-029"
+"rehearsal3-edited-01-first-030"
 ],
 "as the cell of the export": [
 3200,
@@ -2186,12 +2186,12 @@
 "A+D TX A, 5Tone": [
 75,
 0,
-"rehearsal3-edited-01-first-030"
+"rehearsal3-edited-01-first-031"
 ],
 "A+D TX A, DTMF": [
 76,
 0,
-"rehearsal3-edited-01-first-029"
+"rehearsal3-edited-01-first-030"
 ],
 "A+D TX A, Off": [
 250,
@@ -2216,7 +2216,7 @@
 "D+A TX D, DTMF": [
 83,
 0,
-"rehearsal3-edited-01-first-025"
+"rehearsal3-edited-01-first-026"
 ],
 "D+A TX D, Off": [
 246,
@@ -2395,7 +2395,7 @@
 "A+D TX A, CTC/DCS|Optional Signal, with a tone in Decode (Reverse Off), without a signal": [
 18,
 0,
-"rehearsal3-edited-01-first-037"
+"rehearsal3-edited-01-first-038"
 ],
 "A+D TX A, CTC/DCS|Optional Signal, with a tone in Encode (Reverse On), without a signal": [
 21,
@@ -2430,7 +2430,7 @@
 "A+D TX A, CTCSS/DCS, without a tone in Encode (Reverse On), without a signal": [
 10,
 0,
-"rehearsal3-edited-01-first-030"
+"rehearsal3-edited-01-first-031"
 ],
 "A+D TX A, Carrier, with a tone in Decode (Reverse Off), without a signal": [
 33,
@@ -2470,7 +2470,7 @@
 "A+D TX A, Optional Signal, without a tone in Encode (Reverse On), without a signal": [
 9,
 0,
-"rehearsal3-random-02-first-118"
+"rehearsal3-random-02-first-119"
 ],
 "A-Analog, CTC/DCS&Optional Signal, with a tone in Decode (Reverse Off), with a signal": [
 16,
@@ -2545,7 +2545,7 @@
 "A-Analog, CTC/DCS|Optional Signal, without a tone in Encode (Reverse On), with a signal": [
 7,
 0,
-"rehearsal3-random-01-first-123"
+"rehearsal3-random-01-first-124"
 ],
 "A-Analog, CTC/DCS|Optional Signal, without a tone in Encode (Reverse On), without a signal": [
 2,
@@ -2585,7 +2585,7 @@
 "A-Analog, CTCSS/DCS, without a tone in Encode (Reverse On), with a signal": [
 7,
 0,
-"rehearsal3-edited-01-first-035"
+"rehearsal3-edited-01-first-036"
 ],
 "A-Analog, CTCSS/DCS, without a tone in Encode (Reverse On), without a signal": [
 2,
@@ -2650,7 +2650,7 @@
 "A-Analog, Optional Signal, with a tone in Encode (Reverse On), without a signal": [
 5,
 0,
-"rehearsal3-edited-01-first-023"
+"rehearsal3-edited-01-first-024"
 ],
 "A-Analog, Optional Signal, without a tone in Decode (Reverse Off), with a signal": [
 13,
@@ -2730,7 +2730,7 @@
 "D+A TX D, CTCSS/DCS, without a tone in Encode (Reverse On), without a signal": [
 10,
 0,
-"rehearsal3-random-01-first-124"
+"rehearsal3-random-01-first-125"
 ],
 "D+A TX D, Carrier, with a tone in Decode (Reverse Off), without a signal": [
 36,
@@ -2760,7 +2760,7 @@
 "D+A TX D, Optional Signal, with a tone in Encode (Reverse On), without a signal": [
 21,
 0,
-"rehearsal3-edited-01-first-025"
+"rehearsal3-edited-01-first-026"
 ],
 "D+A TX D, Optional Signal, without a tone in Decode (Reverse Off), without a signal": [
 17,
@@ -2805,7 +2805,7 @@
 "D-Digital, CTC/DCS&Optional Signal, without a tone in Encode (Reverse On), with a signal": [
 8,
 0,
-"rehearsal3-edited-01-first-032"
+"rehearsal3-edited-01-first-033"
 ],
 "D-Digital, CTC/DCS&Optional Signal, without a tone in Encode (Reverse On), without a signal": [
 2,
@@ -2830,7 +2830,7 @@
 "D-Digital, CTC/DCS|Optional Signal, with a tone in Encode (Reverse On), without a signal": [
 6,
 0,
-"rehearsal3-edited-01-first-021"
+"rehearsal3-edited-01-first-022"
 ],
 "D-Digital, CTC/DCS|Optional Signal, without a tone in Decode (Reverse Off), with a signal": [
 9,
@@ -2895,7 +2895,7 @@
 "D-Digital, Carrier, with a tone in Decode (Reverse Off), with a signal": [
 15,
 0,
-"rehearsal3-edited-01-first-024"
+"rehearsal3-edited-01-first-025"
 ],
 "D-Digital, Carrier, with a tone in Decode (Reverse Off), without a signal": [
 19,
@@ -2965,7 +2965,7 @@
 "D-Digital, Optional Signal, without a tone in Encode (Reverse On), with a signal": [
 8,
 0,
-"rehearsal3-edited-01-first-038"
+"rehearsal3-edited-01-first-039"
 ],
 "D-Digital, Optional Signal, without a tone in Encode (Reverse On), without a signal": [
 2,
@@ -3006,7 +3006,7 @@
 "Talk Around(Simplex) On, Reverse On": [
 165,
 0,
-"rehearsal3-edited-01-first-022"
+"rehearsal3-edited-01-first-023"
 ]
 },
 "Channel: Transmit Frequency": {

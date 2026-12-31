@@ -60,7 +60,8 @@ TABLES = ('APRS', 'GPSRoaming', 'HotKey_QuickCall', 'AES Encryption Code', 'ARC4
 NOT_SPELLED = 'Commercial Mode 000013'          # the survey breaks the line in the middle of this name
 HEAVY = 4_000_000                               # bytes of lines: such samples are done one at a time
 VALUES, PLACES = 1000, 200                      # so many different values are counted, so many places are kept for the report
-VFO = ' (Channel VFO: as for the other channels)'
+VFO_LINES = 4001, 4002                          # of the list Channel: Channel VFO A and B
+VFO_CASE = 'Channel VFO A or B (line 4001 or 4002): no open sample has a picture of its window'
 PLAN_NAME = 'P'                                 # AM Air, name, in the export: taken out by the plan itself
 NUMBER = ', number of the line'                 # which of the lines a name stands for; the CPS only shows the name
 FIXED = {'5Tone information': 16, 'APRS': 1, 'GPSRoaming': 32, 'HotKey_HotKey': 24, 'HotKey_QuickCall': 4}     # "What can't be had"
@@ -87,6 +88,8 @@ GAP = 'a line in front of it is missing'
 GAPS = (re.compile(r'if it has `All Call` and a line in front of it is missing \(one with a smaller number has no record in the file\): .*'),
         re.compile(r'if it has any number and Digital Contact List 1: Call Type in n\d+ \+ \d+, bits 30 is 32 \(All Call\) and a line in front of it '
                    r'is missing \(one with a smaller number has no record in the file\): .*'))
+VFO = 'the line of the channel is 4001 or 4002'      # Channel VFO A and B, every field of the window (departures, section 26)
+VFO_WORDS = 'if the line is 4001 or 4002 (WORDS OF THE LAYOUT STILL TO BE FILLED IN)'     # the condition as the layout has it, letter by letter
 TWO_FEET = 'the metres give two numbers of feet'
 RADIUS = re.compile(r'if n\d+ \+ \d+ is 1 \(GPS/Ranging: Distance Unit: `Inch System`\) and the number in n\d+ \+ \d+, 2 bytes gives different '
                     r'whole numbers times 3\.2808398 and times 3\.28084, both rounded: .*', re.S)
@@ -342,10 +345,11 @@ class Result:
         self.wrong, self.unknown, self.skipped, self.open = {}, {}, {}, {}     # what -> [number, places]
         self.errors, self.unread, self.notes = [], 0, 0
 
-    def good(self, field, value, case=None):
+    def good(self, field, value, case=None, counts=True):
+        """counts: whether the value helps its field to two different ones; those of the windows of Channel VFO A and B don't"""
         self.compared[field] += 1
         v = self.values[field]
-        if len(v) < VALUES and not (case or '').endswith(VFO):       # no picture shows a VFO: it doesn't help a field to its two values
+        if len(v) < VALUES and counts:
             v.add(hashlib.sha256(json.dumps(value, ensure_ascii=True).encode()).digest()[:12])
         if case is not None:
             self.told[field, case] += 1
@@ -395,13 +399,13 @@ class Check:
     def __init__(self, unknown_when, choices, rows, result):
         self.when, self.choices, self.rows, self.r = unknown_when, choices, rows, result
 
-    def value(self, field, place, want, have, shown=(), case=None):
+    def value(self, field, place, want, have, shown=(), case=None, counts=True):
         try:
-            self.one_value(field, place, want, have, shown, case)
+            self.one_value(field, place, want, have, shown, case, counts)
         except Exception as e:
             self.r.bad(field, place, 'cannot be compared (%s)' % type(e).__name__, want, None)
 
-    def one_value(self, field, place, want, have, shown, case):
+    def one_value(self, field, place, want, have, shown, case, counts):
         """One value. want: text, True/False, {"text", "lines"}, ["-", reason], ["!", case] where no picture and no rule that a picture
         shows tells it, or ["?", picture] that nobody has read. shown: tells whether a condition of the layout is met; a list, or
         a function that makes it. case: of the rule that tells the value, if it isn't seen."""
@@ -453,7 +457,7 @@ class Check:
             if 'line' in have:
                 r.bad(field, place, 'a line where there is none', want, have)
                 return
-        r.good(field, want, case)
+        r.good(field, want, case, counts)
 
     @staticmethod
     def met(condition, shown):
@@ -474,6 +478,8 @@ class Check:
             return HOTKEY in shown
         if any(q.fullmatch(condition) for q in GAPS):
             return GAP in shown
+        if condition == VFO_WORDS:
+            return VFO in shown
         for q, sign in ((RADIUS, TWO_FEET), (ALTITUDE, TWO_METRES), (DECIMALS, FIFTH)):
             if q.fullmatch(condition):
                 return sign in shown
@@ -636,7 +642,7 @@ class Check:
                 self.names('fields of the line', place, w, have)
             for f, v in w.items():
                 if f in have:
-                    self.value(f, place, v, have[f], lambda: self.shown(x, n, k, row, f), cases.get(f))
+                    self.value(f, place, v, have[f], lambda: self.shown(x, n, k, row, f), cases.get(f), not (n == 'Channel' and k in VFO_LINES))
             if members is not None:
                 self.members(n, place, members[str(k)], l.get('members'))
 
@@ -644,7 +650,7 @@ class Check:
 
     def shown(self, x, n, k, row, f):
         """What the exports and the record show about the conditions of a field of this line."""
-        out = [Cells(n, row)]
+        out = [Cells(n, row)] + [VFO] * (n == 'Channel' and k in VFO_LINES)
         if any([n, k, c] in x['gone_cells'] for c in REFERENCE.get(f, ())):
             out.append(MISSING)
         if f in NAMES:                                     # the cell has a number, and the list has others but not this one
@@ -1189,7 +1195,9 @@ def write(head, end, results, every, table, layout, decoder, report, differences
     out += ['', '== No picture, no rule that a picture shows, and no reason of the plan: %d ==' % total(no_source)]
     for (f, case), (n, L, k) in sorted(no_source.items()):
         out.append('%s: %s: %d values in %d samples' % (f, case, n, k))
-        if older:
+        if older and case == VFO_CASE:
+            out.append('    in every sample, for each of the two lines that the export has')
+        elif older:
             out += ['    %s: %d' % (r.name, r.open[f, case][0]) for r in results if (f, case) in r.open]
         else:
             out += ['    %s%s' % (s, ', ' + p if p else '') for s, p in L[:most]]
@@ -1208,9 +1216,7 @@ def write(head, end, results, every, table, layout, decoder, report, differences
     out += ['  %s  %s' % x for x in sorted(head['reasons'].items())]
     out.append('  %s  the plan takes this column out: the window is the judge' % PLAN_NAME)
     out += ['', '== Told by a rule, not seen in a picture: field, rule, values that were compared and right ==']
-    out += ['  %s: %s: %d' % (f, case, n) for (f, case), n in sorted(told.items()) if not case.endswith(VFO)]
-    out += ['', '== Channel VFO A and B, told by the rules of the other channels, which no picture of a VFO shows: the same. They do not count for a field that has to be checked ==']
-    out += ['  %s: %s: %d' % (f, case.removesuffix(VFO), n) for (f, case), n in sorted(told.items()) if case.endswith(VFO)]
+    out += ['  %s: %s: %d' % (f, case, n) for (f, case), n in sorted(told.items())]
     out += ['', '== Values for each field: compared, different ones (%d and more as %d), wrong, unknown, not compared, no source ==' % (VALUES, VALUES)]
     for f in fields:
         out.append('%9d %5d %5d %6d %8d %5d  %s%s' % (compared[f], len(values[f]), bad[f], never_said[f], no[f], nowhere[f], f,
