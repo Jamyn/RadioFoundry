@@ -653,6 +653,70 @@ class Samples(unittest.TestCase):
         for k in 'abcdefgh':
             rows = dict(zip('abcdefgh', ['ReceiveGroupCallList'] * 2 + ['Zone'] * 2 + ['ScanList'] * 2 + ['RoamingZone'] * 2))[k]; d = xs[f'a9-{k}']['steps'][0][1]; s.assertEqual(sorted(len([m for m in r[2].split('|') if m]) for r in d[rows]), [0, 1, 1, 1, 2]); s.assertEqual(sum(st[0] == 'then' for st in xs[f'a9-{k}']['steps']), 5)
         many = R.jobs('a1,a2,a3,a7 6\n# x\na4-c,a12 1 forward\n'); s.assertEqual(len(many), 13); s.assertEqual(len({j['name'] for j in many}), 13); s.assertEqual(many[0]['ids'].count(','), 39); s.assertIn('-again-', many[-1]['name']); s.assertRaises(ValueError, R.jobs, 'a1,a99 2'); s.assertRaises(ValueError, R.jobs, 'a1 2 back'); import pathlib; s.assertTrue(R.jobs(pathlib.Path(R.HERE, 'anytone-rdt-d578uv-asked4-run.txt').read_text(encoding='utf-8')))
+    def test_asked5(s):
+        """the samples of the fifth list, played through again from their steps: the line that a box has chosen is empty afterwards, or has another record, at the place that is asked for; and no text or number is in two samples, nor in one of the fourth list"""
+        import re, tempfile
+        A = importlib.import_module('anytone-rdt-d578uv-asked5'); Q = importlib.import_module('anytone-rdt-d578uv-asked4-make'); four = importlib.import_module('anytone-rdt-d578uv-asked4'); P = s.S; xs = {x['id'][7:]: x for x in A.samples()}; s.assertEqual(list(xs.values()), A.samples()); s.assertEqual(list(xs), A.ORDER); s.assertLessEqual(len(A.ORDER), 100); seen = {}
+        long = lambda st: {t for v in st[1].items() if v[0] not in ('GPSRoaming', 'APRS') for r in v[1] for c in r for t in str(c).split('|') if re.search(r'[A-Z]{6}|^\d{7,8}$', t)}
+        for x in [*four.samples(), *xs.values()]:
+            words = {t for st in x['steps'] if st[0] == 'import' for t in long(st)}
+            for w in words: s.assertFalse(w in seen, (w, x['id'], seen.get(w))); seen[w] = x['id']
+        node = {v: k for k, v in A.NODES.items()}
+        def play(k):
+            """{list: {line: name}} before and after everything that comes after the file was opened again"""
+            now, first, held, line = {}, None, {}, None
+            for st in xs[k]['steps']:
+                if st[0] == 'import': now.update({n: {int(r[0]): r[A.NAME.get(n, 1)] for r in v} for n, v in st[1].items()})
+                elif st[0] == 'set' and st[1] in ('am', 'contact'): now.setdefault({'am': 'AMAir', 'contact': 'ContactTalkGroups'}[st[1]], {})[st[3]] = dict(map(tuple, st[4]))['Name']
+                elif st[0] == 'reopen': first = {n: dict(v) for n, v in now.items()}
+                elif st[0] == 'lines': rows = [b'"%d","%s"' % (n, t.encode()) for n, t in sorted(now[st[1]].items())] if st[1] != 'DTMFEncode' and st[1] in now else None; now.update({st[1]: {int(r.split(b',')[0].strip(b'"')): r.split(b'"')[3].decode() for r in Q.moved_lines(rows, st[2])}}) if rows is not None else None
+                elif st[0] in ('item', 'keys') and st[1] in node and node[st[1]] in now:
+                    L = now[node[st[1]]]; n, do = st[2], st[-1]
+                    if do in ('Copy', 'c'): held[st[1]] = L[n]
+                    elif do == 'x': held[st[1]] = L.pop(n)
+                    elif do == 'v': L[n] = held[st[1]]
+                    elif do == 'delete': del L[n]
+                    elif do == 'Insert(Paste)': L.update(dict([(m + 1, L.pop(m)) for m in sorted(L, reverse=True) if m >= n])); L[n] = '+'
+                    else: a, b = (n, n + 1) if do == 'Move Down' else (n - 1, n); s.assertTrue(a in L or b in L); u, v = L.pop(a, None), L.pop(b, None); L.update({m: t for m, t in ((a, v), (b, u)) if t})
+            return first, now
+        BOX = {'Scan List': 'ScanList', 'Receive Group List': 'ReceiveGroupCallList', 'Radio ID': 'RadioIDList', 'Contact': 'ContactTalkGroups', 'Roaming Zone': 'RoamingZone', 'FM Work Channel': 'FM', 'AM Work Channel': 'AMAir', 'Auto Repeater(UHF)': 'AutoRepeaterOffsetFrequencys', 'Zone': 'Zone'}; BOX.update({f'{t} {c}': 'Zone' for t in ('Priority Zone', 'Startup Zone') for c in 'AB'}, **{f'MEM Zone({c})': 'Zone' for c in 'AB'}, **{f'Report Channel {i}': 'Channel' for i in range(1, 7)}, **{f'{t} Emergency Channel': 'Channel' for t in ('Analog', 'Digital')})
+        chosen = lambda k: {(BOX[l], v['is']) for st in xs[k]['steps'] if st[0] == 'set' and not (st[1] == 'gpsroam' and st[3] == 2) for l, v in st[4] if l in BOX and isinstance(v, dict)}
+        for k in [k for k in xs if k[:2] == '1-' and k != '1-d1'] + ['11-3a', '11-3b', '11-4a', '11-4b']:
+            a, b = play(k); c = chosen(k); part = {'c2-1': 1, 'd2-1': 1, 'e1-1': 1, 'c2-2': 2, 'd2-2': 2, 'e1-2': 2}.get(k[2:]); s.assertGreaterEqual(len(c), 4 if k[2] == 'a' else 2 if k[3] == '4' else 10, k)
+            for kind, name in c:
+                old = next(n for n, t in a[kind].items() if t == name); low, high = min(a[kind]), max(a[kind]); s.assertGreater(low, 1)
+                if part and (part == 1) != (kind == 'Channel'): s.assertEqual(a[kind], b[kind]); continue
+                if k[:4] == '11-3': s.assertTrue(b[kind].get(old, name) != name, (k, kind)); continue
+                s.assertNotIn(old, b[kind], (k, kind)); left = list(b[kind]) or [0]; near = kind == 'Channel'      # of two channels only one can be the first or the last of all
+                s.assertTrue({'a': old < min(left) or near, 'b': min(left) < old < max(left), 'c': old > max(left) or near, 'd': left == [0], 'e': min(left) < old < max(left)}['b' if k[:2] == '11' else k[2]], (k, kind, old, left))
+        for k in ('4-a', '4-b', '4-c', '4-d', '4-e', '4-f'):
+            a, b = play(k); a, b = a['ContactTalkGroups'], b['ContactTalkGroups']; table = next(dict(map(tuple, st[2])) for st in xs[k]['steps'] if st[0] == 'rows' and st[1] == 'keys'); kind = {r[2]: r[3] for r in xs[k]['steps'][0][1]['ContactTalkGroups']}; line = {t: n for n, t in a.items()}; s.assertEqual((len(a), len(table)), (14, 24)); nine = [table[i]['object']['is'] for i in range(1, 10)]; s.assertEqual(len(set(nine)), 9); lost = [i for i in range(1, 10) if line[nine[i - 1]] not in b]
+            s.assertEqual(lost, {'e': [*range(2, 10)], 'f': [2, 3, 5, 6, 8, 9]}.get(k[2], [*range(1, 10)])); s.assertEqual([[table[i]['digi']['is'] for i in range(1, 10)].count(t) for t in A.OF], [3, 3, 3]); s.assertTrue(all(b[line[table[i]['object']['is']]] == table[i]['object']['is'] for i in range(13, 19)))
+            for i, c in table.items(): s.assertEqual(sorted(kind)[c['object']['contact'] - 1], c['object']['is']); s.assertTrue(c['digi']['is'] not in A.OF or kind[c['object']['is']] == A.OF[c['digi']['is']])
+            if k == '4-c': s.assertIn(min(a), [line[t] for t in nine])
+            if k == '4-d': s.assertIn(max(a), [line[t] for t in nine])
+            if k == '4-f': s.assertTrue(all(b[line[nine[i]]] != nine[i] for i in (0, 3, 6)))
+        for k in ('5-a', '5-b', '5-c', '5-d'):
+            a, b = (q['Channel'] for q in play(k)); line = {t: n for n, t in a.items()}; d = xs[k]['steps'][0][1]; own = {w: {int(r[0]): r[2].split('|') for r in d[n]} for w, n in (('zone', 'Zone'), ('scan', 'ScanList'))}; two = {w: [[v for l, v in st[4] if isinstance(v, dict)] + [st[3]] for st in xs[k]['steps'] if st[0] == 'set' and st[1] == w] for w in own}; ins = min(a) + 1
+            for w, off in (('zone', 0), ('scan', 2)):
+                s.assertEqual([[p['is'] == q['is'] for p, q, _ in two[w]], len(own[w])], [[True] * 3 + [False] * 3, 6]); s.assertTrue(all(own[w][n][v['at'] - off] == v['is'] for p, q, n in two[w] for v in (p, q)))
+                for p, q, n in two[w]:
+                    for v in (p, q): n0 = line[v['is']]; s.assertNotIn(n0 + (n0 >= ins), b, (k, v['is']))
+            if k == '5-c': s.assertEqual([two['zone'][i][0]['is'] for i in (0, 3)], [a[min(a)]] * 2)
+            if k == '5-d': s.assertEqual([two['zone'][i][0]['is'] for i in (0, 3)], [a[max(a)]] * 2)
+        for k in ('11-1a', '11-1b'): a, b = play(k); s.assertTrue(len(a['ContactTalkGroups']) == 2 and not set(a['ContactTalkGroups']) & set(b['ContactTalkGroups']))
+        for k in ('gap-a', 'gap-b'): a, b = play(k); a, b = a['ContactTalkGroups'], b['ContactTalkGroups']; block = sorted(a)[:14]; s.assertEqual(block, list(range(block[0], block[0] + 14))); s.assertTrue(k == 'gap-b' or b[block[0]] == '+' and all(b[n + 1] == a[n] for n in a)); s.assertTrue(k == 'gap-a' or sum(a.get(n) != b.get(n) for n in a) == 4)
+        a, b = (q['Channel'] for q in play('gap-c')); kind = {r[1]: r[4] for r in xs['gap-c']['steps'][0][1]['Channel']}; line = {t: n for n, t in a.items()}; c = [v['is'] for st in xs['gap-c']['steps'] if st[0] == 'set' for l, v in st[4] if isinstance(v, dict) and l in ('Priority Channel 1', 'Analog Emergency Channel', 'Digital Emergency Channel')]; s.assertTrue(len(c) == 6 and all(b[line[t]] != t and kind[b[line[t]]] == kind[t] for t in c))
+        s.assertEqual(Q.moved_lines([b'"3","A"', b'"5","B,5"', b'7,C'], [[3, [4, 5]], [7, []]]), [b'"4","A"', b'"5","A"']); s.assertRaises(ValueError, Q.moved_lines, [b'"3","A"'], [[4, [5]]])
+        for x in xs.values():
+            for st in x['steps']:
+                s.assertIn(st[0], ('import', 'set', 'rows', 'item', 'keys', 'reopen', 'then', 'lines', 'once-more', 'friend'))
+                if st[0] == 'import':
+                    with tempfile.TemporaryDirectory() as d: P.G.write(d, st[1])
+                if st[0] == 'rows': s.assertEqual([n for n, _ in st[2]], sorted(n for n, _ in st[2])); s.assertLessEqual(max(n for n, _ in st[2]), s.M.GRIDS[st[1]]['lines'])
+        old = Q.A, Q.NAME
+        try: Q.A, Q.NAME = A, 'asked5'; many = Q.jobs('1,4 5\n5-a,gap-c 1 forward\n'); s.assertEqual(len(many), 11); s.assertEqual((many[0]['ids'].count(','), many[-1]['ids']), (19, 'asked5-5-a,asked5-gap-c')); s.assertTrue(many[-1]['name'].startswith('asked5-main-again-')); s.assertRaises(ValueError, Q.jobs, '1-a9 1'); import pathlib; s.assertTrue(Q.jobs(pathlib.Path(Q.HERE, 'anytone-rdt-d578uv-asked5-run.txt').read_text(encoding='utf-8')))
+        finally: Q.A, Q.NAME = old
     def test_asked4_looks(s):
         """a finished sample of the fourth list is opened, then its windows come up in their order, each is photographed before any key or click, also a tab, a record of 5Tone and a further page, and closed without OK; only then it is saved again and exported"""
         import io

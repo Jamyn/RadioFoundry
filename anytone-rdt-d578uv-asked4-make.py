@@ -5,7 +5,7 @@ asked4-make.py jobs <request file>: the list of jobs for the workflow. asked4-ma
 What is different from make.py: right after the finished file was opened again, the windows that the sample names are opened in their order and photographed at once, before the file is saved again and exported; a step that the CPS doesn't take is written down and doesn't end the sample;
 and the record has `offered`, pictures of what a box offered where something was chosen, `windows`, every window that was opened, in order, and with which button it was closed, and `read`, the text of the fields that are chosen from another list."""
 import importlib, json, os, sys, time
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); A = importlib.import_module('anytone-rdt-d578uv-asked4'); G = A.G
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); A = importlib.import_module('anytone-rdt-d578uv-asked4'); G = A.G; NAME = 'asked4'      # anytone-rdt-d578uv-asked5-make.py puts its own samples and their name here
 KINDS = {'keys': 'hotkey', 'state': 'hotkey', 'quick': 'hotkey', '2tone-decode': '2tone'}
 OFFERS = {'DMR MODE', 'Call Alert', 'Busy Lock/TX Permit', 'Information Decoding Response'}      # what these boxes offer depends on other settings, so it is always photographed
 CALLS = {2: ['None', 'Online Alert'], 3: ['None', 'Ring', 'Online Alert']}      # Call Alert of a contact: a group call has no Ring
@@ -19,11 +19,17 @@ def jobs(text):
         what, n, *one = line.split(); ids = [x['id'] for x in A.samples(what.split(','))]
         if not ids or one and one not in (['forward'], ['backward']): raise ValueError(line)
         for w in what.split(','):
-            if w not in A.GROUPS and 'asked4-' + w.removeprefix('asked4-') not in known: raise ValueError(w)
+            if w not in A.GROUPS and f'{NAME}-' + w.removeprefix(f'{NAME}-') not in known: raise ValueError(w)
         for i in range(int(n)):
-            for order in one or ('forward', 'backward'): out.append(dict(name=f'asked4-main-{"again" if one else "all"}-{len(out):02}-{i + 1}of{n}-{order}', ids=','.join(ids), part=f'{i}/{n}', order=order))
+            for order in one or ('forward', 'backward'): out.append(dict(name=f'{NAME}-main-{"again" if one else "all"}-{len(out):02}-{i + 1}of{n}-{order}', ids=','.join(ids), part=f'{i}/{n}', order=order))
     if not 0 < len(out) <= 250: raise ValueError(f'{len(out)} jobs')
     return out
+def moved_lines(rows, moves):
+    """the lines of an exported list, as bytes, with some of them on other lines. Only the number in front is written anew"""
+    number = lambda x: int(x.split(b',')[0].strip(b'"')); there = {number(x): x for x in rows}; go = {n: to for n, to in moves}
+    if len(there) != len(rows) or not set(go) <= set(there): raise ValueError('a line that is to be moved is not in the export')
+    def on(x, n): old = x.split(b',')[0]; return old.replace(str(number(x)).encode(), str(n).encode()) + x[len(old):]
+    out = {n: x for n, x in there.items() if n not in go}; out.update({k: on(there[n], k) for n, to in go.items() for k in to}); return [out[n] for n in sorted(out)]
 def make(argv):
     M = importlib.import_module('anytone-rdt-d578uv-make'); C, F, W = M.C, M.F, M.W; until = C.until
     def stack(ps): return F.Picture(ps[0].w, sum(p.h for p in ps), b''.join(p.rgb for p in ps))
@@ -140,6 +146,11 @@ def make(argv):
             """exports the codeplug, takes these lines out of one of its lists and imports that list again"""
             d = f'{s.tmp}\\out{s.n}'; q = f'{s.tmp}\\in{s.n}'; s.n += 1; s.c.exports(d); os.makedirs(q); lines = open(f'{d}\\{kind}.CSV', 'rb').read().split(b'\r\n'); left = [x for i, x in enumerate(lines) if not i or x.split(b',')[0].strip(b'"').decode() not in map(str, gone)]
             open(f'{q}\\{kind}.CSV', 'wb').write(b'\r\n'.join(left)); open(q + '\\all.LST', 'w', encoding='cp1252', newline='').write(f'1\r\n{G.FILES.index(kind)},"{kind}.CSV"\r\n'); return dict(lines=[len([x for x in v if x]) - 1 for v in (lines, left)], said=s.c.imports(q + '\\all.LST'))
+        def do_lines(s, kind, moves):
+            """exports the codeplug and imports one of its lists again with records on other lines: each line that is named goes to the lines behind it, or to none, and whatever else stands there is overwritten. All other lines are written as they were exported"""
+            d = f'{s.tmp}\\out{s.n}'; q = f'{s.tmp}\\in{s.n}'; s.n += 1; s.c.exports(d); os.makedirs(q); head, *rest = [x for x in open(f'{d}\\{kind}.CSV', 'rb').read().split(b'\r\n') if x]; new = moved_lines(rest, moves)
+            open(f'{q}\\{kind}.CSV', 'wb').write(b'\r\n'.join([head, *new]) + b'\r\n'); open(q + '\\all.LST', 'w', encoding='cp1252', newline='').write(f'1\r\n{G.FILES.index(kind)},"{kind}.CSV"\r\n'); return dict(lines=[len(rest), len(new)], said=s.c.imports(q + '\\all.LST'))
+        def do_once_more(s): s.then.append(None); return {}
         def do_then(s, window, tab, row, more=None): s.then.append((window, tab, row, more or {})); return {}
         # after the finished file was opened again
         def took(s, what, *a):
@@ -147,12 +158,13 @@ def make(argv):
             if what == 'open': s.looks, s.grids, s.tables, s.friends = [], {}, [], None; s.steps_trail = s.c.trail; s.c.trail = []; s.look(); s.look_trail = list(s.c.trail)      # sample() says so right after it has opened the file again, before it saves it again and exports it
         def fields(s, w, window, tab, row):
             """the pictures of the fields that are chosen from another list, without a key or click: they are read as text later"""
-            labels = {**M.SHOWN, 'alarm': ['Analog Emergency ID', 'Analog Emergency Channel', 'Digital Emergency Channel'], 'Auto repeater': ['Roaming Zone', 'Auto Repeater(UHF)', 'Auto Repeater(VHF)'], 'AM/FM': ['AM/FM Function', 'FM Work Channel', 'AM Work Channel'], 'contact': [], 'channel': ['Contact', 'Radio ID', 'Scan List', 'Receive Group List']}.get(tab or window, [])
+            labels = {**M.SHOWN, 'alarm': ['Analog Emergency ID', 'Analog Emergency Channel', 'Digital Emergency Channel'], 'Auto repeater': ['Roaming Zone', 'Auto Repeater(UHF)', 'Auto Repeater(VHF)'], 'AM/FM': ['AM/FM Function', 'FM Work Channel', 'AM Work Channel'], 'aprs': [f'Report Channel {i}' for i in range(1, 9)], 'gpsroam': ['Zone'], 'contact': [], 'channel': ['Contact', 'Radio ID', 'Scan List', 'Receive Group List']}.get(tab or window, [])
             for l in labels:
                 f = M.CONTACT if l == 'Contact' else s.c.field(w, tab or window, l); s.seen.append([window, tab, row, l, f and f[0], F.word(s.c.crop(w, f)) if f else None])
         def look(s):
-            for window, tab, row, more in s.then:
-                c = s.c; id = s.now; grid = tab if tab in M.GRIDS else None; w = c.open(window, row); s.first(id, w, window, '', row, None, 'opened')
+            for x in s.then:
+                if x is None: s.fresh(); s.c.load(f'{s.out}\\samples\\{s.now}.rdt'); s.c.trail.append(['', 0, 'the file opened once more']); continue
+                window, tab, row, more = x; c = s.c; id = s.now; grid = tab if tab in M.GRIDS else None; w = c.open(window, row); s.first(id, w, window, '', row, None, 'opened')
                 if grid:
                     g = M.GRIDS[grid]; last = more.get('last', g['shows'])
                     if g['tab']: c.at(w, *g['tab']); time.sleep(0.3); s.first(id, w, window, grid, row, None, 'tab')
@@ -181,9 +193,10 @@ def make(argv):
     try: M.main()
     finally:
         sys.argv = old; t = argv[3] + '\\table\\'
-        if os.path.exists(t + 'wanted3.tsv'): os.replace(t + 'wanted3.tsv', t + 'asked4.tsv')
-def compare(argv): Q = importlib.import_module('anytone-rdt-d578uv-compare'); Q.FILE = {'asked4': 'asked4'}; sys.argv = argv; Q.main()
-if __name__ == '__main__':
+        if os.path.exists(t + 'wanted3.tsv'): os.replace(t + 'wanted3.tsv', t + f'{NAME}.tsv')
+def compare(argv): Q = importlib.import_module('anytone-rdt-d578uv-compare'); Q.FILE = {NAME: NAME}; sys.argv = argv; Q.main()
+def main():
     what, *rest = sys.argv[1:]
     if what == 'jobs': print('matrix=' + json.dumps(dict(include=jobs(open(rest[0], encoding='utf-8').read()))))
     else: {'make': make, 'compare': compare}[what]([sys.argv[0], *rest])
+if __name__ == '__main__': main()

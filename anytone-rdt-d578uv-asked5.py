@@ -1,0 +1,230 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 The RadioFoundry Authors
+"""The open samples `asked5-*`, the fifth list of samples that were asked for: what a window shows if a box names a line of another list and there is no record on that line any more, and a few more questions about windows.
+Here is only what they are: anytone-rdt-d578uv-asked5-make.py makes them. `asked5-1-a1` is sample a1 of number 1 of that list, `asked5-11-3a` the first one of rule 3 of number 11. Every sample has a seed, names and numbers of its own.
+The steps are those of anytone-rdt-d578uv-asked4.py, and two more: `lines`, a list that is exported and imported again with records on other lines, [line, [the lines where it is afterwards]]; and `once-more`, between the windows that are looked at: the CPS is started anew and the same file is opened a second time.
+More samples can be added as another function of GROUPS."""
+import importlib, os, random, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); B = importlib.import_module('anytone-rdt-d578uv-asked4'); S, G, K = B.S, B.G, B.K
+CONTACT, CHANNEL, DIGITAL, ANALOG, MIXED_A, MIXED_D, BOTH, AGAIN = B.CONTACT, B.CHANNEL, B.DIGITAL, B.ANALOG, B.MIXED_A, B.MIXED_D, B.BOTH, B.AGAIN; at, put, option, rows, keys, item, then, bring, named, call, texts, OF = B.at, B.put, B.option, B.rows, B.keys, B.item, B.then, B.bring, B.named, B.call, B.texts, B.OF
+ONCE_MORE = ['once-more']
+NODES = {'Channel': CHANNEL, 'ContactTalkGroups': CONTACT, 'Zone': 'Zone', 'ScanList': 'Scan List', 'ReceiveGroupCallList': 'Receive Group Call List', 'RoamingZone': 'Roaming Zone', 'RoamingChannel': 'Roaming Channel', 'RadioIDList': 'Radio ID List', 'FM': 'FM', 'AMAir': 'AM Air', 'PrefabricatedSMS': 'Prefabricated SMS'}      # the lists of the main window whose lines have keys: copy, cut, paste and delete
+NAME = {'ContactTalkGroups': 2, 'RadioIDList': 2, 'RoamingChannel': 5, 'AMAir': 3}      # the column with the name, if it isn't the second one
+def lines(kind, *moves): return ['lines', kind, [[n, list(to)] for n, to in moves]]
+class List(B.List):
+    """the same, and what `lines`, a paste over another record and a delete of a far line do"""
+    def __init__(s, kind, names): super().__init__(NODES.get(kind), names); s.kind = kind
+    def put(s, *moves): s.do(lines(s.kind, *moves)); s.at = moved(s.at, moves)
+    def over(s, a, b): s.do(keys(s.node, a, 'ctrl', 'c'), keys(s.node, b, 'ctrl', 'v')); s.at[b] = s.at[a]
+def moved(there, moves):
+    """which record is on which line after that"""
+    go = dict((n, to) for n, to in moves); new = {k: t for n, t in there.items() for k in go.get(n, ())}; return {**{n: t for n, t in there.items() if n not in go}, **new}
+class Made(B.Made):
+    """the made-up records of one sample. Names end in a vowel and a consonant that only this sample has; those of asked4 end in a vowel"""
+    def __init__(s, id): super().__init__(id); s.x = id.split('-', 2)[2]; s.r = random.Random(f'D578UV asked5, {id}')
+    def name(s, n=4):
+        own = ORDER.index(s.id[7:]); end = 'AEIOU'[own // 20] + 'BCDFGHJKLMNPQRSTVWXZ'[own % 20]
+        while True:
+            t = ''.join(s.r.choice('BDFGKLMNPRSTVZ') + s.r.choice('AEIOU') for _ in range(n - (n > 2))) + end * (n > 2)
+            if t not in s.used: s.used.add(t); return t
+    def apart(s, n, most, first=3, empty=2):
+        """n lines with at least two empty ones between them; the lowest isn't line 1"""
+        room = most - first - (n - 1) * (empty + 1); cut = sorted(s.r.randint(0, room) for _ in range(n)); return [first + i * (empty + 1) + c for i, c in enumerate(cut)]
+    def fm(s, at_): return [[str(n), f'{k / 10:.3f}', s.r.choice(('Add', 'Del'))] for n, k in zip(at_, s.r.sample(range(881, 1079), len(at_)))]
+    def roam(s, at_): return [[str(n), s.mhz(), s.mhz(), str(s.r.randrange(16)), 'Slot1', s.name()] for n in at_]
+    def roamzone(s, line, q): return [str(line), s.name(), '|'.join(v[5] for v in q)]
+# ---- number 1: a chosen line is empty, for every box. Also rule 3 of number 11: another record is on it
+ORDERED = ('ScanList', 'Zone', 'ReceiveGroupCallList', 'RoamingZone', 'RadioIDList', 'RoamingChannel', 'FM', 'AutoRepeaterOffsetFrequencys', 'DTMFEncode', '2ToneEncode', '5ToneEncode', 'AMAir')      # the lists with members before those that the members are in, so that each is exported while all its members are there
+class Big:
+    """a codeplug with records on seven lines of each list, and one of them, the target, that is chosen in every box. where: whether the target is the lowest line, the highest one or one between. second: whether this is the second sample of its pair. near: the line in front of the target has a record too"""
+    def __init__(s, m, where, second=False, near=False):
+        r = m.r; s.m, s.second = m, second; s.where, s.near = where, near; d = s.d = {}; s.t = {}
+        def place(kind, n, most):
+            """lines, and which of them is the target"""
+            q = m.apart(n, most); i = {'front': 0, 'behind': n - 1}.get(where, r.randrange(2, n - 1) if n > 3 else 1)
+            if near: q[i - 1] = q[i] - 1
+            s.t[kind] = q[i]; return q
+        q = place('Channel', 22, 78); t = [q.index(s.t['Channel'])]; t = {'front': [0, 1], 'behind': [21, 20]}.get(where) or m.until(lambda: r.sample(range(6, 16), 2), lambda v: abs(v[0] - v[1]) > 2)
+        if near: q = m.apart(22, 78); q[t[0] - 1], q[t[1] - 1] = q[t[0]] - 1, q[t[1]] - 1
+        kinds = [None] * 22; s.D, s.A = (q[i] for i in (t[::-1] if second else t)); fixed = {t[0]: 'DA'[second], t[1]: 'AD'[second]}
+        if near: fixed.update({i - 1: k for i, k in list(fixed.items())})      # the record that comes onto the line is of the same type, so that the box still offers it
+        left = list('D' * 11 + 'A' * 11); [left.remove(k) for k in fixed.values()]; r.shuffle(left); kinds = [fixed.get(i) or left.pop() for i in range(22)]
+        ch = d['Channel'] = [m.channel(n, **{'Channel Type': {'D': DIGITAL, 'A': ANALOG}[k], 'Color Code': r.randrange(15), **({'Busy Lock/TX Permit': 'Off'} if k == 'A' else {})}) for n, k in zip(q, kinds)]; by = {int(c[0]): c for c in ch}; s.digital, s.analog = ([n for n, k in zip(q, kinds) if k == w] for w in 'DA'); close = {n - 1 for n in (s.D, s.A)}
+        idle = {'D': [n for n in s.digital if n != s.D and n not in close], 'A': [n for n in s.analog if n != s.A and n not in close]}; own = r.sample(idle['D'], 2) + r.sample(idle['A'], 3); s.boxes = [by[n][1] for n in own]; spare = r.sample([n for n in q if n not in own + [s.D, s.A] and n not in close], 3)      # these are for the boxes of the window Channel. With three more they are the eight that nothing chooses
+        free = [n for n in q if n not in own + spare + [s.D, s.A]]; s.other = r.choice([n for n in free if n in s.digital]); members = lambda n, *must: (lambda v: v[:2] + list(must) + v[2:])(r.sample([k for k in free if k not in must], n - len(must)))      # the third one is the target
+        def named_list(kind, n, most, make): d[kind] = [make(k, k == s.t[kind]) for k in place(kind, n, most)]
+        def with_members(kind, make, five):
+            """the record whose third member is the target isn't the chosen one"""
+            q = place(kind, 7, 30); s.own = getattr(s, 'own', {}); s.own[kind] = r.choice([n for n in q if n != s.t[kind] and n != s.t[kind] - 1]); d[kind] = [make(n, five() if n == s.own[kind] else None) for n in q]
+        for kind, make, target in (('Zone', m.zone, s.D), ('ScanList', m.scan, s.A)): with_members(kind, lambda n, v: make(n, [by[k] for k in v or members(r.randint(3, 6))]), lambda: members(5, target))
+        kind_of = lambda n: 'Group Call'; c = place('ContactTalkGroups', 7, 32); rest = [n for n in c if n != s.t['ContactTalkGroups']]; one, all_ = r.sample(rest, 2); d['ContactTalkGroups'] = [m.contact(n, {one: 'Private Call', all_: 'All Call'}.get(n, 'Group Call')) for n in c]; tg = {int(v[0]): v for v in d['ContactTalkGroups']}; group = [n for n in rest if n not in (one, all_)]
+        with_members('ReceiveGroupCallList', lambda n, v: m.group(n, [tg[k] for k in v or r.sample(group, 3)]), lambda: group[:2] + [s.t['ContactTalkGroups']] + group[2:])
+        d['RoamingChannel'] = m.roam(place('RoamingChannel', 7, 32)); ro = {int(v[0]): v for v in d['RoamingChannel']}; rest_ = [n for n in ro if n != s.t['RoamingChannel']]
+        with_members('RoamingZone', lambda n, v: m.roamzone(n, [ro[k] for k in v or r.sample(rest_, 3)]), lambda: (lambda v: v[:2] + [s.t['RoamingChannel']] + v[2:])(r.sample(rest_, 4)))
+        named_list('RadioIDList', 7, 30, lambda n, _: [str(n), m.number(), m.name(), '']); d['FM'] = m.fm(place('FM', 7, 34)); d['PrefabricatedSMS'] = [[str(n), f'MESSAGE {m.name()}'] for n in place('PrefabricatedSMS', 7, 30)]; d['HotKey_State'] = [[str(n), f'STATE {m.name()}'] for n in place('HotKey_State', 3, 20)]
+        f = r.sample(range(3, 380), 7); d['AutoRepeaterOffsetFrequencys'] = [[str(n), f'{k / 40:.5f} MHz'] for n, k in zip(place('AutoRepeaterOffsetFrequencys', 7, 30), f)]
+        d['2ToneEncode'] = [[str(n), f'{r.randint(400, 900)}.0', f'{r.randint(901, 1900)}.0', m.name(3)] for n in place('2ToneEncode', 7, 23)]; d['5ToneEncode'] = [[str(n), ''.join(r.sample('123456789', 5)), 'ZVEI1', '70', m.name(3)] for n in place('5ToneEncode', 7, 34)]
+        s.dtmf = {n: f'{r.randint(100, 999)}{"ABCD"[n % 4]}{n}' for n in place('DTMFEncode', 5, 15)}; s.air = {n: (f'{r.randrange(4728, 5478) / 40:.5f}', m.name()) for n in place('AMAir', 7, 30)}; s.decode = {n: dict(first=f'{r.randint(400, 900)}.0', second=f'{r.randint(901, 1900)}.0', response=[r.randrange(3), 3], name=m.name(3)) for n in place('2tone-decode', 3, 12)}
+        s.aes = dict(zip(place('aes', 3, 14), sorted(r.sample(range(20, 60), 3), reverse=True))); s.arc4 = dict(zip(place('arc4', 3, 14), r.sample(range(1, 200), 3))); s.key = lambda n: ''.join(r.choice('0123456789ABCDEF') for _ in range(n))
+        names = {k: named(v, NAME.get(k, 1)) for k, v in d.items()}; names['AMAir'] = {n: v[1] for n, v in s.air.items()}; names['DTMFEncode'] = {n: str(n) for n in s.dtmf}; s.lists = {k: List(k, v) for k, v in names.items()}
+    def name(s, kind): return s.names[kind]
+    def rank(s, kind, line=None):
+        """the place of the target in a box that offers the records of this list in the order of their lines"""
+        q = sorted({'2tone-decode': s.decode, 'aes': s.aes, 'arc4': s.arc4}.get(kind) or s.lists[kind].at); return q.index(line or s.t[kind])
+    def pick(s, kind, first=0): return at(first + s.rank(kind), s.lists[kind].at[s.t[kind]] if kind in s.lists else None)
+    def codes(s, extend=True):
+        """what is filled in by hand: the lists that aren't imported, and those whose lines the import doesn't keep"""
+        out = [put('dtmf', 1, *[(f'M{n}', t) for n, t in s.dtmf.items()]), *[put('am', n, ('Frequency[MHz]', f), ('Name', t)) for n, (f, t) in s.air.items()], rows('2tone-decode', *s.decode.items())]
+        return out + ([*[put('aes', n, ('Encryption Id', str(k)), ('Encryption Key', s.key(64))) for n, k in s.aes.items()], *[put('arc4', n, ('No.', str(k)), ('Encryption ID', s.key(10))) for n, k in s.arc4.items()]] if extend else [])
+    def channels(s, extend=True):
+        """the boxes of the window Channel, on two digital and three analog channels: one signal at a time has its boxes"""
+        L = s.lists; line = L['Channel'].line; con = sorted(L['ContactTalkGroups'].at.values()); who = L['ContactTalkGroups'].at[s.t['ContactTalkGroups']]; scan = ('Scan List', s.pick('ScanList', 1)); common = [('Contact', {'contact': con.index(who), 'is': who}), ('Radio ID', s.pick('RadioIDList')), scan, ('Receive Group List', s.pick('ReceiveGroupCallList', 1))]; a, b, c, e, f = s.boxes
+        return [put('channel', line(a), *common, *([('Extend Encryption Type', 'AES'), ('AES Digital Encryption', s.pick('aes', 1))] if extend else [])), put('channel', line(b), *common, *([('Extend Encryption Type', 'ARC4'), ('ARC4 Encryption Code', s.pick('arc4', 1))] if extend else [])),
+            put('channel', line(c), scan, ('Optional Signal', 'DTMF'), ('DTMF ID', s.pick('DTMFEncode'))), put('channel', line(e), ('Optional Signal', '2Tone'), ('2Tone ID', s.pick('2ToneEncode')), ('2TONE Decode', s.pick('2tone-decode'))), put('channel', line(f), ('Optional Signal', '5Tone'), ('5Tone ID', s.pick('5ToneEncode')), ('R5toneBot', s.pick('5ToneEncode')), ('R5ToneEot', s.pick('5ToneEncode')))]
+    def settings(s):
+        """every box of the windows that the CPS has once, chosen by hand"""
+        L = s.lists; ch = L['Channel'].at; z = s.pick('Zone'); own = next(q for q in s.d['Zone'] if int(q[0]) == s.t['Zone'])[2].split('|'); second = at(2, own[1]); FM, AM = [('AM/FM Function', 'FM'), ('FM VFO/MEM', at(0, 'MEM')), ('FM Work Channel', s.pick('FM'))], [('AM/FM Function', 'AM(A)'), ('AM VFO/MEM', at(0, 'MEM')), ('AM Work Channel', s.pick('AMAir'))]
+        report = lambda n: at(1 + s.digital.index(n), ch[n]); eni = '5Tone' if s.second else 'DTMF'; away = next(n for n in s.lists['Zone'].at if n != s.t['Zone'])
+        return [option('Work Mode', ('Display mode', 'Frequency'), ('MEM Zone(A)', z), ('MEM Zone(B)', z)), option('Other', ('Priority Zone A', z), ('Priority Zone B', z)), option('Power-on', ('Default Startup Channel', 'On'), ('Startup Zone A', z), ('Startup Channel A', second), ('Startup Zone B', z), ('Startup Channel B', second)),
+            option('Auto repeater', ('Roaming Zone', s.pick('RoamingZone')), ('Auto Repeater(UHF)', s.pick('AutoRepeaterOffsetFrequencys', 1)), ('Auto Repeater(VHF)', s.pick('AutoRepeaterOffsetFrequencys', 1))), option('AM/FM', *(FM + AM if s.second else AM + FM)), put('aprs', 1, *[(f'Report Channel {i}', report(s.D if i < 7 else s.other)) for i in range(1, 9)]),
+            put('alarm', 1, ('Analog Emergency Alarm', 'Both'), ('Analog ENI Type Select', eni), ('Analog Emergency ID', s.pick(eni + 'Encode')), ('Analog Emergency ENI Send Select', 'Assigned Channel'), ('Analog Emergency Channel', at(s.analog.index(s.A), ch[s.A])), ('Digital Emergency ENI Send Select', 'Assigned Channel'), ('Digital Emergency Channel', at(s.digital.index(s.D), ch[s.D]))),
+            *[put('gpsroam', n, ('OnOff', 'On'), ('Zone', z if n != 2 else at(s.rank('Zone', away), L['Zone'].at[away])), ('Radius', str(700 * n + 11))) for n in (1, 2, 3)]]
+    def fill(s, extend=True): return [bring(**s.d), *([option('Other', ('Encryption Type', 'Extend Encryption'))] if extend else []), *s.codes(extend)]
+    def edits(s, how, kinds=None):
+        """the target's line of each list becomes empty, or gets another record. down, up: it goes one line further; insert: so do all records behind it; gone: it isn't there any more; far: it is cut and pasted on a far line; over, swap: another record is there afterwards; all: the list is emptied, the target first"""
+        out = []; kinds = kinds or [*ORDERED, 'tables', 'ContactTalkGroups', 'Channel']; step = {'up': -1}.get(how, 1)
+        for kind in kinds:
+            if kind == 'tables': out += s.tables(how); continue
+            L = s.lists[kind]; L.steps = []; hand = L.node is not None; by_menu = kind in ('Channel', 'ContactTalkGroups')
+            for t in ([s.D, s.A] if kind == 'Channel' and how != 'insert' else [s.t[kind]] if kind != 'Channel' else [min(s.D, s.A)]):
+                front = min(L.at, default=0); idle = next((n for n in sorted(L.at) if n not in (t, t - 1, s.D, s.A) and (kind != 'ContactTalkGroups' or s.kind(n) == 'Group Call')), None)
+                if how == 'insert' and by_menu: L.insert(L.at[idle], front + 1)
+                elif how in ('down', 'up') and by_menu: L.down(t) if how == 'down' else L.up(t)
+                elif how == 'swap' and by_menu: L.down(t - 1)
+                elif how == 'gone': None if t == s.A and kind == 'Channel' else L.put(*((n, []) for n in ((s.D, s.A) if kind == 'Channel' else (t,))))
+                elif how == 'all' and hand:
+                    for n in [t] + sorted((n for n in L.at if n != t), key=lambda n: (kind == 'ContactTalkGroups' and s.kind(n) == 'Group Call', n)) if t in L.at else []: L.delete(L.at[n])
+                elif how == 'all': L.put(*((n, []) for n in sorted(L.at)))
+                elif how == 'far' and kind == 'RadioIDList': L.do(keys(L.node, t, 'ctrl', 'x')); L.at.pop(t)      # a cut line can't be pasted there
+                elif how == 'far' and hand: L.move(L.at[t], max(L.at) + 5)
+                elif how == 'far': L.put((t, [max(L.at) + (1 if kind in ('DTMFEncode', '2ToneEncode') else 5)]))
+                elif how == 'over' and hand and kind != 'RadioIDList' or how == 'swap' and kind in ('Zone', 'ScanList', 'AMAir'): L.over(t - 1 if how == 'swap' else idle, t)      # a scan list with priority channels isn't imported, and an imported zone loses its B Channel
+                elif how == 'over': L.put((idle, [idle, t]))
+                elif how == 'swap': L.put((t - 1, [t]), (t, [t - 1]))
+                elif kind == 'AMAir': L.move(L.at[t], t + step)      # the import doesn't keep its lines
+                elif how == 'insert': L.put(*((n, [n + 1]) for n in sorted(L.at) if n >= t))
+                else: L.put((t, [t + step]))
+            out += L.steps
+        return out
+    def kind(s, line): return next(c[3] for c in s.d['ContactTalkGroups'] if int(c[0]) == line)
+    def tables(s, how):
+        """the same for the tab Decode of 2Tone and for the two lists of codes, whose windows are filled in again"""
+        t = s.t['2tone-decode']; bare = dict(first='', second='', name=''); step = {'up': -1, 'far': 4}.get(how, 1); out = []; full = s.decode[t]
+        if how == 'all': out.append(rows('2tone-decode', *[(n, bare) for n in s.decode]))
+        elif how in ('over', 'swap'): out.append(rows('2tone-decode', (t, next(v for n, v in s.decode.items() if n != t))))
+        else: out.append(rows('2tone-decode', *sorted([(t, bare)] + ([(t + step, full)] if how != 'gone' else []), key=lambda q: q[0])))
+        off = {'first': 'Off'}; new = s.m.r.sample(range(2, 9), 2)
+        for (kind, label, key, size), box, no in zip((('aes', 'Encryption Id', 'Encryption Key', 64), ('arc4', 'No.', 'Encryption ID', 10)), (s.aes, s.arc4), new):
+            t = s.t[kind]; out += [put(kind, n, (label, off)) for n in ([t] + [n for n in box if n != t] if how == 'all' else [t])]
+            if how not in ('all', 'gone'): out.append(put(kind, t if how in ('over', 'swap') else t + step, (label, str(no)), (key, s.key(size))))
+        return out
+    def looks(s, more=()):
+        """every window of the list, and all of them once more in the opposite order, after the file was opened a second time"""
+        L = s.lists; tabs = ['AM/FM', 'Work Mode', 'Other', 'Power-on', 'Auto repeater']; tabs = [tabs[1], tabs[0], *tabs[2:]] if s.second else tabs; line = lambda kind, n: next((k for k, t in L[kind].at.items() if t == s.first[kind][n]), n)
+        out = [*[then('optional', tab=t) for t in tabs], then('aprs'), then('alarm'), *[then('gpsroam', n) for n in (1, 2, 3)], *[then('channel', next((k for k, t in L['Channel'].at.items() if t == n), s.was[n])) for n in s.boxes], *[then(w, line(kind, s.own[kind])) for w, kind in (('zone', 'Zone'), ('scan', 'ScanList'), ('group', 'ReceiveGroupCallList'), ('roamzone', 'RoamingZone'))], *more]
+        return out + [ONCE_MORE] + out[::-1]
+    def remember(s): s.first = {k: dict(v.at) for k, v in s.lists.items()}; s.was = {t: n for n, t in s.lists['Channel'].at.items()}
+def empty_lines(m):
+    x = m.x; rest = [k for k in (*ORDERED, 'tables', 'ContactTalkGroups')]
+    if x[0] == 'a':                                           # nothing is chosen: the boxes have line 1 by themselves. In a3 the four settings that a box needs are made in the new codeplug, before the lists come
+        b = Big(m, 'front', x == 'a2'); b.remember(); more = x == 'a3'; start = [option('Work Mode', ('Display mode', 'Frequency')), option('Power-on', ('Default Startup Channel', 'On')), option('AM/FM', ('AM/FM Function', 'FM')), option('Other', ('Encryption Type', 'Extend Encryption')), put('alarm', 1, ('Analog Emergency Alarm', 'Both'), ('Analog ENI Type Select', 'DTMF'))] if more else []
+        return [*start, bring(**b.d), *b.codes(more), *b.channels(more), AGAIN, *b.edits('down', ['ScanList', 'ReceiveGroupCallList', 'RadioIDList', 'RoamingChannel', 'DTMFEncode', '2ToneEncode', '5ToneEncode', *(['tables'] if more else []), 'ContactTalkGroups', 'Channel']), *b.looks()]
+    if x == 'd1':
+        ch = m.channels(m.apart(6, 30), (DIGITAL,)) + [m.channel(40 + 3 * i, **{'Channel Type': ANALOG, 'Optional Signal': t, 'Busy Lock/TX Permit': 'Off'}) for i, t in enumerate(('DTMF', '2Tone', '5Tone'))]; out = [then('optional', tab=t) for t in ('AM/FM', 'Work Mode', 'Other', 'Power-on', 'Auto repeater')] + [then('aprs'), then('alarm'), *[then('gpsroam', n) for n in (1, 2, 3)], *[then('channel', int(c[0])) for c in ch[:2] + ch[6:]]]
+        return [*[keys(n, 1, 'delete') for n in ('Zone', 'Roaming Zone', 'Roaming Channel', 'FM', 'AM Air', 'Radio ID List', CONTACT)], bring(Channel=ch), *out, ONCE_MORE, *out[::-1]]
+    b = Big(m, {'b': 'between', 'c': 'behind', 'd': 'between', 'e': 'between'}[x[0]], x[1] == '2'); b.remember(); how, kinds = {'b1': ('insert', None), 'b2': ('down', None), 'c1': ('up', None), 'c2-1': ('gone', ['Channel']), 'c2-2': ('gone', rest), 'd2-1': ('all', ['Channel']), 'd2-2': ('all', rest), 'e1-1': ('gone', ['Channel']), 'e1-2': ('gone', rest), 'e2': ('far', None)}[x]
+    return [*b.fill(), *b.channels(), *b.settings(), AGAIN, *b.edits(how, kinds), *b.looks()]
+def taken_lines(m, x):
+    """rule 3 of number 11: another record is on the chosen line. Also the hot keys, and a zone and a scan list whose channels are chosen"""
+    b = Big(m, 'between', x == '3b', near=x == '3b'); b.remember(); L = b.lists; con = sorted(L['ContactTalkGroups'].at.values()); who = L['ContactTalkGroups'].at[b.t['ContactTalkGroups']]; text = lambda kind: (b.rank(kind), L[kind].at[b.t[kind]])
+    table = rows('keys', (3, call(con, who, 'Group Call')), (8, call(con, who, 'Hot Text', text('PrefabricatedSMS'))), (14, call(con, who, 'State Information', text('HotKey_State'))), (20, call(con, who, 'Call Tip')))
+    pair = [put('zone', b.own['Zone'], ('A Channel', at(2, L['Channel'].at[b.D])), ('B Channel', at(2, L['Channel'].at[b.D]))), put('scan', b.own['ScanList'], ('Priority Channel Select', BOTH), ('Priority Channel 1', at(4, L['Channel'].at[b.A])), ('Priority Channel 2', at(4, L['Channel'].at[b.A])))]
+    n = b.t['HotKey_State']; state = rows('state', (n, dict(text=f'STATE {m.name()}'))); return [*b.fill(), *b.channels(), *b.settings(), table, *pair, AGAIN, *b.edits('over' if x == '3a' else 'swap', [*ORDERED, 'PrefabricatedSMS', 'tables', 'ContactTalkGroups', 'Channel']), state, *b.looks([then('hotkey', tab='keys')])]
+def many_zones(m, x):
+    """rule 4: forty zones and forty roaming zones"""
+    r = m.r; ch = m.channels(m.apart(14, 50)); ro = m.roam(m.apart(12, 44)); z = [m.zone(n, r.sample(ch, 3)) for n in m.apart(40, 122)]; q = [m.roamzone(n, r.sample(ro, 3)) for n in m.apart(40, 122)]; i, j = r.sample(range(8, 32), 2); Z, Q = at(i, z[i][1]), at(j, q[j][1]); second = at(2, z[i][2].split('|')[1]); out = []
+    for kind, d, k in (('Zone', z, i), ('RoamingZone', q, j)): n = int(d[k][0]); L = List(kind, named(d)); L.put(*((v, [v + 1]) for v in sorted(L.at) if v >= n)) if x == '4a' else L.put((n, [n + 1])); out += L.steps
+    looks = [then('optional', tab=t) for t in ('Power-on', 'Other', 'Work Mode', 'Auto repeater')] + [then('gpsroam', 1)]; looks = looks if x == '4a' else looks[1:4] + looks[:1] + looks[4:]
+    return [bring(Channel=ch, RoamingChannel=ro, Zone=z, RoamingZone=q), option('Work Mode', ('Display mode', 'Frequency'), ('MEM Zone(A)', Z), ('MEM Zone(B)', Z)), option('Other', ('Priority Zone A', Z), ('Priority Zone B', Z)), option('Power-on', ('Default Startup Channel', 'On'), ('Startup Zone A', Z), ('Startup Channel A', second), ('Startup Zone B', Z), ('Startup Channel B', second)), option('Auto repeater', ('Roaming Zone', Q)),
+        put('gpsroam', 1, ('OnOff', 'On'), ('Zone', Z), ('Radius', '4321')), AGAIN, *out, *looks, ONCE_MORE, *looks[::-1]]
+# ---- number 4 and rules 1 and 2 of number 11: hot keys whose contact isn't on its line any more
+def lost_contacts(m):
+    x = m.x; r = m.r; at_ = m.apart(14, 46, first=2); turn = ('Private Call', 'Group Call', 'All Call'); con = [m.contact(n, turn[i % 3]) for i, n in enumerate(at_)]; who = named(con, 2); pick = sorted(who.values()); kind = {c[2]: c[3] for c in con}; t = texts(m); L = List('ContactTalkGroups', who); first = {'c': 0, 'd': 5}.get(x, 4); nine = [who[n] for n in at_[first:first + 9]]; stay = [n for n in who.values() if n not in nine]
+    if x == 'e': e = nine[0]                                  # its line stays: the other eight are behind the line that is inserted
+    types = ['Group Call', 'Person Call', 'All Call'] * 3; own = {k: r.sample([n for n in nine if kind[n] == OF[k]], 3) for k in OF}
+    if x == 'e': k = next(k for k in OF if OF[k] == kind[e]); own[k].remove(e); own[k].insert(0, e); types = [k] + [q for q in OF if q != k]; types *= 3
+    chosen = [own[k][i // 3] for i, k in enumerate(types)]; near = {k: [n for n in (stay if x in 'cd' else stay[:4]) if kind[n] == OF[k]] for k in OF}; fixed = [near[k][i % len(near[k])] for i in range(2) for k in OF]; sms, state = r.sample(range(2, 7), 2), r.sample(range(2, 7), 2); word = lambda kind, i: (i, t[kind][i][1])
+    table = [call(pick, n, k) for n, k in zip(chosen, types)] + [call(pick, r.choice(near[k]), k) for k in OF] + [call(pick, n, k) for n, k in zip(fixed, [*OF] * 2)]; away = r.sample(chosen, 4); table += [call(pick, away[0], 'Off'), call(pick, away[1], 'Hot Text', word('PrefabricatedSMS', sms[0])), call(pick, away[2], 'Call Tip'), call(pick, away[3], 'State Information', word('HotKey_State', state[0]))]
+    table += [call(pick, fixed[0], 'Hot Text', word('PrefabricatedSMS', sms[1])), call(pick, fixed[1], 'State Information', word('HotKey_State', state[1]))]; idle = stay[0]; line = lambda n: L.line(n); old = {n: line(n) for n in nine}
+    if x in 'aef': L.insert(idle, line(nine[1] if x == 'e' else nine[0]) - 1)
+    elif x == 'd': [L.up(line(n)) for n in nine]
+    else: [L.down(line(n)) for n in nine[::-1]]
+    if x == 'f':
+        for i in (0, 3, 6): other = next(n for n in stay if kind[n] != kind[chosen[i]] and kind[n] != 'All Call'); L.over(line(other), old[chosen[i]])
+    free = lambda kind, n: next(k for k in range(n + 1, 40) if str(k) not in [q[0] for q in t[kind]]); a, b = (int(t[kind][i][0]) for kind, i in (('PrefabricatedSMS', sms[1]), ('HotKey_State', state[1]))); look = [then('hotkey', tab='keys'), then('hotkey', tab='state')]
+    return [bring(ContactTalkGroups=con, **t), rows('keys', *[(i, c) for i, c in enumerate(table, 1)]), rows('keys', *[(i, dict(object={'contact': 0, 'is': 'Off'})) for i in (10, 11, 12)]), AGAIN, *L.steps, lines('PrefabricatedSMS', (a, [free('PrefabricatedSMS', a)])), rows('state', (b, dict(text='')), (free('HotKey_State', b), dict(text=t['HotKey_State'][state[1]][1]))), *look, ONCE_MORE, *look[::-1]]
+def two_keys(m, x):
+    """rule 1: only the keys 7 and 12 are used, and both contacts were made in the window"""
+    r = m.r; at_ = m.apart(2, 30, first=6); q = [(n, m.name(), k, m.number()) for n, k in zip(at_, r.sample(['Group Call', 'Private Call'], 2))]; pick = sorted(['Contact 1'] + [v[1] for v in q]); L = List('ContactTalkGroups', {1: 'Contact 1', **{v[0]: v[1] for v in q}}); say = {v: k for k, v in OF.items()}
+    if x == '1a': [L.down(n) for n in at_]
+    else: L.put(*((n, [n + d]) for n, d in zip(at_, (2, 1))))
+    return [*[put('contact', n, ('Call Type', k), ('Name', t), ('TG/DMR ID', no)) for n, t, k, no in q], rows('keys', *[(i, call(pick, t, say[k])) for i, (_, t, k, _) in zip((7, 12), q)]), AGAIN, *L.steps, then('hotkey', tab='keys')]
+def first_key(m, x):
+    """rule 2: what the export has behind Call Object"""
+    r = m.r; at_ = m.apart(8, 38); kinds = ['Group Call', 'Private Call'] * 4; con = [m.contact(n, k) for n, k in zip(at_, kinds)]; who = named(con, 2); pick = sorted(who.values()); say = {v: k for k, v in OF.items()}; kind = {c[2]: c[3] for c in con}; L = List('ContactTalkGroups', who); names = r.sample(sorted(who.values()), 7); where = [1] + sorted(r.sample(range(2, 25), 6)); table = [(n, call(pick, t, say[kind[t]])) for n, t in zip(where, names)]; more = []
+    if x == '2a': L.down(L.line(names[0]))
+    elif x == '2b': [L.down(L.line(t)) for t in names[1:]]
+    else: more = [rows('quick', (3, dict(type=[2, 4], id=at(1))))]; table[0] = (1, dict(mode=[0, 2], call=[1, 3], object=at(1, 'the quick call on line 3'))); [L.down(L.line(t)) for t in names[1:4]]
+    lists = {'2ToneEncode': [[str(n), f'{600 + 7 * n}.0', f'{1200 + 11 * n}.0', m.name(3)] for n in (1, 2)]} if x == '2d' else {}
+    return [bring(ContactTalkGroups=con, **lists), *more, rows('keys', *table), AGAIN, *L.steps, then('hotkey', tab='keys')]
+# ---- numbers 5 and 6: zones and scan lists whose chosen channels are on empty lines
+def chosen_members(m):
+    x = m.x; r = m.r; edge = {'c': 0, 'd': 19}.get(x)
+    def draw():
+        """six times five of twenty channels, and which of them are chosen: one in the first three, two in the others"""
+        z = [sorted(r.sample(range(20), 5)) for _ in range(6)]; [r.shuffle(z[k]) for k in (1, 4)]; a = [r.choice(q) for q in z]; b = a[:3] + [r.choice(q) for q in z[3:]]
+        if edge is not None: a[0] = b[0] = a[3] = edge
+        return z, a, b
+    def fits(q): z, a, b = q; ends = {0, 1, 18, 19}; some = [n for n in a[:3] + a[3:] + b[3:] if n != edge]; return all(i in v and j in v for v, i, j in zip(z, a, b)) and len(set(some)) == len(some) and not ends & set(some) and all(i != j for i, j in zip(a[3:], b[3:])) and all(z[k][0] != min(z[k]) for k in (1, 4))
+    z, a, b = m.until(draw, fits); at_ = m.apart(20, 66); ch = m.channels(at_, (DIGITAL, ANALOG)); who = named(ch); name = [c[1] for c in ch]; where, scan = m.lines(6, 26), m.lines(6, 26); L = List('Channel', who)
+    sets = [put('zone', n, ('A Channel', at(q.index(i), name[i])), ('B Channel', at(q.index(j), name[j]))) for n, q, i, j in zip(where, z, a, b)] + [put('scan', n, ('Priority Channel Select', BOTH), ('Priority Channel 1', at(2 + q.index(i), name[i])), ('Priority Channel 2', at(2 + q.index(j), name[j]))) for n, q, i, j in zip(scan, z, a, b)]
+    gone = sorted(set(a + b)); L.insert(name[1], at_[0] + 1); [L.down(L.line(name[i]) - 1) for i in gone]; turn = -1 if x in 'bd' else 1; Z, Y = [then('zone', n) for n in where][::turn], [then('scan', n) for n in scan][::turn]
+    return [bring(Channel=ch, Zone=[m.zone(n, [ch[k] for k in q]) for n, q in zip(where, z)], ScanList=[m.scan(n, [ch[k] for k in q]) for n, q in zip(scan, z)]), *sets, AGAIN, *L.steps, *Z, *Y, ONCE_MORE, *Y, *Z]
+# ---- number 7: settings of a channel that didn't come together yet, and rule 6
+def boxes_together(m, x):
+    r = m.r; combos = [(k, v, s) for k in K.CHOICES['channel']['Channel Type'] for v in ('Off', 'On') for s in K.CHOICES['channel']['Optional Signal']]; r.shuffle(combos); where = m.lines(32, 40); tone, squelch = ('Off', '88.5', 'D023N'), K.CHOICES['channel']['Squelch Mode']; ch = []; count = {}
+    for n, (k, v, s) in zip(where, combos):
+        i = count[k, v] = count.get((k, v), -1) + 1; j = (i + 4 * (v == 'On') + (2 if x == '6b' else 0)); f = m.mhz(); ch.append(G.channel(n, m.name(), f, f if n % 2 else m.mhz(), **{'Channel Type': k, 'Reverse': v, 'Optional Signal': s, 'CTCSS/DCS Decode': tone[j % 3], 'CTCSS/DCS Encode': tone[(j + 1 + i // 3) % 3], 'Squelch Mode': squelch[(j + K.CHOICES['channel']['Channel Type'].index(k)) % 5], 'Band Width': ('12.5K', '25K')[j % 2], 'Busy Lock/TX Permit': 'Off' if k == ANALOG else 'Always'}))
+    codes = {'5ToneEncode': [[str(n), ''.join(r.sample('123456789', 5)), 'ZVEI1', '70', m.name(3)] for n in (1, 2)], '2ToneEncode': [[str(n), f'{500 + 31 * n}.0', f'{1000 + 17 * n}.0', m.name(3)] for n in (1, 2)]}
+    return [bring(Channel=ch, **codes), *[then('channel', n) for n in (where if x == '6a' else where[::-1])]]
+RULES = {'1': two_keys, '2': first_key, '3': taken_lines, '4': many_zones, '6': boxes_together}
+def rules(m): return RULES[m.x[0]](m, m.x)
+# ---- three gaps of the plan for a fourth set
+def gaps(m):
+    x = m.x; r = m.r
+    if x in 'ab':
+        n0 = r.randint(4, 6); block = list(range(n0, n0 + 14)); far = [block[-1] + 6, block[-1] + 12]; con = [m.contact(n, 'Private Call' if i % 4 == 2 else 'Group Call') for i, n in enumerate(block + far)]; who = named(con, 2); pick = sorted(who.values()); L = List('ContactTalkGroups', who); picks = [block[0], block[1], *r.sample(block[2:-2], 4), block[-2], block[-1], *far]; ch = m.channels(m.lines(12, 34)); used = r.sample([int(c[0]) for c in ch], 10)
+        sets = [put('channel', n, ('Contact', {'contact': pick.index(who[k]), 'is': who[k]})) for n, k in zip(used, picks)]; group = [c for c in con if c[3] == 'Group Call']; lists = [m.group(n, r.sample(group, 4)) for n in m.lines(3, 20)]
+        if x == 'a': L.insert(who[block[3]], block[0])
+        else: L.up(block[0]); L.down(block[-1]); L.down(far[0] - 1); L.up(far[1] + 1)
+        return [bring(Channel=ch, ContactTalkGroups=con, ReceiveGroupCallList=lists), *sets, AGAIN, *L.steps, *[then('channel', n) for n in used], *[then('group', int(q[0])) for q in lists]]
+    at_ = [n for q in m.apart(10, 46, empty=3) for n in (q, q + 1)]; kinds = [k for i in range(10) for k in [(DIGITAL, ANALOG)[i % 2]] * 2]; ch = [m.channel(n, **{'Channel Type': k, 'Color Code': r.randrange(15)}) for n, k in zip(at_, kinds)]; who = named(ch); by = {int(c[0]): c for c in ch}; L = List('Channel', who); digital, analog = [n for n, k in zip(at_, kinds) if k == DIGITAL], [n for n, k in zip(at_, kinds) if k == ANALOG]
+    d, a = digital[4], analog[5]; p = [at_[4], at_[7], at_[12], at_[15]]; members = [sorted({n, *([n + 1 - 2 * (i % 2)] if i < 2 else []), *r.sample([k for k in at_ if k not in (n, n + 1, n - 1)], 4)}) for i, n in enumerate(p)]; where = m.lines(4, 20)      # d and the first and third of p are the upper one of two, a and the others the lower one. In the first two scan lists the other one of the two is a member too
+    sets = [put('scan', n, ('Priority Channel Select', BOTH), ('Priority Channel 1', at(2 + q.index(k), who[k])), ('Priority Channel 2', at(2 + q.index(q[0] if q[0] != k else q[1]), who[q[0] if q[0] != k else q[1]]))) for n, q, k in zip(where, members, p)]
+    sets += [put('alarm', 1, ('Analog Emergency ENI Send Select', 'Assigned Channel'), ('Analog Emergency Channel', at(analog.index(a), who[a])), ('Digital Emergency ENI Send Select', 'Assigned Channel'), ('Digital Emergency Channel', at(digital.index(d), who[d]))), put('aprs', 1, ('Report Channel 1', at(1 + digital.index(d), who[d])), ('Report Channel 2', at(1 + digital.index(d) + 1, who[digital[5]])))]
+    [L.down(n) if n + 1 in who and at_.index(n) % 2 == 0 else L.up(n) for n in [d, a, *[k for k in p if k not in (d, d + 1, a, a - 1)]]]; looks = [then('alarm'), *[then('scan', n) for n in where], then('aprs')]; return [bring(Channel=ch, ScanList=[m.scan(n, [by[k] for k in q]) for n, q in zip(where, members)]), *sets, AGAIN, *L.steps, *looks, ONCE_MORE, *looks[::-1]]
+GROUPS = {'1': (empty_lines, 'a1 a2 a3 b1 b2 c1 c2-1 c2-2 d1 d2-1 d2-2 e1-1 e1-2 e2'), '4': (lost_contacts, 'a b c d e f'), '5': (chosen_members, 'a b c d'), '11': (rules, '1a 1b 2a 2b 2d 3a 3b 4a 4b 6a 6b'), 'gap': (gaps, 'a b c')}
+ORDER = [f'{g}-{x}' for g, (_, xs) in GROUPS.items() for x in xs.split()]      # new samples go behind the others, so that these keep their words
+def samples(only=None):
+    """all of them, or those of some groups or with some names"""
+    return [S.sample('asked5', k, 'new', *GROUPS[k.split('-')[0]][0](Made(f'asked5-{k}'))) for k in ORDER if only is None or k.split('-')[0] in only or k in only or f'asked5-{k}' in only]
