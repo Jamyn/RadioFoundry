@@ -5,6 +5,9 @@ Its contact came by import as a private call with the alert `Ring`, was made an 
 b the contact has no alert. c no line is deleted. d the line in front is deleted before the contact is made an All Call. e the All Call came by import, with the alert, and its window isn't opened. f the contact was entered by hand, with the alert, and made an All Call when its window was opened a second time.
 b and e have the steps of a in Contact/Talk Groups too, which is another list, b with a private call and e with a group call.
 In all of them the file is saved and opened again once more before it is finished, as in `late-edited-02`. Then the window of that contact is the first that is opened; after another start it is the last one.
+None of these six shows `Group Call`. What a leaves out of `late-edited-02` is an All Call in Contact/Talk Groups, and in b and e both lists have theirs on line 3; `late-edited-02` has them on line 3 and line 2. Older samples say that this matters, see OLDER in the test.
+So in g, h and i the two lists have their All Calls on other lines than each other. Nothing is deleted there, and no contact has an alert:
+g both by hand, digital contact 3 and contact 5. h digital contact 3 by hand, contacts 5 and 8 by import, with numbers of their own. i contact 5 by hand, digital contacts 3, 5 and 8 by import: 3 and 5 with numbers of their own, 8 with 16777215.
 More samples can be added to SAMPLES. They are made by anytone-rdt-d578uv-allcall-make.py."""
 import importlib, os, random, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); F = importlib.import_module('anytone-rdt-d578uv-asked4'); O = importlib.import_module('anytone-rdt-d578uv-asked5'); S, G, K = F.S, F.G, F.K
@@ -18,7 +21,13 @@ class Made(F.Made):
             t = ''.join(s.r.choice('BDFGKLMNPRSTVZ') + s.r.choice('AEIOU') for _ in range(n - 1)) + 'Y' + 'BCDFGHJKLM'[SAMPLES.index(s.x)]
             if t not in s.used: s.used.add(t); return t
 def texts(m, *more): return [('Name', m.name()), *more, ('City', m.name()), ('Repeater Number', f'QQ{m.r.randrange(10)}ZZ{m.r.choice("DEFGHK")}'), ('State/Prov', m.name()), ('Country', m.name()), ('Remarks', m.name())]
+def other_lines(x):
+    m = Made(x); ids = {'i': (3, 5, 8)}.get(x, ()); tgs = {'h': (5, 8)}.get(x, ()); people = [m.person(n, 'All Call' if n in ids else 'Private Call') for n in range(1, FILLED + 1)]; talk = [m.contact(n, 'All Call' if n in tgs else 'Group Call') for n in range(1, 13)]
+    if x == 'i': people[7][1] = '16777215'
+    steps = [bring(DigitalContactList=people, ContactTalkGroups=talk), *([put('digital', 3, *texts(m, ('Call Type', 'All Call')))] if x != 'i' else []), *([put('contact', 5, ('Name', m.name()), ('Call Type', 'All Call'))] if x != 'h' else [])]
+    looks = [then('digital', n) for n in ids or (3, 4)] + [then('contact', n) for n in tgs or (5, 3)]; return S.sample('allcall', x, 'new', *steps, AGAIN, *looks, ONCE_MORE, *looks[::-1])
 def sample(x):
+    if x in 'ghi': return other_lines(x)
     m = Made(x); own = {'b': ('Private Call', 'None'), 'e': ('All Call', 'Ring')}.get(x, ('Private Call', 'Ring')); at = FILLED + 1 if x == 'f' else 3; lists = {'DigitalContactList': [m.person(n, *(own if n == at else ())) for n in range(1, FILLED + 1)]}
     if x in 'be': lists['ContactTalkGroups'] = [m.contact(n, *({'b': ('Private Call', 'Ring'), 'e': ('Group Call', 'Online Alert')}[x] if n == 3 else ('Group Call',))) for n in range(1, 13)]
     hand = [] if x == 'e' else [put('digital', at, *texts(m, ('Call Type', 'All Call')))]; gone = [keys(PEOPLE, at - 1, 'delete')]
@@ -26,5 +35,5 @@ def sample(x):
     steps = [bring(**lists), *{'c': hand, 'd': gone + hand}.get(x, hand + gone)]; looks = [then('digital', n) for n in (at, 1, *([4] if at == 3 else []))]
     if x in 'be': steps += [put('contact', 3, ('Name', m.name()), ('Call Type', 'All Call')), keys(TALK, 2, 'delete')]; looks += [then('contact', 3), then('contact', 4)]
     return S.sample('allcall', x, 'new', *steps, AGAIN, *looks, ONCE_MORE, *looks[::-1])
-SAMPLES = 'abcdef'; GROUPS = {x: None for x in SAMPLES}
+SAMPLES = 'abcdefghi'; GROUPS = {x: None for x in SAMPLES}
 def samples(only=None): return [sample(x) for x in SAMPLES if only is None or x in only or f'allcall-{x}' in only]

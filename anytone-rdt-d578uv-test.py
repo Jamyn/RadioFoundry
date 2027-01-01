@@ -780,7 +780,7 @@ class Samples(unittest.TestCase):
         import pathlib, re
         A = importlib.import_module('anytone-rdt-d578uv-allcall'); R = importlib.import_module('anytone-rdt-d578uv-asked4-make'); P = s.S; xs = {x['id'][8:]: x for x in A.samples()}; s.assertEqual(list(xs.values()), A.samples()); s.assertEqual(list(xs), list(A.SAMPLES)); seen = {}
         def parts(q): return set(re.split(r'[| ]', q)) | {q} if isinstance(q, str) else set().union(*map(parts, q.values() if isinstance(q, dict) else q)) if isinstance(q, (dict, list, tuple)) else set()
-        held = parts([x['steps'] for k in ('held', 'held2', 'held3') for x in P.samples(k)]); four = parts([x['steps'] for n in ('asked4', 'asked5') for x in importlib.import_module(f'anytone-rdt-d578uv-{n}').samples()])
+        held = parts([x['steps'] for x in [*s.held, *s.fresh, *P.samples('held3')]]); four = parts([x['steps'] for n in ('asked4', 'asked5') for x in importlib.import_module(f'anytone-rdt-d578uv-{n}').samples()])
         def play(k, kind, window, node):
             """what was done to the contact in question: (how it began, its visits, when the line in front was deleted, its line)"""
             steps = xs[k]['steps']; rows = {int(r[0]): list(r) for r in steps[0][1].get(kind, [])}; s.assertEqual(list(rows), list(range(1, len(rows) + 1))); at = next(st[3] for st in steps if st[0] == 'then' and st[1] == window); began = tuple(rows[at][-2:]) if at in rows else None; calls = sum(r[-2] == 'All Call' for r in rows.values()); done = []
@@ -790,11 +790,16 @@ class Samples(unittest.TestCase):
             s.assertEqual(calls, 1); return began, done, at
         ring, none, call = ('Private Call', 'Ring'), ('Private Call', 'None'), ('All Call', None); want = dict(a=(ring, [call, 'deleted'], 3), b=(none, [call, 'deleted'], 3), c=(ring, [call], 3), d=(ring, ['deleted', call], 3), e=(('All Call', 'Ring'), ['deleted'], 3), f=(None, [ring, call, 'deleted'], 34))
         for k in want: s.assertEqual(play(k, 'DigitalContactList', 'digital', A.PEOPLE), want[k], k)
-        s.assertEqual([k for k in xs if 'ContactTalkGroups' in xs[k]['steps'][0][1]], ['b', 'e']); s.assertEqual([play(k, 'ContactTalkGroups', 'contact', A.TALK) for k in 'be'], [(ring, [call, 'deleted'], 3), (('Group Call', 'Online Alert'), [call, 'deleted'], 3)])
+        s.assertEqual([k for k in want if 'ContactTalkGroups' in xs[k]['steps'][0][1]], ['b', 'e']); s.assertEqual([play(k, 'ContactTalkGroups', 'contact', A.TALK) for k in 'be'], [(ring, [call, 'deleted'], 3), (('Group Call', 'Online Alert'), [call, 'deleted'], 3)])
+        OLDER = {'tick-01-d': (1, 3), 'random-18': (1, 2), 'random-20': (2, 3), 'random-17': (3, 3), 'random-23': (2, 2)}      # the lines of the All Calls by hand in Contact/Talk Groups and then in Digital Contact List. In the first three the second one came out as a group call, and in asked5-8-c, where it is 8 and 19
+        from_steps = lambda x: tuple(next(st[3] for st in x['steps'] if st[0] == 'window' and st[1] == w and ['Call Type', [2, 3]] in [list(v) for v in st[4]]) for w in ('contact', 'digital')); before = {x['id']: x for x in [*s.open, *s.held, *P.samples('tick')]}; s.assertEqual({k: from_steps(before[k]) for k in OLDER}, OLDER)
+        for k, by_hand, calls in (('g', {'digital': [3], 'contact': [5]}, ({}, {})), ('h', {'digital': [3], 'contact': []}, ({}, {5: 0, 8: 0})), ('i', {'digital': [], 'contact': [5]}, ({3: 0, 5: 0, 8: 1}, {}))):
+            steps = xs[k]['steps']; d = steps[0][1]; s.assertEqual({w: [st[3] for st in steps if st[0] == 'set' and st[1] == w and dict(st[4])['Call Type'] == 'All Call'] for w in by_hand}, by_hand); s.assertFalse([st for st in steps if st[0] == 'keys'])
+            s.assertEqual(tuple({int(r[0]): int(r[1] == '16777215') for r in d[n] if r[-2] == 'All Call'} for n in ('DigitalContactList', 'ContactTalkGroups')), calls); s.assertEqual({r[-1] for n in d for r in d[n]}, {'None'})
         for k, x in xs.items():
             kinds = [st[0] for st in x['steps']]; s.assertEqual((x['base'], kinds[0], kinds.count('import'), kinds.count('reopen'), kinds.count('once-more')), ('new', 'import', 1, 1, 1)); i = kinds.index('reopen'); s.assertLessEqual(set(kinds[1:i]), {'set', 'keys'}); looks = [st for st in x['steps'][i + 1:]]; n = looks.index(A.ONCE_MORE); s.assertEqual(looks[:n], looks[n + 1:][::-1]); s.assertEqual(looks[0][1], 'digital')
             for st in x['steps']: s.assertTrue(hasattr(s.M.Maker, 'do_' + st[0]) or st[0] in ('set', 'keys', 'then', 'once-more'))
-            words = {t for t in parts([st[1] if st[0] == 'import' else st[4] for st in x['steps'] if st[0] in ('import', 'set')]) if re.fullmatch(r'[A-Z]{8}|\d{7,}', t)}; s.assertGreater(len(words), 190); s.assertFalse(words & (held | four))
+            words = {t for t in parts([st[1] if st[0] == 'import' else st[4] for st in x['steps'] if st[0] in ('import', 'set')]) if re.fullmatch(r'[A-Z]{8}|\d{7,}', t)} - {'16777215'}; s.assertGreater(len(words), 190); s.assertFalse(words & (held | four))
             for w in words: s.assertNotIn(w, seen); seen[w] = k
             for r in x['steps'][0][1]['DigitalContactList']: s.assertRegex(r[2], r'^QQ\dZZ[D-K]$'); s.assertTrue(all(len(t) <= 16 for t in r[2:8]))
         old = R.A, R.NAME

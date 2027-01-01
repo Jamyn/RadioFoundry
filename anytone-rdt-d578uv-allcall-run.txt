@@ -1,3 +1,3 @@
 # allcall: names, how many jobs, and forward or backward if only one runner is asked for. At most 11 machines at once
-# when does an All Call in the Digital Contact List show as a group call without a number?
-a,b,c,d,e,f 2
+# none of a to f shows the All Call as a group call, as late-edited-02 does. Is it the All Call in Contact/Talk Groups, on a line with another number?
+g,h,i 1
