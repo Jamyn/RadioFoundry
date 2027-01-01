@@ -11,12 +11,16 @@ recording. A recording is a file or comes from the microphone, up to 10 seconds.
   says what it changed.
 - **Compare**: a picture of the original above one of the recreated sound, with playback of both.
 - **All notes**: every note in each step, including notes played at the same time. Change the steps in a table or as
-  text, such as `392 + 784 Hz, 200 ms`, or paste a post that someone shared.
-- **Share**: a post for Discord, Reddit, a forum or plain text. Both versions can be saved as a WAV file, and the steps as
-  a text file to open and edit later.
+  text, such as `410 + 900 Hz, 200 ms`, or paste a post that someone shared.
+- **Share**: a post for Discord, Reddit, a forum or plain text, and a link that opens the page with the same steps. On
+  phones, a button opens the phone's share menu. Both versions can be saved as a WAV file, and the steps as a text file to
+  open and edit later.
 
 The recording is analyzed in the browser. It isn't uploaded, and nothing is stored after the page is closed. The page's
-content security policy blocks its network requests.
+content security policy blocks its network requests. A link holds the name and the steps after its `#`, which browsers
+don't send to the server. It doesn't hold the recording.
+
+The example tones were written for this page.
 
 The page works best on clean recordings of steady tones. Hold the microphone close to the radio in a quiet
 room. Noise, strong echo, a voice or a sliding pitch lowers the match shown beside a step, and the values can be

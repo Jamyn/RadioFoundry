@@ -52,7 +52,8 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 button.primary { background:var(--accent); border-color:var(--accent); color:var(--accent-text); } button.primary:hover { filter:brightness(1.08); }
 input, select, textarea { background:var(--surface); border:1px solid var(--field); border-radius:7px; padding:8px 10px; min-height:44px; width:100%; max-width:100%; min-width:0; }
 input[aria-invalid=true] { border:2px solid var(--bad); }
-input[type=radio] { width:auto; min-height:0; }
+input[type=radio], input[type=checkbox] { width:auto; min-height:0; }
+.check { display:flex; align-items:center; gap:8px; min-height:44px; } .check input { flex:none; width:20px; height:20px; margin:0; accent-color:var(--accent); }
 textarea { display:block; font:16px/1.45 ui-monospace, "SF Mono", Menlo, Consolas, monospace; resize:vertical; }
 .row { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
 .fields { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(9.5rem, 100%), 1fr)); gap:12px; margin:12px 0; align-items:end; }
@@ -70,7 +71,9 @@ meter { width:100%; height:1.2em; }
 
 .start { display:grid; gap:8px; } .start .primary { min-height:56px; font-size:1.1rem; }
 .has-result .start { grid-template-columns:repeat(3, 1fr); } .has-result .start button { min-height:44px; font-size:1rem; padding:6px 8px; line-height:1.2; } .has-result .tip { display:none; }
-.recording .start { grid-template-columns:1fr; } .recording .start button:not(#mic), .recording .drop-tip { display:none; }
+.recording .start { grid-template-columns:1fr; } .recording .start button:not(#mic), .recording .drop-tip, .recording #examples, .has-result:not(.linked) #examples { display:none; }
+#examples { align-items:center; margin-bottom:0; } #playLink { display:none; margin-top:12px; } .linked:not(.recording) #playLink { display:inline-flex; min-width:min(16rem, 100%); }
+.linked .start .primary { background:var(--surface); border-color:var(--border); color:inherit; }
 #status { font-weight:600; margin:12px 0 0; } #micNote, #notice { margin:8px 0 0; }
 
 #lists { margin-top:12px; } #lists table { table-layout:fixed; border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; }
@@ -126,6 +129,13 @@ footer { margin-top:24px; }
 		<p id="hint" class="warn"></p>
 	</div>
 	<p id="status" role="status"></p>
+	<button id="playLink" class="primary">Play</button>
+	<div id="examples" class="row">
+		<span class="dim">Or try a tone written for this page:</span>
+		<button data-tones="#t=620x140.0x60.930x100.0x50.1240x70.0x40.1550x50.0x30.1860x30&amp;n=Skipping%20stone">Skipping stone</button>
+		<button data-tones="#t=2780x30.0x30.2910x30.0x30.2780x30.0x200.2910x30.0x30.2780x30&amp;n=Cricket">Cricket</button>
+		<button data-tones="#t=1180x90.1060x90.970x130.0x70.1640x50.2090x160&amp;n=Question">Question</button>
+	</div>
 	<p id="micNote" class="warn" role="status"></p>
 	<p id="notice" class="warn" role="status"></p>
 </section>
@@ -188,7 +198,7 @@ footer { margin-top:24px; }
 	</fieldset>
 	<div id="asText" hidden>
 		<p class="dim" id="textHelp">Write one step per line, or paste a list or a post that someone shared. Join notes that play together with +. A number in parentheses is a level in dB, where 0 is the loudest.</p>
-		<textarea id="text" rows="8" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" aria-label="Steps as text" aria-describedby="textHelp textNote" placeholder="1570 Hz, 40 ms&#10;pause, 40 ms&#10;392 (-4) + 784 Hz, 200 ms"></textarea>
+		<textarea id="text" rows="8" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" aria-label="Steps as text" aria-describedby="textHelp textNote" placeholder="1470 Hz, 40 ms&#10;pause, 40 ms&#10;410 (-4) + 900 Hz, 200 ms"></textarea>
 		<p id="textNote" role="status" style="margin-top:8px"></p>
 	</div>
 	<div id="asTable">
@@ -198,7 +208,7 @@ footer { margin-top:24px; }
 		<div class="row"><button id="add">Add a step</button></div>
 	</div>
 	<div class="row"><button id="playFull">Play all notes</button><button id="undo" disabled>Undo</button><button id="saveFull">Save WAV</button><button id="saveText">Save as text</button></div>
-	<p class="dim">This page doesn't store your work. Save it as text to open it here later.</p>
+	<p class="dim">This page doesn't store your work. Save it as text, or copy the link under Share, to open it here later.</p>
 </section>
 
 <section class="card" id="shareCard" aria-labelledby="shareTitle">
@@ -209,7 +219,9 @@ footer { margin-top:24px; }
 	</fieldset>
 	<p id="postNote" class="dim"></p>
 	<textarea id="post" rows="12" spellcheck="false" aria-label="Post to share"></textarea>
-	<div class="row"><button class="copy primary">Copy post</button></div>
+	<div class="row"><button class="copy primary">Copy post</button><button id="copyLink">Copy link</button><button id="share" hidden>Share…</button></div>
+	<label id="withSound" class="check" hidden><input type="checkbox" id="shareSound">Share the sound as a WAV file too. Some apps then drop the text.</label>
+	<p id="linkNote" class="dim"></p>
 </section>
 </div>
 </main>
@@ -571,17 +583,17 @@ const ToneEngine = (() => {
 
 	const lined = (rows) => { const w = Math.max(...rows.map((r) => r[0].length)) + 2, l = Math.max(...rows.map((r) => r[1].length)); return rows.map((r) => r[0].padEnd(w) + r[1].padStart(l) + " ms"); };
 	const FORMATS = {
-		discord: { gap: "\n", bold: (t) => `**${t}**`, list: (rows) => "```\n" + lined(rows).join("\n") + "\n```" },
-		reddit: { gap: "\n\n", bold: (t) => `**${t}**`, list: (rows) => lined(rows).map((l) => "    " + l).join("\n") },
-		forum: { gap: "\n\n", bold: (t) => `[b]${t}[/b]`, list: (rows) => "[code]\n" + lined(rows).join("\n") + "\n[/code]" },
+		discord: { gap: "\n", bold: (t) => `**${t}**`, link: (t, u) => `[${t}](${u})`, list: (rows) => "```\n" + lined(rows).join("\n") + "\n```" },
+		reddit: { gap: "\n\n", bold: (t) => `**${t}**`, link: (t, u) => `[${t}](${u})`, list: (rows) => lined(rows).map((l) => "    " + l).join("\n") },
+		forum: { gap: "\n\n", bold: (t) => `[b]${t}[/b]`, link: (t, u) => `[url=${u}]${t}[/url]`, list: (rows) => "[code]\n" + lined(rows).join("\n") + "\n[/code]" },
 		// spaces don't line up in a proportional font
-		plain: { gap: "\n\n", bold: (t) => t, list: (rows) => rows.map((r) => `${r[0]}, ${r[1]} ms`).join("\n") },
+		plain: { gap: "\n\n", bold: (t) => t, link: (t, u) => `${t}: ${u}`, list: (rows) => rows.map((r) => `${r[0]}, ${r[1]} ms`).join("\n") },
 	};
 
-	// Steps as text, one per line: "392 (-4) + 784 Hz, 200 ms", with levels in dB where they aren't 0
+	// Steps as text, one per line: "410 (-4) + 900 Hz, 200 ms", with levels in dB where they aren't 0
 	const toText = (steps) => steps.map((s) => (s.notes.length ? s.notes.map((n) => Math.round(n.f) + (Math.round(n.db) ? ` (${Math.round(n.db)})` : "")).join(" + ") + " Hz" : "pause") + `, ${s.ms} ms`).join("\n");
 
-	// Reads that text back, a shared post, or short forms such as 1570/40. A post has a second list for other radios, so
+	// Reads that text back, a shared post, or short forms such as 1470/40. A post has a second list for other radios, so
 	// reading stops at the first line after the steps that isn't one. Returns { steps, error, rest: the line it stopped at }.
 	function fromText(text) {
 		const steps = [], fail = (i, why) => ({ steps, error: `Line ${i + 1}: ${why}` });
@@ -596,7 +608,7 @@ const ToneEngine = (() => {
 				const m = item.trim().match(/^(pause|[\d.]+(?:\s*\(\s*-?[\d.]+\s*(?:dB)?\s*\))?(?:\s*(?:Hz)?\s*\+\s*[\d.]+(?:\s*\(\s*-?[\d.]+\s*(?:dB)?\s*\))?)*)\s*(?:Hz)?(?:\s*[,;:|/]\s*|\s+|(?<=Hz))([\d.]+)\s*(?:ms)?[.,;]?$/i);
 				if (!m) {
 					if (/[a-z]{3,}\s+[a-z]{2,}/i.test(item)) { if (steps.length) return { steps, rest: i + 1 }; break; }
-					return fail(i, 'write a step as "1570 Hz, 40 ms" or "pause, 40 ms".');
+					return fail(i, 'write a step as "1470 Hz, 40 ms" or "pause, 40 ms".');
 				}
 				const ms = Math.round(+m[2]), notes = /^pause/i.test(m[1]) ? [] : m[1].split("+").map((v) => { const q = v.match(/([\d.]+)(?:\s*Hz)?\s*(?:\(\s*(-?[\d.]+))?/i); return { f: +q[1], db: Math.min(0, +(q[2] || 0)) }; }).filter((n) => n.f !== 0);
 				if (!(ms >= 1 && ms <= 10000)) return fail(i, "a step can be 1 to 10,000 ms long.");
@@ -609,31 +621,55 @@ const ToneEngine = (() => {
 		return { steps };
 	}
 
-	// measured: false for tones written by hand
-	function post(name, steps, parts, raised, format = "discord", measured = true) {
-		const { gap, bold, list } = FORMATS[format];
+	// Steps as the end of a link: "#t=410-4a900x200.0x80&n=Name" is 410 Hz at -4 dB with 900 Hz for 200 ms, then a pause.
+	// Only characters that chat apps and forums leave alone. Empty where fromLink couldn't bring the steps back.
+	const escaped = (t) => encodeURIComponent(t.toWellFormed ? t.toWellFormed() : t).replace(/[!'()*_~]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase());
+	function toLink(steps, name) {
+		const t = steps.map((s) => (s.notes.map((n) => Math.round(n.f) + (Math.round(n.db) ? String(Math.round(n.db)) : "")).join("a") || "0") + "x" + s.ms).join(".");
+		const link = `#t=${t}` + (name ? `&n=${escaped(clean(name))}` : "");
+		return fromLink(link).error ? "" : link;
+	}
+	const clean = (name) => [...name.replace(/[\x00-\x1f\x7f]+/g, " ").trim()].slice(0, 80).join("");
+
+	// A link can come from anyone, so its form is checked here and its values by fromText
+	function fromLink(hash) {
+		const [, t, n] = hash.match(/^#t=([^&]*)(?:&n=([^&]*))?/) || [], note = "[1-9]\\d*(-\\d+)?";
+		if (!t || hash.length > 8000 || !new RegExp(`^((${note}(a${note})*|0)x\\d+(\\.(?!$)|$))+$`).test(t)) return { error: "This link is damaged or incomplete." };
+		const r = fromText(t.split(".").map((s) => { const [notes, ms] = s.split("x"); return notes.replace(/-\d+/g, " ($&)").replace(/a/g, " + ") + ` Hz, ${ms} ms`; }).join("\n"));
+		if (r.error) return { error: `This link has a step that can't be used. ${r.error.replace("Line", "Step")}` };
+		let name = "";
+		try { name = clean(decodeURIComponent(n || "")); } catch { /* the steps are fine without it */ }
+		return { steps: r.steps, name };
+	}
+
+	// measured: false for tones written by hand. url: where the steps can be played
+	function post(name, steps, parts, raised, format = "discord", measured = true, url = "") {
+		const { gap, bold, link, list } = FORMATS[format], hear = url ? [link("Play or change it in your browser", url)] : [];
 		const sounds = steps.filter((s) => s.notes.length), multi = sounds.some((s) => s.notes.length > 1), total = steps.reduce((n, s) => n + s.ms, 0);
 		const out = [bold(name) + (measured ? ", measured from a recording" : "")], full = steps.map((s) => [s.notes.length ? s.notes.map((n) => Math.round(n.f)).join(" + ") + " Hz" : "pause", String(s.ms)]);
 		const radio = parts.map((p) => p.map((s) => [s.hz ? s.hz + " Hz" : "0 Hz", String(s.ms)]));
 		out.push(`${sounds.length} step${sounds.length === 1 ? "" : "s"} with sound, ${total < 1000 ? total + " ms" : +(total / 1000).toFixed(2) + " seconds"} in total.${multi ? ' "+" means notes played at the same time.' : ""}`);
 		out.push(list(full));
 		// one list is enough where the radio's would only repeat it
-		if (!parts.length || (parts.length === 1 && String(radio[0]) === String(full))) return out.join(gap);
+		if (!parts.length || (parts.length === 1 && String(radio[0]) === String(full))) return [...out, ...hear].join(gap);
 		out.push((multi ? "Most radios can only play one note per step. This is a close version for them" : "This is the version to type into a radio")
 			+ (raised ? ", with low notes moved up an octave so they carry better on a small speaker" : "") + "."
 			+ (parts.some((p) => p.some((s) => !s.hz)) ? " 0 Hz is a pause." : ""));
 		radio.forEach((p, i) => { if (parts.length > 1) out.push(bold(`Part ${i + 1}`)); out.push(list(p)); });
+		out.push(...hear);
 		if (measured) out.push("Any attached clips are recreated from the measurements, not original recordings.");
 		return out.join(gap);
 	}
 
-	return { analyze, matchOf, oneNote, fitRadio, synth, wav, post, toText, fromText, spectrum };
+	return { analyze, matchOf, oneNote, fitRadio, synth, wav, post, toText, fromText, toLink, fromLink, spectrum };
 })();
 </script>
 
 <script>
 "use strict";
 const $ = (id) => document.getElementById(id), E = ToneEngine, SR = 44100, LONGEST = 10, WAIT = 30;
+// A link made from a downloaded copy has to work for other people
+const PAGE = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : "https://jamyn.github.io/experiments/tone-analyzer/";
 let audio = null, sel = [0, 0], steps = [], parts = [], raised = false, topHz = 5000, ctx = null, playing = null, rec = null;
 // undo: earlier { steps, sel, edited }. edited: the steps were changed by hand. fresh: a microphone recording that wasn't saved.
 let undo = [], edited = false, fresh = false;
@@ -673,20 +709,40 @@ async function open(file) {
 	show(title, false);
 }
 
-// Starts from a list of steps, with no recording
-function byHand(name, list) {
+// The link in the address bar is only right until the steps change
+function forget() { if (location.hash) history.replaceState(null, "", location.href.split("#")[0]); }
+
+// Opens the steps in a link, or an example. Returns whether they are on the page now.
+function openLink(hash) {
+	if (!hash.startsWith("#t=")) return false;
+	const r = E.fromLink(hash);
+	if (r.error) { forget(); $("status").textContent = r.error + " Ask for it again, or paste the steps under “Write tones”."; return false; }
+	if (document.activeElement) document.activeElement.blur(); // a text box with the focus keeps its old text
+	if (!mayReplace()) { forget(); return false; }
+	if (rec) rec.end();
+	byHand(r.name || "Radio tone", r.steps, true);
+	const ms = steps.reduce((t, s) => t + s.ms, 0);
+	$("status").textContent = `Opened “${$("name").value}”: ${count(steps.filter((s) => s.notes.length).length, "tone")}, ${ms < 1000 ? ms + " ms" : +(ms / 1000).toFixed(1) + " seconds"}.`;
+	return true;
+}
+
+// Starts from a list of steps, with no recording. linked: from a link, so it is there to play first and to edit second.
+function byHand(name, list, linked = false) {
 	stop();
+	if (!linked) forget();
 	audio = null; sel = [0, 0]; steps = list; undo = []; edited = fresh = false;
 	document.body.classList.add("hand", "has-result");
-	$("results").prepend($("notesCard"));
-	$("picTitle").textContent = "Picture"; $("madeName").textContent = "Your sound"; label("playMade", "Play your sound"); $("mic").textContent = "Record a beep";
+	document.body.classList.toggle("linked", linked);
+	if (linked) $("two").after($("notesCard")); else $("results").prepend($("notesCard"));
+	$("picTitle").textContent = "Picture"; $("madeName").textContent = linked ? "Sound" : "Your sound"; label("playMade", linked ? "Play sound" : "Play your sound"); $("mic").textContent = "Record a beep";
 	$("status").textContent = $("notice").textContent = $("micNote").textContent = "";
 	$("name").value = name; $("results").hidden = false;
-	view("text"); table(); update();
+	view(linked ? "table" : "text"); table(); update();
 }
 
 function show(name, recorded) {
-	document.body.classList.remove("hand");
+	forget();
+	document.body.classList.remove("hand", "linked");
 	document.body.classList.add("has-result");
 	$("two").after($("notesCard"));
 	$("picTitle").textContent = "Compare"; $("madeName").textContent = "Recreated"; label("playMade", "Play recreated"); $("mic").textContent = recorded ? "Record again" : "Record a beep";
@@ -797,7 +853,7 @@ async function record() {
 
 // ---- the steps
 // Call before a change to the steps, so that Undo can go back to them. Their times count from the start of the chosen part.
-function keep() { undo.push(JSON.stringify({ steps, sel, edited })); if (undo.length > 100) undo.shift(); edited = true; $("undo").disabled = false; }
+function keep() { undo.push(JSON.stringify({ steps, sel, edited })); if (undo.length > 100) undo.shift(); edited = true; $("undo").disabled = false; forget(); }
 function back() {
 	if (!undo.length) return;
 	stop();
@@ -834,7 +890,7 @@ function row(s, i) {
 	const numbers = (v) => (/^[\d.]+(\s*(hz)?\s*[+,;\s]\s*[\d.]+)*\s*(hz)?$/i.test(v) ? v.match(/[\d.]+/g).map(Number) : null);
 	change(hz, (v) => {
 		const list = !v || /^(pause|0)$/i.test(v) ? [] : numbers(v);
-		if (!list) return "Write notes as numbers, such as 392 + 784.";
+		if (!list) return "Write notes as numbers, such as 410 + 900.";
 		if (list.some((f) => !(f >= 20 && f <= 20000))) return "A note can be 20 to 20,000 Hz.";
 		return () => {
 			const old = s.notes;
@@ -866,7 +922,7 @@ function table(focus) {
 }
 
 // Typing in the text box. Steps that still have the notes of the recording's keep their place in it.
-let typing = false;
+let typing = false, link = "";
 function typed() {
 	const r = E.fromText($("text").value), note = $("textNote");
 	note.className = r.error ? "bad" : "dim";
@@ -896,7 +952,7 @@ function update() {
 		el("table", {}, el("thead", {}, el("tr", {}, ...["Step", "Frequency", "Length"].map((t) => attrs(el("th", { textContent: t }), { scope: "col" })))),
 			el("tbody", {}, ...p.map((s, k) => el("tr", {}, el("td", { textContent: k + 1 }), el("td", { textContent: s.hz ? s.hz + " Hz" : "0 Hz (pause)" }), el("td", { textContent: s.ms + " ms" }))))),
 		el("p", { className: "dim", textContent: `${count(p.length, "step")}, ${p.reduce((n, s) => n + s.ms, 0)} ms` }))));
-	for (const id of ["playOne", "saveOne", "playMade", "playFull", "saveFull", "saveText"]) $(id).disabled = !steps.some((s) => s.notes.length);
+	for (const id of ["playOne", "saveOne", "playMade", "playFull", "playLink", "saveFull", "saveText"]) $(id).disabled = !steps.some((s) => s.notes.length);
 	topHz = Math.max(4000, ...steps.flatMap((s) => s.notes.map((q) => q.f * 1.25)));
 	const at = steps.findIndex((s) => s.t1), before = steps.slice(0, Math.max(0, at)).reduce((n, s) => n + s.ms, 0) / 1000;
 	made = sound(chosen("made"));
@@ -910,8 +966,11 @@ function copyLabels() {
 	for (const b of document.querySelectorAll(".copy")) { b.textContent = name ? `Copy for ${name}` : "Copy as text"; b.disabled = !steps.length; }
 }
 function post() {
-	const format = chosen("format");
-	$("post").value = steps.length ? E.post($("name").value || "Radio tone", steps, parts, raised, format, !!audio) : "";
+	const format = chosen("format"), name = $("name").value || "Radio tone", hash = E.toLink(steps, name);
+	link = hash && PAGE + hash;
+	$("copyLink").disabled = !link; $("share").disabled = !steps.length;
+	$("linkNote").textContent = link ? "The link holds the name and the steps, but not the recording. Anyone who has it can see them." : steps.length ? "These steps are too long for a link." : "";
+	$("post").value = steps.length ? E.post(name, steps, parts, raised, format, !!audio, link) : "";
 	copyLabels();
 	$("postNote").textContent = {
 		discord: $("post").value.length > 2000 ? "This is over Discord's limit of 2,000 characters for one message. Split it into two messages." : "",
@@ -1000,8 +1059,9 @@ function play(id, kind, x, at) {
 	const tick = () => { if (playing === me) { draw(); requestAnimationFrame(tick); } };
 	tick();
 }
+const fileName = () => ($("name").value || "tone").trim().replace(/[^\w]+/g, "-").toLowerCase();
 function download(blob, end) {
-	const a = el("a", { href: URL.createObjectURL(blob), download: `${($("name").value || "tone").trim().replace(/[^\w]+/g, "-").toLowerCase()}-${end}` });
+	const a = el("a", { href: URL.createObjectURL(blob), download: `${fileName()}-${end}` });
 	document.body.append(a); a.click(); a.remove();
 	setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 }
@@ -1013,7 +1073,7 @@ const save = (x, end) => { if (x.length) download(new Blob([E.wav(x, SR)], { typ
 	$("mic").hidden = $("micTip").hidden = !can; $("noMic").hidden = can;
 	if (!can) $("openFile").classList.add("primary");
 }
-for (const [id, words] of [["playOne", "Play"], ["playOrig", "Play original"], ["playMade", "Play recreated"], ["playFull", "Play all notes"]]) label(id, words);
+for (const [id, words] of [["playOne", "Play"], ["playOrig", "Play original"], ["playMade", "Play recreated"], ["playFull", "Play all notes"], ["playLink", "Play"]]) label(id, words);
 $("mic").onclick = () => (rec ? rec.finish() : record());
 $("openFile").onclick = () => $("file").click();
 $("file").onchange = (e) => open(e.target.files[0]);
@@ -1029,6 +1089,7 @@ $("all").onclick = () => run([0, Math.min(audio.length / SR, LONGEST)]);
 $("playOrig").onclick = () => play("playOrig", "orig", Float32Array.from(slice()), sel[0]);
 $("playMade").onclick = () => play("playMade", chosen("made"), made, madeAt);
 $("playFull").onclick = () => play("playFull", "full", sound("full"), madeAt);
+$("playLink").onclick = () => play("playLink", "full", sound("full"), madeAt);
 $("playOne").onclick = () => play("playOne", "one", sound("one"), madeAt);
 $("saveRec").onclick = () => { save(audio, "recording"); fresh = false; };
 $("saveOne").onclick = () => save(sound("one"), "radio");
@@ -1041,7 +1102,7 @@ $("text").onblur = () => { typing = false; };
 for (const b of document.querySelectorAll("[name=edit]")) b.onchange = () => { view(b.value); text(); };
 for (const b of document.querySelectorAll("[name=made]")) b.onchange = () => { stop(); update(); };
 for (const b of document.querySelectorAll("[name=format]")) b.onchange = post;
-$("name").oninput = post;
+$("name").oninput = () => { forget(); post(); };
 $("preset").onchange = () => {
 	const p = { any: ["", "", "", ""], rf: [10, 900, 900, 3400], five: [5, "", "", ""] }[$("preset").value];
 	if (p) ["lSteps", "lTotal", "lStep", "lHz"].forEach((id, i) => { $(id).value = p[i]; }); else $("radioMore").open = true;
@@ -1049,13 +1110,30 @@ $("preset").onchange = () => {
 };
 for (const id of ["lSteps", "lTotal", "lStep", "lHz"]) $(id).oninput = () => { $("preset").value = "custom"; update(); };
 for (const id of ["pick", "oct", "lRound"]) $(id).oninput = update;
-for (const b of document.querySelectorAll(".copy")) b.onclick = async () => {
+async function copy(b, text, failed, after) {
 	let done = true;
-	try { await navigator.clipboard.writeText($("post").value); } catch { $("post").select(); done = document.execCommand("copy"); b.focus(); }
+	try { await navigator.clipboard.writeText(text); } catch {
+		const box = el("textarea", { value: text, className: "sr" });
+		document.body.append(box); box.select(); done = document.execCommand("copy"); box.remove(); b.focus();
+	}
 	b.textContent = done ? "Copied" : "Couldn't copy";
-	say(done ? "Copied." : "The post couldn't be copied. Select the text under Share and copy it.");
-	setTimeout(copyLabels, 1800);
-};
+	say(done ? "Copied." : failed);
+	setTimeout(after, 1800);
+}
+for (const b of document.querySelectorAll(".copy")) b.onclick = () => copy(b, $("post").value, "The post couldn't be copied. Select the text under Share and copy it.", copyLabels);
+$("copyLink").onclick = () => copy($("copyLink"), link, "The link couldn't be copied. It is also in the post.", () => { $("copyLink").textContent = "Copy link"; });
+// The phone's own share menu. Apps often drop the text when a file comes with it, so the sound is a choice.
+{
+	const wav = (x) => new File([x], `${fileName()}.wav`, { type: "audio/wav" });
+	$("share").hidden = !navigator.share;
+	$("withSound").hidden = !(navigator.share && navigator.canShare && navigator.canShare({ files: [wav("")] }));
+	$("share").onclick = async () => {
+		const data = { title: $("name").value || "Radio tone", text: $("post").value };
+		if ($("shareSound").checked && steps.some((s) => s.notes.length)) data.files = [wav(E.wav(sound("full"), SR))];
+		try { await navigator.share(data); } catch (e) { if (e.name !== "AbortError") { $("linkNote").textContent = "Sharing didn't work here. Copy the post instead."; say($("linkNote").textContent); } }
+	};
+}
+for (const b of document.querySelectorAll("[data-tones]")) b.onclick = () => { if (openLink(b.dataset.tones)) { forget(); $("playLink").focus({ preventScroll: true }); } };
 {
 	let from = null;
 	const at = (e) => { const r = $("view").getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left - X0) / (r.width - X0))) * span; };
@@ -1071,6 +1149,8 @@ for (const b of document.querySelectorAll(".copy")) b.onclick = async () => {
 	};
 }
 addEventListener("resize", () => draw());
+addEventListener("hashchange", () => openLink(location.hash));
+openLink(location.hash);
 </script>
 </body>
 </html>
