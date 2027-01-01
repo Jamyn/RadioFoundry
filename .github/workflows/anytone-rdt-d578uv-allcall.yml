@@ -1,0 +1,101 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 The RadioFoundry Authors
+name: AnyTone D578UV samples about the All Call
+on:
+  push:
+    branches: [evidence/anytone-rdt-d578uv-more-samples]
+    paths: [anytone-rdt-d578uv-allcall-run.txt]
+permissions:
+  contents: read
+jobs:
+  jobs:
+    name: list the jobs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      matrix: ${{ steps.list.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Test the scripts
+        run: python3 anytone-rdt-d578uv-test.py
+      - id: list
+        name: List the jobs
+        run: python3 anytone-rdt-d578uv-allcall-make.py jobs anytone-rdt-d578uv-allcall-run.txt >> "$GITHUB_OUTPUT"
+  make:
+    name: make ${{ matrix.name }}
+    needs: jobs
+    runs-on: windows-2025
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix: ${{ fromJSON(needs.jobs.outputs.matrix) }}
+    timeout-minutes: 175
+    defaults:
+      run:
+        shell: powershell
+    env:
+      MINUTES: 150
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Fetch and install
+        run: ./anytone-rdt-d578uv-fetch.ps1 -Build main -Work "$env:RUNNER_TEMP\get" -Out "$env:RUNNER_TEMP\view"
+      - name: Make the samples
+        timeout-minutes: 160
+        run: python -I "$env:GITHUB_WORKSPACE\anytone-rdt-d578uv-allcall-make.py" make (Get-Content "$env:RUNNER_TEMP\view\machine.json" -Raw | ConvertFrom-Json).program "$env:RUNNER_TEMP\view\machine.json" "$env:RUNNER_TEMP\made" '${{ matrix.ids }}' ${{ matrix.part }} ${{ matrix.order }}; exit $LASTEXITCODE
+      - name: Sort and encrypt
+        if: always()
+        run: |
+          $made="$env:RUNNER_TEMP\made"; $view="$env:RUNNER_TEMP\view"
+          foreach($d in 'work','again'){ if(Test-Path "$made\$d"){ Remove-Item -Recurse -Force "$made\$d" } }
+          foreach($d in 'failed','notes'){ if(Test-Path "$made\$d"){ Copy-Item -Recurse "$made\$d" "$view\$d" } }
+          if(Test-Path "$made\look"){ Move-Item "$made\look" "$view\look" }
+          New-Item -ItemType Directory -Force public | Out-Null
+          if(Test-Path "$made\table"){ Copy-Item "$made\table\*.tsv" public }
+          ./anytone-rdt-d578uv-encrypt.ps1 -From $view -To encrypted\view\view.tar.cms
+          ./anytone-rdt-d578uv-encrypt.ps1 -From $made -To encrypted\samples\samples.tar.cms
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: view-${{ matrix.name }}
+          path: encrypted/view
+          retention-days: 5
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: samples-${{ matrix.name }}
+          path: encrypted/samples
+          retention-days: 5
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: public-${{ matrix.name }}
+          path: public
+          retention-days: 5
+  compare:
+    name: compare the two runners and sign the tables
+    needs: make
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: public-*
+          path: found
+      - name: Compare
+        run: python3 anytone-rdt-d578uv-allcall-make.py compare found tables
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8
+        if: always()
+        with:
+          subject-path: tables/*.tsv
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: public-tables
+          path: tables
+          retention-days: 5

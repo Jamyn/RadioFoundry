@@ -1,0 +1,3 @@
+# allcall: names, how many jobs, and forward or backward if only one runner is asked for. At most 11 machines at once
+# g and i show the All Call as a group call. Is it that the one in Contact/Talk Groups was made by hand, or its number 16777215?
+j 1
