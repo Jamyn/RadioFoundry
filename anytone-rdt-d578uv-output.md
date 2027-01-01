@@ -53,31 +53,79 @@ So a comparison with a window needs a picture that was taken before any key. If 
 
 ## What a drop-down with lines of a list shows
 
+A box can name a line that isn't there: it was deleted, it was empty from the beginning, or a line was moved. What the CPS shows then isn't the same for all boxes, and for one box it isn't shown by the samples for every place in which the missing line can be. So each box is known only for the places that samples show for this very box; for the others it is unknown. The places are: **in front** of all lines that are there; **between** two of them; **behind** the last one; or the whole list is **empty** (or, for a box that offers only some lines, none is offered). For boxes that offer only some of the channels, a channel that is there but isn't offered is a case of its own.
+
+If the line is there, but has another record on it than when it was chosen (records were moved or inserted, or it was pasted over), `fields` and `export` have the record that is on it now: the file holds only the number of the line. Report Channel 1 to 8, Call Object, A Channel, Contact, the members and the priority channels were seen like this.
+
 | field | `text` is | if the file names a line that isn't there |
 |---|---|---|
-| Other: Priority Zone A, B; Power-on: Startup Zone A, B | the name | the first line that is there, with its `line`. If the list is empty, the box is empty |
-| Auto repeater: Roaming Zone | the name | the first line that is there, with its `line`. If the list is empty: unknown, no sample shows the box then |
-| Power-on: Startup Channel A, B | `VFO`, or the name of the channel; it counts the members of the zone | the member with this number of the first zone. If the zone has fewer members than this number: `VFO`, and `missing_member` has the number that is in the file |
-| APRS: Report Channel 1 to 8 | the name; only digital channels are offered | `Current Channel`. An analog channel counts as not there. The export has the number that is in the file |
-| Alarm Setting: Analog Emergency Channel | the name; only analog channels, without Channel VFO A and B | the first line that is offered, if the file names a channel that is there but isn't offered, in front of all that are; else unknown. If there is no analog channel, the box is empty |
-| Alarm Setting: Digital Emergency Channel | the name; only digital channels, without Channel VFO A and B | unknown, also if there is no digital channel at all: no sample shows the box then. When the chosen channel is deleted, the CPS writes the first digital one into the file itself |
-| Alarm Setting: Analog Emergency ID | the NUMBER of the line, of the DTMF codes or of the 5Tone codes, as Analog ENI Type Select says; with `None` it is empty | unknown, if the list has other lines. If the list of the DTMF codes is empty, the box is empty; if that of the 5Tone codes is empty: unknown, no picture shows the box then |
-| AM/FM: FM Work Channel, AM Work Channel | the NUMBER of the line | unknown, also if the list is empty. No picture settles it. Five pictures (`tick-01-b-entered-21`, `wanted-08-alias-entered-21`, `-amateur-entered-22`, `-d-entered-22`, `-e-entered-21`) show FM Work Channel with the first line of the list in new codeplugs without line 1. But another tab of Optional Setting had been confirmed before in each of them. The saved files of `wanted2-02-a` to `-f` and `wanted2-03-a` to `-c` name the first line that is there after such a step, though nobody touched the box. So the pictures don't show what the box has for a line that isn't there. When the chosen FM line is deleted, the CPS writes the first line that is there into the file as well |
-| Work Mode: MEM Zone(A) | the name | the first line that is there, with its `line`. When the chosen zone is deleted, the CPS writes this line into the file itself. If the list is empty, the box is empty |
-| Work Mode: MEM Zone(B) | the name | the first line that is there, with its `line`, if the file names a line in front of all zones (pictures `zonebox-1-first-002` and `zonebox-2-first-002`: zones on the lines 4, 9, 15, 23 and 17, 26, 40, 58, 142, and the file names line 1). For a line between two zones or behind the last one: unknown, only (A) was seen in this state. When the chosen zone is deleted, the CPS writes the first line that is there into the file, as for (A). If the list is empty, the box is empty |
-| Auto repeater: Auto Repeater(UHF), (VHF) | `Off`, or the offset frequency as it is exported | unknown, also if the list is empty |
-| Channel: ARC4 Encryption Code, AES Digital Encryption | `Off`, or the No. or Encryption Id that stands on the line | unknown |
-| Channel: DTMF ID, 2Tone ID, 5Tone ID | the NUMBER of the line in DTMFEncode, 2ToneEncode, 5ToneEncode | unknown, if the list has other lines. If it is empty, the box is empty |
-| Channel: 2TONE Decode | the NUMBER of the line in 2Tone decode | for 0 in the file, which is no line at all, the first line that is there (`missing_line` is 0 then); for each other number unknown. If the list is empty, the box is empty |
-| Channel: R5toneBot, R5ToneEot | the NUMBER of the line in 5ToneEncode, or `customize` | the first line that is there, wherever the missing one is. If the list is empty: `customize` for 0 in the file (and for 100, which always means it); for each other number unknown |
-| Channel: Radio ID | the name | unknown, if the list has other lines; the cell of the export is unknown then too. If the list is empty, both are empty |
-| Channel: Scan List | `None`, or the name | unknown, if the list has other lines; the cell of the export is unknown then too. If the list is empty, both are `None` |
-| Channel: Receive Group List | `None`, or the name | unknown, and the cell of the export too |
-| Scan List: Priority Channel 1 | `Off`, `Current Channel`, or the name | unknown. The cells of the export are empty then |
-| Scan List: Priority Channel 2 | `Off`, `Current Channel`, or the name | unknown, and the cells of the export too |
-| GPS Roaming: Zone | the name of the zone (the export has its number, counted from 0) | the box is empty |
+| Other: Priority Zone A | the name | the first line that is there if the missing line is in front or between; unknown if the missing line is behind. If the list is empty: the box is empty. |
+| Other: Priority Zone B | the name | the first line that is there if the missing line is in front or between; unknown if the missing line is behind. If the list is empty: the box is empty. |
+| Power-on: Startup Zone A | the name | the first line that is there if the missing line is in front, between or behind. If the list is empty: the box is empty. |
+| Power-on: Startup Zone B | the name | the first line that is there if the missing line is in front, between or behind. If the list is empty: the box is empty. |
+| Auto repeater: Roaming Zone | the name | the first line that is there if the missing line is between or behind; unknown if the missing line is in front. If the list is empty: unknown. |
+| Power-on: Startup Channel A | `VFO`, or the name of the channel; it counts the members of the zone | If the zone isn't there, the member with this number of the first line that is there if the missing line is between or behind; unknown if the missing line is in front. If there is no zone at all: unknown. If the zone has fewer members than this number: `VFO`, and `missing_member` has the number that is in the file |
+| Power-on: Startup Channel B | the same | If the zone isn't there, the member with this number of the first line that is there if the missing line is between or behind; unknown if the missing line is in front. If there is no zone at all: unknown. With fewer members: the same |
+| APRS: Report Channel 1 | the name; only digital channels are offered | `Current Channel` if the missing line is between, or if a channel that is there but isn't offered is between; unknown if the missing line is in front or behind, or if a channel that is there but isn't offered is in front or behind. If nothing is offered: unknown. An analog channel counts as not offered. The export has the number that is in the file |
+| APRS: Report Channel 2 | the same | `Current Channel` if the missing line is between, or if a channel that is there but isn't offered is between or behind; unknown if the missing line is in front or behind, or if a channel that is there but isn't offered is in front. If nothing is offered: unknown. |
+| APRS: Report Channel 3 | the same | `Current Channel` if the missing line is between; unknown if the missing line is in front or behind, or if a channel that is there but isn't offered is in front, between or behind. If nothing is offered: unknown. |
+| APRS: Report Channel 4 | the same | `Current Channel` if the missing line is between; unknown if the missing line is in front or behind, or if a channel that is there but isn't offered is in front, between or behind. If nothing is offered: unknown. |
+| APRS: Report Channel 5 | the same | `Current Channel` if the missing line is between; unknown if the missing line is in front or behind, or if a channel that is there but isn't offered is in front, between or behind. If nothing is offered: unknown. |
+| APRS: Report Channel 6 | the same | `Current Channel` if the missing line is between; unknown if the missing line is in front or behind, or if a channel that is there but isn't offered is in front, between or behind. If nothing is offered: unknown. |
+| APRS: Report Channel 7 | the same | `Current Channel` if the missing line is between, or if a channel that is there but isn't offered is between; unknown if the missing line is in front or behind, or if a channel that is there but isn't offered is in front or behind. If nothing is offered: unknown. |
+| APRS: Report Channel 8 | the same | `Current Channel` if the missing line is between; unknown if the missing line is in front or behind, or if a channel that is there but isn't offered is in front, between or behind. If nothing is offered: unknown. |
+| Alarm Setting: Analog Emergency Channel | the name; only analog channels, without Channel VFO A and B | the first line that is offered if a channel that is there but isn't offered is in front; unknown if the missing line is in front, between or behind, or if a channel that is there but isn't offered is between or behind. If nothing is offered: the box is empty. |
+| Alarm Setting: Digital Emergency Channel | the name; only digital channels, without Channel VFO A and B | unknown. If nothing is offered: unknown. When the chosen channel is deleted, the CPS writes the first digital one into the file itself |
+| Alarm Setting: Analog Emergency ID | with Analog ENI Type Select `DTMF`: the NUMBER of the line of the DTMF codes. With `None` the box is empty | unknown. If the list is empty: the box is empty. |
+| Alarm Setting: Analog Emergency ID | with `5Tone`: the NUMBER of the line of the 5Tone codes | unknown. If the list is empty: unknown. |
+| AM/FM: FM Work Channel | the NUMBER of the line | unknown. If the list is empty: unknown. Five pictures (`tick-01-b-entered-21`, `wanted-08-alias-entered-21`, `-amateur-entered-22`, `-d-entered-22`, `-e-entered-21`) show the box with the first line of the list in new codeplugs without line 1. But another tab of Optional Setting had been confirmed before in each of them, and the CPS writes the first line that is there into the file then, though nobody touched the box. So they don't show what the box has for a line that isn't there |
+| AM/FM: AM Work Channel | the NUMBER of the line | unknown. If the list is empty: unknown. |
+| Work Mode: MEM Zone(A) | the name | the first line that is there if the missing line is in front or between; unknown if the missing line is behind. If the list is empty: the box is empty. When the chosen zone is deleted, the CPS writes the first line that is there into the file itself |
+| Work Mode: MEM Zone(B) | the name | the first line that is there if the missing line is in front; unknown if the missing line is between or behind. If the list is empty: the box is empty. The same as for (A) |
+| Auto repeater: Auto Repeater(UHF) | `Off`, or the offset frequency as it is exported | unknown. If the list is empty: unknown. |
+| Auto repeater: Auto Repeater(VHF) | the same | unknown. If the list is empty: unknown. |
+| Channel: ARC4 Encryption Code | `Off`, or the No. that stands on the line | unknown |
+| Channel: AES Digital Encryption | `Off`, or the Encryption Id that stands on the line | unknown |
+| Channel: DTMF ID | the NUMBER of the line in DTMFEncode | unknown. If the list is empty: the box is empty. |
+| Channel: 2Tone ID | the NUMBER of the line in 2ToneEncode | unknown. If the list is empty: the box is empty. |
+| Channel: 5Tone ID | the NUMBER of the line in 5ToneEncode | unknown. If the list is empty: the box is empty. |
+| Channel: 2TONE Decode | the NUMBER of the line in 2Tone decode | the first line that is there for 0 in the file, which is no line at all; unknown if the missing line is in front, between or behind. If the list is empty: the box is empty. |
+| Channel: R5toneBot | the NUMBER of the line in 5ToneEncode, or `customize` (100 in the file) | the first line that is there if the missing line is in front, between or behind. If the list is empty: `customize` for the number 0 in the file; for each other number unknown. |
+| Channel: R5ToneEot | the same | the first line that is there if the missing line is in front, between or behind. If the list is empty: `customize` for the number 0 in the file; for each other number unknown. |
+| Channel: Radio ID | the name | the box is empty if the whole list is empty; unknown if the missing line is in front, between or behind |
+| Channel: Scan List | `None`, or the name | `None` if the whole list is empty; unknown if the missing line is in front, between or behind |
+| Channel: Receive Group List | `None`, or the name | unknown |
+| Scan List: Priority Channel 1 | `Off`, `Current Channel`, or the name | unknown |
+| Scan List: Priority Channel 2 | `Off`, `Current Channel`, or the name | unknown |
+| Zone: A Channel | the name | unknown |
+| Zone: B Channel | the name | the first member, if the missing line is in front of all members that are there; else unknown. The first member has to be the one with the lowest number, too. The export has empty cells |
+| GPS Roaming: Zone | the name of the zone (the export has its number, counted from 0) | the box is empty if the missing line is in front, between or behind. If the list is empty: unknown. |
+| Hot Key: Call Object | with Call Type `Digital`: `Off`, or the name of the contact | the box is empty if the missing line is between; unknown if the missing line is in front or behind, or if the whole list is empty |
 
-**Why some of these are unknown.** For Alarm Setting: Analog Emergency Channel and Channel: 2TONE Decode no picture has a line that is missing between two others or behind the last. "The first line" and "the next line that is there" both fit all pictures of these boxes, so what they show there is unknown. For Work Mode: MEM Zone(B) only a line in front of all zones has a picture, so it is the same there for the two other cases. The number that is in the file is beside it: `{"unknown": "...", "missing_line": 7}`. The cells of `export` aren't touched by this. For R5toneBot and R5ToneEot pictures have all three cases (between two others: `rehearsal3-edited-01`, `-long-01`, `-random-01`, `-random-02`), and all show the first line.
+With "the first line that is there" the value has the `line` of this one. The number that is in the file is beside it in each case, known or not, as `missing_line`: `{"unknown": "...", "missing_line": 7}`.
+
+**The cells of an export** are known by the same rule, each for itself:
+
+| list, columns | what the export has for a line that isn't there |
+|---|---|
+| HotKey_HotKey, `export[4]` "Call Object", `export[5]` "Call Object Call Type" | empty if the missing line is between; unknown if the missing line is in front or behind, or if the whole list is empty |
+| HotKey_HotKey, `export[7]` "Digi Call Type" | `-1` if the missing line is between; unknown if the missing line is in front or behind, or if the whole list is empty |
+| Channel, `export[9]` "Contact", `export[10]` "Contact Call Type" | empty if the missing line is between, or if the whole list is empty; unknown if the missing line is in front or behind |
+| Channel, `export[11]` "Contact TG/DMR ID" | `-1` if the missing line is between, or if the whole list is empty; unknown if the missing line is in front or behind |
+| Channel, `export[12]` "Radio ID" | empty if the whole list is empty; unknown if the missing line is in front, between or behind |
+| Channel, `export[22]` "Scan List" | `None` if the whole list is empty; unknown if the missing line is in front, between or behind |
+| Channel, `export[23]` "Receive Group List" | unknown |
+| Zone, `export[2]` "Zone Channel Member", `export[3]` "Zone Channel Member RX Frequency", `export[4]` "Zone Channel Member TX Frequency" | empty for this member if the missing line is between; unknown if the missing line is in front or behind, or if the whole list is empty |
+| Zone, `export[5]` "A Channel", `export[6]` "A Channel RX Frequency", `export[7]` "A Channel TX Frequency" | empty if the missing line is between; unknown if the missing line is in front or behind, or if the whole list is empty |
+| Zone, `export[8]`, `export[9]` "B Channel RX Frequency", `export[10]` "B Channel TX Frequency" | empty if the missing line is in front; unknown if the missing line is between or behind, or if the whole list is empty |
+| ScanList, `export[2]` "Scan Channel Member", `export[3]` "Scan Channel Member RX Frequency", `export[4]` "Scan Channel Member TX Frequency" | empty for this member if the missing line is between; unknown if the missing line is in front or behind, or if the whole list is empty |
+| ScanList, `export[7]` "Priority Channel 1", `export[8]` "Priority Channel 1 RX Frequency", `export[9]` "Priority Channel 1 TX Frequency" | empty if the missing line is in front; unknown if the missing line is between or behind, or if the whole list is empty |
+| ScanList, `export[10]` "Priority Channel 2", `export[11]` "Priority Channel 2 RX Frequency", `export[12]` "Priority Channel 2 TX Frequency" | unknown |
+| ReceiveGroupCallList, `export[2]` "Contact" | empty for this member if the missing line is between; unknown if the missing line is in front or behind, or if the whole list is empty |
+| ReceiveGroupCallList, `export[3]` "Contact TG/DMR ID" | `-1` for this member if the missing line is between; unknown if the missing line is in front or behind, or if the whole list is empty |
+| RoamingZone, `export[2]` "Roaming Channel Member" | unknown |
+
+`missing_lines` of the line has the number then (not for members).
 
 **How to tell these cases without the file.** For some boxes the export has both, the number that the box names and the lines of its list. For the others the record or a picture has what the export doesn't:
 
@@ -85,14 +133,10 @@ So a comparison with a window needs a picture that was taken before any key. If 
 |---|---|---|
 | Channel: DTMF ID, 2Tone ID, 5Tone ID, R5toneBot, R5ToneEot | Channel, `export[16]`, `[17]`, `[18]`, `[47]`, `[48]`; the last two have the number of the line less 1, and 100 for `customize` | the lines of DTMFEncode, 2ToneEncode, 5ToneEncode |
 | Channel: 2TONE Decode | Channel, `export[34]` | the tab Decode of the window 2Tone, or its table in the record: this list has no export |
-| Channel: Radio ID, Scan List, Receive Group List | the export has the name, not the number. If a line of the list was deleted in the record, a channel may name it | the lines of RadioIDList, ScanList, ReceiveGroupCallList |
-| Scan List: Priority Channel 1 | ScanList, `export[7]` is empty | the lines of Channel |
-| Alarm Setting: Analog and Digital Emergency Channel; AM/FM: FM and AM Work Channel; Auto repeater: all three | not exported. The record says which one was chosen; if this line was deleted later, or its Channel Type changed, the case can be there. In a new codeplug the two Work Channels name line 1 until a tab of Optional Setting is confirmed | the lines of Channel (with the Channel Type), FM, AMAir, AutoRepeaterOffsetFrequencys, RoamingZone |
-| Work Mode: MEM Zone(B) | not exported. In a new codeplug it names line 1 until a tab of Optional Setting is confirmed: with zones, but none on line 1, this is a line in front of all zones, and the box is known. After that it names the zone that was chosen, or the first one | the lines of Zone |
+| Channel: Radio ID, Contact, Scan List, Receive Group List; Zone: A Channel, B Channel; Scan List: Priority Channel 1, 2; Hot Key: Call Object; all members | the export has the name, not the number, and is empty for a missing line (Scan List: `None`). If a line of the other list was deleted, cut or left empty in the record, it is the one that was chosen, or that stood in the import | the lines of the other list |
+| Alarm Setting: Analog and Digital Emergency Channel; AM/FM: FM and AM Work Channel; Auto repeater: all three; Priority, Startup and MEM Zones | not exported. The record says which one was chosen; if this line was deleted later, or its Channel Type changed, the case can be there. In a new codeplug these boxes name line 1 until a tab of Optional Setting is confirmed: with lines in the list, but none on line 1, this is a line in front of all others | the lines of Channel (with the Channel Type), FM, AMAir, AutoRepeaterOffsetFrequencys, RoamingZone, Zone |
 
 `choice` counts what is offered when the codeplug is opened. The CPS offered all channels, not only the digital ones, for a Report Channel in the baseline `filled` as long as nothing was imported; nothing in the file tells that. `text` and `line` are the same either way.
-
-In the columns of an export: a channel whose scan list isn't there has `None`. A zone whose B Channel names a channel that isn't there has empty cells for it and its two frequencies; the box B Channel of the window shows the first member of the zone then, and `fields` has that, if the line that isn't there is in front of all members and the first member has the lowest number. No picture has another case, and `fields` has unknown there. No sample shows the box A Channel in this state; it is unknown then.
 
 ## Boxes that depend on a second setting
 
@@ -106,10 +150,10 @@ These boxes don't always show the text that the export has for the line. `fields
 | Channel: Optional Signal | the text of the export for the types `A-Analog` and `D-Digital`; for `A+D TX A` and `D+A TX D` always `Off` | |
 | Channel: Squelch Mode | the text of the export, if what it needs is there, else `Carrier`. `CTCSS/DCS` needs a tone. `Optional Signal` needs an Optional Signal other than `Off`, and the type `A-Analog` or `D-Digital`. `CTC/DCS&Optional Signal` and `CTC/DCS\|Optional Signal` need both. The tone is CTCSS/DCS Decode if Reverse is `Off`, **and CTCSS/DCS Encode if Reverse is `On`**; the other one of the two doesn't count | |
 | Channel: Color Code | the number of the export; **but `15` shows as `0` if `export[45]` (DMR MODE) is `2` or `3`** | DMR MODE `1` with Simplex `On`, `2` or `3` with Simplex `Off`; with DMR MODE `0` and Simplex `Off` each number but 1, 3, 6, 9, 11 and 14: no picture has these together |
-| Contact/Talk Groups: Call Alert | the text of the export; but `Online Alert` shows as `None` for a `Group Call` | `Ring` for a `Group Call` or `All Call`, `Online Alert` for an `All Call`: `export[3]` and `export[4]` have the two |
+| Contact/Talk Groups: Call Alert | the text of the export; but `Online Alert` shows as `None` for a `Group Call` and for an `All Call` | `Ring` for a `Group Call` or `All Call`: `export[3]` and `export[4]` have the two |
 | Digital Contact List 1: Call Alert | the text of the export; but `Online Alert` shows as `None` for a `Group Call` and for an `All Call` | `Ring` and `Online Reminder` for a `Group Call` or `All Call`: `export[8]` and `export[9]` have the two |
 | Digital Contact List 1: Call Type; Digital Contact List 1: TG/DMR ID | the text of the export | an `All Call`, if a line in front of it is missing (a smaller line number that isn't in the file, and so not in the first column of the export either). The one picture of such a line shows `Group Call` and an empty TG/DMR ID, though file and export have `All Call` and `16777215` |
-| Hot Key: Digi Call Type | the text of the export; but `Group Call` shows as `Off` if Call Object is `Off` | `Person Call` and `All Call` with Call Object `Off` |
+| Hot Key: Digi Call Type | the text of the export; but `Group Call` shows as `Off` if Call Object is `Off`, **and if the contact of Call Object isn't there any more** (its cell is empty then) and its line is between two others | `Person Call` and `All Call` with Call Object `Off`; `Person Call` and `All Call` with a contact that isn't there; every type with a contact that isn't there and whose line is in front of all others or behind them, or if there are no contacts at all; every type but `Off` on a key whose Call Type isn't `Digital` (no export has that) |
 | Hot Key: Content | for the number 0: `Off`. Else with Digi Call Type `Hot Text` the text of that line of PrefabricatedSMS, with `State Information` that of HotKey_State. The export has the number | a line that isn't there; another number than 0 with another type. The export has the type in column 8 and the number in column 9 |
 | 5Tone Setting: Information Function Name | the text in the file; but always empty if Information Function Option is `Msg Group` | a text in the file with `Squelch Off`; the record has it if one was typed |
 | ARC4 Encryption Code: No. | the number; for 0 `Off` | |
@@ -117,7 +161,36 @@ These boxes don't always show the text that the export has for the line. `fields
 
 The settings are always meant as the file has them (the words are those of the export), not as their own boxes show them. So each case that is unknown can be told from the export of the same line: Simplex is `export[36]`, DMR MODE `export[45]`, Color Code `export[20]`, Channel Type `export[4]`, Reverse `export[25]` of a channel.
 
-**The lines 4001 and 4002 of Channel (Channel VFO A and B): all `fields` are unknown, in every file.** The CPS has a window for each of these lines, but no picture of any sample shows one, so nothing shows that the rules of the other channels hold there. Each of the 58 fields is `{"unknown": "no picture shows the window of this line (Channel VFO A or B)"}`. The condition is only the number of the line, `line` or `export[0]`. The cells of `export` are settled by the exports of the samples and are given as for each other channel; compare those. Other lists and windows in which the two lines appear (Report Channel 1 to 8, the members and channels of a zone or a scan list) aren't touched by this.
+**The lines 4001 and 4002 of Channel (Channel VFO A and B)** have a window each. Its fields are known only as far as pictures of the same line show them (line 4001: `third-edited-04-first-043`, `third-edited-06-first-043`, `third-random-09-first-131`; line 4002: `third-long-03-first-021`, `third-random-24-first-134`). In these pictures every field has what the rules of the other channels give. A field with a value that no picture of its line shows is `{"unknown": "no picture shows the window of this line (Channel VFO A or B) with this value"}`. Known are:
+
+| field | line 4001 | line 4002 |
+|---|---|---|
+| 2TONE Decode | a line, while the list is empty (the box is empty); 0, which is no line (it shows the first one of the list) | a line, while the list is empty (the box is empty); 0, which is no line (it shows the first one of the list) |
+| 2Tone ID, 5Tone ID, Radio ID | a line that is there | a line that is there |
+| AES Digital Encryption, APRS Report Type, ARC4 Encryption Code, Analog APRS PTT Mode, CTCSS/DCS Decode, CTCSS/DCS Encode, Digital APRS PTT Mode, Digital Encryption, Exclude Channel From Roaming, Multiple key, PTT ID, Random key, SMS Forbid, Scrambler Set, TX Interrupt | `Off` | `Off` |
+| APRS RX, Auto Scan, BT Hands Free, Call Confirmation, Compander, DataACK Disable, PTT Prohibit, Ranging, Reverse, SMS Confirmation, Send Talker Alias, TDMA Adaptive, Work Alone | not ticked | not ticked |
+| Analog APRS Report Freq, Digital APRS Report Channel | `1` | `1` |
+| Band Width | `12.5K` (with the other settings of the line as in the pictures) | `12.5K` (with the other settings of the line as in the pictures) |
+| Busy Lock/TX Permit | `Always` (with the other settings of the line as in the pictures) | `Always` (with the other settings of the line as in the pictures) |
+| Channel Name | `Channel VFO A` | `Channel VFO B` |
+| Channel Type | `D-Digital` | `D-Digital` |
+| Color Code | `1` (with the other settings of the line as in the pictures) | `1` (with the other settings of the line as in the pictures) |
+| Correct Frequency[Hz] | `0` | `0` |
+| Custom CTCSS | `251.1` | `251.1` |
+| Custom Scrambler | `2.6k` | `2.6k` |
+| DMR MODE | `Repeater` (with the other settings of the line as in the pictures) | `Repeater` (with the other settings of the line as in the pictures) |
+| DTMF ID | a line, while the list is empty (the box is empty); a line that is there | a line, while the list is empty (the box is empty); a line that is there |
+| Decode Tone, Encode Tone, Optional Signal | `Off` (with the other settings of the line as in the pictures) | `Off` (with the other settings of the line as in the pictures) |
+| Extend Encryption Type | `AES` | `AES` |
+| R5ToneEot, R5toneBot | a line in front (it shows the first one of the list) | a line in front (it shows the first one of the list) |
+| Receive Frequency, Transmit Frequency | `440.00000` | `155.00000` |
+| Receive Group List, Scan List | `None` | `None` |
+| Slot | `Slot1` | `Slot1` |
+| Squelch Mode | `Carrier` (with the other settings of the line as in the pictures) | `Carrier` (with the other settings of the line as in the pictures) |
+| Talk Around(Simplex) | not ticked (with the other settings of the line as in the pictures) | not ticked (with the other settings of the line as in the pictures) |
+| Transmit Power | `High` | `High` |
+
+The condition can be told from the export of the line, or from the record if something was entered in this window. The cells of `export` are settled by the exports of the samples and are given as for each other channel. Other lists and windows in which the two lines appear (Report Channel 1 to 8, the members and channels of a zone or a scan list) aren't touched by this.
 
 **Other: Language is always unknown.** The drop-down has one choice, so no sample can show where it stands in the file. The same goes for three columns of the exports that never changed; see "Fields that may be unknown".
 
@@ -147,7 +220,7 @@ A line of a list:
 | `line` | the line number that the CPS shows, counted from 1. Gaps are possible |
 | `in_file` | `true`: there is a record. `false`: the file has no record for it, and the CPS shows or exports the line anyway (hot keys that were never touched; line 1 of AMAir; the lines of `5Tone information`, of which the window always has 16: these have only `fields`). `fields` has the words of the window on these lines too. For the hot keys pictures show them. Line 1 of AMAir has no record only if it was deleted, and no picture shows it then, so all three of its `fields` are unknown; the cells of its export are given |
 | `export` | only for lists with an export: the cells of the line in the CSV export in their order, exactly the texts between the quotes. Column n is `export[n]`, whatever `header` says |
-| `missing_lines` | only if a cell of `export` names a line that isn't there and the CPS exports a fixed text for it (for example Scan List of a channel: `None`; Contact of a channel, or B Channel of a zone with its two frequencies: empty): column, counted from 0, as a text -> the line number that is in the file |
+| `missing_lines` | only if a cell of `export` names a line that isn't there (for example Contact of a channel, or Call Object of a hot key): column, counted from 0, as a text -> the line number that is in the file |
 | `fields` | what the window shows for the line: `"Window: Field"` -> value |
 | `members` | only for Zone, ScanList, ReceiveGroupCallList and RoamingZone: the line numbers of the members, in their order (for channels, channels, contacts and roaming channels) |
 
@@ -634,7 +707,7 @@ Column 0 of an export (`No.`, `Key` ...) is the line number. The highest line nu
 | Hot Key: Menu | `lists`, HotKey_HotKey | text | export: `export[2]` | sure |
 | Hot Key: Call Type | `lists`, HotKey_HotKey | text | export: `export[3]` | sure |
 | Hot Key: Call Object | `lists`, HotKey_HotKey | text | export: `export[4]` | sure |
-| Hot Key: Digi Call Type | `lists`, HotKey_HotKey | text | window; the export has its own words in `export[8]`; depends on a second setting, see the table above | sure |
+| Hot Key: Digi Call Type | `lists`, HotKey_HotKey | text | window; the export has its own words in `export[8]`; depends on a second setting, see the table above | likely |
 | Hot Key: Content | `lists`, HotKey_HotKey | text | window; the export has its own words in `export[9]` | sure |
 | Channel: 2TONE Decode | `lists`, Channel | line | window; the export has its own words in `export[34]` | sure |
 | Channel: 2Tone ID | `lists`, Channel | line | window; the export has its own words in `export[17]` | sure |
