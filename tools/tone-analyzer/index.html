@@ -492,10 +492,10 @@ const ToneEngine = (() => {
 		// a very short sound right against one 12 dB louder is that one's ringing
 		segs = segs.filter((s, i, all) => s.b - s.a >= .03 * sr || !(by(s, all[i - 1]) || by(s, all[i + 1])));
 		const loud = Math.max(1e-9, ...segs.map(top)), steps = [];
-		// A quiet step that is long can be part of a chime, but one under 40 ms is a click or a bump in the room. What is
+		// A quiet step that is long can be part of a chime, but one under 80 ms is a click or a bump in the room. What is
 		// 10 dB quieter still is ringing or a compression leftover.
 		segs = segs.filter((s) => {
-			const db = 20 * Math.log10(top(s) / loud), faint = db <= o.rel - 10, bump = !faint && db < o.rel && s.b - s.a < .036 * sr;
+			const db = 20 * Math.log10(top(s) / loud), faint = db <= o.rel - 10, bump = !faint && db < o.rel && s.b - s.a < .076 * sr;
 			if (bump) left++;
 			return !faint && !bump;
 		});

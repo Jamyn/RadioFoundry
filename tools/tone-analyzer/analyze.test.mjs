@@ -198,6 +198,8 @@ test("clicks and bumps in the room around a beep are not steps, but a quiet long
 	const got = engine.analyze(Float32Array.from(engine.synth(steps, SR), (v) => v + .0005 * rnd()), SR);
 	assert.deepEqual(short(got.steps), [[150, 800], [100], [200, 600]]);
 	assert.ok(got.left >= 3);
+	const bump = [{ ms: 300, notes: [] }, ...engine.fromLink("#t=156-27x40.0x700.800a2400-14x150.0x100.600-4a1800-17a3000-24x200").steps, { ms: 300, notes: [] }];
+	assert.deepEqual(short(read(Float32Array.from(engine.synth(bump, SR), (v) => v + .0005 * rnd()))).map((v) => v.slice(0, 2)), [[150, 800], [100], [200, 600]]);
 	check([[150, [800, 0]], [100], [150, [500, -24]]], { hum: 0, noise: .001 });
 	check([[20, [800, 0]], [100], [20, [500, -12]], [50], [20, [900, -15]]], { hum: 0, noise: .001 });
 	// the setting for quiet notes holds for whole steps too
