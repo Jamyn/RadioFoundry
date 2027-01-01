@@ -775,6 +775,31 @@ class Samples(unittest.TestCase):
             m = types.SimpleNamespace(out='o', tmp='t', c=Cps(), fresh=lambda: done.append('fresh'), save_as=lambda p, n: n); r = Q.look(m, id, lambda p: dict(sha256=disk.get(p, 'first')), lambda e: {})
             made = {q['save']: q['as_made'] for q in r['saves']}; s.assertEqual(done, ['fresh', 'load'] * len(Q.sessions(id))); s.assertEqual([made[f'alone-{n}'] for n in (1, 2, 3)], [by_window] * 3); s.assertEqual([made['windows-1'], made['windows-2'], made['export-2'], made['others-2']], [by_window, False, by_window, by_window]); s.assertFalse(made['after-1'])
             s.assertTrue(all(q['as_before'] for q in r['saves'] if q['save'] in ('after-1', 'after-2')))
+    def test_allcall(s):
+        """the samples about the All Call: played through from their steps, the contact in question is an All Call at the end, on the line that is looked at first; each differs from sample a in the one thing that it is there for; and no text or number is in two samples, nor in one that is held back"""
+        import pathlib, re
+        A = importlib.import_module('anytone-rdt-d578uv-allcall'); R = importlib.import_module('anytone-rdt-d578uv-asked4-make'); P = s.S; xs = {x['id'][8:]: x for x in A.samples()}; s.assertEqual(list(xs.values()), A.samples()); s.assertEqual(list(xs), list(A.SAMPLES)); seen = {}
+        def parts(q): return set(re.split(r'[| ]', q)) | {q} if isinstance(q, str) else set().union(*map(parts, q.values() if isinstance(q, dict) else q)) if isinstance(q, (dict, list, tuple)) else set()
+        held = parts([x['steps'] for k in ('held', 'held2', 'held3') for x in P.samples(k)]); four = parts([x['steps'] for n in ('asked4', 'asked5') for x in importlib.import_module(f'anytone-rdt-d578uv-{n}').samples()])
+        def play(k, kind, window, node):
+            """what was done to the contact in question: (how it began, its visits, when the line in front was deleted, its line)"""
+            steps = xs[k]['steps']; rows = {int(r[0]): list(r) for r in steps[0][1].get(kind, [])}; s.assertEqual(list(rows), list(range(1, len(rows) + 1))); at = next(st[3] for st in steps if st[0] == 'then' and st[1] == window); began = tuple(rows[at][-2:]) if at in rows else None; calls = sum(r[-2] == 'All Call' for r in rows.values()); done = []
+            for st in steps[1:steps.index(A.AGAIN)]:
+                if st[:2] == ['set', window]: s.assertEqual(st[3], at); s.assertEqual(done.count('deleted'), k == 'd'); v = dict(st[4]); s.assertTrue(list(v)[0] == 'Name' and v['Call Type'] in ('Private Call', 'All Call')); calls += v['Call Type'] == 'All Call'; done.append((v['Call Type'], v.get('Call Alert')))
+                elif st[:2] == ['keys', node]: s.assertEqual(st[2:], [at - 1, 'delete']); s.assertIn(at - 1, rows); del rows[at - 1]; done.append('deleted')
+            s.assertEqual(calls, 1); return began, done, at
+        ring, none, call = ('Private Call', 'Ring'), ('Private Call', 'None'), ('All Call', None); want = dict(a=(ring, [call, 'deleted'], 3), b=(none, [call, 'deleted'], 3), c=(ring, [call], 3), d=(ring, ['deleted', call], 3), e=(('All Call', 'Ring'), ['deleted'], 3), f=(None, [ring, call, 'deleted'], 34))
+        for k in want: s.assertEqual(play(k, 'DigitalContactList', 'digital', A.PEOPLE), want[k], k)
+        s.assertEqual([k for k in xs if 'ContactTalkGroups' in xs[k]['steps'][0][1]], ['b', 'e']); s.assertEqual([play(k, 'ContactTalkGroups', 'contact', A.TALK) for k in 'be'], [(ring, [call, 'deleted'], 3), (('Group Call', 'Online Alert'), [call, 'deleted'], 3)])
+        for k, x in xs.items():
+            kinds = [st[0] for st in x['steps']]; s.assertEqual((x['base'], kinds[0], kinds.count('import'), kinds.count('reopen'), kinds.count('once-more')), ('new', 'import', 1, 1, 1)); i = kinds.index('reopen'); s.assertLessEqual(set(kinds[1:i]), {'set', 'keys'}); looks = [st for st in x['steps'][i + 1:]]; n = looks.index(A.ONCE_MORE); s.assertEqual(looks[:n], looks[n + 1:][::-1]); s.assertEqual(looks[0][1], 'digital')
+            for st in x['steps']: s.assertTrue(hasattr(s.M.Maker, 'do_' + st[0]) or st[0] in ('set', 'keys', 'then', 'once-more'))
+            words = {t for t in parts([st[1] if st[0] == 'import' else st[4] for st in x['steps'] if st[0] in ('import', 'set')]) if re.fullmatch(r'[A-Z]{8}|\d{7,}', t)}; s.assertGreater(len(words), 190); s.assertFalse(words & (held | four))
+            for w in words: s.assertNotIn(w, seen); seen[w] = k
+            for r in x['steps'][0][1]['DigitalContactList']: s.assertRegex(r[2], r'^QQ\dZZ[D-K]$'); s.assertTrue(all(len(t) <= 16 for t in r[2:8]))
+        old = R.A, R.NAME
+        try: R.A, R.NAME = A, 'allcall'; js = R.jobs(pathlib.Path(R.HERE, 'anytone-rdt-d578uv-allcall-run.txt').read_text(encoding='utf-8')); s.assertLessEqual(len(js), 11); s.assertEqual({j['order'] for j in js}, {'forward', 'backward'}); s.assertTrue(all(j['name'].startswith('allcall-main-') for j in js))
+        finally: R.A, R.NAME = old
     def test_late(s):
         """`edited-02` made again: the steps of the older sample, the window in question looked at before all others and closed without a key, and each build compared with the same build's older file"""
         import pathlib
