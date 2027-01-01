@@ -216,7 +216,11 @@ def boxes_together(m, x):
         i = count[k, v] = count.get((k, v), -1) + 1; j = (i + 4 * (v == 'On') + (2 if x == '6b' else 0)); f = m.mhz(); ch.append(G.channel(n, m.name(), f, f if n % 2 else m.mhz(), **{'Channel Type': k, 'Reverse': v, 'Optional Signal': s, 'CTCSS/DCS Decode': tone[j % 3], 'CTCSS/DCS Encode': tone[(j + 1 + i // 3) % 3], 'Squelch Mode': squelch[(j + K.CHOICES['channel']['Channel Type'].index(k)) % 5], 'Band Width': ('12.5K', '25K')[j % 2], 'Busy Lock/TX Permit': 'Off' if k == ANALOG else 'Always'}))
     codes = {'5ToneEncode': [[str(n), ''.join(r.sample('123456789', 5)), 'ZVEI1', '70', m.name(3)] for n in (1, 2)], '2ToneEncode': [[str(n), f'{500 + 31 * n}.0', f'{1000 + 17 * n}.0', m.name(3)] for n in (1, 2)]}
     return [bring(Channel=ch, **codes), *[then('channel', n) for n in (where if x == '6a' else where[::-1])]]
-RULES = {'1': two_keys, '2': first_key, '3': taken_lines, '4': many_zones, '6': boxes_together}
+def startup_zones(m, x):
+    """asked for later: Startup Zone A and B with no zone on line 1. 7a: five zones are imported and no window is confirmed at all; 7b: four zones, and Power-on is confirmed after the import, with Default Startup Channel On and no zone chosen"""
+    r = m.r; ch = m.channels(m.apart(10, 40)); z = [m.zone(n, r.sample(ch, 3)) for n in m.apart(5 if x == '7a' else 4, 60)]; looks = [then('optional', tab=t) for t in ('Power-on', 'Work Mode', 'Other')]
+    return [bring(Channel=ch, Zone=z), *([option('Power-on', ('Default Startup Channel', 'On'))] if x == '7b' else []), *looks, ONCE_MORE, *looks[::-1]]
+RULES = {'1': two_keys, '2': first_key, '3': taken_lines, '4': many_zones, '6': boxes_together, '7': startup_zones}
 def rules(m): return RULES[m.x[0]](m, m.x)
 # ---- three gaps of the plan for a fourth set
 def gaps(m):
@@ -308,7 +312,7 @@ def single(m):
     return [bring(GPSRoaming=S.gps(*[[1, 0, r.randrange(90), r.randrange(2), r.randrange(180), r.randrange(2), two(), two(), two(), two(), k] for k in radius])), option('GPS/Ranging', ('Distance Unit', 'Inch System')), *[then('gpsroam', n) for n in range(1, 33)]]
 GROUPS = {'1': (empty_lines, 'a1 a2 a3 b1 b2 c1 c2-1 c2-2 d1 d2-1 d2-2 e1-1 e1-2 e2'), '4': (lost_contacts, 'a b c d e f'), '5': (chosen_members, 'a b c d'), '11': (rules, '1a 1b 2a 2b 2d 3a 3b 4a 4b 6a 6b'), 'gap': (gaps, 'a b c'),
     '2': (other_type, 'a b c d e f g h'), '3': (vfo, 'a b c d e f g h i'), '7': (combinations, 'a b c'), '8': (call_alerts, 'a b c'), '9': (all_calls, 'a b c d'), '10': (single, '1a 1b 2a 2b 3a 3b 4a 4b')}
-ORDER = [f'{g}-{x}' for g, (_, xs) in GROUPS.items() for x in xs.split()] + ['1-f1', '1-f2']      # new samples go behind the others, so that these keep their words
+ORDER = [f'{g}-{x}' for g, (_, xs) in GROUPS.items() for x in xs.split()] + ['1-f1', '1-f2', '11-7a', '11-7b']      # new samples go behind the others, so that these keep their words
 def samples(only=None):
     """all of them, or those of some groups or with some names"""
     return [S.sample('asked5', k, 'new', *GROUPS[k.split('-')[0]][0](Made(f'asked5-{k}'))) for k in ORDER if only is None or k.split('-')[0] in only or k in only or f'asked5-{k}' in only]

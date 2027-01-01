@@ -1,3 +1,3 @@
 # asked5: numbers or names, how many jobs, and forward or backward if only one runner is asked for. At most 11 machines at once
-# two samples more for the DTMF codes, and 3-i again: an import empties the list of these codes, so they are moved in their window
-1-f1,1-f2,3-i 1
+# two more for number 11: Startup Zone A and B with no zone on line 1
+11-7a,11-7b 1
