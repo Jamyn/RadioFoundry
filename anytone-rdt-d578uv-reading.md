@@ -46,7 +46,8 @@ If a text looks exactly like one of these marks, write a backslash in front of i
 - Numbers as they stand there, with every zero in front and behind, the point and the unit if it is in the box.
 - **A text that is too long for its box** is cut. Write the letters that are whole, and `(cut)` right behind them, without a space, if it goes on at the right; in front of them, if it goes on at the left; on both sides, if it does so on both. A letter of which only a part is seen isn't written, unless there is no doubt which one it is. So a letter of which only two of its five columns are seen is written if these are the same as in a whole letter beside it. `(cut)` is written whenever the text goes on, also if the last letter that is seen is whole and only the measures of the text and its place show that it goes on. The columns Call Object and Content of the table Hot Key can be cut on both sides. If the form has the line `# with (edge)`, the section "Texts at an edge" holds in place of this point.
 - **A box with several lines** (Prefabricated SMS): write the lines one behind the other, with `(new line)` between them, without spaces around it. Don't think about whether a word was broken at the end of a line.
-- A box of one line doesn't show the lowest dots of a letter. So `_` can't be seen there, and `j`, `g`, `y`, `(` and `,` can look cut off below. A box without a single dot is `(empty)`, also if you think that it has `_`.
+- `_` is a line below the other letters, five columns long. Several stand side by side without a gap: a line of ten columns is `__`. A text can begin or end with it.
+- The boxes APRS Symbol Table and APRS Map Icon don't show the lowest dots of a letter. So `_` can't be seen there, and `;`, `,`, `[`, `(`, `j`, `g` and `y` look cut off below. Such a box without a single dot is `(empty)`, also if you think that it has `_`.
 - These are easy to take for each other: `0` and `O`, `1`, `l`, `I` and `|`, `5` and `S`, `8` and `B`, `VV` and `W`, `rn` and `m`, `,` and `.`, `;` and `:`, `'` and `"`, `-` and `_`. Compare them with the same letter elsewhere.
 
 ### Texts at an edge
@@ -69,9 +70,16 @@ The edge is the end of the room, not the line. "The last letter touches the edge
 
 | empty columns | what it means | write |
 |---|---|---|
-| none: the last letter touches the edge | it can be whole, or a part of a letter. Compare it dot by dot, with the colours, with the same letter in a place where it is surely whole, in this picture or another one of the folder. No part of a letter looks the same as another whole letter | if it is the same: the letter, and `(edge)` right behind it. If a column is missing or a dot has another colour: don't write this letter, and `(cut)` in its place, right behind the letter before it |
+| none: the last letter touches the edge | it can be whole, or a part of a letter. Compare it dot by dot, with the colours, with the same letter in a place where it is surely whole, in this picture or another one of the folder. No part of a letter looks the same as another whole letter | if nothing is missing and nothing is added: the letter, and `(edge)` right behind it. Otherwise see the rule below the table |
 | 1, 2, 3 or 4 | the last letter is whole, but another one could stand behind it with nothing of it to be seen | the letter, and `(edge)` right behind it |
 | 5 or more | the text ends there | the letter and nothing behind it |
+
+**Is a dot of the last letter missing? This alone decides whether it is written, and whether anything of another letter is seen decides the mark:**
+
+- **A dot of it is missing** (or a column of it): it isn't whole. Don't write it, and write `(cut)` in its place, right behind the letter before it.
+- **No dot of it is missing, but there is one more in the last column of the room, or one there is darker**: the letter is whole, and what was added belongs to the next one, which is cut. Write the letter, and `(cut)` right behind it. One single dot is enough, above, below or beside the letter.
+
+`(edge)` is never written where something of another letter is seen.
 
 In the columns Call Object and Content of Hot Key the same is done on the left, with the first dot of the text and the mark in front. Each side is looked at by itself. In all other places only the right side is.
 
@@ -86,7 +94,9 @@ Examples, with a made-up text `Kilo Bravo 77`:
 | up to the first `7`, and 1 empty column | `Kilo Bravo 7(edge)` |
 | up to the first `7`, which touches the edge and looks like any other `7` | `Kilo Bravo 7(edge)` |
 | up to the first `7`, which touches the edge and has one column less than another `7` | `Kilo Bravo(cut)` |
+| up to the first `7`, which touches the edge and has every dot that another `7` has, and in the same last column one more dot, of the second `7` | `Kilo Bravo 7(cut)` |
 | up to `Bra`, and the left half of the `v` | `Kilo Bra(cut)` |
+| Call Object: from the `l` on, which touches the edge on the left and has every dot that another `l` has, and in the same first column one more dot, of the `i`; the rest with 5 empty columns | `(cut)lo Bravo 77` |
 | Call Object: the right half of the `K`, and the rest with 1 empty column | `(cut)ilo Bravo 77(edge)` |
 | Call Object: all of it, 3 empty columns on the left and 4 on the right | `(edge)Kilo Bravo 77(edge)` |
 

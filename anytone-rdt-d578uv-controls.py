@@ -9,9 +9,9 @@ files:   in every file three bytes are put in near the beginning, two bytes of s
 records: in all records the names of two settings are exchanged, the values of a third are shuffled among its samples, and all samples of a fourth are taken away. The first two have to change places, the others must not be found.
 fewer:   every second sample is taken away, but for those of the groups single, text, number, cell, needed and program: many texts were only ever set in one or two of these, and without them the analysis can't know that a text stands there (it then stops or loses its way; that was tried).
          Which half is taken away matters for the same reason: with the samples of odd numbers the structure is found, with those of even numbers it isn't, in any useful time. So this control says something about the half that is used, not about any half.
-         The samples with long lists (added-long) and those that came after them (added-wanted3, added-rehearsal3, added-zonebox) are counted for themselves, each set apart, so that they don't change which half of the others it is. When they were counted together with the others, it was the other half, and the search for the structure came to no end.
+         The samples with long lists (added-long) and those that came after them (added-wanted3, added-rehearsal3, added-zonebox, added-asked4) are counted for themselves, each set apart, so that they don't change which half of the others it is. When they were counted together with the others, it was the other half, and the search for the structure came to no end.
          What is still found should be the same, or be marked as likely. Then the samples that were taken away are read with the layout found without them.
-first:   all samples of the added sets are taken away, with their pictures: first-set (random-*, edited-*; they were held back once), added-tick, added-long, added-wanted3, added-rehearsal3, added-zonebox. Without added-long and the two after it no sample has more than 10,000 digital contacts, and without added-wanted3 and added-rehearsal3 no friend is in a line above 59 and few channels have a type other than A-Analog together with the other settings that count. Then they are read with the layout found without them, as if they had never been seen. Of the long lists only those may be read whose lines have numbers of two bytes; the others have to be refused.
+first:   all samples of the added sets are taken away, with their pictures: first-set (random-*, edited-*; they were held back once), added-tick, added-long, added-wanted3, added-rehearsal3, added-zonebox, added-asked4. Without added-long and the two after it no sample has more than 10,000 digital contacts, and without added-wanted3 and added-rehearsal3 no friend is in a line above 59 and few channels have a type other than A-Analog together with the other settings that count. Then they are read with the layout found without them, as if they had never been seen. Of the long lists only those may be read whose lines have numbers of two bytes; the others have to be refused.
 pictures: the texts that were read from the pictures (table SHOWN of the analysis) are changed in several ways, one after the other. A wrong text has to stop the analysis, a text that is changed everywhere has to change the layout. And the lines of the channels whose window is unknown because no picture shows it have to go from the layout as soon as there is a picture. A picture just before OK counts for a line that isn't there only if nothing before wrote the box: made-up steps before it, and steps taken away, have to change that. And the pictures of windows that were opened again, which the layout names for MEM Zone(B), are taken away: the picture just before OK has to take their place, and without that one too the case has to be unknown.
 
 The five run one after the other, each in a process of its own, because the long lists need much memory.
@@ -40,6 +40,16 @@ def place(layout, name):
 def every_field(layout):
     """the fields of windows, those that are there once and those on the lines of lists and tables"""
     return {f['window'] + ': ' + f['field']: f for fs in [layout['fields'], *(x.get('fields', []) for part in ('lists', 'tables') for x in layout[part].values())] for f in fs}
+
+
+def encodings(layout):
+    """how each field is written; of one that the window shows as the export does: its column"""
+    out = {k: f['enc'] for k, f in every_field(layout).items()}
+    for x in layout['lists'].values():
+        for f in x.get('fields', []):
+            if not f['enc'] and f.get('same_words') and isinstance(f.get('column'), int):
+                out[f['window'] + ': ' + f['field']] = x['columns'][f['column']]['enc']
+    return out
 
 
 def absolute(reader, layout, data, at):
@@ -106,7 +116,8 @@ READ_WRONG = [(('Channel', 'DMR MODE'), {'Repeater': 'DMO/simplex', 'DMO/simplex
               (('2Tone decode', '2nd Tone Frequency[Hz]'), {'': '-'}, 'the other word'), (('Channel', 'R5toneBot'), {'customize': 'own'}, 'the other word'), (('Contact/Talk Groups', 'Call Alert'), {'None': 'Ring', 'Ring': 'None'}, 'another rule for each'),
               (('Channel', 'Band Width'), {'12.5K': '25K', '25K': '12.5K'}, 'the two texts change places'), (('Channel', 'Optional Signal'), {'DTMF': '2Tone'}, 'another text for `DTMF`'),
               (('Channel', 'Color Code'), {'0': '1', '1': '0'}, 'the two texts change places, and 15 is shown as `1` with DMR MODE 2 and 3'), (('Channel', 'Squelch Mode'), {'Carrier': 'CTCSS/DCS', 'CTCSS/DCS': 'Carrier'}, 'the two texts change places in every rule'), (('Channel', 'Squelch Mode'), {'CTCSS/DCS': 'Optional Signal'}, 'another text for `CTCSS/DCS`'),
-              (('Channel', 'Talk Around(Simplex)'), {'ticked': 'not ticked', 'not ticked': 'ticked'}, 'stop'), (('Digital Contact List 1', 'TG/DMR ID'), {'16777215': '16777216'}, 'the other number')]
+              (('Channel', 'Talk Around(Simplex)'), {'ticked': 'not ticked', 'not ticked': 'ticked'}, 'stop'), (('Digital Contact List 1', 'TG/DMR ID'), {'16777215': '16777216'}, 'the other number'),
+              (('Zone', 'A Channel'), {'RUPIGIVA': 'DATO_'}, 'stop'), (('Hot Key', 'Digi Call Type'), {'Person Call': 'All Call', 'All Call': 'Person Call'}, 'the two texts change places in every rule, or stop')]
 
 
 def before(kinds, key, pictures, add=(), away=()):
@@ -140,6 +151,7 @@ def read_wrong(A, say):
             A.SHOWN = {k: texts if k == key else v for k, v in right.items()}
             trial = A.Boxes(self.layout, copy.deepcopy(self.out))
             trial.log = lambda *a: None
+            trial.last_windows = dict   # they are tried for themselves, below
             try:
                 run(trial)
                 e = trial.find(key)[0]['enc']
@@ -172,27 +184,29 @@ def read_wrong(A, say):
             trial.log = lambda *a: None
             trial.missing_cases()
             e = next(e for k, _, _, e, _, _ in trial.boxes_with_lines() if k == key)
-            got = {k: v['names'] for k, v in e['gone_in_shown_by'].items()}
+            got = {k: v['names'] for k, v in e.get('gone_in_shown_by', {}).items()}
             for s, a, b in kept:
                 s.pics, s.before_ok = a, b
-            good = got == should and e.get('gone_in') == sorted(should)
+            good = got == should and e.get('gone_in', []) == sorted(should)
             say.append('%s: %s, %s: the pictures of a line that isn\'t there; has to happen: %s; found: %s, known: %s%s' % (*key, what, json.dumps(should), json.dumps(got), e.get('gone_in'), '' if good else ' - OTHERWISE'))
-        right, whole = A.LAST_SHOWN, self.last_windows()   # the windows of the two lines at the end: known just as far as the table of their pictures goes?
-        for name in sorted(right):
-            A.LAST_SHOWN = {k: v for k, v in right.items() if k != name}
+        known, whole = A.LAST_SHOWN, self.last_windows()   # the windows of the two lines at the end: known just as far as the table of their pictures goes?
+        for name in sorted(n for n in known if n in self.pics):
+            A.LAST_SHOWN = {k: v for k, v in known.items() if k != name}
             less = self.last_windows()
             left = {p: y['pictures'] for p, y in less.items()}
             should = {p: [n for n in y['pictures'] if n != name] for p, y in whole.items()}
-            fewer = sum(len(whole[p]['fields'][k]['seen']) - len(less[p]['fields'].get(k, {'seen': []})['seen']) for p in whole for k in whole[p]['fields'])
-            say.append('Channel, the windows of the last two lines, without the picture %s: has to happen: the others stay; found: %s; %d values less%s' % (name, json.dumps(left), fewer, '' if left == should and fewer >= 0 else ' - OTHERWISE'))
-            A.LAST_SHOWN = {**right, name: dict(right[name], **{'2Tone ID': '99'})}
+            few = lambda a, b: a != b and ('texts' in b and 'texts' not in a or all(x in b['seen'] for x in a['seen']) and ('texts' in b or 'texts' not in a))   # a box that follows the general rule is known for every text
+            boxes = [(less[p]['fields'].get(k, {'seen': []}), y) for p in whole for k, y in whole[p]['fields'].items()]
+            fewer, more = sum(few(a, b) for a, b in boxes), sum(a != b and not few(a, b) and a.get('texts', 0) >= b.get('texts', 0) for a, b in boxes)
+            say.append('Channel, the windows of the last two lines, without the picture %s: has to happen: the others stay; found: %s; %d boxes with less, %d with more%s' % (name, json.dumps(left), fewer, more, '' if left == should and not more else ' - OTHERWISE'))
+            A.LAST_SHOWN = {**known, name: dict(known[name], **{'2Tone ID': '99'})}
             try:
                 self.last_windows()
                 got = 'nothing noticed - OTHERWISE'
             except SystemExit as x:
                 got = 'stopped: %s' % x
             say.append('Channel, the windows of the last two lines, %s with another 2Tone ID; has to happen: the run stops; %s' % (name, got))
-        A.LAST_SHOWN = right
+        A.LAST_SHOWN = known
         names = A.MISSING_SHOWN   # an empty cell of a contact that isn't there: another text has to be noticed
         A.MISSING_SHOWN = {k: dict(v, text='Off') for k, v in names.items()}
         try:
@@ -253,7 +267,7 @@ def experiment(x):
         sets = collections.defaultdict(list)
         for s in S:
             p = A.where_is(root, 'main', 'samples', s.name + '.rdt')
-            sets[next((x for x in ('added-long', 'added-wanted3', 'added-rehearsal3', 'added-zonebox', 'second-set', 'third-set') if x in p), '')].append(s.name)
+            sets[next((x for x in ('added-long', 'added-wanted3', 'added-rehearsal3', 'added-zonebox', 'added-asked4', 'second-set', 'third-set') if x in p), '')].append(s.name)
         odd = {x for some in sets.values() for x in some[1::2]}
         left_out = [s.name for s in S if s.name in odd and not s.name.startswith(keep)]
         S = [s for s in S if s.name not in odd or s.name.startswith(keep)]
@@ -305,8 +319,9 @@ def experiment(x):
     # the same place and the same way of writing, all codes known before with the same text: fewer samples only show fewer of them
     pairs = lambda e: ({(k, str(v)) for k, v in e['codes'].items()} if isinstance(e.get('codes'), dict) else {(str(v), i) for i, v in enumerate(e.get('codes') or ())})
     same, less, other, lost = 0, [], [], []
-    for k, f in names.items():
-        a, b = f['enc'], (N.get(k) or {}).get('enc')
+    was, now = encodings(old), encodings(new)
+    for k in names:
+        a, b = was[k], now.get(k)
         if a and not b:
             lost.append(k)
             continue

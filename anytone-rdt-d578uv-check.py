@@ -29,7 +29,12 @@ if every sample is read and no value is wrong, as the first plan says: values
 with nothing to compare them with are listed with their number and stop nothing.
 --jobs: how many processes, 3 if not given, and not more. Samples with long
 lists are done one at a time. --proposals: takes a table that was made with
---proposal; the report and its last line say so.
+--proposal; the report and its last line say so. --boxes: stricter for the boxes
+in CHOSEN: the record and the export don't show that such a box names a line that
+is gone, since the CPS often chooses another one. "Unknown" is accepted there
+only if an export or a picture of the sample shows what the box names. What is
+refused by this alone is listed apart from the wrong values, with a number of its
+own, and the result is "not passed".
 """
 import bisect
 import collections
@@ -62,7 +67,7 @@ NOT_SPELLED = 'Commercial Mode 000013'          # the survey breaks the line in 
 HEAVY = 4_000_000                               # bytes of lines: such samples are done one at a time
 VALUES, PLACES = 1000, 200                      # so many different values are counted, so many places are kept for the report
 VFO_LINES = 4001, 4002                          # of the list Channel: Channel VFO A and B
-VFO_CASE = 'Channel VFO A or B (line 4001 or 4002): no open sample has a picture of its window'
+VFO_CASE = 'Channel VFO A or B (line 4001 or 4002): its pictures in open samples do not show that the rule for other channels holds'
 PLAN_NAME = 'P'                                 # AM Air, name, in the export: taken out by the plan itself
 NUMBER = ', number of the line'                 # which of the lines a name stands for; the CPS only shows the name
 FIXED = {'5Tone information': 16, 'APRS': 1, 'GPSRoaming': 32, 'HotKey_HotKey': 24, 'HotKey_QuickCall': 4}     # "What can't be had"
@@ -77,8 +82,25 @@ LINE = "if it names a line that doesn't exist in list %s"
 OTHERS = "if it names a line of list %s that doesn't exist (and the list has others)"
 WHILE_OTHERS = "if it names a line that doesn't exist in list %s, while the list has others: no sample has that"
 NONE = 'if it names a line of list %s and the list is empty: no picture shows the box then'
+FRONT = 'if it names a line that is missing in front of the first one, in list %s: no picture shows the box then'
 ALWAYS = 'always: no place in the file was found for it'
 VFO = 'in line 4001 or 4002, always: no picture shows the window of this line (Channel VFO A or B). The cells of the export are known'
+# the same two lines in a layout that gives the values that pictures show there
+VFO_UNLESS = re.compile(r"in line (400[12]), unless it (?:is (`[^`]*`|no tick|a tick)(?: with \d+ in n(?: and \d+ in n)*)?: no picture of this line shows another value"
+                        r"|names (.+), in list ([\w ]+): no picture of this line shows another case)\. The cells of the export are known")
+STANDS = {'in front of the first one': 'front', 'behind the last one': 'behind', 'between two others': 'between'}
+NAMED = {'line': 'a line that is there', 'front': 'a line that is missing in front of the first one', 'zero': '0, which is no line at all',
+         'empty': 'a line, while the whole list is empty (it shows an empty box)', 'none': '`None`'}
+# "if it names A or B or C, in list X: ...": what each part says about the line that is named
+GONE = re.compile(r"(?:in the window, )?if it names (.+), in list (\w+): (?:no sample has that|no picture shows the box then|no picture shows it\. The cell of the export is known)")
+GONE_PARTS = {'0, which is no line at all': 'zero', 'a line that is named while the whole list is empty': 'empty',
+              **{"a line that is missing %s" % w: k for w, k in STANDS.items()}, **{"a line that doesn't exist %s" % w: k for w, k in STANDS.items()},
+              **{"a line that exists but isn't offered %s" % w: k + ', not offered' for w, k in STANDS.items()}}
+# the three conditions of Hot Key: Digi Call Type that look at the cells of Call Type and Call Object too
+KEY_CALL = re.compile(r'if it has (`[^`]*`(?: or `[^`]*`)*) and Hot Key: Call Object in n, 2 bytes names (.+), in list ContactTalkGroups, (with 2 \(Digital\) in n'
+                      r"|or Hot Key: Call Type in n isn't 2 \(Digital\), so that the place holds something else): no picture shows it")
+KEY_PARTS = {'no line (0)': 'zero', 'a line, while the whole list is empty': 'empty', **{"a line that is missing %s" % w: k for w, k in STANDS.items()}}
+BOTH_IN_FRONT = ('if the box with the zone names a line that is missing in front of the first one, and this box a member: no picture shows it')
 NO_ZONE = 'if there is no zone'
 NO_KEY = "if there is a control character in n, 64 bytes, or its number of letters doesn't fit"       # the record: confirmed with an empty key box
 SQUELCH = "if n (5Tone Setting: Information Function Option) has the code 0 and the text n isn't empty"
@@ -129,6 +151,23 @@ NAMES = {'Channel: DTMF ID': ('DTMFEncode', 16), 'Channel: 2Tone ID': ('2ToneEnc
 NUMBERED = {'Channel: AES Digital Encryption': 'AES Encryption Code', 'Channel: ARC4 Encryption Code': 'ARC4 Encryption Code'}
 CONTENT = {'Hot Text': 'PrefabricatedSMS', 'State Information': 'HotKey_State'}
 R5 = {'Channel: R5toneBot': 47, 'Channel: R5ToneEot': 48}
+# cells for which the table has the line that they named before it was gone: (list, column) -> (column with the name, the other list)
+GONE_CELL = {**{('Channel', c): (9, 'ContactTalkGroups') for c in (9, 10, 11)}, ('Channel', 12): (12, 'RadioIDList'), ('Channel', 22): (22, 'ScanList'),
+             **{('HotKey_HotKey', c): (4, 'ContactTalkGroups') for c in (4, 5, 7)}, **{('Zone', c): (5, 'Channel') for c in (5, 6, 7)},
+             **{('Zone', c): (8, 'Channel') for c in (8, 9, 10)}, **{('ScanList', c): (7, 'Channel') for c in (7, 8, 9)},
+             **{('ScanList', c): (10, 'Channel') for c in (10, 11, 12)}}
+GONE_FIELD = {'Channel: Radio ID': 12, 'Channel: Scan List': 22, 'Hot Key: Call Object': 4, 'Hot Key: Digi Call Type': 4, 'Zone: A Channel': 5,
+              'Scan List: Priority Channel 1': 7}
+BOXES = {'Other: Priority Zone A': 'Zone', 'Other: Priority Zone B': 'Zone', 'Work Mode: MEM Zone(A)': 'Zone', **{'APRS: Report Channel %d' % k: 'Channel' for k in range(1, 9)}}
+# boxes for which at least one open sample has a CPS that chose another line when the named one went (anytone-rdt-d578uv-unknown.md): the column of the
+# export that shows what they name, or None. With --boxes "unknown" needs that cell or a picture. Empty: nothing that is there is named.
+CHOSEN = {**dict.fromkeys(('AM/FM: AM Work Channel', 'AM/FM: FM Work Channel', 'Alarm Setting: Analog Emergency Channel', 'Alarm Setting: Digital Emergency Channel',
+                           'Auto repeater: Auto Repeater(UHF)', 'Auto repeater: Auto Repeater(VHF)', 'Other: Priority Zone A', 'Other: Priority Zone B',
+                           'Work Mode: MEM Zone(A)', 'Work Mode: MEM Zone(B)', 'Power-on: Startup Channel A', 'Power-on: Startup Channel B')),
+          'Channel: Receive Group List': 23, 'Scan List: Priority Channel 2': 10}
+# the same for columns: the one with the name. The frequencies beside it are empty for `Off` too
+CHOSEN_CELLS = {('Channel', 23): 23, ('RoamingZone', 2): 2, **{('ScanList', c): 10 for c in (10, 11, 12)}, **{('Zone', c): 8 for c in (8, 9, 10)}}
+LOST = 'unknown, and neither an export nor a picture of this sample shows what the box names'
 # boxes that are there once: (field, what became of the line that they name) -> condition
 STATES = {('Alarm Setting: Analog Emergency Channel', 'missing'): ANALOG, ('Alarm Setting: Analog Emergency Channel', 'not offered'): ANALOG,
           ('Alarm Setting: Digital Emergency Channel', 'missing'): DIGITAL, ('Alarm Setting: Digital Emergency Channel', 'not offered'): DIGITAL,
@@ -136,7 +175,7 @@ STATES = {('Alarm Setting: Analog Emergency Channel', 'missing'): ANALOG, ('Alar
           ('Alarm Setting: Analog Emergency ID, DTMFEncode', 'missing'): OTHERS % 'DTMFEncode',
           ('Alarm Setting: Analog Emergency ID, 5ToneEncode', 'missing'): OTHERS % '5ToneEncode',
           ('Alarm Setting: Analog Emergency ID, 5ToneEncode', 'empty'): NONE % '5ToneEncode',
-          ('Work Mode: MEM Zone(B)', 'missing, not in front'): ZONE_B, ('Auto repeater: Roaming Zone', 'empty'): NONE % 'RoamingZone'}
+          ('Work Mode: MEM Zone(B)', 'missing, not in front'): ZONE_B, ('Auto repeater: Roaming Zone', 'missing, in front'): FRONT % 'RoamingZone', ('Auto repeater: Roaming Zone', 'empty'): NONE % 'RoamingZone'}
 STATES.update({(f, state): words % l for f, l in (
     ('AM/FM: AM Work Channel', 'AMAir'), ('AM/FM: FM Work Channel', 'FM'), ('Auto repeater: Auto Repeater(UHF)', 'AutoRepeaterOffsetFrequencys'),
     ('Auto repeater: Auto Repeater(VHF)', 'AutoRepeaterOffsetFrequencys')) for state, words in (('missing', OTHERS), ('empty', NONE))})
@@ -160,11 +199,6 @@ def half_up(n, factor):
 
 def two_feet(metres):
     return metres.isascii() and metres.isdigit() and half_up(int(metres), '3.2808398') != half_up(int(metres), '3.28084')
-
-
-def two_metres(feet):
-    return feet is not None and (half_up(feet, '0.304799990') != half_up(feet, '0.304803706')
-                                 or (feet * fractions.Fraction('0.3048')) % 1 == fractions.Fraction(1, 2))
 
 
 # ---------------------------------------------------------------- conditions that the cells of a line show
@@ -216,11 +250,93 @@ class Cells:
         return True
 
 
+class Gone:
+    """A cell or a box that names a line which isn't there, for "if it names a line that is missing in front of the first one or ..., in list X".
+    other: the list. states: every place where that line can have been, as the exports before the edit, the record or the cell itself show it; the
+    condition has to name all of them. An empty set shows nothing."""
+
+    def __init__(self, other, states, row=None):
+        self.other, self.states, self.row = other, frozenset(states), row
+
+    @staticmethod
+    def parts(text, words):
+        """The parts of a condition as a set, or None if one of them isn't known"""
+        got = {words.get(q) for q in re.split(r" or (?=a line|0, which)", text)}
+        return None if None in got else got
+
+    def meets(self, field, condition):
+        c = normal(condition)
+        m, k = GONE.fullmatch(c), KEY_CALL.fullmatch(c)
+        if c == NONE % self.other:
+            return self.states == {'empty'}
+        if m:
+            parts = self.parts(m[1], GONE_PARTS)
+            return m[2] == self.other and parts is not None and bool(self.states) and self.states <= parts
+        if k and self.row is not None and field == 'Hot Key: Digi Call Type' and self.row[8] in re.findall('`([^`]*)`', k[1]):
+            if self.row[3] != 'Digital':
+                return k[3].startswith('or ')
+            parts = self.parts(k[2], KEY_PARTS)
+            return self.other == 'ContactTalkGroups' and parts is not None and bool(self.states) and self.states <= parts
+        return False
+
+
+def place_of(k, there):
+    """Where line k would be among these lines; None if it is one of them"""
+    return 'zero' if k == 0 else 'empty' if not there else None if k in there else 'front' if k < min(there) else 'behind' if k > max(there) else 'between'
+
+
+class VfoLine:
+    """Line 4001 or 4002 of Channel, for "in line 4001, unless it is ...". The cell of the export has to show that the value is another one than
+    the one that the condition excepts. value: what the cell says; None where no cell tells it, and then nothing is shown."""
+    CELLS = {'Channel: DTMF ID': 16, 'Channel: 2Tone ID': 17, 'Channel: 5Tone ID': 18, 'Channel: 2TONE Decode': 34, 'Channel: R5toneBot': 47, 'Channel: R5ToneEot': 48,
+             'Channel: Radio ID': 12, 'Channel: Scan List': 22, 'Channel: Receive Group List': 23}
+    NAMES = {'RadioIDList': 2, 'ScanList': 1, 'ReceiveGroupCallList': 1}
+
+    def __init__(self, row, value, lines):
+        """lines: a function that gives the lines of a list, or None if they aren't known: numbers, or for NAMES the names"""
+        self.row, self.value, self.lines = row, value, lines
+
+    def state(self, field, name):
+        """What the cell names, as a key of NAMED, or another word. None: can't be told."""
+        c, there = self.row[self.CELLS[field]], self.lines(name)
+        if there is None:
+            return None
+        if name in self.NAMES:
+            return 'none' if c == 'None' else 'line' if c in there else 'nothing' if c == '' and not there else None      # an empty list: no line can be named
+        if not c.isdigit():
+            return None
+        if field in R5:                                        # one less than the number of the line, and 100 for "customize"
+            if c == '100':
+                return 'customize'
+            c = str(int(c) + 1)
+        k = int(c)
+        return 'zero' if k == 0 else 'empty' if not there else 'line' if k in there else 'front' if k < min(there) else 'behind' if k > max(there) else 'between'
+
+    def meets(self, field, condition):
+        m = VFO_UNLESS.fullmatch(normal(condition))
+        if not m or m[1] != self.row[0]:
+            return False
+        if m[2]:
+            if field == 'Channel: DMR MODE':                   # the cell has the code, and the name of 0 depends on Simplex
+                return m[2] == '`Repeater`' and (self.row[45] != '0' or self.row[36] != 'Off')
+            but = {'no tick': False, 'a tick': True}.get(m[2], m[2].strip('`'))
+            return type(self.value) is type(but) and self.value != but
+        if field not in self.CELLS:
+            return False
+        state = self.state(field, m[4])
+        return state is not None and NAMED.get(state) not in m[3].split(' or ')
+
+
 def read_condition(field, condition):
-    """'evidence': a condition for which this script knows what has to show it; 'file': only the file could show it; None: neither"""
+    """'evidence': a condition for which this script knows what has to show it; 'file': only the file could show it; 'never': it isn't
+    only about the file, but this script has no way that proves it, so "unknown" is refused there; None: a wording that it doesn't know"""
     c = normal(condition)
     if any(p.fullmatch(c) for p in ONLY_IN_FILE):
         return 'file'
+    if c == TWO_METRES and field == 'APRS: Aprs Alt Data':
+        return 'never'                 # the record has the feet that were typed, and no sample shows that the file still has them in metres
+    if KEY_CALL.fullmatch(c) and field == 'Hot Key: Digi Call Type':
+        return 'evidence' if Gone.parts(KEY_CALL.fullmatch(c)[2], KEY_PARTS) else None
     n = next((n for n, of in CELL.items() if field in of), None)
     if n and c.startswith('if it has ') and c.endswith(UNSEEN):
         # each part has to be one that can be read, with a field that the export has
@@ -228,12 +344,26 @@ def read_condition(field, condition):
         parts = [PART.fullmatch(p) for p in more]
         return 'evidence' if HAS.fullmatch(first) and parts and all(m and m[1] in CELL[n] and all(CODE.fullmatch(q) for q in m[2].split(', ')) for m in parts) else None
     m = re.fullmatch(r'(\w+), column "(.*)"', field)
-    known = {ALWAYS} if field in ('Other: Language', 'Channel, column "AES Digital Encryption"', 'ScanList, column "Scan Mode"', 'APRS, column ""') else set()
+    gone = GONE.fullmatch(c)
+    if c == BOTH_IN_FRONT or gone and m and (m[1], m[2]) in MEMBER_COLUMNS and Gone.parts(gone[1], GONE_PARTS):
+        return 'never'
+    if gone:
+        other = BOXES.get(field) or (GONE_CELL.get((m[1], next((k for (n, k), h in GONE_HEADERS.items() if (n, h) == (m[1], m[2])), None)), (0, None))[1] if m else
+                                     {'Channel: Radio ID': 'RadioIDList', 'Channel: Scan List': 'ScanList', 'Hot Key: Call Object': 'ContactTalkGroups',
+                                      'Zone: A Channel': 'Channel', 'Scan List: Priority Channel 1': 'Channel'}.get(field))
+        if gone[2] == other and Gone.parts(gone[1], GONE_PARTS):
+            return 'evidence'
+    known = {NONE % 'Zone'} if field == 'GPS Roaming: Zone' else {DIGITAL_NONE} if field.startswith('APRS: Report Channel ') else set()
+    known |= {ALWAYS} if field in ('Other: Language', 'Channel, column "AES Digital Encryption"', 'ScanList, column "Scan Mode"', 'APRS, column ""') else set()
     if m:
         known |= {q for (n, k), q in CELL_REFERENCE.items() if (n, HEADERS.get((n, k))) == (m[1], m[2])}
         known |= {HOTKEY} if m[1] == 'HotKey_HotKey' and m[2] == 'Call Object TG/DMR ID' else {FIFTH} if m[1] == 'AMAir' else set()
     else:
         known |= {VFO} if field.startswith('Channel: ') else set()
+        m = VFO_UNLESS.fullmatch(c) if field.startswith('Channel: ') else None
+        if m and (m[2] or field in VfoLine.CELLS and set(m[3].split(' or ')) <= set(NAMED.values())):
+            # fields that no export has: nothing outside the file shows which value this line has
+            return 'file' if field in ONLY_WINDOW['Channel'] else 'evidence'
         known |= {q for (f, _), q in STATES.items() if f.split(', ')[0] == field}
         known |= {REFERENCE[field][1]} if field in REFERENCE else set()
         known |= {OTHERS % NAMES[field][0]} if field in NAMES else set()
@@ -242,8 +372,26 @@ def read_condition(field, condition):
                   'Scan List: Priority Channel 1': {PRIORITY_1}, 'Friend List: TG/DMR ID': {LINE % 'DigitalContactList'},
                   'Channel: AES Digital Encryption': {NO_NUMBER % 'AES Encryption Code'}, 'Channel: ARC4 Encryption Code': {NO_NUMBER % 'ARC4 Encryption Code'},
                   'Power-on: Startup Channel A': {NO_ZONE}, 'Power-on: Startup Channel B': {NO_ZONE}, 'GPS Roaming: Radius': {TWO_FEET},
-                  'APRS: Aprs Alt Data': {TWO_METRES}, FUNCTION_NAME: {SQUELCH}, 'AES Encryption Code: Encryption Key': {NO_KEY}}.get(field, set())
+                  FUNCTION_NAME: {SQUELCH}, 'AES Encryption Code: Encryption Key': {NO_KEY}}.get(field, set())
     return 'evidence' if c in known else None
+
+
+def wordings(layout):
+    """{what read_condition() says: [(field, condition)]} for every condition of "unknown" in the layout"""
+    out = collections.defaultdict(list)
+    for field, condition in layout.get('unknown_when', []):
+        out[read_condition(field, condition)].append((field, condition))
+    return out
+
+
+def told_wordings(layout):
+    """The part of the report about them: a new layout can have words that this script has never seen"""
+    W = wordings(layout)
+    out = ['', '== Conditions for "unknown" that the layout names: %d ==' % sum(map(len, W.values())),
+           '%d that an export, the record or a picture can show; accepted only in a sample where it does' % len(W['evidence']),
+           '%d that only the file could show, and so never accepted' % len(W['file']),
+           '%d that this script knows and has no way to prove, and so never accepts' % len(W['never'])] + ['    %s: %s' % q for q in W['never']]
+    return out + ['%d IN WORDS THAT THIS SCRIPT DOES NOT KNOW, and so never accepted' % len(W[None])] + ['    %s: %s' % q for q in W[None]]
 
 
 # the headers of the columns in CELL_REFERENCE, by which the layout names them
@@ -251,6 +399,12 @@ HEADERS = {('Channel', 12): 'Radio ID', ('Channel', 22): 'Scan List', ('Channel'
            ('Zone', 5): 'A Channel', ('Zone', 6): 'A Channel RX Frequency', ('Zone', 7): 'A Channel TX Frequency',
            ('ScanList', 10): 'Priority Channel 2', ('ScanList', 11): 'Priority Channel 2 RX Frequency', ('ScanList', 12): 'Priority Channel 2 TX Frequency',
            ('HotKey_HotKey', 4): 'Call Object', ('HotKey_HotKey', 5): 'Call Object Call Type', ('HotKey_HotKey', 7): 'Digi Call Type'}
+GONE_HEADERS = {**HEADERS, ('Channel', 9): 'Contact', ('Channel', 10): 'Contact Call Type', ('Channel', 11): 'Contact TG/DMR ID',
+                ('Zone', 8): '', ('Zone', 9): 'B Channel RX Frequency', ('Zone', 10): 'B Channel TX Frequency',
+                ('ScanList', 7): 'Priority Channel 1', ('ScanList', 8): 'Priority Channel 1 RX Frequency', ('ScanList', 9): 'Priority Channel 1 TX Frequency'}
+# cells with many names, of which one can be gone: what this script compares there has no place for which of them it was
+MEMBER_COLUMNS = {*(('Zone', 'Zone Channel Member' + w) for w in ('', ' RX Frequency', ' TX Frequency')), *(('ScanList', 'Scan Channel Member' + w) for w in ('', ' RX Frequency', ' TX Frequency')),
+                  ('ReceiveGroupCallList', 'Contact'), ('ReceiveGroupCallList', 'Contact TG/DMR ID')}
 
 
 def sha(path):
@@ -433,7 +587,7 @@ class Result:
         self.compared = collections.Counter()           # field -> values
         self.values = collections.defaultdict(set)      # field -> hashes of the different values, not more than VALUES
         self.told = collections.Counter()               # (field, case) -> compared values that a rule tells
-        self.wrong, self.unknown, self.skipped, self.open = {}, {}, {}, {}     # what -> [number, places]
+        self.wrong, self.unknown, self.skipped, self.open, self.lost = {}, {}, {}, {}, {}     # what -> [number, places]
         self.errors, self.unread, self.notes = [], 0, 0
 
     def good(self, field, value, case=None, counts=True):
@@ -457,6 +611,12 @@ class Result:
         if self.file is not None:
             self.file.write('\t'.join([self.name, field, place, what, json.dumps(want, ensure_ascii=False), json.dumps(have, ensure_ascii=False)]) + '\n')
 
+    def lose(self, field, place, want, have):
+        """An "unknown" that only --boxes refuses"""
+        self.count(self.lost, field, place)
+        if self.file is not None:
+            self.file.write('\t'.join([self.name, field, place, LOST, json.dumps(want, ensure_ascii=False), json.dumps(have, ensure_ascii=False)]) + '\n')
+
     def take(self, r):
         """Adds what was compared in the sample r, which doesn't keep it: thousands of samples would need gigabytes for it."""
         self.compared.update(r.compared)
@@ -474,7 +634,7 @@ class Result:
 
     def right(self, older=False):
         """older: open samples from before the third plan, see the rules, "Values with nothing to compare them with"."""
-        return not self.wrong and not self.errors and (older or not self.open) and not self.unread
+        return not self.wrong and not self.lost and not self.errors and (older or not self.open) and not self.unread
 
 
 def plain(v):
@@ -486,9 +646,18 @@ def plain(v):
     return None
 
 
+def names_nothing(field, want, shown, case):
+    """Whether a picture of the box or its cell shows that it names no line that is there. case: of the rule that told the value; None if a picture did.
+    A box that shows a line that is there doesn't tell whether it names this one or one that is gone."""
+    if case is None and not isinstance(want, list) and text_of(want) == '':
+        return True
+    row = next((s.row for s in shown if isinstance(s, Cells)), None)
+    return CHOSEN[field] is not None and row is not None and row[CHOSEN[field]] == ''
+
+
 class Check:
-    def __init__(self, unknown_when, choices, rows, result):
-        self.when, self.choices, self.rows, self.r = unknown_when, choices, rows, result
+    def __init__(self, unknown_when, choices, rows, result, boxes=False):
+        self.when, self.choices, self.rows, self.r, self.boxes = unknown_when, choices, rows, result, boxes
 
     def value(self, field, place, want, have, shown=(), case=None, counts=True):
         try:
@@ -510,8 +679,13 @@ class Check:
                 shown.append(NO_NUMBER % NUMBERED[field])
             if isinstance(want, list) and want[2:] == ['key']:
                 shown.append(NO_KEY)
-            if any(self.met(c, shown) or any(isinstance(s, Cells) and s.meets(field, c) for s in shown) for c in self.when.get(field, ())):
-                r.count(r.unknown, field, place)
+            met = [c for c in self.when.get(field, ()) if self.met(c, shown) or any(hasattr(s, 'meets') and s.meets(field, c) for s in shown)]
+            if met:
+                # the conditions of lines 4001 and 4002 aren't about a line that is gone, and their cell shows what is named
+                if self.boxes and field in CHOSEN and not any(normal(c).startswith('in line 400') for c in met) and not names_nothing(field, want, shown, case):
+                    r.lose(field, place, want, have)
+                else:
+                    r.count(r.unknown, field, place)
             else:
                 r.bad(field, place, 'unknown, but the layout does not name it, or nothing shows that its condition is met', want, have)
             return
@@ -602,9 +776,7 @@ class Check:
         no_zone = not self.exported_rows(x, 'Zone') and 'Zone' not in x.get('no_export', ())
         for k in sorted(x['fields']):
             if k in have:
-                shown = self.states(x, k) + ([NO_ZONE] if no_zone and k.startswith('Power-on: Startup Channel') else [])
-                if k == 'APRS: Aprs Alt Data' and x['fields'].get('APRS: Aprs Alt Data unit') == 'Meter' and two_metres(x['feet']):
-                    shown.append(TWO_METRES)
+                shown = self.states(x, k) + self.box_places(x, k) + ([NO_ZONE] if no_zone and k.startswith('Power-on: Startup Channel') else [])
                 self.value(k, '', x['fields'][k], have[k], shown, x['told'].get(k))
 
     @staticmethod
@@ -710,8 +882,13 @@ class Check:
                             shown.append(FIFTH)
                         if [n, k, c] in x['gone_cells'] and (n, c) in CELL_REFERENCE and self.others(x, CELL_REFERENCE[n, c]):
                             shown.append(CELL_REFERENCE[n, c])
-                        if any(self.met(q, shown) for q in whens[c]):
-                            r.count(r.unknown, names[c], place)
+                        if (n, c) in GONE_CELL:
+                            shown.append(Gone(GONE_CELL[n, c][1], self.places(x, n, k, c, row), row))
+                        if any(self.met(q, shown) or any(hasattr(s, 'meets') and s.meets(names[c], q) for s in shown) for q in whens[c]):
+                            if self.boxes and (n, c) in CHOSEN_CELLS and '' not in (a.split('|') if n == 'RoamingZone' else [row[CHOSEN_CELLS[n, c]]]):
+                                r.lose(names[c], place, a, b)
+                            else:
+                                r.count(r.unknown, names[c], place)
                         else:
                             r.bad(names[c], place, 'unknown, but the layout does not name it, or nothing shows that its condition is met', a, b)
                     else:
@@ -722,7 +899,7 @@ class Check:
                 self.names('fields of the line', place, w, have)
             for f, v in w.items():
                 if f in have:
-                    self.value(f, place, v, have[f], lambda: self.shown(x, n, k, row, f), cases.get(f), not (n == 'Channel' and k in VFO_LINES))
+                    self.value(f, place, v, have[f], lambda: self.shown(x, n, k, row, f) + ([VfoLine(row, window.exported(f, i, row), lambda q: self.vfo_lists(x, q))] if n == 'Channel' and k in VFO_LINES else []), cases.get(f), not (n == 'Channel' and k in VFO_LINES))
             if members is not None:
                 self.members(n, place, members[str(k)], l.get('members'))
 
@@ -731,6 +908,10 @@ class Check:
     def shown(self, x, n, k, row, f):
         """What the exports and the record show about the conditions of a field of this line."""
         out = [Cells(n, row)] + [VFO] * (n == 'Channel' and k in VFO_LINES)
+        if f in GONE_FIELD:
+            out.append(Gone(GONE_CELL[n, GONE_FIELD[f]][1], self.places(x, n, k, GONE_FIELD[f], row), row))
+        if f == 'GPS Roaming: Zone' and row[1].isdigit() and 'Zone' in x['exports']:      # the cell has one less than the number of the line
+            out.append(Gone('Zone', {place_of(int(row[1]) + 1, self.lines_of(x, 'Zone'))} - {None}))
         if f in REFERENCE:
             c, words = REFERENCE[f]
             if [n, k, c] in x['gone_cells'] and self.others(x, words):
@@ -761,6 +942,44 @@ class Check:
         if n == 'GPSRoaming' and f == 'GPS Roaming: Radius' and text_of(x['fields'].get('GPS/Ranging: Distance Unit')) == 'Inch System' and two_feet(row[10]):
             out.append(TWO_FEET)
         return out
+
+    def places(self, x, n, k, c, row):
+        """Where the line can have been that this cell named, as a set for Gone; empty if that isn't shown. The record and the exports before
+        have the number of the line. Without it an empty cell shows something only if the list is empty: otherwise the record that was named can
+        still be there on another line, and then the condition isn't shown."""
+        c, other = GONE_CELL[n, c]
+        if other not in x['exports']:
+            return set()
+        there, before = self.lines_of(x, other), x.get('gone_lines', {}).get(n, {}).get(str(k), {}).get(str(c))
+        if before:
+            got = {place_of(q, there) for q in before}
+            return set() if None in got else got
+        return {'zero', 'empty'} if row[c] == '' and not there else set()
+
+    def box_places(self, x, f):
+        """The same for a box that is there once. For Report Channel a line can be there and not be offered, and "the first one" can be the first of
+        the list or the first that is offered: both have to say the same."""
+        before, other = x.get('gone_boxes', {}).get(f), BOXES.get(f)
+        if not before or other not in x['exports']:
+            return []
+        rows = {int(r[0]): r for r in self.exported_rows(x, other)}
+        offered = sorted(k for k, r in rows.items() if r[4] != 'A-Analog') if f.startswith('APRS: ') else sorted(rows)
+        got = set()
+        if not offered and rows and f.startswith('APRS: '):
+            return [DIGITAL_NONE]
+        for k in before:
+            a, b = place_of(k, [q for q in rows if q != k]), place_of(k, offered)
+            got.add(None if a != b or k in offered else a + ', not offered' if k in rows else a)
+        return [] if None in got else [Gone(other, got)]
+
+    def vfo_lists(self, x, name):
+        """The lines of a list that a cell of Channel names: their names, or their numbers. None if they aren't known."""
+        if name in VfoLine.NAMES:
+            return {r[VfoLine.NAMES[name]] for r in self.exported_rows(x, name)} if name in x['exports'] else None
+        if name == '2Tone decode':                             # no export: pictures, the record and the baseline tell its lines
+            there = x['lines'].get(name)
+            return {int(q) for q in there} if isinstance(there, dict) and not x['hidden'].get(name) else None
+        return set(self.lines_of(x, name)) if name in x['exports'] else None
 
     def others(self, x, words):
         """Whether the list that a condition names has lines, if the condition says so"""
@@ -831,7 +1050,9 @@ class Check:
             self.names('fields of the line', place, row, have)
             for f, v in row.items():
                 if f in have:
-                    off = f == FUNCTION_NAME and k in x['named'] and row.get(FUNCTION) == 'Squelch Off'
+                    # a name was typed into this record, and it is still there with this option: the picture has to show it. "asked4-a13-*" show
+                    # that the CPS can empty the box, so that it was typed once isn't enough
+                    off = f == FUNCTION_NAME and k in x['named'] and row.get(FUNCTION) == 'Squelch Off' and isinstance(v, str) and v.strip(' ') != ''
                     self.value(f, place, v, have[f], [SQUELCH] if off else [], told.get(str(k), {}).get(f))
 
         self.walk(n, {int(k): None for k in sorted(want, key=int)}, lines, each, not hidden)
@@ -919,6 +1140,12 @@ class Window:
         return w, cases
 
 
+    def exported(self, f, i, row):
+        """What the cell of the export says for a field, without the cases where the window shows something else. None: no cell has it."""
+        v = next((row[c] for g, c in self.cells if g == f), next((v[i] for g, v in self.lists if g == f), None))
+        return None if f in self.never or isinstance(v, list) else text_of(v)
+
+
 RULE = 'as the cell of the export'
 
 ONLY_WINDOW = {
@@ -967,12 +1194,12 @@ class Rows:
         self.now = set(x.get('exports', {}).values()) | {v for k, v in x.items() if k.startswith('derived_')}
 
 
-def begin(table, where, layout, choices):
+def begin(table, where, layout, choices, boxes=False):
     """What every process needs: where the lines of the table are, and the conditions of the layout."""
     when = collections.defaultdict(list)
     for field, condition in json.load(open(layout, encoding='utf-8')).get('unknown_when', []):
         when[field].append(condition)
-    SHARED.update(rows=Rows(table, where), when=dict(when), choices=choices)
+    SHARED.update(rows=Rows(table, where), when=dict(when), choices=choices, boxes=boxes)
 
 
 def one(job):
@@ -1012,7 +1239,7 @@ def one(job):
 
 
 def compare(x, d, r):
-    Check(SHARED['when'], SHARED['choices'], SHARED['rows'], r).sample(x, d)
+    Check(SHARED['when'], SHARED['choices'], SHARED['rows'], r, SHARED.get('boxes', False)).sample(x, d)
 
 
 class Made(Lines):
@@ -1218,7 +1445,7 @@ def run(table, samples, layout, decoder, report, differences, ways):
     with tempfile.TemporaryDirectory(dir=os.path.dirname(os.path.abspath(report)), prefix='check-') as folder:
         work = [(l, samples, layout, decoder, folder, i, look) for i, l in enumerate(lines)]
         results, every = [], Result('all samples')
-        for i, r in enumerate(spread(one, work, heavy, folder, begin, (table, where, layout, choices))):
+        for i, r in enumerate(spread(one, work, heavy, folder, begin, (table, where, layout, choices, 'boxes' in ways))):
             if r is None:
                 r = Result(names[i])
                 r.error(names[i], 'the process of the check ended before the sample was done')
@@ -1236,7 +1463,7 @@ def run(table, samples, layout, decoder, report, differences, ways):
                     with open(p, encoding='utf-8') as g:
                         shutil.copyfileobj(g, f)
     rests = collections.Counter(w for l in lines for w, _, _ in json.loads(l).get('proposed', ()))
-    return write(head, end, results, every, table, layout, decoder, report, differences, rests)
+    return write(head, end, results, every, table, layout, decoder, report, differences, rests, 'boxes' in ways)
 
 
 def gather(results, what):
@@ -1251,10 +1478,10 @@ def gather(results, what):
     return out
 
 
-def write(head, end, results, every, table, layout, decoder, report, differences, rests):
+def write(head, end, results, every, table, layout, decoder, report, differences, rests, boxes):
     older = bool(head.get('older'))
     compared, values, told = every.compared, every.values, every.told
-    wrong, unknown, skipped, no_source = [gather(results, w) for w in ('wrong', 'unknown', 'skipped', 'open')]
+    wrong, unknown, skipped, no_source, lost = [gather(results, w) for w in ('wrong', 'unknown', 'skipped', 'open', 'lost')]
     errors = [(r.name,) + e for r in results for e in r.errors]
     unread = sum(r.unread for r in results)
     total = lambda d: sum(x[0] for x in d.values())
@@ -1267,9 +1494,9 @@ def write(head, end, results, every, table, layout, decoder, report, differences
         no[f] += x[0]
     for (f, _), x in no_source.items():
         nowhere[f] += x[0]
-    fields = sorted(set(compared) | set(bad) | set(never_said) | set(no) | set(nowhere))
-    checked = [f for f in fields if len(values[f]) >= 2 and not bad[f]]
-    passed = not wrong and not errors and (older or not no_source) and not unread and not end['once'] and not end['differ'] \
+    fields = sorted(set(compared) | set(bad) | set(lost) | set(never_said) | set(no) | set(nowhere))
+    checked = [f for f in fields if len(values[f]) >= 2 and not bad[f] and f not in lost]
+    passed = not wrong and not lost and not errors and (older or not no_source) and not unread and not end['once'] and not end['differ'] \
         and all(r.right(older) for r in results) and len(results) == len(head['samples']) > 0
     out = ['# SPDX-License-Identifier: MIT', '# Copyright (c) 2026 The RadioFoundry Authors', '',
            'AnyTone D578UV .rdt: check of the decoder against expected values', '',
@@ -1291,6 +1518,7 @@ def write(head, end, results, every, table, layout, decoder, report, differences
             '%d values compared, %d wrong' % (sum(compared.values()), total(wrong)),
             '%d values of them told by a rule, not seen in a picture' % sum(told.values()),
             '%d values unknown and not solved' % total(unknown),
+            *(['%d values unknown and refused by the stricter form for boxes (--boxes), apart from the wrong ones' % total(lost)] if boxes else []),
             '%d values not compared, for a reason of the plan' % total(skipped),
             '%d values with no source and no reason of the plan' % total(no_source),
             '%d values of pictures that nobody has read; a value that several pictures show counts once here, and in to-read.tsv once for each '
@@ -1307,6 +1535,7 @@ def write(head, end, results, every, table, layout, decoder, report, differences
     if any(r.notes for r in results):
         n = [r.name for r in results if r.notes]
         out += ['Samples where the decoder has notes: ' + ', '.join(n[:40]) + (' and %d more' % (len(n) - 40) if len(n) > 40 else ''), '']
+    out += told_wordings(json.load(open(layout, encoding='utf-8')))[1:] + ['']
     out.append('== Errors in the samples or the table: %d ==' % len(errors))
     out += ['  %s, %s: %s' % e for e in errors]
     most = 1000 if several(results) else 6
@@ -1319,6 +1548,11 @@ def write(head, end, results, every, table, layout, decoder, report, differences
     for (f, what), (n, L, _) in sorted(wrong.items()):
         out.append('%s: %s, %d times' % (f, what, n))
         out += places(L, n)
+    if boxes:
+        out += ['', '== "Unknown" that only the stricter form for boxes refuses: nothing in the sample shows what the box names: %d ==' % total(lost)]
+        for f, (n, L, k) in sorted(lost.items()):
+            out.append('%s: %d values in %d samples' % (f, n, k))
+            out += places(L, n)
     out += ['', '== No picture, no rule that a picture shows, and no reason of the plan: %d ==' % total(no_source)]
     for (f, case), (n, L, k) in sorted(no_source.items()):
         out.append('%s: %s: %d values in %d samples' % (f, case, n, k))
@@ -1364,11 +1598,12 @@ def write(head, end, results, every, table, layout, decoder, report, differences
         why += ['%d not compared, reason %s' % (x[0], q) for (q, g), x in sorted(skipped.items()) if g == f]
         why += ['%d unknown' % never_said[f]] if never_said[f] else []
         why += ['%d with no source' % nowhere[f]] if nowhere[f] else []
+        why += ['%d unknown and refused by --boxes' % lost[f][0]] if f in lost else []
         out.append('  %s: %s' % (f, '; '.join(why)))
     out += ['', ('PASSED' if passed else 'NOT PASSED') + (', WITH PROPOSALS THAT NO PLAN HAS' if head.get('proposals') else ''), '']
     with open(report, 'w', encoding='utf-8') as f:
         f.write('\n'.join(out))
-    print('\n'.join([l for l in out if re.match(r'\d+ (samples|values|errors)', l)][:8] + [out[-2]]))
+    print('\n'.join([l for l in out if re.match(r'\d+ (samples|values|errors)', l)][:9] + [out[-2]]))
     return 0 if passed else 1
 
 
@@ -1379,7 +1614,7 @@ def main(argv):
         i = argv.index('--jobs')
         JOBS = max(1, min(3, int(argv[i + 1]))) if argv[i + 1].isdigit() else JOBS
         del argv[i:i + 2]
-    ways = {x[2:] for x in argv[1:] if x in ('--open', '--look', '--older', '--unfinished', '--proposals')}
+    ways = {x[2:] for x in argv[1:] if x in ('--open', '--look', '--older', '--unfinished', '--proposals', '--boxes')}
     a = [x for x in argv[1:] if x[2:] not in ways or x[:2] != '--']
     if len(a) != 6:
         print(__doc__, file=sys.stderr)

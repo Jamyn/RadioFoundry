@@ -3121,112 +3121,112 @@
 },
 "DTMF Setting: M1": {
 "nobody set it: as in the baseline": [
-724,
+650,
 0,
 "program-only-ok-dtmf-filled-0"
 ]
 },
 "DTMF Setting: M10": {
 "nobody set it: as in the baseline": [
-752,
+650,
 0,
 "program-only-ok-dtmf-filled-0"
 ]
 },
 "DTMF Setting: M11": {
 "nobody set it: as in the baseline": [
-752,
+650,
 0,
 "program-only-ok-dtmf-filled-0"
 ]
 },
 "DTMF Setting: M12": {
 "nobody set it: as in the baseline": [
-752,
+650,
 0,
 "program-only-ok-dtmf-filled-0"
 ]
 },
 "DTMF Setting: M13": {
 "nobody set it: as in the baseline": [
-752,
+650,
 0,
 "program-only-ok-dtmf-filled-0"
 ]
 },
 "DTMF Setting: M14": {
 "nobody set it: as in the baseline": [
-752,
+650,
 0,
 "program-only-ok-dtmf-filled-0"
 ]
 },
 "DTMF Setting: M15": {
 "nobody set it: as in the baseline": [
-752,
+650,
 0,
 "program-only-ok-dtmf-filled-0"
 ]
 },
 "DTMF Setting: M16": {
 "nobody set it: as in the baseline": [
-749,
+650,
 0,
 "program-only-ok-dtmf-filled-0"
 ]
 },
 "DTMF Setting: M2": {
 "nobody set it: as in the baseline": [
-721,
+648,
 0,
 "program-only-ok-dtmf-filled-0"
 ]
 },
 "DTMF Setting: M3": {
 "nobody set it: as in the baseline": [
-724,
+648,
 0,
 "program-only-ok-dtmf-filled-0"
 ]
 },
 "DTMF Setting: M4": {
 "nobody set it: as in the baseline": [
-752,
+650,
 0,
 "program-only-ok-dtmf-filled-0"
 ]
 },
 "DTMF Setting: M5": {
 "nobody set it: as in the baseline": [
-749,
+650,
 0,
 "program-only-ok-dtmf-filled-0"
 ]
 },
 "DTMF Setting: M6": {
 "nobody set it: as in the baseline": [
-752,
+650,
 0,
 "program-only-ok-dtmf-filled-0"
 ]
 },
 "DTMF Setting: M7": {
 "nobody set it: as in the baseline": [
-752,
+650,
 0,
 "program-only-ok-dtmf-filled-0"
 ]
 },
 "DTMF Setting: M8": {
 "nobody set it: as in the baseline": [
-752,
+650,
 0,
 "program-only-ok-dtmf-filled-0"
 ]
 },
 "DTMF Setting: M9": {
 "nobody set it: as in the baseline": [
-752,
+650,
 0,
 "program-only-ok-dtmf-filled-0"
 ]
@@ -4837,5 +4837,907 @@
 "Channel: Talk Around(Simplex)",
 "Talk Around(Simplex) On, Reverse Off"
 ]
-]
+],
+"lines 4001 and 4002": {
+"Channel: 2TONE Decode": {
+"against": [],
+"no rule": [],
+"pictures": [
+"asked4-a1-a-first-001",
+"asked4-a1-a-first-002",
+"asked4-a1-b-first-001",
+"asked4-a1-b-first-002",
+"asked4-a1-c-first-001",
+"asked4-a1-c-first-002",
+"asked4-a1-d-first-001",
+"asked4-a1-d-first-002",
+"third-edited-04-first-043",
+"third-edited-06-first-043",
+"third-long-03-first-021",
+"third-random-09-first-131",
+"third-random-24-first-134"
+],
+"values": 3
+},
+"Channel: 2Tone ID": {
+"against": [],
+"no rule": [],
+"pictures": [
+"asked4-a1-a-first-001",
+"asked4-a1-a-first-002",
+"asked4-a1-b-first-001",
+"asked4-a1-b-first-002",
+"asked4-a1-c-first-001",
+"asked4-a1-c-first-002",
+"asked4-a1-d-first-001",
+"asked4-a1-d-first-002",
+"third-edited-04-first-043",
+"third-edited-06-first-043",
+"third-long-03-first-021",
+"third-random-09-first-131",
+"third-random-24-first-134"
+],
+"values": 6
+},
+"Channel: 5Tone ID": {
+"against": [],
+"no rule": [],
+"pictures": [
+"asked4-a1-a-first-001",
+"asked4-a1-a-first-002",
+"asked4-a1-b-first-001",
+"asked4-a1-b-first-002",
+"asked4-a1-c-first-001",
+"asked4-a1-c-first-002",
+"asked4-a1-d-first-001",
+"asked4-a1-d-first-002",
+"third-edited-04-first-043",
+"third-edited-06-first-043",
+"third-long-03-first-021",
+"third-random-09-first-131",
+"third-random-24-first-134"
+],
+"values": 6
+},
+"Channel: APRS RX": {
+"against": [],
+"no rule": [],
+"pictures": [
+"asked4-a1-a-first-001",
+"asked4-a1-a-first-002",
+"asked4-a1-b-first-001",
+"asked4-a1-b-first-002",
+"asked4-a1-c-first-001",
+"asked4-a1-c-first-002",
+"asked4-a1-d-first-001",
+"asked4-a1-d-first-002",
+"third-edited-04-first-043",
+"third-edited-06-first-043",
+"third-long-03-first-021",
+"third-random-09-first-131",
+"third-random-24-first-134"
+],
+"values": 2
+},
+"Channel: APRS Report Type": {
+"against": [],
+"no rule": [],
+"pictures": [
+"asked4-a1-a-first-001",
+"asked4-a1-a-first-002",
+"asked4-a1-b-first-001",
+"asked4-a1-b-first-002",
+"asked4-a1-c-first-001",
+"asked4-a1-c-first-002",
+"asked4-a1-d-first-001",
+"asked4-a1-d-first-002",
+"third-edited-04-first-043",
+"third-edited-06-first-043",
+"third-long-03-first-021",
+"third-random-09-first-131",
+"third-random-24-first-134"
+],
+"values": 3
+},
+"Channel: Analog APRS PTT Mode": {
+"against": [],
+"no rule": [],
+"pictures": [
+"asked4-a1-a-first-001",
+"asked4-a1-a-first-002",
+"asked4-a1-b-first-001",
+"asked4-a1-b-first-002",
+"asked4-a1-c-first-001",
+"asked4-a1-c-first-002",
+"asked4-a1-d-first-001",
+"asked4-a1-d-first-002",
+"third-edited-04-first-043",
+"third-edited-06-first-043",
+"third-long-03-first-021",
+"third-random-09-first-131",
+"third-random-24-first-134"
+],
+"values": 3
+},
+"Channel: Auto Scan": {
+"against": [],
+"no rule": [],
+"pictures": [
+"asked4-a1-a-first-001",
+"asked4-a1-a-first-002",
+"asked4-a1-b-first-001",
+"asked4-a1-b-first-002",
+"asked4-a1-c-first-001",
+"asked4-a1-c-first-002",
+"asked4-a1-d-first-001",
+"asked4-a1-d-first-002",
+"third-edited-04-first-043",
+"third-edited-06-first-043",
+"third-long-03-first-021",
+"third-random-09-first-131",
+"third-random-24-first-134"
+],
+"values": 2
+},
+"Channel: Band Width": {
+"against": [],
+"no rule": [],
+"pictures": [
+"asked4-a1-a-first-001",
+"asked4-a1-a-first-002",
+"asked4-a1-b-first-001",
+"asked4-a1-b-first-002",
+"asked4-a1-c-first-001",
+"asked4-a1-c-first-002",
+"asked4-a1-d-first-001",
+"asked4-a1-d-first-002",
+"third-edited-04-first-043",
+"third-edited-06-first-043",
+"third-long-03-first-021",
+"third-random-09-first-131",
+"third-random-24-first-134"
+],
+"values": 2
+},
+"Channel: Busy Lock/TX Permit": {
+"against": [],
+"no rule": [],
+"pictures": [
+"asked4-a1-a-first-001",
+"asked4-a1-a-first-002",
+"asked4-a1-b-first-001",
+"asked4-a1-b-first-002",
+"asked4-a1-c-first-001",
+"asked4-a1-c-first-002",
+"asked4-a1-d-first-001",
+"asked4-a1-d-first-002",
+"third-edited-04-first-043",
+"third-edited-06-first-043",
+"third-long-03-first-021",
+"third-random-09-first-131",
+"third-random-24-first-134"
+],
+"values": 6
+},
+"Channel: CTCSS/DCS Decode": {
+"against": [],
+"no rule": [],
+"pictures": [
+"asked4-a1-a-first-001",
+"asked4-a1-a-first-002",
+"asked4-a1-b-first-001",
+"asked4-a1-b-first-002",
+"asked4-a1-c-first-001",
+"asked4-a1-c-first-002",
+"asked4-a1-d-first-001",
+"asked4-a1-d-first-002",
+"third-edited-04-first-043",
+"third-edited-06-first-043",
+"third-long-03-first-021",
+"third-random-09-first-131",
+"third-random-24-first-134"
+],
+"values": 3
+},
+"Channel: CTCSS/DCS Encode": {
+"against": [],
+"no rule": [],
+"pictures": [
+"asked4-a1-a-first-001",
+"asked4-a1-a-first-002",
+"asked4-a1-b-first-001",
+"asked4-a1-b-first-002",
+"asked4-a1-c-first-001",
+"asked4-a1-c-first-002",
+"asked4-a1-d-first-001",
+"asked4-a1-d-first-002",
+"third-edited-04-first-043",
+"third-edited-06-first-043",
+"third-long-03-first-021",
+"third-random-09-first-131",
+"third-random-24-first-134"
+],
+"values": 3
+},
+"Channel: Call Confirmation": {
+"against": [],
+"no rule": [],
+"pictures": [
+"asked4-a1-a-first-001",
+"asked4-a1-a-first-002",
+"asked4-a1-b-first-001",
+"asked4-a1-b-first-002",
+"asked4-a1-c-first-001",
+"asked4-a1-c-first-002",
+"asked4-a1-d-first-001",
+"asked4-a1-d-first-002",
+"third-edited-04-first-043",
+"third-edited-06-first-043",
+"third-long-03-first-021",
+"third-random-09-first-131",
+"third-random-24-first-134"
+],
+"values": 2
+},
+"Channel: Channel Name": {
+"against": [],
+"no rule": [],
+"pictures": [
+"asked4-a1-a-first-001",
+"asked4-a1-a-first-002",
+"asked4-a1-b-first-001",
+"asked4-a1-b-first-002",
+"asked4-a1-c-first-001",
+"asked4-a1-c-first-002",
+"asked4-a1-d-first-001",
+"asked4-a1-d-first-002",
+"third-edited-04-first-043",
+"third-edited-06-first-043",
+"third-long-03-first-021",
+"third-random-09-first-131",
+"third-random-24-first-134"
+],
+"values": 2
+},
+"Channel: Channel Type": {
+"against": [],
+"no rule": [],
+"pictures": [
+"asked4-a1-a-first-001",
+"asked4-a1-a-first-002",
+"asked4-a1-b-first-001",
+"asked4-a1-b-first-002",
+"asked4-a1-c-first-001",
+"asked4-a1-c-first-002",
+"asked4-a1-d-first-001",
+"asked4-a1-d-first-002",
+"third-edited-04-first-043",
+"third-edited-06-first-043",
+"third-long-03-first-021",
+"third-random-09-first-131",
+"third-random-24-first-134"
+],
+"values": 4
+},
+"Channel: Color Code": {
+"against": [],
+"no rule": [],
+"pictures": [
+"asked4-a1-a-first-001",
+"asked4-a1-a-first-002",
+"asked4-a1-b-first-001",
+"asked4-a1-b-first-002",
+"asked4-a1-c-first-001",
+"asked4-a1-c-first-002",
+"asked4-a1-d-first-001",
+"asked4-a1-d-first-002",
+"third-edited-04-first-043",
+"third-edited-06-first-043",
+"third-long-03-first-021",
+"third-random-09-first-131",
+"third-random-24-first-134"
+],
+"values": 5
+},
+"Channel: Correct Frequency[Hz]": {
+"against": [],
+"no rule": [],
+"pictures": [
+"asked4-a1-a-first-001",
+"asked4-a1-a-first-002",
+"asked4-a1-b-first-001",
+"asked4-a1-b-first-002",
+"asked4-a1-c-first-001",
+"asked4-a1-c-first-002",
+"asked4-a1-d-first-001",
+"asked4-a1-d-first-002",
+"third-edited-04-first-043",
+"third-edited-06-first-043",
+"third-long-03-first-021",
+"third-random-09-first-131",
+"third-random-24-first-134"
+],
+"values": 5
+},
+"Channel: Custom CTCSS": {
+"against": [],
+"no rule": [],
+"pictures": [
+"asked4-a1-a-first-001",
+"asked4-a1-a-first-002",
+"asked4-a1-b-first-001",
+"asked4-a1-b-first-002",
+"asked4-a1-c-first-001",
+"asked4-a1-c-first-002",
+"asked4-a1-d-first-001",
+"asked4-a1-d-first-002",
+"third-edited-04-first-043",
+"third-edited-06-first-043",
+"third-long-03-first-021",
+"third-random-09-first-131",
+"third-random-24-first-134"
+],
+"values": 3
+},
+"Channel: DMR MODE": {
+"against": [],
+"no rule": [],
+"pictures": [
+"asked4-a1-a-first-001",
+"asked4-a1-a-first-002",
+"asked4-a1-b-first-001",
+"asked4-a1-b-first-002",
+"asked4-a1-c-first-001",
+"asked4-a1-c-first-002",
+"asked4-a1-d-first-001",
+"asked4-a1-d-first-002",
+"third-edited-04-first-043",
+"third-edited-06-first-043",
+"third-long-03-first-021",
+"third-random-09-first-131",
+"third-random-24-first-134"
+],
+"values": 2
+},
+"Channel: DTMF ID": {
+"against": [],
+"no rule": [],
+"pictures": [
+"asked4-a1-a-first-001",
+"asked4-a1-a-first-002",
+"asked4-a1-b-first-001",
+"asked4-a1-b-first-002",
+"asked4-a1-c-first-001",
+"asked4-a1-c-first-002",
+"asked4-a1-d-first-001",
+"asked4-a1-d-first-002",
+"third-edited-04-first-043",
+"third-edited-06-first-043",
+"third-long-03-first-021",
+"third-random-09-first-131",
+"third-random-24-first-134"
+],
+"values": 4
+},
+"Channel: DataACK Disable": {
+"against": [],
+"no rule": [],
+"pictures": [
+"asked4-a1-a-first-001",
+"asked4-a1-a-first-002",
+"asked4-a1-b-first-001",
+"asked4-a1-b-first-002",
+"asked4-a1-c-first-001",
+"asked4-a1-c-first-002",
+"asked4-a1-d-first-001",
+"asked4-a1-d-first-002",
+"third-edited-04-first-043",
+"third-edited-06-first-043",
+"third-long-03-first-021",
+"third-random-09-first-131",
+"third-random-24-first-134"
+],
+"values": 2
+},
+"Channel: Decode Tone": {
+"against": [],
+"no rule": [],
+"pictures": [
+"asked4-a1-a-first-001",
+"asked4-a1-a-first-002",
+"asked4-a1-b-first-001",
+"asked4-a1-b-first-002",
+"asked4-a1-c-first-001",
+"asked4-a1-c-first-002",
+"asked4-a1-d-first-001",
+"asked4-a1-d-first-002",
+"third-edited-04-first-043",
+"third-edited-06-first-043",
+"third-long-03-first-021",
+"third-random-09-first-131",
+"third-random-24-first-134"
+],
+"values": 3
+},
+"Channel: Digital APRS PTT Mode": {
+"against": [],
+"no rule": [],
+"pictures": [
+"asked4-a1-a-first-001",
+"asked4-a1-a-first-002",
+"asked4-a1-b-first-001",
+"asked4-a1-b-first-002",
+"asked4-a1-c-first-001",
+"asked4-a1-c-first-002",
+"asked4-a1-d-first-001",
+"asked4-a1-d-first-002",
+"third-edited-04-first-043",
+"third-edited-06-first-043",
+"third-long-03-first-021",
+"third-random-09-first-131",
+"third-random-24-first-134"
+],
+"values": 2
+},
+"Channel: Digital APRS Report Channel": {
+"against": [],
+"no rule": [],
+"pictures": [
+"asked4-a1-a-first-001",
+"asked4-a1-a-first-002",
+"asked4-a1-b-first-001",
+"asked4-a1-b-first-002",
+"asked4-a1-c-first-001",
+"asked4-a1-c-first-002",
+"asked4-a1-d-first-001",
+"asked4-a1-d-first-002",
+"third-edited-04-first-043",
+"third-edited-06-first-043",
+"third-long-03-first-021",
+"third-random-09-first-131",
+"third-random-24-first-134"
+],
+"values": 3
+},
+"Channel: Encode Tone": {
+"against": [],
+"no rule": [],
+"pictures": [
+"asked4-a1-a-first-001",
+"asked4-a1-a-first-002",
+"asked4-a1-b-first-001",
+"asked4-a1-b-first-002",
+"asked4-a1-c-first-001",
+"asked4-a1-c-first-002",
+"asked4-a1-d-first-001",
+"asked4-a1-d-first-002",
+"third-edited-04-first-043",
+"third-edited-06-first-043",
+"third-long-03-first-021",
+"third-random-09-first-131",
+"third-random-24-first-134"
+],
+"values": 3
+},
+"Channel: Exclude Channel From Roaming": {
+"against": [],
+"no rule": [],
+"pictures": [
+"asked4-a1-a-first-001",
+"asked4-a1-a-first-002",
+"asked4-a1-b-first-001",
+"asked4-a1-b-first-002",
+"asked4-a1-c-first-001",
+"asked4-a1-c-first-002",
+"asked4-a1-d-first-001",
+"asked4-a1-d-first-002",
+"third-edited-04-first-043",
+"third-edited-06-first-043",
+"third-long-03-first-021",
+"third-random-09-first-131",
+"third-random-24-first-134"
+],
+"values": 2
+},
+"Channel: Optional Signal": {
+"against": [],
+"no rule": [],
+"pictures": [
+"asked4-a1-a-first-001",
+"asked4-a1-a-first-002",
+"asked4-a1-b-first-001",
+"asked4-a1-b-first-002",
+"asked4-a1-c-first-001",
+"asked4-a1-c-first-002",
+"asked4-a1-d-first-001",
+"asked4-a1-d-first-002",
+"third-edited-04-first-043",
+"third-edited-06-first-043",
+"third-long-03-first-021",
+"third-random-09-first-131",
+"third-random-24-first-134"
+],
+"values": 3
+},
+"Channel: PTT ID": {
+"against": [],
+"no rule": [],
+"pictures": [
+"asked4-a1-a-first-001",
+"asked4-a1-a-first-002",
+"asked4-a1-b-first-001",
+"asked4-a1-b-first-002",
+"asked4-a1-c-first-001",
+"asked4-a1-c-first-002",
+"asked4-a1-d-first-001",
+"asked4-a1-d-first-002",
+"third-edited-04-first-043",
+"third-edited-06-first-043",
+"third-long-03-first-021",
+"third-random-09-first-131",
+"third-random-24-first-134"
+],
+"values": 3
+},
+"Channel: PTT Prohibit": {
+"against": [],
+"no rule": [],
+"pictures": [
+"asked4-a1-a-first-001",
+"asked4-a1-a-first-002",
+"asked4-a1-b-first-001",
+"asked4-a1-b-first-002",
+"asked4-a1-c-first-001",
+"asked4-a1-c-first-002",
+"asked4-a1-d-first-001",
+"asked4-a1-d-first-002",
+"third-edited-04-first-043",
+"third-edited-06-first-043",
+"third-long-03-first-021",
+"third-random-09-first-131",
+"third-random-24-first-134"
+],
+"values": 2
+},
+"Channel: R5ToneEot": {
+"against": [],
+"no rule": [],
+"pictures": [
+"asked4-a1-a-first-001",
+"asked4-a1-a-first-002",
+"asked4-a1-b-first-001",
+"asked4-a1-b-first-002",
+"asked4-a1-c-first-001",
+"asked4-a1-c-first-002",
+"asked4-a1-d-first-001",
+"asked4-a1-d-first-002",
+"third-edited-04-first-043",
+"third-edited-06-first-043",
+"third-long-03-first-021",
+"third-random-09-first-131",
+"third-random-24-first-134"
+],
+"values": 6
+},
+"Channel: R5toneBot": {
+"against": [],
+"no rule": [],
+"pictures": [
+"asked4-a1-a-first-001",
+"asked4-a1-a-first-002",
+"asked4-a1-b-first-001",
+"asked4-a1-b-first-002",
+"asked4-a1-c-first-001",
+"asked4-a1-c-first-002",
+"asked4-a1-d-first-001",
+"asked4-a1-d-first-002",
+"third-edited-04-first-043",
+"third-edited-06-first-043",
+"third-long-03-first-021",
+"third-random-09-first-131",
+"third-random-24-first-134"
+],
+"values": 6
+},
+"Channel: Radio ID": {
+"against": [],
+"no rule": [],
+"pictures": [
+"asked4-a1-a-first-001",
+"asked4-a1-a-first-002",
+"asked4-a1-b-first-001",
+"asked4-a1-b-first-002",
+"asked4-a1-c-first-001",
+"asked4-a1-c-first-002",
+"asked4-a1-d-first-001",
+"asked4-a1-d-first-002",
+"third-edited-04-first-043",
+"third-edited-06-first-043",
+"third-long-03-first-021",
+"third-random-09-first-131",
+"third-random-24-first-134"
+],
+"values": 12
+},
+"Channel: Ranging": {
+"against": [],
+"no rule": [],
+"pictures": [
+"asked4-a1-a-first-001",
+"asked4-a1-a-first-002",
+"asked4-a1-b-first-001",
+"asked4-a1-b-first-002",
+"asked4-a1-c-first-001",
+"asked4-a1-c-first-002",
+"asked4-a1-d-first-001",
+"asked4-a1-d-first-002",
+"third-edited-04-first-043",
+"third-edited-06-first-043",
+"third-long-03-first-021",
+"third-random-09-first-131",
+"third-random-24-first-134"
+],
+"values": 2
+},
+"Channel: Receive Frequency": {
+"against": [],
+"no rule": [],
+"pictures": [
+"asked4-a1-a-first-001",
+"asked4-a1-a-first-002",
+"asked4-a1-b-first-001",
+"asked4-a1-b-first-002",
+"asked4-a1-c-first-001",
+"asked4-a1-c-first-002",
+"asked4-a1-d-first-001",
+"asked4-a1-d-first-002",
+"third-edited-04-first-043",
+"third-edited-06-first-043",
+"third-long-03-first-021",
+"third-random-09-first-131",
+"third-random-24-first-134"
+],
+"values": 8
+},
+"Channel: Receive Group List": {
+"against": [],
+"no rule": [],
+"pictures": [
+"asked4-a1-a-first-001",
+"asked4-a1-a-first-002",
+"asked4-a1-b-first-001",
+"asked4-a1-b-first-002",
+"asked4-a1-c-first-001",
+"asked4-a1-c-first-002",
+"asked4-a1-d-first-001",
+"asked4-a1-d-first-002",
+"third-edited-04-first-043",
+"third-edited-06-first-043",
+"third-long-03-first-021",
+"third-random-09-first-131",
+"third-random-24-first-134"
+],
+"values": 3
+},
+"Channel: Reverse": {
+"against": [],
+"no rule": [],
+"pictures": [
+"asked4-a1-a-first-001",
+"asked4-a1-a-first-002",
+"asked4-a1-b-first-001",
+"asked4-a1-b-first-002",
+"asked4-a1-c-first-001",
+"asked4-a1-c-first-002",
+"asked4-a1-d-first-001",
+"asked4-a1-d-first-002",
+"third-edited-04-first-043",
+"third-edited-06-first-043",
+"third-long-03-first-021",
+"third-random-09-first-131",
+"third-random-24-first-134"
+],
+"values": 1
+},
+"Channel: SMS Confirmation": {
+"against": [],
+"no rule": [],
+"pictures": [
+"asked4-a1-a-first-001",
+"asked4-a1-a-first-002",
+"asked4-a1-b-first-001",
+"asked4-a1-b-first-002",
+"asked4-a1-c-first-001",
+"asked4-a1-c-first-002",
+"asked4-a1-d-first-001",
+"asked4-a1-d-first-002",
+"third-edited-04-first-043",
+"third-edited-06-first-043",
+"third-long-03-first-021",
+"third-random-09-first-131",
+"third-random-24-first-134"
+],
+"values": 2
+},
+"Channel: Scan List": {
+"against": [],
+"no rule": [],
+"pictures": [
+"asked4-a1-a-first-001",
+"asked4-a1-a-first-002",
+"asked4-a1-b-first-001",
+"asked4-a1-b-first-002",
+"asked4-a1-c-first-001",
+"asked4-a1-c-first-002",
+"asked4-a1-d-first-001",
+"asked4-a1-d-first-002",
+"third-edited-04-first-043",
+"third-edited-06-first-043",
+"third-long-03-first-021",
+"third-random-09-first-131",
+"third-random-24-first-134"
+],
+"values": 5
+},
+"Channel: Send Talker Alias": {
+"against": [],
+"no rule": [],
+"pictures": [
+"asked4-a1-a-first-001",
+"asked4-a1-a-first-002",
+"asked4-a1-b-first-001",
+"asked4-a1-b-first-002",
+"asked4-a1-c-first-001",
+"asked4-a1-c-first-002",
+"asked4-a1-d-first-001",
+"asked4-a1-d-first-002",
+"third-edited-04-first-043",
+"third-edited-06-first-043",
+"third-long-03-first-021",
+"third-random-09-first-131",
+"third-random-24-first-134"
+],
+"values": 2
+},
+"Channel: Slot": {
+"against": [],
+"no rule": [],
+"pictures": [
+"asked4-a1-a-first-001",
+"asked4-a1-a-first-002",
+"asked4-a1-b-first-001",
+"asked4-a1-b-first-002",
+"asked4-a1-c-first-001",
+"asked4-a1-c-first-002",
+"asked4-a1-d-first-001",
+"asked4-a1-d-first-002",
+"third-edited-04-first-043",
+"third-edited-06-first-043",
+"third-long-03-first-021",
+"third-random-09-first-131",
+"third-random-24-first-134"
+],
+"values": 2
+},
+"Channel: Squelch Mode": {
+"against": [],
+"no rule": [],
+"pictures": [
+"asked4-a1-a-first-001",
+"asked4-a1-a-first-002",
+"asked4-a1-b-first-001",
+"asked4-a1-b-first-002",
+"asked4-a1-c-first-001",
+"asked4-a1-c-first-002",
+"asked4-a1-d-first-001",
+"asked4-a1-d-first-002",
+"third-edited-04-first-043",
+"third-edited-06-first-043",
+"third-long-03-first-021",
+"third-random-09-first-131",
+"third-random-24-first-134"
+],
+"values": 3
+},
+"Channel: TDMA Adaptive": {
+"against": [],
+"no rule": [],
+"pictures": [
+"asked4-a1-a-first-001",
+"asked4-a1-a-first-002",
+"asked4-a1-b-first-001",
+"asked4-a1-b-first-002",
+"asked4-a1-c-first-001",
+"asked4-a1-c-first-002",
+"asked4-a1-d-first-001",
+"asked4-a1-d-first-002",
+"third-edited-04-first-043",
+"third-edited-06-first-043",
+"third-long-03-first-021",
+"third-random-09-first-131",
+"third-random-24-first-134"
+],
+"values": 2
+},
+"Channel: Talk Around(Simplex)": {
+"against": [],
+"no rule": [],
+"pictures": [
+"asked4-a1-a-first-001",
+"asked4-a1-a-first-002",
+"asked4-a1-b-first-001",
+"asked4-a1-b-first-002",
+"asked4-a1-c-first-001",
+"asked4-a1-c-first-002",
+"asked4-a1-d-first-001",
+"asked4-a1-d-first-002",
+"third-edited-04-first-043",
+"third-edited-06-first-043",
+"third-long-03-first-021",
+"third-random-09-first-131",
+"third-random-24-first-134"
+],
+"values": 2
+},
+"Channel: Transmit Frequency": {
+"against": [],
+"no rule": [],
+"pictures": [
+"asked4-a1-a-first-001",
+"asked4-a1-a-first-002",
+"asked4-a1-b-first-001",
+"asked4-a1-b-first-002",
+"asked4-a1-c-first-001",
+"asked4-a1-c-first-002",
+"asked4-a1-d-first-001",
+"asked4-a1-d-first-002",
+"third-edited-04-first-043",
+"third-edited-06-first-043",
+"third-long-03-first-021",
+"third-random-09-first-131",
+"third-random-24-first-134"
+],
+"values": 8
+},
+"Channel: Transmit Power": {
+"against": [],
+"no rule": [],
+"pictures": [
+"asked4-a1-a-first-001",
+"asked4-a1-a-first-002",
+"asked4-a1-b-first-001",
+"asked4-a1-b-first-002",
+"asked4-a1-c-first-001",
+"asked4-a1-c-first-002",
+"asked4-a1-d-first-001",
+"asked4-a1-d-first-002",
+"third-edited-04-first-043",
+"third-edited-06-first-043",
+"third-long-03-first-021",
+"third-random-09-first-131",
+"third-random-24-first-134"
+],
+"values": 4
+},
+"Channel: Work Alone": {
+"against": [],
+"no rule": [],
+"pictures": [
+"asked4-a1-a-first-001",
+"asked4-a1-a-first-002",
+"asked4-a1-b-first-001",
+"asked4-a1-b-first-002",
+"asked4-a1-c-first-001",
+"asked4-a1-c-first-002",
+"asked4-a1-d-first-001",
+"asked4-a1-d-first-002",
+"third-edited-04-first-043",
+"third-edited-06-first-043",
+"third-long-03-first-021",
+"third-random-09-first-131",
+"third-random-24-first-134"
+],
+"values": 2
+}
+}
 }

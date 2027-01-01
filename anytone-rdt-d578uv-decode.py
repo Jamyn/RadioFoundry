@@ -144,8 +144,7 @@ class Reader:
         if nd.get('len') == 'before':   # a byte before the text gives its length
             q = p + b[p - 1 - nd['back']]
             v = b[p:q]
-            if len(v) and min(v) < 32:
-                raise Refused('a control character in the text ' + nd['id'])
+            self.letters(nd, v)
             return v, q
         if nd.get('open') and nd['id'] in self.ways:
             m = self.ways[nd['id']]
@@ -157,9 +156,13 @@ class Reader:
             raise Refused('the file ends in ' + nd['id'])
         else:
             v, q = b[p:q], q + 1
-        if v and min(v) < 32:
-            raise Refused('a control character in the text ' + nd['id'])
+        self.letters(nd, v)
         return v, q
+
+    def letters(self, nd, v):
+        """a text has no control characters; a tab only where a sample has one"""
+        if len(v) and min(v) < 32 and (nd['id'] not in self.L['check'].get('tab_in', ()) or min(v.replace(b'\t', b' ')) < 32):
+            raise Refused('a control character in the text ' + nd['id'])
 
     def packed(self, nd, p):
         """texts of letters of fewer than 8 bits, each closed by a letter 0; then up to the next whole byte"""
@@ -378,10 +381,19 @@ class File:
                 return 'other' in w['states']
             c = self.code(w, r)
             n = c + 1 - w['first']
-            return ('none' if str(c) in w['words'] else 'there' if n in self.lists[w['list']] else self.gone_case(w['list'], n)) in w['states']
+            there = 'there' + (': ' + self.cell(w['list'], n, w['split']['column']) if 'split' in w else '') if n in self.lists[w['list']] else None   # and what does it have in this column?
+            return ('none' if str(c) in w['words'] else there or self.gone_case(w['list'], n)) in w['states']
         if w['is'] in ('missing', 'there'):   # is a line in front of this one missing?
             return (self.first_missing(w['list']) < r['place']) == (w['is'] == 'missing')
         return (self.code(w, r) in w['codes']) == (w['is'] == 'in')
+
+    def rule_fits(self, rule, t, r):
+        """does this rule of a box count for this text and this record? '*': any number"""
+        return any(x == '*' or t is x or t == x for x in rule['own']) and all(self.met(w, r) for w in rule['where'])
+
+    def which(self, e, t, r):
+        """the number of the rule that says what the box shows; t: the text that belongs to its own code"""
+        return next((k for k, rule in enumerate(e['rules']) if self.rule_fits(rule, t, r)), None)
 
     def one_result(self, v, u):
         """The CPS shows a number times a factor, rounded. The samples leave open how many decimals the factor has, and perhaps how a half is rounded: do all ways give the same number?"""
@@ -493,7 +505,7 @@ class File:
                 v = v[e['w'] - n:]
             elif e['side'] == 'behind':
                 v = v.rstrip(bytes([e['fill']]))
-            if v and min(v) < 32:
+            if v and min(v) < 32 and not (e.get('tab') and v == b'\t'):
                 raise Unknown('not a text: ' + v.hex())
             return self.text(v)
         if a == 'parts':
@@ -513,23 +525,24 @@ class File:
             c = self.code(e, r)
             if str(c) in e['words']:
                 return e['words'][str(c)]
-            t = self.cell(e['list'], c + 1 - e['first'], e['column'])
-            if t is None and 'else' in e:   # the box shows the first member then
-                there = [n for n in self.members(e['else'], r) if n in self.lists[e['list']]]
-                if there and 'else_only' in e and not c + 1 - e['first'] < there[0] == min(there):
-                    raise Unknown('line %d of %s doesn\'t exist; no picture shows the box for a line in this place' % (c + 1 - e['first'], e['list']), missing_line=c + 1 - e['first'])
-                if there:
-                    return self.cell(e['list'], there[0], e['else']['column'])
+            n = c + 1 - e['first']
+            t = self.cell(e['list'], n, e['column'])
+            if 'instead' in e:   # the box doesn't always show the line that the file names
+                all_ = self.members(e['members'], r) if 'members' in e else [n]
+                if t is None or n not in all_:
+                    return self.instead(e, c, n, t is not None, all_)
+            if 'among' in e and t is not None and n not in self.members(e['among'], r):
+                raise Unknown('the file names line %d of %s, which is no member here; no sample has that' % (n, e['list']))
             return self.text_for_missing(e, c + 1 - e['first']) if t is None else t
         if a == 'shown_by':   # the box doesn't always show the text that belongs to the code: another setting says when
             t = self.value(e['of'], r)
-            fits = lambda rule: any(x == '*' or t is x or t == x for x in rule['own']) and all(self.met(w, r) for w in rule['where'])   # '*': any number
+            fits = lambda rule: self.rule_fits(rule, t, r)
             for x in e.get('no_picture', ()):   # these come first
                 if fits(x):
                     raise Unknown('what the box has for %r with these other settings: %s' % (t, x['why']))
-            for rule in e['rules']:
-                if fits(rule):
-                    return rule.get('shows', t)
+            k = self.which(e, t, r)
+            if k is not None:
+                return e['rules'][k].get('shows', t)
             raise Unknown('what the box has for %r with these other settings: %s' % (t, next((x['why'] for x in e['not_seen'] if fits(x)), 'no picture shows it')))
         if a == 'refs':
             out = []
@@ -565,6 +578,22 @@ class File:
                 raise Unknown('no sample has something in this column in line 1 and in another line')
             return self.value(e['other_lines'], r)
         raise Refused('the layout has an unknown encoding: ' + a)
+
+    def instead(self, e, c, n, there, members):
+        """what a box shows for a line that isn't there, or that is there but is no member: only in the cases that pictures show"""
+        case = 'there, no member' if there else self.gone_case(e['list'], n)
+        x, more = e['instead'].get(case, {}), {} if there else {'missing_line': n}
+        what = 'the file names line %d of %s, which %s' % (n, e['list'], 'is no member here' if there else 'doesn\'t exist')
+        M = [k for k in members if k in self.lists[e['list']]] if 'members' in e else []
+        y = x if M or 'without_members' not in x else x['without_members']
+        if 'members' in e and not M and y is x and x.get('shows') != 'text' or not x or 'codes' in y and c not in y['codes']:
+            raise Unknown('%s%s; no picture shows what the box has then (%s)' % (what, '' if M or 'members' not in e else ', and no member is there', case), **more)
+        if 'text' in y:
+            return y['text']
+        ways = {'lowest': min(M), 'higher': min((k for k in M if k > n), default=None), 'next': next((k for k in members[members.index(n):] if k in self.lists[e['list']]), None) if n in members else None}
+        if any(ways[w] not in (None, M[0]) for w in x.get('or', ())):   # the pictures leave open which of them it is
+            raise Unknown('%s; the pictures leave open which member the box has then (%s)' % (what, case), **more)
+        return self.cell(e['list'], M[0], e['members']['column'])
 
     def members(self, e, r):
         v = r[e['node']]
@@ -635,6 +664,8 @@ class File:
             c = self.code(e, r)
             if str(c) in e['words']:
                 return {'choice': c, 'text': e['words'][str(c)]}
+            if 'no_zone' in e and not self.lists['Zone']:   # no zone at all: the same word, whatever member the file names
+                return {'choice': next((int(k) for k, t in e['words'].items() if t == e['no_zone']['text']), None), 'text': e['no_zone']['text'], 'missing_member': c}
             z = self.lists['Zone'].get(self.line(e['zone'], self.code(e['zone'])).get('line'))
             if z is None:
                 raise Unknown('the zone doesn\'t exist')
@@ -655,8 +686,8 @@ class File:
             raise Unknown('the choices are lines of a list')
         return self.value(e, r)
 
-    def last_window(self, y, name, v, r):
-        """the window of one of the two channels at the end: only what its own pictures show"""
+    def last_window(self, y, name, e, v, r):
+        """the window of one of the two channels at the end: only what the pictures of these two lines show; e: the encoding of the box"""
         g = y['fields'].get(name)
         t = v.get('text') if isinstance(v, dict) else v
         if isinstance(v, dict) and 'unknown' in v:
@@ -667,9 +698,11 @@ class File:
             case = 'word: ' + g['words'][str(c)] if str(c) in g['words'] else 'there' if n in self.lists[g['list']] else self.gone_case(g['list'], n)
             if any(x['case'] == case and x.get('text', t) == t for x in g['seen']):
                 return v
-        elif g and {'text': t, 'codes': [self.code(d, r) for d in g['by']]} in g['seen']:
-            return v
-        return {'unknown': 'no picture shows the window of this line (Channel VFO A or B) with this value'}
+        elif g:
+            part = self.which(e, self.value(e['of'], r), r) if e['as'] == 'shown_by' else self.code(e, r) if e['as'] == 'case' else min(self.code(e, r), 1) if e['as'] == 'table_line' else None
+            if 'texts' in g and not g['seen'] or any(x.get('text', t) == t and x.get('part') == part for x in g['seen']):
+                return v
+        return {'unknown': 'no picture shows the window of this line (Channel VFO A or B) in this case'}
 
     def table_line(self, e, c):
         """a drop-down with the lines of a table that have a number"""
@@ -686,6 +719,13 @@ class File:
         if len(set(got)) > 1:
             raise Unknown('code %d can mean different lines of %s: %s' % (c, e['table'], ', '.join('%s: %s' % x for x in zip(e['means'], got))))
         if got[0] is None:
+            n = e.get('no_number')
+            if n:   # known only where a picture shows it: the place of the line among those with a number, and whether its other box is empty
+                o = n['other']
+                left = bool(self.bytes([o['at'][0], o['at'][1] + (c - 1) * o['step']], o['w']).strip(b'0\0'))
+                case = 'empty list' if not offered else 'before' if c < offered[0] else 'behind' if c > offered[-1] else 'between'
+                if any((x['case'], x['other_left']) == (case, left) for x in n['cases']):
+                    return {'choice': 0 if n['text'] == e['lead'][0] else None, 'text': n['text'], 'list': e['table'], 'missing_line': c}
             raise Unknown('line %d of %s has no number' % (c, e['table']))
         return {'choice': len(e['lead']) + offered.index(got[0]), 'text': no[got[0]], 'list': e['table'], 'line': got[0]}
 
@@ -825,12 +865,19 @@ def decode(layout, data, at_once=True):
     for f in layout['fields']:
         out['fields'][f['window'] + ': ' + f['field']] = get(F.field, f)
 
+    def shown(v, cells):
+        """the box of a line that the file has no record of: a text, or what the export has, up to a zero and without the spaces that fill it up"""
+        if not isinstance(v, dict) or 'as_export' not in v:
+            return v
+        t = cells[v['as_export']]
+        return t if isinstance(t, dict) else t.split('\0')[0].rstrip(' ')
+
     def line(name, l, p, r, columns, fields, subs, cells):
         x = {'line': p, 'in_file': 'always' not in r}
         if 'columns' in l:
             if 'always' in r:
                 x['export'] = [get(F.value, c['enc'], r) if v == 'record' else v for c, v in zip(l['columns'], r['always'])]
-                x['fields'] = dict(l['always_fields'][str(p)])
+                x['fields'] = {f: shown(v, x['export']) for f, v in l['always_fields'][str(p)].items()}
             else:
                 x['export'] = [f(r) for f in columns]
                 gone = {str(k): m[0][0] for k, m in ((k, F.missing(l['columns'][k]['enc'], r)) for k in cells) if m}
@@ -839,7 +886,8 @@ def decode(layout, data, at_once=True):
         if 'always' not in r:
             x['fields'] = {f: v(r) if k is None else x['export'][k] if isinstance(x['export'][k], dict) else v(x['export'][k]) for f, k, v in fields}
             if str(p) in l.get('window_lines', {}):
-                x['fields'] = {f: F.last_window(l['window_lines'][str(p)], f, v, r) for f, v in x['fields'].items()}
+                own = {'%s: %s' % (f['window'], f['field']): f['enc'] or l['columns'][f['column']]['enc'] for f in l['fields']}
+                x['fields'] = {f: F.last_window(l['window_lines'][str(p)], f, own[f], v, r) for f, v in x['fields'].items()}
             if subs:
                 x['members'] = F.members(subs[0], r)
         return x
