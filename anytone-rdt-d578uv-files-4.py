@@ -10,9 +10,9 @@ Ends with 0 if all is well, with 1 if a file isn't as it has to be, with 2 if no
 import csv, datetime, hashlib, importlib, os, platform, re, shutil, subprocess, sys, sysconfig, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); O = importlib.import_module('anytone-rdt-d578uv-open-sets'); NAME, Broken, rows, digest = O.NAME, O.Broken, O.rows, O.digest
 FROZEN = {
-    'the format': ['format.md', 'layout.json', 'decode.py'],
-    'the table': ['expect.py', 'expect-letters.json', 'rules-4.tsv', 'untouched.json'],
-    'the readings': ['second-reading.py', 'reading.md', 'reading-eye.md'],
+    'the format': ['format.md', 'layout.json', 'decode.py'],      # the first name is still to be said by the format's author, and that of the second reading program by whoever writes it
+    'the table': ['expect.py', 'expect-letters.json', 'expect-rules.json', 'rules-4.tsv', 'untouched.json', 'readings-open-4.tsv'],
+    'the readings': ['second-reading.py', 'reading.md'],
     'the check': ['check.py', 'check-test.py', 'report-4.py'],
     'the planner': ['first-pictures.py', 'gate-4.py', 'open-sets.py', 'files-4.py', 'compare.py', 'fourth.py'],
     'the closed lists': ['unknown-4.tsv', 'late-pictures.tsv', 'unread-pictures.tsv', 'open-sets.tsv']}
@@ -111,7 +111,7 @@ def kinds(log, here=HERE, frozen=None):
     return [[os.path.relpath(p, here).replace(os.sep, '/'), *(v or (digest(p) if os.path.isfile(p) else '', 'written here'))] for p, v in out.items()]
 def run(step, build, command, here=HERE, what='freeze'):
     """(exit code of the program, the lines of the files that it opened)"""
-    if os.path.basename(command[0]) not in ('python', 'python3', os.path.basename(sys.executable)) or any(re.fullmatch(r'-[A-Za-z]*[IEsS][A-Za-z]*', c) for c in switches(command)): raise Broken('the program has to be started with python3 and without -I, -E, -s and -S, otherwise nobody sees what it opens')
+    if os.path.basename(command[0]) not in ('python', 'python3', os.path.basename(sys.executable)) or any(re.fullmatch(r'-[A-Za-z]*[IES][A-Za-z]*', c) for c in switches(command)): raise Broken('the program has to be started with python3 and without -I, -E and -S, otherwise nobody sees what it opens')
     d = tempfile.mkdtemp(prefix='opened-'); log = d + '/log'; frozen = read(what, here)
     try:
         os.mkdir(d + '/hook')

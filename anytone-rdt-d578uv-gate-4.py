@@ -2,26 +2,27 @@
 # Copyright (c) 2026 The RadioFoundry Authors
 """May the next step of plan 4 begin? gate-4.py <step> [<set>] prints each line that the plan asks for with yes or no, and ends with 0 only if every one is yes. With 1 at least one is no, with 2 there is no such step.
 Steps: lock, rehearsal, set, freeze, open, table, hash, check, report. <set> is held-back-4, the fourth set, if nothing is said, or rehearsal4-<n> for the steps from rehearsal on; for the step rehearsal it is the round that is to begin.
+--sets <folder> is where the exports, records, pictures and samples of the open sets are, for the tests that need them; `sets-open` beside this script if nothing is said.
 It runs in the folder with the frozen files and what the steps made, reads the branch with git, and runs the scripts that the plan names. It opens no sample. What it prints is committed with the step."""
-import importlib, os, re, subprocess, sys
+import importlib, os, re, shutil, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); O = importlib.import_module('anytone-rdt-d578uv-open-sets'); W = importlib.import_module('anytone-rdt-d578uv-files-4'); NAME, Broken, rows, digest = O.NAME, O.Broken, O.rows, O.digest
 PLAN = NAME + 'plan-4.md'; SCRIPTS = NAME + 'scripts-4.tsv'; SCRIPT_HEAD = ['file', 'whose', 'step', 'what', 'test', 'command']; BRANCH = 'origin/evidence/anytone-rdt-d578uv-more-samples'; SET = 'held-back-4'
 WORK = ('again', 'a', 'b', 'c', 'd', 'e', 'f', 'g'); COUNT = dict(main=56, second=23, control=23); MISSING = dict(main=2, second=1, control=1); ZERO = ('wrong: another value', 'wrong: unknown', 'wrong: missing', 'wrong: too much', 'open', 'no source'); BUILDS = O.BUILDS
 STEPS = ('lock', 'rehearsal', 'set', 'freeze', 'open', 'table', 'hash', 'check', 'report'); TABLE_LINE = re.compile(r'(?<!\\)\|')
 def plain(cell): return ' '.join(cell.replace('**', '').replace('`', '').split())
 def rules_of(plan):
-    """the lines with "rule" in the table "Windows that show something else than the export": [field, export, window]"""
+    """the lines with "rule" in the table "Windows that show something else than the export": [field, export, window, `before the lock` or nothing]"""
     i = plan.index('### Windows that show something else than the export'); part = plan[i:plan.index('\n## ', i)]; out = []
     for l in part.splitlines():
         c = [x.strip() for x in TABLE_LINE.split(l)[1:-1]]
-        if len(c) == 5 and re.search(r'\*\*rules?\*\*', c[3]): out.append([plain(x) for x in c[:3]])
+        if len(c) == 5 and re.search(r'\*\*rules?\*\*', c[3]): out.append([plain(x) for x in c[:3]] + ['before the lock' if 'before the lock' in c[3] else ''])
     return out
 def numbers(path, head=('what', 'number')):
     out = {}
     for r in rows(path, head): out[r[head[0]]] = out.get(r[head[0]], 0) + int(r[head[1]])
     return out
 class Gate:
-    def __init__(s, here=HERE, set_=SET, branch=BRANCH): s.here, s.set, s.branch = here, set_, branch; s.lines = []; s.round = int(set_[11:]) if set_.startswith('rehearsal4-') else None; s.done = {}
+    def __init__(s, here=HERE, set_=SET, branch=BRANCH, sets=None): s.here, s.set, s.branch = here, set_, branch; s.sets = os.path.abspath(sets or f'{here}/sets-open'); s.lines = []; s.round = int(set_[11:]) if set_.startswith('rehearsal4-') else None; s.done = {}
     # what it asks
     def path(s, f): return f'{s.here}/{NAME}{f}'
     def bytes(s, f):
@@ -29,8 +30,11 @@ class Gate:
     def git(s, *a):
         r = subprocess.run(['git', *a], cwd=s.here, capture_output=True); return r.stdout if r.returncode == 0 else None
     def script(s, *a):
-        """runs one of the scripts: (exit code, its last lines)"""
-        if a not in s.done: r = subprocess.run([sys.executable, '-B', *a], cwd=s.here, capture_output=True, text=True, encoding='utf-8', errors='replace'); s.done[a] = r.returncode, ' / '.join((r.stdout + r.stderr).strip().splitlines()[-2:])[:300]
+        """runs one of the scripts: (exit code, its last lines). SETS and WORK in a command are the folder of the open sets and an empty one"""
+        if a not in s.done:
+            work = tempfile.mkdtemp(prefix='gate-')
+            try: r = subprocess.run([sys.executable, '-B', *({'SETS': s.sets, 'WORK': work}.get(x, x) for x in a)], cwd=s.here, capture_output=True, text=True, encoding='utf-8', errors='replace'); s.done[a] = r.returncode, ' / '.join((r.stdout + r.stderr).strip().splitlines()[-2:])[:300]
+            finally: shutil.rmtree(work)
         return s.done[a]
     def own(s, script, *a): code, said = s.script(f'{NAME}{script}.py', *a); return code == 0, f'{script}.py {" ".join(a)}: {code}{"" if code == 0 else ", " + said}'
     def on_branch(s, *files):
@@ -88,7 +92,7 @@ class Gate:
         def late():
             n = [numbers(f'{s.here}/table-open/{d}/numbers.tsv') for d in sorted(os.listdir(f'{s.here}/table-open'))]; k = [x['other late pictures'] for x in n]; return bool(k) and not any(k), f'{sum(k)} other pictures disagree with the export' if any(k) else ''
         def rules():
-            want = rules_of(plan()); have = [[plain(r[h]) for h in ('field', 'export', 'window')] for r in rows(s.path('rules-4.tsv'), ['field', 'export', 'window', 'only']) if not r['only']]
+            want = rules_of(plan()); have = [[plain(r[h]) for h in ('field', 'export', 'window', 'only')] for r in rows(s.path('rules-4.tsv'), ['field', 'export', 'window', 'only'])]; have = [x for x in have if not x[3] or x in want]      # the other marked lines are those with "opened" and of VFO A and B, which the plan's text allows
             return bool(want) and sorted(want) == sorted(have), '; '.join([f'only in the plan: {x[0]}' for x in want if x not in have] + [f'only in the file: {x[0]}' for x in have if x not in want])[:400] or f'{len(want)} lines'
         def unread(): bad = [r['sample'] for r in rows(s.path('unread-pictures.tsv'), ['sample', 'build', 'sha256']) if re.match(r'(fourth|rehearsal4|reserve4)-', r['sample'])]; return not bad, ', '.join(bad)
         def seeds(): L = [f for f in (s.git('ls-tree', '--name-only', s.branch, './') or b'').decode().split() if re.fullmatch(re.escape(NAME) + r'(held-back-4\.py|seeds-.*|(rehearsal4|reserve4)-\d+\.py|hashes-(held-back-4|rehearsal4|reserve4)-.*)', f)]; return not L, ', '.join(L)
@@ -124,7 +128,7 @@ class Gate:
         s.line('no window changed the file of two samples', lambda: s.own('compare', 'windows', last)); s.line('the drawing script is the one of that round', draws); s.line('no text or number of the set is in an open sample', lambda: s.own('fourth', 'apart', SET)); s.line('every situation is drawn often enough', lambda: s.own('fourth', 'situations', SET)); s.line('every script for the set is there, and its test is good', lambda: s.scripts('lock', 'round', 'set'))
     def freeze(s):
         def closed(): f = NAME + 'unknown-4.tsv'; return W.read(s.last(), s.here).get(f) == W.read('freeze', s.here).get(f) == digest(f'{s.here}/{f}'), ''
-        s.line('the files are those of the last round', lambda: s.own('files-4', 'compare')); s.line('they are the files that are here', lambda: s.unchanged('freeze')); s.line('every open sample is read, those of the rehearsal and the reserve too', s.open_sets); s.line('the checker fails on every changed table, foreign table and damaged file', lambda: s.own('check-test')); s.line('the list of unknown conditions is closed', closed)
+        s.line('the files are those of the last round', lambda: s.own('files-4', 'compare')); s.line('they are the files that are here', lambda: s.unchanged('freeze')); s.line('every open sample is read, those of the rehearsal and the reserve too', s.open_sets); s.line('the checker fails on every changed table, foreign table and damaged file', lambda: s.own('check-test', 'SETS', 'WORK')); s.line('the list of unknown conditions is closed', closed)
     def made(s, build):
         """(samples that are in the table with "same", those that are listed as failed, what is wrong)"""
         rs = s.rows_of(s.set, build); failed = {k for k, b in s.failed() if b == build} if s.set == SET else set(); good = {r['sample'] for r in rs if r['result'] == 'same'}; return good, failed, [f'{r["sample"]}, {build}: {r["result"]}, and not listed as failed' for r in rs if r['result'] != 'same' and r['sample'] not in failed] + [f'{k}, {build} is listed as failed and is there' for k in good & failed]
@@ -185,8 +189,10 @@ class Gate:
     def step(s, what):
         {'set': s.set_}.get(what, getattr(s, what, None))(); bad = sum(not ok for _, ok, _ in s.lines); print(f'{what} {s.set}: ' + ('yes' if not bad else f'NO, {bad} of {len(s.lines)} lines')); return 1 if bad else 0
 def main(argv):
-    what, *rest = argv[1:] or ['']; set_ = rest[0] if rest else SET
+    what, *rest = argv[1:] or ['']; sets = None
+    if '--sets' in rest[:-1]: i = rest.index('--sets'); sets = rest[i + 1]; del rest[i:i + 2]
+    set_ = rest[0] if rest else SET
     if what not in STEPS or len(rest) > 1 or not re.fullmatch(r'held-back-4|rehearsal4-[1-9]\d*', set_) or what in ('lock', 'set', 'freeze') and rest or what == 'rehearsal' and set_ == SET: print(__doc__); return 2
-    try: return Gate(set_=set_).step(what)
+    try: return Gate(set_=set_, sets=sets).step(what)
     except Broken as e: print(f'no  {e}'); return 1
 if __name__ == '__main__': sys.exit(main(sys.argv))
