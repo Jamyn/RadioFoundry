@@ -9,6 +9,7 @@
                  [--only NAME ...] [--records FOLDER2 --prefix P] [--older] [--open] [--learn]
                  [--proposal WORD ...]
   anytone-rdt-d578uv-expect.py rules RULES.json OUT ...
+  anytone-rdt-d578uv-expect.py vfo RULES.json OUT ...
 
 It reads exports, records and pictures, and nothing else: no .rdt file, no
 layout, no decoder. The rules are in anytone-rdt-d578uv-check-rules.md.
@@ -50,7 +51,10 @@ opened by another build; their records and pictures are those of FOLDER2, under
 the name without P. The check refuses such tables unless it is told.
 --learn: uses every rule, also those that no picture shows, so that they can be
 compared with the pictures. "rules" makes anytone-rdt-d578uv-expect-rules.json
-from such tables: which case of which rule pictures of open samples show.
+from such tables: which case of which rule pictures of open samples show. "vfo"
+makes only its part for the lines 4001 and 4002 anew (Channel VFO A and B), from
+vfo-windows.tsv of any tables: a field of them gets its value by the rule for
+other channels only if their own pictures show that, with two different values.
 --proposal: a rule that no plan has yet, off if it isn't given; edge,
 missing-member or underscore, see anytone-rdt-d578uv-proposals-4.md. The table
 and the report name it, and the check refuses the table unless it is told.
@@ -1008,6 +1012,8 @@ NO_LINE = {'Off', 'Current Channel', 'VFO', 'None', ''}
 NEEDS = {f: {s[0]} for f, s in SHOWS.items()}          # lists that must be those of the baseline for an untouched field
 NEEDS['Power-on: Startup Channel A'] = NEEDS['Power-on: Startup Channel B'] = {'Zone', 'Channel'}
 NEEDS['Alarm Setting: Analog Emergency ID'] = {'5ToneEncode'}
+# the numbers of the window DTMF are the lines of this list; its export has the first number on every line, so it can't tell them
+NEEDS.update({'DTMF Setting: M%d' % k: {'DTMFEncode'} for k in range(1, 17)})
 
 ZFILL = {'Encryption Code: Encryption Key': 4, 'ARC4 Encryption Code: Encryption ID': 10}
 
@@ -1027,7 +1033,11 @@ CELL = 'as the cell of the export'               # the case of every other field
 UNTOUCHED = 'nobody set it: as in the baseline'
 AM_CASE = 'the name of the export, up to its first byte 0: no line in front is missing, and no line was edited'
 MODE_CASE = 'the frequency mode that the record chose last'
-VFO_CASE = 'Channel VFO A or B (line 4001 or 4002): no open sample has a picture of its window'
+NONE_CASE = 'the cell of the export is empty: the window shows something else'
+NAMES_NONE = {'Zone': {'A Channel': 5}, 'ScanList': {'Priority Channel 1': 7, 'Priority Channel 2': 10}}
+# Lines 4001 and 4002: the rule of the other channels holds for a field of them only if pictures of these two windows show it, see shown_rules()
+VFO_CASE = 'Channel VFO A or B (line 4001 or 4002): its pictures in open samples do not show that the rule for other channels holds'
+VFO_RULE = 'Channel VFO A or B (line 4001 or 4002): as in any other channel'
 
 # fields that change when another field of the same window is set: field -> the fields that do it
 CHANGED_BY = {
@@ -1058,12 +1068,30 @@ def load(path):
     return json.load(open(path, encoding='utf-8'))
 
 
+# other words for the same steps, in the records of the samples "asked4-*"
+SAME_STEP = {'set': 'window', 'item': 'menu', 'keys': 'edit', 'rows': 'table'}
+
+
+def picked(s):
+    """{box: name} of a step "set" of "asked4-*": what the step says stands at the place that was chosen, if that place was chosen"""
+    wanted = {f: v for f, v in s['step'][4] if isinstance(v, dict) and 'is' in v} if len(s['step']) > 4 and isinstance(s['step'][4], list) else {}
+    return {e[0]: wanted[e[0]]['is'] for e in s.get('entered', []) if e[0] in wanted and isinstance(e[1], list) and e[1][:1] == [wanted[e[0]].get('at')]}
+
+
 def steps(rec):
-    """The steps of a record in one form; the records of the baselines have another one."""
+    """The steps of a record in one form; the records of the baselines have another one, and so have the samples "asked4-*": there "then"
+    only looks at a window, "refused" says that the CPS didn't take it, "back" is an import of a list that was there before, without some of
+    its lines, and the picture of step n is named after n."""
     out = []
-    for s in rec.get('steps', []):
+    for i, s in enumerate(rec.get('steps', [])):
         if s == []:
             continue
+        if isinstance(s, dict) and s['step'][0] in ('then', 'back', *SAME_STEP):
+            k = s['step']
+            if k[0] == 'then':
+                continue
+            s = dict(s, passed_over=[f if isinstance(f, str) else f[0] for f in s.get('passed_over', [])], step=['look', *k[1:4]] if s.get('refused') else ['edit', k[1], 0, 'back'] if k[0] == 'back' else [SAME_STEP[k[0]], *k[1:]],
+                     picture='-entered-%02d-' % (i + 1), names=picked(s) if k[0] == 'set' and not s.get('refused') else {})
         if isinstance(s, list):
             s = dict(s[1], step=s[0]) if len(s) > 1 and isinstance(s[1], dict) else {'step': s[0]}
         out.append(s)
@@ -1082,6 +1110,7 @@ CANT = object()                                  # a reading: it is there, and c
 CUT, NEW_LINE = '(cut)', '(new line)'            # in a reading: the text goes on beyond its place; the next line of a box
 EDGE = '(edge)'                 # whole up to the edge, and nobody can see whether it goes on; only with the proposal of this name
 PROPOSALS = set()               # words of --proposal: rules that no plan has yet. Without them the rules are those of the third plan
+HIDES_LOW = ('APRS: APRS Map Icon', 'APRS: APRS Symbol Table')      # boxes in which pictures show that "_" isn't to be seen; in others it is
 PROPOSED = ('edge', 'missing-member', 'underscore')
 # tabs with a table: by their place in the window, or by name -> which table; "other": all of it is in an export
 TABS = {('hotkey', 661): 'keys', ('hotkey', 401): 'state', ('hotkey', 140): 'other', ('2tone', 320): 'decode',
@@ -1234,15 +1263,14 @@ class Sample:
             return set()
 
         def side(k, step, end, gap):
-            """[(number of the last letter that is written, mark behind it)]. A dot counts as pale up to level 2 of 6."""
+            """[(number of the last letter that is written, mark behind it)]. A dot counts as pale up to level 2 of 6. A letter that touches
+            the edge is written if none of its dots is missing, also if the next one has a dot in the same column: that one is cut."""
             others = at[k + 1:] if step > 0 else at[:k][::-1]
             if not any(x[3] for x in others):                 # nothing of another letter is seen
                 return [(k, EDGE)] * (gap <= 6) + [(k, '')] * (k == end)
             out = [(k, CUT)]
             if max(x[3] for x in others) < 3:
                 out.append((k, EDGE))                         # nothing of it but pale dots, which are easily missed
-            if gap == 0:                                      # the other letter has dots in the last column of this one: it doesn't look whole
-                out += [(k, EDGE)] + [(k - step, CUT)] * (k - step in whole)
             if others[0][4] < 3 and not any(x[3] for x in others[1:]):
                 out.append((k + step, EDGE))                  # only pale dots of it are missing
             return out
@@ -1311,7 +1339,7 @@ class Sample:
                 t = value(third)
                 right, w = (right and alike(t, w)) if right else (t is not None and any(alike(t, x) for x in votes)), t
             if right:
-                if 'underscore' in PROPOSALS and w == '' and type(w) is str and isinstance(likely, str) and set(likely.strip(' ')) == {'_'} and field not in SEVERAL:
+                if 'underscore' in PROPOSALS and w == '' and type(w) is str and isinstance(likely, str) and set(likely.strip(' ')) == {'_'} and field in HIDES_LOW:
                     w = likely                               # its line stands below the last row that the box shows: no picture has a dot of it
                     self.propose('underscore', pic, field)
                 if any(isinstance(x, str) and EDGE in x for x in (*L, third)):
@@ -1870,12 +1898,16 @@ def number_of(name, row, k):
 RULES_FILE = os.path.join(HERE, 'anytone-rdt-d578uv-expect-rules.json')
 LEARN = [False]                                        # --learn: every case is used, to count the pictures that show it
 SHOWN = {}                                             # (field, case) -> number of pictures
+VFO_SHOWN = {}                                         # field -> pictures of lines 4001 and 4002 that show what the rule for other channels says
 
 
 def shown_rules(path=None):
     SHOWN.clear()
+    VFO_SHOWN.clear()
     path = path or RULES_FILE
     if os.path.exists(path):
+        # lines 4001 and 4002: two different values at least for the field itself, and no picture against it
+        VFO_SHOWN.update({f: x['pictures'] for f, x in load(path).get('lines 4001 and 4002', {}).items() if x['values'] > 1 and not x['against']})
         SHOWN.update({(f, c): n for f, L in load(path)['cases'].items() for c, (n, against, _) in L.items() if n > 1 and not against})
 
 
@@ -2027,6 +2059,7 @@ class Derived:
             self.fields['GPS Roaming: Radius'] = 10, same
         self.at = {number_of(name, r, k): k for k, r in enumerate(rows)}
         self.spec, self.other, own = {}, {}, set()
+        self.vfo = {}                                  # lines 4001 and 4002 of Channel: what the rule for other channels says
         for f, (cols, how) in self.fields.items():
             seen = LEARN[0] or SHOWN.get((f, CELL))
             if how is same:
@@ -2046,9 +2079,15 @@ class Derived:
                 for f, (v, case) in d.items():
                     f = first + ': ' + f
                     self.set(r, k, f, by_rule(f, v, case))
+        for f, c in NAMES_NONE.get(name, {}).items():           # no open picture shows an empty box there: some show another channel, or Off
+            for k, r in enumerate(rows):
+                if r[c] == '':
+                    self.set(r, k, first + ': ' + f, (['!', NONE_CASE], NONE_CASE))
         for k in range(max(0, len(rows) - 2), len(rows)) if name == 'Channel' else ():        # the last two lines, if they are the VFO
             if rows[k][0] in ('4001', '4002'):
-                self.other[rows[k][0]] = {f: [['!', VFO_CASE], VFO_CASE] for f in self.fields}
+                n = int(rows[k][0])
+                self.vfo[n] = {f: self.get(n, f, rows) for f in self.fields}
+                self.other[str(n)] = {f: [v, VFO_RULE] if f in VFO_SHOWN and not isinstance(v, list) else [['!', VFO_CASE], VFO_CASE] for f, (v, _) in self.vfo[n].items()}
 
     @staticmethod
     def safe(cols, how, r, f, choices):
@@ -2163,7 +2202,7 @@ def expected(sam, base):
     win, lists, other = touched(sam)
     X = sam.exports
     out = {'sample': sam.name, 'base': b, 'exports': {}, 'fields': {}, 'told': {}, 'pictured': {}, 'untouched': {}, 'lines': {}, 'told_lines': {},
-           'hidden': {}, 'members': {}, 'gone': [], 'texts': {}, 'window_export': [], 'compared': {}, 'first': sam.first, 'by_rule': []}
+           'hidden': {}, 'members': {}, 'gone': [], 'texts': {}, 'window_export': [], 'compared': {}, 'first': sam.first, 'by_rule': [], 'vfo': []}
     if sam.name == sam.own:
         out['sha256'], out['bytes'] = sam.rec['sha256'], sam.rec['size']
     rows = {n: table(r) for n, r in X.items()}
@@ -2513,7 +2552,21 @@ def compare_windows(sam, n, d, out, named):
             if f in d.fields:
                 e, case = d.get(row, f, rows)
                 w = judge(sam, out, where_shown(sam, key, row, f), f, v, e, case)
+                if row in d.vfo and isinstance(v, (str, bool)):
+                    out['vfo'].append((f, str(row), where_shown(sam, key, row, f), vfo_says(v, d.vfo[row][f][0]), sha_of(v)))
                 P.setdefault(str(row), {})[f] = named.lines(f, w) if isinstance(w, str) else w
+
+
+def vfo_says(v, e):
+    """Whether a picture of line 4001 or 4002 shows what the rule for other channels says"""
+    if isinstance(e, list):
+        return 'no rule'
+    e = e['text'] if isinstance(e, dict) else e
+    return 'same' if v == e or isinstance(v, str) and isinstance(e, str) and e.strip(' ') and v.strip(' ') == e.strip(' ') else 'other'
+
+
+def sha_of(v):
+    return hashlib.sha256(json.dumps(v.strip(' ') if isinstance(v, str) else v).encode()).hexdigest()[:12]
 
 
 def count_told(out, n, d, rows):
@@ -2555,7 +2608,11 @@ def evidence(sam, ground, out):
         key = s['step'][1] + '/' + str(s['step'][2] or '')
         g = sam.font.windows.get(key)
         wanted = [e[0] for e in s.get('entered', []) if g and g['name'] + ': ' + e[0] in SHOWS]
-        p = sam.png(there[k - 1]) if wanted and len(there) == opened else None
+        if 'picture' in s:                                  # named after the number of the step
+            one = [q[:-4] for q in in_folder(os.path.join(sam.source, 'pictures'), sam.own + s['picture']) if '-list-' not in q]
+            p = sam.png(one[0]) if wanted and len(one) == 1 else None
+        else:
+            p = sam.png(there[k - 1]) if wanted and len(there) == opened else None
         if p:
             for f in wanted:
                 full = g['name'] + ': ' + f
@@ -2585,6 +2642,7 @@ def evidence(sam, ground, out):
     out['feet'] = feet_typed(sam, ground)
     out['am_first'] = am_first(sam)
     out['gone_cells'] = gone_cells(sam, ground)
+    out['gone_lines'], out['gone_boxes'] = gone_lines(sam, ground), gone_boxes(sam, ground, was, old)
     out['zone_b'] = zone_b(sam, ground)
     ids = {r[1] for r in sam.exports.get('DigitalContactList', [])}
     chosen = [i for s in sam.steps if s['step'][0] == 'friend' for i in s['step'][1]] + [i for i in ground['friends'] if isinstance(i, str)]
@@ -2601,7 +2659,7 @@ NO_OFF = ('Work Mode: MEM Zone(B)', 'AM/FM: FM Work Channel', 'AM/FM: AM Work Ch
 def states(sam, ground, was, old, now):
     """{field: state} of the boxes with a line of a list, by the record and the exports: 'empty': there is no line to choose; 'missing': the
     line that was chosen isn't there any more; 'not offered': it is there, but the box doesn't offer it. For MEM Zone(B) 'missing,
-    not in front' says that a line in front of it is there. For Analog Emergency Channel
+    not in front' says that a line in front of it is there, and for Roaming Zone 'missing, in front' that all lines are behind it. For Analog Emergency Channel
     'not offered' is only said if the line stands behind the first one that is offered."""
     out = {}
     for f in (*NO_OFF, 'Auto repeater: Auto Repeater(UHF)', 'Auto repeater: Auto Repeater(VHF)'):
@@ -2625,6 +2683,8 @@ def states(sam, ground, was, old, now):
             out[f] = 'missing'
             if f == 'Work Mode: MEM Zone(B)' and at and all(k > min(there) for k in at):
                 out[f] = 'missing, not in front'
+            if f == 'Auto repeater: Roaming Zone' and untouched_line(sam, ground, f, l, c, v) < min(there):
+                out[f] = 'missing, in front'
         elif f in ALARM and at and not any(k in good for k in at):
             if ALARM[f] == 'D' or all(k > min(good) for k in at if k in there):
                 out[f] = 'not offered'
@@ -2639,6 +2699,16 @@ def states(sam, ground, was, old, now):
     return out
 
 
+def untouched_line(sam, ground, f, l, c, v):
+    """The line that a box of Optional Setting names since the baseline, if the record shows that nothing could have changed it: no tab of
+    Optional Setting was confirmed, and neither was Auto Repeater Offset Frequency, of which nobody knows which other boxes it writes
+    (departures, section 27). Otherwise a number behind all lines."""
+    if any(s['step'][0] == 'window' and s['step'][1] in ('optional', 'offset') for s in sam.steps):
+        return 1 << 30
+    at = [number_of(l, r, k) for k, r in enumerate(ground.get('zones', []) if l == 'RoamingZone' else []) if len(r) > c and r[c] == v]
+    return at[0] if len(at) == 1 else 1 << 30
+
+
 def zone_b(sam, ground):
     """{line of a zone: [the lines that the channel had which was chosen last as its B Channel]}, if the record tells it"""
     lines = {}
@@ -2649,8 +2719,9 @@ def zone_b(sam, ground):
         k = s['step']
         if k[0] == 'window' and k[1] == 'zone':
             for e in s.get('entered', []):
-                if e[0] == 'B Channel' and len(e) > 2 and e[2] in lines:
-                    out[str(k[3])] = lines[e[2]]
+                name = e[2] if len(e) > 2 else s.get('names', {}).get(e[0])
+                if e[0] == 'B Channel' and name in lines:
+                    out[str(k[3])] = lines[name]
     return out
 
 
@@ -2763,6 +2834,61 @@ def gone_cells(sam, ground):
     return out
 
 
+# the same with more cells, for the conditions that say where the missing line was: (list, column with the name, the other list, its column,
+# the window and the box that choose it)
+PLACED = (('Channel', 9, 'ContactTalkGroups', 2, '', ''), ('Channel', 12, 'RadioIDList', 2, 'channel', 'Radio ID'), ('Channel', 22, 'ScanList', 1, 'channel', 'Scan List'),
+          ('HotKey_HotKey', 4, 'ContactTalkGroups', 2, '', ''), ('Zone', 5, 'Channel', 1, 'zone', 'A Channel'), ('Zone', 8, 'Channel', 1, 'zone', 'B Channel'),
+          ('ScanList', 7, 'Channel', 1, 'scan', 'Priority Channel 1'), ('ScanList', 10, 'Channel', 1, 'scan', 'Priority Channel 2'))
+
+
+def line_numbers(sam, other, oc, ground):
+    """{name: the lines that had it before the lines of this list were edited}"""
+    out = {}
+    for r in rows_before(sam, other, ground):
+        if len(r) > oc and str(r[0]).isdigit():
+            out.setdefault(r[oc], []).append(int(r[0]))
+    return out
+
+
+def gone_lines(sam, ground):
+    """{list: {line: {column: [lines]}}}: the lines that the record can have meant which a cell named, where none of them is there any more"""
+    out = {}
+    for n, c, other, oc, window, box in PLACED:
+        if other not in sam.exports or sum(s['step'][0] == 'import' and other in s['step'][1] for s in sam.steps) > 1:
+            continue                                            # imported twice: which lines there were when the name was chosen isn't clear
+        lines, there = line_numbers(sam, other, oc, ground), {int(r[0]) for r in sam.exports[other]}
+        names = {r[oc] for r in sam.exports[other]}
+        before = {str(r[0]): r[c] for r in rows_before(sam, n, ground) if len(r) > c}
+        for s in sam.steps:
+            k = s['step']
+            if window and k[0] == 'window' and k[1] == window:
+                for e in s.get('entered', []):
+                    if e[0] == box:
+                        before[str(k[3])] = e[2] if len(e) > 2 else s.get('names', {}).get(box)
+        for r in sam.exports.get(n, []):
+            v = before.get(r[0])
+            at = lines.get(v, []) if isinstance(v, str) and v not in NO_LINE else []
+            if at and r[c] == '' and v not in names and not there & set(at):
+                out.setdefault(n, {}).setdefault(r[0], {})[str(c)] = at
+    return out
+
+
+def gone_boxes(sam, ground, was, old):
+    """{box: [lines]}: the lines that had the name which a box of its own showed last, where none of them is there, or for a box that offers
+    only channels of one kind none is offered any more"""
+    out = {}
+    for f, v in was.items():
+        l, c = SHOWS[f]
+        if c == 0 or l not in sam.exports or not isinstance(v, str) or v in NO_LINE or v.startswith('Channel VFO'):
+            continue
+        at = [k for k, r in old.items() if r[1] == v] if l == 'Channel' else line_numbers(sam, l, c, ground).get(v, [])
+        now = {int(r[0]): r for r in sam.exports[l]}
+        if at and not any(k in now and not (f.startswith('APRS: Report Channel') and now[k][4] == 'A-Analog') for k in at) and v not in {
+                r[c] for k, r in now.items() if k not in at}:
+            out[f] = at
+    return out
+
+
 # ---------------------------------------------------------------- values that nobody touched
 
 def one_for_untouched(job):
@@ -2775,6 +2901,7 @@ def one_for_untouched(job):
     if out['like']:
         out['exports'] = {n: table(r)[0] for n, r in sam.exports.items()}
         out['rows'] = {n: sam.exports[n] for n in WINDOW_ONLY}
+        out['zones'] = sam.exports.get('RoamingZone', [])
     if lists or other or not sam.steps or any(s['step'][0] in ('new', 'open', 'press', 'contact') for s in sam.steps):
         return out
     sam.read()
@@ -2813,7 +2940,7 @@ def untouched(folder, target):
         if r['like']:
             if g['exports'] not in (None, r['exports']):
                 raise SystemExit('two samples like %s have different exports: %s' % (r['base'], r['name']))
-            g['exports'], g['rows'] = r['exports'], r['rows']
+            g['exports'], g['rows'], g['zones'] = r['exports'], r['rows'], r['zones']
         for key, row, f, v in r['votes']:
             t = votes[r['base']].setdefault((key, row, f), {}).setdefault(json.dumps(v), [[], []])
             t[r['like']].append(r['name'])
@@ -3085,6 +3212,7 @@ def make(args):
             m[1][k] = third[k]
     work = [(folder, n, args['records'], prefix, base) + mine.get(own(n), ({}, {})) + (args['older'],) for n in names]
     unread, differs, wx, texts, compared, told, troubles, failed, errors, used, seen, single = [], [], [], set(), {}, {}, [], [], [], set(), {}, 0
+    vfo = []
     tmp = done + '.part'
     with open(tmp, 'w', encoding='utf-8', errors='surrogatepass', newline='\n') as f:
         say = lambda o: f.write(json.dumps(o, ensure_ascii=False, sort_keys=True, separators=(',', ':')) + '\n')
@@ -3113,6 +3241,7 @@ def make(args):
                 t = told.setdefault((field, case), [0, 0])
                 t[0], t[1] = t[0] + n, t[1] + 1
             wx += [(name,) + tuple(d) for d in x.pop('window_export')]
+            vfo += [(name,) + d for d in x.pop('vfo')]
             for k, t in x.pop('texts').items():
                 if k not in texts:
                     texts.add(k)
@@ -3143,6 +3272,7 @@ def make(args):
     listing(target, 'readings-not-used.tsv', ('table', 'picture', 'field', 'why'), not_used)
     listing(target, 'script-and-reading-differ.tsv', ('sample', 'picture', 'field', 'what', 'one', 'other'), differs)
     listing(target, 'picture-and-rule-differ.tsv', ('sample', 'picture', 'field', 'picture', 'rule', 'case'), wx)
+    listing(target, 'vfo-windows.tsv', ('sample', 'field', 'line', 'picture', 'against the rule for other channels', 'which value'), vfo)
     listing(target, 'compared-with-pictures.tsv', ('field', 'case', 'compared', 'differ', 'one of the pictures'),
             [k + (str(a), str(b), p) for k, (a, b, p) in sorted(compared.items())])
     listing(target, 'told-by-a-rule.tsv', ('field', 'case', 'values', 'samples', 'pictures of open samples that show it'),
@@ -3174,6 +3304,28 @@ def make(args):
 AFTER_TAB = {(p, 'Channel: Talk Around(Simplex)') for p in ('random-13-30', 'wanted-08-alias-37')}      # tick-01-a to -d are these two again
 
 
+def vfo_rules(folders):
+    """{field: {"pictures": those of lines 4001 and 4002 that show what the rule for other channels says, "values": how many different ones they
+    show, "against": those that show something else, "no rule": those for which that rule says nothing}}, from the lists vfo-windows.tsv of tables.
+    The same sample of several builds has pictures of the same name: they count once, and against the rule if one of them is."""
+    got = {}
+    for d in folders:
+        for i, l in enumerate(open(os.path.join(d, 'vfo-windows.tsv'), encoding='utf-8')):
+            if i:
+                _, f, _, pic, how, value = l.rstrip('\n').split('\t')
+                got.setdefault(f, {}).setdefault(how, {})[pic] = value
+    return {f: {'pictures': sorted(set(x.get('same', ())) - set(x.get('other', ()))), 'against': sorted(x.get('other', ())), 'no rule': sorted(x.get('no rule', ())),
+                'values': len({v for p, v in x.get('same', {}).items() if p not in x.get('other', ())})} for f, x in got.items()}
+
+
+def put_vfo_rules(target, folders):
+    old = load(target)
+    old['lines 4001 and 4002'] = L = vfo_rules(folders)
+    json.dump(old, open(target, 'w', encoding='utf-8'), ensure_ascii=False, sort_keys=True, indent=0)
+    print('%d fields of lines 4001 and 4002 seen; %d with two values at least and no picture against the rule' % (
+        len(L), sum(x['values'] > 1 and not x['against'] for x in L.values())))
+
+
 def rules(target, folders):
     """Which case of which rule pictures of open samples show, from the lists of tables that were made with --learn."""
     cases, late = {}, []
@@ -3193,6 +3345,7 @@ def rules(target, folders):
                          'field: {case: [pictures of open samples that show what the rule says, pictures that show something else, one of the pictures]}',
                          'late: pictures that show something else and are not counted; they were taken after two presses of Tab (anytone-rdt-d578uv-tick.md)'],
                'late': sorted(late),
+               'lines 4001 and 4002': vfo_rules(folders),
                'cases': cases}, open(target, 'w', encoding='utf-8'), ensure_ascii=False, sort_keys=True, indent=0)
     print('%d cases of %d fields' % (sum(map(len, cases.values())), len(cases)))
 
@@ -3201,7 +3354,7 @@ def listing(target, name, head, rows):
     with open(os.path.join(target, name), 'w', encoding='utf-8', errors='backslashreplace') as f:
         f.write('\t'.join(head) + '\n')
         for r in rows:
-            f.write('\t'.join(str(spelled(c) if name not in ('to-read.tsv', 'read-by-the-script-only.tsv') else c) for c in r) + '\n')
+            f.write('\t'.join(str(spelled(c) if name not in ('to-read.tsv', 'read-by-the-script-only.tsv') else c).replace('\t', '\\t') for c in r) + '\n')
 
 
 def main(argv):
@@ -3212,6 +3365,9 @@ def main(argv):
     if len(argv) >= 4 and argv[1] == 'rules':
         rules(argv[2], argv[3:])
         return 0
+    if len(argv) >= 4 and argv[1] == 'vfo':
+        put_vfo_rules(argv[2], argv[3:])
+        return 0
     if len(argv) >= 4 and argv[1] == 'table':
         a = {'folder': argv[2], 'out': argv[3], 'untouched': None, 'records': None, 'prefix': '', 'reading': [], 'third': None,
              'only': [], 'proposal': [], 'open': False, 'older': False, 'learn': False, 'count': None, 'jobs': None, 'build': ''}
@@ -3221,8 +3377,8 @@ def main(argv):
             if argv[i] in ('--open', '--older', '--learn'):
                 a[k], i = True, i + 1
                 continue
-            if not argv[i].startswith('--') or k not in a or i + 1 >= len(argv):
-                break
+            if not argv[i].startswith('--') or k not in a or i + 1 >= len(argv) or argv[i] in argv[4:i] and not isinstance(a[k], list):
+                break                                      # also an argument given twice: the second would take the place of the first without a word
             if isinstance(a[k], list):
                 a[k].append(argv[i + 1])
             else:

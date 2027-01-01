@@ -3,100 +3,190 @@
 
 # AnyTone AT-D578UV: what stays "unknown"
 
-The written format names 576 conditions, in 442 different wordings, under which the value of a field is "unknown". Here they are put together to 48 cases, in words of the CPS.
+The candidate of 2026-12-31 names 677 conditions under which the value of a field is "unknown". They were gone through word for word, and looked for in all open samples. An older version of this text had the 576 conditions of the former format, put together to 48 cases. What became of those is in section 5.
 
-**How to read the tables**
+## In short
 
-- **Reach**: whether a sample that is made as the third set was (44 samples in the main build: 24 random, 12 edited, 8 with a long Digital Contact List) can get into the case, and by which steps. "Likely" means that a set of that size has had it or that its steps lead there in most sets, "now and then" that it takes a coincidence, "no" that no step of these samples leads there.
-- **Seen**: number of samples of the main build in which the decoder said "unknown" for this case, in the first set (36 samples) / the second (36) / the third (44) / the rehearsal (6). Other open samples are named.
-- **Shown by**: what outside the file could show the value.
-- **Asked**: the number in `anytone-rdt-d578uv-samples-asked-4.md`. "-": nothing is asked for, with the reason.
+| conditions | |
+|---|---|
+| an export, the record or a picture can show that it is met | 202 |
+| only the file shows it | 464 |
+| not only about the file, but what the CPS gives back doesn't tell it | 11 |
 
-What an edit does to the names in other records decides much of this. It was counted in all open samples that import lists and edit them afterwards:
+- **For 30 situations the open samples show the value now** (section 1). "No picture shows it" isn't true for them any more. Of the "unknown" that the third set got into, only two kinds are left, besides the fields that are always unknown: Roaming Zone, and the hot keys, column 6.
+- **Radius in feet can be told for all 88 numbers:** twelve pictures fit metres divided by 0.3048, and neither of the two factors that the format leaves open fits all of them.
+- For the others nothing shows a value yet (section 2). Most of them are met in no open sample.
 
-- Deleting or cutting a radio ID, a scan list or a receive group that a channel names: if another record comes onto that line, the channel has that one (157 channels). If the line stays empty, the channel gets the first radio ID that is left (103 of 104), or `None` for the other two (all 184). So no channel names a line that isn't there.
-- Deleting the contact of a hot key: the key gets `Off`.
-- Deleting the contact of a friend: the friend is gone from the list of friends (`third-long-01`, `-03`, `-04`).
-- Roaming Channel is edited in 29 of these samples, and no roaming zone has a member without a name afterwards.
+**How to read the numbers:** "older / third / asked4" is the number of samples in which the decoder says "unknown" for this reason and something outside the file shows that the condition is met. "Older" are all open samples before the third set. Samples with the same name in several builds count once; so there are 5,907 / 44 / 109 of them. In the rows with a star, what shows the condition is the picture itself, or only the order of the steps. They are cases 7 to 16 of `-check-differences-6.md`, and were counted there, as were a3-d and a9-c, a4-c and a7-g.
+
+`-output.md` and the layout were compared too. They differ in one point: `-output.md`, "Fields that may be unknown", says that all 58 fields of lines 4001 and 4002 are always unknown, and the layout gives values there.
+
+## 1. Wider than what the samples show
+
+The letters after `asked4-` are left out. What is in the last column was read from the first picture of the window, or from the export.
+
+### A box names a line that isn't there
+
+| field | condition | older / third / asked4 | samples | what the CPS gives |
+|---|---|---|---|---|
+| FM Work Channel | the line isn't there, and the list has others | 21 / 4 / 2 | a7-a, a7-b | the first line that is there (`5`, `3`) |
+| | FM is empty | 0 / 0 / 1 | a7-c | an empty box |
+| Digital Emergency Channel | the line isn't there or isn't digital | 1 / 0 / 2 | a6-b | the first digital channel |
+| | no channel is digital | 14 / 0 / 7 | a6-g | an empty box |
+| Analog Emergency Channel | the line is there and isn't analog | 0 / 0 / 1 | a6-b | the first analog channel |
+| * Analog Emergency ID, type 5Tone | 5Tone Encode is empty | 0 / 0 / 1 | a6-i | an empty box |
+| * Analog Emergency ID, type DTMF | the chosen line is gone | 0 / 0 / 1 | a6-k | `1`, the first line |
+| Roaming Zone (Auto repeater) | there is none | 69 / 0 / 2 | a7-o, a7-p | an empty box |
+| Startup Channel A and B | there is no zone | 0 / 0 / 1 | a7-l | `VFO` |
+| Hot Key: Content | the message isn't there | 0 / 0 / 2 | a8-a, a8-b | `Off` |
+| | the line of State Information isn't there | 0 / 0 / 1 | a8-b | `Off` |
+| * Hot Key, columns 5 and 7 | the contact is missing in front of all others | 0 / 0 / 1 | a2-i | an empty cell and `-1` |
+| R5toneBot, R5ToneEot | 5Tone Encode is empty, and the number isn't 0 | 0 / 0 / 2 | a5-e, a5-f (16 places) | `customize` |
+| * AES Digital Encryption, ARC4 Encryption Code | the line of the table has no number | 0 / 0 / 2 | a5-g, a5-h | `Off` |
+| * Zone: A Channel, the window | the channel isn't on its line | 0 / 0 / 4, and 1 in the third set | a3-b-1, b-2, d, a9-c | the first member that is there, and an empty box if there is none. In these samples the missing one was the first member. For one further behind, as in `third-edited-09`, nothing shows it |
+| Zone: B Channel, the window | the channel isn't there, except in front of all members | 0 / 0 / 11 | a3-a, b-2, c-1, c-2, e, f, h, a15-a, a15-b (16 places) | the first member that is there |
+| * Zone, columns 8 to 10 | the same, between two others | 0 / 0 / 2 | a3-c-1, a3-c-2 | empty cells |
+| Scan List: Priority Channel 1 | the channel isn't there | 2 / 0 / 2 | a4-b, a4-c | `Off`, and empty cells |
+| GPS Roaming: Zone | there is no zone | 1,992 / 0 / 92 | a14-a, a14-b (12 places) | an empty box |
+
+### Settings together
+
+| field | condition | older / third / asked4 | samples | what the CPS gives |
+|---|---|---|---|---|
+| Color Code | 0, 2, 4, 5, 7, 8, 10, 12 or 15, with DMR MODE 0, 2 or 3 and Simplex `Off` | 0 / 0 / 3 | a10-a, a10-b, a10-d (26 places) | the number of the cell. Shown with DMR MODE 0 only |
+| Talk Around(Simplex) | type `D+A TX D`, with DMR MODE 0, 2 or 3 and Simplex `Off` | 0 / 0 / 4 | a1-d, a10-b, c, d (14 places) | the tick that was entered, both with and without. Shown with DMR MODE 0 only |
+| Contact/Talk Groups: Call Alert | `Ring`, of a Group Call or All Call | 0 / 0 / 1 | a11-b (4 places) | `Online Alert` |
+| Digital Contact List: Call Alert | `Ring` or `Online Reminder`, of the same | 4 / 3 / 1 | a11-d (4 places) | `Online Alert` for `Ring`, `None` for `Online Alert` in the export, in all 8 places that were opened |
+| Digital Contact List: Call Type and TG/DMR ID | All Call, and a line in front is missing | 3 / 3 / 6 | a11-c, a11-d, a12-a, c, d, e (8 places) | `All Call` and `16777215`. The older picture, `edited-02`, line 3, has another type and an empty box, and was taken after the focus had moved |
+| * Hot Key: Digi Call Type | nobody is on the line of Call Object, or it is `Off` | 0 / 0 / 6 | a2-b-1, b-2, e, f, g-1, g-2 (17 places) | `Off` in the window, the chosen type in the export |
+
+### Numbers and records
+
+| field | condition | older / third / asked4 | samples | what the CPS gives |
+|---|---|---|---|---|
+| GPS Roaming: Radius in feet | 88 numbers of metres | 1 / 1 / 2 | a14-a, a14-b (12 places) | metres divided by 0.3048, rounded: 12 of 12. With 3.28084 it is 5 of 12, with 3.2808398 it is 7 |
+| AM Air, column Frequency | five decimals | 0 / 0 / 2 | a14-i, a14-k (6 cells) | four decimals, rounded; the window shows five |
+| AM Air, line 1 | it was deleted or moved | 3 / 0 / 2 | a7-f, a7-g | the window: `108.00000`, `Add`, and the name that the export has on line 1 |
+| * APRS, columns 44 and 56 | a much larger number than the usual one | 0 / 0 / 2 | a14-l, a14-m | the number that was imported |
+| * APRS Map Icon | a control character | 0 / 0 / 1 | a15-e-2, a tab | an empty box, and the tab in the export |
+
+**APRS: Aprs Alt Data in metres.** The format leaves 189 numbers of feet open. In a14-c to -f feet were typed and the unit was changed. The decoder is right there, since the CPS writes the metres into the file then. The four pictures fit feet times 0.3048, and a half is rounded up (`191` for 625, `572` for 1875). Whether the CPS ever shows a number of feet from the file in metres isn't shown by any sample.
+
+### Lines 4001 and 4002 (Channel VFO A and B)
+
+Each field is known there only with the values that a new codeplug has, for some fields only together with another value of the line: 116 conditions, two for each of the 58 fields.
+
+| | conditions | older / third / asked4 |
+|---|---|---|
+| Radio ID, Scan List, Receive Group List, the four boxes for a code, R5toneBot, R5ToneEot: the cell names a line | 18 | 5,897 / 11 / 108 |
+| another value, and the export has a column for it | 72 | 54 / 9 / 3 |
+| another value, in the 13 fields that no export has | 26 | only the file shows it |
+
+- a1-a to -d show both windows, with everything that was entered, as in any other channel. Five windows of the third set show the same.
+- For 44 of the 45 fields with a column these pictures have two different values at least. Reverse was never ticked.
+- The first row is met in nearly every open sample, because the format knows each of these boxes only for one state of the list.
+- Band Width, Squelch Mode, Optional Signal, Color Code and Talk Around(Simplex) are unknown also with the value of a new codeplug, if another cell of the line differs. Then the reason isn't in the cell of the field itself. The export has that other cell too, but the condition names it by its place in the file.
+
+## 2. Nothing shows a value yet
+
+### Met in open samples
+
+| field | condition | older / third / asked4 | what could show it |
+|---|---|---|---|
+| Roaming Zone (Auto repeater) | the line is missing in front of all others | 3 / 5 / 2 | the first look at Optional Setting, Auto repeater, in any sample whose roaming zones have no line 1. Every such sample gets there without anybody touching the box |
+| Hot keys, column 6, key k | there is no channel on line k | 5,741 / 44 / 108 | nothing: the CPS exported the same file in different ways |
+| AES Encryption Code: Encryption Key | no key was typed, or it doesn't fit | 4 / 0 / 0 | nothing: the box of the key is always empty, and no list exports it |
+| Language; Channel, column 28; ScanList, column 5; APRS, the column without a name | always | all | nothing: the first has one choice, and the others the same value in every export |
+
+### Met in no open sample
+
+Something outside the file would show each of these, if a sample got there.
+
+| field | condition |
+|---|---|
+| AM Work Channel | AM Air is empty |
+| Report Channel 1 to 8 | none chosen; the channel is missing in front or behind; it isn't digital (in front or behind, and between for 3 to 6 and 8); no channel is digital |
+| Analog Emergency ID, type 5Tone; 5Tone ID, 2Tone ID, DTMF ID | the number isn't in the list, and the list has others. In a5-a the lists have no line 1, and 11 of the 14 channels got `2`, the first number that is there |
+| 2TONE Decode | another number than 0, and nothing on that line |
+| Hot Key: Call Object, and column 4 | the contact is missing in front of all others or behind them, or the list is empty. For columns 5 and 7 see a2-i above |
+| Channel, columns 9 to 11 | the contact is missing in front or behind |
+| Channel: Radio ID, Scan List, Receive Group List, window and cell | the line isn't there, and the list has others |
+| Zone, columns 5 to 7 (A Channel) | the channel is missing in front or behind, or there is no channel |
+| Zone: B Channel | a zone without members. The CPS keeps none (a3-g) |
+| Scan List: Priority Channel 2, window and cells | the channel isn't there |
+| Scan list, columns 7 to 9 (Priority Channel 1) | the channel is missing behind all others, or there is no channel. Between two others: empty, a4-c |
+| Friend List: TG/DMR ID | the contact isn't there. The CPS takes the friend out of the list with it |
+| Roaming Zone, the members | a roaming channel isn't there. The CPS takes it out of the zones |
+| DMR MODE | `Repeater` with Simplex `On`; one of the other two with Simplex `Off` |
+| Color Code | DMR MODE 1 with Simplex `On`; 1, 3, 6, 9, 11, 13 or 14 with DMR MODE 2 or 3 and Simplex `Off` |
+| Talk Around(Simplex) | DMR MODE 1 with Simplex `On`; 2 or 3 with `Off`; ticked with Reverse; not ticked, with Reverse and type `D-Digital` or `D+A TX D` |
+| 5Tone: Information Function Name | a name is there, and the option is `Squelch Off`. In a13-a and a13-b a name was typed before, and the box is empty |
+
+### Boxes for which the CPS chose another line itself
+
+Here the record and the export say that the chosen line is gone. But when it went, or when another tab was confirmed, the CPS chose another line itself. The file names that one then, and the condition isn't met, though everything outside the file looks as if it were. The decoder gives a value there, and where a picture or an export shows the box, it is right.
+
+**So for these boxes the record and the export together don't show that the condition is met.** Only what the box itself shows could, and only if it is empty: a box that shows a line doesn't tell whether it names this one or one that is gone.
+
+| box or cell | samples in which the CPS chose another line (older / third / asked4) |
+|---|---|
+| Alarm Setting: Digital Emergency Channel | 604 / 20 / 33 |
+| Alarm Setting: Analog Emergency Channel | 9 / 2 / 4 |
+| AM/FM: FM Work Channel | 29 / 7 / 1 |
+| AM/FM: AM Work Channel | 1 / 0 / 1 |
+| Work Mode: MEM Zone(A) | 1 / 0 / 0 |
+| Work Mode: MEM Zone(B) | 3 / 0 / 2 |
+| Other: Priority Zone A and B, each | 1 / 0 / 0 |
+| Auto repeater: Auto Repeater(UHF) and (VHF), each | 0 / 0 / 2 |
+| Power-on: Startup Channel A and B, each: there is no zone, and the box has `VFO` | 1,992 / 0 / 91, in most of them because nobody ever chose anything else |
+| Channel: Receive Group List, window and column 23 | 144 / 26 / 0 |
+| Roaming Zone, column 2, the members | 75 / 31 / 0 |
+| Scan List: Priority Channel 2, window and columns 10 to 12 | 5 / 0 / 0 |
+| Zone, columns 8 to 10 (B Channel) | 0 / 0 / 1 |
+
+The condition itself was met too, for FM Work Channel, the two emergency channels and Startup Channel (section 1), and for columns 8 to 10 of Zone. For the others no open sample has it.
+
+## 3. What only the file shows
+
+464 conditions. No export, record or picture can show that they are met. Where a sample gets there all the same, it is named.
+
+| kind | conditions | |
+|---|---|---|
+| a code that isn't one of those given | 391 | every choice that the boxes offer is in the format. So only a value that no window offers would get there |
+| a control character in a text or a number | 37 | a15-e-2 has one in APRS Map Icon. With one in Your Call Sign, a15-e-1, the whole file is refused |
+| one of the 13 fields without a column, in lines 4001 and 4002 | 26 | met in a1-b, -c, -d and `wanted-08-e` |
+| a number that needs more figures, or has more behind it | 10 | VFO Scan, CTCSS, and APRS, columns 44 and 56, which a14-l and a14-m get into (section 1). a14-g and a14-h have eight figures in all four boxes of VFO Scan, and they are right |
+
+## 4. What the CPS gives back, and it still doesn't tell
+
+11 conditions.
+
+| field | condition | why it can't be told |
+|---|---|---|
+| Startup Channel A and B | the zone is missing in front of all others, and the box names a member | no export and no record has the number that the file keeps then |
+| Zone, columns 2 to 4; ScanList, columns 2 to 4 | a member is missing in front of or behind all channels, or there is no channel | the cell has an empty place among its members, and not which line that was |
+| ReceiveGroupCallList, columns 2 and 3 | the same with a contact | the same |
+| APRS: Aprs Alt Data | 189 numbers of feet, shown in metres | the record has the feet that were typed, but the file may have metres, see section 1 |
+
+## 5. The 48 cases of the older version
+
+| | cases |
+|---|---|
+| the value is shown now | 1 (but for Reverse), 4, 6 (if the first member is the missing one), 8, 9, 15 to 21, 24 (if there is no roaming zone), 26, 27, 31, 32 (type `D+A TX D`), 33 to 37, 39, 42, 44, 45, 47 (a tab) |
+| a sample got near, and the CPS chose another line or emptied the box itself | 10, 13, 22, 23, 25, 38, 40 |
+| the CPS keeps no such record | 7, 28, 29 |
+| right with eight figures now | 41 |
+| nothing new | 2, 3, 5, 11, 12, 14, 30, 43, 46, 48 |
+
+## 6. What this means for a set made by the same steps
+
+- **To be expected in every set:** lines 4001 and 4002 in every sample; the hot keys, column 6, in every sample with gaps in Channel; Roaming Zone, FM Work Channel, Digital Contact List (Call Alert, Call Type, TG/DMR ID) and Radius in a few.
+- All of these but Roaming Zone and column 6 have pictures now.
+- **Worth one more sample:** Roaming Zone without a line 1, looked at first; Reverse ticked in Channel VFO A and B; and a zone with its A Channel gone that wasn't the first member. The first and the last came up in the third set. The second is the only field with a column that the pictures of these two windows don't settle.
+
+What an edit does to the names in other records decides much of this. It was counted in the open samples before `asked4-*` that import lists and edit them afterwards:
+
+- Deleting or cutting a radio ID, a scan list or a receive group that a channel names: if another record comes onto that line, the channel has that one (157 channels). If the line stays empty, the channel gets the first radio ID that is left (103 of 104), or `None` for the other two (all 184).
+- Deleting the contact of a hot key: the key gets `Off`. Deleting the contact of a friend: the friend is gone from the list (`third-long-01`, `-03`, `-04`).
 - Deleting or moving the A Channel of a zone: another member takes its place, or the zone goes along with it (172 zones). Only a line that is emptied by "Move Down" of an empty line leaves the zone without an A Channel.
-- A contact that an inserted record pushes to another line: channels and hot keys don't go with it. In the third set 23 channels had such a contact. 18 have an empty cell afterwards, because nothing stands on the old line. 5 have the contact that stands there now (`third-edited-09`, `-12`). In the rehearsal all 4 are empty.
-
-## 1. Always, in every file
-
-| | field and situation | reach | seen | shown by | asked |
-|---|---|---|---|---|---|
-| 1 | All 58 fields of the window Channel for lines 4001 and 4002 (Channel VFO A and B) | in every sample | 36 / 36 / 44 / 6 | the window of these two lines, opened again and photographed at once. The export has the cells, and they are compared | A1 |
-| 2 | Optional Setting, Other: Language | in every sample | all | the window. But the list has one choice, `English`, and every picture shows it | - : there is no second value |
-| 3 | Channel, column 28 of the export (AES Digital Encryption); ScanList, column 5 (Scan Mode); APRS, column 63, which has no name | in every sample | all | the export: `Normal Encryption` in all 75,000 lines, `Off` in all 10,600, `0` in all | - : no window has them, and no open sample has another value |
-
-## 2. A box or cell names a line of another list, and nothing is there
-
-| | field and situation | reach | seen | shown by | asked |
-|---|---|---|---|---|---|
-| 4 | Hot Key: Call Object, with columns 4, 5 and 7 of the export: no contact stands on the line that the key names | likely: a contact is chosen for a key, and then a record is inserted in Contact/Talk Groups in front of it. Five of the twelve edited samples | 0 / 0 / 5 / 0 (there it is a wrong value, not an accepted "unknown") | table Hot Key opened again, and the export. Both show an empty cell each time (`check-differences-5.md`, cases 1 and 2) | A2 |
-| 5 | HotKey_HotKey, column 6 (Call Object TG/DMR ID) of key k, if Channel has no line k | in every sample with gaps in Channel | 36 / 36 / 44 / 6 | nothing: the CPS exported the same file in different ways there | - |
-| 6 | Zone: A Channel, with columns 5, 6 and 7: no channel stands on that line | now and then: an inserted line in Channel, and "Move Down" on the empty line in front of the A Channel. One of the twelve edited samples | 0 / 0 / 1 / 0 (a wrong value) | the export: empty. The window of the zone: no picture yet | A3 |
-| 7 | Zone: B Channel, a zone without members | no: every zone gets members | 0 / 0 / 0 / 0 | the window of the zone | A3 |
-| 8 | Zone: B Channel, no channel on that line, and it isn't in front of all members, or the first member hasn't the lowest number | now and then: B Channel is chosen by hand in a zone, then the channel is moved as in 6. The import takes no B Channel | 0 / 0 / 0 / 0 | the window of the zone | A3 |
-| 9 | Scan List: Priority Channel 1, the window (its cells are empty then, and known) | now and then: chosen by hand in up to seven scan lists of the twelve edited samples, then the channel deleted | 0 / 0 / 0 / 0; `edit-channel-delete-1` and `-1-2` | the window of the scan list | A4 |
-| 10 | Scan List: Priority Channel 2, window and cells | as 9 | 0 / 0 / 0 / 0 | the window and the export | A4 |
-| 11 | Channel: Receive Group List, window and cell | no: a deleted or cut group leaves `None` | 0 / 0 / 0 / 0 | the window and the export | - : no step is known that leads there |
-| 12 | Channel: Radio ID and Scan List, window and cell, while the list has others | no, for the same reason | 0 / 0 / 0 / 0 | the window and the export | - : as 11 |
-| 13 | Channel: DTMF ID, 2Tone ID, 5Tone ID: the number isn't in the list, and the list has others | no: the import names only codes that it brings, and nothing deletes one | 0 / 0 / 0 / 0 | the window; the export has the number | A5 |
-| 14 | Channel: 2TONE Decode: another number than 0, and nothing on that line of the table Decode | no: the number is 0 in all channels of the three sets | 0 / 0 / 0 / 0 | the window; the export has the number, the first picture of the table its lines | A5 |
-| 15 | Channel: R5toneBot, R5ToneEot: 5Tone Encode is empty, and the number isn't 0 | no: every sample has 5Tone codes | 0 / 0 / 0 / 0 | the window; the export has the number | A5 |
-| 16 | Channel: AES Digital Encryption, ARC4 Encryption Code: the line of the table has no number | no: no step takes a number away again | 0 / 0 / 0 / 0 | the window; the export has the line | A5 |
-| 17 | Alarm Setting: Digital Emergency Channel: the channel isn't there, or is analog now | now and then: chosen by hand in one or two of the twelve edited samples, then Channel is edited. Deleting the channel makes the CPS choose another one, moving it doesn't | 0 / 0 / 0 / 0; `edit-channel-down-1` | the window; no export | A6 |
-| 18 | The same, and there is no digital channel at all | no: every sample has some | 0 / 0 / 0 / 0; 14 of `wanted3-02-*` | the window | A6 |
-| 19 | Alarm Setting: Analog Emergency Channel: the channel isn't there, or is digital now | as 17 | 0 / 0 / 0 / 0 | the window; no export | A6 |
-| 20 | Alarm Setting: Analog Emergency ID: the code isn't there, or 5Tone Encode is empty | no: no code is deleted, and every sample has 5Tone codes | 0 / 0 / 0 / 0 | the window; no export | A6 |
-| 21 | AM/FM: FM Work Channel: this line of FM isn't there, or the list is empty | likely: the list is imported with gaps, nothing is on line 1, and nobody touches the box. Four samples of the third set | 0 / 0 / 4 / 1; `records-FM-*` (7) | the tab AM/FM, if it is the first tab that is looked at after the file was opened, and no other was confirmed before | A7 |
-| 22 | AM/FM: AM Work Channel, the same with AM Air | now and then: the import closes the gaps, so only an edit empties line 1. Four of the twelve edited samples edit AM Air | 0 / 0 / 0 / 0 | as 21 | A7 |
-| 23 | Auto repeater: Auto Repeater(UHF) and (VHF): the frequency isn't there, or the list is empty | no: the list can't be edited, and the frequency is chosen after the import | 0 / 0 / 0 / 0 | the window; no export | A7 |
-| 24 | Auto repeater: Roaming Zone, if there is none | no: every sample has some | 0 / 0 / 0 / 0; 23 `records-RoamingChannel-*` | the window; no export | A7 |
-| 25 | Work Mode: MEM Zone(B): the zone isn't there, and others stand in front of it | hardly: chosen by hand in one or two of the twelve edited samples, then the zone cut. Deleting it makes the CPS choose the first one, and cutting may do the same | 0 / 0 / 0 / 0 | the window; no export | A7 |
-| 26 | Power-on: Startup Channel A and B, if there is no zone | no: every sample has zones | 0 / 0 / 0 / 0 | the window | A7 |
-| 27 | Hot Key: Content: the message or the line of State Information isn't there | now and then: chosen in the table, then Prefabricated SMS edited (six of the twelve). State Information isn't edited | 0 / 0 / 0 / 0 | the table; the export has the number | A8 |
-| 28 | Friend List: TG/DMR ID of a friend whose contact isn't there | no: with the contact the friend goes out of the list too | 0 / 0 / 0 / 0 | the list of friends | A8 |
-| 29 | Roaming Zone, column with the members: a roaming channel isn't there | no: a roaming channel that is deleted or cut leaves the zones too | 0 / 0 / 0 / 0 | the export and the window | A9 |
-
-## 3. Settings that no picture shows together
-
-| | field and situation | reach | seen | shown by | asked |
-|---|---|---|---|---|---|
-| 30 | Channel: DMR MODE, Color Code and Talk Around(Simplex), with DMR MODE 1 and Simplex `On`, or 2 or 3 and Simplex `Off` | no: the import turns each of these 5,400 lines into another combination | 0 / 0 / 0 / 0 | the window; the export has both cells | A10, by hand |
-| 31 | Channel: Color Code 0, 2, 4, 5, 7, 8, 10, 12, 13 or 15, with DMR MODE 0 and Simplex `Off` | hardly: the import doesn't bring this pair either. It comes up if a channel is **entered by hand** on an empty line and `Repeater` is chosen as DMR MODE there: 20 of the 21 channels of the first two sets that have it. In the third set `Repeater` was chosen ten times, always in imported channels, and gave DMR MODE 1 | 0 / 1 / 0 / 0 (`fresh-edited-04`, line 3) | the window; the export has all three | A10 |
-| 32 | Channel: Talk Around(Simplex), with DMR MODE 0 and Simplex `Off`: type `D+A TX D`; type `D-Digital` with Reverse; ticked with Reverse | as 31 | 0 / 0 / 0 / 0 | the window; the export has all of them | A10 |
-| 33 | Contact/Talk Groups: Call Alert `Online Alert` of an `All Call` | likely: `All Call` is chosen by hand in a contact that had `Online Alert`. Two samples of the third set | 0 / 1 / 2 / 0 (`fresh-random-03` line 2, `third-random-22` line 24, `third-random-24` line 20) | the window; the export has both | A11 |
-| 34 | The same with `Ring`, `Group Call` or `All Call` | no: the import brings `Ring` with `Private Call` only, and all 7,486 exported lines with `Ring` in the open samples are `Private Call` | 0 / 0 / 0 / 0 | the window; the export has both | A11 |
-| 35 | Digital Contact List 1: Call Alert `Ring` or `Online Reminder` of a `Group Call` or `All Call` | likely, in the long lists. Three samples of the third set | 0 / 0 / 3 / 0; 3 of `added-long`, 1 `wanted-17-import` | the window; the export has both | A11 |
-| 36 | Digital Contact List 1: Call Type and TG/DMR ID of an `All Call` behind a missing line | likely: long lists have gaps after an edit. Three samples of the third set | 1 / 0 / 3 / 1 (`edited-02` line 3; `third-long-01`, `-03`) and `long-070013-edited`, `wanted3-01-c` | the window; the export has both and the missing line | A12 |
-| 37 | Hot Key: Digi Call Type `Person Call` or `All Call` with Call Object `Off` | now and then: a contact and this type are chosen, then the contact is deleted | 0 / 0 / 0 / 0 | the table; the export has both | A2 |
-| 38 | 5Tone: Information Function Name, if a name was typed and Information Function Option is `Squelch Off` now | now and then: the option is chosen after the name | 0 / 0 / 0 / 0 | the window for this number; the record has the name | A13 |
-
-## 4. Numbers
-
-| | field and situation | reach | seen | shown by | asked |
-|---|---|---|---|---|---|
-| 39 | GPS Roaming: Radius in feet, for 88 numbers of metres from 12500 on | now and then: 88 of 30000 numbers. One sample in each of two sets | 1 / 0 / 1 / 0 (`random-15` line 8, `third-random-11` line 26) | the window, with Distance Unit `Inch System`; the export has the metres | A14 |
-| 40 | APRS: Aprs Alt Data in metres, for 189 numbers of feet | no: no sample of the sets types feet and changes the unit afterwards. Only `pair-36-ba` and `wanted-09-feet-then-meter` do, with other numbers | 0 / 0 / 0 / 0 | the window; the record has the feet | A14 |
-| 41 | VFO Scan: the four frequencies, if they need more than seven figures and don't fit the steps the CPS takes | now and then. 58 frequencies of the first set and 52 of the second have eight figures and are read; none of the third has | 0 / 0 / 0 / 0 | the tab; no export | A14 |
-| 42 | AM Air: Frequency with five decimals; the export has four | no: at most three decimals are typed | 0 / 0 / 0 / 0 | the window shows five | A14 |
-| 43 | Channel: Decode Tone, Encode Tone, a tone of more than three figures | no: the import and the window take only the tones of their list | 0 / 0 / 0 / 0 | the window and the export | - : the CPS has no such tone in its list |
-| 44 | APRS, column 44 (APRS TG) and column 56 (Transmission Frequency), a much larger number than those seen | no: each has the same value in all samples of the sets, `1` and `145`. Another one was only seen after an import, `12345` and `144.8` (`wanted-19-b`, `-d`) | 0 / 0 / 0 / 0 | the export after an import | A14 |
-
-## 5. Records and texts of another kind
-
-| | field and situation | reach | seen | shown by | asked |
-|---|---|---|---|---|---|
-| 45 | AM Air, line 1 after it was deleted: Frequency, Scan, Name. The export still has a line 1 with `108.0000` | now and then: AM Air is edited in four of the twelve, on any line | 0 / 1 / 0 / 0 (`fresh-edited-10`); `edit-am-delete-1`, `-1-2` | the window of line 1 | A7 |
-| 46 | AES Encryption Code: Encryption Key, if the window was confirmed without a key | hardly: the samples of the sets type a key | 0 / 0 / 0 / 0; 4 of `main` (`number-aes-*`, `single-aes-*`) | nothing: the box of the key is always empty | - : no window and no export shows a key |
-| 47 | A text with a control character: Call Sign1 to 32 and the like in APRS (33 places), APRS Symbol Table, APRS Map Icon, a number of ARC4 and the key of AES | no: no window takes one | 0 / 0 / 0 / 0 | the window and the export, if an import takes one | A15 |
-| 48 | A choice, a tick or a cell with another code than those that are listed (379 fields) | no: the 270 fields with a list in the survey were compared one by one, and the format has every choice. The others are ticks, and cells of the exports; all exports of the open samples are read without this case | 0 / 0 / 0 / 0 | the window and the export, if there were such a value | - : the CPS offers no other one |
-
-## What this means for a set of that size
-
-- Reached in the third set as an accepted "unknown": 1, 2, 3, 5 in every sample; 21, 33, 35, 36 and 39 in one to four samples each. As wrong values: 4 and 6.
-- To be expected again in a set made by the same steps: 1 to 6, 21, 33, 35, 36, 39, and perhaps one or two of 8, 9, 10, 17, 19, 22, 27, 37, 38, 41, 45.
-- No sample can settle 2, 3, 5 and 46. For 11, 12, 43 and 48 no step is known that leads there.
-- For everything else samples can show what the CPS does. Whether a rule follows from them is only known when they are there.
+- A contact that an inserted record pushes to another line: channels and hot keys don't go with it. In the third set 23 channels had such a contact. 18 have an empty cell afterwards, because nothing stands on the old line. 5 have the contact that stands there now (`third-edited-09`, `-12`).

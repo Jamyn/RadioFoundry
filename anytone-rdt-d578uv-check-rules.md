@@ -10,10 +10,23 @@ These are the rules by which `anytone-rdt-d578uv-expect.py` makes the table of e
 The third set was checked once with the files frozen for it, and it isn't passed (`anytone-rdt-d578uv-deviations.md`, section 29). It is an open set now. What was changed in the check since then:
 
 - **Which value is accepted and which isn't, is as it was frozen.** The tables of the third set, made again with the changed `expect.py`, have the same values.
-- Whatever would let a value pass that didn't pass before stands behind `--proposal WORD` of `expect.py` and is off without it: `underscore`, `missing-member`, `edge`. These aren't rules. They are in `anytone-rdt-d578uv-proposals-4.md`, for the next plan. The table names the ones that were on, and for each sample the values that rest on them. `check.py` refuses such a table (exit code 2) unless it gets `--proposals`; then the report names them at its beginning with the number of values, and its last line says `WITH PROPOSALS THAT NO PLAN HAS`.
+- Whatever would let a value pass that didn't pass before, and that no plan has, stands behind `--proposal WORD` of `expect.py` and is off without it: `underscore`, `missing-member`, `edge`. These aren't rules. They are in `anytone-rdt-d578uv-proposals-4.md`, for the next plan. The table names the ones that were on, and for each sample the values that rest on them. `check.py` refuses such a table (exit code 2) unless it gets `--proposals`; then the report names them at its beginning with the number of values, and its last line says `WITH PROPOSALS THAT NO PLAN HAS`.
 - The report says in full what its two counts mean. A sample is counted as "every value is right, was read and has a source" only if all three hold; how many fail each of the three, and how many have an error, stands beside it. A value that several pictures show counts once, while `to-read.tsv` has a line for each picture.
 - A sentence about hot keys was wrong, see "Conditions that are never accepted".
 - The second set is among the open samples now, see "The open samples and the rules".
+
+## With the corrected format
+
+Changed since the format was corrected after the third set (2027-01-01). Nothing that was refused before is accepted under the same words.
+
+- **Lines 4001 and 4002 (Channel VFO A and B)**: the rule for other channels is a source for 44 fields, because pictures of these two lines show it now. See "Channel VFO A and B".
+- **New words of the format** for "unknown": see "The words of the corrected format". The report lists every condition of the layout by kind, and names each one whose words this check doesn't know.
+- **A Channel of a zone and Priority Channel 1 and 2 of a scan list with an empty cell**: "as the cell of the export" isn't used for the window any more. `asked4-a3-*` and `-a4-*` show a zone's first member, or `Off`, where the cell is empty. No plan has a rule for it, so a window that wasn't opened has no source there. In the third set that is two boxes, in `third-edited-09`.
+- **DTMF Setting, M1 to M16**: "as in the baseline" holds only if DTMF Encode is as in the baseline, because its lines are these boxes. Otherwise reason 1. The export can't tell them: it has the first number on every line. This was a mistake of the script.
+- **Auto repeater: Roaming Zone** that nobody set: the table says where the missing zone was. "In front of the first one" is shown if the list has no line 1, and no tab of Optional Setting and no window Auto Repeater Offset Frequency was confirmed.
+- **Steps of `asked4-*`** that are read: a record chosen by its place in a list, "Move Up", "Move Down", Insert and Cut by menu or keys, an import that takes lines away, and one that the CPS refused.
+- **Boxes whose chosen line is gone:** stricter with `--boxes`, see "The stricter form for boxes". Every set is checked with it from now on. In the third set that refuses 4 / 0 / 0 more, in `asked4-*` 13.
+- The table has two more parts, which change no expected value: `gone_lines` and `gone_boxes`, the lines that a cell or a box can have named before the record was gone.
 
 ## The order of the work
 
@@ -151,7 +164,9 @@ Its number is compared with the one in the name that the survey gives for the ch
 
 Third plan, "Unknown": only for a field, or a condition of a field, that `unknown_when` of the layout names, and only if the exports, the records or the pictures show that the condition is met. It is listed and counts as not solved. If nothing shows it, it is a wrong value.
 
-`unknown_when` has 576 entries. The check knows the words of each, letter by letter; only the place in the file (`n58 + 14`) may be any. A condition with other words, or one that the layout has for another field, is never accepted. 138 entries can be shown by something outside the file; they are in the first two tables. The other 438 can't, and are never accepted; they are in the third.
+The check knows the words of each condition, letter by letter; only the place in the file (`n58 + 14`) may be any. A condition with other words, or one that the layout has for another field, is never accepted. The layout of the third check had 576 entries: 138 that something outside the file can show, in the first two tables, and 438 that nothing can, in the last one.
+
+The corrected layout has 677: 202 that can be shown, 464 that can't, and 11 that aren't only about the file but that this check has no way to prove; "unknown" is refused under these too. Where it has the words of the first two tables, they hold as they are. Its new words are in the table "The words of the corrected format". The report gives these numbers for the layout that it was given, and names the 11 and every condition in other words than these. So a new layout can be gone through by its report.
 
 Every row rests on the same two sentences of the third plan: "'Unknown' is accepted only for a field, or a condition of a field, that the written format names before the check. A condition has to be shown by the export, the record or a picture of that sample, not by the decoder alone." Section 15 of the departures says the same: "If they don't show it, the 'unknown' counts as a wrong value." Where a row needs another sentence too, it is in the row.
 
@@ -187,13 +202,29 @@ Every row rests on the same two sentences of the third plan: "'Unknown' is accep
 | "if it has A and X ... is B: no picture shows it" | Channel: DMR MODE; Call Alert in both lists of contacts; Hot Key: Digi Call Type | the cells of the line, every part. If one can't be read in the cells, the condition isn't met |
 | "if it has `All Call` and a line in front of it is missing ...", "if it has any number and ... Call Type ... is 32 (All Call) and a line in front of it is missing ...": "only one record shows it ... and the picture was taken after the focus had moved" | Digital Contact List 1: Call Type, TG/DMR ID | the export of the contacts: this line has `All Call` in column 8, and at least one smaller number isn't in column 0. `edited-02` of the first set, line 3, and `rehearsal3-long-02`, line 10861 |
 | "... `Inch System`) and the number ... gives different whole numbers times 3.2808398 and times 3.28084, both rounded: 88 of the numbers up to 30000 ..." | GPS Roaming: Radius | the expected Distance Unit is `Inch System`, by the picture of its tab, or by the baseline if nothing touched it; and the metres in column 10 of the export are one of the 88. It is `random-15`, line 8 |
-| "... (APRS: Aprs Alt Data unit) and the number ... gives different whole numbers times 0.304799990 and times 0.304803706, both rounded, or exactly a half: 189 of the numbers up to 9999 ..." | APRS: Aprs Alt Data | the expected unit is `Meter`; and the record has the number in feet: it was typed while the unit was `Feet`, and the unit changed afterwards, with no number typed since. This number is one of the 189. A number that was typed in metres never meets it, because nothing shows which feet the CPS has made of it. Only `pair-36-ba` and `wanted-09-feet-then-meter` typed feet and then changed the unit, and neither number meets it |
 | "if the number ... times 1/100000 needs more than 4 decimals: no sample has that" | AMAir, column 1 | a picture of the line opened again: the window shows the frequency with five decimals, and the fifth isn't 0. Without such a picture it isn't accepted |
 | "in line 1, if the file has no record of it: no picture shows the window of this line; the export has `108.0000`", "... the export has `1`", "...: no sample shows it" | AM Air: Frequency[MHz], Scan, Name | the record: line 1 of the list was deleted and not written again, and the export lists a line 1 all the same, with `108.0000` and `1` (`edit-am-delete-1`, `edit-am-delete-1-2`). In a codeplug whose line 1 nobody deleted it isn't accepted: there pictures show the window (`wanted3-02-*`) |
 | "in line k, if there is no line k in list Channel: the CPS exports something there that isn't in the file ..." | Hot Key, column 6 | the exported channels have no line k |
 | "... or its number of letters doesn't fit" | AES, Encryption Key | the record: the window was confirmed and no key typed |
-| "... (5Tone Setting: Information Function Option) has the code 0 and the text ... isn't empty" | 5Tone, Information Function Name | a function name was typed into this record, and the picture shows the option Squelch Off |
+| "... (5Tone Setting: Information Function Option) has the code 0 and the text ... isn't empty" | 5Tone, Information Function Name | a function name was typed into this record, and the picture shows the option Squelch Off and a name in the box. Until 2027-01-01 the picture of the option was enough. `asked4-a13-a` and `-b` show that the box can be empty then, so that wasn't proof |
 | "always: no place in the file was found for it" | Other: Language; Channel, column 28; ScanList, column 5; APRS, column 63 | nothing: it is named for every file |
+
+**The words of the corrected format**
+
+Each is taken by itself. The list X is the one that the condition names, and it has to be the one that belongs to the field.
+
+| condition in the layout | fields | what has to show it |
+|---|---|---|
+| "if it names a line that is missing in front of the first one or ... behind the last one or ... between two others or a line that is named while the whole list is empty, in list X: ...", with any of the four places | Channel: Contact (columns 9 to 11), Radio ID, Scan List; Hot Key: Call Object, columns 4, 5 and 7; Zone: A Channel and the columns of A Channel and B Channel; Scan List: Priority Channel 1 and its columns | the record of the sample, or the exports before, name the line that was chosen or imported; the cell is empty now; no line with that name is in the exported list, and nothing stands on that line. Where the line stood is counted from the lines that are there, and **every** place that it can have had has to be one that the condition names. Without the record, only an empty cell while the whole list X is empty shows it |
+| the same | APRS: Report Channel 1 to 8; Priority Zone A and B; MEM Zone(A); Auto repeater: Roaming Zone | the record or the baseline has what the box showed last. For Report Channel a channel can be there and not be offered, because it is analog; then "the first one" has to mean the same place among all channels and among those that are offered |
+| the same | GPS Roaming: Zone | the cell of the export is the number of the line, less one |
+| "if `Group Call`, `Person Call` or `All Call` was chosen and Call Object names a line that is missing ..., or the key isn't `Digital`" | Hot Key: Digi Call Type | columns 8 and 3 of the export, and for the missing line the same as in the first row |
+| "in line 4001, unless it is A: no picture of this line shows another value", the same for 4002 | 45 fields of the window Channel | the cell of the export shows that the value isn't A. Without a cell, for the 13 fields that no export has, nothing shows it, and it isn't accepted |
+| "in line 4001, unless it names a line that is there, or 0 ...", and other words of this kind | the fields of these lines that name a code, a tone, a radio ID, a scan list or a receive group | the cell and the lines of the list that it names: it names something else than the words except. An empty cell shows something only if that list is empty |
+
+`check-test.py` tries each of the 202 by itself: accepted with what shows it, refused as soon as a part of that is missing, and refused in other words.
+
+The 11 without a way: Aprs Alt Data of APRS in metres, for 189 numbers of feet. The record has the feet that were typed before the unit was changed. Until 2027-01-01 that was taken as proof, but no open sample supports it, and `asked4-a14-c` to `-f` show that the value can be told there. Then the columns with the members of Zone, Scan List and Receive Group Call List, where one of many names can be gone; and Startup Channel A and B "if the box with the zone names a line that is missing in front of the first one, and this box a member".
 
 **Conditions that are never accepted**
 
@@ -208,6 +239,24 @@ What a chosen contact of a hot key becomes when the contact is deleted is known:
 **By the code or the text that the condition names.** A condition is met if the export, the record or a picture shows the code or the text that it names; never by the decoder alone. If none of them shows it, the "unknown" is a wrong value. An example is DMR MODE: a condition may name "`DMO/simplex`" for the code 0, and the export has the code in column 45. With Simplex `Off` the window has another word for the same code, `Repeater`; that doesn't change it. A value that is accepted stays listed with its sample and counts as not solved, not as right.
 
 The check as it was frozen the first time refused this, for a condition of Talk Around(Simplex) that the layout had then: in its first run over the first set it called 3 such values in main and 1 in each of the other two builds wrong (`random-02` line 2, `random-03` line 3, `random-22` line 2; `random-03` line 3). The reason was a mistake in the check. It compared the word that the window shows for the line with the name that the condition has behind the code. It was changed because of what the export shows and what the plan says, and was asked and confirmed before the second freeze. All other conditions in this table were looked at in the same way: in each of them the export has the very text that the condition names (Channel Type, Squelch Mode, Optional Signal, CTCSS/DCS Decode, Simplex, Call Type, Call Alert, Call Object, Digi Call Type), so nothing else changed.
+
+### The stricter form for boxes: `--boxes`
+
+Since 2027-01-01 every set is checked with it. Without the word the check is that of the third plan as it was frozen, in this point.
+
+The conditions "if it names a line that doesn't exist" and the like were taken as shown if the record names the line that was chosen, and the export shows that it is gone. Measured over all open samples, the CPS often chooses another line itself then. So for the boxes and cells for which that happened in one sample at least, the record and the export together don't show the condition. `-unknown.md`, section 2, lists them with their numbers: 12 boxes without a column, Receive Group List and Priority Channel 2 in their windows, and eight columns.
+
+| | "unknown" with `--boxes` |
+|---|---|
+| a picture of this sample shows the box empty | accepted |
+| a picture shows a line that is there, or a choice such as `Off` or `VFO` | refused: the box may name just that |
+| no picture of the box counts | refused, also if a rule tells what it would show |
+| it has a column, and the cell with the name is empty; in Roaming Zone, column 2, one of the names | accepted. For the frequencies beside a name the name decides: they are empty for `Off` too |
+| it has a column, and the cell has something else | refused |
+| the reason is one of the conditions of lines 4001 and 4002 | not concerned: the cell shows what is named |
+| everything else that was refused before | refused, and a wrong value as before |
+
+It holds for a box as a whole, so also where the list is empty or nothing in it is offered. What is refused by this form alone isn't counted among the wrong values. The report lists it in a part of its own, with a number of its own, and the result is "not passed". In the list of differences it has words of its own too.
 
 ## Reasons for "not compared"
 
@@ -287,12 +336,14 @@ The third plan has a table for the window Channel ("Other fields of the window C
 
 **Records that were copied and inserted.** What the export and the window have is expected, also for channels whose contact is gone afterwards: columns 9 to 11 are empty then. The window shows the contact on a button beside the label Contact, for which the decoder has no field; the script reads it from each picture of a channel and compares it with column 9. A greyed out button is only looked at for whether it has a text.
 
-**Channel VFO A and B**, lines 4001 and 4002, have a window like every channel (departures, section 26, which corrects section 24). No picture of an open sample shows one. "A rule may say what the window shows, and only if pictures of open samples show that rule" (third plan): none does, so there is no rule for these two lines, and what pictures show for other channels isn't taken over.
+**Channel VFO A and B**, lines 4001 and 4002, have a window like every channel (departures, section 26, which corrects section 24). "A rule may say what the window shows, and only if pictures of open samples show that rule" (third plan). When the third set was checked no open sample showed one. Now 13 pictures do: two each of `asked4-a1-a` to `-d`, and five of the third set (`third-edited-04-first-043`, `third-edited-06-first-043`, `third-long-03-first-021`, `third-random-09-first-131`, `third-random-24-first-134`). Pictures of other channels aren't taken as proof for these two lines.
 
-- Their cells are compared with the export as all others.
-- If a first picture shows the window, what it shows is expected, as for any other channel. "Unknown" is accepted under the condition of the table above, and counts as not solved. If the decoder gives a value, it is compared, and a wrong one is a wrong value.
-- If no first picture shows it, "unknown" is accepted in the same way. If the decoder gives a value, that value has no source: it is listed as such, and the check isn't passed. For the fields that no export has a column for it is reason 1.
-- Nothing of these windows counts as read rightly, and the claim names it. So a value of theirs doesn't help a field to its two different values, also if a picture shows it and the decoder has it right.
+- **A field of these lines gets its value by the rule for other channels if their own pictures show it: with two different values of this field at least, and no picture against it.** Fields aren't put together to reach two values. That is so for 44 of the 45 fields that the export has a column for. It isn't for Reverse: all 13 pictures have no tick.
+- `expect.py` writes `vfo-windows.tsv` with each table: field, line, picture, and whether it shows what the rule says. `expect.py vfo RULES.json OUT ...` counts them into the part "lines 4001 and 4002" of `anytone-rdt-d578uv-expect-rules.json`, with the names of the pictures, how many different values they show, and the pictures against the rule. `check-test.py` counts again and fails if anything is different, or if one picture is against a rule that is used.
+- If a first picture shows the window, what it shows is expected, as for any other channel, whatever the rule says.
+- Values that the rule tells are listed by themselves in the report ("as in any other channel"). None of these windows, with a picture or without, helps a field to its two different values.
+- Reverse in a window that wasn't opened has no source, and the check isn't passed with it. For the 13 fields that no export has a column for it is reason 1.
+- "Unknown" is accepted under the conditions of the tables above, and counts as not solved.
 
 The cases, and the pictures that show them. The other fields show the cell in other words; their case is "as the cell of the export", and each has at least two pictures too, unless it is named here as one without.
 
@@ -481,6 +532,8 @@ Fields as the cell of the export without two pictures: none.
 
 ### Cases without a rule
 
+The table is as it was before `asked4-*`. These samples have pictures for four of its cases now: `All Call` behind a missing line (`a11-c`, `a11-d`, `a12-a`, `-c` to `-e`: `All Call` and `16777215`), Radius (`a14-a`, `-b`: metres divided by 0.3048 in all 12 pictures), R5toneBot and R5ToneEot with an empty 5Tone Encode (`a5-e`, `-f`: `customize`), and B Channel (the samples of `a3`: the first member that is there). None was made a rule, since no plan says so yet. They are in `plan-4-remarks.md` and `-unknown.md`.
+
 | case | why |
 |---|---|
 | `All Call` in Digital Contact List 1, and the export lacks a line with a smaller number: Call Type and TG/DMR ID | Three pictures show it, one sample in each build (`edited-02-0`): `Group Call` and an empty box, though the export has `All Call` and an ID. One sample is no rule: it isn't clear whether the CPS shows every such contact so, or whether something else is the cause. With no line missing in front, the pictures show `All Call` and the ID. The lists of the third set have gaps, so this will occur there. It does in the rehearsal, in `rehearsal3-long-02`, line 10861, whose window wasn't opened again. There will be no more open samples for it. If the format names this condition as unknown before the check, and the export of the sample shows it, the "unknown" is accepted under exactly this condition and counts as not solved. If the decoder gives a value, that value has no source, and the check isn't passed. The cells of the export are compared in any case |
@@ -492,7 +545,8 @@ Fields as the cell of the export without two pictures: none.
 | Call Alert `Ring` or `Online Reminder` for a contact that isn't `Private Call`; in Contact/Talk Groups also `All Call` with `Online Alert` | pictures show only `Online Alert`, as `None`. `All Call` with `Ring` is in open samples: `long-030017`, `long-065003`, `long-066007`, `wanted-17-import`, all without a picture of that line |
 | DTMF ID, 2Tone ID, 5Tone ID, 2TONE Decode with a line that isn't there, though the list has others | no open sample has it |
 | 2Tone, Decode: a line that was set and that no picture that counts shows | A picture has room for 12 of the 16 lines. The second page is a first picture of its own (`next page`). `rehearsal3-edited-01`, `-random-01` and `-random-02` were made again with it, and now every line of the table has a source in all six samples of the rehearsal. A line that is set and that still no page shows whole stays without a source |
-| every field of the window of Channel VFO A and B | no open sample has a picture of it; see above |
+| Reverse in the windows of Channel VFO A and B | 13 pictures, all without a tick; see above |
+| A Channel of a zone, Priority Channel 1 and 2 of a scan list, and the cell is empty | pictures of `asked4-*` show another channel, or `Off`. No plan has a rule |
 | Hot Key, `Person Call` or `All Call` without a Call Object | no open sample has it |
 | a text in a cell that none of these rules covers | |
 

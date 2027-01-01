@@ -57,9 +57,9 @@ For `All Call` with `Online Alert`, and for `Group Call` with `Online Alert`, pi
 
 ### 7. Channel VFO A and B
 
-**When:** always. Lines 4001 and 4002 of the export of channels have a value in every column. The CPS opens a window for each of them, like that of any channel. Its title ends with `VFO A` for line 4001 and with `VFO B` for line 4002, where other channels have their number. No open sample has a picture of such a window. So for every field of the window it isn't known what it shows, also for those that show the cell of the export unchanged for other channels.
+**When:** always. Lines 4001 and 4002 of the export of channels have a value in every column. The CPS opens a window for each of them, like that of any channel. Its title ends with `VFO A` for line 4001 and with `VFO B` for line 4002, where other channels have their number.
 
-What pictures show for the other channels is known; that it is the same here isn't. An earlier version of this list said that no window had been found for these lines. That was wrong.
+When this list was made no open sample had a picture of such a window. Now 13 do: `asked4-a1-a` to `-d`, two each, and five of the third set. They show that 44 of the 45 fields with a column behave as in every other channel, each with two different values at least. For **Reverse** they don't: none has a tick. So what is left without a picture is Reverse with `On` in these two lines, and the 13 fields without a column in a window that stays closed. An earlier version of this list said that no window had been found for these lines. That was wrong.
 
 **What there is:** the export of every sample has both lines.
 
