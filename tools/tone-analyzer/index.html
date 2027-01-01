@@ -72,7 +72,9 @@ meter { width:100%; height:1.2em; }
 .start { display:grid; gap:8px; } .start .primary { min-height:56px; font-size:1.1rem; }
 .has-result .start { grid-template-columns:repeat(3, 1fr); } .has-result .start button { min-height:44px; font-size:1rem; padding:6px 8px; line-height:1.2; } .has-result .tip { display:none; }
 .recording .start { grid-template-columns:1fr; } .recording .start button:not(#mic), .recording .drop-tip, .recording #examples, .has-result:not(.linked) #examples { display:none; }
-#examples { align-items:center; margin-bottom:0; } #playLink { display:none; margin-top:12px; } .linked:not(.recording) #playLink { display:inline-flex; min-width:min(16rem, 100%); }
+#examples { margin-top:16px; } #examples p { margin-bottom:8px; }
+.group { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; align-items:center; margin-top:8px; } .group span { grid-column:1 / -1; font-size:.875rem; font-weight:600; } .group button { padding:6px 8px; line-height:1.2; }
+#playLink { display:none; margin-top:12px; } .linked:not(.recording) #playLink { display:inline-flex; min-width:min(16rem, 100%); }
 .linked .start .primary { background:var(--surface); border-color:var(--border); color:inherit; }
 #status { font-weight:600; margin:12px 0 0; } #micNote, #notice { margin:8px 0 0; }
 
@@ -82,7 +84,7 @@ meter { width:100%; height:1.2em; }
 
 /* A step is one line: number, notes, length and a button that opens the rest. Wide screens show everything. */
 #steps { list-style:none; margin:0; padding:0; }
-.step { display:grid; grid-template-columns:1.5rem minmax(0, 1fr) 5.2rem 44px; gap:6px; align-items:center; padding:6px 0; border-bottom:1px solid var(--border); font-variant-numeric:tabular-nums; }
+.step { display:grid; grid-template-columns:44px minmax(0, 1fr) 5.2rem 44px; gap:6px; align-items:center; padding:6px 0; border-bottom:1px solid var(--border); font-variant-numeric:tabular-nums; }
 .step.head { font-size:.875rem; font-weight:600; border:0; padding-bottom:0; }
 /* A title starts where the text in its fields does: their border and padding */
 .step.head > :nth-child(2), .step.head > :nth-child(3), .step.head > .db { padding-left:11px; white-space:nowrap; }
@@ -90,16 +92,19 @@ meter { width:100%; height:1.2em; }
 .step .db, .step .match, .step .err { grid-column:2 / -1; } .step .err { margin:0; } .step .acts { grid-column:2 / -1; gap:8px; }
 .step .db { align-items:center; gap:8px; font-size:.875rem; } .step .db input { font-size:1rem; }
 .step.many .hz { grid-column:2 / -1; } .step.many .ms { grid-column:3; }
+.step .num { padding:0; gap:5px; font-size:.875rem; } .step .num::before { content:""; border:5px solid transparent; border-left:8px solid var(--accent); border-right:0; } .step .num.on::before { border:0; width:9px; height:9px; background:var(--accent); }
 .head .extra { display:none !important; }
+@media (max-width:359px) { .step { grid-template-columns:32px minmax(0, 1fr) 4rem 40px; gap:4px; } }
 @media (min-width:640px) {
-	.step { grid-template-columns:2rem minmax(0, 2fr) 6.5rem minmax(0, 1fr) 8.5rem auto; gap:8px; }
-	.hand .step { grid-template-columns:2rem minmax(0, 2fr) 6.5rem minmax(0, 1fr) auto; }
+	.step { grid-template-columns:50px minmax(0, 2fr) 6.5rem minmax(0, 1fr) 8.5rem auto; gap:8px; }
+	.hand .step { grid-template-columns:50px minmax(0, 2fr) 6.5rem minmax(0, 1fr) auto; }
 	.step > .extra, .step.head > .extra { display:flex !important; } .step .more { display:none; }
 	.step .word { display:none; }
 	.step .db, .step .match, .step .acts, .step.many .hz, .step.many .ms { grid-column:auto; } .step .db span { display:none; } .step.head .db span { display:inline; }
 	.step .acts button { padding:6px 12px; }
 	.step.head .acts { visibility:hidden; height:0; overflow:hidden; } .step.head .acts button { min-height:0; font-size:1rem; }
 	.start { grid-template-columns:repeat(3, 1fr); } .start .primary { min-height:44px; font-size:1rem; }
+	.group { grid-template-columns:4.5rem repeat(4, minmax(0, 1fr)); max-width:46rem; } .group span { grid-column:auto; }
 	.recording .start { grid-template-columns:auto; justify-content:start; }
 }
 /* Side by side, both cards are as tall as the taller one, and the pictures take the space that is left */
@@ -138,15 +143,29 @@ footer { margin-top:24px; }
 	</div>
 	<p id="status" role="status"></p>
 	<button id="playLink" class="primary">Play</button>
-	<div id="examples" class="row">
-		<span class="dim">Or try a tone made for this page:</span>
-		<button data-tones="#t=300x40.400x30.540x30.780x30.1100x30.1600x30.2400x30.3300x30&amp;n=Liftoff">Liftoff</button>
-		<button data-tones="#t=3200x30.2500x30.1940x30.1480x30.1120x30.820x40.540x60&amp;n=Zap">Zap</button>
-		<button data-tones="#t=1500x50.1440x30.1330x30.1190x30.1070x30.1000x30.960x50&amp;n=Flyby">Flyby</button>
-		<button data-tones="#t=1130x30.740x30.1890x30.1310x30.0x30.2230x30.860x30.2610x40&amp;n=Robot%20chatter">Robot chatter</button>
-		<button data-tones="#t=840x30.1120x30.840x30.1120x30.0x30.960x30.1440x30.2020x40&amp;n=Tree%20frog">Tree frog</button>
-		<button data-tones="#t=620x50.0x40.930x40.0x30.1240x30.0x30.1550x30&amp;n=Skipping%20stone">Skipping stone</button>
-		<button data-tones="#t=2780x30.0x30.2910x30.0x60.2910x30.0x30.2780x40&amp;n=Cricket">Cricket</button>
+	<div id="examples">
+		<p class="dim">Or try a tone made for this page:</p>
+		<div class="group" role="group" aria-labelledby="exAnimals">
+			<span id="exAnimals">Animals</span>
+			<button data-tones="#t=840x30.1120x30.840x30.1120x30.0x30.960x30.1440x30.2020x40&amp;n=Tree%20frog">Tree frog</button>
+			<button data-tones="#t=2780x30.0x30.2910x30.0x60.2910x30.0x30.2780x40&amp;n=Cricket">Cricket</button>
+			<button data-tones="#t=2400x30.3100x40.0x30.2700x30.3300x40.0x30.2900x50&amp;n=Songbird">Songbird</button>
+			<button data-tones="#t=1600x30.2300x30.3100x40.2500x30.1900x30.0x30.2800x30.3300x30&amp;n=Dolphin">Dolphin</button>
+		</div>
+		<div class="group" role="group" aria-labelledby="exRobots">
+			<span id="exRobots">Robots</span>
+			<button data-tones="#t=1130x30.740x30.1890x30.1310x30.0x30.2230x30.860x30.2610x40&amp;n=Robot%20chatter">Robot chatter</button>
+			<button data-tones="#t=900x40.0x30.1300x40.900x30.0x30.1700x30.2300x50&amp;n=Robot%20question">Robot question</button>
+			<button data-tones="#t=700x40.520x30.880x30.0x30.610x40.450x30.380x50&amp;n=Robot%20grumble">Robot grumble</button>
+			<button data-tones="#t=1200x30.2200x30.1200x30.2200x60.1200x30.2200x30.1200x40&amp;n=Modem">Modem</button>
+		</div>
+		<div class="group" role="group" aria-labelledby="exMotion">
+			<span id="exMotion">Motion</span>
+			<button data-tones="#t=300x40.400x30.540x30.780x30.1100x30.1600x30.2400x30.3300x30&amp;n=Liftoff">Liftoff</button>
+			<button data-tones="#t=3200x30.2500x30.1940x30.1480x30.1120x30.820x40.540x60&amp;n=Zap">Zap</button>
+			<button data-tones="#t=620x50.0x40.930x40.0x30.1240x30.0x30.1550x30&amp;n=Skipping%20stone">Skipping stone</button>
+			<button data-tones="#t=900x30.1400x30.2200x40.0x50.1100x30.1800x30.2700x40&amp;n=Water%20drops">Water drops</button>
+		</div>
 	</div>
 	<p id="micNote" class="warn" role="status"></p>
 	<p id="notice" class="warn" role="status"></p>
@@ -214,12 +233,12 @@ footer { margin-top:24px; }
 		<p id="textNote" role="status" style="margin-top:8px"></p>
 	</div>
 	<div id="asTable">
-		<p class="dim">Join notes that play together with +. Leave the notes empty for a pause. <span class="orig">Match is how much of the recorded sound the notes account for.</span></p>
+		<p class="dim">Join notes that play together with +. Leave the notes empty for a pause. <span class="orig">Match is how much of the recorded sound the notes account for. If it is low, press the step's number to hear that bit of the original, then the recreated one.</span></p>
 		<div class="step head" aria-hidden="true"><span></span><span>Notes (Hz)</span><span>Length (ms)</span><span class="extra db"><span>Levels (dB)</span></span><span class="extra orig"><span>Match</span></span><span class="extra acts"><button tabindex="-1">Add</button><button tabindex="-1">Remove</button></span></div>
 		<ol id="steps"></ol>
 		<div class="row"><button id="add">Add a step</button></div>
 	</div>
-	<div class="row"><button id="playFull">Play all notes</button><button id="undo" disabled>Undo</button><button id="saveFull">Save WAV</button><button id="saveText">Save as text</button></div>
+	<div class="row"><button id="playFull">Play all notes</button><button id="undo" disabled>Undo</button><button id="redo" disabled>Redo</button><button id="saveFull">Save WAV</button><button id="saveText">Save as text</button></div>
 	<p class="dim">This page doesn't store your work. Save it as text, or copy the link under Share, to open it here later.</p>
 </section>
 
@@ -688,8 +707,8 @@ const $ = (id) => document.getElementById(id), E = ToneEngine, SR = 44100, LONGE
 // A link made from a downloaded copy has to work for other people
 const PAGE = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : "https://jamyn.github.io/experiments/tone-analyzer/";
 let audio = null, sel = [0, 0], steps = [], parts = [], raised = false, topHz = 5000, ctx = null, playing = null, rec = null;
-// undo: earlier { steps, sel, edited }. edited: the steps were changed by hand. fresh: a microphone recording that wasn't saved.
-let undo = [], edited = false, fresh = false;
+// undo: earlier { steps, sel, edited }, redo: those that Undo took back. edited: the steps were changed by hand. fresh: a microphone recording that wasn't saved.
+let undo = [], redo = [], edited = false, fresh = false;
 
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 const attrs = (n, a) => { for (const k in a) if (a[k] === null) n.removeAttribute(k); else n.setAttribute(k, a[k]); return n; };
@@ -747,7 +766,7 @@ function openLink(hash) {
 function byHand(name, list, linked = false) {
 	stop();
 	if (!linked) forget();
-	audio = null; sel = [0, 0]; steps = list; undo = []; edited = fresh = false;
+	audio = null; sel = [0, 0]; steps = list; undo = []; redo = []; edited = fresh = false;
 	document.body.classList.add("hand", "has-result");
 	document.body.classList.toggle("linked", linked);
 	if (linked) $("two").after($("notesCard")); else $("results").prepend($("notesCard"));
@@ -763,7 +782,7 @@ function show(name, recorded) {
 	document.body.classList.add("has-result");
 	$("two").after($("notesCard"));
 	$("picTitle").textContent = "Compare"; $("madeName").textContent = "Recreated"; label("playMade", "Play recreated"); $("mic").textContent = recorded ? "Record again" : "Record a beep";
-	undo = []; steps = []; edited = false; fresh = recorded;
+	undo = []; redo = []; steps = []; edited = false; fresh = recorded;
 	$("name").value = name; $("saveRec").hidden = !recorded; $("results").hidden = false; $("tuneNote").textContent = "";
 	view("table");
 	run([0, Math.min(audio.length / SR, LONGEST)], true);
@@ -870,13 +889,17 @@ async function record() {
 
 // ---- the steps
 // Call before a change to the steps, so that Undo can go back to them. Their times count from the start of the chosen part.
-function keep() { undo.push(JSON.stringify({ steps, sel, edited })); if (undo.length > 100) undo.shift(); edited = true; $("undo").disabled = false; forget(); }
-function back() {
-	if (!undo.length) return;
+const now = () => JSON.stringify({ steps, sel, edited });
+function keep() { undo.push(now()); if (undo.length > 100) undo.shift(); redo = []; edited = true; moves(); forget(); }
+function moves() { $("undo").disabled = !undo.length; $("redo").disabled = !redo.length; }
+// Undo takes from `undo` and fills `redo`, Redo the other way around
+function back(from, to) {
+	if (!from.length) return;
 	stop();
-	({ steps, sel, edited } = JSON.parse(undo.pop()));
+	to.push(now());
+	({ steps, sel, edited } = JSON.parse(from.pop()));
 	typing = false; showPart(); table(); update();
-	if (!undo.length) $("notesTitle").focus({ preventScroll: true });
+	if (!from.length) $("notesTitle").focus({ preventScroll: true });
 }
 function showPart() { $("from").value = sel[0].toFixed(2); $("to").value = sel[1].toFixed(2); }
 const newStep = () => ({ ms: 100, notes: [{ f: 1000, db: 0 }] });
@@ -894,9 +917,10 @@ function row(s, i) {
 	const err = el("p", { className: "err bad dim", id: `err${i}`, hidden: true }), match = el("span", {});
 	const more = attrs(el("button", { className: "more", textContent: "⋯" }), { "aria-label": `${at}, more`, "aria-expanded": "false" });
 	const add = attrs(el("button", { textContent: "Add" }), { "aria-label": `Add a step after step ${i + 1}` }), del = attrs(el("button", { textContent: "Remove" }), { "aria-label": `Remove step ${i + 1}` });
-	const li = el("li", {}, el("span", { className: "dim", textContent: i + 1 }), hz, ms, more, el("span", { className: "extra db" }, el("span", { textContent: "Levels (dB)" }), db), match, el("span", { className: "extra acts" }, add, del), err);
+	const hear = attrs(el("button", { className: "num", id: `play${i}`, textContent: i + 1 }), { "data-step": i + 1, "aria-label": `Play step ${i + 1}` });
+	const li = el("li", {}, hear, hz, ms, more, el("span", { className: "extra db" }, el("span", { textContent: "Levels (dB)" }), db), match, el("span", { className: "extra acts" }, add, del), err);
 	const fill = () => {
-		hz.value = hzText(s); ms.value = s.ms; db.value = dbText(s); db.disabled = !s.notes.length;
+		hz.value = hzText(s); ms.value = s.ms; db.value = dbText(s); db.disabled = hear.disabled = !s.notes.length;
 		const low = s.match < .9;
 		li.className = `step${s.notes.length > 2 ? " many" : ""}${li.classList.contains("open") ? " open" : ""}`;
 		match.className = `extra match orig${low ? " low warn" : ""}`;
@@ -920,6 +944,7 @@ function row(s, i) {
 		const list = v.split(/[\s,;]+/).filter(Boolean).map((q) => +q.replace("−", "-"));
 		return list.length === s.notes.length && list.every((q) => q >= -60 && q <= 0) ? () => s.notes.forEach((n, k) => { n.db = list[k]; }) : `Write ${count(s.notes.length, "level")} from -60 to 0, such as ${s.notes.map((_, k) => (k ? -6 : 0)).join(", ")}.`;
 	});
+	hear.onclick = () => play(hear.id, "step", oneStep(s), 0);
 	more.onclick = () => attrs(more, { "aria-expanded": String(li.classList.toggle("open")) });
 	add.onclick = () => { keep(); steps.splice(i + 1, 0, newStep()); table(i + 1); update(); };
 	del.onclick = () => { keep(); steps.splice(i, 1); table(Math.min(i, steps.length - 1)); update(); };
@@ -930,8 +955,9 @@ function row(s, i) {
 function text() { if (document.activeElement !== $("text")) { $("text").value = E.toText(steps); $("textNote").textContent = ""; } }
 // Builds the rows again, for another number of steps. focus: the row to go to.
 function table(focus) {
+	if (playing && playing.kind === "step") stop(); // its button goes away
 	$("steps").replaceChildren(...steps.map(row));
-	$("undo").disabled = !undo.length;
+	moves();
 	text();
 	if (focus === undefined) return;
 	const li = $("steps").children[focus];
@@ -954,14 +980,17 @@ function typed() {
 // ---- everything that follows from the steps
 function update() {
 	const opt = { pick: $("pick").value, octave: $("oct").value }, as = E.oneNote(steps, { ...opt, octave: 0 }), moved = E.oneNote(steps, opt), list = E.oneNote(steps, { ...opt, maxHz: num("lHz") });
-	const round = Math.min(num("lRound"), 1000), hz = Number.isFinite(num("lRound")) ? round : 1;
-	parts = E.fitRadio(list, { steps: num("lSteps"), total: num("lTotal"), step: num("lStep"), hz, ms: Math.min(10, +$("grid").value) });
+	const round = Math.min(num("lRound"), 1000), hz = Number.isFinite(num("lRound")) ? round : 1, msGrid = Math.min(10, +$("grid").value);
+	parts = E.fitRadio(list, { steps: num("lSteps"), total: num("lTotal"), step: num("lStep"), hz, ms: msGrid });
 	raised = list.some((s, i) => s.hz > as[i].hz);
-	const said = [], over = list.filter((s, i) => s.hz < moved[i].hz).length;
-	if (steps.some((s) => s.notes.length > 1)) said.push(`One note per step: the ${{ low: "lowest", loud: "loudest", high: "highest" }[opt.pick]}.`);
-	if (opt.octave === "auto" ? moved.some((s, i) => s.hz !== as[i].hz) : +opt.octave) said.push(opt.octave === "auto" ? "Parts with low notes are one octave higher." : `The notes are one octave ${+opt.octave > 0 ? "higher" : "lower"}.`);
+	const said = [], all = list.filter((s) => s.hz).length, some = (n) => (n === all ? (n === 1 ? "The note is" : `All ${n} notes are`) : `${n} of ${all} notes ${n === 1 ? "is" : "are"}`), over = list.filter((s, i) => s.hz < moved[i].hz).length;
+	const many = steps.filter((s) => s.notes.length > 1).length, up = moved.filter((s, i) => s.hz !== as[i].hz).length;
+	const off = list.filter((s) => s.hz && Math.abs(s.hz - Math.round(s.hz / hz) * hz) >= .5).length, longer = list.filter((s) => Math.abs(s.ms - Math.max(msGrid, Math.round(s.ms / msGrid) * msGrid)) >= .5).length;
+	if (many) said.push(`One note per step: ${count(many, "step")} had more, and the ${{ low: "lowest", loud: "loudest", high: "highest" }[opt.pick]} was kept.`);
+	if (up) said.push(`${some(up)} one octave ${opt.octave === "-1" ? "lower" : "higher"}${opt.octave === "auto" ? ", to carry better on a small speaker" : ""}.`);
 	if (over) said.push(`${count(over, "note")} above ${num("lHz")} Hz ${over === 1 ? "is" : "are"} moved down to fit this radio.`);
-	if (list.some((s) => s.hz && Math.abs(s.hz - Math.round(s.hz / hz) * hz) >= .5)) said.push(`Rounded to ${hz} Hz.`);
+	if (off) said.push(`${some(off)} rounded to ${hz} Hz.`);
+	if (longer) said.push(`${count(longer, "length")} ${longer === 1 ? "is" : "are"} rounded to ${msGrid} ms.`);
 	if (parts.length > 1) said.push(`Too long for one tone on this radio, so it is in ${parts.length} parts, without the pauses between them.`);
 	if ($("partsNote").textContent !== said.join(" ")) $("partsNote").textContent = said.join(" ");
 	$("radioCard").hidden = $("shareCard").hidden = !steps.length && !!audio; $("two").classList.toggle("two", !$("radioCard").hidden);
@@ -1042,7 +1071,7 @@ function draw(drag) {
 			if (!drag) for (const q of steps) if (q.t1) for (const n of q.notes) { g.beginPath(); g.moveTo(px(sel[0] + q.t0), py(n.f)); g.lineTo(px(sel[0] + q.t1), py(n.f)); g.stroke(); }
 		}
 		// a radio version in parts has its own timing, so its line is only true on its own picture
-		if (playing && (id === "made" ? playing.kind === "orig" || playing.kind === chosen("made") : playing.kind !== "one" || parts.length === 1)) { g.fillStyle = "#fff"; g.fillRect(px(playing.at + ctx.currentTime - playing.t0), 0, 2 * dpr, h); }
+		if (playing && playing.kind !== "step" && (id === "made" ? playing.kind === "orig" || playing.kind === chosen("made") : playing.kind !== "one" || parts.length === 1)) { g.fillStyle = "#fff"; g.fillRect(px(playing.at + ctx.currentTime - playing.t0), 0, 2 * dpr, h); }
 	}
 }
 
@@ -1051,8 +1080,24 @@ function sound(kind) {
 	if (kind === "full") return E.synth(steps, SR);
 	return E.synth(parts.flatMap((p, i) => [...(i ? [{ ms: 500, notes: [] }] : []), ...p.map((s) => ({ ms: s.ms, notes: s.hz ? [{ f: s.hz, db: 0 }] : [] }))]), SR);
 }
-// The words on a play button, which is Stop while its sound plays
-function label(id, words) { if (words) $(id).dataset.words = words; $(id).textContent = playing && playing.id === id ? "Stop" : $(id).dataset.words; }
+// A step alone: that bit of the recording, then the same step recreated, both as loud
+function oneStep(s) {
+	const mine = E.synth([s], SR);
+	if (!audio || !s.t1) return mine;
+	const was = slice().slice(Math.round(s.t0 * SR), Math.round(s.t1 * SR)), fade = Math.min(Math.round(.003 * SR), was.length >> 1), gap = Math.round(.35 * SR);
+	// the loudness of its middle: the notes beside it can reach into its ends
+	const top = was.slice(was.length * .2, was.length * .8).reduce((m, v) => Math.max(m, Math.abs(v)), 0), x = new Float32Array(was.length + gap + mine.length);
+	if (top) was.forEach((v, k) => { x[k] = Math.max(-1, Math.min(1, v * .8 / top)) * Math.min(1, k / fade, (was.length - 1 - k) / fade); });
+	x.set(mine, was.length + gap);
+	return x;
+}
+// The words on a play button, which is Stop while its sound plays. A step's button keeps its number
+function label(id, words) {
+	const b = $(id), on = !!playing && playing.id === id;
+	if (b.dataset.step) { b.classList.toggle("on", on); attrs(b, { "aria-label": `${on ? "Stop" : "Play"} step ${b.dataset.step}` }); return; }
+	if (words) b.dataset.words = words;
+	b.textContent = on ? "Stop" : b.dataset.words;
+}
 function stop() {
 	if (!playing) return;
 	const was = playing;
@@ -1113,7 +1158,8 @@ $("saveOne").onclick = () => save(sound("one"), "radio");
 $("saveFull").onclick = () => { save(sound("full"), "all-notes"); edited = false; };
 $("saveText").onclick = () => { download(new Blob([E.toText(steps) + "\n"], { type: "text/plain" }), "tones.txt"); edited = false; };
 $("add").onclick = () => { keep(); steps.push(newStep()); table(steps.length - 1); update(); };
-$("undo").onclick = back;
+$("undo").onclick = () => back(undo, redo);
+$("redo").onclick = () => back(redo, undo);
 $("text").oninput = typed;
 $("text").onblur = () => { typing = false; };
 for (const b of document.querySelectorAll("[name=edit]")) b.onchange = () => { view(b.value); text(); };

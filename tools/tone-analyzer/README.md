@@ -9,7 +9,8 @@ recording. A recording is a file or comes from the microphone, up to 10 seconds.
 
 - **For your radio**: one note per step, for radios that play one note at a time, cut to the limits of the radio. The page
   says what it changed.
-- **Compare**: a picture of the original above one of the recreated sound, with playback of both.
+- **Compare**: a picture of the original above one of the recreated sound, with playback of both. The
+  number of a step in the list below plays that bit of the original, then the recreated one.
 - **All notes**: every note in each step, including notes played at the same time. Change the steps in a table or as
   text, such as `410 + 900 Hz, 200 ms`, or paste a post that someone shared.
 - **Share**: a post for Discord, Reddit, a forum or plain text, and a link that opens the page with the same steps. On
