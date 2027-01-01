@@ -111,7 +111,7 @@ class Big:
                 elif how == 'far' and hand: L.move(L.at[t], max(L.at) + 5)
                 elif how == 'far': L.put((t, [max(L.at) + (1 if kind in ('DTMFEncode', '2ToneEncode') else 5)]))
                 elif how == 'over' and hand and kind != 'RadioIDList' or how == 'swap' and kind in ('Zone', 'ScanList', 'AMAir'): L.over(t - 1 if how == 'swap' else idle, t)      # a scan list with priority channels isn't imported, and an imported zone loses its B Channel
-                elif how == 'over': L.put((idle, [idle, t]))
+                elif how == 'over': L.put((idle, [t]))      # by import, and not as a copy: the import asks about two records with the same name
                 elif how == 'swap': L.put((t - 1, [t]), (t, [t - 1]))
                 elif kind == 'AMAir': L.move(L.at[t], t + step)      # the import doesn't keep its lines
                 elif how == 'insert': L.put(*((n, [n + 1]) for n in sorted(L.at) if n >= t))
