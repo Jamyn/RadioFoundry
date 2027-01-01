@@ -4,69 +4,81 @@
 AnyTone D578UV .rdt: test of the check, with open samples
 
 SHA-256
-  70cc65704b55456b581ab8b7b376c28617ebe7c64e3776ce20ac2420658c8100  anytone-rdt-d578uv-check.py
-  e9f298a88ccebe06f8bfa3f9428a835153c790d2806aab39ed01cbbed8af1582  anytone-rdt-d578uv-expect.py
-  705b5640b2f76c28ff4f0ba5402507c9a8997089ef935cdf9090477ede713c77  anytone-rdt-d578uv-expect-rules.json
+  060ff7faab30c2a38ebbd03ea89d3a0b99dbc7c3055157a5774c521f09af2f06  anytone-rdt-d578uv-check.py
+  f5d89210c108b164fe05ac1570d7ae6791e0d782de1666b5f3dfb7a44c0c0d64  anytone-rdt-d578uv-expect.py
+  023cdc38bb1e6514fe78c10026757dc87510398269cfd00c69fa55ba2b208909  anytone-rdt-d578uv-expect-rules.json
   6995379dda02cd212594a3055a973aee4fa0029fc274fef71d3d7d92b64b35e3  anytone-rdt-d578uv-expect-letters.json
-  6e5d282e41a2b38de66cca62712315d080954e94b5a6845769ecc3b11d5838e1  anytone-rdt-d578uv-check-test.py
-  4b04972b87b87882d47495568bf0965f99a358e96d1fe2f472577dce8f5f2864  anytone-rdt-d578uv-layout.json
-  47d4ba73696f57083ff3349d21a838046b37ccb91238d23194fdabb5a0697a85  anytone-rdt-d578uv-decode.py
-  bb5b0dc743fce2238dbe4ca4fec31de0a41834b8daeab79c2dbf78a49ffab7b7  untouched values (not published)
-  c5fc27604f3d54383f63169a81d1196c94e812613140ac0d424f23923cf894c0  readings by eye (not published)
+  de95495563fe9b69b1b610a5aa92adae46ee822f1d83d3b5d242af1118edbc2b  anytone-rdt-d578uv-check-test.py
+  21e3d054115d97c35b546d3e7bf9dff81ab69451a4c60402f350ab6cde7c4df7  anytone-rdt-d578uv-layout.json
+  9c1c897fbc678e0a618d9877356f1fdec7e01b722af29062051981cadfea7dbb  anytone-rdt-d578uv-decode.py
+  6a4b8d9745ea1f7683b3f5226b703d1c5e7e917a0c04ee74c73eefc0fd93c1bf  untouched values (not published)
+  58daceea2125c7b17355a04ae5869ea0d02a8342a94007f9b022715cf6285c76  readings by eye (not published)
   60de49b36d49b4b3c577c96271fcd4ae61a6375bd54752abb93ffd0a5324b996  readings by eye, first set (not published)
 
 == All open samples of every build ==
 Where the check does not pass here, the decoder and the CPS differ. That is listed, and neither counted as a failure of this test nor taken into the check.
 
-main, table 531641fbd53f1db079c6688d5e332724cffb5e98af86890ebddfd7b991cc9cef
-    4200 samples, 4199 of them without a wrong value or an error
-    17056537 values compared, 1 wrong
-    7828666 values of them told by a rule, not seen in a picture
-    645887 values unknown and not solved
-    622011 values not compared, for a reason of the plan
-    2218 values with no source and no reason of the plan
-    0 values of pictures that nobody has read
+main, table 99d7409e909fa9a282c3b1180a571a592ba47ee61bdb82680be6ede6474ffe03
+    4200 samples, in 4197 of them every value is right, was read and has a source
+    17430632 values compared, 3 wrong
+    8202777 values of them told by a rule, not seen in a picture
+    158883 values unknown and not solved
+    0 values unknown and refused by the stricter form for boxes (--boxes), apart from the wrong ones
+    731242 values not compared, for a reason of the plan
+    5894 values with no source and no reason of the plan
+    0 values of pictures that nobody has read; a value that several pictures show counts once here, and in to-read.tsv once for each picture
     0 errors in the samples or the table
     0 samples where the decoder has notes
   ok      main: no sample left out, no error in one, nothing to look at, every picture read
-    227529 expected values compared with the picture that shows the same field, in 572 fields
+    226800 expected values compared with the picture that shows the same field, in 572 fields
   ok      main: the pictures show what the rules say, but for the one taken after Tab: 1 differ
   ok      main: not compared only for the four reasons, and only fields without a column in an export: reason 1: 50210, reason 3: 1493, reason 4: 13
-  ok      main: the report names its build, and the fields that count as checked are those with two values that are all right: 949 fields count as checked, 17 do not
+  ok      main: the report names its build, and the fields that count as checked are those with two values that are all right: 947 fields count as checked, 19 do not
+    no source: Channel: 2TONE Decode: Channel VFO A or B (line 4001 or 4002): its pictures in open samples do not show that the rule for other channels holds: 8 values in 4 samples
     no source: Channel: 2TONE Decode: the list that the box shows a line of is not known: 8 values in 4 samples
+    no source: Digital Contact List 1: Call Alert: All Call, Ring: 1 values in 1 samples
+    no source: Digital Contact List 1: TG/DMR ID: All Call, and the cell has another number than 16777215: 1 values in 1 samples
     no source: Frequency Mode: how the CPS writes this name is not known: 2 values in 2 samples
     no source: GPS Roaming: Radius: the Distance Unit is not known: 2208 values in 69 samples
+    no source: Scan List: Priority Channel 1: the cell of the export is empty: the window shows something else: 2 values in 2 samples
+    no source: Zone: B Channel: the cell names a channel that is none of the members: 3664 values in 2985 samples
+    decoder and CPS differ: Alarm Setting: Digital Emergency Channel: unknown, but the layout does not name it, or nothing shows that its condition is met, 1 values in 1 samples, for example edit-channel-down-1
+    decoder and CPS differ: Channel: Custom Scrambler: unknown, but the layout does not name it, or nothing shows that its condition is met, 1 values in 1 samples, for example wanted-08-e
     decoder and CPS differ: Channel: Talk Around(Simplex): another value, 1 values in 1 samples, for example wanted-08-alias
   ok      main: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 1
 
-second, table d5a99e4c85e8eaa420f99031fec84f704e39cbf4c84c26acb1bb20d925f5cc25
-    1424 samples, 1424 of them without a wrong value or an error
-    4140287 values compared, 0 wrong
-    1950716 values of them told by a rule, not seen in a picture
-    207764 values unknown and not solved
-    74467 values not compared, for a reason of the plan
-    2218 values with no source and no reason of the plan
-    0 values of pictures that nobody has read
+second, table 8331bdd8470e86e000c28a0ce26ac020b823349d7a42991f7266c13945247604
+    1424 samples, in 1424 of them every value is right, was read and has a source
+    4267539 values compared, 0 wrong
+    2077968 values of them told by a rule, not seen in a picture
+    42582 values unknown and not solved
+    0 values unknown and refused by the stricter form for boxes (--boxes), apart from the wrong ones
+    111491 values not compared, for a reason of the plan
+    3124 values with no source and no reason of the plan
+    0 values of pictures that nobody has read; a value that several pictures show counts once here, and in to-read.tsv once for each picture
     0 errors in the samples or the table
     0 samples where the decoder has notes
   ok      second: no sample left out, no error in one, nothing to look at, every picture read
-    46465 expected values compared with the picture that shows the same field, in 531 fields
+    46015 expected values compared with the picture that shows the same field, in 531 fields
   ok      second: the pictures show what the rules say: 0 differ
   ok      second: not compared only for the four reasons, and only fields without a column in an export: reason 1: 32895, reason 3: 498, reason 4: 6
   ok      second: the report names its build, and the fields that count as checked are those with two values that are all right: 828 fields count as checked, 134 do not
+    no source: Channel: 2TONE Decode: Channel VFO A or B (line 4001 or 4002): its pictures in open samples do not show that the rule for other channels holds: 8 values in 4 samples
     no source: Channel: 2TONE Decode: the list that the box shows a line of is not known: 8 values in 4 samples
     no source: Frequency Mode: how the CPS writes this name is not known: 2 values in 2 samples
     no source: GPS Roaming: Radius: the Distance Unit is not known: 2208 values in 69 samples
+    no source: Zone: B Channel: the cell names a channel that is none of the members: 898 values in 898 samples
   ok      second: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 0
 
-control, table 0224c836f0258a5a152f8be6fe14a9a3827a90ed528418b1801754e5964fe9da
-    292 samples, 292 of them without a wrong value or an error
-    869198 values compared, 0 wrong
-    395468 values of them told by a rule, not seen in a picture
-    42723 values unknown and not solved
-    36822 values not compared, for a reason of the plan
-    2218 values with no source and no reason of the plan
-    0 values of pictures that nobody has read
+control, table 50b12aba9641c0ecdf3b5836491ecae72cf97a31e05c1ea8e98ec423cc1929da
+    292 samples, in 292 of them every value is right, was read and has a source
+    895245 values compared, 0 wrong
+    421515 values of them told by a rule, not seen in a picture
+    8851 values unknown and not solved
+    0 values unknown and refused by the stricter form for boxes (--boxes), apart from the wrong ones
+    44414 values not compared, for a reason of the plan
+    2451 values with no source and no reason of the plan
+    0 values of pictures that nobody has read; a value that several pictures show counts once here, and in to-read.tsv once for each picture
     0 errors in the samples or the table
     0 samples where the decoder has notes
   ok      control: no sample left out, no error in one, nothing to look at, every picture read
@@ -74,19 +86,22 @@ control, table 0224c836f0258a5a152f8be6fe14a9a3827a90ed528418b1801754e5964fe9da
   ok      control: the pictures show what the rules say: 0 differ
   ok      control: not compared only for the four reasons, and only fields without a column in an export: reason 1: 26192, reason 3: 20
   ok      control: the report names its build, and the fields that count as checked are those with two values that are all right: 352 fields count as checked, 610 do not
+    no source: Channel: 2TONE Decode: Channel VFO A or B (line 4001 or 4002): its pictures in open samples do not show that the rule for other channels holds: 8 values in 4 samples
     no source: Channel: 2TONE Decode: the list that the box shows a line of is not known: 8 values in 4 samples
     no source: Frequency Mode: how the CPS writes this name is not known: 2 values in 2 samples
     no source: GPS Roaming: Radius: the Distance Unit is not known: 2208 values in 69 samples
+    no source: Zone: B Channel: the cell names a channel that is none of the members: 225 values in 225 samples
   ok      control: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 0
 
-opened-by-second, table 2d3954a81a8aac3a3503d3e057e9a7f459f1085e6c948116c6312e9c5bcdeaad
-    781 samples, 781 of them without a wrong value or an error
-    6502048 values compared, 0 wrong
-    2999018 values of them told by a rule, not seen in a picture
-    145210 values unknown and not solved
-    461477 values not compared, for a reason of the plan
-    0 values with no source and no reason of the plan
-    0 values of pictures that nobody has read
+opened-by-second, table bf2b8fb62f4147116f47a05219e7be92f4e5daf6d9a547910a43d363fe290cdf
+    781 samples, in 781 of them every value is right, was read and has a source
+    6571343 values compared, 0 wrong
+    3068313 values of them told by a rule, not seen in a picture
+    54584 values unknown and not solved
+    0 values unknown and refused by the stricter form for boxes (--boxes), apart from the wrong ones
+    481813 values not compared, for a reason of the plan
+    995 values with no source and no reason of the plan
+    0 values of pictures that nobody has read; a value that several pictures show counts once here, and in to-read.tsv once for each picture
     0 errors in the samples or the table
     0 samples where the decoder has notes
   ok      opened-by-second: no sample left out, no error in one, nothing to look at, every picture read
@@ -94,16 +109,18 @@ opened-by-second, table 2d3954a81a8aac3a3503d3e057e9a7f459f1085e6c948116c6312e9c
   ok      opened-by-second: the pictures show what the rules say: 0 differ
   ok      opened-by-second: not compared only for the four reasons, and only fields without a column in an export: reason 1: 8980, reason 3: 379
   ok      opened-by-second: the report names its build, and the fields that count as checked are those with two values that are all right: 453 fields count as checked, 507 do not
+    no source: Zone: B Channel: the cell names a channel that is none of the members: 995 values in 395 samples
   ok      opened-by-second: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 0
 
-opened-by-control, table e4a9be57d74442865234fd69a643aba599b34a59b8a3fc3a3287e5462fd790e1
-    781 samples, 781 of them without a wrong value or an error
-    6502048 values compared, 0 wrong
-    2999018 values of them told by a rule, not seen in a picture
-    145210 values unknown and not solved
-    461477 values not compared, for a reason of the plan
-    0 values with no source and no reason of the plan
-    0 values of pictures that nobody has read
+opened-by-control, table c2954c9a2f53cba1e6d6d22ca1921fe54974e20914422f9a85ae79f2c8746e1e
+    781 samples, in 781 of them every value is right, was read and has a source
+    6571343 values compared, 0 wrong
+    3068313 values of them told by a rule, not seen in a picture
+    54584 values unknown and not solved
+    0 values unknown and refused by the stricter form for boxes (--boxes), apart from the wrong ones
+    481813 values not compared, for a reason of the plan
+    995 values with no source and no reason of the plan
+    0 values of pictures that nobody has read; a value that several pictures show counts once here, and in to-read.tsv once for each picture
     0 errors in the samples or the table
     0 samples where the decoder has notes
   ok      opened-by-control: no sample left out, no error in one, nothing to look at, every picture read
@@ -111,21 +128,23 @@ opened-by-control, table e4a9be57d74442865234fd69a643aba599b34a59b8a3fc3a3287e54
   ok      opened-by-control: the pictures show what the rules say: 0 differ
   ok      opened-by-control: not compared only for the four reasons, and only fields without a column in an export: reason 1: 8980, reason 3: 379
   ok      opened-by-control: the report names its build, and the fields that count as checked are those with two values that are all right: 453 fields count as checked, 507 do not
+    no source: Zone: B Channel: the cell names a channel that is none of the members: 995 values in 395 samples
   ok      opened-by-control: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 0
 
-Read by eye: 684 values, in 547 fields.
+Read by eye: 781 values, in 548 fields.
 
 == The open samples that were added later: tick, long, wanted3 and zonebox ==
 Where the check does not pass here, the decoder and the CPS differ. That is listed, and neither counted as a failure of this test nor taken into the check.
 
-added-tick/main, table 0eaa7c7febe9f2941e522e48e8585391a732eaabe2e263efae60134c9f55cf19
-    25 samples, 25 of them without a wrong value or an error
-    256551 values compared, 0 wrong
-    94388 values of them told by a rule, not seen in a picture
-    5018 values unknown and not solved
-    22856 values not compared, for a reason of the plan
-    1338 values with no source and no reason of the plan
-    0 values of pictures that nobody has read
+added-tick/main, table a546fb07553d9ceb546d38d351740f515b6321c5294fa3216e5028da26ba60b9
+    25 samples, in 25 of them every value is right, was read and has a source
+    258621 values compared, 0 wrong
+    96466 values of them told by a rule, not seen in a picture
+    2346 values unknown and not solved
+    0 values unknown and refused by the stricter form for boxes (--boxes), apart from the wrong ones
+    23506 values not compared, for a reason of the plan
+    1290 values with no source and no reason of the plan
+    0 values of pictures that nobody has read; a value that several pictures show counts once here, and in to-read.tsv once for each picture
     0 errors in the samples or the table
     0 samples where the decoder has notes
   ok      added-tick/main: no sample left out, no error in one, nothing to look at, every picture read
@@ -133,18 +152,22 @@ added-tick/main, table 0eaa7c7febe9f2941e522e48e8585391a732eaabe2e263efae60134c9
   ok      added-tick/main: the pictures show what the rules say: 0 differ
   ok      added-tick/main: not compared only for the four reasons, and only fields without a column in an export: reason 1: 4555, reason 3: 10
   ok      added-tick/main: the report names its build, and the fields that count as checked are those with two values that are all right: 922 fields count as checked, 42 do not
+    no source: APRS: APRS Map Icon: the cell has a letter that this box does not show: 3 values in 3 samples
+    no source: Channel: 2TONE Decode: Channel VFO A or B (line 4001 or 4002): its pictures in open samples do not show that the rule for other channels holds: 24 values in 12 samples
     no source: Channel: 2TONE Decode: the list that the box shows a line of is not known: 954 values in 12 samples
-    no source: GPS Roaming: Radius: the Distance Unit is not known: 384 values in 12 samples
+    no source: GPS Roaming: Radius: the Distance Unit is not known: 213 values in 12 samples
+    no source: Zone: B Channel: the cell names a channel that is none of the members: 96 values in 16 samples
   ok      added-tick/main: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 0
 
-added-tick/second, table 135b48df8d45433bd96ec618d5b3180ff625766676d1976f444175807350ec61
-    21 samples, 21 of them without a wrong value or an error
-    239220 values compared, 0 wrong
-    89933 values of them told by a rule, not seen in a picture
-    4420 values unknown and not solved
-    22689 values not compared, for a reason of the plan
-    1338 values with no source and no reason of the plan
-    0 values of pictures that nobody has read
+added-tick/second, table cbe814199ccb8a876471c7d7f55a142370d4cfaac908bcbae289825732bead38
+    21 samples, in 21 of them every value is right, was read and has a source
+    240930 values compared, 0 wrong
+    91651 values of them told by a rule, not seen in a picture
+    2212 values unknown and not solved
+    0 values unknown and refused by the stricter form for boxes (--boxes), apart from the wrong ones
+    23235 values not compared, for a reason of the plan
+    1290 values with no source and no reason of the plan
+    0 values of pictures that nobody has read; a value that several pictures show counts once here, and in to-read.tsv once for each picture
     0 errors in the samples or the table
     0 samples where the decoder has notes
   ok      added-tick/second: no sample left out, no error in one, nothing to look at, every picture read
@@ -152,18 +175,22 @@ added-tick/second, table 135b48df8d45433bd96ec618d5b3180ff625766676d1976f4441758
   ok      added-tick/second: the pictures show what the rules say: 0 differ
   ok      added-tick/second: not compared only for the four reasons, and only fields without a column in an export: reason 1: 4487, reason 3: 6
   ok      added-tick/second: the report names its build, and the fields that count as checked are those with two values that are all right: 922 fields count as checked, 42 do not
+    no source: APRS: APRS Map Icon: the cell has a letter that this box does not show: 3 values in 3 samples
+    no source: Channel: 2TONE Decode: Channel VFO A or B (line 4001 or 4002): its pictures in open samples do not show that the rule for other channels holds: 24 values in 12 samples
     no source: Channel: 2TONE Decode: the list that the box shows a line of is not known: 954 values in 12 samples
-    no source: GPS Roaming: Radius: the Distance Unit is not known: 384 values in 12 samples
+    no source: GPS Roaming: Radius: the Distance Unit is not known: 213 values in 12 samples
+    no source: Zone: B Channel: the cell names a channel that is none of the members: 96 values in 16 samples
   ok      added-tick/second: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 0
 
-added-tick/control, table 9784a0c746a0dfd0652335781f111d52e62a983d8158c5b547d02bc5aa1420b3
-    21 samples, 21 of them without a wrong value or an error
-    239220 values compared, 0 wrong
-    89933 values of them told by a rule, not seen in a picture
-    4420 values unknown and not solved
-    22689 values not compared, for a reason of the plan
-    1338 values with no source and no reason of the plan
-    0 values of pictures that nobody has read
+added-tick/control, table df1715d8d2731b0399f19b449ec618574a4cd236a61fc11b7d6b71a8a1de5327
+    21 samples, in 21 of them every value is right, was read and has a source
+    240930 values compared, 0 wrong
+    91651 values of them told by a rule, not seen in a picture
+    2212 values unknown and not solved
+    0 values unknown and refused by the stricter form for boxes (--boxes), apart from the wrong ones
+    23235 values not compared, for a reason of the plan
+    1290 values with no source and no reason of the plan
+    0 values of pictures that nobody has read; a value that several pictures show counts once here, and in to-read.tsv once for each picture
     0 errors in the samples or the table
     0 samples where the decoder has notes
   ok      added-tick/control: no sample left out, no error in one, nothing to look at, every picture read
@@ -171,18 +198,22 @@ added-tick/control, table 9784a0c746a0dfd0652335781f111d52e62a983d8158c5b547d02b
   ok      added-tick/control: the pictures show what the rules say: 0 differ
   ok      added-tick/control: not compared only for the four reasons, and only fields without a column in an export: reason 1: 4487, reason 3: 6
   ok      added-tick/control: the report names its build, and the fields that count as checked are those with two values that are all right: 922 fields count as checked, 42 do not
+    no source: APRS: APRS Map Icon: the cell has a letter that this box does not show: 3 values in 3 samples
+    no source: Channel: 2TONE Decode: Channel VFO A or B (line 4001 or 4002): its pictures in open samples do not show that the rule for other channels holds: 24 values in 12 samples
     no source: Channel: 2TONE Decode: the list that the box shows a line of is not known: 954 values in 12 samples
-    no source: GPS Roaming: Radius: the Distance Unit is not known: 384 values in 12 samples
+    no source: GPS Roaming: Radius: the Distance Unit is not known: 213 values in 12 samples
+    no source: Zone: B Channel: the cell names a channel that is none of the members: 96 values in 16 samples
   ok      added-tick/control: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 0
 
-added-long/main, table 99ccc9c6f5cacaf65b6277f634db6d259fa4d3b9a9bc8b154f742d00b2ae2c4a
-    15 samples, 15 of them without a wrong value or an error
-    46070203 values compared, 0 wrong
-    20732938 values of them told by a rule, not seen in a picture
-    2285 values unknown and not solved
-    1964 values not compared, for a reason of the plan
-    0 values with no source and no reason of the plan
-    0 values of pictures that nobody has read
+added-long/main, table 04a59463b6a5ac3b933c279fe3e6eccfe58d8a10caaf607f04f6926f1d13836f
+    15 samples, in 15 of them every value is right, was read and has a source
+    46071530 values compared, 0 wrong
+    20734265 values of them told by a rule, not seen in a picture
+    540 values unknown and not solved
+    0 values unknown and refused by the stricter form for boxes (--boxes), apart from the wrong ones
+    2354 values not compared, for a reason of the plan
+    28 values with no source and no reason of the plan
+    0 values of pictures that nobody has read; a value that several pictures show counts once here, and in to-read.tsv once for each picture
     0 errors in the samples or the table
     0 samples where the decoder has notes
   ok      added-long/main: no sample left out, no error in one, nothing to look at, every picture read
@@ -190,16 +221,22 @@ added-long/main, table 99ccc9c6f5cacaf65b6277f634db6d259fa4d3b9a9bc8b154f742d00b
   ok      added-long/main: the pictures show what the rules say: 0 differ
   ok      added-long/main: not compared only for the four reasons, and only fields without a column in an export: reason 1: 95, reason 3: 14
   ok      added-long/main: the report names its build, and the fields that count as checked are those with two values that are all right: 264 fields count as checked, 675 do not
+    no source: Digital Contact List 1: Call Alert: All Call, Ring: 3 values in 3 samples
+    no source: Digital Contact List 1: Call Type: All Call, and a line in front is missing: 1 values in 1 samples
+    no source: Digital Contact List 1: TG/DMR ID: All Call, and a line in front is missing: 1 values in 1 samples
+    no source: Digital Contact List 1: TG/DMR ID: All Call, and the cell has another number than 16777215: 14 values in 14 samples
+    no source: Zone: B Channel: the cell names a channel that is none of the members: 9 values in 1 samples
   ok      added-long/main: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 0
 
-added-long/second, table 9667526695add3fdc94cf54c9ac03446cd6d0cd17d9f9f948bb69b911653270b
-    2 samples, 2 of them without a wrong value or an error
-    2804946 values compared, 0 wrong
-    1262420 values of them told by a rule, not seen in a picture
-    290 values unknown and not solved
-    40 values not compared, for a reason of the plan
-    0 values with no source and no reason of the plan
-    0 values of pictures that nobody has read
+added-long/second, table 36c0b5c4f95783d3fcabc3a6495aa714ac99fa71a1b448b9b86f9b4efd7f09ed
+    2 samples, in 2 of them every value is right, was read and has a source
+    2805125 values compared, 0 wrong
+    1262599 values of them told by a rule, not seen in a picture
+    56 values unknown and not solved
+    0 values unknown and refused by the stricter form for boxes (--boxes), apart from the wrong ones
+    92 values not compared, for a reason of the plan
+    3 values with no source and no reason of the plan
+    0 values of pictures that nobody has read; a value that several pictures show counts once here, and in to-read.tsv once for each picture
     0 errors in the samples or the table
     0 samples where the decoder has notes
   ok      added-long/second: no sample left out, no error in one, nothing to look at, every picture read
@@ -207,16 +244,20 @@ added-long/second, table 9667526695add3fdc94cf54c9ac03446cd6d0cd17d9f9f948bb69b9
   ok      added-long/second: the pictures show what the rules say: 0 differ
   ok      added-long/second: not compared only for the four reasons, and only fields without a column in an export: reason 1: 10, reason 3: 2
   ok      added-long/second: the report names its build, and the fields that count as checked are those with two values that are all right: 38 fields count as checked, 811 do not
+    no source: Digital Contact List 1: Call Type: All Call, and a line in front is missing: 1 values in 1 samples
+    no source: Digital Contact List 1: TG/DMR ID: All Call, and a line in front is missing: 1 values in 1 samples
+    no source: Digital Contact List 1: TG/DMR ID: All Call, and the cell has another number than 16777215: 1 values in 1 samples
   ok      added-long/second: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 0
 
-added-long/control, table 9d26c76f9cdb220e2c5764e7af8b6ff01b5ec6f15509eedafe03aceccf520917
-    2 samples, 2 of them without a wrong value or an error
-    2804946 values compared, 0 wrong
-    1262420 values of them told by a rule, not seen in a picture
-    290 values unknown and not solved
-    40 values not compared, for a reason of the plan
-    0 values with no source and no reason of the plan
-    0 values of pictures that nobody has read
+added-long/control, table 831a79b3be1e459890861ce5a6495881f82e8fcb6a2db2f4a6a7c7c8a046f787
+    2 samples, in 2 of them every value is right, was read and has a source
+    2805125 values compared, 0 wrong
+    1262599 values of them told by a rule, not seen in a picture
+    56 values unknown and not solved
+    0 values unknown and refused by the stricter form for boxes (--boxes), apart from the wrong ones
+    92 values not compared, for a reason of the plan
+    3 values with no source and no reason of the plan
+    0 values of pictures that nobody has read; a value that several pictures show counts once here, and in to-read.tsv once for each picture
     0 errors in the samples or the table
     0 samples where the decoder has notes
   ok      added-long/control: no sample left out, no error in one, nothing to look at, every picture read
@@ -224,54 +265,64 @@ added-long/control, table 9d26c76f9cdb220e2c5764e7af8b6ff01b5ec6f15509eedafe03ac
   ok      added-long/control: the pictures show what the rules say: 0 differ
   ok      added-long/control: not compared only for the four reasons, and only fields without a column in an export: reason 1: 10, reason 3: 2
   ok      added-long/control: the report names its build, and the fields that count as checked are those with two values that are all right: 38 fields count as checked, 811 do not
+    no source: Digital Contact List 1: Call Type: All Call, and a line in front is missing: 1 values in 1 samples
+    no source: Digital Contact List 1: TG/DMR ID: All Call, and a line in front is missing: 1 values in 1 samples
+    no source: Digital Contact List 1: TG/DMR ID: All Call, and the cell has another number than 16777215: 1 values in 1 samples
   ok      added-long/control: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 0
 
-added-wanted3/main, table ee667f472d65d55b01f0ea0137021c3d7cf7bd291d90428bb34bc077c350cb72
-    31 samples, 31 of them without a wrong value or an error
-    18193157 values compared, 0 wrong
-    8132314 values of them told by a rule, not seen in a picture
-    4952 values unknown and not solved
-    629 values not compared, for a reason of the plan
-    0 values with no source and no reason of the plan
-    0 values of pictures that nobody has read
+added-wanted3/main, table 975e5bcb39274b57e1cb4bac4a03c539a70c77d8f71cfee691b2be029835e9b1
+    31 samples, in 31 of them every value is right, was read and has a source
+    18195945 values compared, 0 wrong
+    8135102 values of them told by a rule, not seen in a picture
+    1340 values unknown and not solved
+    0 values unknown and refused by the stricter form for boxes (--boxes), apart from the wrong ones
+    1449 values not compared, for a reason of the plan
+    4 values with no source and no reason of the plan
+    0 values of pictures that nobody has read; a value that several pictures show counts once here, and in to-read.tsv once for each picture
     0 errors in the samples or the table
     0 samples where the decoder has notes
   ok      added-wanted3/main: no sample left out, no error in one, nothing to look at, every picture read
-    52498 expected values compared with the picture that shows the same field, in 88 fields
+    52134 expected values compared with the picture that shows the same field, in 75 fields
   ok      added-wanted3/main: the pictures show what the rules say: 0 differ
   ok      added-wanted3/main: not compared only for the four reasons, and only fields without a column in an export: reason 1: 519, reason 3: 3
   ok      added-wanted3/main: the report names its build, and the fields that count as checked are those with two values that are all right: 180 fields count as checked, 731 do not
+    no source: Digital Contact List 1: Call Type: All Call, and a line in front is missing: 1 values in 1 samples
+    no source: Digital Contact List 1: TG/DMR ID: All Call, and a line in front is missing: 1 values in 1 samples
+    no source: Digital Contact List 1: TG/DMR ID: All Call, and the cell has another number than 16777215: 2 values in 2 samples
   ok      added-wanted3/main: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 0
 
-added-zonebox/main, table 6eb27c7fe1620b34091e6733ac090c930968d8275481faa1354e6cb844b96acc
-    2 samples, 2 of them without a wrong value or an error
-    5810 values compared, 0 wrong
-    2434 values of them told by a rule, not seen in a picture
-    288 values unknown and not solved
-    950 values not compared, for a reason of the plan
-    0 values with no source and no reason of the plan
-    0 values of pictures that nobody has read
+added-zonebox/main, table c728872be46381662a4b2b9501cabf38ef4ec531a4b01f0efcf16e9d29339241
+    2 samples, in 2 of them every value is right, was read and has a source
+    5982 values compared, 0 wrong
+    2606 values of them told by a rule, not seen in a picture
+    56 values unknown and not solved
+    0 values unknown and refused by the stricter form for boxes (--boxes), apart from the wrong ones
+    1002 values not compared, for a reason of the plan
+    8 values with no source and no reason of the plan
+    0 values of pictures that nobody has read; a value that several pictures show counts once here, and in to-read.tsv once for each picture
     0 errors in the samples or the table
     0 samples where the decoder has notes
   ok      added-zonebox/main: no sample left out, no error in one, nothing to look at, every picture read
     0 expected values compared with the picture that shows the same field, in 0 fields
   ok      added-zonebox/main: the pictures show what the rules say: 0 differ
   ok      added-zonebox/main: not compared only for the four reasons, and only fields without a column in an export: reason 1: 664
-  ok      added-zonebox/main: the report names its build, and the fields that count as checked are those with two values that are all right: 43 fields count as checked, 805 do not
+  ok      added-zonebox/main: the report names its build, and the fields that count as checked are those with two values that are all right: 42 fields count as checked, 806 do not
+    no source: Zone: B Channel: the cell names a channel that is none of the members: 8 values in 2 samples
   ok      added-zonebox/main: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 0
 
 
 == The rehearsal of the third set, as the third set: every value with a second reading ==
 The second reading is made here from what the script reads, so it tests the way and not the reading. Where the check does not pass here, the decoder and the CPS differ. That is listed, and neither counted as a failure of this test nor taken into the check.
 
-added-rehearsal3/main, table b8b4c72a797001d1c393161b915f238ce0bc162337ac175545c355fbf9549958
-    6 samples, 6 of them without a wrong value or an error
-    3018289 values compared, 0 wrong
-    1348724 values of them told by a rule, not seen in a picture
-    1541 values unknown and not solved
-    8148 values not compared, for a reason of the plan
-    0 values with no source and no reason of the plan
-    0 values of pictures that nobody has read
+added-rehearsal3/main, table edad4754e0db2f929e4c783f626296282b040b8fa414e3130195b9314cec7369
+    6 samples, in 0 of them every value is right, was read and has a source
+    3018775 values compared, 0 wrong
+    1349212 values of them told by a rule, not seen in a picture
+    861 values unknown and not solved
+    0 values unknown and refused by the stricter form for boxes (--boxes), apart from the wrong ones
+    8305 values not compared, for a reason of the plan
+    37 values with no source and no reason of the plan
+    0 values of pictures that nobody has read; a value that several pictures show counts once here, and in to-read.tsv once for each picture
     0 values of pictures that were read only once
     0 errors in the samples or the table
     0 samples where the decoder has notes
@@ -282,20 +333,25 @@ added-rehearsal3/main, table b8b4c72a797001d1c393161b915f238ce0bc162337ac175545c
   ok      added-rehearsal3/main: the pictures show what the rules say: 0 differ
   ok      added-rehearsal3/main: not compared only for the four reasons, and only fields without a column in an export: reason 1: 86, reason 3: 1
   ok      added-rehearsal3/main: the report names its build, and the fields that count as checked are those with two values that are all right: 904 fields count as checked, 60 do not
-  ok      added-rehearsal3/main: exit code and last line of the report say the same, and it is "passed" only without a difference and without a value that has no source: exit code 0
+    no source: Digital Contact List 1: Call Type: All Call, and a line in front is missing: 1 values in 1 samples
+    no source: Digital Contact List 1: TG/DMR ID: All Call, and a line in front is missing: 1 values in 1 samples
+    no source: Digital Contact List 1: TG/DMR ID: All Call, and the cell has another number than 16777215: 1 values in 1 samples
+    no source: Zone: B Channel: the cell names a channel that is none of the members: 34 values in 6 samples
+  ok      added-rehearsal3/main: exit code and last line of the report say the same, and it is "passed" only without a difference and without a value that has no source: exit code 1
 
 
 == The first set of held-back samples, by the procedure for held-back samples ==
 Every build by itself, without --open, with --count, the baselines not counted, every value read by eye given as both readings. Where the check does not pass here, the decoder and the CPS differ. That is listed, and neither counted as a failure of this test nor taken into the check.
 
-first-set/main, table 2fc4e4bf5918fff0d90c1f560edc77431eb326c3c87417c4c12682d547d3c2b8
-    36 samples, 35 of them without a wrong value or an error
-    668045 values compared, 1 wrong
-    268048 values of them told by a rule, not seen in a picture
-    9889 values unknown and not solved
-    62562 values not compared, for a reason of the plan
-    0 values with no source and no reason of the plan
-    0 values of pictures that nobody has read
+first-set/main, table 5b8eb62feb8f8a6b875195c5c8840f8f37c5d88cfe25161663ca980b3c2c7a31
+    36 samples, in 35 of them every value is right, was read and has a source
+    670740 values compared, 1 wrong
+    270780 values of them told by a rule, not seen in a picture
+    5950 values unknown and not solved
+    0 values unknown and refused by the stricter form for boxes (--boxes), apart from the wrong ones
+    63498 values not compared, for a reason of the plan
+    308 values with no source and no reason of the plan
+    0 values of pictures that nobody has read; a value that several pictures show counts once here, and in to-read.tsv once for each picture
     0 errors in the samples or the table
     0 samples where the decoder has notes
   ok      first-set/main without readings: the table is not finished, and people are asked for just what was read by eye: 1 values
@@ -304,17 +360,21 @@ first-set/main, table 2fc4e4bf5918fff0d90c1f560edc77431eb326c3c87417c4c12682d547
   ok      first-set/main: the pictures show what the rules say, but for the one taken after Tab: 1 differ
   ok      first-set/main: not compared only for the four reasons, and only fields without a column in an export: reason 1: 382, reason 3: 1
   ok      first-set/main: the report names its build, and the fields that count as checked are those with two values that are all right: 942 fields count as checked, 21 do not
+    no source: Contact/Talk Groups: Call Type: All Call, and Contact/Talk Groups has one with 16777215 on a line with another number: 1 values in 1 samples
+    no source: Contact/Talk Groups: TG/DMR ID: All Call, and Contact/Talk Groups has one with 16777215 on a line with another number: 1 values in 1 samples
+    no source: Zone: B Channel: the cell names a channel that is none of the members: 306 values in 35 samples
     decoder and CPS differ: Channel: Talk Around(Simplex): another value, 1 values in 1 samples, for example random-13
   ok      first-set/main: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 1
 
-first-set/second, table a7c5a74f1d268e2a25f2a97e9414881b87f7e018bbd15d4f15821146ac230c76
-    12 samples, 12 of them without a wrong value or an error
-    206735 values compared, 0 wrong
-    83565 values of them told by a rule, not seen in a picture
-    3165 values unknown and not solved
-    19000 values not compared, for a reason of the plan
-    0 values with no source and no reason of the plan
-    0 values of pictures that nobody has read
+first-set/second, table 7244fb1db2aefbce14c371c6fb87d09324208b1de66f97652864592ef60b6043
+    12 samples, in 12 of them every value is right, was read and has a source
+    207654 values compared, 0 wrong
+    84494 values of them told by a rule, not seen in a picture
+    1850 values unknown and not solved
+    0 values unknown and refused by the stricter form for boxes (--boxes), apart from the wrong ones
+    19312 values not compared, for a reason of the plan
+    84 values with no source and no reason of the plan
+    0 values of pictures that nobody has read; a value that several pictures show counts once here, and in to-read.tsv once for each picture
     0 errors in the samples or the table
     0 samples where the decoder has notes
   ok      first-set/second without readings: the table is not finished, and people are asked for just what was read by eye: 1 values
@@ -323,16 +383,18 @@ first-set/second, table a7c5a74f1d268e2a25f2a97e9414881b87f7e018bbd15d4f15821146
   ok      first-set/second: the pictures show what the rules say: 0 differ
   ok      first-set/second: not compared only for the four reasons, and only fields without a column in an export: reason 1: 177, reason 3: 1
   ok      first-set/second: the report names its build, and the fields that count as checked are those with two values that are all right: 936 fields count as checked, 27 do not
+    no source: Zone: B Channel: the cell names a channel that is none of the members: 84 values in 11 samples
   ok      first-set/second: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 0
 
-first-set/control, table eb9a2337d50675d4603dfb27148ef88c8ebb12812fcac6d7bfce118bb2ad8a43
-    12 samples, 12 of them without a wrong value or an error
-    206735 values compared, 0 wrong
-    83565 values of them told by a rule, not seen in a picture
-    3165 values unknown and not solved
-    19000 values not compared, for a reason of the plan
-    0 values with no source and no reason of the plan
-    0 values of pictures that nobody has read
+first-set/control, table 0cad4408dbd26669534e9143d2672c20060a93d47fc10d50ef6ee3194a2bd85d
+    12 samples, in 12 of them every value is right, was read and has a source
+    207654 values compared, 0 wrong
+    84494 values of them told by a rule, not seen in a picture
+    1850 values unknown and not solved
+    0 values unknown and refused by the stricter form for boxes (--boxes), apart from the wrong ones
+    19312 values not compared, for a reason of the plan
+    84 values with no source and no reason of the plan
+    0 values of pictures that nobody has read; a value that several pictures show counts once here, and in to-read.tsv once for each picture
     0 errors in the samples or the table
     0 samples where the decoder has notes
   ok      first-set/control without readings: the table is not finished, and people are asked for just what was read by eye: 1 values
@@ -341,9 +403,303 @@ first-set/control, table eb9a2337d50675d4603dfb27148ef88c8ebb12812fcac6d7bfce118
   ok      first-set/control: the pictures show what the rules say: 0 differ
   ok      first-set/control: not compared only for the four reasons, and only fields without a column in an export: reason 1: 177, reason 3: 1
   ok      first-set/control: the report names its build, and the fields that count as checked are those with two values that are all right: 936 fields count as checked, 27 do not
+    no source: Zone: B Channel: the cell names a channel that is none of the members: 84 values in 11 samples
   ok      first-set/control: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 0
 
 Read by eye: 3 values, in 1 fields.
+
+== The second set of held-back samples, open since its check ==
+No picture is set aside, as the third plan says. Where the check does not pass here, the decoder and the CPS differ. That is listed, and neither counted as a failure of this test nor taken into the check. Pictures that show something else than a rule are listed as a failed test: the departures name only two, in other sets.
+
+second-set/main, table ac53f334dedc63d0613fb9ce7698ca4061071bee16e434fff583b9947e6f45dd
+    36 samples, in 34 of them every value is right, was read and has a source
+    660224 values compared, 2 wrong
+    266075 values of them told by a rule, not seen in a picture
+    5884 values unknown and not solved
+    0 values unknown and refused by the stricter form for boxes (--boxes), apart from the wrong ones
+    61670 values not compared, for a reason of the plan
+    351 values with no source and no reason of the plan
+    0 values of pictures that nobody has read; a value that several pictures show counts once here, and in to-read.tsv once for each picture
+    0 errors in the samples or the table
+    0 samples where the decoder has notes
+  ok      second-set/main: no sample left out, no error in one, nothing to look at, every picture read
+    14263 expected values compared with the picture that shows the same field, in 181 fields
+  FAILED  second-set/main: the pictures show what the rules say: 2 differ
+  ok      second-set/main: not compared only for the four reasons, and only fields without a column in an export: reason 1: 392, reason 3: 1
+  ok      second-set/main: the report names its build, and the fields that count as checked are those with two values that are all right: 941 fields count as checked, 22 do not
+    no source: Contact/Talk Groups: Call Type: All Call, and Contact/Talk Groups has one with 16777215 on a line with another number: 1 values in 1 samples
+    no source: Contact/Talk Groups: TG/DMR ID: All Call, and Contact/Talk Groups has one with 16777215 on a line with another number: 1 values in 1 samples
+    no source: Zone: B Channel: the cell names a channel that is none of the members: 349 values in 34 samples
+    decoder and CPS differ: Channel: Talk Around(Simplex): another value, 2 values in 2 samples, for example fresh-random-14
+  ok      second-set/main: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 1
+
+second-set/second, table 5c799a0e17d11b7d6352a606bd95eef1c947c589991fd46c5434587b02829366
+    12 samples, in 12 of them every value is right, was read and has a source
+    214604 values compared, 0 wrong
+    87304 values of them told by a rule, not seen in a picture
+    1892 values unknown and not solved
+    0 values unknown and refused by the stricter form for boxes (--boxes), apart from the wrong ones
+    20075 values not compared, for a reason of the plan
+    138 values with no source and no reason of the plan
+    0 values of pictures that nobody has read; a value that several pictures show counts once here, and in to-read.tsv once for each picture
+    0 errors in the samples or the table
+    0 samples where the decoder has notes
+  ok      second-set/second: no sample left out, no error in one, nothing to look at, every picture read
+    3896 expected values compared with the picture that shows the same field, in 178 fields
+  ok      second-set/second: the pictures show what the rules say: 0 differ
+  ok      second-set/second: not compared only for the four reasons, and only fields without a column in an export: reason 1: 195
+  ok      second-set/second: the report names its build, and the fields that count as checked are those with two values that are all right: 933 fields count as checked, 30 do not
+    no source: Contact/Talk Groups: Call Type: All Call, and Contact/Talk Groups has one with 16777215 on a line with another number: 1 values in 1 samples
+    no source: Contact/Talk Groups: TG/DMR ID: All Call, and Contact/Talk Groups has one with 16777215 on a line with another number: 1 values in 1 samples
+    no source: Zone: B Channel: the cell names a channel that is none of the members: 136 values in 12 samples
+  ok      second-set/second: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 0
+
+second-set/control, table cce8408103acb16d75fe26cb326c5e4900e1d32b9a18e1d7e9079ecc6e68d8cb
+    12 samples, in 12 of them every value is right, was read and has a source
+    214604 values compared, 0 wrong
+    87304 values of them told by a rule, not seen in a picture
+    1892 values unknown and not solved
+    0 values unknown and refused by the stricter form for boxes (--boxes), apart from the wrong ones
+    20075 values not compared, for a reason of the plan
+    138 values with no source and no reason of the plan
+    0 values of pictures that nobody has read; a value that several pictures show counts once here, and in to-read.tsv once for each picture
+    0 errors in the samples or the table
+    0 samples where the decoder has notes
+  ok      second-set/control: no sample left out, no error in one, nothing to look at, every picture read
+    3896 expected values compared with the picture that shows the same field, in 178 fields
+  ok      second-set/control: the pictures show what the rules say: 0 differ
+  ok      second-set/control: not compared only for the four reasons, and only fields without a column in an export: reason 1: 195
+  ok      second-set/control: the report names its build, and the fields that count as checked are those with two values that are all right: 933 fields count as checked, 30 do not
+    no source: Contact/Talk Groups: Call Type: All Call, and Contact/Talk Groups has one with 16777215 on a line with another number: 1 values in 1 samples
+    no source: Contact/Talk Groups: TG/DMR ID: All Call, and Contact/Talk Groups has one with 16777215 on a line with another number: 1 values in 1 samples
+    no source: Zone: B Channel: the cell names a channel that is none of the members: 136 values in 12 samples
+  ok      second-set/control: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 0
+
+
+== The third set of held-back samples, open since its check, by the strict rules of the third plan ==
+With the two readings and the third look of its check. No case of a rule is taken from it, but for the lines 4001 and 4002 of Channel, see there. Where the check does not pass here, the decoder and the CPS differ. That is listed, and neither counted as a failure of this test nor taken into the check.
+
+third-set/main, table 5628a7d9abefff27676a824d355906a096436060dcbe13aa683030ecc2870509
+    44 samples, in 0 of them every value is right, was read and has a source
+    31584607 values compared, 2 wrong
+    14137178 values of them told by a rule, not seen in a picture
+    5346 values unknown and not solved
+    0 values unknown and refused by the stricter form for boxes (--boxes), apart from the wrong ones
+    46500 values not compared, for a reason of the plan
+    245 values with no source and no reason of the plan
+    21 values of pictures that nobody has read; a value that several pictures show counts once here, and in to-read.tsv once for each picture
+    0 values of pictures that were read only once
+    0 errors in the samples or the table
+    0 samples where the decoder has notes
+  ok      third-set/main: no sample left out, no error in one, and in the other lists just what is known: script-and-reading-differ.tsv: 57
+    58299 expected values compared with the picture that shows the same field, in 254 fields
+  ok      third-set/main: the pictures show what the rules say, but for the known cases, for which no plan has a rule: 2 differ
+    no rule: APRS: APRS Map Icon: third-random-05, third-random-17
+  ok      third-set/main: not compared only for the four reasons, and only fields without a column in an export: reason 1: 447, reason 3: 4
+  ok      third-set/main: the report names its build, and the fields that count as checked are those with two values that are all right: 943 fields count as checked, 22 do not
+    no source: Digital Contact List 1: Call Alert: All Call, Ring: 3 values in 3 samples
+    no source: Digital Contact List 1: Call Type: All Call, and a line in front is missing: 3 values in 3 samples
+    no source: Digital Contact List 1: TG/DMR ID: All Call, and a line in front is missing: 3 values in 3 samples
+    no source: Digital Contact List 1: TG/DMR ID: All Call, and the cell has another number than 16777215: 5 values in 5 samples
+    no source: ReceiveGroupCallList: members: the cell can be cut into names in more than one way, or not at all: 1 values in 1 samples
+    no source: Zone: A Channel: the cell of the export is empty: the window shows something else: 2 values in 1 samples
+    no source: Zone: B Channel: the cell names a channel that is none of the members: 228 values in 44 samples
+    decoder and CPS differ: APRS: APRS Map Icon: another value, 2 values in 2 samples, for example third-random-05
+  ok      third-set/main: exit code and last line of the report say the same, and it is "passed" only without a difference and without a value that has no source: exit code 1
+
+third-set/second, table da2780e144609776690fec6ac075e83c3fb4f947494a8ce312f79ec2feb0a62b
+    17 samples, in 0 of them every value is right, was read and has a source
+    3946731 values compared, 2 wrong
+    1747654 values of them told by a rule, not seen in a picture
+    2524 values unknown and not solved
+    0 values unknown and refused by the stricter form for boxes (--boxes), apart from the wrong ones
+    24243 values not compared, for a reason of the plan
+    94 values with no source and no reason of the plan
+    7 values of pictures that nobody has read; a value that several pictures show counts once here, and in to-read.tsv once for each picture
+    0 values of pictures that were read only once
+    0 errors in the samples or the table
+    0 samples where the decoder has notes
+  ok      third-set/second: no sample left out, no error in one, and in the other lists just what is known: script-and-reading-differ.tsv: 19
+    22481 expected values compared with the picture that shows the same field, in 242 fields
+  ok      third-set/second: the pictures show what the rules say, but for the known cases, for which no plan has a rule: 2 differ
+    no rule: APRS: APRS Map Icon: third-random-05, third-random-17
+  ok      third-set/second: not compared only for the four reasons, and only fields without a column in an export: reason 1: 203, reason 3: 3
+  ok      third-set/second: the report names its build, and the fields that count as checked are those with two values that are all right: 943 fields count as checked, 21 do not
+    no source: Digital Contact List 1: Call Alert: All Call, Ring: 1 values in 1 samples
+    no source: Digital Contact List 1: Call Type: All Call, and a line in front is missing: 3 values in 3 samples
+    no source: Digital Contact List 1: TG/DMR ID: All Call, and a line in front is missing: 3 values in 3 samples
+    no source: Zone: B Channel: the cell names a channel that is none of the members: 87 values in 17 samples
+    decoder and CPS differ: APRS: APRS Map Icon: another value, 2 values in 2 samples, for example third-random-05
+  ok      third-set/second: exit code and last line of the report say the same, and it is "passed" only without a difference and without a value that has no source: exit code 1
+
+third-set/control, table 44fdac617af3dd5d206d9bb71aeee6728abf3f48e367ce84531f70603bc61207
+    17 samples, in 0 of them every value is right, was read and has a source
+    3946731 values compared, 2 wrong
+    1747654 values of them told by a rule, not seen in a picture
+    2524 values unknown and not solved
+    0 values unknown and refused by the stricter form for boxes (--boxes), apart from the wrong ones
+    24243 values not compared, for a reason of the plan
+    94 values with no source and no reason of the plan
+    7 values of pictures that nobody has read; a value that several pictures show counts once here, and in to-read.tsv once for each picture
+    0 values of pictures that were read only once
+    0 errors in the samples or the table
+    0 samples where the decoder has notes
+  ok      third-set/control: no sample left out, no error in one, and in the other lists just what is known: script-and-reading-differ.tsv: 19
+    22481 expected values compared with the picture that shows the same field, in 242 fields
+  ok      third-set/control: the pictures show what the rules say, but for the known cases, for which no plan has a rule: 2 differ
+    no rule: APRS: APRS Map Icon: third-random-05, third-random-17
+  ok      third-set/control: not compared only for the four reasons, and only fields without a column in an export: reason 1: 203, reason 3: 3
+  ok      third-set/control: the report names its build, and the fields that count as checked are those with two values that are all right: 943 fields count as checked, 21 do not
+    no source: Digital Contact List 1: Call Alert: All Call, Ring: 1 values in 1 samples
+    no source: Digital Contact List 1: Call Type: All Call, and a line in front is missing: 3 values in 3 samples
+    no source: Digital Contact List 1: TG/DMR ID: All Call, and a line in front is missing: 3 values in 3 samples
+    no source: Zone: B Channel: the cell names a channel that is none of the members: 87 values in 17 samples
+    decoder and CPS differ: APRS: APRS Map Icon: another value, 2 values in 2 samples, for example third-random-05
+  ok      third-set/control: exit code and last line of the report say the same, and it is "passed" only without a difference and without a value that has no source: exit code 1
+
+  ok      third set, main: the table of its check, but for what was corrected since: Digital Contact List 1: TG/DMR ID without a source, whose window shows something else than the cell: 5; Hot Key: Digi Call Type without a source, whose window shows something else than the cell: 1; Zone: B Channel without a source, whose window shows something else than the cell: 228; boxes A Channel without a source, whose cell is empty: 2; of them with a picture: 1; the state of Roaming Zone names the place of the missing zone: 5; values of lines 4001 and 4002 that have a source by the rule for other channels: 3960
+  ok      third set, second: the table of its check, but for what was corrected since: Hot Key: Digi Call Type without a source, whose window shows something else than the cell: 1; Zone: B Channel without a source, whose window shows something else than the cell: 87; of them with a picture: 1; the state of Roaming Zone names the place of the missing zone: 3; values of lines 4001 and 4002 that have a source by the rule for other channels: 1530
+  ok      third set, control: the table of its check, but for what was corrected since: Hot Key: Digi Call Type without a source, whose window shows something else than the cell: 1; Zone: B Channel without a source, whose window shows something else than the cell: 87; of them with a picture: 1; the state of Roaming Zone names the place of the missing zone: 3; values of lines 4001 and 4002 that have a source by the rule for other channels: 1530
+
+== The open samples "asked4" ==
+They were asked for to see what windows show in cases for which no plan has a rule. Where a picture shows something else than a rule, the picture counts; these cases are listed below and were not made rules. Where the check does not pass here, the decoder and the CPS differ. That is listed, and neither counted as a failure of this test nor taken into the check.
+
+added-asked4/main, table b31a2b341ddd9324e469ef518a5f017e79c017667443259b57215deae378b114
+    109 samples, in 103 of them every value is right, was read and has a source
+    426703 values compared, 7 wrong
+    196482 values of them told by a rule, not seen in a picture
+    3594 values unknown and not solved
+    0 values unknown and refused by the stricter form for boxes (--boxes), apart from the wrong ones
+    17092 values not compared, for a reason of the plan
+    17 values with no source and no reason of the plan
+    1 values of pictures that nobody has read; a value that several pictures show counts once here, and in to-read.tsv once for each picture
+    0 errors in the samples or the table
+    0 samples where the decoder has notes
+  ok      added-asked4/main: no sample left out, no error in one, and in the other lists just what is known: troubles.tsv: 10, unread.tsv: 1
+    12391 expected values compared with the picture that shows the same field, in 315 fields
+  ok      added-asked4/main: the pictures show what the rules say, but for the known cases, for which no plan has a rule: 11 differ
+    no rule: AM Air: Frequency[MHz]: asked4-a14-i (3), asked4-a14-k (3)
+    no rule: APRS: APRS Map Icon: asked4-a15-a, asked4-a15-b, asked4-a15-e-2
+    no rule: APRS: APRS Symbol Table: asked4-a15-a, asked4-a15-b
+  ok      added-asked4/main: not compared only for the four reasons, and only fields without a column in an export: reason 1: 1499, reason 3: 101, reason 4: 4
+  ok      added-asked4/main: the report names its build, and the fields that count as checked are those with two values that are all right: 351 fields count as checked, 607 do not
+    no source: Contact/Talk Groups: TG/DMR ID: All Call, and the cell has another number than 16777215: 12 values in 12 samples
+    no source: ReceiveGroupCallList: members: the cell can be cut into names in more than one way, or not at all: 2 values in 1 samples
+    no source: Zone: B Channel: an empty cell: the first member, which has not the lowest number: 3 values in 2 samples
+    decoder and CPS differ: APRS: APRS Map Icon: another value, 3 values in 3 samples, for example asked4-a15-a
+    decoder and CPS differ: APRS: APRS Symbol Table: another value, 2 values in 2 samples, for example asked4-a15-a
+    decoder and CPS differ: ScanList: number of members: another number, 1 values in 1 samples, for example asked4-a9-e
+    decoder and CPS differ: Zone: number of members: another number, 1 values in 1 samples, for example asked4-a9-c
+  ok      added-asked4/main: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 1
+
+Read by eye: 781 values, in 548 fields.
+
+== The open samples "asked5" ==
+They were asked for to see what windows show in cases for which no plan has a rule. Where a picture shows something else than a rule, the picture counts; these cases are listed below and were not made rules. Their steps and the radius of GPS Roaming have a part of their own below. Where the check does not pass here, the decoder and the CPS differ. That is listed, and neither counted as a failure of this test nor taken into the check.
+
+added-asked5/main, table d7580b11acd89fd8baed3ec0290987fac1dffc10bca56d061f800cf41bbbf781
+    85 samples, in 85 of them every value is right, was read and has a source
+    345995 values compared, 0 wrong
+    137265 values of them told by a rule, not seen in a picture
+    3545 values unknown and not solved
+    0 values unknown and refused by the stricter form for boxes (--boxes), apart from the wrong ones
+    17234 values not compared, for a reason of the plan
+    447 values with no source and no reason of the plan
+    0 values of pictures that nobody has read; a value that several pictures show counts once here, and in to-read.tsv once for each picture
+    0 errors in the samples or the table
+    0 samples where the decoder has notes
+  ok      added-asked5/main: no sample left out, no error in one, nothing to look at, every picture read
+    26356 expected values compared with the picture that shows the same field, in 319 fields
+  ok      added-asked5/main: the pictures show what the rules say: 0 differ
+  ok      added-asked5/main: not compared only for the four reasons, and only fields without a column in an export: reason 1: 1483, reason 3: 59, reason 4: 20
+  ok      added-asked5/main: the report names its build, and the fields that count as checked are those with two values that are all right: 367 fields count as checked, 585 do not
+    no source: Channel: 2TONE Decode: Channel VFO A or B (line 4001 or 4002): its pictures in open samples do not show that the rule for other channels holds: 34 values in 17 samples
+    no source: Channel: 2TONE Decode: the list that the box shows a line of is not known: 257 values in 25 samples
+    no source: Contact/Talk Groups: TG/DMR ID: All Call, and the cell has another number than 16777215: 44 values in 26 samples
+    no source: Zone: B Channel: an empty cell: the first member, which has not the lowest number: 112 values in 17 samples
+  ok      added-asked5/main: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 0
+
+Read by eye: 781 values, in 548 fields.
+
+== The open samples "late" and "allcall": an All Call that shows as a group call ==
+They were asked for to see what windows show in cases for which no plan has a rule. Where a picture shows something else than a rule, the picture counts; these cases are listed below and were not made rules. The All Calls of all sets have a part of their own below. Where the check does not pass here, the decoder and the CPS differ. That is listed, and neither counted as a failure of this test nor taken into the check.
+
+added-late/main, table 363164f549aa5425d8570cd0b64676399994e5450661bb62f488f34e755416df
+    1 samples, in 1 of them every value is right, was read and has a source
+    17240 values compared, 0 wrong
+    7416 values of them told by a rule, not seen in a picture
+    169 values unknown and not solved
+    0 values unknown and refused by the stricter form for boxes (--boxes), apart from the wrong ones
+    1660 values not compared, for a reason of the plan
+    8 values with no source and no reason of the plan
+    0 values of pictures that nobody has read; a value that several pictures show counts once here, and in to-read.tsv once for each picture
+    0 errors in the samples or the table
+    0 samples where the decoder has notes
+  ok      added-late/main: no sample left out, no error in one, nothing to look at, every picture read
+    80 expected values compared with the picture that shows the same field, in 68 fields
+  ok      added-late/main: the pictures show what the rules say: 0 differ
+  ok      added-late/main: not compared only for the four reasons, and only fields without a column in an export: reason 1: 25
+  ok      added-late/main: the report names its build, and the fields that count as checked are those with two values that are all right: 249 fields count as checked, 697 do not
+    no source: Zone: B Channel: the cell names a channel that is none of the members: 8 values in 1 samples
+  ok      added-late/main: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 0
+
+added-late/second, table 7f4fd7d66d796df159fed89292c4265d7f29592f189e6610724ea7fd738349ab
+    1 samples, in 1 of them every value is right, was read and has a source
+    17240 values compared, 0 wrong
+    7416 values of them told by a rule, not seen in a picture
+    169 values unknown and not solved
+    0 values unknown and refused by the stricter form for boxes (--boxes), apart from the wrong ones
+    1660 values not compared, for a reason of the plan
+    8 values with no source and no reason of the plan
+    0 values of pictures that nobody has read; a value that several pictures show counts once here, and in to-read.tsv once for each picture
+    0 errors in the samples or the table
+    0 samples where the decoder has notes
+  ok      added-late/second: no sample left out, no error in one, nothing to look at, every picture read
+    80 expected values compared with the picture that shows the same field, in 68 fields
+  ok      added-late/second: the pictures show what the rules say: 0 differ
+  ok      added-late/second: not compared only for the four reasons, and only fields without a column in an export: reason 1: 25
+  ok      added-late/second: the report names its build, and the fields that count as checked are those with two values that are all right: 249 fields count as checked, 697 do not
+    no source: Zone: B Channel: the cell names a channel that is none of the members: 8 values in 1 samples
+  ok      added-late/second: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 0
+
+added-late/control, table 9f993c92fcb972ee9c8dc96058eccc3b4f6d692b9186309905f84e82336dbe7c
+    1 samples, in 1 of them every value is right, was read and has a source
+    17240 values compared, 0 wrong
+    7416 values of them told by a rule, not seen in a picture
+    169 values unknown and not solved
+    0 values unknown and refused by the stricter form for boxes (--boxes), apart from the wrong ones
+    1660 values not compared, for a reason of the plan
+    8 values with no source and no reason of the plan
+    0 values of pictures that nobody has read; a value that several pictures show counts once here, and in to-read.tsv once for each picture
+    0 errors in the samples or the table
+    0 samples where the decoder has notes
+  ok      added-late/control: no sample left out, no error in one, nothing to look at, every picture read
+    80 expected values compared with the picture that shows the same field, in 68 fields
+  ok      added-late/control: the pictures show what the rules say: 0 differ
+  ok      added-late/control: not compared only for the four reasons, and only fields without a column in an export: reason 1: 25
+  ok      added-late/control: the report names its build, and the fields that count as checked are those with two values that are all right: 249 fields count as checked, 697 do not
+    no source: Zone: B Channel: the cell names a channel that is none of the members: 8 values in 1 samples
+  ok      added-late/control: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 0
+
+added-allcall/main, table 1e618441c74988c0d4ba7ef2644045668d900719ec9ccd6efe8a4d264d589592
+    10 samples, in 10 of them every value is right, was read and has a source
+    30450 values compared, 0 wrong
+    15098 values of them told by a rule, not seen in a picture
+    280 values unknown and not solved
+    0 values unknown and refused by the stricter form for boxes (--boxes), apart from the wrong ones
+    610 values not compared, for a reason of the plan
+    0 values with no source and no reason of the plan
+    0 values of pictures that nobody has read; a value that several pictures show counts once here, and in to-read.tsv once for each picture
+    0 errors in the samples or the table
+    0 samples where the decoder has notes
+  ok      added-allcall/main: no sample left out, no error in one, nothing to look at, every picture read
+    286 expected values compared with the picture that shows the same field, in 13 fields
+  ok      added-allcall/main: the pictures show what the rules say: 0 differ
+  ok      added-allcall/main: not compared only for the four reasons, and only fields without a column in an export: reason 1: 122, reason 3: 10
+  ok      added-allcall/main: the report names its build, and the fields that count as checked are those with two values that are all right: 50 fields count as checked, 799 do not
+  ok      added-allcall/main: exit code and last line of the report say the same, and it is "passed" only without a difference: exit code 0
+
+Read by eye: 781 values, in 548 fields.
 
 == The rules for windows that were not opened again ==
     733 cases of rules in 570 fields
@@ -374,9 +730,9 @@ Each time the exit code has to be 1, and the altered value among those named as 
   ok      reference; the line of a member of a zone: 1 wrong
   ok      position; two members of a zone exchanged: 2 wrong
   ok      number of members; one member more in a zone: 1 wrong
-  ok      position; the last record of RadioIDList one line further down: 2 wrong
-  ok      position; two records of RadioIDList exchanged: 6 wrong
-  ok      number of records; RadioIDList with one record less: 2 wrong
+  ok      position; the last record of RadioIDList one line further down: 9 wrong
+  ok      position; two records of RadioIDList exchanged: 18 wrong
+  ok      number of records; RadioIDList with one record less: 9 wrong
   ok      number of records; RadioIDList with one record more: 2 wrong
   ok      number of records; 2Tone decode with one record less: 2 wrong
   ok      number of records; Friend List with one friend less: 2 wrong
@@ -385,7 +741,7 @@ Each time the exit code has to be 1, and the altered value among those named as 
 
 == The table of another sample ==
   ok      file of wanted-08-b, table of cell-friends-8: the file is not the one of the record
-  ok      the same, SHA-256 of the file not looked at: 1778 wrong
+  ok      the same, SHA-256 of the file not looked at: 1788 wrong
 
 == Damaged files (the table without the SHA-256 of the file, so that the decoder has to notice) ==
   ok      cut off in the middle: refused by the decoder
@@ -604,11 +960,28 @@ The second reading is made here from what the script reads, and then altered: on
   ok      the text for the second reader has every mark and every window that the form can have
   ok      a text that looks like a mark has a backslash in front, and is read as the text
 
+== Proposals that no plan has: off unless they are given ==
+  ok      the text for the readers has the mark, and says that it holds only if the form does
+  ok      a whole letter with a dot of its neighbour in the same outermost column: of 3442 pairs none looks like a part of a third letter, like another whole letter or like the same one alone, so the text can ask for it: [] []
+  ok      wanted-08-b-keys-0, line 24, Hot Key: Call Object, both sides: just one way is right, and 8 others are a difference: 1 ways; []
+  ok      the text for the readers has an example of it for the right side and one for the left
+  ok      9 places read by eye, by the new section: the same as the text
+  ok      a text whose last seen letter touches the edge: (edge) is right if it ends there and if it goes on; another last letter is a difference in both cases
+  ok      every text near an edge in the same samples: at least one way to write it down; other letters, more or fewer letters and another text are a difference; and without the proposal the mark is one: a letter more at the end: 1314, a letter more in front: 1314, another first letter: 1314, another last letter: 1314, another letter inside: 1314, another text: 1305, one letter less at the end: 437, one letter less inside: 1287, two letters less at the end: 1314, two letters less in front: 1314; []
+    86 ways with the mark on the right side, 80 on the left, 100 with (cut) on a side
+  ok      a table made with all three: the table names them, and a sample that none of them concerns has the same values
+  ok      the check refuses it: exit code 2, nothing decoded
+  ok      told so, it goes on, and the report says it at the beginning, with a number for each, and in its last line
+  ok      another word is refused
+  ok      the form says that the mark holds, and only then
+  ok      APRS Map Icon with nothing but _ in the export: without the word the picture alone counts, an empty box; with it the value of the export, listed as one that rests on the proposal; no other value changes
+  ok      a group whose only member is gone: without the word nothing tells which member it has; with it one that is missing; nothing else changes
+
 == Talk Around(Simplex), by the table of the third plan ==
-  ok      added-tick-main: every box is expected as that table says, and those without a picture are listed as told by this rule; for Channel VFO A and B nothing is: VFO A/B: 50, seen Off/Off: 23, seen Off/On: 7, seen On/Off: 198, seen On/On: 14, told Off/Off: 297, told Off/On: 284, told On/Off: 404, told On/On: 380
-  ok      added-tick-second: every box is expected as that table says, and those without a picture are listed as told by this rule; for Channel VFO A and B nothing is: VFO A/B: 42, seen Off/Off: 23, seen Off/On: 7, seen On/Off: 123, seen On/On: 13, told Off/Off: 297, told Off/On: 284, told On/Off: 397, told On/On: 380
-  ok      added-tick-control: every box is expected as that table says, and those without a picture are listed as told by this rule; for Channel VFO A and B nothing is: VFO A/B: 42, seen Off/Off: 23, seen Off/On: 7, seen On/Off: 123, seen On/On: 13, told Off/Off: 297, told Off/On: 284, told On/Off: 397, told On/On: 380
-  ok      added-wanted3-main: every box is expected as that table says, and those without a picture are listed as told by this rule; for Channel VFO A and B nothing is: VFO A/B: 62, seen Off/Off: 557, seen Off/On: 395, seen On/Off: 81, seen On/On: 87, told Off/Off: 6
+  ok      added-tick-main: every box is expected as that table says, and those without a picture are listed as told by this rule, lines 4001 and 4002 by themselves: VFO Off/Off: 50, seen Off/Off: 23, seen Off/On: 7, seen On/Off: 198, seen On/On: 14, told Off/Off: 297, told Off/On: 284, told On/Off: 404, told On/On: 380
+  ok      added-tick-second: every box is expected as that table says, and those without a picture are listed as told by this rule, lines 4001 and 4002 by themselves: VFO Off/Off: 42, seen Off/Off: 23, seen Off/On: 7, seen On/Off: 123, seen On/On: 13, told Off/Off: 297, told Off/On: 284, told On/Off: 397, told On/On: 380
+  ok      added-tick-control: every box is expected as that table says, and those without a picture are listed as told by this rule, lines 4001 and 4002 by themselves: VFO Off/Off: 42, seen Off/Off: 23, seen Off/On: 7, seen On/Off: 123, seen On/On: 13, told Off/Off: 297, told Off/On: 284, told On/Off: 397, told On/On: 380
+  ok      added-wanted3-main: every box is expected as that table says, and those without a picture are listed as told by this rule, lines 4001 and 4002 by themselves: VFO Off/Off: 62, seen Off/Off: 557, seen Off/On: 395, seen On/Off: 81, seen On/On: 87, told Off/Off: 6
   ok      all four pairs of cells have pictures
 
 == Records that were copied and inserted ==
@@ -617,6 +990,7 @@ The second reading is made here from what the script reads, and then altered: on
   ok      one of them was opened again, wanted-08-e, line 2: its button is empty in the picture
   Channels that lost their contact because another one was inserted in front of it are in the rehearsal, see there.
   ok      the button beside Contact in the window shows what the export has, or nothing: 667 pictures of the main build
+    decoder and CPS differ: Channel: Custom Scrambler: unknown, but the layout does not name it, or nothing shows that its condition is met
 
 == One bad sample among good ones ==
   ok      three samples and a decoder without a mistake: passed
@@ -637,15 +1011,15 @@ The second reading is made here from what the script reads, and then altered: on
   ok      a table that does not say how often its pictures were read is refused
   ok      a value of the window of a Channel VFO does not help a field to its two different values
   ok      the record of one is no JSON: the table is made with the two others, exit code 3
-  ok      and the check with that table: not passed, two of three samples without an error
+  ok      and the check with that table: not passed, two of three samples right
   ok      a process of the table ends in the middle of its work: only that sample is without a result
   ok      a process of the check ends in the middle of its work: only that sample is without a result
 
 == Long lists ==
 The decoder of the bundle does not know all of them. So the answer without a mistake, made from the table, is given for each file; the check gets it as it gets every other one.
   ok      added-long-main: 15 long lists, every line and every cell of the export is in the table: lines without a contact in long-070013-edited
-  ok      added-long-main: the check passes with the right answers, 46070743 values compared, 0 wrong
-    331 seconds; the largest process of this test so far had 888 MB, so the check and the decoder have less than 1976 MB together
+  ok      added-long-main: the check passes with the right answers, 46070720 values compared, 0 wrong
+    444 seconds; the largest process of this test so far had 897 MB, so the check and the decoder have less than 1995 MB together
   ok      less than 6 GB
   ok      one digit of one DMR ID changed in the last thousand lines of a long list (long-070013-edited): not passed, and that line is named: exit code 1, 2 wrong values
   ok      one digit of one DMR ID changed in the last thousand lines of a long list (long-100003-filled): not passed, and that line is named: exit code 1, 2 wrong values
@@ -654,8 +1028,8 @@ The decoder of the bundle does not know all of them. So the answer without a mis
   ok      the last line of a long list missing (long-070013-edited): not passed: 2 wrong values
   ok      two lines in the middle exchanged (long-070013-edited): not passed: 32 wrong values
   ok      added-wanted3-main: 3 long lists, every line and every cell of the export is in the table: lines without a contact in wanted3-01-c
-  ok      added-wanted3-main: the check passes with the right answers, 18194497 values compared, 0 wrong
-    126 seconds; the largest process of this test so far had 913 MB, so the check and the decoder have less than 2027 MB together
+  ok      added-wanted3-main: the check passes with the right answers, 18194495 values compared, 0 wrong
+    136 seconds; the largest process of this test so far had 923 MB, so the check and the decoder have less than 2046 MB together
   ok      less than 6 GB
   ok      friends in far lines of long lists, read from their pictures: 25 friends in 3 samples, up to line 500000
   ok      one box of Talk Around(Simplex) turned over in a channel with Reverse On (wanted3-02-ad12-both, line 1): not passed, and that box is named: exit code 1, before 0
@@ -701,7 +1075,7 @@ The decoder of the bundle does not know all of them. So the answer without a mis
   ok      15 others, each with something more, less or else: not met
 
 == The windows of Channel VFO A and B ==
-No open sample has a picture of one. These are pictures of other channels of a sample of the rehearsal, with the name in the title, put together from letters of other titles.
+These are pictures of other channels of a sample of the rehearsal, with the name in the title, put together from letters of other titles.
   ok      in all pictures of channels of the rehearsal the title has no name, but a number: 131 pictures
   ok      each drawing of a letter has the shape of that letter, and of no other: 26 drawings []
   ok      each drawing of the letters fits those of the same letter from other places: V 0.48, F 0.26, O 0.28, A 0.31, B 0.17
@@ -716,10 +1090,12 @@ No open sample has a picture of one. These are pictures of other channels of a s
   ok      it gives another tick for line 4002: the same
   ok      it says "unknown" for a field of line 3: wrong, since the condition is not met there
   ok      another cell of the export in line 4001: wrong, with and without a picture
-  ok      the layout names the condition for every field of the two windows, and for no other: 58 fields
+  ok      the layout names a condition for each of the two lines in 19 fields of their windows, and in no other field: none for AES Digital Encryption, APRS RX, APRS Report Type, ARC4 Encryption Code, Analog APRS PTT Mode, Analog APRS Report Freq, Auto Scan, BT Hands Free, Busy Lock/TX Permit, CTCSS/DCS Decode, CTCSS/DCS Encode, Call Confirmation, Channel Type, Compander, Correct Frequency[Hz], Custom CTCSS, DataACK Disable, Decode Tone, Digital APRS PTT Mode, Digital APRS Report Channel, Encode Tone, Exclude Channel From Roaming, Extend Encryption Type, Multiple key, PTT ID, PTT Prohibit, Random key, Ranging, Receive Frequency, Reverse, SMS Confirmation, SMS Forbid, Scrambler Set, Send Talker Alias, Slot, TDMA Adaptive, Transmit Frequency, Transmit Power, Work Alone
+  ok      "unknown" in every field of the two windows, with the layout as it is: refused where the export has the value that the condition excepts, and nowhere else than there: 116 refused, 0 accepted
   ok      "unknown" with a layout that does not name the condition: every such value is wrong
   ok      without a picture of them: "unknown" passes
-  ok      without a picture of them, and the decoder gives values: not wrong, but without a source, and not passed
+  ok      without a picture of them, and the decoder gives values: not wrong, and passed only if their pictures prove the rule for every field: not proved: none
+  ok      with a file of the rules in which no picture shows two of the fields: these have no source, so it is not passed; "unknown" passes: Reverse, Work Alone
   ok      the picture of line 4001 has VFO B in its title: an error of the sample, exit code 3: [('rehearsal3-random-02', 'rehearsal3-random-02-first-151', 'the title has VFO B, and the record says line 4001')]
   ok      then the check does not pass, also with "unknown"
   ok      the two names exchanged, in the pictures and in the record: errors
@@ -728,6 +1104,111 @@ No open sample has a picture of one. These are pictures of other channels of a s
   ok      the picture of line 4001 has a number in its title: an error
   ok      the name in the picture is not clear: an error
   ok      the picture of another channel has the name of a VFO: an error
+
+== Lines 4001 and 4002: the fields for which their pictures show that the rule of the other channels holds ==
+Pictures of open samples only. A field needs two different values of its own, and no picture against the rule. Without that its value has no source.
+  ok      the file of the rules has for every field the pictures that these tables have, and none is against the rule
+  ok      the rule is used for 45 fields, each with two different values at least; not for the others: not for none
+    Channel: Channel Name: 2 values in 35 pictures
+    Channel: Receive Frequency: 28 values in 35 pictures
+    Channel: Transmit Frequency: 28 values in 35 pictures
+    Channel: Channel Type: 4 values in 35 pictures
+    Channel: Transmit Power: 4 values in 35 pictures
+    Channel: Band Width: 2 values in 35 pictures
+    Channel: Decode Tone: 9 values in 35 pictures
+    Channel: Encode Tone: 9 values in 35 pictures
+    Channel: Radio ID: 24 values in 35 pictures
+    Channel: Busy Lock/TX Permit: 7 values in 35 pictures
+    Channel: Squelch Mode: 5 values in 35 pictures
+    Channel: Optional Signal: 4 values in 35 pictures
+    Channel: DTMF ID: 4 values in 35 pictures
+    Channel: 2Tone ID: 6 values in 35 pictures
+    Channel: 5Tone ID: 7 values in 35 pictures
+    Channel: PTT ID: 4 values in 35 pictures
+    Channel: Color Code: 11 values in 35 pictures
+    Channel: Scan List: 13 values in 35 pictures
+    Channel: Receive Group List: 9 values in 35 pictures
+    Channel: Custom CTCSS: 9 values in 35 pictures
+    Channel: 2TONE Decode: 3 values in 17 pictures
+    Channel: Analog APRS PTT Mode: 3 values in 35 pictures
+    Channel: Digital APRS PTT Mode: 2 values in 35 pictures
+    Channel: APRS Report Type: 3 values in 35 pictures
+    Channel: Digital APRS Report Channel: 5 values in 35 pictures
+    Channel: Correct Frequency[Hz]: 11 values in 35 pictures
+    Channel: R5toneBot: 7 values in 35 pictures
+    Channel: R5ToneEot: 7 values in 35 pictures
+    Channel: PTT Prohibit: 2 values in 35 pictures
+    Channel: Reverse: 2 values in 35 pictures
+    Channel: TDMA Adaptive: 2 values in 35 pictures
+    Channel: Call Confirmation: 2 values in 35 pictures
+    Channel: Talk Around(Simplex): 2 values in 35 pictures
+    Channel: Work Alone: 2 values in 35 pictures
+    Channel: Ranging: 2 values in 35 pictures
+    Channel: APRS RX: 2 values in 35 pictures
+    Channel: SMS Confirmation: 2 values in 35 pictures
+    Channel: DataACK Disable: 2 values in 35 pictures
+    Channel: Auto Scan: 2 values in 35 pictures
+    Channel: Send Talker Alias: 2 values in 35 pictures
+    Channel: CTCSS/DCS Decode: 3 values in 35 pictures
+    Channel: CTCSS/DCS Encode: 3 values in 35 pictures
+    Channel: Slot: 2 values in 35 pictures
+    Channel: Exclude Channel From Roaming: 2 values in 35 pictures
+    Channel: DMR MODE: 4 values in 35 pictures
+    The pictures: asked4-a1-a-first-001, asked4-a1-a-first-002, asked4-a1-b-first-001, asked4-a1-b-first-002, asked4-a1-c-first-001, asked4-a1-c-first-002, asked4-a1-d-first-001, asked4-a1-d-first-002, asked5-3-a-first-001, asked5-3-a-first-002, asked5-3-b-first-001, asked5-3-b-first-002, asked5-3-c-first-001, asked5-3-c-first-002, asked5-3-d-first-001, asked5-3-d-first-002, asked5-3-e-first-001, asked5-3-e-first-002, asked5-3-f-first-001, asked5-3-f-first-002, asked5-3-g-first-001, asked5-3-g-first-002, asked5-3-h-first-001, asked5-3-h-first-002, asked5-3-i-first-001, asked5-3-i-first-002, asked5-vfo-a-first-001, asked5-vfo-a-first-002, asked5-vfo-b-first-001, asked5-vfo-b-first-002, third-edited-04-first-043, third-edited-06-first-043, third-long-03-first-021, third-random-09-first-131, third-random-24-first-134
+  ok      a picture of line 4001 shows another Work Alone than the export says: it is listed as against the rule, and nothing else is: asked4-a1-b-first-001
+  ok      with this picture the count above fails, and names the field and the picture: Channel: Work Alone: not what the pictures show, asked4-a1-b-first-001 is against the rule
+  ok      made anew with this picture, the file of the rules no longer has a rule for that field, and for all others as before
+  ok      nine pictures that all show one value: no rule
+
+== What the samples "asked5" show: new steps, the radius in metres or feet, and cells that the window does not show ==
+The window shows metres with Inch System until a tab of Optional Setting is opened, and feet from then on. The record has the order of the windows.
+  ok      both samples that show the radius in both units: no error, the value is the one in feet, and it is the cell divided by 0.3048
+  ok      a sample in which no tab of Optional Setting was opened: the value is that of the cell, and the table names the lines as seen in metres: 32 lines
+  ok      no other sample has such lines but asked5-10-4b
+  ok      the sample as it is: nothing differs: 0
+  ok      feet in the window that was opened before Optional Setting: listed as not what the cell has
+  ok      metres in a window that was opened after it: an error, since the later picture of the same box has feet: 3
+  ok      a record that does not say where the CPS was started once more: an error
+  ok      a step "once-more-x", which no open sample has: an error
+  ok      a step "lines-x", which no open sample has: an error
+Cells that the window does not show. No older plan has a rule for these cases, so a window that was not opened has no source:
+    Channel: Radio ID: an empty cell, though the list has radio IDs: 17 lines in 6 samples
+    Contact/Talk Groups: TG/DMR ID: All Call, and the cell has another number than 16777215: 18 lines in 2 samples
+    Digital Contact List 1: TG/DMR ID: All Call, and the cell has another number than 16777215: 10 lines in 3 samples
+    Hot Key: Digi Call Type: Call Object is empty, or a contact of another type than the cell: 65 lines in 10 samples
+  ok      each case is seen in two samples at least, never does the window show the cell, and none has a value by a rule
+  ok      the window shows 16777215 for every All Call among them, and the first radio ID for every empty cell
+  ok      a list that was imported again with other lines: none of its lines is said to have named a record that is gone: 27 samples
+
+== All Calls in the two lists of contacts: what every picture of them shows, in all sets ==
+The description in the notes about the samples: an All Call shows as Group Call, with the number of the export or nothing for 16777215, if Contact/Talk Groups has an All Call
+with 16777215 on a line with another number. Otherwise it shows as All Call with 16777215. No plan has it as a rule, so a window that was not opened has no source then.
+    16777215 not in Contact/Talk Groups, not opened, by the description All Call: 104 All Calls
+    16777215 not in Contact/Talk Groups, opened, by the description All Call: 98 All Calls
+    16777215 on the line with the same number, and there only, not opened, by the description All Call: 4937 All Calls
+    16777215 on the line with the same number, and there only, opened, by the description All Call: 159 All Calls
+    16777215 only on a line of Contact/Talk Groups with another number, not opened, by the description Group Call: 4 All Calls
+    16777215 only on a line of Contact/Talk Groups with another number, opened, by the description Group Call: 15 All Calls
+  ok      no picture speaks against the description: 272 contacts in windows that were opened again
+  ok      a group call is shown in 5 samples, and only where the description says so: allcall-g 1, allcall-i 2, allcall-j 6, edited-02 1, late-edited-02 1
+  ok      where the description has Group Call, no value rests on a rule: the picture, or no source
+  ok      APRS Map Icon and APRS Symbol Table: no source in just the windows that nobody opened: {'added-tick-main': ['tick-01-a-ok', 'tick-01-a-ok-after-1', 'tick-01-a-ok-at-once'], 'added-tick-second': ['tick-01-a-ok', 'tick-01-a-ok-after-1', 'tick-01-a-ok-at-once'], 'added-tick-control': ['tick-01-a-ok', 'tick-01-a-ok-after-1', 'tick-01-a-ok-at-once']}
+  ok      _ is expected only where a window was opened and its record names the text that was copied from the box: {'main': ['wanted-08-a'], 'added-tick-main': ['tick-01-a'], 'added-tick-second': ['tick-01-a'], 'added-tick-control': ['tick-01-a'], 'first-set-main': ['edited-10', 'random-04', 'random-07', 'random-13'], 'first-set-second': ['edited-10', 'random-07'], 'first-set-control': ['edited-10', 'random-07'], 'second-set-main': ['fresh-random-12']}
+The situations, one by one, with exports that no sample has:
+  ok      the same line of Contact/Talk Groups has it: the rule holds
+  ok      another line has it: no source
+  ok      another line has it, and the cell another number: no source
+  ok      another line of the same list has it: no source
+  ok      the All Call that has it itself: the rule holds
+  ok      no line has it: the rule holds
+  ok      a group call on another line has it: no source
+  ok      two lines have it: no source
+  ok      only another line of Digital Contact List has it: no source
+  ok      no export of Contact/Talk Groups: no source
+With altered pictures and exports:
+  ok      a picture that showed All Call in line 3 of late-edited-02 would be found as one against the description
+  ok      edited-01, line 40 of Contact/Talk Groups, whose window was not opened: no source
+  ok      the same with an export in which no line has 16777215: All Call by the rule, and for the number no source, as before: 0
 
 == MEM Zone(B) without a zone on line 1 ==
   ok      "unknown" is accepted for a chosen zone that is missing between two others or behind the last, and in no other case
@@ -740,15 +1221,40 @@ No open sample has a picture of one. These are pictures of other channels of a s
   ok      zonebox-2, with the second zone expected in MEM Zone(B): that box is wrong, and nothing else
   ok      zonebox-2, and the decoder says "unknown" there: wrong
 
+== The stricter form for boxes whose chosen line is gone (--boxes) ==
+  ok      14 boxes and 8 kinds of cells are concerned
+  ok      nobody opened the window: nothing shows what the box names: accepted without the word, refused and listed apart with it, in each of the 12 boxes without a column
+  ok      a reason of the plan and no picture: accepted without the word, refused and listed apart with it, in each of the 12 boxes without a column
+  ok      only a rule tells what the box shows: accepted without the word, refused and listed apart with it, in each of the 12 boxes without a column
+  ok      the picture shows an empty box: accepted without the word, accepted with it, in each of the 12 boxes without a column
+  ok      the picture shows a line that is there: accepted without the word, refused and listed apart with it, in each of the 12 boxes without a column
+  ok      the picture shows a choice that is no line: accepted without the word, refused and listed apart with it, in each of the 12 boxes without a column
+  ok      a box with a column, and the cell is empty: accepted
+  ok      a box with a column, and the cell has `None`: refused with the word
+  ok      a box with a column, and the cell has a name: refused with the word
+  ok      the cell has a name, and that channel is there and is no member, so the cell shows what is named: accepted
+  ok      the cell has a name, and the line that was named is gone: refused with the word
+  ok      the cell has a name, and nothing is known about it: refused with the word
+  ok      an empty box, and the record does not show that the line is gone: wrong with the word too
+  ok      a box that is not one of them (APRS: Report Channel 1): as without the word
+  ok      asked4-a7-a: refused by the word alone: nothing; nothing else changes, and both numbers are in the report: 0 refused, 1 expected with the format of 2026-12-31
+  ok      asked4-a7-c: refused by the word alone: nothing; nothing else changes, and both numbers are in the report: 0 refused, 0 expected with the format of 2026-12-31
+  ok      asked4-a6-b: refused by the word alone: nothing; nothing else changes, and both numbers are in the report: 0 refused, 2 expected with the format of 2026-12-31
+  ok      asked4-a7-l: refused by the word alone: nothing; nothing else changes, and both numbers are in the report: 0 refused, 2 expected with the format of 2026-12-31
+  ok      asked4-a1-b: refused by the word alone: nothing; nothing else changes, and both numbers are in the report: 0 refused, 0 expected with the format of 2026-12-31
+  ok      ScanList, line 1, columns 10, 11, 12, a cell that names something else: "unknown" is wrong without the word and with it, by the words of this layout: 3 refused
+  ok      Channel, line 3, column 23, a cell that names something else: "unknown" is accepted without the word, and refused with it: 1 refused
+  ok      RoamingZone, line 8, column 2, a cell that names something else: "unknown" is accepted without the word, and refused with it: 1 refused
+  ok      Zone, line 21, columns 8, 9, 10, an empty cell, the line was between two others: "unknown" is wrong without the word and with it, by the words of this layout: 3 refused
+
 == The rehearsal of the third set ==
 With the answer that has no mistake, made from the table:
   ok      no value is wrong, but it is not passed: some values have no source and none of the four reasons
-  ok      these are the lines of 2Tone, Decode that were set and that no first picture shows, and every All Call behind a missing line without a picture; nothing else: 0 lines in 0 samples, and 1 contact
-  ok      rehearsal3-edited-01, in which every value has a source or one of the four reasons: passed
-  ok      rehearsal3-edited-02, in which every value has a source or one of the four reasons: passed
-  ok      rehearsal3-long-01, in which every value has a source or one of the four reasons: passed
-  ok      rehearsal3-random-01, in which every value has a source or one of the four reasons: passed
-  ok      rehearsal3-random-02, in which every value has a source or one of the four reasons: passed
+  ok      these are the lines of 2Tone, Decode that were set and that no first picture shows, and without a picture every All Call behind a missing line or with another number in its cell, and the B Channel of every zone that is none of its members; nothing else: 0 lines in 0 samples, 1 and 1 contacts, and 34 zones
+  ok      rehearsal3-edited-01, as if these zones had been opened: every value has a source or one of the four reasons, and it is passed
+  ok      rehearsal3-edited-02, as if these zones had been opened: every value has a source or one of the four reasons, and it is passed
+  ok      rehearsal3-random-01, as if these zones had been opened: every value has a source or one of the four reasons, and it is passed
+  ok      rehearsal3-random-02, as if these zones had been opened: every value has a source or one of the four reasons, and it is passed
   The three tables that the third plan adds, from the rehearsal:
   ok      one box of Talk Around(Simplex) turned over in a channel with Reverse On (rehearsal3-edited-01, line 1071): not passed, and that box is named: exit code 1, before 0
   ok      one box of Talk Around(Simplex) turned over in a channel with Reverse Off (rehearsal3-edited-01, line 3122): not passed, and that box is named: exit code 1, before 0
@@ -764,10 +1270,10 @@ With the answer that has no mistake, made from the table:
   ok      channels that lost their contact through an inserted one: expected without it, as the export has them: 204 channels, 38 of them opened again
   ok      one of them with a contact (rehearsal3-edited-01, line 2): not passed, and that cell is named
   ok      the lines of a list with gaps numbered without gaps (rehearsal3-edited-01): not passed
-  ok      rehearsal3-random-02, with 0 values that are known to differ set to what the decoder says: nothing is wrong any more, and it passes: 0 fields
+  ok      rehearsal3-random-02, with 5 values that are known to differ set to what the decoder says: nothing is wrong any more, and it passes: 0 fields
   ok      one value of that table altered, 25 kinds: each time the altered value is among those named as wrong
   ok      the table of another sample: not passed: the file is not the one of the record
-  ok      the same, SHA-256 of the file not looked at: 3313 wrong
+  ok      the same, SHA-256 of the file not looked at: 3318 wrong
   ok      a damaged file, cut off in the middle: not passed
   ok      a damaged file, cut off by one byte: not passed
   ok      a damaged file, empty: not passed
@@ -776,24 +1282,34 @@ With the answer that has no mistake, made from the table:
   ok      the 43 decoders that do something wrong, with this sample: not passed, and what is wrong is named
 
 == Conditions for "unknown" that need more than the cells of one line ==
-  ok      two factors give another number of feet for 88 numbers of metres up to 30000, and of metres for 189 numbers of feet up to 9999, as the layout says
+  ok      two factors give another number of feet for 88 numbers of metres up to 30000, as the layout says
   ok      the feet that were typed are known only if they were typed as feet: [123, None, 1000, None, None]
-  ok      "unknown" for Call Type of an All Call behind a missing line (edited-02): accepted: exit code 0
-  ok      "unknown" for its TG/DMR ID (edited-02): accepted: exit code 0
+The layout has words for: metres or feet
+  ok      "unknown" for Call Type of an All Call behind a missing line (edited-02): a wrong value: exit code 1
+  ok      "unknown" for its TG/DMR ID (edited-02): a wrong value: exit code 1
   ok      "unknown" for Call Type of an All Call, no line missing in front (random-05): a wrong value: exit code 1
+  ok      "unknown" for Call Type of an All Call, and Contact/Talk Groups has one with 16777215 on another line (edited-02): a wrong value: exit code 1
+  ok      "unknown" for Call Type of an All Call, and Contact/Talk Groups has two with 16777215 (edited-02): accepted: exit code 1
+  ok      "unknown" for Call Type of an All Call, and Contact/Talk Groups has a group call with 16777215 besides (edited-02): accepted: exit code 1
+  ok      "unknown" for Call Type of an All Call, and Contact/Talk Groups has nobody with 16777215, and no other digital contact has it (edited-02): a wrong value: exit code 1
+  ok      "unknown" for TG/DMR ID of an All Call, and Contact/Talk Groups has one with 16777215 on another line (edited-02): a wrong value: exit code 1
+  ok      "unknown" for TG/DMR ID of an All Call, and Contact/Talk Groups has two with 16777215 (edited-02): accepted: exit code 1
+  ok      "unknown" for TG/DMR ID of an All Call, and Contact/Talk Groups has a group call with 16777215 besides (edited-02): accepted: exit code 1
+  ok      "unknown" for TG/DMR ID of an All Call, and Contact/Talk Groups has nobody with 16777215, and no other digital contact has it (edited-02): a wrong value: exit code 1
   ok      "unknown" for its TG/DMR ID, no line missing in front (random-05): a wrong value: exit code 1
   ok      "unknown" for Call Type of another contact behind the missing line (edited-02): a wrong value: exit code 1
-  ok      "unknown" for Radius in feet, the factors give two numbers (random-15): accepted: exit code 0
-  ok      "unknown" for Radius in feet, they give the same number (random-15): a wrong value: exit code 1
+  ok      "unknown" for Radius in feet, the factors give two numbers (random-15): accepted: exit code 1
+  ok      "unknown" for Radius in feet, they give the same number (random-15): accepted: exit code 1
   ok      "unknown" for Radius in metres (random-15): a wrong value: exit code 1
-  ok      "unknown" for Radius, and the unit is not known (random-15): a wrong value: exit code 1
+  ok      "unknown" for Radius, and no picture and no step has the unit (random-15): a wrong value: exit code 1
+  ok      "unknown" for Radius, no picture of the unit, and a step that confirmed Inch System (random-15): accepted: exit code 1
   ok      "unknown" for altitude in metres, typed in metres (random-15): a wrong value: exit code 1
-  ok      "unknown" for altitude in metres, 625 feet typed before (random-15): accepted: exit code 0
-  ok      "unknown" for altitude in metres, 812 feet typed before (random-15): accepted: exit code 0
+  ok      "unknown" for altitude in metres, 625 feet typed before: what was typed does not prove what the file has (random-15): a wrong value: exit code 1
+  ok      "unknown" for altitude in metres, 812 feet typed before: the same (random-15): a wrong value: exit code 1
   ok      "unknown" for altitude in metres, 1000 feet typed before (random-15): a wrong value: exit code 1
   ok      "unknown" for altitude in feet, 625 typed (random-15): a wrong value: exit code 1
   ok      "unknown" for frequency of an AM Air line, four decimals in the window (random-15): a wrong value: exit code 1
-  ok      "unknown" for the same, a fifth decimal in the window (random-15): accepted: exit code 1
+  ok      "unknown" for the same, a fifth decimal in the window (random-15): a wrong value: exit code 1
 
 == Files and folders that are not as they should be ==
   ok      the check of this one sample, strict: it ends, and has a report: 0 wrong values
@@ -816,6 +1332,7 @@ With the answer that has no mistake, made from the table:
   ok      a sample whose name begins with "fresh-": the same table
   ok      folders of the baselines and hidden ones, and a file, beside the exports of the sample: the same table
   ok      another number of samples than --count: exit code 2
+  ok      an argument that is given twice: exit code 2
   ok      a reading of a picture of the same name in another build: it is not used, and that is listed
   ok      a reading that nobody needs, a line with headings, a name with .png: they stop nothing: 1 not used
   ok      no export of 2ToneEncode: the table is made, and the check ends with "not passed" without another wrong value: 0 values for people, 1 errors of the sample
@@ -845,9 +1362,9 @@ With the answer that has no mistake, made from the table:
   ok      no export of any list: the table is made, and the check ends with "not passed" without another wrong value: 42 values for people, 24 errors of the sample
   ok      the export of Zone is cut off: the table is made, and the check ends with "not passed" without another wrong value: 2 values for people, 2 errors of the sample
   ok      the file of the export of Zone is empty: the table is made, and the check ends with "not passed" without another wrong value: 2 values for people, 2 errors of the sample
-  ok      no line in the exports of Zone, DTMFEncode and RoamingChannel: the table is made, and the check ends with "not passed": 159 more wrong values, as Other: Priority Zone A; 2 values for people, 0 errors of the sample
+  ok      no line in the exports of Zone, DTMFEncode and RoamingChannel: the table is made, and the check ends with "not passed": 161 more wrong values, as Other: Priority Zone A; 2 values for people, 0 errors of the sample
   ok      no line in any export: the table is made, and the check ends with "not passed": 499 more wrong values, as AM/FM: AM Work Channel; 42 values for people, 0 errors of the sample
-  ok      windows were opened whose lines are gone: the table is made, and the check ends with "not passed": 20 more wrong values, as APRS: Report Channel 8; 0 values for people, 0 errors of the sample
+  ok      windows were opened whose lines are gone: the table is made, and the check ends with "not passed": 27 more wrong values, as APRS: Report Channel 8; 0 values for people, 0 errors of the sample
   ok      the record has no texts, no "same" and no "other": the table is made, and the check ends as with the texts without another wrong value: 0 values for people, 0 errors of the sample
   ok      the record names a window that no open sample has: the table is made, and the check ends with "not passed" without another wrong value: 0 values for people, 1 errors of the sample
   ok      the record names no window that was opened again: the table is made, and the check ends with "not passed" without another wrong value: 0 values for people, 13 errors of the sample
@@ -857,20 +1374,50 @@ With the answer that has no mistake, made from the table:
   ok      60 of them: none stops the script
 
 == Conditions for "unknown" that the export has to show ==
-  ok      73 lines that meet a condition are accepted, and none with one of its cells changed
-  ok      every condition of this kind in the layout is reached (14)
+  ok      59 lines that meet a condition are accepted, and none with one of its cells changed
+  settings for which this layout names no condition any more: Channel: Color Code, 0 and 0 and Off; Channel: Color Code, 2 and 0 and Off; Channel: Color Code, 4 and 0 and Off; Channel: Color Code, 5 and 0 and Off; Channel: Color Code, 7 and 0 and Off; Channel: Color Code, 8 and 0 and Off; Channel: Color Code, 10 and 0 and Off; Channel: Color Code, 12 and 0 and Off; Channel: Color Code, 13 and 0 and Off; Channel: Color Code, 15 and 0 and Off; Channel: Talk Around(Simplex), D+A TX D and 0 and Off; Contact/Talk Groups: Call Alert, Group Call and Ring; Contact/Talk Groups: Call Alert, All Call and Online Alert; Digital Contact List 1: Call Alert, All Call and Ring; Hot Key: Digi Call Type, Off and Person Call; Hot Key: Digi Call Type, Off and All Call
+  ok      every condition of this kind in the layout is reached (11)
   ok      an ordinary line meets none
   ok      settings that pictures have together meet none: []
 
 == Every condition of the layout by itself ==
   ok      every condition of the layout is one that the check knows
-  ok      97 conditions are accepted with what shows them, and refused without a part of it
-  ok      Channel: AES Digital Encryption: "unknown" is accepted if the picture shows a line without a number, and not otherwise
-  ok      Channel: ARC4 Encryption Code: "unknown" is accepted if the picture shows a line without a number, and not otherwise
-  ok      5 conditions of single boxes: the same
+  ok      35 other wordings put into the layout: the report names each of them, with its field, as one that the check does not know, and no other
+    What the report says about the layout as it is:
+    140 that an export, the record or a picture can show; accepted only in a sample where it does
+    441 that only the file could show, and so never accepted
+    14 that this script knows and has no way to prove, and so never accepts
+        APRS: Aprs Alt Data: if n122 + 381 is 1 (APRS: Aprs Alt Data unit) and the number in n122 + 367, 2 bytes gives different whole numbers times 0.304799990 and times 0.304803706, both rounded, or exactly a half: 189 of the numbers up to 9999. With exactly a half: 625, 1875, 3125, 4375, 5625, 6875, 8125, 9375; the smallest of the others is 812. The samples leave open how a half is rounded and with how many decimals the CPS has the factor
+        Power-on: Startup Channel A: if the box with the zone names a line that is missing in front of the first one, and this box a member: no picture shows it
+        Power-on: Startup Channel B: if the box with the zone names a line that is missing in front of the first one, and this box a member: no picture shows it
+        Channel: AES Digital Encryption: if it names a line of table AES Encryption Code that has no number, unless this line is in front of all lines with a number and its "Encryption Key" is still there or this line is behind all lines with a number and its "Encryption Key" is still there or this line is between two lines with a number and its "Encryption Key" is still there or this line is in a table in which no line has a number and its "Encryption Key" is still there
+        Channel: ARC4 Encryption Code: if it names a line of table ARC4 Encryption Code that has no number, unless this line is in front of all lines with a number and its "Encryption ID" is empty or this line is behind all lines with a number and its "Encryption ID" is empty or this line is between two lines with a number and its "Encryption ID" is empty or this line is in a table in which no line has a number and its "Encryption ID" is empty
+        Zone, column "Zone Channel Member": if it names a line that is missing behind the last one or a line that is named while the whole list is empty, in list Channel: no sample has that
+        Zone, column "Zone Channel Member RX Frequency": if it names a line that is missing behind the last one or a line that is named while the whole list is empty, in list Channel: no sample has that
+        Zone, column "Zone Channel Member TX Frequency": if it names a line that is missing behind the last one or a line that is named while the whole list is empty, in list Channel: no sample has that
+        Zone: B Channel: if it names a line that is missing in front of the first one, in list Channel, unless the first member that is there is also the next one behind the line that is named, if this is a member: the pictures leave open which of them is shown
+        ScanList, column "Scan Channel Member": if it names a line that is missing behind the last one or a line that is named while the whole list is empty, in list Channel: no sample has that
+        ScanList, column "Scan Channel Member RX Frequency": if it names a line that is missing behind the last one or a line that is named while the whole list is empty, in list Channel: no sample has that
+        ScanList, column "Scan Channel Member TX Frequency": if it names a line that is missing behind the last one or a line that is named while the whole list is empty, in list Channel: no sample has that
+        ReceiveGroupCallList, column "Contact": if it names a line that is named while the whole list is empty, in list ContactTalkGroups: no sample has that
+        ReceiveGroupCallList, column "Contact TG/DMR ID": if it names a line that is named while the whole list is empty, in list ContactTalkGroups: no sample has that
+    0 IN WORDS THAT THIS SCRIPT DOES NOT KNOW, and so never accepted
+  ok      11 conditions are accepted with what shows them, and refused without a part of it
+  the check knows conditions that this layout does not name; they are not needed: Channel: Radio ID, a missing line; Channel: Scan List, a missing line; Zone: A Channel, a missing line; Scan List: Priority Channel 2, a missing line; Hot Key: Call Object, a missing line; Channel: DTMF ID; Channel: 2Tone ID; Channel: 5Tone ID; Channel: R5toneBot; Channel: R5ToneEot; Hot Key: Content, Hot Text; Hot Key: Content, State Information; Scan List: Priority Channel 1, an empty cell; Zone: B Channel of a zone without members; Zone: B Channel, the first member has not the lowest number; Zone: B Channel, the record names a line behind it; Zone: B Channel, no line in front is missing; AM Air: Frequency[MHz]; AM Air: Scan; AM Air: Name; Digital Contact List 1: Call Type; Digital Contact List 1: TG/DMR ID; GPS Roaming: Radius, two factors; Alarm Setting: Analog Emergency Channel, missing; Alarm Setting: Analog Emergency Channel, not offered; Alarm Setting: Digital Emergency Channel, missing; Alarm Setting: Digital Emergency Channel, not offered; Alarm Setting: Digital Emergency Channel, empty; Alarm Setting: Analog Emergency ID, DTMFEncode, missing; Alarm Setting: Analog Emergency ID, 5ToneEncode, empty; Auto repeater: Roaming Zone, missing, in front; Auto repeater: Roaming Zone, empty; AM/FM: AM Work Channel, missing; AM/FM: AM Work Channel, empty; AM/FM: FM Work Channel, missing; AM/FM: FM Work Channel, empty
+  ok      Channel: AES Digital Encryption: the words have exceptions for what the line without a number still has. No export has that line, so "unknown" is refused, with such a picture too
+  ok      Channel: ARC4 Encryption Code: the words have exceptions for what the line without a number still has. No export has that line, so "unknown" is refused, with such a picture too
+  the check knows a condition for Power-on: Startup Channel A that this layout does not name
+  the check knows a condition for Power-on: Startup Channel B that this layout does not name
+  ok      2 conditions of single boxes: the same
+  ok      5Tone, Information Function Name: "unknown" is accepted if a name was typed and the picture shows it with Squelch Off, and in 5 other cases not: typed, Squelch Off, and the picture has the name
   ok      the cells of the export that name a line which is gone, Hot Key and AM Air: the same
-  ok      every condition that something can show is reached here or by the cells of one line, but Friend List, which is tested below (124)
-  ok      the 438 conditions about something that only the file has are met by nothing: []
+  ok      56 conditions that say where the missing line was: of 367 places each is accepted just where the words name it, and never without the record
+  ok      13 conditions about a channel that is there but is no member: accepted in just the cases that the two exports show, of 130
+  ok      32 conditions of the lines 4001 and 4002: accepted if the export shows another value than the one that is excepted, and not otherwise
+  ok      11 conditions about contacts with the number 16777215: in 2324 situations each is accepted just where the two exports show it, and each is accepted in some
+  ok      2 conditions about friends: each is accepted just where the picture and the export show it, in 8 cases
+  ok      every condition that something can show is reached here or by the cells of one line (114)
+  ok      the 441 conditions about something that only the file has are met by nothing: []
   ok      a condition with other words, however few, is not met
   ok      a condition that the check cannot read is not met
 
@@ -896,9 +1443,13 @@ With the answer that has no mistake, made from the table:
 
 == The condition for the third set (departures, section 25) ==
 Only two values may be wrong in all open samples, both Talk Around(Simplex): line 1 of random-13 (first-set, main, picture random-13-30), and line 3 of wanted-08-alias (main, picture wanted-08-alias-37). The rehearsal has to pass without any exception. This is about the decoder named above, not about the check.
-    The two values and no other are wrong: YES
-    The rehearsal passes: YES
-    The condition is met.
+    main: 2 other wrong values in 2 samples
+    second-set-main: 2 other wrong values in 2 samples
+    Not among them: 0 "unknown" that only the stricter form for boxes refuses (--boxes), which is younger than this condition
+    The two values and no other are wrong: NO
+    The rehearsal passes: NO
+    The condition is NOT MET.
+    The third set, "asked4", "asked5", "late" and "allcall" are not in it: the condition is older than they are, and no plan extends it to them.
 
-Sets on which the check does not pass, because the decoder and the CPS differ: main, first-set/main
-0 tests failed
+Sets on which the check does not pass, because the decoder and the CPS differ: main, added-rehearsal3/main, first-set/main, second-set/main, third-set/main, third-set/second, third-set/control, added-asked4/main
+1 tests failed: second-set/main: the pictures show what the rules say
