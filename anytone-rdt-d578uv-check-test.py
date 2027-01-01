@@ -7,7 +7,7 @@
 
 BUNDLE is the folder with main, second, control, opened-by-second,
 opened-by-control, first-set, added-tick, added-long, added-wanted3, added-zonebox, added-rehearsal3,
-second-set, third-set, third-set-check and added-asked4, the layout and the decoder. UNTOUCHED.json is made by "anytone-rdt-d578uv-expect.py
+second-set, third-set, third-set-check, added-asked4 and added-asked5, the layout and the decoder. UNTOUCHED.json is made by "anytone-rdt-d578uv-expect.py
 untouched", the two tables of readings have the values that were read by eye. The
 first set of held-back samples goes through the procedure for held-back samples,
 but its pictures were read by the script and only what it couldn't read by eye.
@@ -497,8 +497,17 @@ def one_set(job):
     a = make(*extra)
     if a.returncode != (1 if 'unread.tsv' in LISTED.get(os.path.basename(target), {}) else 0):        # asked4: one place that nobody can read, and it has to stay in the list
         return folder, None, a.stdout[-1000:] + a.stderr[-1000:], None
+    if folder == ASKED5[0][1] and first_candidate(bench):
+        for f in ('report.txt', 'differences.tsv'):
+            if os.path.exists(os.path.join(target, f)):
+                os.remove(os.path.join(target, f))
+        return folder, TABLE_ONLY, '', first
     b = check_set(bench, target, os.path.join(base, 'samples'), bench.decoder, way)
     return folder, b.returncode, b.stderr[-2000:], first
+
+
+def first_candidate(bench):
+    return {C.sha(bench.layout)[:8], C.sha(bench.decoder)[:8]} == FIRST_CANDIDATE
 
 
 def third_set(bundle, folder, build, target, count, untouched, bench):
@@ -523,7 +532,7 @@ def open_samples(bundle, untouched, readings, readings_first, work, bench):
     shows = collections.Counter()
     sets = [(n, f, b, m, readings) for n, f, b, m in SETS] + [(n, f, b, m, None) for n, f, b, m in (*ADDED, ('added-rehearsal3-main', REHEARSAL, 'main', 0))]
     sets += [(n, f, os.path.basename(f), k, readings_first) for n, f, k in FIRST] + [(n, f, b, m, None) for n, f, b, m in SECOND_SET]
-    sets += [(n, f, b, m, None) for n, f, b, m in THIRD_SET] + [(n, f, b, m, readings) for n, f, b, m in ASKED4]
+    sets += [(n, f, b, m, None) for n, f, b, m in THIRD_SET] + [(n, f, b, m, readings) for n, f, b, m in (*ASKED4, *ASKED5)]
     pool = concurrent.futures.ThreadPoolExecutor(2)              # two sets beside each other, in this order: main, which takes longest, first
     for n, f, b, m, eye in sets:
         WAITING[os.path.join(work, n)] = pool.submit(one_set, (bundle, f, b, os.path.join(work, n), m, untouched, eye, bench))
@@ -555,14 +564,16 @@ def second_set(bundle, untouched, work, bench):
 
 
 def later_sets(bundle, untouched, readings, work, bench):
-    """The third set and "asked4". Neither counts for the rules, which were made without them, but for those of lines 4001 and 4002"""
+    """The third set, "asked4" and "asked5". None of them counts for the rules, which were made without them, but for those of lines 4001 and 4002"""
     got = whole_sets(bundle, untouched, None, work, bench, THIRD_SET, '== The third set of held-back samples, open since its check, by the strict rules of the third plan ==',
                      'With the two readings and the third look of its check. No case of a rule is taken from it, but for the lines 4001 and 4002 of Channel, see there. ' + DIFFER, collections.Counter())
     for name, _, build, _ in THIRD_SET:
         same_as_checked(os.path.join(bundle, 'third-set-check', build, 'expected.jsonl'), os.path.join(work, name, 'expected.jsonl'), build)
-    return got + whole_sets(bundle, untouched, readings, work, bench, ASKED4, '== The open samples "asked4" ==',
-                            'They were asked for to see what windows show in cases for which no plan has a rule. Where a picture shows something else than a rule, the picture counts; '
-                            'these cases are listed below and were not made rules. ' + DIFFER, collections.Counter())
+    why = ('They were asked for to see what windows show in cases for which no plan has a rule. Where a picture shows something else than a rule, the picture counts; '
+           'these cases are listed below and were not made rules. ')
+    got += whole_sets(bundle, untouched, readings, work, bench, ASKED4, '== The open samples "asked4" ==', why + DIFFER, collections.Counter())
+    return got + whole_sets(bundle, untouched, readings, work, bench, ASKED5, '== The open samples "asked5" ==', why + 'Their steps and the radius of GPS Roaming have a part of their own below. ' + DIFFER,
+                            collections.Counter())
 
 
 def same_as_checked(old, new, build):
@@ -572,7 +583,7 @@ def same_as_checked(old, new, build):
         rows = C.Rows(path, where[3])
         for l in where[1]:
             x = json.loads(l)
-            out[x['sample']] = {k: v for k, v in x.items() if k not in ('proposed', 'gone_lines', 'gone_boxes')}
+            out[x['sample']] = {k: v for k, v in x.items() if k not in ('proposed', 'gone_lines', 'gone_boxes', 'metres')}
             out[x['sample']]['by_rule'] = sorted(q for q in x['by_rule'] if q[1] != E.VFO_RULE)
             rows.now = set()
             d = rows[x['derived_Channel']]
@@ -589,12 +600,28 @@ def same_as_checked(old, new, build):
                 out[x['sample']]['by_rule'] = [q for q in out[x['sample']]['by_rule'] if q[0] != 'Zone: A Channel']
                 z = {**z, 'other': {k: w for k, v in z['other'].items() for w in [{f: q for f, q in v.items() if f != 'Zone: A Channel' or q[1] != E.NONE_CASE}] if w}}
                 out[x['sample']]['derived_Zone'] = hashlib.sha256(json.dumps(z, sort_keys=True).encode()).hexdigest()
+            # cells that the window doesn't show, by pictures of "asked4" and "asked5": no source now if the window was not opened
+            for l in ('ContactTalkGroups', 'DigitalContactList', 'HotKey_HotKey'):
+                d = rows[x['derived_' + l]]
+                lines = {k: {f for f, q in v.items() if q[1] in (E.OTHER_NUMBER, E.OTHER_TYPE)} for k, v in d['other'].items()}
+                lines = {k: v for k, v in lines.items() if v}
+                if lines:
+                    other[x['sample'], l] = lines
+                    for k, v in lines.items():
+                        n['of them with a picture'] += sum(f in x['pictured'].get(l, {}).get(k, {}) for f in v)
+                        for f in v:
+                            n['%s without a source, whose window shows something else than the cell' % f] += 1
+                changed = other.get((x['sample'], l), {})     # always by the sorted text: the order in which the script writes the fields of a line says nothing
+                fields = set().union(*changed.values())
+                d = {**d, 'other': {k: w for k, v in d['other'].items() for w in [{f: q for f, q in v.items() if f not in changed.get(k, ())}] if w}}
+                out[x['sample']]['derived_' + l] = hashlib.sha256(json.dumps(d, sort_keys=True).encode()).hexdigest()
+                out[x['sample']]['by_rule'] = [q for q in out[x['sample']]['by_rule'] if q[0] not in fields]
             rows.kept.clear()
         return out
-    n, strange, empty = collections.Counter(), [], set()
+    n, strange, empty, other = collections.Counter(), [], set(), {}
     b = load(new)                                      # first, since it says which samples have such a cell
     known, n = collections.Counter(n), collections.Counter()
-    a, other = load(old), []
+    a, more = load(old), []
 
     def walk(at, x, y):
         if x == y:
@@ -605,20 +632,23 @@ def same_as_checked(old, new, build):
         elif at[1:] == ('states', 'Auto repeater: Roaming Zone') and (x, y) == ('missing', 'missing, in front'):
             known['the state of Roaming Zone names the place of the missing zone'] += 1
         else:
-            other.append('%s: %s' % (at[0], ', '.join(map(str, at[1:]))))
+            more.append('%s: %s' % (at[0], ', '.join(map(str, at[1:]))))
     walk((), a, b)
-    test('third set, %s: the table of its check, but for what was corrected since' % build, not other and a.keys() == b.keys() and not strange and not +n,
-         '; '.join(['%s: %d' % k for k in sorted(known.items())] + other[:5]))
+    test('third set, %s: the table of its check, but for what was corrected since' % build, not more and a.keys() == b.keys() and not strange and not +n,
+         '; '.join(['%s: %d' % k for k in sorted(known.items())] + more[:5]))
 
 
 THIRD_SET = tuple(('third-set-' + b, os.path.join('third-set', b), b, n) for b, n in (('main', 44), ('second', 17), ('control', 17)))
 ASKED4 = (('asked4-main', os.path.join('added-asked4', 'main'), 'main', []),)
-# pictures of these sets that show something else than the rule of the older plans: field -> {sample: how many}. Neither plan has a rule for them.
-THIRD_CASES = {'Hot Key: Digi Call Type': {'third-edited-04': 1}, 'APRS: APRS Map Icon': {'third-random-05': 1, 'third-random-17': 1}}
+ASKED5 = (('asked5-main', os.path.join('added-asked5', 'main'), 'main', []),)
+# these samples were made after the first candidate of the format, which isn't to be compared with them: with it only their table is made
+FIRST_CANDIDATE = {'a9fdb57f', '834a74ae'}            # how the SHA-256 of its layout and of its decoder begin
+TABLE_ONLY = 'the first candidate: not compared'
+# pictures of these sets that show something else than the rule of the older plans: field -> {sample: how many}. Neither plan has a rule for them. Where the
+# window can be told from the cells to differ (TG/DMR ID of an All Call, Digi Call Type, Radio ID) the cell isn't expected any more, and nothing is listed.
+THIRD_CASES = {'APRS: APRS Map Icon': {'third-random-05': 1, 'third-random-17': 1}}
 CASES = {**{n: THIRD_CASES for n, *_ in THIRD_SET}, 'asked4-main': {f: {'asked4-' + k: n for k, n in d.items()} for f, d in {
-    'Contact/Talk Groups: TG/DMR ID': {'a11-b': 4}, 'Digital Contact List 1: TG/DMR ID': {'a11-d': 1, 'a12-b': 1, 'a12-d': 1},
     'AM Air: Frequency[MHz]': {'a14-i': 3, 'a14-k': 3}, 'APRS: APRS Symbol Table': {'a15-a': 1, 'a15-b': 1}, 'APRS: APRS Map Icon': {'a15-a': 1, 'a15-b': 1, 'a15-e-2': 1},
-    'Hot Key: Digi Call Type': {'a2-a': 1, 'a2-b-1': 6, 'a2-b-2': 7, 'a2-c': 2, 'a2-d': 1, 'a2-e': 2, 'a2-i': 3},
     'Zone: B Channel': {'a3-b-1': 2, 'a3-c-1': 1, 'a3-c-2': 2, 'a3-d': 1, 'a3-g': 2, 'a9-c': 4, 'a9-d': 2}}.items()}}
 # what else their lists have: in the third set the places where the script and the two readings differed, which the third look decided; in "asked4" ten
 # buttons beside Contact whose name has "_", a letter that the script doesn't know, and one box with a tab, which nobody can tell from spaces
@@ -682,10 +712,10 @@ def whole_sets(bundle, untouched, readings, work, bench, sets, title, remark, sh
     by_eye = [l.rstrip('\n').split('\t') for l in open(readings, encoding='utf-8') if l.strip() and not l.startswith(('#', '<!--'))] if readings else []
     for (folder, code, error, first), job, (name, _, build, _) in zip(results, work_list, sets):
         target = job[3]
-        if code not in (0, 1) or not os.path.exists(os.path.join(target, 'report.txt')):
+        if code != TABLE_ONLY and (code not in (0, 1) or not os.path.exists(os.path.join(target, 'report.txt'))):
             test(folder, False, 'the table or the check could not be made: ' + error[-300:])
             continue
-        report = open(os.path.join(target, 'report.txt'), encoding='utf-8').read()
+        report = open(os.path.join(target, 'report.txt'), encoding='utf-8').read() if code != TABLE_ONLY else ''
         say()
         say('%s, table %s' % (folder, C.sha(os.path.join(target, 'expected.jsonl'))))
         for l in report.split('\n'):
@@ -725,6 +755,9 @@ def whole_sets(bundle, untouched, readings, work, bench, sets, title, remark, sh
         got, wrong, closed = reasons_of(os.path.join(target, 'expected.jsonl'))
         test('%s: not compared only for the four reasons, and only fields without a column in an export' % folder, closed and not wrong,
              ', '.join('reason %s: %d' % (q, sum(n for (_, w), n in got.items() if w == q)) for q in sorted({w for _, w in got})) + '; '.join(map(str, sorted(wrong)[:5])))
+        if code == TABLE_ONLY:
+            say('    The check was not run on these samples: layout and decoder are those of the first candidate, which was made before them. With another one it is run.')
+            continue
         yes, no, fair = checked_fields(target)
         test('%s: the report names its build, and the fields that count as checked are those with two values that are all right' % folder, fair and '\nBuild: ' + build in report,
              '%d fields count as checked, %d do not' % (len(yes), len(no)))
@@ -990,7 +1023,7 @@ class Folder:
         """Exit code, the sample and its rows, and the lists that were written; strict, as for a held-back set. No table: it isn't finished"""
         out = os.path.join(self.at, out)
         way = (lambda p: os.path.relpath(p, cwd)) if relative else (lambda p: p)
-        a = [sys.executable, '-I', way(EXPECT), 'table', way(self.at), way(out), '--untouched', way(untouched), *(() if '--count' in more else ('--count', '1')), '--jobs', '1'] + ['--older'] * older
+        a = [sys.executable, '-I', way(getattr(self, 'script', EXPECT)), 'table', way(self.at), way(out), '--untouched', way(untouched), *(() if '--count' in more else ('--count', '1')), '--jobs', '1'] + ['--older'] * older
         for r in readings:
             a += ['--reading', way(r)]
         p = subprocess.run(a + list(more), stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, cwd=cwd)
@@ -2586,24 +2619,28 @@ def rehearsal_tests(bundle, untouched, work, bench, jobs):
             listed[what].add(l.strip())
         elif l:
             what = l.rsplit(':', 1)[0]
-    hidden, behind = set(), set()
+    hidden, behind, number = set(), set(), set()
     for n, x in xs.items():
         set_lines = {c[0] for s in json.load(open(os.path.join(base, 'records', n + '.json'), encoding='utf-8'))['steps'] if s['step'][:2] == ['table', '2tone-decode'] for c in s['cells']}
         shown = {int(k.split(',')[0][5:]) for k in (r[1] for r in (l.split('\t') for l in open(os.path.join(target, 'second.tsv'), encoding='utf-8')) if r[0].startswith(n + '-')) if '2Tone decode' in k}
         hidden |= {(n, k) for k in set_lines - shown}
         contacts = rows[x['exports']['DigitalContactList']]
         behind |= {(n, int(r[0])) for i, r in enumerate(contacts) if r[8] == 'All Call' and int(r[0]) != i + 1 and r[0] not in x['pictured'].get('DigitalContactList', {})}
+        # an All Call whose cell has another number than 16777215: pictures of "asked4" and "asked5" show 16777215 there
+        number |= {(l, n, int(r[0])) for l, kind in (('DigitalContactList', 8), ('ContactTalkGroups', 3)) for r in rows[x['exports'][l]]
+                   if r[kind] == 'All Call' and r[1] != '16777215' and r[0] not in x['pictured'].get(l, {}) and not (l == 'DigitalContactList' and (n, int(r[0])) in behind)}
     H = '2Tone decode: %s: ' + E.HIDDEN
     place = lambda S: {'%s, line %d' % q for q in S}
     wanted = {H % f: place(hidden) for f in ('place', '1st Tone Frequency[Hz]', '2nd Tone Frequency[Hz]', 'Response', 'Name')}
     wanted[H % 'number of records'] = {n for n, _ in hidden}
     wanted.update({'Digital Contact List 1: %s: %s' % (f, BEHIND): place(behind) for f in ('Call Type', 'TG/DMR ID')})
-    test('no value is wrong%s' % (', but it is not passed: some values have no source and none of the four reasons' if hidden or behind else ', every value has a source or a reason: passed'),
-         b.returncode == (1 if hidden or behind else 0) and '\n== Wrong values: 0 ==' in report)
+    wanted.update({'%s: TG/DMR ID: %s' % (t, E.OTHER_NUMBER): place({q[1:] for q in number if q[0] == l}) for l, t in (('DigitalContactList', 'Digital Contact List 1'), ('ContactTalkGroups', 'Contact/Talk Groups'))})
+    test('no value is wrong%s' % (', but it is not passed: some values have no source and none of the four reasons' if hidden or behind or number else ', every value has a source or a reason: passed'),
+         b.returncode == (1 if hidden or behind or number else 0) and '\n== Wrong values: 0 ==' in report)
     wanted = {k: v for k, v in wanted.items() if v}
-    test('these are the lines of 2Tone, Decode that were set and that no first picture shows, and every All Call behind a missing line without a picture; nothing else',
-         dict(listed) == wanted, '%d lines in %d samples, and %d contact' % (len(hidden), len({n for n, _ in hidden}), len(behind)))
-    whole = sorted(n for n in xs if n not in {m for m, _ in hidden | behind})
+    test('these are the lines of 2Tone, Decode that were set and that no first picture shows, and without a picture every All Call behind a missing line or with another number in its cell; nothing else',
+         dict(listed) == wanted, '%d lines in %d samples, and %d and %d contacts' % (len(hidden), len({n for n, _ in hidden}), len(behind), len(number)))
+    whole = sorted(n for n in xs if n not in {m for m, _ in hidden | behind} | {m for _, m, _ in number})
     for n in whole:
         code, wrong, report = altered_run(bench, work, target, samples, n, lambda t, x: None)
         test('%s, in which every value has a source or one of the four reasons: passed' % n, code == 0 and report.rstrip().endswith('\nPASSED'))
@@ -2847,6 +2884,20 @@ def vfo_tests(bundle, untouched, work, bench, jobs):
     unknown = line(3) + "l['fields']['Channel: Receive Frequency'] = {'unknown': 'x'}"
     cell = line(4001) + "l['export'] = l['export'][:2] + ['1.00000'] + l['export'][3:]"
     right = lambda **k: lambda: WithVFO(bundle, work, name, **k)
+    LESS = ['Channel: Reverse', 'Channel: Work Alone']
+
+    def fewer():                                           # the same sample, with a file of the rules in which no picture shows two of the fields
+        d = Rehearsed(bundle, work, name)
+        d.script = os.path.join(d.at, 'fewer', os.path.basename(EXPECT))
+        os.mkdir(os.path.dirname(d.script))
+        for p in (EXPECT, E.LETTERS):
+            shutil.copy(p, os.path.dirname(d.script))
+        rules = json.load(open(E.RULES_FILE, encoding='utf-8'))
+        for f in LESS:
+            del rules['lines 4001 and 4002'][f]
+        with open(os.path.join(d.at, 'fewer', os.path.basename(E.RULES_FILE)), 'w', encoding='utf-8') as out:
+            json.dump(rules, out)
+        return d
     todo = [(right(), False, {}),
             (right(), True, {'unknown': (True, '', False), 'right': (False, '', False), 'wrong': (False, wrong, False), 'tick': (False, tick, False), 'elsewhere': (True, unknown, False),
                              'cell': (True, cell, False), 'not named': (True, '', True)}),
@@ -2862,8 +2913,8 @@ def vfo_tests(bundle, untouched, work, bench, jobs):
         source = os.path.realpath(d.picture(q['picture'][:-4]))
         named_title(source, d.picture(q['picture'][:-4]), 'VFO A', letters)
         return d
-    todo.append((ordinary, True, {}))
-    form, a, b, bare, wrong_name, turned, record, number, still, unclear, plain = jobs.map(built, todo)
+    todo += [(ordinary, True, {}), (fewer, True, {'unknown': (True, '', False), 'value': (False, '', False)})]
+    form, a, b, bare, wrong_name, turned, record, number, still, unclear, plain, less = jobs.map(built, todo)
     asked = {(p, f) for p, f, *_ in form['lists']['read-by-the-script-only']}
     same = all({f for p, f in asked if p == form['vfo'][k]} == {f for p, f in asked if p == form['source'][k]} for k in NAME_AT)
     n = sum(p in form['vfo'].values() for p, _ in asked)
@@ -2899,10 +2950,13 @@ def vfo_tests(bundle, untouched, work, bench, jobs):
     test('"unknown" with a layout that does not name the condition: every such value is wrong', all(
         g['not named'][0] == 1 and len(g['not named'][1]) >= 2 * len(fields) - 2 and {w[1] for w in g['not named'][1]} == {'line 4001', 'line 4002'} for g in (a, bare)))
     test('without a picture of them: "unknown" passes', clean(bare) and bare['unknown'][0] == 0 and unknowns(bare['unknown']) >= 2 * len(fields) - 2)
-    lone = sorted(set(re.findall(r'^(Channel: .*): ' + re.escape(C.VFO_CASE) + r': (\d+) values', bare['value'][2], re.M)))
+    lone = lambda g: sorted(set(re.findall(r'^(Channel: .*): ' + re.escape(C.VFO_CASE) + r': (\d+) values', g['value'][2], re.M)))
     unproved = ['Channel: ' + f for f in E.FIELDS['Channel'][1] if 'Channel: ' + f not in E.VFO_SHOWN]
-    test('without a picture of them, and the decoder gives values: not wrong; those of a field that their pictures do not prove have no source, so it is not passed',
-         bool(unproved) and bare['value'][0] == 1 and bare['value'][1] == [] and lone == sorted((f, '2') for f in unproved), ', '.join(f.split(': ')[1] for f in unproved))
+    test('without a picture of them, and the decoder gives values: not wrong, and passed only if their pictures prove the rule for every field',
+         bare['value'][0] == (1 if unproved else 0) and bare['value'][1] == [] and lone(bare) == sorted((f, '2') for f in unproved), 'not proved: ' + (', '.join(f.split(': ')[1] for f in unproved) or 'none'))
+    test('with a file of the rules in which no picture shows two of the fields: these have no source, so it is not passed; "unknown" passes',
+         clean(less) and less['value'][0] == 1 and less['value'][1] == [] and lone(less) == sorted((f, '2') for f in set(unproved) | set(LESS)) and less['unknown'][0] == 0,
+         ', '.join(f.split(': ')[1] for f in LESS))
     # names that do not fit
     error = lambda g, words, at: g['code'] == 3 and [l[1] for l in g['lists']['errors']] == [g['vfo'].get(k, k) for k in at] and all(words in l[2] for l in g['lists']['errors'])
     test('the picture of line 4001 has VFO B in its title: an error of the sample, exit code 3', error(wrong_name, 'the title has VFO B', [4001]) and shown(wrong_name, 4001) is None, str(wrong_name['lists']['errors'][:2]))
@@ -3267,6 +3321,99 @@ def vfo_line_tests(when, kinds, line):
     return hit
 
 
+def asked5_tests(bundle, untouched, work):
+    """What "asked5" brought: steps of new kinds, the radius in two units, and three rules that its pictures speak against"""
+    say()
+    say('== What the samples "asked5" show: new steps, the radius in metres or feet, and cells that the window does not show ==')
+    main = os.path.join('added-asked5', 'main')
+    out = {}
+    path = os.path.join(work, 'asked5-main', 'expected.jsonl')
+    where = C.table_lines(path)
+    rows = C.Rows(path, where[3])
+    for l in where[1]:
+        x = json.loads(l)
+        if x.get('sample'):
+            out[x['sample']] = x
+    radius = 'GPS Roaming: Radius'
+    feet = {n: {k: v.get(radius) for k, v in out[n]['pictured']['GPSRoaming'].items()} for n in ('asked5-unit-a', 'asked5-unit-b', 'asked5-10-4a')}
+    cells = {n: {r_no + 1: int(r[10]) for r_no, r in enumerate(rows[out[n]['exports']['GPSRoaming']])} for n in feet}
+    say('The window shows metres with Inch System until a tab of Optional Setting is opened, and feet from then on. The record has the order of the windows.')
+    test('both samples that show the radius in both units: no error, the value is the one in feet, and it is the cell divided by 0.3048',
+         all(out[n]['metres'] == [] and len(feet[n]) == 6 and all(v == str((cells[n][int(k)] * 20000 + 3048) // 6096) for k, v in feet[n].items()) for n in ('asked5-unit-a', 'asked5-unit-b')))
+    n = 'asked5-10-4a'
+    test('a sample in which no tab of Optional Setting was opened: the value is that of the cell, and the table names the lines as seen in metres',
+         sorted(out[n]['metres']) == list(range(1, 33)) and all(v == str(cells[n][int(k)]) for k, v in feet[n].items()), '%d lines' % len(out[n]['metres']))
+    test('no other sample has such lines but %s-4b' % n[:-3], sorted(k for k, x in out.items() if x['metres']) == [n, n[:-1] + 'b'])
+
+    def made(change, name='asked5-unit-a'):
+        d = Folder(bundle, work, name, main)
+        change(d)
+        code, _, lists = d.make(untouched, more=('--open',))
+        d.gone()
+        return code, lists
+
+    def put(to, of):
+        def change(d):
+            data = open(os.path.join(d.base, 'pictures', 'asked5-unit-a-first-%s.png' % of), 'rb').read()
+            os.remove(d.picture('asked5-unit-a-first-' + to))
+            with open(d.picture('asked5-unit-a-first-' + to), 'wb') as f:
+                f.write(data)
+        return change
+
+    def step(old, new):
+        def change(d):
+            r = json.load(open(os.path.join(d.base, 'records', d.name + '.json'), encoding='utf-8'))
+            for s in r['steps']:
+                if s['step'][0] == old:
+                    s['step'][0] = new
+            d.replace(os.path.join('records', d.name + '.json'), json.dumps(r).encode())
+        return change
+
+    def no_start(d):
+        r = json.load(open(os.path.join(d.base, 'records', d.name + '.json'), encoding='utf-8'))
+        r['windows']['opened_again'] = [x for x in r['windows']['opened_again'] if x[2] != 'the file opened once more']
+        d.replace(os.path.join('records', d.name + '.json'), json.dumps(r).encode())
+
+    plain, early, late = made(lambda d: None), made(put('001', '009')), made(put('009', '001'))
+    only = lambda lists: [l for l in lists['picture-and-rule-differ'] if radius in l[2]]
+    test('the sample as it is: nothing differs', plain[0] == 0 and not only(plain[1]) and not plain[1]['errors'], str(plain[0]))
+    test('feet in the window that was opened before Optional Setting: listed as not what the cell has',
+         len(only(early[1])) == 1 and only(early[1])[0][1].startswith('asked5-unit-a-first-001') and only(early[1])[0][5] == E.IN_METRES)
+    test('metres in a window that was opened after it: an error, since the later picture of the same box has feet', late[0] == 3 and any('another picture' in l[2] for l in late[1]['errors']),
+         str(late[0]))
+    gone = made(no_start)
+    test('a record that does not say where the CPS was started once more: an error', gone[0] == 3 and any('started once more' in l[2] for l in gone[1]['errors']))
+    for old, name in (('once-more', 'asked5-unit-a'), ('lines', 'asked5-1-a1')):
+        other = made(step(old, old + '-x'), name)
+        test('a step "%s-x", which no open sample has: an error' % old, other[0] == 3 and any(old + '-x' in l[2] for l in other[1]['errors']))
+
+    say('Cells that the window does not show. No older plan has a rule for these cases, so a window that was not opened has no source:')
+    found, same = collections.defaultdict(set), []
+    for n, x in out.items():
+        for name, column in (('Channel', 12), ('ContactTalkGroups', 1), ('DigitalContactList', 1), ('HotKey_HotKey', 8)):
+            at = {(str(k + 1) if name == 'GPSRoaming' else r[0]): r for k, r in enumerate(rows[x['exports'][name]])}
+            for k, fields in rows[x['derived_' + name]]['other'].items():
+                for f, (v, case) in fields.items():
+                    if case not in (E.OTHER_NUMBER, E.NO_RADIO, E.OTHER_TYPE):
+                        continue
+                    shown = x['pictured'].get(name, {}).get(k, {}).get(f)
+                    shown = shown['text'] if isinstance(shown, dict) else shown
+                    if v != ['!', case] or shown == at[k][column]:
+                        same.append((n, name, k))
+                    if isinstance(shown, str):
+                        found[f, case].add((n, k, shown))
+    for (f, case), L in sorted(found.items()):
+        say('    %s: %s: %d lines in %d samples' % (f, case, len(L), len({q[0] for q in L})))
+    test('each case is seen in two samples at least, never does the window show the cell, and none has a value by a rule', not same and len(found) == 4 and all(len({q[0] for q in L}) > 1 for L in found.values()),
+         str(same[:3]) if same else '')
+    test('the window shows 16777215 for every All Call among them, and the first radio ID for every empty cell',
+         all(q[2] == '16777215' for (f, c), L in found.items() if c == E.OTHER_NUMBER for q in L) and
+         all(q[2] == rows[out[q[0]]['exports']['RadioIDList']][0][2] for (f, c), L in found.items() if c == E.NO_RADIO for q in L))
+    moved = {n: {s['step'][1] for s in json.load(open(os.path.join(bundle, main, 'records', n + '.json'), encoding='utf-8'))['steps'] if s['step'][0] == 'lines'} for n in out}
+    test('a list that was imported again with other lines: none of its lines is said to have named a record that is gone',
+         any(moved.values()) and not [n for n, L in moved.items() if {c[0] for c in out[n]['gone_cells']} & L or set(out[n]['gone_lines']) & L], '%d samples' % sum(map(bool, moved.values())))
+
+
 def vfo_rule_faults(folders, rules):
     """What is wrong with the part of the file of the rules for lines 4001 and 4002, by the pictures of these tables"""
     now, put, out = E.vfo_rules(folders), rules.get('lines 4001 and 4002', {}), []
@@ -3282,7 +3429,7 @@ def vfo_rule_tests(bundle, untouched, work):
     say()
     say('== Lines 4001 and 4002: the fields for which their pictures show that the rule of the other channels holds ==')
     say('Pictures of open samples only. A field needs two different values of its own, and no picture against the rule. Without that its value has no source.')
-    names = ['asked4-main'] + [n for n, *_ in THIRD_SET]
+    names = ['asked4-main', *(n for n, *_ in THIRD_SET), 'asked5-main']
     folders, rules = [os.path.join(work, n) for n in names], json.load(open(E.RULES_FILE, encoding='utf-8'))
     faults = vfo_rule_faults(folders, rules)
     E.shown_rules()
@@ -3783,6 +3930,7 @@ def part(name, bundle, untouched, work):
          'vfo rule': lambda: vfo_rule_tests(bundle, untouched, work),
          'zone': lambda: zone_box_tests(bundle, work, bench),
          'boxes': lambda: chosen_box_tests(work, bench, bundle),
+         'asked5': lambda: asked5_tests(bundle, untouched, work),
          'rehearsal': lambda: rehearsal_tests(bundle, untouched, work, bench, jobs),
          'conditions': lambda: new_condition_tests(bundle, work, bench, jobs),
          'set': lambda: set_tests(bundle, untouched, work, bench, jobs),
@@ -3792,7 +3940,7 @@ def part(name, bundle, untouched, work):
          'table': lambda: table_tests(bundle, untouched, work)}[name]()
 
 
-ORDER = ('own', 'several', 'unreadable', 'first', 'second', 'edge', 'around', 'copied', 'bad', 'long', 'optional', 'page', 'section 25', 'vfo', 'vfo rule', 'zone', 'boxes', 'rehearsal', 'conditions',
+ORDER = ('own', 'several', 'unreadable', 'first', 'second', 'edge', 'around', 'copied', 'bad', 'long', 'optional', 'page', 'section 25', 'vfo', 'vfo rule', 'asked5', 'zone', 'boxes', 'rehearsal', 'conditions',
          'set', 'mixed', 'cells', 'picture', 'table')
 LANES = (('long', 'rehearsal'), tuple(n for n in ORDER if n not in ('long', 'rehearsal')))         # these two need the most memory, so never both
 

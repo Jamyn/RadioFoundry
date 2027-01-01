@@ -1081,14 +1081,15 @@ def picked(s):
 def steps(rec):
     """The steps of a record in one form; the records of the baselines have another one, and so have the samples "asked4-*": there "then"
     only looks at a window, "refused" says that the CPS didn't take it, "back" is an import of a list that was there before, without some of
-    its lines, and the picture of step n is named after n."""
+    its lines, and the picture of step n is named after n. In those of "asked5-*" there are two more: "lines" is an import of the list as it was
+    exported, with some records on other lines or left out; "once-more" only starts the CPS anew and looks at the same windows again."""
     out = []
     for i, s in enumerate(rec.get('steps', [])):
         if s == []:
             continue
-        if isinstance(s, dict) and s['step'][0] in ('then', 'back', *SAME_STEP):
+        if isinstance(s, dict) and s['step'][0] in ('then', 'once-more', 'back', *SAME_STEP):
             k = s['step']
-            if k[0] == 'then':
+            if k[0] in ('then', 'once-more'):
                 continue
             s = dict(s, passed_over=[f if isinstance(f, str) else f[0] for f in s.get('passed_over', [])], step=['look', *k[1:4]] if s.get('refused') else ['edit', k[1], 0, 'back'] if k[0] == 'back' else [SAME_STEP[k[0]], *k[1:]],
                      picture='-entered-%02d-' % (i + 1), names=picked(s) if k[0] == 'set' and not s.get('refused') else {})
@@ -1445,11 +1446,24 @@ class Sample:
             add(('table', kind, 'table'), {}, p, kind)
         return out
 
+    def starts(self):
+        """The numbers of the opened windows before which the CPS was started anew: "once-more" of "asked5-*", by the list of what was opened."""
+        out, n = set(), 0
+        for x in (self.rec.get('windows') or {}).get('opened_again') or ():
+            if x[2] == 'the file opened once more':
+                out.add(n)
+            else:
+                n += 1
+        if len(out) != sum(isinstance(s, dict) and s['step'][0] == 'once-more' for s in self.rec.get('steps', [])):
+            self.error(self.own, 'the record does not tell where the CPS was started once more')
+        return out
+
     def first_pictures(self, again):
         """The pictures of the third plan: <sample>-first-<number>.png, taken at once. The list and the folder have to be the same."""
         out, entries, begin = [], self.rec.get('first_pictures'), self.own + '-first-'
         there = {p[:-4] for p in in_folder(os.path.join(self.source, 'pictures'), begin) if p.endswith('.png')}
         named, opened, opening = [], set(), -1
+        starts, tabs = self.starts(), False                     # tabs: whether Optional Setting was opened since the start of the CPS
         if not isinstance(entries, list) or not entries:
             self.error(self.own, 'the list first_pictures is empty, or no list')
             entries = []
@@ -1462,6 +1476,8 @@ class Sample:
             pic = x['picture'].removesuffix('.png')
             if x['after'] == 'opened' or opening < 0:
                 opening += 1
+                tabs = tabs and opening not in starts
+            tabs = tabs or x['window'] == 'optional'
             if not re.fullmatch(re.escape(begin) + r'\d+', pic) or not x['picture'].endswith('.png'):
                 self.error(self.own, at + ': another kind of name')
                 continue
@@ -1483,7 +1499,7 @@ class Sample:
                 self.error(pic, 'in first_pictures, but there is no such picture')
                 continue
             out.append({'key': place[0] + '/' + place[1], 'row': x['row'], 'no': x.get('no'), 'texts': old.get('texts') or {}, 'pic': pic,
-                        'opening': opening, 'table': TABS.get((x['window'], tab[0] if isinstance(tab, list) and tab else tab))})
+                        'opening': opening, 'metres': not tabs, 'table': TABS.get((x['window'], tab[0] if isinstance(tab, list) and tab else tab))})
         for p in sorted(there - set(named)):
             self.error(p, 'there is this picture, but first_pictures does not name it')
         numbers = [int(p[len(begin):]) for p in named]
@@ -1514,6 +1530,7 @@ class Sample:
     def read(self):
         """All pictures of windows and tables: {(key, line): {field: value}}"""
         self.seen, self.tables, self.friends, self.pictures, self.fronts = {}, None, None, {}, {}
+        self.metres = {}                                 # (window, line, field) -> [(radius, picture)] before Optional Setting was opened
         self.rows_of = {'decode': {}, 'keys': {}, 'state': {}}
         openings, known = {}, {}
         for w in self.windows():
@@ -1582,6 +1599,9 @@ class Sample:
                 self.place(openings, key, 0, once, pic, w['opening'])
             if row is None:                              # nobody knows yet which of the records it is
                 continue
+            if w.get('metres') and LISTS.get(key) == 'GPSRoaming':      # with Inch System the same box shows feet later
+                for f in [f for f in got if f.endswith(': Radius')]:
+                    self.metres.setdefault((key, row, f), []).append((got.pop(f), pic))
             if key == 'channel/':
                 self.contact_button(pic, p[2], row)
             self.place(openings, key, row, got, pic, w['opening'])
@@ -1832,6 +1852,8 @@ def touched(sam):
             lists.update(k[1])
         elif k[0] in ('edit', 'menu', 'far'):
             lists.add(LIST_OF.get(k[1], k[1]))
+        elif k[0] == 'lines':
+            lists.add(k[1])
         elif k[0] in ('look', 'after', 'reopen', 'restart', 'last', 'open', 'again'):
             pass
         elif k[0] in ('long', 'long-line'):
@@ -1941,6 +1963,9 @@ class Named:
         self.dtmf, self.two, self.five = at('DTMFEncode'), at('2ToneEncode'), at('5ToneEncode')
         self.decode, self.hidden = decode, hidden  # lines of the table 2Tone decode, or None; those of which nothing is known
         self.zones, self.sms, self.state = texts('Zone'), texts('PrefabricatedSMS'), texts('HotKey_State')
+        self.radio, self.types = at('RadioIDList'), None if 'ContactTalkGroups' not in X else {}
+        for r in X.get('ContactTalkGroups', []):                # name -> the call types of the contacts that have it
+            self.types.setdefault(r[2], set()).add({'Private Call': 'Person Call'}.get(r[3], r[3]))      # in the words of Hot Key
         self.channels = {(r[1], r[2]) for r in X.get('Channel', [])}
         # whether the first member of a zone has the lowest number of all; left out where a member can be more than one line
         self.first_lowest = {}
@@ -1997,11 +2022,17 @@ def by_window(name, r, N, rows, inches):
         d['2TONE Decode'] = numbered(n, known)
         d['DMR MODE'] = ({('0', 'On'): 'DMO/simplex', ('0', 'Off'): 'Repeater'}.get((r[45], r[36])) or {
             '1': 'Repeater', '2': 'DCDM/Double Slot', '3': 'DCDM TS split'}[r[45]], '%s with Simplex %s' % (r[45], r[36]))
+        if r[12] == '' and N.radio:
+            d['Radio ID'] = ['!', NO_RADIO], NO_RADIO
     elif name == 'ContactTalkGroups':
+        if r[3] == 'All Call' and r[1] != ALL_CALL:
+            d['TG/DMR ID'] = ['!', OTHER_NUMBER], OTHER_NUMBER
         d['Call Alert'] = (r[4], CELL) if r[3] == 'Private Call' or r[4] == 'None' else ('None', '%s, %s' % (r[3], r[4]))
     elif name == 'DigitalContactList':
         if r[8] != 'Private Call' and r[9] != 'None':
             d['Call Alert'] = 'None', '%s, %s' % (r[8], r[9])
+        if r[8] == 'All Call' and r[1] != ALL_CALL:
+            d['TG/DMR ID'] = ['!', OTHER_NUMBER], OTHER_NUMBER
         if r[8] == 'All Call' and behind_a_gap(r[0], rows):
             # one sample, edited-02, shows such a contact, as another one than the export: too little to say what the CPS does
             d['Call Type'] = d['TG/DMR ID'] = ['!', GAP_CASE], GAP_CASE
@@ -2021,6 +2052,8 @@ def by_window(name, r, N, rows, inches):
     elif name == 'HotKey_HotKey':
         call = r[8] in ('Group Call', 'Person Call', 'All Call')
         d['Digi Call Type'] = ('Off', r[8] + ' without a Call Object') if call and r[4] == 'Off' else (r[8], CELL)
+        if call and r[4] != 'Off' and N.types is not None and N.types.get(r[4]) != {r[8]}:
+            d['Digi Call Type'] = ['!', OTHER_TYPE], OTHER_TYPE
         texts = {'Hot Text': N.sms, 'State Information': N.state}.get(r[8], {})
         d['Content'] = ('Off', '0') if r[9] == '0' else (
             (texts or {}).get(int(r[9]), ['!', 'a line that is not there']), r[8] if int(r[9]) in (texts or {}) else 'a line that is not there')
@@ -2028,6 +2061,12 @@ def by_window(name, r, N, rows, inches):
 
 
 GAP_CASE = 'All Call, and a line in front is missing'
+# Here the cell of the export isn't what the window shows: pictures of "asked4-*" and "asked5-*" show something else. Neither older plan has a rule for it.
+ALL_CALL = '16777215'
+OTHER_NUMBER = 'All Call, and the cell has another number than 16777215'
+NO_RADIO = 'an empty cell, though the list has radio IDs'
+OTHER_TYPE = 'Call Object is empty, or a contact of another type than the cell'
+IN_METRES = 'metres, with Inch System: no tab of Optional Setting was opened since the start of the CPS'
 
 
 def behind_a_gap(number, rows):
@@ -2202,7 +2241,7 @@ def expected(sam, base):
     win, lists, other = touched(sam)
     X = sam.exports
     out = {'sample': sam.name, 'base': b, 'exports': {}, 'fields': {}, 'told': {}, 'pictured': {}, 'untouched': {}, 'lines': {}, 'told_lines': {},
-           'hidden': {}, 'members': {}, 'gone': [], 'texts': {}, 'window_export': [], 'compared': {}, 'first': sam.first, 'by_rule': [], 'vfo': []}
+           'hidden': {}, 'members': {}, 'gone': [], 'texts': {}, 'window_export': [], 'compared': {}, 'first': sam.first, 'by_rule': [], 'vfo': [], 'metres': []}
     if sam.name == sam.own:
         out['sha256'], out['bytes'] = sam.rec['sha256'], sam.rec['size']
     rows = {n: table(r) for n, r in X.items()}
@@ -2302,6 +2341,8 @@ def expected(sam, base):
         if n in FIELDS:
             d = Derived(n, r, ch, inches, named)
             compare_windows(sam, n, d, out, named)
+            if n == 'GPSRoaming':
+                in_metres(sam, d, out)
             count_told(out, n, d, r)
             t = table(d.form())
             out['texts'][t[0]] = t[1]
@@ -2316,7 +2357,7 @@ def expected(sam, base):
         key = WINDOW_OF[n]
         before = {int(r[0]): r for r in ground['rows'].get(n, [])}
         have = {int(r[0]) for r in X.get(n, [])}
-        edited_am = any(s['step'][0] in ('edit', 'menu', 'far') and s['step'][1] == 'AM Air' for s in sam.steps)
+        edited_am = any(s['step'][0] in ('edit', 'menu', 'far') and s['step'][1] == 'AM Air' or s['step'][:2] == ['lines', 'AMAir'] for s in sam.steps)
         for r in X.get(n, []):
             k = int(r[0])
             got = seen.get((key, k), {})
@@ -2557,6 +2598,42 @@ def compare_windows(sam, n, d, out, named):
                 P.setdefault(str(row), {})[f] = named.lines(f, w) if isinstance(w, str) else w
 
 
+def in_metres(sam, d, out):
+    """Radius of GPS Roaming in windows that were opened before any tab of Optional Setting since the start of the CPS: with Inch System they show
+    metres, and feet later. Such a picture is compared with the cell. Its number is the value of the place if no later picture has one;
+    "metres" in the table then says so."""
+    P, inches = out['pictured'].setdefault('GPSRoaming', {}), inch_system(sam, d.inches)
+    for (key, row, f), L in sam.metres.items():
+        later = sam.seen.get((key, row), {}).get(f)
+        for v, pic in L:
+            if row not in d.at:
+                continue
+            if inches:
+                w = judge(sam, out, pic, f, v, sam.exports['GPSRoaming'][d.at[row]][10], IN_METRES)
+            else:
+                w = judge(sam, out, pic, f, v, *d.get(row, f, sam.exports['GPSRoaming'])) if d.inches is not None else v
+                if later is not None and not isinstance(v, tuple) and not isinstance(later, (tuple, list)) and v != later:
+                    sam.error(pic, '%s, line %s: another picture shows something else' % (f, row))
+                    w = ['!', 'two pictures that count show different things']
+            old = P.get(str(row), {}).get(f)
+            if old is None or isinstance(w, list):
+                P.setdefault(str(row), {})[f] = w
+                if inches:
+                    out['metres'].append(row)
+            elif inches and row in out['metres'] and old != w:
+                sam.error(pic, '%s, line %s: another picture shows something else' % (f, row))
+                P[str(row)][f] = ['!', 'two pictures that count show different things']
+
+
+def inch_system(sam, seen):
+    """Whether Distance Unit is Inch System: by its picture or the baseline, otherwise by the last step that set it"""
+    last = [e[1] for s in sam.steps if s['step'][:3] == ['window', 'optional', 'GPS/Ranging'] for e in s.get('entered', []) if e[0] == 'Distance Unit']
+    if seen is not None or not last:
+        return bool(seen)
+    c = sam.font.choices['GPS/Ranging: Distance Unit']
+    return (c[last[-1][0]] if isinstance(last[-1], list) else last[-1]) == 'Inch System'
+
+
 def vfo_says(v, e):
     """Whether a picture of line 4001 or 4002 shows what the rule for other channels says"""
     if isinstance(e, list):
@@ -2715,7 +2792,7 @@ def zone_b(sam, ground):
     for k, r in channels_before(sam, ground).items():
         lines.setdefault(r[1], []).append(k)
     out = {}
-    for s in sam.steps:
+    for s in sam.steps if not on_other_lines(sam, 'Zone') else ():
         k = s['step']
         if k[0] == 'window' and k[1] == 'zone':
             for e in s.get('entered', []):
@@ -2734,6 +2811,17 @@ def rows_before(sam, name, ground):
     if got is None:
         return ground['rows'].get(name, [])
     return [r for r in got if isinstance(r, list)]
+
+
+def on_other_lines(sam, name):
+    """Whether the lines of this list were imported again in another order: then a line of the export says nothing about what the record chose there."""
+    return any(s['step'][:2] == ['lines', name] for s in sam.steps)
+
+
+def chosen_after(sam, name):
+    """Whether anything was entered in a window after the lines of this list were imported in another order: then it isn't clear which lines there were."""
+    at = [i for i, s in enumerate(sam.steps) if s['step'][:2] == ['lines', name]]
+    return bool(at) and any(s['step'][0] in ('window', 'import') for s in sam.steps[at[0]:])
 
 
 def channels_before(sam, ground):
@@ -2772,7 +2860,7 @@ def am_first(sam):
     gone = set()
     for s in sam.steps:
         k = s['step']
-        if k[0] in ('new', 'open') or k[0] == 'import' and 'AMAir' in k[1]:
+        if k[0] in ('new', 'open') or k[0] == 'import' and 'AMAir' in k[1] or k[:2] == ['lines', 'AMAir']:
             gone = set()
         elif k[0] in ('edit', 'menu') and k[1] == 'AM Air':
             gone = gone | {k[2]} if k[3] == 'delete' else set()
@@ -2813,6 +2901,8 @@ def gone_cells(sam, ground):
         box = {'Channel': ('channel', {12: 'Radio ID', 22: 'Scan List', 23: 'Receive Group List'}.get(c)), 'HotKey_HotKey': ('', ''),
                'Zone': ('zone', 'B Channel' if c == 8 else 'A Channel'), 'ScanList': ('scan', 'Priority Channel 2')}[n]
         nc = NAME_COLUMN.get((n, c), c)
+        if on_other_lines(sam, n):
+            continue
         before = {str(r[0]): r[nc] for r in rows_before(sam, n, ground) if len(r) > nc}
         for s in sam.steps:
             k = s['step']
@@ -2826,7 +2916,7 @@ def gone_cells(sam, ground):
                 out.append([n, int(r[0]), c])
     # RoamingZone, column 2: the cell that was imported can't be cut into names that are there any more
     there = {r[5] for r in sam.exports.get('RoamingChannel', [])} - {''}
-    before = {str(r[0]): r[2] for r in rows_before(sam, 'RoamingZone', ground) if len(r) > 2}
+    before = {str(r[0]): r[2] for r in rows_before(sam, 'RoamingZone', ground) if len(r) > 2} if not on_other_lines(sam, 'RoamingZone') else {}
     for r in sam.exports.get('RoamingZone', []):
         v = before.get(r[0])
         if isinstance(v, str) and v and v != r[2] and not cuts(v, there):
@@ -2854,7 +2944,7 @@ def gone_lines(sam, ground):
     """{list: {line: {column: [lines]}}}: the lines that the record can have meant which a cell named, where none of them is there any more"""
     out = {}
     for n, c, other, oc, window, box in PLACED:
-        if other not in sam.exports or sum(s['step'][0] == 'import' and other in s['step'][1] for s in sam.steps) > 1:
+        if other not in sam.exports or on_other_lines(sam, n) or chosen_after(sam, other) or sum(s['step'][0] == 'import' and other in s['step'][1] for s in sam.steps) > 1:
             continue                                            # imported twice: which lines there were when the name was chosen isn't clear
         lines, there = line_numbers(sam, other, oc, ground), {int(r[0]) for r in sam.exports[other]}
         names = {r[oc] for r in sam.exports[other]}

@@ -3,6 +3,8 @@
 
 # AnyTone AT-D578UV: what stays "unknown"
 
+Sections 1 to 6 are about the open samples up to `asked4-*`. Section 7 has what the samples `asked5-*` add; the decoder wasn't run on those.
+
 The candidate of 2026-12-31 names 677 conditions under which the value of a field is "unknown". They were gone through word for word, and looked for in all open samples. An older version of this text had the 576 conditions of the former format, put together to 48 cases. What became of those is in section 5.
 
 ## In short
@@ -15,7 +17,7 @@ The candidate of 2026-12-31 names 677 conditions under which the value of a fiel
 
 - **For 30 situations the open samples show the value now** (section 1). "No picture shows it" isn't true for them any more. Of the "unknown" that the third set got into, only two kinds are left, besides the fields that are always unknown: Roaming Zone, and the hot keys, column 6.
 - **Radius in feet can be told for all 88 numbers:** twelve pictures fit metres divided by 0.3048, and neither of the two factors that the format leaves open fits all of them.
-- For the others nothing shows a value yet (section 2). Most of them are met in no open sample.
+- For the others nothing in the samples before `asked5-*` shows a value (section 2). **`asked5-*` shows one for many of them: section 7.**
 
 **How to read the numbers:** "older / third / asked4" is the number of samples in which the decoder says "unknown" for this reason and something outside the file shows that the condition is met. "Older" are all open samples before the third set. Samples with the same name in several builds count once; so there are 5,907 / 44 / 109 of them. In the rows with a star, what shows the condition is the picture itself, or only the order of the steps. They are cases 7 to 16 of `-check-differences-6.md`, and were counted there, as were a3-d and a9-c, a4-c and a7-g.
 
@@ -83,7 +85,7 @@ Each field is known there only with the values that a new codeplug has, for some
 | another value, in the 13 fields that no export has | 26 | only the file shows it |
 
 - a1-a to -d show both windows, with everything that was entered, as in any other channel. Five windows of the third set show the same.
-- For 44 of the 45 fields with a column these pictures have two different values at least. Reverse was never ticked.
+- For 44 of the 45 fields with a column these pictures have two different values at least. Reverse was never ticked. `asked5-*` has it ticked, see section 7.
 - The first row is met in nearly every open sample, because the format knows each of these boxes only for one state of the list.
 - Band Width, Squelch Mode, Optional Signal, Color Code and Talk Around(Simplex) are unknown also with the value of a new codeplug, if another cell of the line differs. Then the reason isn't in the cell of the field itself. The export has that other cell too, but the condition names it by its place in the file.
 
@@ -182,7 +184,7 @@ The condition itself was met too, for FM Work Channel, the two emergency channel
 
 - **To be expected in every set:** lines 4001 and 4002 in every sample; the hot keys, column 6, in every sample with gaps in Channel; Roaming Zone, FM Work Channel, Digital Contact List (Call Alert, Call Type, TG/DMR ID) and Radius in a few.
 - All of these but Roaming Zone and column 6 have pictures now.
-- **Worth one more sample:** Roaming Zone without a line 1, looked at first; Reverse ticked in Channel VFO A and B; and a zone with its A Channel gone that wasn't the first member. The first and the last came up in the third set. The second is the only field with a column that the pictures of these two windows don't settle.
+- **Worth one more sample:** Roaming Zone without a line 1, looked at first; Reverse ticked in Channel VFO A and B; and a zone with its A Channel gone that wasn't the first member. The first and the last came up in the third set. The second was the only field with a column that the pictures of these two windows didn't settle. All three are in `asked5-*` now, see section 7.
 
 What an edit does to the names in other records decides much of this. It was counted in the open samples before `asked4-*` that import lists and edit them afterwards:
 
@@ -190,3 +192,39 @@ What an edit does to the names in other records decides much of this. It was cou
 - Deleting the contact of a hot key: the key gets `Off`. Deleting the contact of a friend: the friend is gone from the list (`third-long-01`, `-03`, `-04`).
 - Deleting or moving the A Channel of a zone: another member takes its place, or the zone goes along with it (172 zones). Only a line that is emptied by "Move Down" of an empty line leaves the zone without an A Channel.
 - A contact that an inserted record pushes to another line: channels and hot keys don't go with it. In the third set 23 channels had such a contact. 18 have an empty cell afterwards, because nothing stands on the old line. 5 have the contact that stands there now (`third-edited-09`, `-12`).
+
+## 7. What the samples `asked5-*` add
+
+Read from the first pictures and the exports alone. The decoder of the candidate wasn't run on these samples, so there are no numbers of "unknown" here. "Settled" means that two samples at least show the value and none shows another one. By the draft of plan 4 such a condition can't stay on the list. The word in front of the samples, `asked5-`, is left out.
+
+| field | condition | samples | what the CPS gives |
+|---|---|---|---|
+| Roaming Zone (Auto repeater) | the line is missing in front of all others, and nobody touched the box | 1-a1, 1-a2, 1-a3, 11-7a, 11-7b | the first one that is there |
+| | the line is missing behind or between, or was moved by import | 1-b1, -b2, -c1, -c2-2, -e1-2, -e2, 11-4a, -4b | the same |
+| FM Work Channel | the line is missing in front, between or behind | 1-a1 to 1-e2 | the first line that is there |
+| AM Work Channel | AM Air is empty, or the line is gone | 1-d1, 1-d2-2 and the others of number 1 | `1` |
+| Report Channel 1 to 8 | none was chosen; the channel is missing in front, between or behind; it isn't digital | 1-a1 to 1-e2; 2-a to 2-h | `Current Channel`. The export keeps the number of the line |
+| Digital and Analog Emergency Channel | the chosen one has another type now | 2-a to 2-h | the first channel of its type; an empty box if there is none (1-d2-1, 2-g) |
+| Analog Emergency ID | the line is gone, and others are there | DTMF: 1-f1, 1-f2. 5Tone: 1-b2 and others of number 1 | the first line that is there |
+| DTMF ID, 2Tone ID, 5Tone ID | the number isn't in the list, and the list has others | 3-g, own-a (9 pictures each) | the first line that is there; the cell has `1` |
+| R5toneBot, R5ToneEot | an empty 5Tone Encode, and another number than 0 | 1-d2-2, with `asked4-a5-e` and `-f` | `customize` |
+| Hot Key: Call Object, and column 4 | the contact is missing in front, between or behind | 4-a to 4-d, 11-1a | an empty box and an empty cell. Digi Call Type: `Off` in the window, the chosen type in the cell |
+| Hot Key: Content | nothing is on the line | 4-a to 4-f, 10-3a, 10-3b | `Off` |
+| Channel, columns 9 to 11 (Contact) | the contact is missing, its line is empty | 1-b2, gap-a, gap-b | empty cells and `-1`, and an empty button |
+| | the contact was deleted or cut | 1-c2-2, 1-e1-2, 1-e2 | the first contact |
+| Channel: Radio ID | the line isn't there | 1-c2-2, 1-e2 and others | the first one |
+| | nobody chose one, in a channel that was entered after the list | 3-c to 3-g, own-a (17 pictures) | the window: the first one. The cell: empty |
+| Channel: Scan List, Receive Group List | the line isn't there | 1-c2-2, 1-e1-2, 1-e2 | `None` |
+| Zone: A Channel and B Channel, the window | the channel isn't there, in front of, between or behind the members | 5-a to 5-d (24 and 23 pictures) | the first member that is there, in the order of the zone's own list; empty if there is none. Empty cells |
+| Scan List: Priority Channel 1 and 2 | the channel isn't there | 5-a to 5-d (24 pictures each) | `Off`, and empty cells |
+| Call Alert, both lists | `Ring`, of a Group Call or All Call | 8-a, 8-b (24 pictures) | `Online Alert` |
+| Call Type and TG/DMR ID of the Digital Contact List | All Call, and a line in front is missing | 8-a, 8-b, 9-a to 9-d (28 pictures) | `All Call` and `16777215` |
+| GPS Roaming: Radius in feet | 88 numbers of metres | unit-a, unit-b (6 places), with `asked4-a14-a`, `-b` | metres divided by 0.3048, rounded: all 18. **But metres, as long as no tab of Optional Setting was opened since the start** (10-4a, 10-4b, unit-a, unit-b) |
+| 5Tone: Information Function Name | the option is `Squelch Off` | 10-2a, 10-2b | an empty box |
+| Talk Around(Simplex) | ticked in the export together with Reverse | 7-a, 7-b | no tick |
+| DTMF Setting: M1 to M16 | the export has the code of M1 on every line | dtmf-a, dtmf-b | the window has each its own code. The export shows only that of M1 |
+| Lines 4001 and 4002: all 45 fields with a column | another value than in a new codeplug | 3-a to 3-i, vfo-a, vfo-b (22 pictures) | as in any other channel, Reverse too. With the 13 pictures from before, each field has two values at least |
+
+Nothing new: hot keys, column 6; the key of the AES Encryption Code; the fields with one value only; DMR MODE 1 with Simplex `On`, and 2 or 3 with `Off`, which the import doesn't take; and what only the file shows (section 3).
+
+**One case has no explanation:** in 11-3a Priority Zone(A) and (B) show the first zone, and in 11-3b the one on the chosen line, after the same kind of step. Whoever names a condition for it has to say how the two samples differ.
