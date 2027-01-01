@@ -5,7 +5,7 @@
 
 The only sources are the files of the bundle and general knowledge about number formats and character sets. This text goes through the questions in the order in which they were asked. `anytone-rdt-d578uv-analyse.py` does the same steps again from nothing but the samples; the names of parts (n58 ...) are those of `anytone-rdt-d578uv-layout.md`.
 
-It was done in ten rounds. The first one had the samples of the plan. It left questions open (`anytone-rdt-d578uv-samples-wanted.md`), and 89 more open samples were made for them, `wanted-*`. What was open then is in `anytone-rdt-d578uv-samples-wanted-2.md`, and 17 last samples were made for that, `wanted2-*`. In the fourth round there were no new samples, but another check of the open ones, which found differences between the reader and the pictures. In the fifth round the fourth result was tried on a first set of samples that had been held back, `random-*` and `edited-*`; since then they are open samples. In the sixth round there were no new samples, but a second list of differences and a rule for pictures that don't count. In the seventh round the samples `tick-*` came, with pictures of windows before any key. In the eighth the samples `long-*` came, with up to 500,000 digital contacts. In the ninth the samples `wanted3-*` came, with friends in far lines and with channels of every type. In the tenth the samples `rehearsal3-*` and `zonebox-*` came, and a list of cases that no picture shows. Other sets are held back, and of their files and values nothing is known here. Sections 1 to 8 are the state after the tenth round; **where an older section says something else than a later one, the later one counts.** Section 9 says what the samples of the second round confirmed, and what they showed to be wrong or too narrow in the first result; section 10 says the same of the third round and the second result, section 11 what was wrong in the third result, section 12 what the first set showed about the fourth, section 13 what was corrected in the fifth, section 14 what was corrected in the sixth, section 15 what the long lists changed in the seventh, section 16 what was wrong or open in the eighth, and section 17 what was open in the ninth or given without a picture.
+It was done in eleven rounds. The first one had the samples of the plan. It left questions open (`anytone-rdt-d578uv-samples-wanted.md`), and 89 more open samples were made for them, `wanted-*`. What was open then is in `anytone-rdt-d578uv-samples-wanted-2.md`, and 17 last samples were made for that, `wanted2-*`. In the fourth round there were no new samples, but another check of the open ones, which found differences between the reader and the pictures. In the fifth round the fourth result was tried on a first set of samples that had been held back, `random-*` and `edited-*`; since then they are open samples. In the sixth round there were no new samples, but a second list of differences and a rule for pictures that don't count. In the seventh round the samples `tick-*` came, with pictures of windows before any key. In the eighth the samples `long-*` came, with up to 500,000 digital contacts. In the ninth the samples `wanted3-*` came, with friends in far lines and with channels of every type. In the tenth the samples `rehearsal3-*` and `zonebox-*` came, and a list of cases that no picture shows. In the eleventh the second and the third set of held-back samples were opened, `fresh-*` and `third-*`, with a list of the wrong values of the third. Other sets are held back, and of their files and values nothing is known here. Sections 1 to 8 are the state after the tenth round, and the numbers of samples in them too; **where an older section says something else than a later one, the later one counts.** Section 9 says what the samples of the second round confirmed, and what they showed to be wrong or too narrow in the first result; section 10 says the same of the third round and the second result, section 11 what was wrong in the third result, section 12 what the first set showed about the fourth, section 13 what was corrected in the fifth, section 14 what was corrected in the sixth, section 15 what the long lists changed in the seventh, section 16 what was wrong or open in the eighth, section 17 what was open in the ninth or given without a picture, and section 18 what the third set showed about the tenth.
 
 ## 1. What kind of file is it?
 
@@ -198,7 +198,7 @@ There were no new samples. Another check of the open samples had found eight dif
 | 7 | range of the frequency mode | modes 4 and 5 have a line break (CR LF) in it | the pattern that reads the title ended at the line break | an empty range counted as "no sample shows it" | the title of every record is compared with the range, character by character |
 | 8 | AM Air: line 1 after it was deleted | the export has `108.0000` and `1` | the cells of the export were given in `fields` | a line without a record was compared with the export only | the form of every value on such lines is compared with the form on the lines that have a record |
 
-For number 1 and the lines 4001 and 4002 (Channel VFO A and B): no picture shows their windows. All their fields were taken over from the other channels, and the layout said so. *They are unknown since the tenth round (section 17).* For number 8: Frequency and Scan are the cells of the export in the words that the window has on the other lines; this is taken over, and the layout says so. What the window has for Name isn't known, so it is given as unknown.
+For number 1 and the lines 4001 and 4002 (Channel VFO A and B): no picture shows their windows. All their fields were taken over from the other channels, and the layout said so. *They are unknown since the tenth round (section 17), and known in part since the eleventh (section 18).* For number 8: Frequency and Scan are the cells of the export in the words that the window has on the other lines; this is taken over, and the layout says so. What the window has for Name isn't known, so it is given as unknown.
 
 What the check says about `anytone-rdt-d578uv-output.md` was right too, in its points 1 to 5. The columns of the APRS export for TOCALL, Your Call Sign and Digipeater Path were wrong only in the text: a field and a column belong together if they use the same bytes, and in the comparison every two texts whose end isn't given seemed to have one place in common. The self-test now checks every column that the layout names, and whether it has the same words as the window. Point 6, long keys in grey, says itself that nothing is open.
 
@@ -227,7 +227,7 @@ Found in this way, wrong or too surely said in the third result, and corrected i
 
 ### Taken over, because no picture shows it
 
-- All fields of the lines 4001 and 4002 of the channels, from the other channels. *Unknown since the tenth round (section 17).*
+- All fields of the lines 4001 and 4002 of the channels, from the other channels. *Unknown since the tenth round (section 17); known in part since the eleventh (section 18).*
 - Frequency and Scan of line 1 of AM Air without a record, from the other lines. *Unknown since the tenth round, too.*
 - "Squelch Mode" with some channel types and "Talk Around" with some combinations of Reverse, Channel Type, DMR MODE and Simplex, from the pictures with the other ones (section 14). The layout lists them at the field ("No picture shows ...").
 
@@ -689,7 +689,232 @@ No. The control `first` takes all samples away that were added after the plan's,
 - **Otherwise, but not wrong:** in 36 cells of scan lists the reader says in addition that a line is missing. The cells are the same.
 - **Refused:** the 14 files with lines of digital contacts above 65,535.
 
-## 18. What was compared at the end
+## 18. The eleventh round: the second and the third set, and lines without a record
+
+The frozen result of the tenth round was checked on the third set of held-back samples. 215 values of the main build were wrong, and 207 each of the other two (`anytone-rdt-d578uv-check-differences-5.md`). Both sets are open samples now: `fresh-random-*` and `fresh-edited-*` are the second one, `third-random-*`, `third-edited-*` and `third-long-*` the third.
+
+### The cause of each case
+
+Looked at in the files themselves, and compared with exports, records and pictures.
+
+**1. Hot Key: Call Object, box and column 4 of the export: 104 values, 52 keys in each build.** The record of a key holds the number of the contact's line, not the contact. In these samples a contact was put in above; all contacts below moved down by one line, and the number in the key stayed. Now no contact stands on that line. The decoder said that the line is missing, and unknown, because no sample had shown this. All 52 boxes and cells are empty. In each of them the missing line is between two contacts that are there.
+
+That is something else than a chosen contact that was *deleted* (`wanted-03-contact-a`): there the CPS writes 0 into the key itself, and shows `Off`. The two are told apart in the file.
+
+**2. Columns 5 and 7 of the same export, 100 values.** This isn't the same case as 1, though it has the same origin. The two columns are those of the contact of **key 1**, on each digital key. Where key 1 names a line without a contact, they have an empty cell and `-1`, on all digital keys, also on those whose own contact is there. In `third-edited-04` key 1 is a `Menu` key: the columns were right there, though 11 keys lost their contact.
+
+**3. Hot Key: Digi Call Type, one value.** `Group Call` on a key whose contact isn't there shows as `Off`. The rule was known for the number 0 only (Call Object `Off`). The condition was too narrow; the reason is the same line that is missing as in case 1. The export has `Group Call`, as the file. It rests on one key in each build (`third-edited-04`, key 18), beside the two keys of `wanted-03-contact-a` with Call Object `Off`. With a contact missing between two others the pictures also have `Off` (6 keys), `Hot Text` (23), `Call Tip` (7) and `State Information` (15), and each shows itself; none has `Person Call` or `All Call`.
+
+**4. Zone: A Channel, 8 values, two zones of `third-edited-09`.** The zones 4 and 21 name line 14 of the channels. That channel was moved up by one line. The three cells of the export are empty. They are given now, 6 values. **The box in the window stays unknown, 2 values**: there is no picture of the window of either zone, and the difference list says "empty" from the export only. It would be a guess: the box B Channel beside it shows the first member where the export has an empty cell (section 11).
+
+**5. APRS Map Icon with `_`, 2 values.** The decoder is right. `_` was typed, the file has it, the export has it, and it can be copied out of the window that was opened again. The box is so low that the line of `_` isn't drawn in it; other letters lose their lowest rows there too. 26 older pictures with this sign have no dot in the box either.
+
+### Which other boxes and cells have the same mistake?
+
+The mistake behind the cases 1 to 4 is one of the layout, not of a single box: "a line that isn't there" was one condition. But there are five cases: the missing line is in front of all that are there, between two of them, or behind the last one; the list is empty; or the number is 0 and no line at all. For the boxes that offer only some of the channels there is one more, a line that is there but isn't offered. What a box shows was known for some of these cases and was given for others too, or was called unknown for all of them although some are shown.
+
+Now the layout has for each box and each cell the cases that were seen for just this box or cell, each with its samples, and the decoder gives a value for these only. Nothing is taken over from one box to the next, nor from one case to another. The table has all of them. "Empty" means an empty box or cell; the number is how many pictures, or files, show it, if there are more than are named.
+
+| box (bold) or cell | the line is in front of all others | between two others | behind the last | the list is empty | the line has another record on it now |
+|---|---|---|---|---|---|
+| **AM/FM: AM Work Channel** | no sample shows it | no sample shows it | no sample shows it | no sample shows it | the box has the number of the line, whatever record is on it |
+| **AM/FM: FM Work Channel** | no sample shows it | no sample shows it | no sample shows it | no sample shows it | the box has the number of the line, whatever record is on it |
+| **APRS: Report Channel 1** | no sample shows it | `Current Channel`: `edited-12-8`, `wanted-03-channel-a-5` (4); there, but not offered: `Current Channel`: `wanted-08-e-82` | no sample shows it | no sample shows it | its text: `wanted-08-e` |
+| **APRS: Report Channel 2** | no sample shows it | `Current Channel`: `wanted-08-d-82`; there, but not offered: `Current Channel`: `edited-12-8` | there, but not offered: `Current Channel`: `wanted-08-e-82` | no sample shows it | its text: `edited-12` |
+| **APRS: Report Channel 3** | no sample shows it | `Current Channel`: `edited-12-8`, `wanted-08-e-82` | no sample shows it | no sample shows it | its text: `wanted-08-c` |
+| **APRS: Report Channel 4** | no sample shows it | `Current Channel`: `edited-12-8`, `wanted-08-c-81` | no sample shows it | no sample shows it | its text: `wanted-08-d`, `wanted-08-e` |
+| **APRS: Report Channel 5** | no sample shows it | `Current Channel`: `edited-12-8`, `wanted-03-channel-a-5` (5) | no sample shows it | no sample shows it | no sample shows it |
+| **APRS: Report Channel 6** | no sample shows it | `Current Channel`: `wanted-08-c-81`, `wanted-08-d-82` | no sample shows it | no sample shows it | its text: `edited-12`, `wanted-08-e` |
+| **APRS: Report Channel 7** | no sample shows it | `Current Channel`: `edited-12-8`; there, but not offered: `Current Channel`: `wanted-08-d-82` | no sample shows it | no sample shows it | its text: `wanted-08-d`, `wanted-08-e` |
+| **APRS: Report Channel 8** | no sample shows it | `Current Channel`: `edited-12-8`, `wanted-08-c-81` (3) | no sample shows it | no sample shows it | its text: `wanted-08-d` |
+| **Alarm Setting: Analog Emergency Channel** | there, but not offered: the first line that is offered: `program-only-ok-alarm-filled-entered-0, with baseline-filled open` | no sample shows it | no sample shows it | empty: `needed-alarm-48-0`, `single-alarm-Analog_ENI_Type_Select-a-0` (23) | only the record itself with a new text: `rehearsal3-edited-01` (6) |
+| **Alarm Setting: Analog Emergency ID**, lines of DTMFEncode | no sample shows it | no sample shows it | no sample shows it | empty: `edited-04-11`, `fresh-edited-04-3` (5) | the box has the number of the line, whatever record is on it |
+| **Alarm Setting: Analog Emergency ID**, lines of 5ToneEncode | no sample shows it | no sample shows it | no sample shows it | no sample shows it | the box has the number of the line, whatever record is on it |
+| **Alarm Setting: Digital Emergency Channel** | no sample shows it | no sample shows it | no sample shows it | no sample shows it | only the record itself with a new text: `rehearsal3-edited-01` (3) |
+| **Auto repeater: Auto Repeater(UHF)** | no sample shows it | no sample shows it | no sample shows it | no sample shows it | no sample shows it |
+| **Auto repeater: Auto Repeater(VHF)** | no sample shows it | no sample shows it | no sample shows it | no sample shows it | no sample shows it |
+| **Auto repeater: Roaming Zone** | no sample shows it | the first line that is there: `wanted-02-b-8`, `wanted-02-e-8` (11) | the first line that is there: `wanted2-01-c-after-03`, `wanted2-04-c-after-03` | no sample shows it | only the record itself with a new text: `wanted-08-c` (3) |
+| **Other: Priority Zone A** | the first line that is there: `third-edited-01-4`, `wanted2-01-b-after-01` (7) | the first line that is there: `wanted-02-b-5`, `wanted-02-d-5` (6) | no sample shows it | empty: `single-Other-Address_Book_Is_Sent_With_Its_Own_Code-a-0`, `single-Other-Microphone_Speaker_Path-a-0` (22) | no sample shows it |
+| **Other: Priority Zone B** | the first line that is there: `third-edited-01-4`, `wanted2-01-b-after-01` (7) | the first line that is there: `wanted-02-c-5` | no sample shows it | empty: `single-Other-Address_Book_Is_Sent_With_Its_Own_Code-a-0`, `single-Other-Microphone_Speaker_Path-a-0` (22) | no sample shows it |
+| **Power-on: Startup Channel A**, when the zone isn't there | no sample shows it | the first line that is there: `rehearsal3-edited-02-2`, `wanted-02-d-6` (11) | the first line that is there: `wanted2-01-c-after-02` | no sample shows it | no sample shows it |
+| **Power-on: Startup Channel A**, when the zone has fewer members | `VFO`: `wanted2-02-a`, `wanted2-02-b` (4) | the same | the same | - | - |
+| **Power-on: Startup Channel B**, when the zone isn't there | no sample shows it | the first line that is there: `wanted-02-c-6`, `wanted2-02-f-after-00` (3) | the first line that is there: `wanted2-01-c-after-02`, `wanted2-04-a-after-02` | no sample shows it | no sample shows it |
+| **Power-on: Startup Channel B**, when the zone has fewer members | `VFO`: `wanted2-02-f` | the same | the same | - | - |
+| **Power-on: Startup Zone A** | the first line that is there: `third-edited-02-entered-1` | the first line that is there: `rehearsal3-edited-02-2`, `wanted-02-d-6` (11) | the first line that is there: `wanted2-01-c-after-02` | empty: `cell-power-on-text-1-0`, `single-Power_on-Power_on_Interface-a-0` (14) | only the record itself with a new text: `wanted-08-c` (2) |
+| **Power-on: Startup Zone B** | the first line that is there: `third-edited-02-entered-1` | the first line that is there: `wanted-02-c-6`, `wanted2-02-f-after-00` (3) | the first line that is there: `wanted2-01-c-after-02`, `wanted2-04-a-after-02` | empty: `cell-power-on-text-1-0`, `single-Power_on-Power_on_Interface-a-0` (14) | no sample shows it |
+| **Work Mode: MEM Zone(A)** | the first line that is there: `zonebox-1-first-002`, `zonebox-2-first-002` | the first line that is there: `wanted2-03-a-after-06`, `wanted2-03-c-after-06` | no sample shows it | empty: `single-Work_Mode-Choose_Working_Mode-a-0`, `single-Work_Mode-Display_mode-a-0` (4) | only the record itself with a new text: `third-edited-03` (3) |
+| **Work Mode: MEM Zone(B)** | the first line that is there: `zonebox-1-first-002`, `zonebox-2-first-002` | no sample shows it | no sample shows it | empty: `single-Work_Mode-Choose_Working_Mode-a-0`, `single-Work_Mode-Display_mode-a-0` (4) | no sample shows it |
+| **Hot Key: Call Object**, the window | no sample shows it | empty: `third-edited-02-keys-0:1`, `third-edited-04-keys-0:13` (52) | no sample shows it | no sample shows it | as the export |
+| **Hot Key: Content** | no sample shows it | no sample shows it | no sample shows it | no sample shows it | only the record itself with a new text: `third-edited-06` |
+| **Channel: 2TONE Decode** | 0 in the box, no line: the first line that is there: `edit-channel-rename-2-0`, `random-09-30` (1317); no sample shows it | no sample shows it | no sample shows it | empty: `edited-01-9`, `single-channel-DataACK_Disable-a-0` (1981) | the box has the number of the line, whatever record is on it |
+| **Channel: 2Tone ID** | no sample shows it | no sample shows it | no sample shows it | empty: `needed-channel-08-0`, `single-channel-Digital_Encryption-a-1` (364) | the box has the number of the line, whatever record is on it |
+| **Channel: 5Tone ID** | no sample shows it | no sample shows it | no sample shows it | empty: `needed-channel-08-0`, `single-channel-Digital_Encryption-a-1` (364) | the box has the number of the line, whatever record is on it |
+| **Channel: AES Digital Encryption** | no sample shows it | no sample shows it | no sample shows it | no sample shows it | no sample shows it |
+| **Channel: ARC4 Encryption Code** | no sample shows it | no sample shows it | no sample shows it | no sample shows it | no sample shows it |
+| **Channel: DTMF ID** | no sample shows it | no sample shows it | no sample shows it | empty: `edited-01-9`, `single-channel-Channel_Name-a-0` (877) | the box has the number of the line, whatever record is on it |
+| **Channel: R5ToneEot** | the first line that is there: `rehearsal3-edited-01-5`, `third-long-01-first-002` (666) | the first line that is there: `rehearsal3-edited-01-6`, `third-edited-08-first-019` (180) | the first line that is there: `wanted3-02-ad12-random-first-012`, `wanted3-02-an12-random-first-004` (79) | `customize` (for 0 only): `needed-channel-08-0`, `single-channel-Digital_Encryption-a-1` (364) | the box has the number of the line, whatever record is on it |
+| **Channel: R5toneBot** | the first line that is there: `rehearsal3-edited-01-6`, `third-long-01-first-002` (656) | the first line that is there: `rehearsal3-edited-01-7`, `third-edited-08-13` (178) | the first line that is there: `wanted3-02-ad12-random-first-006`, `wanted3-02-an12-random-first-012` (81) | `customize` (for 0 only): `needed-channel-08-0`, `single-channel-Digital_Encryption-a-1` (364) | the box has the number of the line, whatever record is on it |
+| **Channel: Radio ID**, the window | no sample shows it | no sample shows it | no sample shows it | empty: `needed-channel-08-0`, `single-channel-Compander-a-0` (122) | as the export |
+| **Channel: Receive Group List**, the window | no sample shows it | no sample shows it | no sample shows it | no sample shows it | as the export |
+| **Channel: Scan List**, the window | no sample shows it | no sample shows it | no sample shows it | `None`: `wanted2-03-a-after-08`, `wanted2-03-c-after-08` (4) | as the export |
+| **Zone: A Channel**, the window | no sample shows it | no sample shows it | no sample shows it | no sample shows it | as the export |
+| **Zone: B Channel**, the window | the first member: pictures of 12 lines | no sample shows it | no sample shows it | no sample shows it | its text: `edited-12`, `wanted-08-c` (7), new text of the record: `edited-01` (40) |
+| **Scan List: Priority Channel 1**, the window | no sample shows it | no sample shows it | no sample shows it | no sample shows it | as the export |
+| **Scan List: Priority Channel 2**, the window | no sample shows it | no sample shows it | no sample shows it | no sample shows it | as the export |
+| HotKey_HotKey, `export[4]` "Call Object" | no sample shows it | empty: `third-edited-02`, `third-edited-04` (5) | no sample shows it | no sample shows it | its text: `third-edited-06`, `third-edited-08`, new text of the record: `third-edited-02` |
+| HotKey_HotKey, `export[5]` "Call Object Call Type" | no sample shows it | empty: `third-edited-02`, `third-edited-06` (4) | no sample shows it | no sample shows it | its text: `third-edited-06`, `third-edited-08`, new text of the record: `third-edited-02` |
+| HotKey_HotKey, `export[7]` "Digi Call Type" | no sample shows it | `-1`: `third-edited-02`, `third-edited-06` (4) | no sample shows it | no sample shows it | its text: `third-edited-06`, `third-edited-08`, new text of the record: `third-edited-02` |
+| Channel, `export[9]` "Contact" | no sample shows it | empty: `rehearsal3-edited-01`, `third-edited-04` (15) | no sample shows it | empty: `text-contact-Name-empty` | its text: `edited-01`, `edited-02` (25), new text of the record: `edited-01` (20) |
+| Channel, `export[10]` "Contact Call Type" | no sample shows it | empty: `rehearsal3-edited-01`, `third-edited-04` (15) | no sample shows it | empty: `text-contact-Name-empty` | its text: `edited-01`, `edited-02` (25), new text of the record: `edited-01` (20) |
+| Channel, `export[11]` "Contact TG/DMR ID" | no sample shows it | `-1`: `rehearsal3-edited-01`, `third-edited-04` (15) | no sample shows it | `-1`: `text-contact-Name-empty` | its text: `edited-01`, `edited-02` (25), new text of the record: `edited-01` (20) |
+| Channel, `export[12]` "Radio ID" | no sample shows it | no sample shows it | no sample shows it | empty: `cell-2tone-decode-answer-1`, `records-AMAir-count-100` (1157) | only the record itself with a new text: `edited-03` (20) |
+| Channel, `export[22]` "Scan List" | no sample shows it | no sample shows it | no sample shows it | `None`: `wanted2-03-a`, `wanted2-03-c` | only the record itself with a new text: `edited-01` (16) |
+| Channel, `export[23]` "Receive Group List" | no sample shows it | no sample shows it | no sample shows it | no sample shows it | only the record itself with a new text: `edited-03` (11) |
+| Zone, `export[2]` "Zone Channel Member" (each member) | no sample shows it | empty: `edited-10`, `rehearsal3-edited-02` (6) | no sample shows it | no sample shows it | its text: `edited-02`, `edited-05` (26), new text of the record: `edited-01` (33) |
+| Zone, `export[3]` "Zone Channel Member RX Frequency" (each member) | no sample shows it | empty: `edited-10`, `rehearsal3-edited-02` (6) | no sample shows it | no sample shows it | its text: `edited-02`, `edited-05` (26), new text of the record: `third-edited-04` (7) |
+| Zone, `export[4]` "Zone Channel Member TX Frequency" (each member) | no sample shows it | empty: `edited-10`, `rehearsal3-edited-02` (6) | no sample shows it | no sample shows it | its text: `edited-02`, `edited-05` (26), new text of the record: `third-edited-04` (7) |
+| Zone, `export[5]` "A Channel" | no sample shows it | empty: `third-edited-09` | no sample shows it | no sample shows it | its text: `edited-02`, `edited-05` (18), new text of the record: `edited-04` (5) |
+| Zone, `export[6]` "A Channel RX Frequency" | no sample shows it | empty: `third-edited-09` | no sample shows it | no sample shows it | its text: `edited-02`, `edited-05` (18), new text of the record: `wanted-08-c` (3) |
+| Zone, `export[7]` "A Channel TX Frequency" | no sample shows it | empty: `third-edited-09` | no sample shows it | no sample shows it | its text: `edited-02`, `edited-05` (18), new text of the record: `wanted-08-c` (3) |
+| Zone, `export[8]` | empty: `wanted2-01-a`, `wanted2-02-b` (17) | no sample shows it | no sample shows it | no sample shows it | its text: `edited-12`, `wanted-08-c` (7), new text of the record: `edited-01` (40) |
+| Zone, `export[9]` "B Channel RX Frequency" | empty: `wanted2-01-a`, `wanted2-02-b` (17) | no sample shows it | no sample shows it | no sample shows it | its text: `edited-12`, `wanted-08-c` (7), new text of the record: `rehearsal3-edited-01` (4) |
+| Zone, `export[10]` "B Channel TX Frequency" | empty: `wanted2-01-a`, `wanted2-02-b` (17) | no sample shows it | no sample shows it | no sample shows it | its text: `edited-12`, `wanted-08-c` (7), new text of the record: `rehearsal3-edited-01` (4) |
+| ScanList, `export[2]` "Scan Channel Member" (each member) | no sample shows it | empty: `edited-10`, `third-edited-01` (6) | no sample shows it | no sample shows it | its text: `edited-02`, `edited-05` (25), new text of the record: `edited-01` (19) |
+| ScanList, `export[3]` "Scan Channel Member RX Frequency" (each member) | no sample shows it | empty: `edited-10`, `third-edited-01` (6) | no sample shows it | no sample shows it | its text: `edited-02`, `edited-05` (25), new text of the record: `rehearsal3-edited-01` (6) |
+| ScanList, `export[4]` "Scan Channel Member TX Frequency" (each member) | no sample shows it | empty: `edited-10`, `third-edited-01` (6) | no sample shows it | no sample shows it | its text: `edited-02`, `edited-05` (25), new text of the record: `rehearsal3-edited-01` (6) |
+| ScanList, `export[7]` "Priority Channel 1" | empty: `edit-channel-delete-1`, `edit-channel-delete-1-2` | no sample shows it | no sample shows it | no sample shows it | its text: `wanted-08-c`, `wanted-08-e` |
+| ScanList, `export[8]` "Priority Channel 1 RX Frequency" | empty: `edit-channel-delete-1`, `edit-channel-delete-1-2` | no sample shows it | no sample shows it | no sample shows it | its text: `wanted-08-c`, `wanted-08-e` |
+| ScanList, `export[9]` "Priority Channel 1 TX Frequency" | empty: `edit-channel-delete-1`, `edit-channel-delete-1-2` | no sample shows it | no sample shows it | no sample shows it | its text: `wanted-08-c`, `wanted-08-e` |
+| ScanList, `export[10]` "Priority Channel 2" | no sample shows it | no sample shows it | no sample shows it | no sample shows it | its text: `third-edited-11`, `third-edited-12` (3) |
+| ScanList, `export[11]` "Priority Channel 2 RX Frequency" | no sample shows it | no sample shows it | no sample shows it | no sample shows it | its text: `third-edited-11`, `third-edited-12` (3) |
+| ScanList, `export[12]` "Priority Channel 2 TX Frequency" | no sample shows it | no sample shows it | no sample shows it | no sample shows it | its text: `third-edited-11`, `third-edited-12` (3) |
+| ReceiveGroupCallList, `export[2]` "Contact" (each member) | no sample shows it | empty: `rehearsal3-edited-01`, `third-edited-04` (15) | no sample shows it | no sample shows it | its text: `edited-01`, `edited-03` (24), new text of the record: `edited-08` (6) |
+| ReceiveGroupCallList, `export[3]` "Contact TG/DMR ID" (each member) | no sample shows it | `-1`: `rehearsal3-edited-01`, `third-edited-04` (15) | no sample shows it | no sample shows it | its text: `edited-01`, `edited-03` (24), new text of the record: `edited-08` (6) |
+| RoamingZone, `export[2]` "Roaming Channel Member" (each member) | no sample shows it | no sample shows it | no sample shows it | no sample shows it | only the record itself with a new text: `edited-01` (15) |
+
+Three things that the table shows:
+
+- **Known before, unknown now, because no picture of this very box has the case:** Auto repeater: Roaming Zone with a line in front of all zones (22 open files), and GPS Roaming: Zone in a codeplug without any zone (1,842 files; none of the 493 pictured windows of GPS Roaming has such a codeplug); without an open file that has the case: Priority Zone A and B and MEM Zone(A) with a line behind the last zone, Startup Channel A and B with a zone in front, and Report Channel 1 to 8 in each case for which the table has no sample. The frozen layout had taken these over from another case. Nothing says that the values were wrong; nothing shows that they were right.
+- **The box and the cell differ.** Where the export has an empty cell or a number, the box can have the first line that is there. So a cell doesn't tell what the box shows.
+- **A picture just before OK counts where no window that was opened again has the case.** Startup Zone A and B with a line that is missing in front of all zones: only `third-edited-02-entered-1` shows it. The zones were imported without line 1, then the tab Power-on was opened for the first time and only Default Startup Channel was set, to the `Off` that it had. Both boxes show the first zone, line 2, and the same drawing as in the window that was opened again, for which the file names line 2. Before it only the window for the offset frequencies had been confirmed. That window doesn't write these boxes: in `third-edited-08` it was confirmed, no tab of Optional Setting was, the zones are 6, 11, 15 and more, and the file still names line 1 for both.
+- **Another record on the line:** each box and cell for which a sample shows it has the text of the record that is on the line now. No sample speaks against it.
+
+**Boxes that look otherwise because of another box, or another line.** "Own" is what the export or the file has for the box.
+
+| box | own | condition | the window shows | pictures |
+|---|---|---|---|---|
+| Hot Key: Digi Call Type | `Off` | Hot Key: Call Object names no line or a line that is there or a missing line between two or something else (Hot Key: Call Type isn't `Digital`) | own | `cell-hotkey-analog-object-1-table-1:1`, `cell-hotkey-call-type-1-3-table-0:3` (29) |
+| Hot Key: Digi Call Type | `Group Call` | Hot Key: Call Object names no line or a missing line between two | **`Off`** | `third-edited-04-keys-0:18`, `wanted-03-contact-a-keys-0:2` (3) |
+| Hot Key: Digi Call Type | `Group Call`, `Person Call`, `All Call` | Hot Key: Call Object names a line that is there | own | `cell-hotkey-digital-type-1-1-table-0:1`, `cell-hotkey-digital-type-1-3-table-0:3` (10) |
+| Hot Key: Digi Call Type | `Hot Text`, `Call Tip`, `State Information` | Hot Key: Call Object names no line or a line that is there or a missing line between two | own | `cell-hotkey-content-2-40-1-table-0:1`, `cell-hotkey-content-4-99-1-table-0:1` (72) |
+| Hot Key: Digi Call Type | `Off` | Hot Key: Call Object names a missing line in front of all or a missing line behind all or a line of an empty list | unknown | no sample shows it |
+| Hot Key: Digi Call Type | `Group Call`, `Hot Text`, `Call Tip`, `State Information` | Hot Key: Call Object names a missing line in front of all or a missing line behind all or a line of an empty list or something else (Hot Key: Call Type isn't `Digital`) | unknown | no sample shows it |
+| Hot Key: Digi Call Type | `Person Call`, `All Call` | Hot Key: Call Object names no line or a missing line in front of all or a missing line between two or a missing line behind all or a line of an empty list or something else (Hot Key: Call Type isn't `Digital`) | unknown | no sample shows it |
+| Channel: Band Width | `12.5K` | always | own | `needed-channel-08-0`, `single-channel-Channel_Type-a-0` (643) |
+| Channel: Band Width | `25K` | Channel: Channel Type is `D-Digital` or `A+D TX A` or `D+A TX D` | **`12.5K`** | `rehearsal3-edited-01-first-024`, `tick-01-d-look-012-0` (486) |
+| Channel: Band Width | `25K` | Channel: Channel Type is `A-Analog` | own | `edited-06-1`, `rehearsal3-random-01-first-114` (141) |
+| Channel: Color Code | `0`, `1`, `2`, `3`, `4`, `5`, `6`, `7`, `8`, `9`, `10`, `11`, `12`, `13`, `14` | always | own | `rehearsal3-edited-01-first-009`, `wanted3-02-ad25-random-first-002` (1225) |
+| Channel: Color Code | `15` | export column "DMR MODE" is `0` or `1` | own | `rehearsal3-edited-02-first-041`, `rehearsal3-random-01-first-122` (14) |
+| Channel: Color Code | `15` | export column "DMR MODE" is `2` or `3` | **`0`** | `rehearsal3-edited-01-first-029`, `wanted3-02-ad12-random-first-008` (12) |
+| Channel: Color Code | `0`, `2`, `4`, `5`, `7`, `8`, `10`, `12`, `15` | export column "DMR MODE" is `0` or `2` or `3` and export column "Simplex" is `Off` | unknown | no sample shows it |
+| Channel: Color Code | `0`, `1`, `2`, `3`, `4`, `5`, `6`, `7`, `8`, `9`, `10`, `11`, `12`, `13`, `14`, `15` | export column "DMR MODE" is `1` and export column "Simplex" is `On` | unknown | no sample shows it |
+| Channel: Color Code | `1`, `3`, `6`, `9`, `11`, `13`, `14` | export column "DMR MODE" is `2` or `3` and export column "Simplex" is `Off` | unknown | no sample shows it |
+| Channel: DMR MODE | `DMO/simplex` | export column "Simplex" is `Off` | **`Repeater`** | `needed-channel-08-0`, `number-channel-Correct_Frequency_Hz-high-0` (5) |
+| Channel: DMR MODE | `DMO/simplex`, `DCDM/Double Slot`, `DCDM TS split` | export column "Simplex" is `On` | own | `edit-channel-rename-2-0`, `pair-04-a-then-b-0` (122) |
+| Channel: DMR MODE | `Repeater` | export column "Simplex" is `Off` | own | `needed-channel-10-0`, `rehearsal3-long-01-first-004` (34) |
+| Channel: DMR MODE | `Repeater` | export column "Simplex" is `On` | unknown | no sample shows it |
+| Channel: DMR MODE | `DCDM/Double Slot`, `DCDM TS split` | export column "Simplex" is `Off` | unknown | no sample shows it |
+| Channel: Optional Signal | `Off` | always | own | `needed-channel-08-0`, `wanted3-02-ad12-both-first-002` (325) |
+| Channel: Optional Signal | `DTMF`, `2Tone`, `5Tone` | Channel: Channel Type is `A-Analog` or `D-Digital` | own | `edited-02-12`, `rehearsal3-random-01-first-051` (493) |
+| Channel: Optional Signal | `DTMF`, `2Tone`, `5Tone` | Channel: Channel Type is `A+D TX A` or `D+A TX D` | **`Off`** | `rehearsal3-edited-01-first-025`, `wanted3-02-ad12-both-first-012` (464) |
+| Channel: Squelch Mode | `Carrier` | always | own | `needed-channel-08-0`, `wanted-08-alias-35` (265) |
+| Channel: Squelch Mode | `CTCSS/DCS`, `CTC/DCS&Optional Signal`, `CTC/DCS\|Optional Signal` | Channel: CTCSS/DCS Decode is `Off` and Channel: Reverse is `not ticked` | **`Carrier`** | `rehearsal3-edited-02-first-036`, `wanted3-02-ad25-random-first-004` (201) |
+| Channel: Squelch Mode | `CTCSS/DCS`, `CTC/DCS&Optional Signal`, `CTC/DCS\|Optional Signal` | Channel: CTCSS/DCS Encode is `Off` and Channel: Reverse is `ticked` | **`Carrier`** | `rehearsal3-edited-01-first-030`, `rehearsal3-random-01-first-120` (109) |
+| Channel: Squelch Mode | `CTCSS/DCS` | Channel: CTCSS/DCS Encode is not `Off` and Channel: Reverse is `ticked` | own | `random-21-32`, `rehearsal3-random-02-first-130` (81) |
+| Channel: Squelch Mode | `CTCSS/DCS` | Channel: CTCSS/DCS Decode is not `Off` and Channel: Reverse is `not ticked` | own | `edit-channel-rename-2-0`, `rehearsal3-random-02-first-123` (79) |
+| Channel: Squelch Mode | `Optional Signal`, `CTC/DCS&Optional Signal`, `CTC/DCS\|Optional Signal` | export column "Optional Signal" is `Off` | **`Carrier`** | `edited-04-12`, `wanted3-02-ad12-encode-first-006` (193) |
+| Channel: Squelch Mode | `Optional Signal` | export column "Optional Signal" is not `Off` and Channel: Channel Type is `A-Analog` or `D-Digital` | own | `rehearsal3-edited-01-first-010`, `wanted-08-amateur-35` (95) |
+| Channel: Squelch Mode | `Optional Signal`, `CTC/DCS&Optional Signal`, `CTC/DCS\|Optional Signal` | Channel: Channel Type is `A+D TX A` or `D+A TX D` | **`Carrier`** | `edited-04-12`, `wanted3-02-ad12-encode-first-006` (471) |
+| Channel: Squelch Mode | `CTC/DCS&Optional Signal`, `CTC/DCS\|Optional Signal` | Channel: CTCSS/DCS Encode is not `Off` and Channel: Reverse is `ticked` and export column "Optional Signal" is not `Off` and Channel: Channel Type is `A-Analog` or `D-Digital` | own | `edited-11-12`, `rehearsal3-edited-02-first-025` (60) |
+| Channel: Squelch Mode | `CTC/DCS&Optional Signal`, `CTC/DCS\|Optional Signal` | Channel: CTCSS/DCS Decode is not `Off` and Channel: Reverse is `not ticked` and export column "Optional Signal" is not `Off` and Channel: Channel Type is `A-Analog` or `D-Digital` | own | `random-13-30`, `rehearsal3-random-02-first-053` (67) |
+| Channel: Talk Around(Simplex) | a tick | Channel: Reverse is `not ticked` | own | `edited-10-9`, `rehearsal3-random-01-first-114` (812) |
+| Channel: Talk Around(Simplex) | a tick | Channel: Reverse is `ticked` | **no tick** | `rehearsal3-edited-01-first-022`, `rehearsal3-random-02-first-114` (161) |
+| Channel: Talk Around(Simplex) | no tick | always | own | `edit-channel-rename-2-0`, `tick-01-b-ok-after-1-look-021-0` (1072) |
+| Channel: Talk Around(Simplex) | a tick, no tick | export column "DMR MODE" is `2` or `3` and export column "Simplex" is `Off` | unknown | no sample shows it |
+| Channel: Talk Around(Simplex) | a tick, no tick | export column "DMR MODE" is `1` and export column "Simplex" is `On` | unknown | no sample shows it |
+| Channel: Talk Around(Simplex) | a tick | Channel: Reverse is `ticked` and export column "DMR MODE" is `0` or `2` or `3` and export column "Simplex" is `Off` | unknown | no sample shows it |
+| Channel: Talk Around(Simplex) | a tick, no tick | Channel: Channel Type is `D+A TX D` and export column "DMR MODE" is `0` or `2` or `3` and export column "Simplex" is `Off` | unknown | no sample shows it |
+| Channel: Talk Around(Simplex) | no tick | Channel: Reverse is `ticked` and Channel: Channel Type is `D-Digital` or `D+A TX D` and export column "DMR MODE" is `0` or `2` or `3` and export column "Simplex" is `Off` | unknown | no sample shows it |
+| Contact/Talk Groups: Call Alert | `None` | always | own | `edit-contact-rename-2-0`, `single-contact-Call_Type-a-0` (9) |
+| Contact/Talk Groups: Call Alert | `Ring`, `Online Alert` | Contact/Talk Groups: Call Type is `Private Call` | own | `sweep-contact-private-alert-3-0`, `sweep-windows-009-9` (6) |
+| Contact/Talk Groups: Call Alert | `Online Alert` | Contact/Talk Groups: Call Type is `Group Call` or `All Call` | **`None`** | `fresh-random-03-64`, `single-contact-Call_Alert-a-0` (7) |
+| Contact/Talk Groups: Call Alert | `Ring` | Contact/Talk Groups: Call Type is `Group Call` or `All Call` | unknown | no sample shows it |
+| Digital Contact List 1: Call Alert | `None` | always | own | `number-digital-Repeater_Number-short-0`, `number-digital-TG_DMR_ID-low-0` (8) |
+| Digital Contact List 1: Call Alert | `Ring`, `Online Alert`, `Online Reminder` | Digital Contact List 1: Call Type is `Private Call` | own | `edit-digital-rename-2-0`, `single-digital-City-b-0` (7) |
+| Digital Contact List 1: Call Alert | `Online Alert` | Digital Contact List 1: Call Type is `Group Call` or `All Call` | **`None`** | `edited-02-0`, `long-200000-after-line-1` (17) |
+| Digital Contact List 1: Call Alert | `Ring`, `Online Reminder` | Digital Contact List 1: Call Type is `Group Call` or `All Call` | unknown | no sample shows it |
+| Digital Contact List 1: Call Type | `Private Call`, `Group Call` | always | own | `single-digital-TG_DMR_ID-a-0`, `wanted-08-c-73` (7) |
+| Digital Contact List 1: Call Type | `All Call` | no line in front of it is missing | own | `random-07-70`, `random-16-70` (7) |
+| Digital Contact List 1: Call Type | `All Call` | a line in front of it is missing | unknown | only one record shows it, with `Group Call`: edited-02 (line 3), and the picture was taken after the focus had moved |
+| Digital Contact List 1: TG/DMR ID | any number | Digital Contact List 1: Call Type is `Private Call` or `Group Call` | own | `single-digital-TG_DMR_ID-a-0`, `wanted-08-c-73` (7) |
+| Digital Contact List 1: TG/DMR ID | any number | no line in front of it is missing | own | `random-07-70`, `random-17-71` (9) |
+| Digital Contact List 1: TG/DMR ID | any number | Digital Contact List 1: Call Type is `All Call` and a line in front of it is missing | unknown | only one record shows it, with an empty box: edited-02 (line 3), and the picture was taken after the focus had moved |
+
+### Channel VFO A and B
+
+Five pictures of the two sets show these windows: `third-edited-04-first-043`, `third-edited-06-first-043` and `third-random-09-first-131` for A, `third-long-03-first-021` and `third-random-24-first-134` for B. All fields of both windows were unknown. Now the layout has, for each field, the texts of these pictures with the choices of the settings on which the text depends. A field of the window is given only if the file has one of these; for each other number it stays unknown. A box that shows a line of another list is given in the cases that these pictures have: for example a number whose line is missing in front of all others, where R5toneBot shows the first line that is there, which is line 6, 3 or 5 in these samples. Nothing in the five pictures differs from what the rules of the other channels give, but five pictures of windows that nearly all have the values of a new codeplug don't show that these rules hold for every value.
+
+### The second set
+
+It was read with the frozen decoder and with the new one. No cell of an export differs. Three things in the windows looked otherwise, and in all three the reader has what the window shows:
+
+- **5Tone Setting: Information Function Name with the option `Msg Group`**, 39 entries in the three builds, both sets together. The record has the text of the box Information ID; the picture of each shows an empty box. It is the same as in section 17.
+- **Alarm Setting: Analog Emergency Channel in `fresh-edited-04`.** The record says that choice number 50 of 75 was taken. The type of a channel in front of it was chosen after that, so another number of analog channels is in front of it now. The line in the file is right.
+- **DTMF Setting: M13 in `third-random-06`.** `904*852` was typed and is in the file. When the texts were read again, the focus had gone through the boxes, and the window had put the Self ID in: `904*776`. The rule of section 14 says that such a reading doesn't count.
+
+### What the analysis had to learn
+
+With the 80 new samples of the main build it lost the place of 21 fields that it had found before, and found nothing wrong in their places: each time a check of the analysis was too strict for records that say something else than the file for a reason.
+
+- **Color Code of a channel.** 52 of 240 records say another number than the export. 51 of them are on lines on which DMR MODE is 2 or 3; all have a number of 9 or more, and each came out as one less. So the choice was one row off in this mode; the pictures and the export agree with the file. The analysis asks now whether another setting explains the differences, and says which one.
+- **B Channel of a zone.** Its column of the export has no name. In two samples a member was taken away after the choice, so the number of the choice is another one. A column without a name is compared like a column with the same name now.
+- **Scan List of a channel.** The number of the choice was compared with the texts of all samples together, though each has other scan lists. It is now looked up in the lists of the same sample.
+- **PTT ID Pause Time.** Of 35 records that count the choices wrongly two happened to count the same number.
+- **Analog Emergency Channel and M1 to M16:** the two samples above.
+
+One thing was wrong in the first trial of the new layout, and was found by comparing it with the old one: a hot key with the Call Type `Analog` has the number of a QuickCall in the place where a digital one has the line of its contact. Digi Call Type was looked up as if this number named a contact, so that 129 keys became unknown. Whether a contact is missing is asked now only if the Call Type is `Digital`. For the other keys the pictures have `Off` only; each other choice is unknown there.
+
+### Old against new
+
+The frozen decoder with its layout and the new one were run on all 6,245 open files that weren't only opened and saved again by another build, and every value was compared, 6.6 million lines. Everything that changed:
+
+| Field | Change | Values, files | Why |
+|---|---|---|---|
+| Hot Key: Call Object, and column 4 | unknown → empty | 156 and 156, in 15 files | case 1 |
+| HotKey_HotKey, columns 5 and 7 | unknown → empty and `-1` | 150 each, in 12 files | case 2 |
+| Hot Key: Digi Call Type | `Group Call` → `Off` | 3, in 3 files | case 3 |
+| Zone, columns 5, 6 and 7 | unknown → empty | 2 each, in one file | case 4 |
+| Contact/Talk Groups: Call Alert | unknown → `None` | 5, in 5 files | `All Call` with `Online Alert` has pictures now: `third-random-22-first-082`, `third-random-24-first-082`, `fresh-random-03-64` |
+| Channel: Color Code | unknown → `13` | 3, in 3 files | `fresh-edited-04`: a picture has this number with DMR MODE `0` and Simplex `Off` |
+| Channel: 58 fields of the lines 4001 and 4002 | unknown → known, where the value is one of the pictures; else only the words of the reason | up to 12,490 for a field | the five pictures |
+| Auto repeater: Roaming Zone; GPS Roaming: Zone | known → unknown | 22; one for each line in 1,842 files | no picture of this box in this case, see above |
+| `missing_lines` beside the cells | added | hot keys, and two zones | the number of the line that is missing, now also where the cell is empty for that reason |
+
+Nothing else changed. A first trial of the new layout had two mistakes that this comparison showed, and they are corrected: it took the number of a QuickCall on analog keys for the line of a contact, and it said of scan lists with `Current Channel` that a line is missing.
+
+**The wrong values of the third check, one by one:**
+
+| Build | wrong values | right now | not right now |
+|---|---|---|---|
+| main | 215 | 213: cases 1 (104), 2 (100), 3 (1), 5 (2, right before), 4 (6 cells) | 2: the box A Channel of the zones 4 and 21 of `third-edited-09`, unknown |
+| second | 207 | 207: cases 1 (104), 2 (100), 3 (1), 5 (2, right before) | none |
+| control | 207 | 207, the same | none |
+
+**Both sets with the self-test:** 143 files of the three builds, each cell of every export and each entry in a window that can be compared: no value differs.
+
+## 19. What was compared at the end
+
+*This is the state of the tenth round. In the eleventh the self-test compared the second and the third set in the same way, and the whole test and the controls are done when the layout is final (section 18).*
 
 `anytone-rdt-d578uv-selftest.py` reads records, exports and pictures in its own way and compares every value of every open file of every build; see `anytone-rdt-d578uv-selftest.txt`. No value differs. 14 pictures in which the focus had left a frequency box aren't compared for Talk Around(Simplex) (section 14); the report lists them. The one field for which section 10 of `anytone-rdt-d578uv-deviations.md` has its own rule, the key of "Encryption Code", is compared by this rule. Of "GPS Roaming: Zone" the number of the choice is compared only where the record doesn't count the visible rows (section 12). Report Channel 1 to 8 are compared by name, not by the number of the choice, in the 16 samples of each build where the CPS offered all channels (section 4); the report counts them.
 
@@ -707,9 +932,9 @@ What no part compares with a picture: the lists of members and the text of a mes
 - A digital contact with `All Call` behind a missing line (section 12), and some numbers that are calculated and rounded: radius in feet, altitude in metres, AM frequency in the export (section 13).
 - PTT ID Pause Time of the DTMF window: codes of 76 and more are shown as `Off` by the CPS after opening; the reader does the same.
 - DMR MODE 1 with Simplex `On`, and 2 or 3 with Simplex `Off`: no file has them. DMR MODE, Color Code and Talk Around(Simplex) are unknown there (sections 11 and 16).
-- Boxes that name a line that isn't there: at a place that no picture has (section 16), with an empty list that no picture has, or where only the export shows such a line (section 17).
+- Boxes and cells that name a line that isn't there, in each case for which the table of section 18 says "no sample shows it".
 - Line 1 of AM Air without a record: the three boxes of its window (section 17). The cells of the export are known.
-- Channel VFO A and B: all boxes of the windows of the lines 4001 and 4002 (section 17). The cells of the export are known.
+- Channel VFO A and B: each box of the windows of the lines 4001 and 4002 whose number in the file is another one than in the five pictures (section 18). The cells of the export are known.
 - The columns called likely in the layout: two APRS columns with two values each, and two of the hot keys ("Call Object Call Type" and "Digi Call Type"), of which few values were seen.
 - DTMF Self ID: every sample has exactly three letters, because the CPS fills a shorter one up itself (`1` becomes `100`). So nothing shows whether a shorter text would be closed by a 0 or filled up in the file. The layout says so. It is the only text of this kind.
 - All constant bytes in the layout.
@@ -721,9 +946,9 @@ In the order of how likely it seems:
 1. **Language and the three constant columns.** They are unknown in every file, so they count as not solved. So were they in the first set.
 2. **A field that names a line that isn't there, in one of the open cases of section 10.** The reader says unknown. The `edited-*` samples can get there by a list that loses its last member, or by a channel that is moved or put in while an Emergency Channel names its old line.
 3. **A box that depends on a second setting**, in a combination that no picture of an open sample has. Thirteen such boxes are known (sections 11, 12, 14 and 16; `rehearsal3-*` had no new one); the layout names what is unknown and what is taken over. That there is another one can't be ruled out: a picture only shows the combinations that its sample has. The first set had two that no older sample showed, the samples `tick-*` had three, the samples `wanted3-*` two. The most exposed are channels that were imported with values that the window itself doesn't let one set.
-4. **A line that isn't there**: 2TONE Decode, Radio ID and Scan List of a channel, the two Emergency Channels, B Channel of a zone, Priority Channel 1 of a scan list, and boxes whose list is empty (sections 16 and 17). The box is unknown where no picture has such a line. The number in the file and the cells of the export aren't touched, but for Radio ID and Scan List, for which no export has the case either.
+4. **A line that isn't there**, in a case that no sample has for just this box (section 18). The box is unknown then. The number in the file and the lines that are there are given beside it.
 5. **An edited list of digital contacts.** What a window shows behind a missing line is known from few pictures (section 12), and they may have been taken after a Tab.
-6. **Channel VFO A and B.** No picture shows their windows, so all fields of these two lines are unknown (section 17). They count as not solved. The cells of the export are known.
+6. **Channel VFO A and B.** Five pictures show their windows. Any other value than theirs is unknown (section 18) and counts as not solved. The cells of the export are known.
 7. **Names of AM Air behind gaps**: right in all open samples, but the CPS changes them again when the file is saved once more.
 8. **Radius in feet, altitude in metres.** The reader is only as good as the standard factor with more or fewer decimals; the largest radius in a picture is 28448 feet. The altitude in metres rests on the standard in the same way.
 9. **Numbers and texts at limits that no open sample reached.** The reader reads a text that is longer than any seen only if one way fits the whole file, and says so in `notes`.

@@ -3,13 +3,14 @@
 # Copyright (c) 2026 The RadioFoundry Authors
 # bundle_added.py <old bundle> <key.pem> <samples folder> <TASK.md> <new folder> <branch or commit with the tables> KIND[,KIND] [FILE ...]
 # An open bundle again, as hard links, with open samples that were made later: added-KIND/<build>/{samples,exports,records,pictures}, for example KIND tick, long or rehearsal3. Their tables, <P>-hashes-KIND-<build>.tsv, and the FILEs are read from the named commit, or from this
-# branch if they are only here. Texts that aren't named as a FILE stay as they are in the old bundle. A file is taken only if the table says "same" and it has that SHA-256. No sample of the third held-back set may be in it, and no script of the samples.
+# branch if they are only here. Texts that aren't named as a FILE stay as they are in the old bundle. A file is taken only if the table says "same" and it has that SHA-256. No sample of the third held-back set may be in it, but for the folders that bundle_opened_sets.py put into the old bundle, unchanged; and no script of the samples.
 # Samples of the first two sets are open since their checks. tick-01-c and -d are the same files as two of the second set.
 import collections,hashlib,os,pathlib,re,shutil,subprocess,sys,tarfile,tempfile
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import bundle as B
 P,REPO=B.P,B.REPO; H=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
 def main(old,key,samples,task,out,commit,kinds,*more):
     old,out=pathlib.Path(old).resolve(),pathlib.Path(out).resolve(); sums={l[66:]:l[:64] for l in (old/'SHA256SUMS').read_text().splitlines()}; out.mkdir(mode=0o700)
+    opened={n:h for n,h in sums.items() if re.match(r'(second|third)-set/|'+P+r'-hashes-(second|third)-set-',n)}
     def text(n):
         r=subprocess.run(['git','-C',REPO,'show',f'{commit}:{P}-{n}'],capture_output=True); return r.stdout if not r.returncode else (REPO/f'{P}-{n}').read_bytes()
     def put(src,name):
@@ -44,7 +45,7 @@ def main(old,key,samples,task,out,commit,kinds,*more):
             if p.is_file(): sums[str(p.relative_to(out))]=H(p)
     shutil.copy(task,out/'TASK.md'); shutil.copy(old/'ROLE',out/'ROLE'); sums['TASK.md'],sums['ROLE']=H(out/'TASK.md'),H(out/'ROLE')
     held={r['sha256'] for r in [x for c in (commit,'HEAD') for n in subprocess.run(['git','-C',REPO,'ls-tree','--name-only',c],check=True,capture_output=True,text=True).stdout.split() if re.search(r'-hashes-held-back-3-',n) for x in B.rows(subprocess.run(['git','-C',REPO,'show',f'{c}:{n}'],check=True,capture_output=True).stdout.decode())] if not r['sample'].startswith('baseline-')}
-    bad=[n for n,h in sums.items() if h in held or re.search(r'fresh-|third-|held.?back',n) or n.endswith('.py') and not re.search(r'-decode\.py$',n)]
+    bad=[n for n,h in sums.items() if opened.get(n)!=h and (h in held or re.search(r'fresh-|third-|held.?back',n) or n.endswith('.py') and not re.search(r'-decode\.py$',n))]
     if bad: raise SystemExit(f'not for an open bundle: {bad[:5]}')
     (out/'SHA256SUMS').write_text(''.join(f'{h}  {n}\n' for n,h in sorted(sums.items()))); print('files:',len(sums))
 if __name__=='__main__': os.umask(0o077); main(*sys.argv[1:])

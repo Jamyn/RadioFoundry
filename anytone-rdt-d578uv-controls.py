@@ -117,10 +117,12 @@ def before(kinds, key, pictures, add=(), away=()):
 
 # (box, what is changed, samples, change of the pictures and steps, pictures that have to be found). A picture counts only if the file still named the line of the baseline: OK in another tab before writes the box
 FIVE = {'tick-01-b': 21, 'wanted-08-alias': 21, 'wanted-08-amateur': 22, 'wanted-08-d': 22, 'wanted-08-e': 21}
+THREE = ['rehearsal3-edited-02-entered-1', 'third-edited-05-entered-1', 'third-edited-09-entered-4']
+THEIRS = tuple(p.split('-entered-')[0] for p in THREE)
 BEFORE_OK = [
-    (('Work Mode', 'MEM Zone(B)'), 'the records as they are', (), None, ['rehearsal3-edited-02-entered-1']),
-    (('Work Mode', 'MEM Zone(B)'), 'a made-up OK in another tab before', ('rehearsal3-edited-02',), lambda p, k, key: (p, before(k, key, p, add=['window optional'])), []),
-    (('Work Mode', 'MEM Zone(B)'), 'a made-up choice in the box', ('rehearsal3-edited-02',), lambda p, k, key: ([(*x[:3], x[3] | {key[1]}) for x in p], k), []),
+    (('Work Mode', 'MEM Zone(B)'), 'the records as they are', (), None, THREE),
+    (('Work Mode', 'MEM Zone(B)'), 'a made-up OK in another tab before', THEIRS, lambda p, k, key: (p, before(k, key, p, add=['window optional'])), []),
+    (('Work Mode', 'MEM Zone(B)'), 'a made-up choice in the box', THEIRS, lambda p, k, key: ([(*x[:3], x[3] | {key[1]}) for x in p], k), []),
     (('AM/FM', 'FM Work Channel'), 'the records as they are', (), None, []),
     (('AM/FM', 'FM Work Channel'), 'five samples without the OK in other tabs before', tuple(FIVE), lambda p, k, key: (p, before(k, key, p, away=['window optional'])), ['%s-entered-%d' % x for x in FIVE.items()]),
 ]
@@ -160,7 +162,7 @@ def read_wrong(A, say):
                 self.S[n].before_ok, self.S[n].kinds = a, b
             say.append('%s: %s: %s: pictures just before OK that show it with a line that isn\'t there; has to happen: %s; found: %s%s' % (*key, what, ', '.join(sorted(should)) or 'none', ', '.join(got) or 'none', '' if got == sorted(should) else ' - OTHERWISE'))
         key, zb = ('Work Mode', 'MEM Zone(B)'), [s for s in self.S.values() if s.name.startswith('zonebox-')]
-        for what, no_pics, no_ok, should in (('the pictures as they are', False, False, {'before': ['zonebox-1-first-002', 'zonebox-2-first-002']}), ('without those of zonebox-*', True, False, {'before': ['rehearsal3-edited-02-entered-1']}), ('without any', True, True, {})):
+        for what, no_pics, no_ok, should in (('the pictures as they are', False, False, {'before': ['zonebox-1-first-002', 'zonebox-2-first-002']}), ('without those of zonebox-*', True, False, {'before': THREE}), ('without any', True, True, {})):
             kept = [(s, s.pics, s.before_ok) for s in self.S.values()]
             for s in zb if no_pics else ():
                 s.pics = {}
@@ -175,11 +177,31 @@ def read_wrong(A, say):
                 s.pics, s.before_ok = a, b
             good = got == should and e.get('gone_in') == sorted(should)
             say.append('%s: %s, %s: the pictures of a line that isn\'t there; has to happen: %s; found: %s, known: %s%s' % (*key, what, json.dumps(should), json.dumps(got), e.get('gone_in'), '' if good else ' - OTHERWISE'))
-        own = [row for s in self.S.values() for v, row in s.pics.values() if v == 'channel']   # which channels have a picture of their window
-        a, b = A.CHANNEL_LINES - 1, A.CHANNEL_LINES
-        for more, should in (((), [a, b]), ((a,), [b]), ((b,), [a]), ((a, b), [])):
-            got = (self.windows_without_picture([*own, *more]) or {'lines': []})['lines']
-            say.append('Channel, lines without a picture of their window, with %s; has to happen: %s; found: %s%s' % ('a made-up picture of ' + ' and '.join(map(str, more)) if more else 'the pictures as they are', should or 'none', got or 'none', '' if got == should else ' - OTHERWISE'))
+        right, whole = A.LAST_SHOWN, self.last_windows()   # the windows of the two lines at the end: known just as far as the table of their pictures goes?
+        for name in sorted(right):
+            A.LAST_SHOWN = {k: v for k, v in right.items() if k != name}
+            less = self.last_windows()
+            left = {p: y['pictures'] for p, y in less.items()}
+            should = {p: [n for n in y['pictures'] if n != name] for p, y in whole.items()}
+            fewer = sum(len(whole[p]['fields'][k]['seen']) - len(less[p]['fields'].get(k, {'seen': []})['seen']) for p in whole for k in whole[p]['fields'])
+            say.append('Channel, the windows of the last two lines, without the picture %s: has to happen: the others stay; found: %s; %d values less%s' % (name, json.dumps(left), fewer, '' if left == should and fewer >= 0 else ' - OTHERWISE'))
+            A.LAST_SHOWN = {**right, name: dict(right[name], **{'2Tone ID': '99'})}
+            try:
+                self.last_windows()
+                got = 'nothing noticed - OTHERWISE'
+            except SystemExit as x:
+                got = 'stopped: %s' % x
+            say.append('Channel, the windows of the last two lines, %s with another 2Tone ID; has to happen: the run stops; %s' % (name, got))
+        A.LAST_SHOWN = right
+        names = A.MISSING_SHOWN   # an empty cell of a contact that isn't there: another text has to be noticed
+        A.MISSING_SHOWN = {k: dict(v, text='Off') for k, v in names.items()}
+        try:
+            A.Boxes(self.layout, copy.deepcopy(self.out)).missing_words()
+            got = 'nothing noticed - OTHERWISE'
+        except SystemExit as x:
+            got = 'stopped: %s' % x
+        A.MISSING_SHOWN = names
+        say.append('Hot Key, Call Object: another text in the pictures of a missing contact; has to happen: the run stops; %s' % got)
     A.Boxes.run = several
 
 
@@ -231,7 +253,7 @@ def experiment(x):
         sets = collections.defaultdict(list)
         for s in S:
             p = A.where_is(root, 'main', 'samples', s.name + '.rdt')
-            sets[next((x for x in ('added-long', 'added-wanted3', 'added-rehearsal3', 'added-zonebox') if x in p), '')].append(s.name)
+            sets[next((x for x in ('added-long', 'added-wanted3', 'added-rehearsal3', 'added-zonebox', 'second-set', 'third-set') if x in p), '')].append(s.name)
         odd = {x for some in sets.values() for x in some[1::2]}
         left_out = [s.name for s in S if s.name in odd and not s.name.startswith(keep)]
         S = [s for s in S if s.name not in odd or s.name.startswith(keep)]

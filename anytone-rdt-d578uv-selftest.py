@@ -73,9 +73,12 @@ for _k, _line in [(('wanted-16-every-second', 12), 11)] + [(('wanted-16-' + n, k
     PICTURES[_k] = ('5Tone Setting', _line, {'Information Function Option': 'Msg Group', 'Information Function Name': ''})
 for _k, _line in {('rehearsal3-random-01', 'first-097'): 2, ('rehearsal3-random-02', 'first-106'): 1}.items():   # the same again; looked at: Information ID has the text, Function Name is empty
     PICTURES[_k] = ('5Tone Setting', _line, {'Information Function Option': 'Msg Group', 'Information Function Name': ''})
-IN_EVERY_BUILD = {('random-03', 77): 1, ('random-07', 77): 1, ('random-23', 77): 1}   # the same samples with the same pictures in all three builds
+THIRD = {('third-random-01', 'first-104'): 12, ('third-random-03', 'first-097'): 1, ('third-random-03', 'first-105'): 10, ('third-random-04', 'first-103'): 1, ('third-random-04', 'first-097'): 14, ('third-random-05', 'first-097'): 6, ('third-random-06', 'first-106'): 9, ('third-random-07', 'first-104'): 13, ('third-random-08', 'first-104'): 8, ('third-random-08', 'first-106'): 10, ('third-random-10', 'first-105'): 2, ('third-random-11', 'first-104'): 7, ('third-random-14', 'first-097'): 5, ('third-random-15', 'first-105'): 9, ('third-random-17', 'first-097'): 2, ('third-random-17', 'first-105'): 4, ('third-random-17', 'first-103'): 7, ('third-random-22', 'first-104'): 6, ('third-random-23', 'first-097'): 12, ('fresh-random-06', 77): 13, ('fresh-random-08', 77): 11}   # the same again, all looked at
+for _k, _line in THIRD.items():
+    PICTURES[_k] = ('5Tone Setting', _line, {'Information Function Option': 'Msg Group', 'Information Function Name': ''})
+IN_EVERY_BUILD = {('random-03', 77): 1, ('random-07', 77): 1, ('random-23', 77): 1, **{k: 1 for k in THIRD if k[0] in ('third-random-05', 'third-random-08', 'third-random-11', 'third-random-14', 'third-random-17', 'third-random-23')}}   # the same samples with the same pictures in all three builds
 for _k, _line in IN_EVERY_BUILD.items():
-    PICTURES[_k] = ('5Tone Setting', {'random-03': 8}.get(_k[0], _line), {'Information Function Option': 'Msg Group', 'Information Function Name': ''})
+    PICTURES[_k] = ('5Tone Setting', {'random-03': 8, 'random-07': 1, 'random-23': 1}.get(_k[0], THIRD.get(_k, _line)), {'Information Function Option': 'Msg Group', 'Information Function Name': ''})
 MANY = 200000   # different values of one column; of more only this many are counted
 SLICE = 20000   # lines of a list that are compared at a time
 PICTURES['wanted-18-c', 0] = ('Digital Contact List 1', 3, {'Call Alert': 'Online Reminder'})
@@ -209,6 +212,8 @@ def lists_then(rec, exports, nr):
 
     def names(l, kind):
         w = LISTS[l]
+        if kind and any(k > nr and isinstance(s, dict) and s.get('step', [''])[:2] == ['window', 'channel'] and any(f[0] == 'Channel Type' for f in s.get('entered', [])) for k, s in enumerate(rec['steps'])):
+            return None, True   # a channel got its type after that: which channels the box offered then can't be told
         later = any(k > nr and x == w for k, x in edits)
         if not later:
             R = exports.get(l, [])[1:]
@@ -268,7 +273,10 @@ def entered(rec, exports):
         for f in r['other']:
             k = at(f)
             if k in out and k[0] not in KEYS:
-                if f in r['texts']:
+                own = r['texts'].get('DTMF Self ID') if r['window'] == 'dtmf' and re.match(r'M\d+$', str(f)) else None
+                if own and isinstance(out[k], str) and out[k] != r['texts'].get(f) == out[k][:-len(own)] + own:
+                    pass   # the Self ID stands at the end of the text now: the window put it in when the focus went through its boxes; what was typed counts, as it was before any key
+                elif f in r['texts']:
                     out[k] = r['texts'][f] or ''   # None: an empty box
                 else:   # only a picture shows it
                     lost.add((k, json.dumps(out.pop(k))))
@@ -924,10 +932,15 @@ def look(x):
             if d and bh == 21 and not arrow:
                 d = d[0], d[1], d[2] - 1, d[3]
             edge = bool(d) and (d[0] + d[1] >= room - 3 or d[0] <= 0)
+            if f.startswith('DTMF Setting: M') and short_name in said[1] and way_of(p, short_name, said, focus) != 'before any key':   # the Self ID that the window writes into a box when the focus comes there
+                got.append(('self id', 'line %s: %s has %s in the file' % (row, short_name, show(plain(v))), None, None, False, p))
+                continue
             got.append(('box', f, plain(v), short(d), edge, p))
+            if d and (plain(v) or '')[-1:] == 'f' and any(BLUE * 2 in r[3 * bx:3 * (bx + room)] for r in R[by:by + bh]):
+                got.append(('hook', f, plain(v), short(d), edge, p))
             if d and not edge and d[2] + d[3].count(b'|') < bh - 3:   # else the lower edge of the box cuts off a part of letters like g
                 got.append(('ink', f, plain(v), (short(d), sum(d[3]) - 124 * d[3].count(b'|')), any(BLUE * 2 in l or CURSOR in l for l in (r[3 * bx:3 * (bx + room)] for r in R[by:by + bh])), p))
-        for k, cells in enumerate(grid(R, w, h) if (win, tab) not in PLACES or win in ('5tone', '2tone') else ()):
+        for k, cells in enumerate(grid(R, w, h) if (win, tab) not in PLACES or win in ('5tone', '2tone') else (), (no or 0) if (win, tab) == ('2tone', '2tone-decode') else 0):
             kind = GRIDS.get(tuple(c[0] - 2 for c in cells))
             if kind is None:
                 got.append(('no grid', p, None, None, False, p))
@@ -965,7 +978,7 @@ def all_pictures(root):
             for r in rec.get('shown') or []:
                 jobs.setdefault(name, []).append((r['picture'], r['window'], r['tab'], r['row'], None))
             for r in rec.get('first_pictures') or []:   # bundle notes, "The samples wanted3-*": every window that was opened again, as soon as it stood
-                jobs.setdefault(name, []).append((r['picture'], r['window'], r['tab'], r['row'], r['no']))
+                jobs.setdefault(name, []).append((r['picture'], r['window'], r['tab'], r['row'], r['lines'][0] - 1 if r.get('lines') else r['no']))   # the next page of a table: the record has the lines that it shows
             jobs.setdefault(name, [])
             if name + '-friends.png' in there:
                 jobs[name].append((name + '-friends.png', 'friend', '', 'table', None))
@@ -1060,7 +1073,7 @@ def pictures_part(root, pool, say):
     jobs = sorted(all_pictures(root), key=lambda x: -len(x[2]))
     bad, n, kinds, silent, noline, blind = False, collections.Counter(), collections.Counter(), collections.defaultdict(list), collections.Counter(), collections.Counter()
     empty, ticks, drawn = collections.defaultdict(list), collections.defaultdict(list), {'box': collections.defaultdict(lambda: collections.defaultdict(list)), 'cell': collections.defaultdict(lambda: collections.defaultdict(list)), 'letter': collections.defaultdict(lambda: collections.defaultdict(list))}
-    every, fields, later, inks, moved, changed = [], set(), [], collections.defaultdict(list), [], collections.defaultdict(collections.Counter)
+    hooks, selfs, every, fields, later, inks, moved, changed = set(), [], [], set(), [], collections.defaultdict(list), [], collections.defaultdict(collections.Counter)
     buttons = collections.defaultdict(lambda: collections.defaultdict(list))
 
     def put(kind, field, t, d, edge, where):
@@ -1070,6 +1083,12 @@ def pictures_part(root, pool, say):
         n[st + (' (%s)' % set_of(root, st, name) if set_of(root, st, name) else '')] += len({x[5] for x in got})
         for kind, f, v, d, edge, p in got:
             field, where = re.sub(r', line \d+$', '', f) if kind == 'cell' else f, '%s/%s, %s' % (st, p, f)
+            if kind == 'hook':
+                hooks.add((v, d))
+                continue
+            if kind == 'self id':
+                selfs.append('%s/%s, %s' % (st, p, f))
+                continue
             if kind == 'moved':
                 moved.append((d, '%s/%s, %s' % (st, p, f)))
                 continue
@@ -1116,6 +1135,8 @@ def pictures_part(root, pool, say):
         o = off(wide, t, -edge)
         put(kind, field, t, d, edge is True or ' ' in t and o is not None and o < 3, where)
     say('   Pictures of windows and tables that were opened again: %s. Compared: %s' % (', '.join('%s %d' % x for x in n.items()), ', '.join('%d %s' % (v, {'box': 'boxes', 'tick': 'ticks', 'button': 'buttons', 'cell': 'cells of tables', 'letter': 'letters of the power-on display'}[k]) for k, v in sorted(kinds.items()))))
+    if selfs:
+        say('   Boxes of the window DTMF that say nothing about the opened window, because the focus had gone through them and the record says that they never looked as before OK: %d%s' % (len(selfs), ''.join('\n      ' + x for x in sorted(selfs))))
     say('   Pictures of Talk Around(Simplex) that say nothing about the opened window, because the focus had left a frequency box and the two frequencies are different: %d; the reader has a tick in each of them%s' % (len(moved), ''.join('\n      ' + x for _, x in sorted(moved))))
     say('   Boxes that show another text than the one that belongs to the code in the file, because of another setting, and when their pictures were taken:')
     for (f, own, shown), x in sorted(changed.items()):
@@ -1179,6 +1200,8 @@ def pictures_part(root, pool, say):
             for (t, edge), v in x.items():
                 if not edge:
                     o = off(wide, t, d[0])
+                    if o is not None and o < 0 and (t, d) in hooks:   # where the text is marked, the hook of an f at its end is cut off: `/MNC7kEaecf`, `f`, `mf` and five more texts are 2 or 3 pixels wider in a box where they aren't marked
+                        o = min(0, o + 2)
                     if o is None or abs(o) > ROOM:
                         narrow[v[0].split(', ', 1)[1].split(', line')[0]] += [(w, t, o) for w in v]
         close = [abs(off(wide, *x) or 0) for x in T]
@@ -1832,23 +1855,27 @@ def shown_before_ok(root, pool, judge, odd):
     where = {'in front': 'before', 'behind': 'behind', 'between': 'between'}
     for (box, case), pics in sorted(by.items()):
         e = enc[box]
-        known = 'empty' in e if case == 'empty list' else 'gone' in e and any(x.startswith(where[case]) for x in e.get('gone_in', [where[case]]))
+        known = 'empty' in e if case == 'empty list' else 'gone' in e and any(x.startswith(where[case]) for x in e.get('gone_in', ()))
         if not known:
             odd.append('%s, %s: a picture shows it (%s), and the layout calls it unknown' % (box, case, pics[0]))
-    # source: the picture named here. The file names line 1, the zones are 3, 6, 11 and 27, and both boxes show the zone of line 3. Taken just before OK: Display mode was set, and the focus had moved; no box of a zone was touched. The drawing in the box has to be the same as in the window that was opened again, when the file names line 3
+    # source: the pictures named here, taken just before OK. rehearsal3-edited-02-entered-1: the file names line 1, the zones are 3, 6, 11 and 27, and both boxes show the zone of line 3; Display mode was set, and the focus had moved; no box of a zone was touched. third-edited-02-entered-1: line 1 again, the zones are 2, 5, 21 and more, Default Startup Channel was set to Off, which it was before, and both boxes show the zone of line 2. The drawing in the box has to be the same as in the window that was opened again, when the file names just this line
+    for name, tab, two, line in (('rehearsal3-edited-02', 'Work Mode', ('MEM Zone(A)', 'MEM Zone(B)'), 3), ('third-edited-02', 'Power-on', ('Startup Zone A', 'Startup Zone B'), 2)):
+        F = reader.File(LAYOUT, open(where_is(root, 'main', 'samples', name + '.rdt'), 'rb').read())
+        text, same = F.cell('Zone', line, 1), []
+        for b in two:
+            at, box = next(tuple(map(int, k.split(','))) for k, v in PLACES['optional', tab][1].items() if v == b and k[0] != 't'), '%s: %s' % (tab, b)
+            draw = []
+            for p in ('-entered-1.png', '-1.png'):
+                w, h, R = png(where_is(root, 'main', 'pictures', name + p))
+                _, _, bw, bh = next(x for x in boxes(R, w, h) if x[:2] == at)
+                draw.append(drawing(R, *at, bw - 18, bh))
+            same.append(draw[0] == draw[1] and draw[0] is not None and F.code(enc[box]) + 1 - enc[box]['first'] == line)
+            if (name + '-entered-1.png', line) not in [(p, n) for b2, _, p, _, n in found if b2 == box]:
+                odd.append('%s: the picture %s-entered-1.png isn\'t among those found: %s' % (box, name, [x for x in found if x[0] == box and x[4]]))
+        if not all(same):
+            odd.append('%s: the picture %s-entered-1.png: %s' % (' and '.join(two), name, same))
     name, box = 'rehearsal3-edited-02', 'Work Mode: MEM Zone(B)'
-    F = reader.File(LAYOUT, open(where_is(root, 'main', 'samples', name + '.rdt'), 'rb').read())
-    text, same = F.cell('Zone', 3, 1), []
-    for b in ('MEM Zone(A)', 'MEM Zone(B)'):
-        at = next(tuple(map(int, k.split(','))) for k, v in PLACES['optional', 'Work Mode'][1].items() if v == b and k[0] != 't')
-        draw = []
-        for p in ('-entered-1.png', '-1.png'):
-            w, h, R = png(where_is(root, 'main', 'pictures', name + p))
-            _, _, bw, bh = next(x for x in boxes(R, w, h) if x[:2] == at)
-            draw.append(drawing(R, *at, bw - 18, bh))
-        same.append(draw[0] == draw[1] and draw[0] is not None and F.code(enc['Work Mode: ' + b]) + 1 - enc['Work Mode: ' + b]['first'] == 3)
-    if not all(same) or [(p, line) for b, _, p, _, line in found if b == box and line] != [(name + '-entered-1.png', 3)]:
-        odd.append('%s: the picture %s-entered-1.png: %s; pictures found: %s' % (box, name, same, [x for x in found if x[0] == box and x[4]]))
+    text = reader.File(LAYOUT, open(where_is(root, 'main', 'samples', name + '.rdt'), 'rb').read()).cell('Zone', 3, 1)
     # source: bundle notes, "The samples zonebox-1 and zonebox-2": no window was confirmed before the file was saved, none of the zones is on line 1, the file was opened again and the tab was photographed as soon as it had been clicked. The files name line 1 in both boxes, and both show the first zone. The text is compared with all others where the pictures are compared; here: the two boxes have the same drawing, and it isn't that of the other sample
     reopened = {}
     for sample, zones in (('zonebox-1', [4, 9, 15, 23]), ('zonebox-2', [17, 26, 40, 58, 142])):
@@ -1867,7 +1894,7 @@ def shown_before_ok(root, pool, judge, odd):
             odd.append('%s: MEM Zone(A) and (B) aren\'t the first zone in the file, the reader or the picture' % sample)
     if reopened['zonebox-1'][0] == reopened['zonebox-2'][0]:
         odd.append('zonebox-1 and -2: the same drawing for two names')
-    # every number in both boxes, in files with the zones 3, 5, 8 and 12, or 3, 6, 11 and 27, and in the two named above. (A) has pictures of a line between two others, so it shows the first line in each case; (B) has only pictures of a line in front of all
+    # every number in both boxes, in files with the zones 3, 5, 8 and 12, or 3, 6, 11 and 27, and in the two named above. (A) has pictures of a line in front of all and between two others; (B) has only pictures of a line in front of all; none has one behind the last
     for sample in ('wanted2-02-a', name, 'zonebox-1', 'zonebox-2'):
         F = reader.File(LAYOUT, open(where_is(root, 'main', 'samples', sample + '.rdt'), 'rb').read())
         zones = sorted(F.lists['Zone'])
@@ -1875,7 +1902,7 @@ def shown_before_ok(root, pool, judge, odd):
             jobs = [(sample, None, [(None, enc[b]['at'], 1, c)]) for c in range(256)]
             for x, got in pool.imap(with_settings, jobs, chunksize=16):
                 n = x[2][0][3] + 1
-                line = n if n in zones else zones[0] if b != box or n < zones[0] else None
+                line = n if n in zones else zones[0] if n < zones[0] or b != box and n < zones[-1] else None
                 judge(b + ', a list with others', got[b], F.cell('Zone', line, 1) if line else None, 'line %d in %s' % (n, sample), n)
                 if line and got[b].get('line') != line:
                     odd.append('%s, line %d in %s: the reader gives the line %s, it has to be %d' % (b, n, sample, got[b].get('line'), line))
@@ -1908,12 +1935,10 @@ def missing_lines(root, pool, pictured, judge, odd):
         for c in [*range(256 if w == 1 else 40)]:
             if str(c) in words:
                 e = words[str(c)]
-            elif box in SAME_FOR_ALL:
-                e = SAME_FOR_ALL[box]
-            elif not known or box in CHOICES_LEFT and c not in known:
+            elif not known or (box in CHOICES_LEFT or box in SAME_FOR_ALL) and c not in known:
                 e = None
             else:
-                e = text
+                e = SAME_FOR_ALL.get(box, text)
             tries.append((c, e, None))
         add(empty, box, [p for p in sorted(F.lists[l]) if p < 4001] if l else [None], tries, more)
     full = 'wanted-08-d'
@@ -1921,11 +1946,12 @@ def missing_lines(root, pool, pictured, judge, odd):
     for box, column in (('Channel: Radio ID', 2), ('Channel: Scan List', 1), ('Scan List: Priority Channel 1', 1)):
         l, at, w, first, words = box_of(box)
         q, there = NAMES_LINE[box][0], to_choose(F, box)
-        some, tries = {(b, what) for b, what, _ in seen}, []
+        some, tries = {(b, place) for b, what, place in seen if what == 'others'}, []
         for c in range(256 if w == 1 else max(p for p in there if p < 4001) + 6):
             n = c + 1 - first
             t = words.get(str(c)) or (F.cell(q, n, column) if n in there else None)
-            tries.append((c, t if t is not None or (box, 'others') not in some else NAMES_LINE[box][2], t if t is not None else '' if box.startswith('Scan') else {}))
+            place = missing_place(n, there) if t is None else None   # the export of Priority Channel 1: edit-channel-delete-1 and -1-2 have a line in front of all others, and it is empty
+            tries.append((c, t if t is not None or (box, place) not in some else NAMES_LINE[box][2], t if t is not None else '' if box.startswith('Scan') and place == 'in front' else {}))
         add(full, box, [p for p in sorted(F.lists[l]) if p < 4001 or l != 'Channel'], tries)
     for (sample, l, _), (box, some), (_, got) in zip(jobs, want, pool.imap(with_settings, jobs, chunksize=8)):
         what = '%s, %s' % (box if not box.startswith('APRS') else 'APRS: Report Channels', 'a list with others' if sample == full else 'nothing to choose')
@@ -1944,47 +1970,102 @@ def missing_lines(root, pool, pictured, judge, odd):
         odd.append('AM Air, line 1 without a record: the export is %s' % one['export'])
 
 
-VFO_WHY = 'no picture shows the window of this line (Channel VFO A or B)'
-VFO_FILES = ('column-all-1', 'column-vfo-a-2', 'column-vfo-b-2', 'wanted-08-d', 'wanted-08-e', 'records-Channel-count-3999', 'records-Channel-count-4000', 'wanted3-02-ad25-random', 'rehearsal3-random-01')
+VFO_WHY = 'no picture shows the window of this line (Channel VFO A or B) with this value'
+VFO_FILES = ('column-all-1', 'column-vfo-a-1', 'column-vfo-a-2', 'column-vfo-a-3', 'column-vfo-b-1', 'column-vfo-b-2', 'column-vfo-b-3', 'wanted-08-d', 'wanted-08-e', 'records-Channel-count-3999', 'records-Channel-count-4000', 'wanted3-02-ad25-random', 'rehearsal3-random-01', 'third-edited-03', 'third-edited-05')
+VFO_NAMES = {'Channel: Radio ID': 'RadioIDList', 'Channel: DTMF ID': 'DTMFEncode', 'Channel: 2Tone ID': '2ToneEncode', 'Channel: 5Tone ID': '5ToneEncode', 'Channel: R5toneBot': '5ToneEncode', 'Channel: R5ToneEot': '5ToneEncode', 'Channel: 2TONE Decode': '2Tone decode'}   # the boxes that show a line of another list: any line that is there counts as seen
+
+# a box that shows another text, or none, because of other settings of the line (part 8 and the pictures of the other channels): a picture shows it for the settings that it has there
+VFO_BY = {'Channel: Band Width': ('Channel Type',), 'Channel: Busy Lock/TX Permit': ('Channel Type',), 'Channel: Optional Signal': ('Channel Type',), 'Channel: Color Code': ('DMR MODE', 'Simplex'), 'Channel: DMR MODE': ('Simplex',), 'Channel: Squelch Mode': ('Channel Type', 'CTCSS/DCS Decode', 'CTCSS/DCS Encode', 'Optional Signal', 'Reverse'), 'Channel: Talk Around(Simplex)': ('Channel Type', 'DMR MODE', 'Simplex', 'Reverse')}
 
 
 def vfo_lines(root, pool, judge, odd):
-    """the windows of the lines 4001 and 4002 of the channels: is every field unknown there, nowhere else for this reason, and is every cell of the export given? -> what is to be said"""
-    pictured = {row for _, _, pics, _ in all_pictures(root) for _, window, _, row, _ in pics if window == 'channel' and row in VFO_LINES}
+    """the windows of the lines 4001 and 4002 of the channels: is a field known there just where a picture of the same line has it like this, nowhere else unknown for this reason, and is every cell of the export given? -> what is to be said"""
+    pics = {(n, row): p for _, n, ps, _ in all_pictures(root) for p, window, _, row, _ in ps if window == 'channel' and row in VFO_LINES}
+    free = copy.deepcopy(LAYOUT)
+    free['lists']['Channel'].pop('window_lines')   # what the reader gives by the rules of the other channels
+    text = lambda v: v.get('text', v.get('unknown')) if isinstance(v, dict) else v
+    heads = [c['name'] for c in LAYOUT['lists']['Channel']['columns']]
+
+    def read(name):
+        """(the lines with and without the entry of the layout, the whole output, the reader)"""
+        data = open(where_is(root, 'main', 'samples', name + '.rdt'), 'rb').read()
+        out = reader.decode(LAYOUT, data)
+        return {p: r for r in out['lists']['Channel']['lines'] for p in [r['line']]}, {r['line']: r for r in reader.decode(free, data)['lists']['Channel']['lines'] if r['line'] in VFO_LINES}, out, reader.File(LAYOUT, data)
+
+    def like(F, p, k, v, cells):
+        """what of a field has to be as in a picture"""
+        if k not in VFO_NAMES:
+            return text(v), tuple(cells[heads.index(c)] for c in VFO_BY.get(k, ()))
+        _, at, w, first, words = box_of(k)
+        c, L = F.code({'at': at, 'w': w}, F.lists['Channel'][p]), F.lists[VFO_NAMES[k]]
+        n = c + 1 - first
+        return 'a word' if str(c) in words else 'there' if n in L else 'no line' if n < 1 else 'empty list' if not L else missing_place(n, L)
+    seen = {p: collections.defaultdict(set) for p in VFO_LINES}
+    for n, p in sorted(pics):
+        lines, plain, _, F = read(n)
+        for k, v in lines[p]['fields'].items():
+            seen[p][k].add(like(F, p, k, plain[p]['fields'][k], lines[p]['export']))
+            judge('Channel, the window of the lines 4001 and 4002', v, text(plain[p]['fields'][k]), '%s, line %d, %s' % (n, p, k))
+    given = 0
     for name in VFO_FILES:
-        out = reader.decode(LAYOUT, open(where_is(root, 'main', 'samples', name + '.rdt'), 'rb').read())
+        lines, plain, out, F = read(name)
         E = {int(r[0]): r for r in rows(os.path.join(where_is(root, 'main', 'exports', name), 'Channel.CSV'))[1:]}
-        lines = {r['line']: r for r in out['lists']['Channel']['lines']}
         every = {'%s: %s' % (f['window'], f['field']) for f in LAYOUT['lists']['Channel']['fields']}
         for p in VFO_LINES:
-            if set(lines[p]['fields']) != every or p in pictured:
-                odd.append('%s, line %d of the channels: the fields are %s, pictures: %s' % (name, p, sorted(lines[p]['fields'])[:5], p in pictured))
+            if set(lines[p]['fields']) != every:
+                odd.append('%s, line %d of the channels: the fields are %s' % (name, p, sorted(lines[p]['fields'])[:5]))
             for k, v in lines[p]['fields'].items():
-                judge('Channel, the window of the lines 4001 and 4002', v, None, '%s, line %d, %s' % (name, p, k))
+                w = plain[p]['fields'][k]
+                known = like(F, p, k, w, lines[p]['export']) in seen[p][k] and not (isinstance(w, dict) and 'unknown' in w)
+                given += not known
+                if known or not (isinstance(w, dict) and 'unknown' in w):   # else it is unknown for another reason
+                    judge('Channel, the window of the lines 4001 and 4002', dict(v, missing_line=None) if isinstance(v, dict) and 'unknown' in v else v, text(w) if known else None, '%s, line %d, %s' % (name, p, k))
             if [c for c, t in zip(lines[p]['export'], E[p]) if c != t and not isinstance(c, dict)] or len(lines[p]['export']) != len(E[p]):
                 odd.append('%s, line %d of the channels: the cells of the export are otherwise' % (name, p))
         other = [r['line'] for l, x in out['lists'].items() for r in x['lines'] if (l, r['line']) not in {('Channel', p) for p in VFO_LINES} and VFO_WHY in json.dumps(r)]
         if other or VFO_WHY in json.dumps([out['fields'], out['tables']]):
             odd.append('%s: unknown for this reason in other places too: %s' % (name, other[:5]))
-    # each byte of a setting that the export has another one, in both lines: the cell follows, the window stays unknown
-    C = LAYOUT['lists']['Channel']
-    cells = {c['name']: (k, c['enc']) for k, c in enumerate(C['columns']) if c['enc'] and c['enc']['as'] == 'table' and 'mask' not in c['enc']}
-    jobs = [('wanted-08-d', 'Channel', [(p, e['at'], e.get('w', 1), int(c)) for p in VFO_LINES]) for k, e in cells.values() for c in e['codes']]
-    asked = [(name, k, e['codes'][c]) for name, (k, e) in cells.items() for c in e['codes']]
-    for (name, k, t), (_, got) in zip(asked, pool.imap(with_settings, jobs, chunksize=8)):
-        for p in VFO_LINES:
-            if got[p]['export'][k] != t:
-                odd.append('line %d of the channels, %s: the cell of the export has to be %s, the reader has %s' % (p, name, show(t), show(got[p]['export'][k])))
-            for x, v in got[p]['fields'].items():
-                judge('Channel, the window of the lines 4001 and 4002', v, None, 'line %d, %s with %s in %s' % (p, x, t, name))
-    # and if the layout didn't say it, this test has to see that
-    L = copy.deepcopy(LAYOUT)
-    L['lists']['Channel'].pop('window_unknown', None)
-    out = reader.decode(L, open(where_is(root, 'main', 'samples', 'baseline-new.rdt'), 'rb').read())
-    given = sum(not (isinstance(v, dict) and 'unknown' in v) for r in out['lists']['Channel']['lines'] if r['line'] in VFO_LINES for v in r['fields'].values())
-    if not given:
-        odd.append('without the entry of the layout the two lines are unknown as well: this test says nothing')
-    return '   Lines 4001 and 4002 of the channels: pictures of their windows in all samples: %d. In %d samples and in %d copies with another setting in both lines every field of the window has to be unknown, and every cell of the export given as the CPS has it; without the entry of the layout the reader would give %d values there' % (len(pictured), len(VFO_FILES), len(jobs), given)
+    if not given or not pics:
+        odd.append('the lines 4001 and 4002: %d pictures, %d unknown values: this test says nothing' % (len(pics), given))
+    return '   Lines 4001 and 4002 of the channels: %d pictures of their windows (%s). In these samples every field has to be given; in %d others every field that has the value of a picture of the same line, and no other one; that were %d unknown ones. Every cell of the export has to be as the CPS has it.' % (len(pics), ', '.join('%s line %d' % x for x in sorted(pics)), len(VFO_FILES), given)
+
+
+def hot_keys(root, pool, judge, odd):
+    """the contact of a hot key: every type with no contact, one that is there, and one that isn't, in each place; and one line of keys that names what the columns 5 and 7 have in all lines"""
+    # source: the pictures third-edited-02, -04, -06, -08 and -10-keys-0.png and their exports: contacts that were deleted, or whose line became empty by moving; all of them between two others. In third-edited-04 key 18 has the type Group Call: the box shows Off
+    name = 'third-edited-04'
+    F = reader.File(LAYOUT, open(where_is(root, 'main', 'samples', name + '.rdt'), 'rb').read())
+    C = {c['name'] or str(k): (k, c['enc']) for k, c in enumerate(LAYOUT['lists']['HotKey_HotKey']['columns'])}
+    k, by = C['Call Object']
+    e, there = by['cases']['2'], sorted(F.lists['ContactTalkGroups'])
+    types = {t: int(c) for c, t in C['Content'][1]['codes'].items()}
+    gap = [n for n in range(there[0], there[-1]) if n not in there]
+    # Person Call and All Call with Off or with a contact that isn't there: no picture. Off, Hot Text, Call Tip and State Information with a contact that isn't there: pictures of each
+    jobs, want, keys = [], [], sorted(F.lists['HotKey_HotKey'])
+    tries = [(t, n, place) for t in types for place, ns in (('none', [0]), ('there', there[:2] + there[-1:]), ('between', gap[:3]), ('behind', [there[-1] + 1, there[-1] + 300]), ('in front', range(1, min(there[0], 4))), ('analog', range(5))) for n in ns]   # an analog key has the number of a QuickCall there: pictures of Off only, such as third-random-02-keys-0, keys 10 and 12
+    for j in range(0, len(tries), len(keys) - 1):
+        some = list(zip(keys[1:], tries[j:j + len(keys) - 1]))
+        jobs.append((name, 'HotKey_HotKey', [x for key, (t, n, place) in some for x in ((key, by['at'], 1, 1 if place == 'analog' else 2), (key, e['at'], 2, n), (key, C['Content'][1]['at'], 1, types[t]))]))
+        want.append(some)
+    for some, (_, got) in zip(want, pool.imap(with_settings, jobs)):
+        for key, (t, n, place) in some:
+            about, r = 'key %d, %s, contact %d (%s)' % (key, t, n, place), got[key]
+            text = 'Off' if place == 'none' or place == 'analog' and not n else 'QuickCall %d' % n if place == 'analog' else F.cell('ContactTalkGroups', n, 2) if place == 'there' else '' if place == 'between' else None
+            judge('Hot Key: Call Object', r['fields']['Hot Key: Call Object'], text, about, n)
+            judge('Hot Key: Call Object, the export', r['export'][k], text, about, n)
+            shown = t if place == 'there' or place == 'analog' and t == 'Off' else None if place == 'analog' or t in ('Person Call', 'All Call') or place in ('in front', 'behind') else 'Off' if t == 'Group Call' else t
+            v = r['fields']['Hot Key: Digi Call Type']
+            judge('Hot Key: Digi Call Type', dict(v, missing_line=None) if isinstance(v, dict) and 'unknown' in v else v, shown, about)
+    name = 'third-edited-02'   # key 1 has to have a record
+    F = reader.File(LAYOUT, open(where_is(root, 'main', 'samples', name + '.rdt'), 'rb').read())
+    there = sorted(F.lists['ContactTalkGroups'])
+    gap = [n for n in range(there[0], there[-1]) if n not in there]
+    jobs = [(name, 'HotKey_HotKey', [(1, by['at'], 1, 2), (1, e['at'], 2, n)]) for n in [there[0], there[-1], *gap[:2], there[-1] + 1]]
+    for (_, _, puts), (_, got) in zip(jobs, pool.imap(with_settings, jobs)):
+        n = puts[1][3]
+        c = [F.cell('ContactTalkGroups', n, q) if n in there else None if n > there[-1] else x for q, x in ((3, ''), (1, '-1'))]
+        for q, x in zip((5, 7), c):
+            judge('Hot Key: the columns that all lines take from key 1', got[1]['export'][q], x, 'contact %d, export[%d]' % (n, q), n)
 
 
 def not_pictured_part(root, pool, say):
@@ -2027,7 +2108,7 @@ def not_pictured_part(root, pool, say):
             elif n in list_:
                 e = str(n)
             else:
-                e = str(list_[0]) if (f, missing_place(n, list_)) in seen or (f, 'between') in seen else None
+                e = str(list_[0]) if (f, missing_place(n, list_)) in seen else None
             add(f, {f: c}, e)
     while puts:   # the last copy: filled with lines that stay as they are
         jobs.append((base, 'Channel', puts))
@@ -2073,6 +2154,7 @@ def not_pictured_part(root, pool, say):
             judge('Zone: B Channel', got[z]['fields']['Zone: B Channel'], F.cell('Channel', n if n in F.lists['Channel'] else m[0], 1) if n in F.lists['Channel'] or n < m[0] == min(m) else None, 'zone %d, line %d, members %s' % (z, n, m[:5]), n)
     missing_lines(root, pool, [x for x in all_pictures(root) if os.path.getsize(where_is(root, x[0], 'samples', x[1] + '.rdt')) < 1000000], judge, odd)
     say('   Settings of a channel that the opened windows of all samples have together, and the places of missing lines: from the exports. Copies of %s, baseline-filled, baseline-new and %s get every combination and every number; the box has to be unknown where no picture has it, and given elsewhere:' % (base, name))
+    hot_keys(root, pool, judge, odd)
     vfo = vfo_lines(root, pool, judge, odd)
     left = shown_before_ok(root, pool, judge, odd)
     for w, c in sorted(count.items()):
