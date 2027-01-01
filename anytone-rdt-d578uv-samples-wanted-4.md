@@ -3,6 +3,8 @@
 
 # Open samples that are still wanted, fourth text
 
+This is the state after the samples `asked4-*`. ~~Struck out~~ is what they answer, with the samples behind it. What isn't struck out is being made as `asked5-*`. **Number 12 is new:** it says what is still wanted when all of that is there.
+
 The most important ones come first. Names of windows, lists and boxes are those of the survey; `new` is the baseline. "Line" is the line number that the CPS shows. "Chosen by hand" means: picked in the drop-down of the window, then OK.
 
 **For every sample**
@@ -29,6 +31,19 @@ If a box has another record, or Off, after one of these ways, the CPS has change
 
 **The codeplug:** from `new`, import these lists with records on seven lines each, always with at least two empty lines between them; the lowest isn't line 1. Lists: Channel (digital and analog ones, seven of each, and eight more that nothing chooses), Zone, Roaming Channel, Roaming Zone, FM, AM Air, Auto Repeater Offset Frequencys, Radio ID List, Contact/Talk Groups, Scan List, Receive Group Call List, Prefabricated SMS, and the DTMF, 2Tone and 5Tone codes. The tab Decode of the window 2Tone, State Information and the tables of the ARC4 and AES codes are filled by hand on three lines each, not on line 1.
 
+**What is answered.** One sample is counted as an answer for the box and the place that it shows, never for another box. For the boxes that offer only some channels, this is about a line without any record; number 2 is about the others.
+
+| Box | in front of all | between two | behind all | no record in the list |
+|---|---|---|---|---|
+| Work Mode: MEM Zone(A); Other: Priority Zone A; Other: Priority Zone B | ~~answered~~ | ~~answered~~ | wanted | ~~answered~~ |
+| Work Mode: MEM Zone(B); AM/FM: FM Work Channel | ~~answered~~ | wanted | wanted | ~~answered~~ |
+| Power-on: Startup Zone A; Power-on: Startup Zone B; GPS Roaming: Zone; Channel: R5toneBot; Channel: R5ToneEot | ~~answered~~ | ~~answered~~ | ~~answered~~ | ~~answered~~ |
+| Power-on: Startup Channel A, the zone; Power-on: Startup Channel B, the zone; Auto repeater: Roaming Zone | wanted | ~~answered~~ | ~~answered~~ | ~~answered~~ |
+| Auto repeater: Auto Repeater(UHF); Auto repeater: Auto Repeater(VHF); AM/FM: AM Work Channel; Channel: Receive Group List | wanted | wanted | wanted | wanted |
+| APRS: Report Channel 1; APRS: Report Channel 2; APRS: Report Channel 3; APRS: Report Channel 4; APRS: Report Channel 5; APRS: Report Channel 6; APRS: Report Channel 7; APRS: Report Channel 8 | wanted | ~~answered~~ | wanted | wanted |
+| Alarm Setting: Analog Emergency Channel; Alarm Setting: Analog Emergency ID, DTMF | wanted | ~~answered~~ | wanted | ~~answered~~ |
+| Alarm Setting: Digital Emergency Channel; Alarm Setting: Analog Emergency ID, 5Tone; Channel: Radio ID; Channel: Scan List; Channel: DTMF ID; Channel: 2Tone ID; Channel: 5Tone ID; Channel: 2TONE Decode | wanted | wanted | wanted | ~~answered~~ |
+
 **The boxes:**
 
 - Optional Setting: Work Mode, MEM Zone(A) and (B); Other, Priority Zone A and B; Power-on with Default Startup Channel On, Startup Zone A and B, and the second channel of the zone in Startup Channel A and B; Auto repeater, Roaming Zone, Auto Repeater(UHF) and (VHF); AM/FM, FM Work Channel and AM Work Channel;
@@ -45,7 +60,7 @@ If a box has another record, or Off, after one of these ways, the CPS has change
 | a1, a2 | in front of all records | W1 for all boxes that have line 1 by themselves: no window of these is confirmed at all, before saving or after. For the boxes of Channel: the record of the lowest line is chosen and then moved down by one line (W3) |
 | b1, b2 | between two records | chosen by hand, all windows confirmed, saved, opened again; then W2 in b1 and W3 in b2, in each list |
 | c1, c2 | behind the last record | the record of the highest line is chosen by hand, saved, opened again; then it is moved up by one line (W3) in c1; in c2 the list is imported again without it (W4) |
-| d1, d2 | the list has no record at all | d1: W1, with none of these lists imported but Channel, and in Channel the boxes left as the import made them. d2: chosen by hand, saved, opened again, then each list is emptied, the chosen record first |
+| d1, ~~d2~~ | the list has no record at all | d1: W1, with none of these lists imported but Channel, and in Channel the boxes left as the import made them. d2: chosen by hand, saved, opened again, then each list is emptied, the chosen record first. ~~d2~~ is answered by `asked4-a6-g`, `-h`, `-a7-k`, `-l`, `-o` and `-p` |
 | e1, e2 | between two records | as b1, but by W4 in e1; in e2 the chosen record is cut and pasted on another line |
 
 **Look at:** AM/FM first in the first sample of each pair, Work Mode first in the second; then all windows and tabs that are named above, of every line that was used.
@@ -68,6 +83,8 @@ If a box has another record, or Off, after one of these ways, the CPS has change
 
 Two more: g with only analog channels left, h with only digital ones left, so that nothing is offered in the one box or in the nine others.
 
+**Answered:** ~~Analog and Digital Emergency Channel~~. When the type of the chosen channel is changed in the window Channel, the CPS chooses the first channel that is still offered by itself (`asked4-a6-c`, `-d`), and if none is offered, the box is empty (`-g`, `-h`). Report Channel 1 to 8 are wanted in all eight.
+
 **Look at:** APRS first in a, c, e and g, Alarm Setting first in the others; then the other one.
 
 **Random:** yes. A window Channel in which only Channel Type is changed after the choice is enough.
@@ -80,9 +97,9 @@ Two more: g with only analog channels left, h with only digital ones left, so th
 
 **Samples:** 8, and in each both windows, with different values in the two:
 
-- a and b: type D-Digital; every tick set in a, every second one in b; other frequencies, power, TX Permit, Color Code (3 and 15), Slot2, a Scan List, a Receive Group List, an AES code, DMR MODE another one in each;
-- c and d: type A-Analog; tones in both directions, Squelch Mode another one in each, an Optional Signal, 25K, Scrambler customize, another PTT ID;
-- e: D+A TX D in VFO A and A+D TX A in VFO B; f: the other way round. In both Optional Signal, Squelch Mode and Band Width aren't those of a new codeplug as far as they can be chosen;
+- ~~a and b: type D-Digital; every tick set in a, every second one in b; other frequencies, power, TX Permit, Color Code (3 and 15), Slot2, a Scan List, a Receive Group List, an AES code, DMR MODE another one in each~~ (`asked4-a1-b` and `-c`, one window of each; not with a code of AES, see number 12);
+- ~~c and d: type A-Analog; tones in both directions, Squelch Mode another one in each, an Optional Signal, 25K, Scrambler customize, another PTT ID~~ (`asked4-a1-b` and `-c`, the other window);
+- ~~e: D+A TX D in VFO A and A+D TX A in VFO B; f: the other way round. In both Optional Signal, Squelch Mode and Band Width aren't those of a new codeplug as far as they can be chosen~~ (`asked4-a1-d`);
 - g: nothing is entered in the two windows, but the codeplug has Radio IDs, contacts, DTMF, 2Tone and 5Tone codes and 2Tone decode codes on the lines 3, 6 and 9 only, and none of them on line 1;
 - h: as g, but in both windows a record that is there is chosen in each of these boxes; afterwards these records are moved down by one line, to an empty one.
 
@@ -96,20 +113,20 @@ Two more: g with only analog channels left, h with only digital ones left, so th
 
 **Do:** import 14 contacts, private calls, group calls and all calls in turn, with at least two empty lines behind each. In the table Hot Key set all 24 keys to Mode Call and Call Type Digital:
 
-- keys 1 to 9: Digi Call Type Group Call, Person Call and All Call, each with three different contacts;
-- keys 10 to 12: the same three types with Call Object Off;
+- keys 1 to 9: Digi Call Type Group Call, Person Call and All Call, each with three different contacts ~~between others~~ (`asked4-a2-a` to `-i`: Off);
+- ~~keys 10 to 12: the same three types with Call Object Off~~ (`asked4-a2-f`, `-g-1`: Off; `-h`: the three types aren't offered then);
 - keys 13 to 18: the same three types with a contact that stays where it is, twice;
-- keys 19 to 22: Off, Hot Text, Call Tip and State Information, with one of the contacts of the keys 1 to 9;
-- keys 23 and 24: Hot Text and State Information with a text whose record is moved to another line afterwards.
+- keys 19 to 22: Off, Hot Text, Call Tip and State Information, with one of the contacts of the keys 1 to 9 ~~between others~~;
+- keys 23 and 24: Hot Text and State Information with a text whose record is moved to another line afterwards: ~~between two others~~ (`asked4-a8-a`, `-b`: Off); wanted in front of all others in c, and behind them in d.
 
 Save, open again, then make the lines of the nine contacts empty, and save.
 
 | Samples | The nine contacts |
 |---|---|
-| a, b | between others. a: one contact is copied and inserted by the menu above all nine. b: each of the nine is moved down by one line |
+| ~~a, b~~ | between others. a: one contact is copied and inserted by the menu above all nine. b: each of the nine is moved down by one line |
 | c, d | c: the lowest nine of all; each is moved down by one line, the lowest one last. d: the highest nine; each is moved up by one line, the highest one last. What counts most is the first contact of all in c and the last one in d |
-| e | as a, but the contact of key 1 stays where it is |
-| f | as a, but afterwards another contact is pasted on the old line of key 1, 4 and 7 |
+| ~~e~~ | as a, but the contact of key 1 stays where it is |
+| ~~f~~ | as a, but afterwards another contact is pasted on the old line of key 1, 4 and 7 |
 
 **Look at:** the table Hot Key first; then State Information. The columns of the export behind Call Object count too.
 
@@ -117,9 +134,11 @@ Save, open again, then make the lines of the nine contacts empty, and save.
 
 ## 5. Zones whose A Channel or B Channel is on an empty line
 
-**Question:** the export has empty cells for A Channel and its frequencies then. What does the window Zone show? This rests on two zones of one sample, and nobody saw the window.
+**Question:** the export has empty cells for A Channel and its frequencies then. What does the window Zone show? ~~This rests on two zones of one sample, and nobody saw the window.~~
 
 **Do:** import 20 channels with two empty lines behind each, and 6 zones with 5 members each. In each zone choose A Channel and B Channel by hand: in the zones 1 to 3 the same channel for both, in the zones 4 to 6 two different ones. In the zones 2 and 5 the members aren't in ascending order, and the first member isn't the lowest one. Save, open again. Then the line of each chosen channel is made empty in the way that is known to do it: "Move Down" on the empty line in front of the chosen channel, after one channel was inserted further up. If that doesn't give an empty A Channel in the export, import the list of channels again without these lines.
+
+**Answered:** ~~A Channel and B Channel between others, where the first member is also the lowest one~~ (`asked4-a3-b-1`, `-b-2`, `-d`; `-c-1`, `-c-2`: the first member), and ~~B Channel in front of all others~~ (`asked4-a3-f`, `-a15-a`). The zones 2 and 5 count most now.
 
 **Samples:** 4. a and b: the chosen channels are between others, with other lines in each. c: the chosen one is the first channel of all in the zones 1 and 4. d: it is the last one of all in the zones 1 and 4.
 
@@ -131,65 +150,59 @@ Save, open again, then make the lines of the nine contacts empty, and save.
 
 As number 5, with 6 scan lists, Priority Channel Select 1+2, and Priority Channel 1 and 2 instead of A Channel and B Channel. The same 4 samples; both fit into one codeplug with number 5.
 
+**Answered:** ~~Priority Channel 1 in front of all others and between two~~ (`asked4-a4-b`, `-a4-c`: Off). Wanted: Priority Channel 1 behind all others, and Priority Channel 2 in every place.
+
 **Look at:** Scan List, all 6 lines, before any other window; in a second opening of the same file, Zone before Scan List.
 
 **Random:** yes, but seldom.
 
-## 7. Settings of a channel that no sample has together
+## ~~7. Settings of a channel that no sample has together~~
 
-**Question:** what do the boxes DMR MODE, Color Code and Talk Around(Simplex) show with settings that didn't come together yet?
+Answered by `asked4-a10-a` to `-f`: every combination that the CPS takes is there. It doesn't take DMR MODE 1 with Simplex On, 2 or 3 with Simplex Off, or a tick at Talk Around(Simplex) together with one at Reverse.
 
-**Do:** import 200 channels in each sample, with every combination of: Channel Type (4), DMR MODE (0 to 3), Simplex (Off, On), Reverse (Off, On), Talk Around(Simplex) (Off, On); Color Code goes round from 0 to 15, so that each number comes with each DMR MODE and Simplex. Receive and transmit frequency are the same in every second channel.
+## ~~8. Contacts: Call Alert with Group Call and All Call~~
 
-**Samples:** 2 with other frequencies and another order of the lines. If the import changes a value, one more with the same channels, but Channel Type, DMR MODE and Reverse entered in the window for 16 of them.
+Answered by `asked4-a11-a` to `-d`, but for Online Reminder in Digital Contact List with Group Call and All Call. That is in number 12.
 
-**Look at:** Channel first; pictures of at least 64 lines, among them each combination of Channel Type, DMR MODE, Simplex and Reverse, and the Color Codes 0, 2, 4, 5, 7, 8, 10, 12 and 15 with DMR MODE 0 and Simplex Off.
+## ~~9. An All Call in the digital contacts behind a missing line~~
 
-**Random:** yes; random imports have some of them in every sample.
-
-## 8. Contacts: Call Alert with Group Call and All Call
-
-**Question:** what does Call Alert show if the alert that the list has can't be chosen for the type of the call?
-
-**Do:** import into Contact/Talk Groups every combination of Call Type (Private Call, Group Call, All Call) and Call Alert (None, Ring, Online Alert), each three times, and into Digital Contact List every combination of its Call Type and its Call Alert, with Online Reminder too, each three times.
-
-**Samples:** 2, with other numbers and names and another order. In the second one two contacts of each combination are made in the window as Private Call with this alert first; then only the type is changed, with OK.
-
-**Look at:** Contact/Talk Groups first in one, Digital Contact List first in the other; all these lines.
-
-**Random:** yes for imports.
-
-## 9. An All Call in the digital contacts behind a missing line
-
-**Question:** one picture shows such a contact as Group Call with an empty number, though the export has All Call and 16777215. Is it always so, and which missing line is it that counts?
-
-**Do:** import 12 digital contacts, four of them All Calls, on the lines 2, 5, 8 and 11.
-
-**Samples:** 4. a: line 1 is deleted by hand; b: line 7 is deleted; c: line 12 is deleted; d: nothing is deleted, but line 6 isn't in the import. In each one All Call is cut and pasted on line 20.
-
-**Look at:** Digital Contact List first; the four All Calls and one contact in front of and one behind each.
-
-**Random:** yes.
+Answered by `asked4-a11-c` and `-a12-c`: the window shows All Call and 16777215.
 
 ## 10. Single lines and boxes
 
 | Question | Do | Look at | Random |
 |---|---|---|---|
-| AM Air, line 1, if it was deleted | two samples: import AM Air on the lines 1, 4 and 9, or 1 to 6; delete line 1; in the second sample delete line 3 too | AM Air first, line 1, then the others | yes |
+| ~~AM Air, line 1, if it was deleted~~ (`asked4-a7-f`, `-g`) | two samples: import AM Air on the lines 1, 4 and 9, or 1 to 6; delete line 1; in the second sample delete line 3 too | AM Air first, line 1, then the others | yes |
 | 5Tone, Information Function Name with Function Option Squelch Off | two samples: on six of the 16 numbers first another option with a name, OK; then only Function Option is changed to Squelch Off, OK. On two others Squelch Off at once | 5Tone first, these numbers | yes, if a number is set twice |
 | Hot Key, Content, for a type that has no texts | two samples: on six keys first Hot Text or State Information with a text; then only Digi Call Type is changed to each of the other types | Hot Key first | yes |
-| GPS Roaming, Radius in feet, with other numbers | two samples: Distance Unit Inch System, 32 lines each, with Radius 1, 2, 3 and so on in steps of 97 up to the highest that the CPS takes | GPS Roaming first, then its export | yes |
+| ~~GPS Roaming, Radius in feet, with other numbers~~ (`asked4-a14-a` and others) | two samples: Distance Unit Inch System, 32 lines each, with Radius 1, 2, 3 and so on in steps of 97 up to the highest that the CPS takes | GPS Roaming first, then its export | yes |
 
 ## 11. What would show that a rule is wrong
 
 Some rules rest on few samples. These samples are made to break them, if they are wrong. They are wanted even if number 1 to 6 are made.
 
-1. **An empty cell for each hot key whose contact isn't on its line** (156 keys, all in random codeplugs, all with an inserted contact): two samples in which only the keys 7 and 12 are used and all others are as in a new codeplug; both contacts were made in the window and not imported. In one sample the contacts are moved down, in the other one the list is imported again with both records on other lines.
-2. **The columns behind Call Object** in the export of the hot keys follow key 1: one sample with the contact of key 1 on another line now and those of all others in place, one the other way round, one with key 1 on Menu, one with key 1 on Analog and QuickCall 3. The export is what counts.
-3. **A line that has another record on it now:** two samples as in number 1 b, in which the chosen lines aren't left empty, but another record is pasted over them, or the record above moves onto them. All windows of number 1, and Hot Key, Zone and Scan List.
+1. ~~**An empty cell for each hot key whose contact isn't on its line**~~ (held in 20 more keys, in `asked4-a2-a` to `-i`) (156 keys, all in random codeplugs, all with an inserted contact): two samples in which only the keys 7 and 12 are used and all others are as in a new codeplug; both contacts were made in the window and not imported. In one sample the contacts are moved down, in the other one the list is imported again with both records on other lines.
+2. ~~**The columns behind Call Object** in the export of the hot keys follow key 1:~~ (held: `asked4-a2-b-1` key 1 without its contact, `-a2-d` on Menu, `-a2-i` on Analog) one sample with the contact of key 1 on another line now and those of all others in place, one the other way round, one with key 1 on Menu, one with key 1 on Analog and QuickCall 3. The export is what counts.
+3. **A line that has another record on it now:** two samples as in number 1 b, in which the chosen lines aren't left empty, but another record is pasted over them, or the record above moves onto them. All windows of number 1, ~~and Hot Key, Zone~~ and Scan List.
 4. **Startup Zone A and B with an empty line in front of all zones** rest on one picture that was taken before the file was saved: one sample with only an import of 5 zones, none on line 1, and no window confirmed; look at Power-on first. One more with 4 other zones, in which Power-on is confirmed with Default Startup Channel On and nothing else touched, before saving; look at Power-on first.
 5. **Startup Zone, Priority Zone and Roaming Zone** with an empty line: two samples as in number 1 b, but with 40 zones and roaming zones, where the records in front of and behind the empty line aren't the first one of all.
-6. **Call Alert None for an All Call with Online Alert** rests on three contacts: number 8.
+6. ~~**Call Alert None for an All Call with Online Alert** rests on three contacts: number 8.~~ (held in `asked4-a11-*`)
 7. **Boxes that depend on another box of the same line** (Band Width, Optional Signal and Squelch Mode of a channel): number 7, with 32 lines more in which Optional Signal, CTCSS/DCS Decode, CTCSS/DCS Encode and Squelch Mode take every value with each Channel Type and with Reverse Off and On.
 
 **Random:** all of them yes; 2 seldom with key 1 alone.
+
+## 12. What is still wanted when `asked5-*` are there as they were asked for
+
+These cases came up with `asked4-*`, and no number above makes them. Two samples for each, with other values, if nothing else is said.
+
+1. **Hot Key: the contact on the line has another type than the one that was chosen.** Call Type Digital, Digi Call Type chosen by hand with its contact, saved, opened again. Then the Call Type of the contact is changed in its window, or another contact is moved onto its line. Wanted are Group Call and Person Call with a contact that is an All Call now, and All Call with one that is a Private Call now. All three fit into one sample, on six keys. On four more keys Hot Text and Call Tip, whose contact is changed to an All Call in the same way: with an All Call these two are shown as they are in `wanted-04-d`, `third-random-17` and `third-random-24`, and one more sample would test it. Look at Hot Key first. *Random:* yes, whenever contacts are inserted or moved; about as often as there are All Calls.
+2. **Zone: B Channel is a channel that is there but is no member of the zone, and it isn't the one on line 1.** And the same for A Channel, on any line. Import zones in whose row the two columns name a channel that the members don't have. If the CPS doesn't take that: take the chosen channel out of the members in the window, and see what the box does. Two zones with members that aren't in ascending order, one with one member only, and one whose members are all gone afterwards. Look at Zone first. *Random:* only if an import can do it; B Channel on line 1 comes with each zone that nobody confirmed.
+3. **Scan List: Priority Channel 1 and 2 are a channel that is there but is no member.** As 2, with an import of scan lists. Look at Scan List first, and export. *Random:* no list in all samples has it, so probably not.
+4. **Zone: no member is there any more, and B Channel or A Channel is on an empty line** in front of all channels, or between two others. Two zones with two members each; "Move Down" on the empty line in front of each member, after one channel was inserted further up. Look at Zone first. *Random:* seldom, in zones with one or two members.
+5. **Zone: A Channel on an empty line, with members in another order.** The first member has neither the lowest line nor the next one above the empty line, and isn't the one behind A Channel in the list of members: for example the members on the lines 30, 12, 21 and 40, and A Channel is the one that was on 21. The same with A Channel in front of all channels and behind all. If the zones 2 and 5 of number 5 are so, this is answered. *Random:* seldom.
+6. **Channel: AES Digital Encryption and ARC4 Encryption Code, when the number of their line was set to Off.** Three lines are filled in each of the two windows, and each is chosen in two channels; saved, opened again. Then, each in one sample: the number of the first line to Off; that of the last line; those of all three. One more sample in which the line between two others was filled with a number only, without a key, before it was set to Off; and for ARC4 one in which a key was typed there. Encryption Type is Extend Encryption. Look at Channel first. *Random:* yes, if numbers of these two windows are set to Off after they were chosen.
+7. **The windows of Channel VFO A and B, boxes with few values so far:** Custom Scrambler with three other numbers, Digital Encryption and Extend Encryption Type with each of their choices, AES Digital Encryption and ARC4 Encryption Code with a line that is there, TX Interrupt with each of its choices, Reverse ticked with A-Analog, DMR MODE DCDM TS split and DMO/simplex, Color Code 15 with DCDM/Double Slot, Optional Signal and Band Width 25K with the types D+A TX D and A+D TX A. Four samples, each with other values in the two windows. Look at the two windows first. *Random:* yes, if these two lines are edited.
+8. **The same two windows with a chosen line that is empty now:** R5toneBot, R5ToneEot, DTMF ID, 2Tone ID, 5Tone ID, 2TONE Decode, Radio ID, Scan List and Receive Group List, each between two records and behind the last one. Number 3 h has one place only. *Random:* yes.
+9. **Digital Contact List: Online Reminder with Group Call and All Call,** imported, three contacts of each. Look at Digital Contact List first. *Random:* yes, with imports.
+10. **A tab in a text.** One sample has it, pasted into Your Call Sign, and one in APRS Map Icon. Paste a tab into other texts, each in a sample of its own: the name of a channel, of a contact, a prefabricated message, M1 of DTMF, APRS Fixed Text. What counts is whether the box takes it and the export has it. *Random:* no, if random texts are made of letters, figures and signs.
+11. **AM Work Channel on a line that is empty now,** in all places of the table in number 1, if the CPS can be brought to it: with line 1 deleted or cut it showed the chosen one, which was on line 2. *Random:* yes, if AM Air has no record on line 1 and the tab AM/FM isn't confirmed.
