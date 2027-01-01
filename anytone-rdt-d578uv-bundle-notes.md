@@ -35,7 +35,7 @@ They are listed in `anytone-rdt-d578uv-left-out.tsv`; the reasons are in `anyton
 | 52788094773, 52816964300, 52852151833 | 6314536, db0eda4, 726b2d5 | `rehearsal3-*`, see below |
 | 52985523489 | 01c7bb4 | `zonebox-1` and `zonebox-2`, see below |
 | 53048196429, 53051890417, 53055068084 | f35afa0, 6ff66d4, 8ac630f | `asked4-*`, see below |
-| 53066056581, 53073517731, 53079086739, 53081372369, 53083793333, 53087144784 | bbdc032, 97e1ba1, 159370b, 71cc926, 4dec5ff, d0a7831 | `asked5-*`, see below |
+| 53066056581, 53073517731, 53079086739, 53081372369, 53083793333, 53087144784, 53090098484 | bbdc032, 97e1ba1, 159370b, 71cc926, 4dec5ff, d0a7831, 196242a | `asked5-*`, see below |
 
 Without `tick-*`, `long-*`, `wanted3-*`, `rehearsal3-*`, `zonebox-*`, `asked4-*` and `asked5-*`, which have tables of their own, there are 4200 open samples of the main build; the 89 `wanted-*` and the 17 `wanted2-*` were made with that build only. The builds that were tried make the same file from the same steps: no sample made by two of them differs. All samples were made on 2026-12-27 and 2026-12-28, `wanted-*` and `wanted2-*` on 2026-12-29, `tick-*`, `long-*`, `wanted3-*`, `rehearsal3-*` and `zonebox-*` after them, on Windows Server 2025 with code page 1252.
 
@@ -383,7 +383,7 @@ VFO Scan doesn't round alike everywhere: 462.98767 became .98760, and 137.90904 
 
 ## The samples `asked5-*`
 
-They were made on 2027-01-01 by the main build on two runners in opposite order. Table: `anytone-rdt-d578uv-hashes-asked5-main.tsv`, archives `samples-asked5-*`, scripts `anytone-rdt-d578uv-asked5.py` (what they are) and `anytone-rdt-d578uv-asked5-make.py`. `asked5-5-a` is sample a of number 5 of the list that asks for them, `asked5-11-3a` the first one of rule 3 of number 11, `asked5-gap-*`, `-dtmf-*`, `-vfo-*` and `-own-*` are some that the list doesn't have. All start from `new`. They were saved, opened after a new start, looked at, saved again and exported, and the record is that of `asked4-*`.
+They were made on 2027-01-01 by the main build on two runners in opposite order. Table: `anytone-rdt-d578uv-hashes-asked5-main.tsv`, archives `samples-asked5-*`, scripts `anytone-rdt-d578uv-asked5.py` (what they are) and `anytone-rdt-d578uv-asked5-make.py`. `asked5-5-a` is sample a of number 5 of the list that asks for them, `asked5-11-3a` the first one of rule 3 of number 11, `asked5-gap-*`, `-dtmf-*`, `-vfo-*`, `-own-*` and `-unit-*` are some that the list doesn't have. All start from `new`. They were saved, opened after a new start, looked at, saved again and exported, and the record is that of `asked4-*`.
 
 | Run | What counts |
 |---|---|
@@ -393,11 +393,12 @@ They were made on 2027-01-01 by the main build on two runners in opposite order.
 | 53081372369 | `asked5-11-7a` and `-11-7b` |
 | 53083793333 | `asked5-dtmf-a`, `-dtmf-b` and `-vfo-b`. `asked5-vfo-a` failed there on both runners: the script chose a value that the list Scrambler Set doesn't have |
 | 53087144784 | `asked5-vfo-a`, `-own-a` and `-own-b` |
+| 53090098484 | `asked5-unit-a` and `-unit-b` |
 
 New in the record:
 
 - `lines`: a list was exported and imported again with records on other lines, or without them: `[9, [10]]` is the record of line 9 on line 10, `[9, []]` is no line 9.
-- `once-more`: the CPS was started anew and the same file opened a second time. The same windows come in the opposite order then, so the one that was opened first is opened last. It is in 56 samples: all of number 1 to 5, `11-3`, `11-4`, `11-7`, `gap-c`, `dtmf-*`, `vfo-*` and `own-*`. **In each of them every box shows the same both times.**
+- `once-more`: the CPS was started anew and the same file opened a second time. The same windows come in the opposite order then, so the one that was opened first is opened last. It is in 56 samples: all of number 1 to 5, `11-3`, `11-4`, `11-7`, `gap-c`, `dtmf-*`, `vfo-*` and `own-*`. **In each of them every box shows the same both times.** `unit-a` and `-b` have it too, and there one box differs: see "Radius in metres or feet".
 - A text `null` in `read` means that the box shows a name that the script doesn't know from the steps, most often one with a "1" behind it, as the CPS names a copy. The picture has it.
 
 "Moved by the menu" is "Move Up" or "Move Down", which only Channel and Contact/Talk Groups have, as they have Insert(Paste). "Moved by import" is the step `lines`.
@@ -494,7 +495,7 @@ Both are in the same four samples. First opening: Zone before Scan List; second 
 - 1, AM Air: with line 1 deleted, its window shows 108.00000. In `10-1a` the names of lines 1, 4 and 9 are empty; in `10-1b` the window shows names of other lines (line 1 that of 2, 2 that of 4, 4 that of 6), 5 and 6 have none. The deleted line 3 is empty.
 - 2, 5Tone: after Squelch Off, Function Name is empty in the window. Where Function Option was `Msg Group`, Information ID shows the name that was entered.
 - 3, Hot Key Content: when Digi Call Type is changed to one without texts, the window shows `Off` and the export keeps the number. Changed to State Information or Hot Text, it shows the text on that line of the other list, or `Off`.
-- 4, GPS: with Distance Unit `Inch System` the window shows the radius as it was imported and as it is exported, in metres, for all 64 values (1 to 2144 and 26993 to 30000). Under A14 the window has feet. There the tab GPS/Ranging had been opened after the start, here no window before GPS Roaming. Minutes are exported rounded to .00.
+- 4, GPS: with Distance Unit `Inch System` the window shows the radius as it was imported and as it is exported, in metres, for all 64 values (1 to 2144 and 26993 to 30000). Under A14 the window has feet. There a tab of Optional Setting had been opened after the start, here none, see "Radius in metres or feet". Minutes are exported rounded to .00.
 
 ### Number 11: samples that are to break a rule
 
@@ -530,6 +531,19 @@ None of the rules broke.
 - **Reverse is ticked in both windows, in both samples and both times**, and the export has `On`.
 - Every box shows what was entered. With A+D TX A, Band Width and Random key were grey and weren't entered; Band Width is 12.5K there.
 - ARC4 Encryption Code shows the number that the code has, 21 and 13, and the export the line, as in other channels.
+
+### Radius in metres or feet
+
+Distance Unit is `Inch System` in `asked5-unit-a` and `-b`, and six lines of GPS Roaming are imported. Each sample has three of the numbers that `asked4-a14-*` has, which are in feet there, and three of those of `asked5-10-4*`, which are in metres there.
+
+| Windows, in this order | Radius, a | Radius, b |
+|---|---|---|
+| GPS Roaming, first window after the start | 12500, 107, 14170, 1950, 29264, 27769 | 883, 13262, 29903, 15313, 2047, 29645 |
+| GPS Roaming, after Optional Setting: GPS/Ranging in a, Work Mode in b | 41010, 351, 46490, 6398, 96010, 91106 | 2897, 43510, 98107, 50240, 6716, 97260 |
+| b: once more after GPS/Ranging | | the same |
+| new start, Optional Setting first, on the same tabs | as in the second line | as in the second line |
+
+**With `Inch System`, GPS Roaming shows metres as long as Optional Setting hasn't been opened since the start of the CPS, and feet from then on, whatever tab was open.** The number has nothing to do with it. Feet are metres divided by 0.3048, rounded. The export has metres always. It is the only box known so far that depends on a window opened before it.
 
 ### Channels entered by hand without a record on line 1
 
