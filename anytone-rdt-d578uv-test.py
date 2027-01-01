@@ -657,6 +657,8 @@ class Samples(unittest.TestCase):
         """the samples of the fifth list, played through again from their steps: the line that a box has chosen is empty afterwards, or has another record, at the place that is asked for; and no text or number is in two samples, nor in one of the fourth list"""
         import re, tempfile
         A = importlib.import_module('anytone-rdt-d578uv-asked5'); Q = importlib.import_module('anytone-rdt-d578uv-asked4-make'); four = importlib.import_module('anytone-rdt-d578uv-asked4'); P = s.S; xs = {x['id'][7:]: x for x in A.samples()}; s.assertEqual(list(xs.values()), A.samples()); s.assertEqual(list(xs), A.ORDER); s.assertLessEqual(len(A.ORDER), 100); seen = {}
+        C = importlib.import_module('anytone-rdt-d578uv-choices').CHOICES; picked = [(k, st[1], l, v) for k, x in xs.items() for st in x['steps'] if st[0] == 'set' for l, v in st[4] if isinstance(v, str) and l in C.get(st[1], {})]; s.assertGreater(len(picked), 300)
+        for k, w, l, v in picked: s.assertIn(v, C[w][l], (k, w, l))      # a text that the list of the window doesn't have stops the sample on the runner
         long = lambda st: {t for v in st[1].items() if v[0] not in ('GPSRoaming', 'APRS') for r in v[1] for c in r for t in str(c).split('|') if re.search(r'[A-Z]{6}|^\d{7,8}$', t)}
         for x in [*four.samples(), *xs.values()]:
             words = {t for st in x['steps'] if st[0] == 'import' for t in long(st)}
