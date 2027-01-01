@@ -3,7 +3,7 @@
 
 # AnyTone AT-D578UV: what stays "unknown"
 
-**Section 8 is about the third candidate, and is the one that holds now.** Sections 1 to 6 are about the candidate of 2026-12-31 and the open samples up to `asked4-*`. Section 7 has what the samples `asked5-*` add; that candidate's decoder wasn't run on those.
+**Section 8 is about the third candidate, and section 9 about the All Call that shows as a group call. These two hold now.** Sections 1 to 6 are about the candidate of 2026-12-31 and the open samples up to `asked4-*`. Section 7 has what the samples `asked5-*` add; that candidate's decoder wasn't run on those.
 
 The candidate of 2026-12-31 names 677 conditions under which the value of a field is "unknown". They were gone through word for word, and looked for in all open samples. An older version of this text had the 576 conditions of the former format, put together to 48 cases. What became of those is in section 5.
 
@@ -59,7 +59,7 @@ The letters after `asked4-` are left out. What is in the last column was read fr
 | Talk Around(Simplex) | type `D+A TX D`, with DMR MODE 0, 2 or 3 and Simplex `Off` | 0 / 0 / 4 | a1-d, a10-b, c, d (14 places) | the tick that was entered, both with and without. Shown with DMR MODE 0 only |
 | Contact/Talk Groups: Call Alert | `Ring`, of a Group Call or All Call | 0 / 0 / 1 | a11-b (4 places) | `Online Alert` |
 | Digital Contact List: Call Alert | `Ring` or `Online Reminder`, of the same | 4 / 3 / 1 | a11-d (4 places) | `Online Alert` for `Ring`, `None` for `Online Alert` in the export, in all 8 places that were opened |
-| Digital Contact List: Call Type and TG/DMR ID | All Call, and a line in front is missing | 3 / 3 / 6 | a11-c, a11-d, a12-a, c, d, e (8 places) | `All Call` and `16777215`. The older picture, `edited-02`, line 3, has another type and an empty box, and was taken after the focus had moved |
+| Digital Contact List: Call Type and TG/DMR ID | All Call, and a line in front is missing | 3 / 3 / 6 | a11-c, a11-d, a12-a, c, d, e (8 places) | `All Call` and `16777215`. `edited-02`, line 3, has `Group Call` and an empty box. The missing line isn't the reason, see section 9 |
 | * Hot Key: Digi Call Type | nobody is on the line of Call Object, or it is `Off` | 0 / 0 / 6 | a2-b-1, b-2, e, f, g-1, g-2 (17 places) | `Off` in the window, the chosen type in the export |
 
 ### Numbers and records
@@ -218,7 +218,7 @@ Read from the first pictures and the exports alone. The decoder of the candidate
 | Zone: A Channel and B Channel, the window | the channel isn't there, in front of, between or behind the members | 5-a to 5-d (24 and 23 pictures) | the first member that is there, in the order of the zone's own list; empty if there is none. Empty cells |
 | Scan List: Priority Channel 1 and 2 | the channel isn't there | 5-a to 5-d (24 pictures each) | `Off`, and empty cells |
 | Call Alert, both lists | `Ring`, of a Group Call or All Call | 8-a, 8-b (24 pictures) | `Online Alert` |
-| Call Type and TG/DMR ID of the Digital Contact List | All Call, and a line in front is missing | 8-a, 8-b, 9-a to 9-d (28 pictures) | `All Call` and `16777215` |
+| Call Type and TG/DMR ID of the Digital Contact List | All Call, and a line in front is missing | 8-a, 8-b, 9-a to 9-d (28 pictures) | `All Call` and `16777215`. In `late-edited-02` and some of `allcall-*` it is `Group Call`, for another reason: section 9 |
 | GPS Roaming: Radius in feet | 88 numbers of metres | unit-a, unit-b (6 places), with `asked4-a14-a`, `-b` | metres divided by 0.3048, rounded: all 18. **But metres, as long as no tab of Optional Setting was opened since the start** (10-4a, 10-4b, unit-a, unit-b) |
 | 5Tone: Information Function Name | the option is `Squelch Off` | 10-2a, 10-2b | an empty box |
 | Talk Around(Simplex) | ticked in the export together with Reverse | 7-a, 7-b | no tick |
@@ -257,3 +257,22 @@ It names 583 conditions. All were gone through word for word again.
 With a star: nothing outside the file shows in that sample that the condition is met. For Custom Scrambler no export has the field. For the emergency channel (`edit-channel-down-1`) the channel that was chosen is still in the list, on another line, and the CPS often chooses another one itself. So these two "unknown" count as wrong values.
 
 The boxes for which the record isn't enough (section 2, "Boxes for which the CPS chose another line itself") are the same as before. In no sample does the third candidate say "unknown" for one of them where only the record and the export speak for it.
+
+## 9. An All Call that shows as `Group Call`
+
+Seen in `late-edited-02` (three builds) and `allcall-g`, `-i`, `-j`; the first one to show it was `edited-02`. The third candidate gives the type and the number of the export there, and the window shows something else. These are wrong values, not "unknown": 2 in each `late-*` set, 18 in `allcall-*`, and 2 for `edited-02` in each build of the first set.
+
+| what Contact/Talk Groups has | the window of an `All Call`, in both lists | pictures |
+|---|---|---|
+| an `All Call` with 16777215 on a line with another number | `Group Call`; the number of the export, and nothing for 16777215 | 10 contacts with first pictures, and `edited-02` |
+| that one on the line with the same number | `All Call` and `16777215` | yes |
+| none with 16777215 | `All Call` and `16777215` | yes |
+| 16777215 on more than one line | not known | none |
+| 16777215 with `Group Call` or `Private Call`, on a line with another number | not known | none |
+| none, but another line of Digital Contact List has 16777215 | not known for the digital contact with another number | none |
+
+The same as in the notes about the samples, and compared with all 300 pictures of an All Call in the open sets: none is against it. So the value can be told in the first three situations, from the two lists alone. An "unknown" that is wider than the last three rows would be wider than what the samples show. No sample of the open sets, and none of the third set, is in one of the last three situations with its window closed.
+
+Nothing shows what a hot key has in Digi Call Type if its contact is such an All Call. Whether the key goes by the type that the file has or by the one that the window shows isn't known.
+
+**APRS Map Icon and APRS Symbol Table with `_` or a control character** aren't unknown to the format, but the check has no source for them before plan 4: the boxes are empty in every picture, whatever the cell has. In the samples with two readings the empty box counts as it stands.

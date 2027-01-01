@@ -39,7 +39,7 @@ Changed since the format was corrected after the third set (2027-01-01). Nothing
 | field | case | pictures | what they show |
 |---|---|---|---|
 | Channel: Radio ID | the cell is empty, and the list has radio IDs | 17, in `asked5-3-c` to `-g` and `-own-a` | the first radio ID of the list |
-| TG/DMR ID in both lists of contacts | `All Call`, and the cell has another number than 16777215 | 28 in `asked5-8-a`, `-b`, `-9-b`, `-c`; 7 in `asked4-a11-b`, `-d`, `-a12-b`, `-d` | `16777215` |
+| TG/DMR ID in both lists of contacts | `All Call`, and the cell has another number than 16777215 | 28 in `asked5-8-a`, `-b`, `-9-b`, `-c`; 7 in `asked4-a11-b`, `-d`, `-a12-b`, `-d` | `16777215`. Not if the contact shows as `Group Call`, see "With the samples `late-*` and `allcall-*`" |
 | Hot Key: Digi Call Type | Call Object is empty, or a contact of another type | 65 in `asked5-4-*`, `-11-1a`, `-2a`, `-2b`, `-2d`; the 22 in `asked4-a2-*` | `Off`, or the type of the contact that is there now |
 | GPS Roaming: Radius | Distance Unit is `Inch System`, and no tab of Optional Setting was opened since the start of the CPS | 76 in `asked5-10-4a`, `-4b`, `-unit-a`, `-b` | metres, as the cell. Feet only after Optional Setting was opened |
 
@@ -57,6 +57,30 @@ Changed on 2027-01-01, after the third candidate was written. Its author had `as
 - **New words of the format** for "unknown" are in the table "The words of the third candidate". Each was taken by itself: what in the sample shows it, and samples without that in which it is refused. A wording for which there is no such proof is refused always.
 - **Radius with `Inch System`.** The candidate says "unknown" for the box, since the same file shows metres before Optional Setting was opened and feet after it. That is accepted if the unit is `Inch System` by its picture or the baseline, or, where no picture has it, by the last step of the record that confirmed it (`inch_by_record` in the table). A decoder that gives a number is compared as before: **the picture counts as it stands.** So for the 64 lines of `asked5-10-4a` and `-4b` feet are wrong. That a program may turn one into the other isn't a rule before plan 4.
 - **Zone: B Channel of a zone that wasn't opened, and the cell names a channel that is none of the members: no source any more.** The rule was "as the cell". Since a zone keeps the channel on line 1 in this cell until its window is confirmed, every set has such zones. All 14 pictures of such a zone, in 7 samples of `asked4-*`, show something else: the first member, or an empty box if no member is there. Before this was seen, the text of the cell was expected in these zones, and a decoder that gives what the window shows was called wrong. No plan has a rule for it, so none was made. What the decoder says there is counted as a value without a source, and keeps a set from passing. In the older open sets, where a value without a source doesn't count, nothing else follows from it. Where a picture shows the zone, the picture counts as before.
+
+## With the samples `late-*` and `allcall-*`
+
+Changed on 2027-01-01, before the fourth candidate. `late-edited-02` is `edited-02` of the first set made again in all three builds, with first pictures; `allcall-a` to `-j` are ten samples of main. 11 samples, all read by the script, nothing by eye.
+
+**What the pictures show.** An `All Call` shows as `Group Call` if Contact/Talk Groups has an `All Call` with 16777215 on a line with another number. TG/DMR ID then shows the number of the export, and nothing for 16777215. Otherwise it shows as `All Call` with 16777215. Call Alert is the same in both cases: `Online Alert` for `Ring`, `None` for the others. The export has `All Call` always. This is the description in the notes about the samples. It was compared with every picture of an All Call in all open sets: 300 pictures, 178 of them first pictures, and none speaks against it. `Group Call` is shown in `edited-02`, `late-edited-02`, `allcall-g`, `-i` and `-j`. Deleted lines, the alert, and whether the contact came by hand or by import make no difference.
+
+**What follows for windows that were not opened.** No plan that holds has a rule for it. So:
+
+| case | Call Type and TG/DMR ID | words in the table |
+|---|---|---|
+| Contact/Talk Groups has one `All Call` with 16777215, on a line with another number | no source | "All Call, and Contact/Talk Groups has one with 16777215 on a line with another number" |
+| it has 16777215 on more than one line, or as another type on a line with another number; or only another line of Digital Contact List has it; or there is no export of Contact/Talk Groups | no source. No picture shows these | "All Call, and the number 16777215 is on another line in a way that no picture shows" |
+| all others | as before: `All Call` by the rule, and 16777215 if the cell has it | |
+
+Hot Key, Digi Call Type, of a closed window has no source either if the contact is such an All Call: no picture shows such a key.
+
+**A rule that was wrong.** Before, Call Type of every All Call in Contact/Talk Groups, and of one in Digital Contact List without a missing line in front, was expected "as the cell". In two closed windows of the open samples that isn't what the CPS shows: Contact/Talk Groups line 40 in `edited-01` and in `fresh-edited-08`. A decoder that gives `All Call` there was passed, and one that gives `Group Call` would have been called wrong. In the third set there is no such contact.
+
+**An All Call behind a missing line** still has no source if its window wasn't opened. All pictures of this kind fit the description above, so the missing line isn't the reason; but the older plans have no rule for it, and dropping the case would make the check less strict.
+
+**`_` or a control character in APRS Map Icon and APRS Symbol Table.** These two boxes don't show their lowest dots, so `_` can't be seen in them. Until plan 4 says what is compared, there is no source for them: not in a window that wasn't opened, and not where the picture is empty and the `_` came from the record or the export. In the samples with two readings that have the box as empty (third set, `asked4-*`) the empty box counts, as it did. 10 samples of main had `_` as the expected value before: `edited-10`, `random-04`, `-07`, `-13`, `fresh-random-12`, `wanted-08-a`, `tick-01-a`, `-a-ok`, `-a-ok-after-1`, `-a-ok-at-once`. In the last three the window wasn't opened; in the others it was, and the record has `_`. The 12 pictures of them in the sets that count for the rules aren't counted for "as the cell" any more: 1,418 instead of 1,430 in `-expect-rules.json`.
+
+**In `check-test.py`** they are four sets, and All Calls have a part of their own, `all call`: the description against the pictures of all sets, the situations one by one, and altered exports.
 
 ## The order of the work
 
@@ -369,8 +393,8 @@ The third plan has a table for the window Channel ("Other fields of the window C
 | Channel: Decode Tone, Encode Tone (columns 7, 8) | with `Off` there is no box; the text is `Off` |
 | Channel: AES Digital Encryption, ARC4 Encryption Code | no column has them. The window shows the number on the chosen line, the export the number of the line (notes, number 5). The line has to be one with that number. `Off` can also be a line of ARC4 whose number is `Off` |
 | Contact/Talk Groups: Call Alert (column 4), Digital Contact List 1: Call Alert (column 9) | the cell for `Private Call` and for `None`; otherwise `None` |
-| Digital Contact List 1: Call Type, TG/DMR ID (columns 8, 1) | the cell; no rule for `All Call` if the export lacks a line with a smaller number, see below. TG/DMR ID: no rule for `All Call` with another number than 16777215 |
-| Contact/Talk Groups: TG/DMR ID (column 1) | the cell; no rule for `All Call` with another number than 16777215 |
+| Digital Contact List 1: Call Type, TG/DMR ID (columns 8, 1) | the cell; no rule for `All Call` if the export lacks a line with a smaller number, see below, or if 16777215 is on another line, see "With the samples `late-*` and `allcall-*`". TG/DMR ID: no rule for `All Call` with another number than 16777215 |
+| Contact/Talk Groups: Call Type, TG/DMR ID (columns 3, 1) | the cell; no rule for `All Call` if 16777215 is on another line, see "With the samples `late-*` and `allcall-*`". TG/DMR ID: no rule for `All Call` with another number than 16777215 |
 | Zone: B Channel (columns 8, 2, 3) | the cell if it names a member; if it is empty and the zone has members, the first member. No rule for a channel that is no member, see below |
 | GPS Roaming: Zone (column 1) | the name of zone n + 1, since this column counts from 0; an empty box if there is no such zone |
 | GPS Roaming: Radius (column 10) | the cell in metres; with Distance Unit `Inch System` feet: divided by 0.3048 and rounded half up. The pictures in feet lie between 3.2808394 (`random-17-56`) and 3.2808418 (`random-10-56`) feet to a metre, so the foot of the standards and the usual figure 3.28084 both fit. Where the two figures 3.28084 and 3.2808398, or the foot of 0.3048 m, give different numbers there is no rule; these are 88 numbers of metres up to 30000. Before any tab of Optional Setting was opened the window shows metres, see "With the samples `asked5-*`" |
@@ -585,7 +609,7 @@ The table is as it was before `asked4-*`. These samples have pictures for four o
 
 | case | why |
 |---|---|
-| `All Call` in Digital Contact List 1, and the export lacks a line with a smaller number: Call Type and TG/DMR ID | Three pictures show it, one sample in each build (`edited-02-0`): `Group Call` and an empty box, though the export has `All Call` and an ID. One sample is no rule: it isn't clear whether the CPS shows every such contact so, or whether something else is the cause. With no line missing in front, the pictures show `All Call` and the ID. The lists of the third set have gaps, so this will occur there. It does in the rehearsal, in `rehearsal3-long-02`, line 10861, whose window wasn't opened again. There will be no more open samples for it. If the format names this condition as unknown before the check, and the export of the sample shows it, the "unknown" is accepted under exactly this condition and counts as not solved. If the decoder gives a value, that value has no source, and the check isn't passed. The cells of the export are compared in any case |
+| `All Call` in Digital Contact List 1, and the export lacks a line with a smaller number: Call Type and TG/DMR ID | Three pictures show it, one sample in each build (`edited-02-0`): `Group Call` and an empty box, though the export has `All Call` and an ID. **Since `late-*` and `allcall-*` the cause is known, and it isn't the missing line,** see "With the samples `late-*` and `allcall-*`". The case stays without a rule, since the plan has none. The lists of the third set have gaps, so this will occur there. It does in the rehearsal, in `rehearsal3-long-02`, line 10861, whose window wasn't opened again. If the format names this condition as unknown before the check, and the export of the sample shows it, the "unknown" is accepted under exactly this condition and counts as not solved. If the decoder gives a value, that value has no source, and the check isn't passed. The cells of the export are compared in any case |
 | Radius in feet, and the two factors give different numbers | 88 of the numbers up to 30000, the smallest is 12500; no picture shows one of them |
 | DMR MODE 1 with Simplex `On`, 2 or 3 with `Off` | no open sample has it |
 | R5toneBot, R5ToneEot with a number other than 0, and the list 5Tone, Encode is empty | no picture shows the box then; for 0 pictures do |
@@ -720,7 +744,7 @@ Column numbers count from 0. The first column of a list is the line number.
 |---|---|---|
 | TG/DMR ID | 1 | the same text |
 | Name | 2 | the same text |
-| Call Type | 3 | the same text |
+| Call Type | 3 | the same text; for `All Call` see "Fields that have a rule of their own" |
 | Call Alert | 4 | see "Fields that have a rule of their own" |
 
 **DigitalContactList**, fields `Digital Contact List 1: ...`
@@ -844,8 +868,8 @@ Column numbers count from 0. The first column of a list is the line number.
 | Manual TX Interval[s] | 0 | the same text |
 | TOCALL | 48 | the same text |
 | Your Call Sign | 50 | the same text |
-| APRS Symbol Table | 52 | the same text |
-| APRS Map Icon | 53 | the same text |
+| APRS Symbol Table | 52 | the same text; no source if it has `_` or a control character |
+| APRS Map Icon | 53 | the same text; no source if it has `_` or a control character |
 | Digipeater Path | 54 | the same text |
 | Enter Your Sending Text | 55 | the same text |
 | Transmit Delay[ms] | 57 | the same text |

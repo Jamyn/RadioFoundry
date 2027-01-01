@@ -7,8 +7,8 @@
 
 BUNDLE is the folder with main, second, control, opened-by-second,
 opened-by-control, first-set, added-tick, added-long, added-wanted3, added-zonebox, added-rehearsal3,
-second-set, third-set, third-set-check, added-asked4 and added-asked5, the layout and the decoder. UNTOUCHED.json is made by "anytone-rdt-d578uv-expect.py
-untouched", the two tables of readings have the values that were read by eye. The
+second-set, third-set, third-set-check, added-asked4, added-asked5, added-late and added-allcall, the layout and
+the decoder. UNTOUCHED.json is made by "anytone-rdt-d578uv-expect.py untouched", the two tables of readings have the values that were read by eye. The
 first set of held-back samples goes through the procedure for held-back samples,
 but its pictures were read by the script and only what it couldn't read by eye.
 Samples as the third plan has them, with a list of first pictures and two
@@ -498,7 +498,7 @@ def one_set(job):
     a = make(*extra)
     if a.returncode != (1 if 'unread.tsv' in LISTED.get(os.path.basename(target), {}) else 0):        # asked4: one place that nobody can read, and it has to stay in the list
         return folder, None, a.stdout[-1000:] + a.stderr[-1000:], None
-    if folder == ASKED5[0][1] and first_candidate(bench):
+    if folder in [f for _, f, _, _ in (*ASKED5, *LATE_SETS, *ALLCALL)] and first_candidate(bench):
         for f in ('report.txt', 'differences.tsv'):
             if os.path.exists(os.path.join(target, f)):
                 os.remove(os.path.join(target, f))
@@ -533,7 +533,7 @@ def open_samples(bundle, untouched, readings, readings_first, work, bench):
     shows = collections.Counter()
     sets = [(n, f, b, m, readings) for n, f, b, m in SETS] + [(n, f, b, m, None) for n, f, b, m in (*ADDED, ('added-rehearsal3-main', REHEARSAL, 'main', 0))]
     sets += [(n, f, os.path.basename(f), k, readings_first) for n, f, k in FIRST] + [(n, f, b, m, None) for n, f, b, m in SECOND_SET]
-    sets += [(n, f, b, m, None) for n, f, b, m in THIRD_SET] + [(n, f, b, m, readings) for n, f, b, m in (*ASKED4, *ASKED5)]
+    sets += [(n, f, b, m, None) for n, f, b, m in THIRD_SET] + [(n, f, b, m, readings) for n, f, b, m in (*ASKED4, *ASKED5, *LATE_SETS, *ALLCALL)]
     pool = concurrent.futures.ThreadPoolExecutor(2)              # two sets beside each other, in this order: main, which takes longest, first
     for n, f, b, m, eye in sets:
         WAITING[os.path.join(work, n)] = pool.submit(one_set, (bundle, f, b, os.path.join(work, n), m, untouched, eye, bench))
@@ -565,7 +565,7 @@ def second_set(bundle, untouched, work, bench):
 
 
 def later_sets(bundle, untouched, readings, work, bench):
-    """The third set, "asked4" and "asked5". None of them counts for the rules, which were made without them, but for those of lines 4001 and 4002"""
+    """The third set, "asked4", "asked5", "late" and "allcall". None of them counts for the rules, which were made without them, but for those of lines 4001 and 4002"""
     got = whole_sets(bundle, untouched, None, work, bench, THIRD_SET, '== The third set of held-back samples, open since its check, by the strict rules of the third plan ==',
                      'With the two readings and the third look of its check. No case of a rule is taken from it, but for the lines 4001 and 4002 of Channel, see there. ' + DIFFER, collections.Counter())
     for name, _, build, _ in THIRD_SET:
@@ -573,8 +573,10 @@ def later_sets(bundle, untouched, readings, work, bench):
     why = ('They were asked for to see what windows show in cases for which no plan has a rule. Where a picture shows something else than a rule, the picture counts; '
            'these cases are listed below and were not made rules. ')
     got += whole_sets(bundle, untouched, readings, work, bench, ASKED4, '== The open samples "asked4" ==', why + DIFFER, collections.Counter())
-    return got + whole_sets(bundle, untouched, readings, work, bench, ASKED5, '== The open samples "asked5" ==', why + 'Their steps and the radius of GPS Roaming have a part of their own below. ' + DIFFER,
-                            collections.Counter())
+    got += whole_sets(bundle, untouched, readings, work, bench, ASKED5, '== The open samples "asked5" ==', why + 'Their steps and the radius of GPS Roaming have a part of their own below. ' + DIFFER,
+                      collections.Counter())
+    return got + whole_sets(bundle, untouched, readings, work, bench, (*LATE_SETS, *ALLCALL), '== The open samples "late" and "allcall": an All Call that shows as a group call ==',
+                            why + 'The All Calls of all sets have a part of their own below. ' + DIFFER, collections.Counter())
 
 
 def same_as_checked(old, new, build):
@@ -604,7 +606,7 @@ def same_as_checked(old, new, build):
             # cells that the window doesn't show, by pictures of "asked4" and "asked5": no source now if the window was not opened
             for l in ('ContactTalkGroups', 'DigitalContactList', 'HotKey_HotKey', 'Zone'):
                 d = z if l == 'Zone' else rows[x['derived_' + l]]
-                lines = {k: {f for f, q in v.items() if q[1] in (E.OTHER_NUMBER, E.OTHER_TYPE, E.NO_MEMBER)} for k, v in d['other'].items()}
+                lines = {k: {f for f, q in v.items() if q[1] in (E.OTHER_NUMBER, E.OTHER_TYPE, E.NO_MEMBER, E.AS_GROUP, E.NUMBER_ELSEWHERE)} for k, v in d['other'].items()}
                 lines = {k: v for k, v in lines.items() if v}
                 if lines:
                     other[x['sample'], l] = lines
@@ -642,11 +644,13 @@ def same_as_checked(old, new, build):
 THIRD_SET = tuple(('third-set-' + b, os.path.join('third-set', b), b, n) for b, n in (('main', 44), ('second', 17), ('control', 17)))
 ASKED4 = (('asked4-main', os.path.join('added-asked4', 'main'), 'main', []),)
 ASKED5 = (('asked5-main', os.path.join('added-asked5', 'main'), 'main', []),)
+LATE_SETS = tuple(('late-' + b, os.path.join('added-late', b), b, []) for b in ('main', 'second', 'control'))           # edited-02 of the first set, made again
+ALLCALL = (('allcall-main', os.path.join('added-allcall', 'main'), 'main', []),)
 # these samples were made after the first candidate of the format, which isn't to be compared with them: with it only their table is made
 FIRST_CANDIDATE = {'a9fdb57f', '834a74ae'}            # how the SHA-256 of its layout and of its decoder begin
 TABLE_ONLY = 'the first candidate: not compared'
 # pictures of these sets that show something else than the rule of the older plans: field -> {sample: how many}. Neither plan has a rule for them. Where the
-# window can be told from the cells to differ (TG/DMR ID of an All Call, Digi Call Type, Radio ID, B Channel that is no member) the cell isn't expected any more, and nothing is listed.
+# window can be told from the cells to differ (an All Call that shows as a group call, TG/DMR ID of an All Call, Digi Call Type, Radio ID, B Channel that is no member) the cell isn't expected any more, and nothing is listed.
 THIRD_CASES = {'APRS: APRS Map Icon': {'third-random-05': 1, 'third-random-17': 1}}
 CASES = {**{n: THIRD_CASES for n, *_ in THIRD_SET}, 'asked4-main': {f: {'asked4-' + k: n for k, n in d.items()} for f, d in {
     'AM Air: Frequency[MHz]': {'a14-i': 3, 'a14-k': 3}, 'APRS: APRS Symbol Table': {'a15-a': 1, 'a15-b': 1}, 'APRS: APRS Map Icon': {'a15-a': 1, 'a15-b': 1, 'a15-e-2': 1}}.items()}}
@@ -2069,7 +2073,7 @@ def one_bad_sample_tests(bundle, untouched, work, bench):
     """What is wrong with one sample or one value stops nothing else, and is never passed"""
     say()
     say('== One bad sample among good ones ==')
-    names = ['text-am-Name-less', 'wanted-08-a', 'text-contact-Name-empty']         # the script reads all of their pictures
+    names = ['text-am-Name-less', RICH, 'text-contact-Name-empty']         # the script reads all of their pictures, and each value has a source but for B Channel
     target = os.path.join(work, 'main', 'expected.jsonl')
     t = Table(target, set(names))
     bad = names[1]
@@ -3019,7 +3023,7 @@ def single_condition_tests(layout):
     # the report names what the check doesn't know: each word of a condition counts, and the field too
     new = [('Zone: A Channel', 'if it names a line that is gone, in words of tomorrow'), ('Hot Key: Content', C.VFO)]
     new += [(f, c + ' x') for i, (f, c) in enumerate(sorted(kinds)) if kinds[f, c] != 'file' and i % 5 == 0]
-    said = C.told_wordings({'unknown_when': sorted(kinds) + new})
+    said = C.told_wordings({'unknown_when': sorted(q for q in kinds if kinds[q]) + new})       # what the layout itself has of this kind is a failure above already
     at = next(i for i, l in enumerate(said) if 'DOES NOT KNOW' in l)
     test('%d other wordings put into the layout: the report names each of them, with its field, as one that the check does not know, and no other' % len(new),
          said[at].startswith('%d IN WORDS' % len(new)) and sorted(said[at + 1:]) == sorted('    %s: %s' % q for q in new))
@@ -3604,6 +3608,121 @@ def asked5_tests(bundle, untouched, work):
          any(moved.values()) and not [n for n, L in moved.items() if {c[0] for c in out[n]['gone_cells']} & L or set(out[n]['gone_lines']) & L], '%d samples' % sum(map(bool, moved.values())))
 
 
+ALL_CALL_LISTS = (('ContactTalkGroups', 3, 4, 'Contact/Talk Groups: '), ('DigitalContactList', 8, 9, 'Digital Contact List 1: '))
+
+
+def all_call_shown(x, rows):
+    """Every All Call of the two lists of contacts in one sample: (list, line, what the window shows by the description in the notes, what a picture shows,
+    what the table has for a window that was not opened, where 16777215 is)"""
+    lists = {n: rows[x['exports'][n]] if n in x['exports'] else [] for n, *_ in ALL_CALL_LISTS}
+    big = {r[0]: r[3] for r in lists['ContactTalkGroups'] if r[1] == E.ALL_CALL}
+    for n, kind, alert, first in ALL_CALL_LISTS:
+        derived = rows[x['derived_' + n]]
+        for r in lists[n]:
+            if r[kind] != 'All Call':
+                continue
+            group = any(k != r[0] and v == 'All Call' for k, v in big.items())
+            by_notes = {'Call Type': 'Group Call' if group else 'All Call', 'TG/DMR ID': ('' if r[1] == E.ALL_CALL else r[1]) if group else E.ALL_CALL,
+                        'Call Alert': 'Online Alert' if r[alert] == 'Ring' else 'None'}
+            seen, other = x['pictured'].get(n, {}).get(r[0], {}), derived['other'].get(r[0], {})
+            place = 'not in Contact/Talk Groups' if not big else 'only on a line of Contact/Talk Groups with another number' if r[0] not in big else 'on the line with the same number, and there only' if len(big) == 1 else 'on several'
+            yield n, r[0], by_notes, {f: seen.get(first + f) for f in by_notes if first + f in seen}, {f: other.get(first + f, [None])[0] for f in by_notes}, place
+
+
+def all_call_tests(bundle, untouched, work):
+    """What "late" and "allcall" brought: an All Call shows as a group call if Contact/Talk Groups has one with 16777215 on a line with another number"""
+    say()
+    say('== All Calls in the two lists of contacts: what every picture of them shows, in all sets ==')
+    say('The description in the notes about the samples: an All Call shows as Group Call, with the number of the export or nothing for 16777215, if Contact/Talk Groups has an All Call')
+    say('with 16777215 on a line with another number. Otherwise it shows as All Call with 16777215. No plan has it as a rule, so a window that was not opened has no source then.')
+    sets = [n for n, *_ in (*SETS, *ADDED, *FIRST, *SECOND_SET, *THIRD_SET, *ASKED4, *ASKED5, *LATE_SETS, *ALLCALL)] + ['added-rehearsal3-main']
+    count, against, ruled, groups, icons, samples = collections.Counter(), [], [], collections.defaultdict(set), collections.Counter(), collections.defaultdict(set)
+    for name in sets:
+        path = os.path.join(work, name, 'expected.jsonl')
+        where = C.table_lines(path)
+        rows = C.Rows(path, where[3])
+        for l in where[1]:
+            x = json.loads(l)
+            if not x.get('sample') or 'exports' not in x:
+                continue
+            for f in E.HIDES_LOW:
+                v = x['fields'].get(f)
+                icons[name in {n for n, *_ in (*THIRD_SET, *ASKED4)}, '_' if isinstance(v, str) and any(c == '_' or c < ' ' for c in v) else 'none' if v == ['!', E.NOT_TO_BE_SEEN] else ''] += 1
+            for n, line, notes, seen, other, place in all_call_shown(x, rows):
+                count[place, 'opened' if 'Call Type' in seen else 'not opened', notes['Call Type']] += 1
+                if 'Call Type' in seen:
+                    samples[place].add(x['sample'])
+                if seen.get('Call Type') == 'Group Call':
+                    groups[x['sample']].add((n, line))
+                against += ['%s, %s, line %s: %s' % (name, x['sample'], line, f) for f, v in seen.items() if v != notes[f]]
+                ruled += ['%s, %s, line %s: %s' % (name, x['sample'], line, f) for f in ('Call Type', 'TG/DMR ID') if notes['Call Type'] == 'Group Call' and other[f][:1] != ['!']]
+            rows.kept.clear()
+    for (place, how, kind), k in sorted(count.items()):
+        say('    16777215 %s, %s, by the description %s: %d All Calls' % (place, how, kind, k))
+    opened = sum(k for (_, how, _), k in count.items() if how == 'opened')
+    test('no picture speaks against the description', not against and opened > 250, '; '.join(against[:5]) or '%d contacts in windows that were opened again' % opened)
+    late = {n for n in groups if n.startswith(('late-', 'allcall-'))}
+    test('a group call is shown in %d samples, and only where the description says so' % len(groups), late == {'late-edited-02', 'allcall-g', 'allcall-i', 'allcall-j'} and groups.keys() - late == {'edited-02'},
+         ', '.join('%s %d' % (n, len(groups[n])) for n in sorted(groups)))
+    test('where the description has Group Call, no value rests on a rule: the picture, or no source', not ruled, '; '.join(ruled[:5]))
+    test('APRS Map Icon and APRS Symbol Table: _ or a tab is expected nowhere. An empty box that two readings have counts as it stands, and in the older samples there is no source',
+         not any(k for (_, v), k in icons.items() if v == '_') and icons[False, 'none'] > 0 and not icons[True, 'none'], '%d values without a source' % icons[False, 'none'])
+
+    say('The situations, one by one, with exports that no sample has:')
+    AC, GC, big, small = 'All Call', 'Group Call', E.ALL_CALL, '1234567'
+
+    class Lists:
+        pass
+    def case(contacts, digital, name, line):
+        N = Lists()
+        N.big = None if contacts is None else {k: t for k, (v, t) in contacts.items() if v == big}
+        N.big_digital = {k: t for k, (v, t) in digital.items() if v == big}
+        v, t = (contacts if name == 'ContactTalkGroups' else digital)[line]
+        return E.all_call_case(name, [line, v], N)
+    D, K = 'DigitalContactList', 'ContactTalkGroups'
+    for what, got, want in (
+            ('the same line of Contact/Talk Groups has it', case({'3': (big, AC)}, {'3': (big, AC)}, D, '3'), None),
+            ('another line has it', case({'2': (big, AC)}, {'3': (big, AC)}, D, '3'), E.AS_GROUP),
+            ('another line has it, and the cell another number', case({'2': (big, AC)}, {'3': (small, AC)}, D, '3'), E.AS_GROUP),
+            ('another line of the same list has it', case({'2': (big, AC), '5': (small, AC)}, {}, K, '5'), E.AS_GROUP),
+            ('the All Call that has it itself', case({'2': (big, AC), '5': (small, AC)}, {}, K, '2'), None),
+            ('no line has it', case({'2': (small, AC)}, {'3': (small, AC)}, D, '3'), None),
+            ('a group call on another line has it', case({'2': (big, GC)}, {'3': (big, AC)}, D, '3'), E.NUMBER_ELSEWHERE),
+            ('two lines have it', case({'2': (big, AC), '3': (big, AC)}, {'3': (big, AC)}, D, '3'), E.NUMBER_ELSEWHERE),
+            ('only another line of Digital Contact List has it', case({}, {'2': (big, AC), '3': (small, AC)}, D, '3'), E.NUMBER_ELSEWHERE),
+            ('no export of Contact/Talk Groups', case(None, {'3': (big, AC)}, D, '3'), E.NUMBER_ELSEWHERE)):
+        test('%s: %s' % (what, 'the rule holds' if want is None else 'no source'), got == want)
+
+    say('With altered pictures and exports:')
+    name = 'late-edited-02'
+    t = Table(os.path.join(work, LATE_SETS[0][0], 'expected.jsonl'), {name})
+    x, first = copy.deepcopy(t.samples[name]), ALL_CALL_LISTS[1][3]
+    x['pictured'][D]['3'][first + 'Call Type'] = AC
+    got = [(n, line, f) for n, line, notes, seen, _, _ in all_call_shown(x, t.rows) for f, v in seen.items() if v != notes[f]]
+    test('a picture that showed All Call in line 3 of %s would be found as one against the description' % name, got == [(D, '3', 'Call Type')])
+
+    name, first = 'edited-01', ALL_CALL_LISTS[0][3]            # first set: an All Call whose window was not opened, and another line has 16777215
+    d = Folder(bundle, work, name)
+
+    def closed():
+        code, made, _ = d.make(untouched, more=('--open',))
+        if not made:
+            return code, None
+        y = made.samples[name]
+        return code, [(line, y['pictured'].get(K, {}).get(line), {f: made.shown(y, K, line, first + f) for f in ('Call Type', 'TG/DMR ID')}) for line in lines]
+    export = open(os.path.join(d.at, d.export(K)), 'rb').read()
+    cells = [l.split(b'","') for l in export.split(b'\r\n')]
+    has = [l for l in cells[1:] if len(l) > 3 and l[3] == b'All Call']
+    lines = [l[0].strip(b'"').decode() for l in has if l[1] != big.encode()]
+    before = closed()
+    test('%s, line %s of Contact/Talk Groups, whose window was not opened: no source' % (name, ', '.join(lines)),
+         len(lines) == 1 and before[1] is not None and before[1][0][1:] == (None, {'Call Type': ['!', E.AS_GROUP], 'TG/DMR ID': ['!', E.AS_GROUP]}))
+    d.replace(d.export(K), export.replace(b'","' + big.encode() + b'","', b'","7654321","'))
+    after = closed()
+    test('the same with an export in which no line has 16777215: All Call by the rule, and for the number no source, as before', after[1] is not None and after[1][0][1:] == (None, {'Call Type': AC, 'TG/DMR ID': ['!', E.OTHER_NUMBER]}), str(after[0]))
+    d.gone()
+
+
 def vfo_rule_faults(folders, rules):
     """What is wrong with the part of the file of the rules for lines 4001 and 4002, by the pictures of these tables"""
     now, put, out = E.vfo_rules(folders), rules.get('lines 4001 and 4002', {}), []
@@ -4140,6 +4259,7 @@ def part(name, bundle, untouched, work):
          'zone': lambda: zone_box_tests(bundle, work, bench),
          'boxes': lambda: chosen_box_tests(work, bench, bundle),
          'asked5': lambda: asked5_tests(bundle, untouched, work),
+         'all call': lambda: all_call_tests(bundle, untouched, work),
          'rehearsal': lambda: rehearsal_tests(bundle, untouched, work, bench, jobs),
          'conditions': lambda: new_condition_tests(bundle, work, bench, jobs),
          'set': lambda: set_tests(bundle, untouched, work, bench, jobs),
@@ -4149,12 +4269,12 @@ def part(name, bundle, untouched, work):
          'table': lambda: table_tests(bundle, untouched, work)}[name]()
 
 
-ORDER = ('own', 'several', 'unreadable', 'first', 'second', 'edge', 'around', 'copied', 'bad', 'long', 'optional', 'page', 'section 25', 'vfo', 'vfo rule', 'asked5', 'zone', 'boxes', 'rehearsal', 'conditions',
+ORDER = ('own', 'several', 'unreadable', 'first', 'second', 'edge', 'around', 'copied', 'bad', 'long', 'optional', 'page', 'section 25', 'vfo', 'vfo rule', 'asked5', 'all call', 'zone', 'boxes', 'rehearsal', 'conditions',
          'set', 'mixed', 'cells', 'picture', 'table')
 LANES = (('long', 'rehearsal'), tuple(n for n in ORDER if n not in ('long', 'rehearsal')))         # these two need the most memory, so never both
 
 
-TAKES = {'unreadable': 444, 'set': 200, 'mixed': 195, 'own': 183, 'first': 151, 'second': 140, 'edge': 95, 'page': 61, 'vfo': 60, 'optional': 28, 'several': 24}       # seconds, about
+TAKES = {'unreadable': 444, 'set': 200, 'mixed': 195, 'own': 183, 'first': 151, 'second': 140, 'edge': 95, 'page': 61, 'vfo': 60, 'optional': 28, 'several': 24, 'all call': 21}       # seconds, about
 
 
 def lanes_for(number):
@@ -4234,7 +4354,7 @@ def main(argv):
     beside(argv[1:5], work, number)
     say()
     section_25(work, [n for n, *_ in SETS] + [n for n, *_ in ADDED] + [n for n, *_ in FIRST] + [n for n, *_ in SECOND_SET] + ['added-rehearsal3-main'], 'added-rehearsal3-main')
-    say('    The third set and "asked4" are not in it: the condition is older than they are, and no plan extends it to them.')
+    say('    The third set, "asked4", "asked5", "late" and "allcall" are not in it: the condition is older than they are, and no plan extends it to them.')
     say()
     say('Sets on which the check does not pass, because the decoder and the CPS differ: %s' % (', '.join(apart) or 'none'))
     say('%d tests failed%s' % (len(FAILED), ': ' + '; '.join(FAILED) if FAILED else ''))

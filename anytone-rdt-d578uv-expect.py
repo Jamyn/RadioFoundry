@@ -1027,7 +1027,7 @@ INFORMATION = ['5Tone Setting: Information ' + x for x in ('Function Option', 'D
 # fields of lists with a rule of their own: they can show something else than the cell of the export
 OWN = {'Channel': {'DTMF ID', '2Tone ID', '5Tone ID', 'R5toneBot', 'R5ToneEot', '2TONE Decode', 'Squelch Mode',
                    'Talk Around(Simplex)', 'DMR MODE', 'Band Width', 'Optional Signal', 'Color Code'},
-       'ContactTalkGroups': {'Call Alert'}, 'DigitalContactList': {'Call Alert', 'Call Type', 'TG/DMR ID'}, 'Zone': {'B Channel'},
+       'ContactTalkGroups': {'Call Alert', 'Call Type', 'TG/DMR ID'}, 'DigitalContactList': {'Call Alert', 'Call Type', 'TG/DMR ID'}, 'Zone': {'B Channel'},
        'GPSRoaming': {'Zone', 'Radius'}, 'HotKey_HotKey': {'Digi Call Type', 'Content'}}
 CELL = 'as the cell of the export'               # the case of every other field; how the window says it is in FIELDS
 UNTOUCHED = 'nobody set it: as in the baseline'
@@ -1966,6 +1966,13 @@ class Named:
         self.radio, self.types = at('RadioIDList'), None if 'ContactTalkGroups' not in X else {}
         for r in X.get('ContactTalkGroups', []):                # name -> the call types of the contacts that have it
             self.types.setdefault(r[2], set()).add({'Private Call': 'Person Call'}.get(r[3], r[3]))      # in the words of Hot Key
+        # the lines of both lists of contacts with the number 16777215, and the type of each; None: no such export
+        big = lambda n, c: {r[0]: r[c] for r in X[n] if r[1] == ALL_CALL} if n in X else None
+        self.big, self.big_digital = big('ContactTalkGroups', 3), big('DigitalContactList', 8) or {}
+        self.as_group = set()                                   # names of contacts that are an All Call of this kind
+        for r in X.get('ContactTalkGroups', []):
+            if r[3] == 'All Call' and all_call_case('ContactTalkGroups', r, self):
+                self.as_group.add(r[2])
         self.channels = {(r[1], r[2]) for r in X.get('Channel', [])}
         # whether the first member of a zone has the lowest number of all; left out where a member can be more than one line
         self.first_lowest = {}
@@ -2027,6 +2034,9 @@ def by_window(name, r, N, rows, inches):
     elif name == 'ContactTalkGroups':
         if r[3] == 'All Call' and r[1] != ALL_CALL:
             d['TG/DMR ID'] = ['!', OTHER_NUMBER], OTHER_NUMBER
+        case = all_call_case(name, r, N) if r[3] == 'All Call' else None
+        if case:
+            d['Call Type'] = d['TG/DMR ID'] = ['!', case], case
         d['Call Alert'] = (r[4], CELL) if r[3] == 'Private Call' or r[4] == 'None' else ('None', '%s, %s' % (r[3], r[4]))
     elif name == 'DigitalContactList':
         if r[8] != 'Private Call' and r[9] != 'None':
@@ -2034,8 +2044,12 @@ def by_window(name, r, N, rows, inches):
         if r[8] == 'All Call' and r[1] != ALL_CALL:
             d['TG/DMR ID'] = ['!', OTHER_NUMBER], OTHER_NUMBER
         if r[8] == 'All Call' and behind_a_gap(r[0], rows):
-            # one sample, edited-02, shows such a contact, as another one than the export: too little to say what the CPS does
+            # for the two older plans one sample, edited-02, shows such a contact, as another one than the export. The missing line isn't the reason,
+            # see all_call_case(), and with it the pictures of the later samples agree; but neither plan has a rule for it
             d['Call Type'] = d['TG/DMR ID'] = ['!', GAP_CASE], GAP_CASE
+        case = all_call_case(name, r, N) if r[8] == 'All Call' else None
+        if case:
+            d['Call Type'] = d['TG/DMR ID'] = ['!', case], case
     elif name == 'Zone' and r[8] == '' and r[2]:
         first = {n for n, f in N.channels if (r[2] == n or r[2].startswith(n + '|')) and f == r[3].split('|')[0]}
         case = 'an empty cell: the first member'
@@ -2054,6 +2068,8 @@ def by_window(name, r, N, rows, inches):
         d['Digi Call Type'] = ('Off', r[8] + ' without a Call Object') if call and r[4] == 'Off' else (r[8], CELL)
         if call and r[4] != 'Off' and N.types is not None and N.types.get(r[4]) != {r[8]}:
             d['Digi Call Type'] = ['!', OTHER_TYPE], OTHER_TYPE
+        elif call and r[4] in N.as_group:                       # no picture shows a key with such a contact
+            d['Digi Call Type'] = ['!', AS_GROUP], AS_GROUP
         texts = {'Hot Text': N.sms, 'State Information': N.state}.get(r[8], {})
         d['Content'] = ('Off', '0') if r[9] == '0' else (
             (texts or {}).get(int(r[9]), ['!', 'a line that is not there']), r[8] if int(r[9]) in (texts or {}) else 'a line that is not there')
@@ -2064,10 +2080,28 @@ GAP_CASE = 'All Call, and a line in front is missing'
 # Here the cell of the export isn't what the window shows: pictures of "asked4-*" and "asked5-*" show something else. Neither older plan has a rule for it.
 ALL_CALL = '16777215'
 OTHER_NUMBER = 'All Call, and the cell has another number than 16777215'
+# Pictures of "late-*" and "allcall-*": the window has Group Call then, and the number of the export, or nothing for 16777215. No plan that holds has a rule for it.
+AS_GROUP = 'All Call, and Contact/Talk Groups has one with 16777215 on a line with another number'
+NUMBER_ELSEWHERE = 'All Call, and the number 16777215 is on another line in a way that no picture shows'
+# "_" can't be seen in these two boxes, and neither can a tab: pictures of them are empty. What is to be compared then is for plan 4 to say (question 24).
+# A window that two readings have as empty isn't touched by this: what was read counts, as it stands.
+NOT_TO_BE_SEEN = 'the cell has a letter that this box does not show'
 NO_RADIO = 'an empty cell, though the list has radio IDs'
 OTHER_TYPE = 'Call Object is empty, or a contact of another type than the cell'
 NO_MEMBER = 'the cell names a channel that is none of the members'
 IN_METRES = 'metres, with Inch System: no tab of Optional Setting was opened since the start of the CPS'
+
+
+def all_call_case(name, r, N):
+    """Why the cells don't tell what the window shows for this All Call, or None. An All Call shows as Group Call if Contact/Talk Groups has an All
+    Call with 16777215 on a line with another number. No picture shows one if it is a contact of another type that has this number there, if more
+    than one line has it, if only another line of the Digital Contact List has it, or if nothing is known about Contact/Talk Groups."""
+    if N.big is None:
+        return NUMBER_ELSEWHERE
+    other = {k: t for k, t in N.big.items() if k != r[0]}
+    if other:
+        return AS_GROUP if list(other.values()) == ['All Call'] and len(N.big) == 1 else NUMBER_ELSEWHERE
+    return NUMBER_ELSEWHERE if name == 'DigitalContactList' and not N.big and any(k != r[0] for k in N.big_digital) else None
 
 
 def behind_a_gap(number, rows):
@@ -2313,7 +2347,11 @@ def expected(sam, base):
             except (ValueError, KeyError, IndexError):
                 v = ['!', 'a text that no open sample has']
             w = got_once(seen, 'aprs/', f)
-            if w is not None and not isinstance(w, tuple):
+            at_all = v if w is None else w                      # "_" only from the cell or from the record: the picture, if there is one, is empty
+            if f in HIDES_LOW and isinstance(at_all, str) and any(c == '_' or c < ' ' for c in at_all) and 'underscore' not in PROPOSALS:
+                out['told'].pop(f, None)
+                v = ['!', NOT_TO_BE_SEEN]
+            elif w is not None and not isinstance(w, tuple):
                 v = judge(sam, out, where_shown(sam, 'aprs/', 1, f), f, w, v, CELL)
                 out['told'].pop(f, None)
             else:
