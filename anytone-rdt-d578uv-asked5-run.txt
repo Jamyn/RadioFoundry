@@ -1,3 +1,3 @@
 # asked5: numbers or names, how many jobs, and forward or backward if only one runner is asked for. At most 11 machines at once
-# what is missing: asked5-vfo-a, stopped by a value that the list of its window doesn't have; and two with channels entered by hand where no radio ID and no code is on line 1
-vfo-a,own-a,own-b 1
+# GPS Roaming with Distance Unit at Inch System: metres in the samples of number 10, feet in two of the fourth list. Is it the number, or the window that was opened before?
+unit-a,unit-b 1
