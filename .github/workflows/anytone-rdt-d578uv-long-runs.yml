@@ -53,8 +53,12 @@ jobs:
           COMMAND: ${{ matrix.command }}
         run: |
           mkdir -p "$RUNNER_TEMP/work/tmp"; docker pull -q "$IMAGE" > /dev/null
+          # a package may bring scripts and tables that aren't published, in _run/scripts and _run/input
+          scripts="$GITHUB_WORKSPACE"; mkdir -p "$RUNNER_TEMP/input"
+          if [ -d "$RUNNER_TEMP/bundle/_run" ]; then mv "$RUNNER_TEMP/bundle/_run" "$RUNNER_TEMP/own"; scripts="$RUNNER_TEMP/own/scripts"; rmdir "$RUNNER_TEMP/input"; mv "$RUNNER_TEMP/own/input" "$RUNNER_TEMP/input"; fi
+          (cd "$scripts" && sha256sum anytone-rdt-d578uv-*.py anytone-rdt-d578uv-*.json | cut -c1-64,66-)
           docker run --rm --network none --user "$(id -u):$(id -g)" --read-only -e TMPDIR=/work/tmp -e HOME=/work \
-            -v "$GITHUB_WORKSPACE:/scripts:ro" -v "$RUNNER_TEMP/bundle:/bundle:ro" -v "$RUNNER_TEMP/work:/work" -w /work "$IMAGE" \
+            -v "$scripts:/scripts:ro" -v "$RUNNER_TEMP/input:/input:ro" -v "$RUNNER_TEMP/bundle:/bundle:ro" -v "$RUNNER_TEMP/work:/work" -w /work "$IMAGE" \
             sh -c 'python3 -B /scripts/'"$COMMAND"' > /work/out.txt 2> /work/err.txt; code=$?; cat /sys/fs/cgroup/memory.peak > /work/peak.txt; exit $code' && code=0 || code=$?
           rm -rf "$RUNNER_TEMP/work/tmp"
           # what the container wrote is only data: no links, and the peak has to be a number
@@ -68,7 +72,7 @@ jobs:
         if: always()
         run: |
           [ -d "$RUNNER_TEMP/work" ] || exit 0
-          rm -rf "$RUNNER_TEMP/work/tmp"; tar -czf "$RUNNER_TEMP/out.tgz" -C "$RUNNER_TEMP/work" .
+          rm -rf "$RUNNER_TEMP/work/tmp"; find "$RUNNER_TEMP/work" -type f -size +20M -delete; tar -czf "$RUNNER_TEMP/out.tgz" -C "$RUNNER_TEMP/work" .
           openssl cms -encrypt -binary -aes-256-cbc -outform DER -in "$RUNNER_TEMP/out.tgz" -out "$RUNNER_TEMP/out.tgz.cms" anytone-rdt-d578uv-cert.pem
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
