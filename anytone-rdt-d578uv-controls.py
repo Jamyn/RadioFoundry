@@ -9,9 +9,9 @@ files:   in every file three bytes are put in near the beginning, two bytes of s
 records: in all records the names of two settings are exchanged, the values of a third are shuffled among its samples, and all samples of a fourth are taken away. The first two have to change places, the others must not be found.
 fewer:   every second sample is taken away, but for those of the groups single, text, number, cell, needed and program: many texts were only ever set in one or two of these, and without them the analysis can't know that a text stands there (it then stops or loses its way; that was tried).
          Which half is taken away matters for the same reason: with the samples of odd numbers the structure is found, with those of even numbers it isn't, in any useful time. So this control says something about the half that is used, not about any half.
-         The samples with long lists (added-long) and those that came after them (added-wanted3, added-rehearsal3, added-zonebox, added-asked4) are counted for themselves, each set apart, so that they don't change which half of the others it is. When they were counted together with the others, it was the other half, and the search for the structure came to no end.
+         The samples with long lists (added-long) and those that came after them (added-wanted3, added-rehearsal3, added-zonebox, added-asked4, added-asked5) are counted for themselves, each set apart, so that they don't change which half of the others it is. When they were counted together with the others, it was the other half, and the search for the structure came to no end.
          What is still found should be the same, or be marked as likely. Then the samples that were taken away are read with the layout found without them.
-first:   all samples of the added sets are taken away, with their pictures: first-set (random-*, edited-*; they were held back once), added-tick, added-long, added-wanted3, added-rehearsal3, added-zonebox, added-asked4. Without added-long and the two after it no sample has more than 10,000 digital contacts, and without added-wanted3 and added-rehearsal3 no friend is in a line above 59 and few channels have a type other than A-Analog together with the other settings that count. Then they are read with the layout found without them, as if they had never been seen. Of the long lists only those may be read whose lines have numbers of two bytes; the others have to be refused.
+first:   all samples of the added sets are taken away, with their pictures: first-set (random-*, edited-*; they were held back once), added-tick, added-long, added-wanted3, added-rehearsal3, added-zonebox, added-asked4, added-asked5. Without added-long and the two after it no sample has more than 10,000 digital contacts, and without added-wanted3 and added-rehearsal3 no friend is in a line above 59 and few channels have a type other than A-Analog together with the other settings that count. Then they are read with the layout found without them, as if they had never been seen. Of the long lists only those may be read whose lines have numbers of two bytes; the others have to be refused.
 pictures: the texts that were read from the pictures (table SHOWN of the analysis) are changed in several ways, one after the other. A wrong text has to stop the analysis, a text that is changed everywhere has to change the layout. And the lines of the channels whose window is unknown because no picture shows it have to go from the layout as soon as there is a picture. A picture just before OK counts for a line that isn't there only if nothing before wrote the box: made-up steps before it, and steps taken away, have to change that. And the pictures of windows that were opened again, which the layout names for MEM Zone(B), are taken away: the picture just before OK has to take their place, and without that one too the case has to be unknown.
 
 The five run one after the other, each in a process of its own, because the long lists need much memory.
@@ -173,20 +173,33 @@ def read_wrong(A, say):
             for n, (a, b) in kept.items():
                 self.S[n].before_ok, self.S[n].kinds = a, b
             say.append('%s: %s: %s: pictures just before OK that show it with a line that isn\'t there; has to happen: %s; found: %s%s' % (*key, what, ', '.join(sorted(should)) or 'none', ', '.join(got) or 'none', '' if got == sorted(should) else ' - OTHERWISE'))
-        key, zb = ('Work Mode', 'MEM Zone(B)'), [s for s in self.S.values() if s.name.startswith('zonebox-')]
-        for what, no_pics, no_ok, should in (('the pictures as they are', False, False, {'before': ['zonebox-1-first-002', 'zonebox-2-first-002']}), ('without those of zonebox-*', True, False, {'before': THREE}), ('without any', True, True, {})):
+        key, two = ('Work Mode', 'MEM Zone(B)'), ['zonebox-1-first-002', 'zonebox-2-first-002']
+        total = None
+        # source: the bundle notes: zonebox-1 and -2 were made for this box; asked5-1-* and -11-* have codeplugs without a zone on line 1 too. The layout names some examples and how many pictures there are
+        for what, away, no_ok, should in (('the pictures as they are', (), False, None), ('without those of zonebox-*', ('zonebox-',), False, None), ('without those of asked5-*', ('asked5-',), False, {'before': two}), ('without those of zonebox-* and asked5-*', ('zonebox-', 'asked5-'), False, {'before': THREE}), ('without any', ('zonebox-', 'asked5-'), True, {})):
             kept = [(s, s.pics, s.before_ok) for s in self.S.values()]
-            for s in zb if no_pics else ():
-                s.pics = {}
-            for s in self.S.values() if no_ok else ():
-                s.before_ok = []
+            for s in self.S.values():
+                if away and s.name.startswith(away):
+                    s.pics = {}
+                if no_ok:
+                    s.before_ok = []
             trial = A.Boxes(self.layout, copy.deepcopy(self.out))
             trial.log = lambda *a: None
             trial.missing_cases()
             e = next(e for k, _, _, e, _, _ in trial.boxes_with_lines() if k == key)
-            got = {k: v['names'] for k, v in e.get('gone_in_shown_by', {}).items()}
+            by = e.get('gone_in_shown_by', {})
             for s, a, b in kept:
                 s.pics, s.before_ok = a, b
+            if should is None:   # all pictures, or two fewer
+                number = sum(v.get('pictures', len(v['names'])) for v in by.values())
+                total = number if total is None else total
+                want = total - (2 if away else 0)
+                if away and not want:
+                    continue   # there are no others: the next ones say it
+                good = number == want >= (0 if away else 2) and e.get('gone_in', []) == ['before'] and not any(n.startswith(away) for v in by.values() for n in v['names'] if away)
+                say.append('%s: %s, %s: the pictures of a line that isn\'t there; has to happen: %s, all in front of the first zone; found: %d, known: %s%s' % (*key, what, 'two fewer' if away else 'at least the two of zonebox-*', number, e.get('gone_in'), '' if good else ' - OTHERWISE'))
+                continue
+            got = {k: v['names'] for k, v in by.items()}
             good = got == should and e.get('gone_in', []) == sorted(should)
             say.append('%s: %s, %s: the pictures of a line that isn\'t there; has to happen: %s; found: %s, known: %s%s' % (*key, what, json.dumps(should), json.dumps(got), e.get('gone_in'), '' if good else ' - OTHERWISE'))
         known, whole = A.LAST_SHOWN, self.last_windows()   # the windows of the two lines at the end: known just as far as the table of their pictures goes?
@@ -267,7 +280,7 @@ def experiment(x):
         sets = collections.defaultdict(list)
         for s in S:
             p = A.where_is(root, 'main', 'samples', s.name + '.rdt')
-            sets[next((x for x in ('added-long', 'added-wanted3', 'added-rehearsal3', 'added-zonebox', 'added-asked4', 'second-set', 'third-set') if x in p), '')].append(s.name)
+            sets[next((x for x in ('added-long', 'added-wanted3', 'added-rehearsal3', 'added-zonebox', 'added-asked4', 'added-asked5', 'second-set', 'third-set') if x in p), '')].append(s.name)
         odd = {x for some in sets.values() for x in some[1::2]}
         left_out = [s.name for s in S if s.name in odd and not s.name.startswith(keep)]
         S = [s for s in S if s.name not in odd or s.name.startswith(keep)]
@@ -380,8 +393,8 @@ def read_one(path):
     def compare(x, y, at=''):
         nonlocal values
         values += sum(1 for _ in leaves(x, at))
-        for k, _, v in differences(x, y, at):
-            (unknown if isinstance(v, str) and v.startswith('unknown') else wrong)[re.sub(r'/\d+(?=/|$)', '/n', k[0]) if 'export/' not in k[0] else re.sub(r'lines/\d+', 'lines/n', k[0])] += 1
+        for k, u, v in differences(x, y, at):
+            (unknown if isinstance(v, str) and v.startswith('unknown') else wrong)[(re.sub(r'/\d+(?=/|$)', '/n', k[0]) if 'export/' not in k[0] else re.sub(r'lines/\d+', 'lines/n', k[0])) + (' (the same text, as a text and as a line of a list)' if other_form(u, v) else '')] += 1
     lines = [{l: x['lists'][l].pop('lines') for l in x['lists']} for x in (a, b)]
     compare(a, b)
     for l in {**lines[0], **lines[1]}:
@@ -409,6 +422,15 @@ def read_left_out(root, old, new, names):
         say.append('   files with a long list: ' + '; '.join('%s: %s' % x for x in sorted(long.items())))
     say.append('   unknown instead: ' + '; '.join('%s (%d)' % x for x in sorted(unknown.items(), key=lambda x: (-x[1], x[0]))))
     return say
+
+
+def other_form(u, v):
+    """a box that shows a line of a list is a text in one of the two and an object with the same text in the other; values as leaves() gives them"""
+    if not isinstance(u, str) or not isinstance(v, str):
+        return False
+    line = [x.startswith('{"choice"') for x in (u, v)]
+    text = [json.loads(x)['text'] if o else x for x, o in zip((u, v), line)]
+    return line[0] != line[1] and text[0] == text[1]
 
 
 def leaves(x, name=''):
