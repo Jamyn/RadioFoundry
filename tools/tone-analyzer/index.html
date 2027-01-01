@@ -102,7 +102,12 @@ meter { width:100%; height:1.2em; }
 	.start { grid-template-columns:repeat(3, 1fr); } .start .primary { min-height:44px; font-size:1rem; }
 	.recording .start { grid-template-columns:auto; justify-content:start; }
 }
-@media (min-width:900px) { .two { display:grid; grid-template-columns:minmax(0, 2fr) minmax(0, 3fr); gap:16px; align-items:start; } canvas { height:220px; } }
+/* Side by side, both cards are as tall as the taller one, and the pictures take the space that is left */
+@media (min-width:900px) {
+	.two { display:grid; grid-template-columns:minmax(0, 2fr) minmax(0, 3fr); gap:16px; }
+	#picCard, #picCard > div.orig { display:flex; flex-direction:column; } #picCard > div.orig { flex:1 0 auto; }
+	#picCard canvas { flex:1 0 220px; height:220px; min-height:220px; max-height:480px; }
+}
 .drop-tip { display:none; } @media (hover:hover) and (pointer:fine) { .drop-tip { display:block; } .touch-tip { display:none; } }
 #start.over { border-color:var(--accent); background:var(--accent-soft); }
 footer { margin-top:24px; }
@@ -171,7 +176,7 @@ footer { margin-top:24px; }
 	</details>
 </section>
 
-<section class="card" aria-labelledby="picTitle">
+<section class="card" id="picCard" aria-labelledby="picTitle">
 	<h2 id="picTitle">Compare</h2>
 	<div class="orig">
 		<div class="pic"><h3>Original</h3><span><button id="playOrig">Play original</button> <button id="saveRec" hidden>Save recording</button></span></div>
@@ -1161,6 +1166,8 @@ for (const b of document.querySelectorAll("[data-tones]")) b.onclick = () => { i
 	};
 }
 addEventListener("resize", () => draw());
+// A picture also changes its height with the card beside it
+const sized = new ResizeObserver(() => draw()); for (const id of ["view", "made"]) sized.observe($(id));
 addEventListener("hashchange", () => openLink(location.hash));
 // After Back, a browser fills in the old settings without an event, so they wouldn't match what is shown
 addEventListener("pageshow", (e) => {
