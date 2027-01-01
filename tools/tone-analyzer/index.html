@@ -1150,7 +1150,13 @@ for (const b of document.querySelectorAll("[data-tones]")) b.onclick = () => { i
 }
 addEventListener("resize", () => draw());
 addEventListener("hashchange", () => openLink(location.hash));
-openLink(location.hash);
+// After Back, a browser fills in the old settings without an event, so they wouldn't match what is shown
+addEventListener("pageshow", (e) => {
+	if (e.persisted) return;
+	for (const n of document.querySelectorAll("select")) n.selectedIndex = Math.max(0, [...n.options].findIndex((o) => o.defaultSelected));
+	for (const n of document.querySelectorAll("input, textarea")) if (n.type === "radio" || n.type === "checkbox") n.checked = n.defaultChecked; else n.value = n.defaultValue;
+	openLink(location.hash);
+});
 </script>
 </body>
 </html>
