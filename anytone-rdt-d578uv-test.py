@@ -681,7 +681,7 @@ class Samples(unittest.TestCase):
             return first, now
         BOX = {'Scan List': 'ScanList', 'Receive Group List': 'ReceiveGroupCallList', 'Radio ID': 'RadioIDList', 'Contact': 'ContactTalkGroups', 'Roaming Zone': 'RoamingZone', 'FM Work Channel': 'FM', 'AM Work Channel': 'AMAir', 'Auto Repeater(UHF)': 'AutoRepeaterOffsetFrequencys', 'Zone': 'Zone'}; BOX.update({f'{t} {c}': 'Zone' for t in ('Priority Zone', 'Startup Zone') for c in 'AB'}, **{f'MEM Zone({c})': 'Zone' for c in 'AB'}, **{f'Report Channel {i}': 'Channel' for i in range(1, 7)}, **{f'{t} Emergency Channel': 'Channel' for t in ('Analog', 'Digital')})
         chosen = lambda k: {(BOX[l], v['is']) for st in xs[k]['steps'] if st[0] == 'set' and not (st[1] == 'gpsroam' and st[3] == 2) for l, v in st[4] if l in BOX and isinstance(v, dict)}
-        for k in [k for k in xs if k[:2] == '1-' and k != '1-d1'] + ['11-3a', '11-3b', '11-4a', '11-4b']:
+        for k in [k for k in xs if k[:2] == '1-' and k not in ('1-d1', '1-f1', '1-f2')] + ['11-3a', '11-3b', '11-4a', '11-4b']:
             a, b = play(k); c = chosen(k); part = {'c2-1': 1, 'd2-1': 1, 'e1-1': 1, 'c2-2': 2, 'd2-2': 2, 'e1-2': 2}.get(k[2:]); s.assertGreaterEqual(len(c), 4 if k[2] == 'a' else 2 if k[3] == '4' else 10, k)
             for kind, name in c:
                 old = next(n for n, t in a[kind].items() if t == name); low, high = min(a[kind]), max(a[kind]); s.assertGreater(low, 1)
@@ -704,6 +704,8 @@ class Samples(unittest.TestCase):
                     for v in (p, q): n0 = line[v['is']]; s.assertNotIn(n0 + (n0 >= ins), b, (k, v['is']))
             if k == '5-c': s.assertEqual([two['zone'][i][0]['is'] for i in (0, 3)], [a[min(a)]] * 2)
             if k == '5-d': s.assertEqual([two['zone'][i][0]['is'] for i in (0, 3)], [a[max(a)]] * 2)
+        for k in ('1-f1', '1-f2'):
+            st = xs[k]['steps']; one, two = [dict(map(tuple, q[4])) for q in st if q[:2] == ['set', 'dtmf']]; c = [f"M{dict(map(tuple, q[4]))['DTMF ID']['is']}" for q in st if q[:2] == ['set', 'channel']]; now = {**one, **two}; s.assertEqual([now[n] == '' for n in c], [True, False, True, False, True]); s.assertEqual(now[c[1]], one[c[3 if k == '1-f2' else 1]]); s.assertTrue({one[c[i]] for i in (0, 2, 4)} <= set(now.values()) and all(0 < int(n[1:]) < 17 for n in now))
         for k in ('11-1a', '11-1b'): a, b = play(k); s.assertTrue(len(a['ContactTalkGroups']) == 2 and not set(a['ContactTalkGroups']) & set(b['ContactTalkGroups']))
         for k in ('gap-a', 'gap-b'): a, b = play(k); a, b = a['ContactTalkGroups'], b['ContactTalkGroups']; block = sorted(a)[:14]; s.assertEqual(block, list(range(block[0], block[0] + 14))); s.assertTrue(k == 'gap-b' or b[block[0]] == '+' and all(b[n + 1] == a[n] for n in a)); s.assertTrue(k == 'gap-a' or sum(a.get(n) != b.get(n) for n in a) == 4)
         a, b = (q['Channel'] for q in play('gap-c')); kind = {r[1]: r[4] for r in xs['gap-c']['steps'][0][1]['Channel']}; line = {t: n for n, t in a.items()}; c = [v['is'] for st in xs['gap-c']['steps'] if st[0] == 'set' for l, v in st[4] if isinstance(v, dict) and l in ('Priority Channel 1', 'Analog Emergency Channel', 'Digital Emergency Channel')]; s.assertTrue(len(c) == 6 and all(b[line[t]] != t and kind[b[line[t]]] == kind[t] for t in c))
@@ -723,7 +725,7 @@ class Samples(unittest.TestCase):
                     with tempfile.TemporaryDirectory() as d: P.G.write(d, st[1])
                 if st[0] == 'rows': s.assertEqual([n for n, _ in st[2]], sorted(n for n, _ in st[2])); s.assertLessEqual(max(n for n, _ in st[2]), s.M.GRIDS[st[1]]['lines'])
         old = Q.A, Q.NAME
-        try: Q.A, Q.NAME = A, 'asked5'; many = Q.jobs('1,4 5\n5-a,gap-c 1 forward\n'); s.assertEqual(len(many), 11); s.assertEqual((many[0]['ids'].count(','), many[-1]['ids']), (19, 'asked5-5-a,asked5-gap-c')); s.assertTrue(many[-1]['name'].startswith('asked5-main-again-')); s.assertRaises(ValueError, Q.jobs, '1-a9 1'); import pathlib; s.assertTrue(Q.jobs(pathlib.Path(Q.HERE, 'anytone-rdt-d578uv-asked5-run.txt').read_text(encoding='utf-8')))
+        try: Q.A, Q.NAME = A, 'asked5'; many = Q.jobs('1,4 5\n5-a,gap-c 1 forward\n'); s.assertEqual(len(many), 11); s.assertEqual((many[0]['ids'].count(','), many[-1]['ids']), (21, 'asked5-5-a,asked5-gap-c')); s.assertTrue(many[-1]['name'].startswith('asked5-main-again-')); s.assertRaises(ValueError, Q.jobs, '1-a9 1'); import pathlib; s.assertTrue(Q.jobs(pathlib.Path(Q.HERE, 'anytone-rdt-d578uv-asked5-run.txt').read_text(encoding='utf-8')))
         finally: Q.A, Q.NAME = old
     def test_asked4_looks(s):
         """a finished sample of the fourth list is opened, then its windows come up in their order, each is photographed before any key or click, also a tab, a record of 5Tone and a further page, and closed without OK; only then it is saved again and exported"""

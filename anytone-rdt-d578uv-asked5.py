@@ -136,7 +136,13 @@ class Big:
         out = [*[then('optional', tab=t) for t in tabs], then('aprs'), then('alarm'), *[then('gpsroam', n) for n in (1, 2, 3)], *[then('channel', next((k for k, t in L['Channel'].at.items() if t == n), s.was[n])) for n in s.boxes], *[then(w, line(kind, s.own[kind])) for w, kind in (('zone', 'Zone'), ('scan', 'ScanList'), ('group', 'ReceiveGroupCallList'), ('roamzone', 'RoamingZone'))], *more]
         return out + [ONCE_MORE] + out[::-1]
     def remember(s): s.first = {k: dict(v.at) for k, v in s.lists.items()}; s.was = {t: n for n, t in s.lists['Channel'].at.items()}
+def moved_codes(m):
+    """the DTMF codes of number 1 and of rule 3 of number 11 once more, moved in their window: the CPS exports these codes empty, so the list is empty after it was imported again. f1: the lowest, a middle and the highest one go one line down; f2: one line up, and another code comes onto the line of a fourth one"""
+    r = m.r; f2 = m.x == 'f2'; at_ = m.apart(5, 15 + f2, first=2 + f2); code = {n: f'{r.randint(100, 999)}{"ABCD"[n % 4]}{n}' for n in at_}; ch = m.channels(m.apart(8, 40), (ANALOG,)); used = sorted(r.sample([int(c[0]) for c in ch], 5)); r.shuffle(used); go = [at_[0], at_[2], at_[4]]; step = -1 if f2 else 1
+    sets = [put('channel', n, ('Optional Signal', 'DTMF'), ('DTMF ID', at(i, str(at_[i])))) for i, n in enumerate(used)]; eni = 4 if f2 else 0; edit = [(f'M{n}', '') for n in go] + [(f'M{n + step}', code[n]) for n in go] + ([(f'M{at_[1]}', code[at_[3]])] if f2 else []); looks = [*[then('channel', n) for n in used], then('alarm'), then('dtmf')]
+    return [bring(Channel=ch), put('dtmf', 1, *[(f'M{n}', t) for n, t in code.items()]), *sets, put('alarm', 1, ('Analog Emergency Alarm', 'Both'), ('Analog ENI Type Select', 'DTMF'), ('Analog Emergency ID', at(eni, str(at_[eni])))), AGAIN, put('dtmf', 1, *edit), *looks, ONCE_MORE, *looks[::-1]]
 def empty_lines(m):
+    if m.x[0] == 'f': return moved_codes(m)
     x = m.x; rest = [k for k in (*ORDERED, 'tables', 'ContactTalkGroups')]
     if x[0] == 'a':                                           # nothing is chosen: the boxes have line 1 by themselves. In a3 the four settings that a box needs are made in the new codeplug, before the lists come
         b = Big(m, 'front', x == 'a2'); b.remember(); more = x == 'a3'; start = [option('Work Mode', ('Display mode', 'Frequency')), option('Power-on', ('Default Startup Channel', 'On')), option('AM/FM', ('AM/FM Function', 'FM')), option('Other', ('Encryption Type', 'Extend Encryption')), put('alarm', 1, ('Analog Emergency Alarm', 'Both'), ('Analog ENI Type Select', 'DTMF'))] if more else []
@@ -256,7 +262,7 @@ def vfo(m):
     if x == 'g': return [*start, *[put('channel', n, ('Channel Name', m.name()), *freq(1)) for n in own], *looks, *more, ONCE_MORE, *more, *looks[::-1]]
     fill = [put('channel', 4001 + i, *v) for i, v in enumerate(two)] + [put('channel', n, ('Channel Name', m.name()), *[(k, m.mhz(*((400, 480) if float(w) > 300 else (136, 174)))) if k in ('Receive Frequency', 'Transmit Frequency') else (k, w) for k, w in v]) for n, v in zip(own, two)]; edits = []
     if x in 'hi':
-        down = [(3, [4]), (6, [7])]; con = List('ContactTalkGroups', named(tg, 2)); [con.down(n) for n in (9, 6, 3) if con.at[n] in pick[:2]]; bare = dict(first='', second='', name=''); edits = [AGAIN, *[lines(k, *down) for k in ('RadioIDList', 'DTMFEncode', '2ToneEncode', '5ToneEncode')], rows('2tone-decode', (3, bare), (4, decode[3]), (6, bare), (7, decode[6])), *con.steps]
+        down = [(3, [4]), (6, [7])]; con = List('ContactTalkGroups', named(tg, 2)); [con.down(n) for n in (9, 6, 3) if con.at[n] in pick[:2]]; bare = dict(first='', second='', name=''); edits = [AGAIN, *[lines(k, *down) for k in ('RadioIDList', *(['DTMFEncode'] if x == 'h' else []), '2ToneEncode', '5ToneEncode')], *([put('dtmf', 1, ('M3', ''), ('M6', ''), ('M4', dtmf[3]), ('M7', dtmf[6]))] if x == 'i' else []), rows('2tone-decode', (3, bare), (4, decode[3]), (6, bare), (7, decode[6])), *con.steps]
     return [*start, *fill, *edits, *looks, *more, ONCE_MORE, *more, *looks[::-1]]
 # ---- number 7: 200 channels with every combination
 def combinations(m):
@@ -302,7 +308,7 @@ def single(m):
     return [bring(GPSRoaming=S.gps(*[[1, 0, r.randrange(90), r.randrange(2), r.randrange(180), r.randrange(2), two(), two(), two(), two(), k] for k in radius])), option('GPS/Ranging', ('Distance Unit', 'Inch System')), *[then('gpsroam', n) for n in range(1, 33)]]
 GROUPS = {'1': (empty_lines, 'a1 a2 a3 b1 b2 c1 c2-1 c2-2 d1 d2-1 d2-2 e1-1 e1-2 e2'), '4': (lost_contacts, 'a b c d e f'), '5': (chosen_members, 'a b c d'), '11': (rules, '1a 1b 2a 2b 2d 3a 3b 4a 4b 6a 6b'), 'gap': (gaps, 'a b c'),
     '2': (other_type, 'a b c d e f g h'), '3': (vfo, 'a b c d e f g h i'), '7': (combinations, 'a b c'), '8': (call_alerts, 'a b c'), '9': (all_calls, 'a b c d'), '10': (single, '1a 1b 2a 2b 3a 3b 4a 4b')}
-ORDER = [f'{g}-{x}' for g, (_, xs) in GROUPS.items() for x in xs.split()]      # new samples go behind the others, so that these keep their words
+ORDER = [f'{g}-{x}' for g, (_, xs) in GROUPS.items() for x in xs.split()] + ['1-f1', '1-f2']      # new samples go behind the others, so that these keep their words
 def samples(only=None):
     """all of them, or those of some groups or with some names"""
     return [S.sample('asked5', k, 'new', *GROUPS[k.split('-')[0]][0](Made(f'asked5-{k}'))) for k in ORDER if only is None or k.split('-')[0] in only or k in only or f'asked5-{k}' in only]

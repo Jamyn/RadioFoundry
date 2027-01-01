@@ -1,3 +1,3 @@
 # asked5: numbers or names, how many jobs, and forward or backward if only one runner is asked for. At most 11 machines at once
-# the other numbers, on two runners in opposite order, and 11-3a again: in run 53066056581 the import asked about two records with the same name
-11-3a,2,3,7,8,9,10 5
+# two samples more for the DTMF codes, and 3-i again: an import empties the list of these codes, so they are moved in their window
+1-f1,1-f2,3-i 1
