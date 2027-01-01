@@ -36,8 +36,9 @@ They are listed in `anytone-rdt-d578uv-left-out.tsv`; the reasons are in `anyton
 | 52985523489 | 01c7bb4 | `zonebox-1` and `zonebox-2`, see below |
 | 53048196429, 53051890417, 53055068084 | f35afa0, 6ff66d4, 8ac630f | `asked4-*`, see below |
 | 53066056581, 53073517731, 53079086739, 53081372369, 53083793333, 53087144784, 53090098484 | bbdc032, 97e1ba1, 159370b, 71cc926, 4dec5ff, d0a7831, 196242a | `asked5-*`, see below |
+| 53116056735 | 5560adc | `late-edited-02`, see below |
 
-Without `tick-*`, `long-*`, `wanted3-*`, `rehearsal3-*`, `zonebox-*`, `asked4-*` and `asked5-*`, which have tables of their own, there are 4200 open samples of the main build; the 89 `wanted-*` and the 17 `wanted2-*` were made with that build only. The builds that were tried make the same file from the same steps: no sample made by two of them differs. All samples were made on 2026-12-27 and 2026-12-28, `wanted-*` and `wanted2-*` on 2026-12-29, `tick-*`, `long-*`, `wanted3-*`, `rehearsal3-*` and `zonebox-*` after them, on Windows Server 2025 with code page 1252.
+Without `tick-*`, `long-*`, `wanted3-*`, `rehearsal3-*`, `zonebox-*`, `asked4-*`, `asked5-*` and `late-*`, which have tables of their own, there are 4200 open samples of the main build; the 89 `wanted-*` and the 17 `wanted2-*` were made with that build only. The builds that were tried make the same file from the same steps: no sample made by two of them differs. All samples were made on 2026-12-27 and 2026-12-28, `wanted-*` and `wanted2-*` on 2026-12-29, `tick-*`, `long-*`, `wanted3-*`, `rehearsal3-*` and `zonebox-*` after them, on Windows Server 2025 with code page 1252.
 
 ## How to read a record
 
@@ -574,6 +575,24 @@ The lists Radio ID, 2Tone, 5Tone, the DTMF codes and 2Tone decode have nothing o
 - DTMF: OK gives the same file as Cancel, and that one stays the same when it is opened, looked at and saved. Window and export show the same codes before and after. Codes that were typed don't have this: `asked5-dtmf-b` stays the same file.
 - AM Air with a gap: the file that was saved again changes once more when it is opened in its turn, and one more name is gone then: line 4 showed the name of line 6 after the first opening and none after the second. So what a sample shows is only seen by opening the sample itself.
 - In the export the name of a line that has none can look otherwise from one export to the next.
+
+## `late-edited-02`: an old picture that wasn't too late
+
+`edited-02` of the first set was made again from its own steps by all three builds, each on two runners: run 53116056735, commit 5560adc. Tables: `anytone-rdt-d578uv-hashes-late-main.tsv`, `-second.tsv`, `-control.tsv`, archives `samples-late-*`, script `anytone-rdt-d578uv-late.py`. **In each build the file is the same as `edited-02`.**
+
+The question was line 3 of Digital Contact List. The older picture has `Group Call` and no number, the export `All Call` and 16777215, and the script had pressed keys before that picture. Now the window was opened first of all, and photographed before any key (`late-edited-02-first-001.png`), and once more in its turn (`-first-002.png`).
+
+| | Call Type | TG/DMR ID | Call Alert |
+|---|---|---|---|
+| when it was entered, before OK | `All Call` | 16777215, grey | `Online Alert`, grey |
+| the window, both first pictures, three builds, two runners | `Group Call` | empty | `None`, grey |
+| the export | `All Call` | 16777215 | `Online Alert` |
+
+- **So the keys aren't the reason.** The window shows this from the start, and the older picture is right. Window and export differ.
+- All other texts of the contact are the same in the window and in the export.
+- The contact came by import on line 3 as a private call and was made an All Call in its window. Then line 2 was deleted.
+- **It is the only one of its kind.** There are first pictures of 75 other All Calls in the open samples, in both lists of contacts, and all show `All Call` and 16777215: 69 from an import, also behind a missing line, and six made by hand, five of them behind a missing line, and all six with `None`. This one is the only one that was made by hand and has an alert in the export, and the only one for which it is known that the line in front of it went away after it was made by hand. Which of it matters isn't known. The All Call in Contact/Talk Groups of the same sample, line 2, made by hand with `None`, is shown as `All Call`.
+- AM Air, whose line 5 was deleted, was looked at too: lines 1 to 4 have their names in the window, line 6 has none. In the export the name of line 6 is 16 bytes that aren't text.
 
 ## Known exceptions
 
