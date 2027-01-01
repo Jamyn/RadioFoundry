@@ -28,6 +28,7 @@ import copy
 import hashlib
 import importlib.util
 import io
+import itertools
 import json
 import multiprocessing
 import os
@@ -583,7 +584,7 @@ def same_as_checked(old, new, build):
         rows = C.Rows(path, where[3])
         for l in where[1]:
             x = json.loads(l)
-            out[x['sample']] = {k: v for k, v in x.items() if k not in ('proposed', 'gone_lines', 'gone_boxes', 'metres')}
+            out[x['sample']] = {k: v for k, v in x.items() if k not in ('proposed', 'gone_lines', 'gone_boxes', 'metres', 'inch_by_record')}
             out[x['sample']]['by_rule'] = sorted(q for q in x['by_rule'] if q[1] != E.VFO_RULE)
             rows.now = set()
             d = rows[x['derived_Channel']]
@@ -601,9 +602,9 @@ def same_as_checked(old, new, build):
                 z = {**z, 'other': {k: w for k, v in z['other'].items() for w in [{f: q for f, q in v.items() if f != 'Zone: A Channel' or q[1] != E.NONE_CASE}] if w}}
                 out[x['sample']]['derived_Zone'] = hashlib.sha256(json.dumps(z, sort_keys=True).encode()).hexdigest()
             # cells that the window doesn't show, by pictures of "asked4" and "asked5": no source now if the window was not opened
-            for l in ('ContactTalkGroups', 'DigitalContactList', 'HotKey_HotKey'):
-                d = rows[x['derived_' + l]]
-                lines = {k: {f for f, q in v.items() if q[1] in (E.OTHER_NUMBER, E.OTHER_TYPE)} for k, v in d['other'].items()}
+            for l in ('ContactTalkGroups', 'DigitalContactList', 'HotKey_HotKey', 'Zone'):
+                d = z if l == 'Zone' else rows[x['derived_' + l]]
+                lines = {k: {f for f, q in v.items() if q[1] in (E.OTHER_NUMBER, E.OTHER_TYPE, E.NO_MEMBER)} for k, v in d['other'].items()}
                 lines = {k: v for k, v in lines.items() if v}
                 if lines:
                     other[x['sample'], l] = lines
@@ -645,11 +646,10 @@ ASKED5 = (('asked5-main', os.path.join('added-asked5', 'main'), 'main', []),)
 FIRST_CANDIDATE = {'a9fdb57f', '834a74ae'}            # how the SHA-256 of its layout and of its decoder begin
 TABLE_ONLY = 'the first candidate: not compared'
 # pictures of these sets that show something else than the rule of the older plans: field -> {sample: how many}. Neither plan has a rule for them. Where the
-# window can be told from the cells to differ (TG/DMR ID of an All Call, Digi Call Type, Radio ID) the cell isn't expected any more, and nothing is listed.
+# window can be told from the cells to differ (TG/DMR ID of an All Call, Digi Call Type, Radio ID, B Channel that is no member) the cell isn't expected any more, and nothing is listed.
 THIRD_CASES = {'APRS: APRS Map Icon': {'third-random-05': 1, 'third-random-17': 1}}
 CASES = {**{n: THIRD_CASES for n, *_ in THIRD_SET}, 'asked4-main': {f: {'asked4-' + k: n for k, n in d.items()} for f, d in {
-    'AM Air: Frequency[MHz]': {'a14-i': 3, 'a14-k': 3}, 'APRS: APRS Symbol Table': {'a15-a': 1, 'a15-b': 1}, 'APRS: APRS Map Icon': {'a15-a': 1, 'a15-b': 1, 'a15-e-2': 1},
-    'Zone: B Channel': {'a3-b-1': 2, 'a3-c-1': 1, 'a3-c-2': 2, 'a3-d': 1, 'a3-g': 2, 'a9-c': 4, 'a9-d': 2}}.items()}}
+    'AM Air: Frequency[MHz]': {'a14-i': 3, 'a14-k': 3}, 'APRS: APRS Symbol Table': {'a15-a': 1, 'a15-b': 1}, 'APRS: APRS Map Icon': {'a15-a': 1, 'a15-b': 1, 'a15-e-2': 1}}.items()}}
 # what else their lists have: in the third set the places where the script and the two readings differed, which the third look decided; in "asked4" ten
 # buttons beside Contact whose name has "_", a letter that the script doesn't know, and one box with a tab, which nobody can tell from spaces
 LISTED = {'third-set-main': {'script-and-reading-differ.tsv': 57}, 'third-set-second': {'script-and-reading-differ.tsv': 19}, 'third-set-control': {'script-and-reading-differ.tsv': 19},
@@ -1570,6 +1570,7 @@ def second_reading_tests(bundle, untouched, work, bench, jobs):
     n = len(got)
     test('a second reading of every value that says the same: the table is made', code == 0 and right.end['once'] == 0 and right.head['twice'], '%d values' % n)
     data = open(os.path.join(d.base, 'samples', EVERY + '.rdt'), 'rb').read()
+    open_in(os.path.join(d.at, 'out', 'expected.jsonl'), EVERY)
     shutil.copyfile(os.path.join(d.at, 'out', 'expected.jsonl'), os.path.join(d.at, 'right.jsonl'))
     good = perfect_decoder(work, os.path.join(d.at, 'right.jsonl'))
 
@@ -1857,8 +1858,10 @@ def edge_tests(bundle, untouched, work, bench, jobs):
     data = os.path.join(d.base, 'samples', EVERY + '.rdt')
     code, plain, _ = d.make(untouched, whole, older=False)
     shutil.copyfile(os.path.join(d.at, 'out', 'expected.jsonl'), os.path.join(d.at, 'plain.jsonl'))
+    open_in(os.path.join(d.at, 'plain.jsonl'), EVERY)
     good = perfect_decoder(work, os.path.join(d.at, 'plain.jsonl'))
     code, made, lists = d.make(untouched, whole, more=['--proposal', 'edge', '--proposal', 'underscore', '--proposal', 'missing-member'], older=False)
+    open_in(os.path.join(d.at, 'out', 'expected.jsonl'), EVERY)
     os.makedirs(os.path.join(d.at, 'samples'))
     link(data, os.path.join(d.at, 'samples', EVERY + '.rdt'))
 
@@ -1914,12 +1917,40 @@ def edge_tests(bundle, untouched, work, bench, jobs):
 ALONE = set()                           # files of this run
 
 
+def opened_zones(t, x):
+    """As if a picture had shown every zone whose B Channel is none of its members: with the first member, as all such pictures have it. Then the table
+    has a source for this box, and what a test alters is all that keeps the sample from passing. Returns the lines of these zones."""
+    done, channels = [], t.rows[x['exports']['Channel']] if 'Channel' in x['exports'] else []
+    for r in t.rows[x['exports']['Zone']] if 'Zone' in x['exports'] else []:
+        if t.shown(x, 'Zone', r[0], 'Zone: B Channel') == ['!', E.NO_MEMBER]:
+            first = r[2].split('|')[0]
+            t.set_shown(x, 'Zone', r[0], 'Zone: B Channel', {'text': first, 'lines': [int(c[0]) for c in channels if c[1] == first] if first else []})
+            done.append(r[0])
+    return done
+
+
+def answer_of(at, made, name):
+    """The table of one sample in which those zones count as opened, as a file for the decoder that gives the right answer"""
+    path = os.path.join(at, 'opened-zones.jsonl')
+    opened_zones(made, made.samples[name])
+    made.write(path, made.samples[name])
+    return path
+
+
+def open_in(path, name):
+    """The same in the file of a table with one sample, which stays what it is otherwise"""
+    t = Table(path, {name})
+    opened_zones(t, t.samples[name])
+    t.write(path, t.samples[name], is_open=t.head['open'], older=t.head['older'])
+
+
 def altered_run(bench, work, target, samples, name, change, more=()):
     """The check of one sample of a table, after change(table, sample), with a decoder that gives the right answer for the table as it was.
-    Exit code, wrong values, report"""
+    The zones whose B Channel has no source count as opened, see above. Exit code, wrong values, report"""
     alone = os.path.join(target, 'only-%s.jsonl' % name)            # so that the decoder doesn't have to read the lines of all samples
     t = Table(alone if alone in ALONE else os.path.join(target, 'expected.jsonl'), {name})
     if alone not in ALONE:
+        opened_zones(t, t.samples[name])
         t.write(alone, t.samples[name])
         ALONE.add(alone)
     decoder = perfect_decoder(work, alone)
@@ -2044,6 +2075,9 @@ def one_bad_sample_tests(bundle, untouched, work, bench):
     bad = names[1]
     base = {n: open(os.path.join(bundle, 'main', 'samples', n + '.rdt'), 'rb').read() for n in names}
     target = os.path.join(work, 'three.jsonl')                # only these three, for the decoder without a mistake
+    as_made = copy.deepcopy(t.samples)
+    for n in names:
+        opened_zones(t, t.samples[n])
     t.write(target, [t.samples[n] for n in names])
 
     def run(change=None, decoder='', more=(), **end):
@@ -2109,7 +2143,7 @@ def one_bad_sample_tests(bundle, untouched, work, bench):
         made = Table(os.path.join(out, 'expected.jsonl'), set(names))
         bare = lambda x: {k: v for k, v in x.items()}
         test('the record of one is no JSON: the table is made with the two others, exit code 3', p.returncode == 3 and 'failed' in made.samples[bad]
-             and all(bare(made.samples[n]) == bare(t.samples[n]) for n in names if n != bad))
+             and all(bare(made.samples[n]) == bare(as_made[n]) for n in names if n != bad))
         good = perfect_decoder(work, target)
         s = os.path.join(d, 'samples')
         os.mkdir(s)
@@ -2290,11 +2324,12 @@ def next_page_tests(bundle, untouched, work, bench, jobs):
         code, made, lists = d.make(untouched, d.second(), older=False)
         got = {'code': code, 'made': made, 'lists': lists, 'set': d.lines_set(), 'page': getattr(d, 'page', None)}
         if made:
+            answer = answer_of(d.at, made, name)
             for what, (altered, extra) in {'right': (None, ''), **more}.items():
                 x = copy.deepcopy(made.samples[name])
                 if altered:
                     altered(made, x)
-                p = perfect_decoder(d.at, os.path.join(d.at, 'out', 'expected.jsonl'), extra)
+                p = perfect_decoder(d.at, answer, extra)
                 got[what] = bench.run(made, x, data[name], p, strict=True)
         d.gone()
         return got
@@ -2619,7 +2654,7 @@ def rehearsal_tests(bundle, untouched, work, bench, jobs):
             listed[what].add(l.strip())
         elif l:
             what = l.rsplit(':', 1)[0]
-    hidden, behind, number = set(), set(), set()
+    hidden, behind, number, outside = set(), set(), set(), set()
     for n, x in xs.items():
         set_lines = {c[0] for s in json.load(open(os.path.join(base, 'records', n + '.json'), encoding='utf-8'))['steps'] if s['step'][:2] == ['table', '2tone-decode'] for c in s['cells']}
         shown = {int(k.split(',')[0][5:]) for k in (r[1] for r in (l.split('\t') for l in open(os.path.join(target, 'second.tsv'), encoding='utf-8')) if r[0].startswith(n + '-')) if '2Tone decode' in k}
@@ -2629,21 +2664,24 @@ def rehearsal_tests(bundle, untouched, work, bench, jobs):
         # an All Call whose cell has another number than 16777215: pictures of "asked4" and "asked5" show 16777215 there
         number |= {(l, n, int(r[0])) for l, kind in (('DigitalContactList', 8), ('ContactTalkGroups', 3)) for r in rows[x['exports'][l]]
                    if r[kind] == 'All Call' and r[1] != '16777215' and r[0] not in x['pictured'].get(l, {}) and not (l == 'DigitalContactList' and (n, int(r[0])) in behind)}
+        # a zone whose B Channel in the export is none of its members: pictures of "asked4" show the first member there
+        outside |= {(n, int(r[0])) for r in rows[x['exports']['Zone']] if r[8] and tuple(r[8:11]) not in set(zip(*(c.split('|') for c in r[2:5]))) and r[0] not in x['pictured'].get('Zone', {})}
     H = '2Tone decode: %s: ' + E.HIDDEN
     place = lambda S: {'%s, line %d' % q for q in S}
     wanted = {H % f: place(hidden) for f in ('place', '1st Tone Frequency[Hz]', '2nd Tone Frequency[Hz]', 'Response', 'Name')}
     wanted[H % 'number of records'] = {n for n, _ in hidden}
     wanted.update({'Digital Contact List 1: %s: %s' % (f, BEHIND): place(behind) for f in ('Call Type', 'TG/DMR ID')})
     wanted.update({'%s: TG/DMR ID: %s' % (t, E.OTHER_NUMBER): place({q[1:] for q in number if q[0] == l}) for l, t in (('DigitalContactList', 'Digital Contact List 1'), ('ContactTalkGroups', 'Contact/Talk Groups'))})
-    test('no value is wrong%s' % (', but it is not passed: some values have no source and none of the four reasons' if hidden or behind or number else ', every value has a source or a reason: passed'),
-         b.returncode == (1 if hidden or behind or number else 0) and '\n== Wrong values: 0 ==' in report)
+    wanted['Zone: B Channel: ' + E.NO_MEMBER] = place(outside)
+    test('no value is wrong%s' % (', but it is not passed: some values have no source and none of the four reasons' if any(wanted.values()) else ', every value has a source or a reason: passed'),
+         b.returncode == (1 if any(wanted.values()) else 0) and '\n== Wrong values: 0 ==' in report)
     wanted = {k: v for k, v in wanted.items() if v}
-    test('these are the lines of 2Tone, Decode that were set and that no first picture shows, and without a picture every All Call behind a missing line or with another number in its cell; nothing else',
-         dict(listed) == wanted, '%d lines in %d samples, and %d and %d contacts' % (len(hidden), len({n for n, _ in hidden}), len(behind), len(number)))
+    test('these are the lines of 2Tone, Decode that were set and that no first picture shows, and without a picture every All Call behind a missing line or with another number in its cell, and the B Channel of every zone that is none of its members; nothing else',
+         dict(listed) == wanted, '%d lines in %d samples, %d and %d contacts, and %d zones' % (len(hidden), len({n for n, _ in hidden}), len(behind), len(number), len(outside)))
     whole = sorted(n for n in xs if n not in {m for m, _ in hidden | behind} | {m for _, m, _ in number})
     for n in whole:
         code, wrong, report = altered_run(bench, work, target, samples, n, lambda t, x: None)
-        test('%s, in which every value has a source or one of the four reasons: passed' % n, code == 0 and report.rstrip().endswith('\nPASSED'))
+        test('%s, as if these zones had been opened: every value has a source or one of the four reasons, and it is passed' % n, code == 0 and report.rstrip().endswith('\nPASSED'))
 
     say('  The three tables that the third plan adds, from the rehearsal:')
     boxes = [n for n in whole if len(rows[xs[n]['exports']['Channel']]) and not C.Rows(path, where).size(xs[n]) > C.HEAVY]
@@ -2674,6 +2712,7 @@ def rehearsal_tests(bundle, untouched, work, bench, jobs):
 
     rich, other = R3 + 'random-02', R3 + 'random-01'
     table = Table(path, {rich, other})
+    opened_zones(table, table.samples[rich])
     data = {n: open(os.path.join(samples, n + '.rdt'), 'rb').read() for n in (rich, other)}
     code, wrong, _ = bench.run(table, table.samples[rich], data[rich], strict=True)
     C.SHARED.update(rows=table.rows, choices=json.load(open(C.choices_file(), encoding='utf-8'))['choices'], when=conditions(json.load(open(bench.layout, encoding='utf-8'))))
@@ -2870,8 +2909,9 @@ def vfo_tests(bundle, untouched, work, bench, jobs):
         reading = d.second() if second else None
         code, made, lists = d.make(untouched, *([reading] if second else []), older=False)
         got = {'code': code, 'made': made, 'lists': lists, 'vfo': getattr(d, 'vfo', {}), 'source': {k: q['picture'][:-4] for k, q in getattr(d, 'source', {}).items()}}
+        answer = answer_of(d.at, made, name) if made else None
         for what, (vfo, change, layout) in runs.items() if made else ():
-            p = perfect_decoder(d.at, os.path.join(d.at, 'out', 'expected.jsonl'), change, vfo)
+            p = perfect_decoder(d.at, answer, change, vfo)
             # True: a layout that doesn't name the condition; False: one that names it for every field
             p, was = os.path.join(d.at, {'own': 'own-.py', True: 'unnamed-.py', False: 'always-.py'}[layout]), p
             os.rename(was, p)
@@ -2939,7 +2979,7 @@ def vfo_tests(bundle, untouched, work, bench, jobs):
     test('it gives another tick for line 4002: the same', a['tick'][0] == 1 and [w[:2] for w in a['tick'][1]] == [('Channel: Work Alone', 'line 4002')])
     test('it says "unknown" for a field of line 3: wrong, since the condition is not met there', a['elsewhere'][0] == 1 and [w[:2] for w in a['elsewhere'][1]] == [('Channel: Receive Frequency', 'line 3')])
     test('another cell of the export in line 4001: wrong, with and without a picture', all(g['cell'][0] == 1 and [w[:2] for w in g['cell'][1]] == [('Channel, column 2', 'line 4001')] for g in (a, bare)))
-    when = [(f, C.VFO_UNLESS.fullmatch(C.normal(c)), C.normal(c) == C.VFO) for f, c in json.load(open(bench.layout, encoding='utf-8'))['unknown_when']]
+    when = [(f, C.VFO_UNLESS.fullmatch(C.normal(c)) or C.VFO_TWO.fullmatch(C.normal(c)), C.normal(c) == C.VFO) for f, c in json.load(open(bench.layout, encoding='utf-8'))['unknown_when']]
     names = {f: {n for g, m, every in when if g == f for n in (('4001', '4002') if every else (m[1],) if m else ())} for f in {q[0] for q in when}}
     names = {f: n for f, n in names.items() if n}
     test('the layout names a condition for each of the two lines in %d fields of their windows, and in no other field' % len(names), set(names) <= set(fields) and all(len(n) == 2 for n in names.values()),
@@ -3015,12 +3055,16 @@ def single_condition_tests(layout):
         c = C.Check(when, {}, rows, C.Result('x'))
         c.numbers = {}
         shown = list(c.states(x, field)) if n is None else c.shown(x, n, k, row, field)
-        return {q for q in when.get(field, ()) if any(isinstance(s, C.Cells) and s.meets(field, C.normal(q)) for s in shown) or c.met(q, shown)}
+        return {q for q in when.get(field, ()) if any(hasattr(s, 'meets') and s.meets(field, q) for s in shown) or c.met(q, shown)}
     hit, bad, gone = set(), [], []
 
-    def pair(what, field, yes, no, words=1):
-        """yes: with everything that shows the condition; no: samples each of which lacks a part"""
-        got = met(*yes)
+    def pair(what, field, yes, no, words=1, of=None):
+        """yes: with everything that shows the condition; no: samples each of which lacks a part. of: the words that are meant, normal; if the
+        layout has none of them for this field, there is nothing to test"""
+        if of is not None and not {C.normal(q) for q in when.get(field, ())} & set(of):
+            gone.append(what)
+            return
+        got = {q for q in met(*yes) if of is None or C.normal(q) in of}
         if len(got) != words:
             bad.append('%s: %d conditions met' % (what, len(got)))
         hit.update((field, q) for q in got)
@@ -3043,11 +3087,12 @@ def single_condition_tests(layout):
         pair(f, f, (*sample(lists={n: [r], **there}, gone_cells=[[n, 1, c]]), f, n, 1, r), no)
     for f, (other, c) in C.NAMES.items():
         r, there = line(1, **{'c%d' % c: '3'}), line(1, **{'c%d' % c: '7'})
-        pair(f, f, (*sample(lists={other: [named(7)]}), f, 'Channel', 1, r), [(*sample(lists={other: [named(7)]}), f, 'Channel', 1, there), (*sample(lists={other: []}), f, 'Channel', 1, r)])
+        pair(f, f, (*sample(lists={other: [named(7)]}), f, 'Channel', 1, r), [(*sample(lists={other: [named(7)]}), f, 'Channel', 1, there), (*sample(lists={other: []}), f, 'Channel', 1, r)],
+             of=[C.OTHERS % other])
     for f, c in C.R5.items():
         r = lambda v: line(1, **{'c%d' % c: v})
         pair(f, f, (*sample(lists={'5ToneEncode': []}), f, 'Channel', 1, r('4')), [(*sample(lists={'5ToneEncode': []}), f, 'Channel', 1, r('0')), (*sample(lists={'5ToneEncode': []}), f, 'Channel', 1, r('100')),
-             (*sample(lists={'5ToneEncode': [named(7)]}), f, 'Channel', 1, r('4')), (*sample(), f, 'Channel', 1, r('4'))])
+             (*sample(lists={'5ToneEncode': [named(7)]}), f, 'Channel', 1, r('4')), (*sample(), f, 'Channel', 1, r('4'))], of=[C.R5TONE])
     f, r = 'Channel: 2TONE Decode', lambda v: line(1, c34=v)
     table = {'lines': {'2Tone decode': {'2': {}, '4': {}}}}
     pair(f, f, (*sample(**table), f, 'Channel', 1, r('3')), [(*sample(**table), f, 'Channel', 1, r('4')), (*sample(**table), f, 'Channel', 1, r('0')), (*sample(lines={'2Tone decode': {}}), f, 'Channel', 1, r('3')),
@@ -3056,7 +3101,9 @@ def single_condition_tests(layout):
     for kind, other in C.CONTENT.items():
         r = lambda v, t=kind: line(1, c8=t, c9=v, c4='N')
         pair('%s, %s' % (f, kind), f, (*sample(lists={other: [named(7)]}), f, 'HotKey_HotKey', 1, r('3')), [(*sample(lists={other: [named(7)]}), f, 'HotKey_HotKey', 1, r('7')),
-             (*sample(lists={other: [named(7)]}), f, 'HotKey_HotKey', 1, r('0')), (*sample(lists={other: [named(7)]}), f, 'HotKey_HotKey', 1, r('3', 'Call'))])
+             (*sample(lists={other: [named(7)]}), f, 'HotKey_HotKey', 1, r('0')), (*sample(lists={other: [named(7)]}), f, 'HotKey_HotKey', 1, r('3', 'Call'))], of=[C.LINE % other])
+    r = lambda v, t='All Call': line(1, c8=t, c9=v, c4='N')
+    pair(f + ', All Call', f, (*sample(), f, 'HotKey_HotKey', 1, r('3')), [(*sample(), f, 'HotKey_HotKey', 1, q) for q in (r('0'), r(''), r('3', 'Group Call'), r('3', 'Hot Text'), r('3', ''))], of=[C.CONTENT_ALL_CALL])
     f, unnamed = 'Scan List: Priority Channel 1', {'Channel': channels['Channel'] + [line(6)]}
     if C.PRIORITY_1 in {C.normal(q) for q in when.get(f, ())}:
         pair(f, f, (*sample(lists=channels), f, 'ScanList', 1, line(1)), [(*sample(lists=channels), f, 'ScanList', 1, line(1, c7='Off')), (*sample(lists=unnamed), f, 'ScanList', 1, line(1)), (*sample(), f, 'ScanList', 1, line(1))])
@@ -3066,23 +3113,36 @@ def single_condition_tests(layout):
     f = 'Zone: B Channel'
     zone = lambda lines, chosen=(), lists=channels: sample(lists=lists, members={'1': {'number': len(lines), 'lines': lines}}, zone_b={'1': list(chosen)} if chosen else {})
     r, none = line(1, c2='N'), line(1)
-    pair(f + ' of a zone without members', f, (*zone([]), f, 'Zone', 1, none), [(*zone([]), f, 'Zone', 1, line(1, c8='N1')), (*zone([], lists=unnamed), f, 'Zone', 1, none), (*zone([[5]]), f, 'Zone', 1, r)])
+    pair(f + ' of a zone without members', f, (*zone([]), f, 'Zone', 1, none), [(*zone([]), f, 'Zone', 1, line(1, c8='N1')), (*zone([], lists=unnamed), f, 'Zone', 1, none), (*zone([[5]]), f, 'Zone', 1, r)],
+         of=[C.NO_MEMBERS])
     ways = {'the first member has not the lowest number': zone([[5], [1]]), 'the record names a line behind it': zone([[2], [5]], [4]), 'no line in front is missing': zone([[2], [5]])}
     refused = {'a line in front is missing, and the record names none': zone([[5]]), 'the record names a line in front': zone([[5]], [3]), 'the chosen line is there': zone([[5]], [2]),
                'a channel without a name': zone([[5], [1]], lists=unnamed), 'members that are not known': zone([None, None])}
     for what, s in ways.items():
-        pair('%s, %s' % (f, what), f, (*s, f, 'Zone', 1, r), [(*q, f, 'Zone', 1, r) for q in refused.values()] + [(*s, f, 'Zone', 1, line(1, c2='N', c8='N1'))])
+        pair('%s, %s' % (f, what), f, (*s, f, 'Zone', 1, r), [(*q, f, 'Zone', 1, r) for q in refused.values()] + [(*s, f, 'Zone', 1, line(1, c2='N', c8='N1'))], of=[C.B_CHANNEL])
+    # the line in front of all others is gone, and no member is there
+    alone = {k: {'number': 0, 'lines': []} for k in '12'}
+    front = lambda k=1, **more: sample(lists={'Channel': [named(q) for q in (2, 5)]}, gone_lines={'Zone': {'1': {'8': [k]}}}, members=alone, **more)
+    pair(f + ', no member is there', f, (*front(), f, 'Zone', 1, none), [(*front(), f, 'Zone', 1, r), (*front(3), f, 'Zone', 1, none), (*front(7), f, 'Zone', 1, none), (*front(2), f, 'Zone', 1, none),
+         (*front(), f, 'Zone', 2, line(2)), (*sample(lists={'Channel': [named(2)]}, members=alone), f, 'Zone', 1, none), (*sample(lists={'Channel': []}, members=alone, gone_lines={'Zone': {'1': {'8': [1]}}}), f, 'Zone', 1, none)], of=[C.B_NO_MEMBER_THERE])
     for f in C.AM_FIRST:
         r = line(1, c1='108.0000', c2='1')
-        pair(f, f, (*sample(am_first=True), f, 'AMAir', 1, r), [(*sample(), f, 'AMAir', 1, r), (*sample(am_first=True), f, 'AMAir', 2, r), (*sample(am_first=True), f, 'AMAir', 1, line(1, c1='109.0000', c2='1'))])
+        pair(f, f, (*sample(am_first=True), f, 'AMAir', 1, r), [(*sample(), f, 'AMAir', 1, r), (*sample(am_first=True), f, 'AMAir', 2, r), (*sample(am_first=True), f, 'AMAir', 1, line(1, c1='109.0000', c2='1'))],
+             of=[C.AM_FIRST[f]])
     for f in C.GAP:
         n, r = 'DigitalContactList', line(3, c8='All Call')
         gap, whole = {n: [named(1), r]}, {n: [named(1), named(2), r]}
-        pair(f, f, (*sample(lists=gap), f, n, 3, r), [(*sample(lists=whole), f, n, 3, r), (*sample(lists={n: [named(1), line(3, c8='Group Call')]}), f, n, 3, line(3, c8='Group Call'))])
-    f, unit = 'GPS Roaming: Radius', {'GPS/Ranging: Distance Unit': 'Inch System'}
+        pair(f, f, (*sample(lists=gap), f, n, 3, r), [(*sample(lists=whole), f, n, 3, r), (*sample(lists={n: [named(1), line(3, c8='Group Call')]}), f, n, 3, line(3, c8='Group Call'))], of=[C.GAP[f]])
+    f, unit, metric = 'GPS Roaming: Radius', {'GPS/Ranging: Distance Unit': 'Inch System'}, {'GPS/Ranging: Distance Unit': 'Metric'}
     number = next(str(i) for i in range(30001) if C.two_feet(str(i)))
-    pair(f, f, (*sample(fields=unit), f, 'GPSRoaming', 1, line(1, c10=number)), [(*sample(fields=unit), f, 'GPSRoaming', 1, line(1, c10='100')), (*sample(), f, 'GPSRoaming', 1, line(1, c10=number)),
-         (*sample(fields={'GPS/Ranging: Distance Unit': 'Metric'}), f, 'GPSRoaming', 1, line(1, c10=number))])
+    pair(f + ', two factors', f, (*sample(fields=unit), f, 'GPSRoaming', 1, line(1, c10=number)), [(*sample(fields=unit), f, 'GPSRoaming', 1, line(1, c10='100')), (*sample(), f, 'GPSRoaming', 1, line(1, c10=number)),
+         (*sample(fields=metric), f, 'GPSRoaming', 1, line(1, c10=number))], of=[C.TWO_FEET])
+    # metres or feet: the picture of the unit shows it, or the step of the record that confirmed it if there is no such picture
+    unread = {'GPS/Ranging: Distance Unit': ['-', '1']}
+    for what, s in (('the picture has the unit', sample(fields=unit)), ('the record has the unit', sample(fields=unread, inch_by_record=True))):
+        pair('%s, metres or feet, %s' % (f, what), f, (*s, f, 'GPSRoaming', 1, line(1, c10='100')), [(*s, f, 'GPSRoaming', 1, line(1, c10='0')), (*s, f, 'GPSRoaming', 1, line(1)),
+             (*sample(fields=metric), f, 'GPSRoaming', 1, line(1, c10='100')), (*sample(fields=unread), f, 'GPSRoaming', 1, line(1, c10='100')), (*sample(), f, 'GPSRoaming', 1, line(1, c10='100')),
+             (*sample(fields=unread, inch_by_record=False, metres=[1]), f, 'GPSRoaming', 1, line(1, c10='100'))], of=[C.METRES_OR_FEET])
     # boxes that are there once
     for (f, state), words in C.STATES.items():
         base, _, other = f.partition(', ')
@@ -3108,23 +3168,34 @@ def single_condition_tests(layout):
     bad = []
     # What is told by one value, or by a cell of the export
     for f in C.NUMBERED:
-        own = [q for q in when[f] if C.normal(q) == C.NO_NUMBER % C.NUMBERED[f]]
-        r, s = C.Result('x'), C.Result('x')
-        C.Check({f: own}, {}, {}, r).value(f, 'line 1', {'text': '3', 'lines': None, 'gone': True}, {'unknown': 'x'})
-        C.Check({f: own}, {}, {}, s).value(f, 'line 1', {'text': '3', 'lines': None}, {'unknown': 'x'})
-        test('%s: "unknown" is accepted if the picture shows a line without a number, and not otherwise' % f, bool(own) and not r.wrong and bool(s.wrong))
-        hit |= {(f, q) for q in own}
+        for words, yes in ((C.NO_NUMBER % C.NUMBERED[f], True), (C.NO_NUMBER_UNLESS[C.NUMBERED[f]], False)):
+            own = [q for q in when.get(f, ()) if C.normal(q) == words]
+            if not own:
+                continue
+            r, s = C.Result('x'), C.Result('x')
+            C.Check({f: own}, {}, {}, r).value(f, 'line 1', {'text': '3', 'lines': None, 'gone': True}, {'unknown': 'x'})
+            C.Check({f: own}, {}, {}, s).value(f, 'line 1', {'text': '3', 'lines': None}, {'unknown': 'x'})
+            if yes:
+                test('%s: "unknown" is accepted if the picture shows a line without a number, and not otherwise' % f, not r.wrong and bool(s.wrong))
+                hit |= {(f, q) for q in own}
+            else:
+                test('%s: the words have exceptions for what the line without a number still has. No export has that line, so "unknown" is refused, with such a picture too' % f, bool(r.wrong) and bool(s.wrong))
+    single = 0
     for f, words, want in (('AES Encryption Code: Encryption Key', C.NO_KEY, ['-', '1', 'key']), ('5Tone Setting: Information Function Name', C.SQUELCH, ''),
                            ('Power-on: Startup Channel A', C.NO_ZONE, ''), ('Power-on: Startup Channel B', C.NO_ZONE, '')):
-        own = [q for q in when[f] if C.normal(q) == words]
+        own = [q for q in when.get(f, ()) if C.normal(q) == words]
+        if not own:
+            say('  the check knows a condition for %s that this layout does not name' % f)
+            continue
+        single += 1
         with_it, without = C.Result('x'), C.Result('x')
         c = lambda r: C.Check({f: own}, {}, {}, r)
         c(with_it).value(f, '', want, {'unknown': 'x'}, () if words == C.NO_KEY else [words])
         c(without).value(f, '', want[:2] if words == C.NO_KEY else want, {'unknown': 'x'})
-        if not own or with_it.wrong or not without.wrong:
+        if with_it.wrong or not without.wrong:
             bad.append(f)
         hit |= {(f, q) for q in own}
-    test('4 conditions of single boxes: the same', not bad, '; '.join(bad))
+    test('%d conditions of single boxes: the same' % single, not bad, '; '.join(bad))
     # the function name of a 5Tone record: what has to be together is found on the way through the table, as the check does it
     own, got = [q for q in when[C.FUNCTION_NAME] if C.normal(q) == C.SQUELCH], {}
     for what, named, option, text in (('typed, Squelch Off, and the picture has the name', [2], 'Squelch Off', 'ABC'), ('the box is empty', [2], 'Squelch Off', ''), ('the box has spaces only', [2], 'Squelch Off', '  '),
@@ -3141,7 +3212,7 @@ def single_condition_tests(layout):
     listed = {(f, q) for f, l in when.items() for q in l if ', column "' in f and kinds[f, q] == 'evidence'}
     always = {(f, q) for f, q in listed if C.normal(q) == C.ALWAYS} | {(f, q) for f, l in when.items() for q in l if C.normal(q) == C.ALWAYS}
     hit |= always
-    for f, q in sorted((f, q) for f, q in listed - always if not C.GONE.fullmatch(C.normal(q))):
+    for f, q in sorted((f, q) for f, q in listed - always if not C.GONE.fullmatch(C.normal(q)) and C.normal(q) != C.NO_MEMBER):
         n = f.split(', ')[0]
         at = [c for (m, c), words in cells if m == n and words == C.normal(q) and ({**C.HEADERS, ('HotKey_HotKey', 6): 'Call Object TG/DMR ID', ('AMAir', 1): f.split('"')[1]}).get((m, c)) == f.split('"')[1]]
         if not at:
@@ -3182,13 +3253,15 @@ def single_condition_tests(layout):
         hit.add((f, q))
     test('the cells of the export that name a line which is gone, Hot Key and AM Air: the same', not bad, '; '.join(bad)[:900])
     hit |= missing_line_tests(when, kinds, sample, line)
+    hit |= no_member_tests(when, kinds, sample, line)
     hit |= vfo_line_tests(when, kinds, line)
     own = {(f, c) for (f, c), k in kinds.items() if k == 'evidence' and not C.normal(c).endswith(C.UNSEEN)}
     friends = {(f, c) for f, c in own if f == 'Friend List: TG/DMR ID'}
     test('every condition that something can show is reached here or by the cells of one line, but Friend List, which is tested below (%d)' % len(own), hit | friends >= own,
          '; '.join('%s: %s' % q for q in sorted(own - hit - friends))[:900])
     file = sorted((f, c) for (f, c), k in kinds.items() if k == 'file')
-    every = sorted({v for k, v in vars(C).items() if k in ('VFO', 'NO_ZONE', 'NO_KEY', 'SQUELCH', 'HOTKEY', 'ANALOG', 'DIGITAL', 'DIGITAL_NONE', 'R5TONE', 'DECODE', 'NO_MEMBERS', 'ZONE_B', 'B_CHANNEL', 'PRIORITY_1', 'TWO_FEET', 'TWO_METRES', 'FIFTH')}
+    every = sorted({v for k, v in vars(C).items() if k in ('VFO', 'NO_ZONE', 'NO_KEY', 'SQUELCH', 'HOTKEY', 'ANALOG', 'DIGITAL', 'DIGITAL_NONE', 'R5TONE', 'DECODE', 'NO_MEMBERS', 'ZONE_B', 'B_CHANNEL', 'PRIORITY_1', 'TWO_FEET', 'TWO_METRES', 'FIFTH',
+                                                               'NO_MEMBER', 'B_NO_MEMBER', 'B_NO_MEMBER_THERE', 'B_LEFT_OPEN', 'CONTENT_ALL_CALL', 'METRES_OR_FEET')}
                    | {*C.AM_FIRST.values(), *C.GAP.values(), *C.STATES.values(), *C.CELL_REFERENCE.values(), *(w for _, w in C.REFERENCE.values())})
     taken = [(f, c) for f, c in file if C.Check.met(c, every) or any(C.Cells(n, [''] * 60).meets(f, C.normal(c)) for n in C.CELL)]
     test('the %d conditions about something that only the file has are met by nothing' % len(file), not taken, str(taken[:2]))
@@ -3201,16 +3274,19 @@ def missing_line_tests(when, kinds, sample, line):
     hit, bad, tried = set(), [], 0
     there, at = (3, 5, 9), {'zero': 0, 'front': 1, 'between': 7, 'behind': 12}
     windows = {'Channel: Radio ID': 'Channel', 'Channel: Scan List': 'Channel', 'Hot Key: Call Object': 'HotKey_HotKey', 'Hot Key: Digi Call Type': 'HotKey_HotKey',
-               'Zone: A Channel': 'Zone', 'Scan List: Priority Channel 1': 'ScanList'}
+               'Zone: A Channel': 'Zone', 'Scan List: Priority Channel 1': 'ScanList', 'Zone: B Channel': 'Zone', 'Scan List: Priority Channel 2': 'ScanList'}
+    # here the cell of the export has the number of the line itself: (list of the line, column, other cells), by the other list
+    numbered = {**{(f, other): ('Channel', c, {}) for f, (other, c) in C.NAMES.items()}, **{('Hot Key: Content', other): ('HotKey_HotKey', 9, {'c8': kind}) for kind, other in C.CONTENT.items()}}
+    windows.update({f: n for (f, _), (n, _, _) in numbered.items()})
 
     def rows_of(numbers, analog=()):
         return [line(k, c1='N%d' % k, c2='N%d' % k, c4='A-Analog' if k in analog else 'D-Digital') for k in numbers]
 
-    def says(field, condition, lists, record, row, boxes=None):
+    def says(field, condition, lists, record, row, boxes=None, **more):
         """Whether the check takes this condition for shown"""
         m = re.fullmatch(r'(\w+), column "(.*)"', field)
         n = m[1] if m else windows.get(field)
-        x, rows = sample(lists={**({n: [row]} if n else {}), **lists}, gone_lines=record, gone_boxes=boxes or {})
+        x, rows = sample(lists={**({n: [row]} if n else {}), **lists}, gone_lines=record, gone_boxes=boxes or {}, members={'1': {'number': 0, 'lines': []}}, **more)
         c = C.Check({field: [condition]}, {}, rows, C.Result('x'))
         c.numbers = {}
         if m:
@@ -3222,25 +3298,49 @@ def missing_line_tests(when, kinds, sample, line):
     for (f, q), kind in sorted(kinds.items()):
         words = C.normal(q)
         m, key = C.GONE.fullmatch(words), C.KEY_CALL.fullmatch(words)
-        box = f in C.BOXES
+        box = f in C.BOXES or f == C.EMERGENCY_ID
         if kind != 'evidence' or not (m or key) or not box and f not in windows and ', column "' not in f:
             continue                                            # Roaming Zone, MEM Zone(B) and 2TONE Decode have tests of their own
         parts = C.Gone.parts(m[1], C.GONE_PARTS) if m else C.Gone.parts(key[2], C.KEY_PARTS)
         other = m[2] if m else 'ContactTalkGroups'
         if box:
-            for k, state in [(at[w], w) for w in ('front', 'between', 'behind')]:
+            kind_box, name, more = 'Alarm Setting: Analog ENI Type Select', f, {}
+            if f == C.EMERGENCY_ID:                              # the number of a line of one list or of the other
+                name, more = '%s, %s' % (f, other), {'fields': {kind_box: 'DTMF'}}
+            # for an analog emergency channel the lines that are offered are the analog ones, for all other boxes that look at the type the digital ones
+            turned = f in C.EMERGENCY and C.EMERGENCY[f] == 'A'
+            lines = lambda numbers, apart=(): {other: rows_of(numbers, set(numbers) - set(apart) if turned else apart)}
+            for k, state in [(at[w], w) for w in ('front', 'between', 'behind')] + [(0, 'zero')] * (f.startswith('APRS: ')):
                 tried += 1
-                if says(f, q, {other: rows_of(there)}, {}, None, {f: [k]}) != (state in parts):
+                if says(f, q, lines(there), {}, None, {name: [k]}, **more) != (state in parts):
                     bad.append('%s: a line %s' % (f, state))
-            if f.startswith('APRS: '):
+            if f.startswith('APRS: ') or f in C.EMERGENCY:
                 for k, state in ((2, 'front, not offered'), (7, 'between, not offered'), (12, 'behind, not offered')):
                     tried += 1
-                    if says(f, q, {other: rows_of((*there, k), {k})}, {}, None, {f: [k]}) != (state in parts):
+                    if says(f, q, lines((*there, k), {k}), {}, None, {name: [k]}) != (state in parts):
                         bad.append('%s: a line %s' % (f, state))
-                if says(f, q, {other: rows_of((1, *there), {1})}, {}, None, {f: [2]}):
+                if says(f, q, lines((1, *there), {1}), {}, None, {name: [2]}):
                     bad.append(f + ': behind the first line of the list and in front of the first that is offered')
-            no = [({other: rows_of(there)}, {}), ({other: rows_of(there)}, {f: [5]}), ({other: []}, {f: [5]}), ({}, {f: [1]})]
-            bad += ['%s: accepted without what shows it (%d)' % (f, i + 1) for i, (l, b) in enumerate(no) if says(f, q, l, {}, None, b) and 'empty' not in parts]
+            if f in C.EMERGENCY:                                 # Channel VFO A and B are no lines of this list
+                tried += 1
+                for k, state in ((12, 'behind, not offered'), (7, 'between, not offered')):
+                    if says(f, q, lines((*there, k, 4001, 4002), {k}), {}, None, {name: [k]}) != (state in parts):
+                        bad.append('%s: a line %s, with the lines 4001 and 4002' % (f, state))
+            if more and (says(f, q, lines(there), {}, None, {name: [12]}, fields={kind_box: '5Tone'}) or says(f, q, lines(there), {}, None, {name: [12]}) or says(f, q, lines(there), {}, None, {f: [12]}, **more)):
+                bad.append(f + ': accepted with the other type, or without one')
+            no = [(lines(there), {}), (lines(there), {name: [5]}), ({other: []}, {name: [5]}), ({}, {name: [1]}), (lines(there), {name: [5, 12]})]
+            bad += ['%s: accepted without what shows it (%d)' % (f, i + 1) for i, (l, b) in enumerate(no) if says(f, q, l, {}, None, b, **more) and 'empty' not in parts]
+            hit.add((f, q))
+            continue
+        if (f, other) in numbered:
+            n, c, cells = numbered[f, other]
+            row = lambda k, **cells_: line(1, **{**cells, 'c%d' % c: str(k), **cells_})
+            for state, k in [*at.items(), ('empty', 5)]:
+                tried += 1
+                if says(f, q, {other: rows_of(there) if state != 'empty' else []}, {}, row(k)) != (state in parts):
+                    bad.append('%s: a line %s' % (f, state))
+            if says(f, q, {other: rows_of(there)}, {}, row(5)) or says(f, q, {}, {}, row(12)) or cells and says(f, q, {other: rows_of(there)}, {}, row(12, c8='Call')):
+                bad.append('%s: accepted though the line is there, the list is not known or the kind is another' % f)
             hit.add((f, q))
             continue
         n = windows.get(f) or f.split(',')[0]
@@ -3259,6 +3359,15 @@ def missing_line_tests(when, kinds, sample, line):
             for v in kinds_of:
                 if says(f, q, full, {}, line(1, c3='Analog', c8=v)) != key[3].startswith('or '):
                     bad.append('%s: %s with Analog' % (f, v))
+                # the contact is there: its type is what counts, and two contacts of one name have to be both of a type that the words name
+                contacts = lambda *types: {other: [line(k + 1, c2='C', c3=t) for k, t in enumerate(types)]}
+                types = ('Private Call', 'Group Call', 'All Call')
+                for t in itertools.product(types, types):
+                    tried += 1
+                    if says(f, q, contacts(*t), {}, line(1, c3='Digital', c4='C', c8=v)) != all('there, ' + w in parts for w in t):
+                        bad.append('%s: %s with contacts of the types %s' % (f, v, ' and '.join(t)))
+                if says(f, q, contacts('All Call'), {}, line(1, c3='Digital', c4='D', c8=v)):
+                    bad.append('%s: %s with a name that no contact has' % (f, v))
         bad += ['%s: accepted though: %s' % (f, k) for k, (l, r, w) in refused.items() if says(f, q, l, r, w)]
         hit.add((f, q))
     # a list without a line, and a box of GPS Roaming that has the number of one
@@ -3287,11 +3396,92 @@ def missing_line_tests(when, kinds, sample, line):
     return hit
 
 
+def no_member_tests(when, kinds, sample, line):
+    """A cell with a channel that is there but is none of the members: the exports of Channel and of the list show it together"""
+    hit, bad, tried = set(), [], 0
+    channels = {'Channel': [line(k, c1='N%d' % k, c2='r%d' % k, c3='t%d' % k) for k in (1, 3, 5, 7)] + [line(8, c1='N7', c2='other', c3='t7')]}
+    members = {'c2': 'N5|N7', 'c3': 'r5|r7', 'c4': 't5|t7'}
+    for (f, q), kind in sorted(kinds.items()):
+        words = C.normal(q)
+        m = C.GONE.fullmatch(words)
+        if kind != 'evidence' or words not in (C.NO_MEMBER, C.B_NO_MEMBER) and not (m and m[2] == 'Channel' and 'no member' in (C.Gone.parts(m[1], C.GONE_PARTS) or ())):
+            continue
+        column = re.fullmatch(r'(\w+), column "(.*)"', f)
+        n = column[1] if column else {'Zone': 'Zone', 'Scan List': 'ScanList'}[f.split(':')[0]]
+        k = next(k for (l, k), h in C.GONE_HEADERS.items() if (l, h) == (n, column[2])) if column else C.GONE_FIELD[f]
+        c = C.GONE_CELL[n, k][0]
+
+        def says(named, lists=channels, **cells):
+            row = line(1, **{**members, **{'c%d' % (c + i): v for i, v in enumerate(named)}, **cells})
+            x, rows = sample(lists={n: [row], **lists}, members={'1': {'number': 0, 'lines': []}})
+            check = C.Check({f: [q]}, {}, rows, C.Result('x'))
+            check.numbers = {}
+            shown = [C.Gone(C.GONE_CELL[n, k][1], check.places(x, n, 1, k, row), row)] if column else check.shown(x, n, 1, row, f)
+            return check.met(q, shown) or any(hasattr(s, 'meets') and s.meets(f, q) for s in shown)
+        for what, got, yes in (('another channel that is there', says(('N3', 'r3', 't3')), True), ('the channel on line 1', says(('N1', 'r1', 't1')), words != C.B_NO_MEMBER),
+                               ('a channel with the name of a member', says(('N7', 'other', 't7')), True), ('a member', says(('N5', 'r5', 't5')), False), ('the last member', says(('N7', 'r7', 't7')), False),
+                               ('a name that no channel has', says(('N9', 'r9', 't9')), False), ('a name with other frequencies', says(('N3', 'r5', 't5')), False), ('an empty cell', says(('', '', '')), False),
+                               ('no export of Channel', says(('N3', 'r3', 't3'), {}), False), ('no member at all', says(('N3', 'r3', 't3'), c2='', c3='', c4=''), True)):
+            tried += 1
+            if got != yes:
+                bad.append('%s: %s' % (f, what))
+        hit.add((f, q))
+    test('%d conditions about a channel that is there but is no member: accepted in just the cases that the two exports show, of %d' % (len(hit), tried), not bad, '; '.join(bad)[:900])
+    return hit
+
+
+# lines 4001 and 4002, "unless it has A and B is C; or it has ...": cells of the line, and whether another case than those is shown. Written by hand from
+# the words of the layout, so that the way in which the check reads them is tested too. Cells that aren't named are those of an ordinary line.
+VFO_PLAIN = {'c4': 'A-Analog', 'c6': '12.5K', 'c7': 'Off', 'c8': 'Off', 'c14': 'Carrier', 'c15': 'Off', 'c20': '1', 'c25': 'Off', 'c31': 'Off', 'c36': 'Off', 'c45': '0'}
+VFO_CASES = {
+    'Channel: Band Width': (({}, False), ({'c4': 'D-Digital'}, False), ({'c6': '25K'}, False), ({'c6': '25K', 'c4': 'D-Digital'}, True), ({'c6': '25K', 'c4': 'D+A TX D'}, True)),
+    'Channel: Color Code': (({}, False), ({'c20': '14', 'c45': '2'}, False), ({'c20': '15'}, False), ({'c20': '15', 'c45': '1'}, False), ({'c20': '15', 'c45': '2'}, True), ({'c20': '15', 'c45': '3'}, True)),
+    'Channel: DMR MODE': (({}, False), ({'c36': 'On'}, False), ({'c45': '2', 'c36': 'On'}, False), ({'c45': '3', 'c36': 'On'}, False), ({'c45': '2'}, True), ({'c45': '3'}, True), ({'c45': '1'}, True),
+                          ({'c45': '1', 'c36': 'On'}, True)),
+    'Channel: Optional Signal': (({}, False), ({'c4': 'D+A TX D'}, False), *(({'c15': s, 'c4': t}, t not in ('A-Analog', 'D-Digital')) for s in ('DTMF', '2Tone', '5Tone') for t in (
+        'A-Analog', 'D-Digital', 'A+D TX A', 'D+A TX D'))),
+    'Channel: Squelch Mode': (({}, False), ({'c14': 'CTCSS/DCS', 'c8': '67.0', 'c25': 'On'}, False), ({'c14': 'CTCSS/DCS', 'c7': '67.0'}, False), ({'c14': 'CTCSS/DCS', 'c8': '67.0'}, True),
+                              ({'c14': 'CTCSS/DCS', 'c7': '67.0', 'c25': 'On'}, True), ({'c14': 'CTCSS/DCS'}, True), ({'c14': 'CTCSS/DCS', 'c25': 'On'}, True), ({'c14': 'Optional Signal', 'c15': 'DTMF'}, False),
+                              ({'c14': 'Optional Signal'}, True), ({'c14': 'Optional Signal', 'c15': 'DTMF', 'c4': 'A+D TX A'}, True),
+                              *(({'c14': s, 'c15': 'DTMF', 'c7': '67.0'}, False) for s in ('CTC/DCS&Optional Signal', 'CTC/DCS|Optional Signal')),
+                              *(({'c14': s, 'c15': 'DTMF', 'c8': '67.0', 'c25': 'On'}, False) for s in ('CTC/DCS&Optional Signal', 'CTC/DCS|Optional Signal')),
+                              *(({'c14': s, 'c15': o, 'c7': d, 'c4': t}, True) for s in ('CTC/DCS&Optional Signal', 'CTC/DCS|Optional Signal') for o, d, t in (
+                                  ('Off', '67.0', 'A-Analog'), ('DTMF', 'Off', 'A-Analog'), ('DTMF', '67.0', 'D+A TX D')))),
+    'Channel: Talk Around(Simplex)': (({}, False), ({'c25': 'On'}, False), ({'c31': 'On'}, False), ({'c31': 'On', 'c25': 'On'}, True))}
+
+
 def vfo_line_tests(when, kinds, line):
     """ "in line 4001, unless it is A": accepted if the export shows another value than A, on that line only"""
     hit, bad = set(), []
     for (f, q), kind in sorted(kinds.items()):
         words = C.normal(q)
+        m = C.VFO_TWO.fullmatch(words)
+        if m and kind == 'evidence':
+            n, away = m[1], '4002' if m[1] == '4001' else '4001'
+            if m['names']:
+                c, free, names = C.VfoLine.CELLS[f], m['names'].split(' or '), m['list'] in C.VfoLine.NAMES
+                if names:
+                    tries = [('N5', {'N5'}, 'line'), ('None', {'N5'}, 'none'), ('', set(), 'nothing'), ('', {'N5'}, None), ('N6', {'N5'}, None), ('N5', None, None)]
+                else:
+                    less = 1 if f in C.R5 else 0
+                    tries = [(str(5 - less), {3, 5}, 'line'), (str(1 - less), {3, 5}, 'front'), (str(4 - less), {3, 5}, 'between'), (str(9 - less), {3, 5}, 'behind'), (str(5 - less), set(), 'empty'),
+                             ('x', {3}, None), (str(5 - less), None, None)] + ([('0', {3, 5}, 'zero')] if not less else [('100', {3, 5}, 'customize')])
+                excepted = lambda state: C.NAMED.get(state) in free or state == 'empty' and C.CUSTOMIZE in free
+                got = [C.VfoLine(line(n, **{'c%d' % c: v}), None, lambda q: L).meets(f, q) == (state is not None and not excepted(state)) for v, L, state in tries]
+                shows = next((v, L) for v, L, state in tries if state is not None and not excepted(state))
+                got.append(not C.VfoLine(line(away, **{'c%d' % c: shows[0]}), None, lambda q: shows[1]).meets(f, q))
+            elif f == 'Channel: Channel Name':
+                but = re.findall('`([^`]*)`', m['is'])
+                tries = [(n, 'another', True), *((n, v, False) for v in but), (away, 'another', False), (n, but[0] + ' ', True)]
+                got = [C.VfoLine(line(k, c1=v), None, lambda q: None).meets(f, q) == yes for k, v, yes in tries]
+            elif f in VFO_CASES:
+                got = [C.VfoLine(line(k, **{**VFO_PLAIN, **cells}), None, lambda q: None).meets(f, q) == (yes and k == n) for cells, yes in VFO_CASES[f] for k in (n, away)]
+            else:
+                got = [False]                                       # words that have no case here
+            if not all(got):
+                bad.append('%s, line %s: %s' % (f, n, got))
+            hit.add((f, q))
+            continue
         m = C.VFO_UNLESS.fullmatch(words)
         if not m or kind != 'evidence':
             continue
@@ -3491,14 +3681,14 @@ def chosen_box_tests(work, bench, bundle):
     numbered = re.compile(r'if it names a line|if there is no zone')
     unknown = {'unknown': 'x'}
 
-    def said(field, want, case, boxes, cell=None):
+    def said(field, want, case, boxes, cell=None, more=()):
         """What becomes of an "unknown" whose condition the record shows: accepted, refused by --boxes, or wrong"""
-        one = next(c for c in when[field] if numbered.match(c))
+        one = next((c for c in when.get(field, ()) if numbered.match(c)), 'if it names a line: words of this test, since the layout has none for this box')
         r = C.Result('x')
         row = [''] * 60
         if cell is not None:
             row[C.CHOSEN[field]] = cell
-        C.Check(when, {}, None, r, boxes).value(field, 'line 1', want, unknown, [C.normal(one)] + ([C.Cells('Channel', row)] if cell is not None else []), case)
+        C.Check({field: [one]}, {}, None, r, boxes).value(field, 'line 1', want, unknown, [C.normal(one)] + ([C.Cells('Channel', row)] if cell is not None else []) + list(more), case)
         return 'accepted' if r.unknown else 'lost' if r.lost else 'wrong' if r.wrong else None
     there = {'text': 'x', 'lines': [5]}
     single, celled = [f for f, c in C.CHOSEN.items() if c is None], [f for f, c in C.CHOSEN.items() if c is not None]
@@ -3515,6 +3705,9 @@ def chosen_box_tests(work, bench, bundle):
     for what, cell, by in (('the cell is empty', '', 'accepted'), ('the cell has `None`', 'None', 'lost'), ('the cell has a name', 'x', 'lost')):
         bad = [f for f in celled if (said(f, 'None', 'a rule', False, cell), said(f, 'None', 'a rule', True, cell)) != ('accepted', by)]
         test('a box with a column, and %s: %s' % (what, {'lost': 'refused with the word', 'accepted': 'accepted'}[by]), not bad, ', '.join(bad))
+    for what, states, by in (('that channel is there and is no member, so the cell shows what is named', {'no member'}, 'accepted'), ('the line that was named is gone', {'front'}, 'lost'), ('nothing is known about it', set(), 'lost')):
+        bad = [f for f in celled if (said(f, 'Off', 'a rule', False, 'x', [C.Gone('Channel', states)]), said(f, 'Off', 'a rule', True, 'x', [C.Gone('Channel', states)])) != ('accepted', by)]
+        test('the cell has a name, and %s: %s' % (what, {'lost': 'refused with the word', 'accepted': 'accepted'}[by]), not bad, ', '.join(bad))
     r = C.Result('x')
     C.Check(when, {}, None, r, True).value('AM/FM: FM Work Channel', '', '', unknown, [], None)
     test('an empty box, and the record does not show that the line is gone: wrong with the word too', r.wrong and not r.lost and not r.unknown)
@@ -3543,10 +3736,12 @@ def chosen_box_tests(work, bench, bundle):
              code_2 == (1 if code or lost else 0), '%d refused, %d expected with the format of 2026-12-31' % (len(lost), len(want[n])))
 
     # cells of an export: a decoder that says "unknown" where the record names a line that is gone, and the cell shows what is named now
+    # An empty cell has the line that it named. Words that say where the missing line was are met only if it was there, and not at all by a cell that
+    # names something else; then the "unknown" is wrong with the word and without it.
     for name, folder, n, strict, listed, line, columns, kept in (
-            ('main', 'main', 'edit-channel-cut-2', False, 'ScanList', 1, (10, 11, 12), False), ('third-set-main', os.path.join('third-set', 'main'), 'third-edited-01', True, 'Channel', 3, (23,), False),
-            ('third-set-main', os.path.join('third-set', 'main'), 'third-edited-02', True, 'RoamingZone', 8, (2,), False),
-            ('asked4-main', os.path.join('added-asked4', 'main'), 'asked4-a3-f', False, 'Zone', 21, (8, 9, 10), True)):
+            ('main', 'main', 'edit-channel-cut-2', False, 'ScanList', 1, (10, 11, 12), None), ('third-set-main', os.path.join('third-set', 'main'), 'third-edited-01', True, 'Channel', 3, (23,), None),
+            ('third-set-main', os.path.join('third-set', 'main'), 'third-edited-02', True, 'RoamingZone', 8, (2,), None),
+            ('asked4-main', os.path.join('added-asked4', 'main'), 'asked4-a3-f', False, 'Zone', 21, (8, 9, 10), 55)):
         t = Table(os.path.join(work, name, 'expected.jsonl'), {n})
         data = open(os.path.join(bundle, folder, 'samples', n + '.rdt'), 'rb').read()
         p = os.path.join(work, 'fake-boxes.py')
@@ -3559,8 +3754,15 @@ def chosen_box_tests(work, bench, bundle):
             got[word] = [w for w in faked if w not in plain]
         os.remove(p)
         cells = [('%s, column %d' % (listed, c), 'line %d' % line, C.LOST) for c in columns]
-        test('%s, line %d, %s %s, %s: "unknown" is accepted without the word, and %s with it' % (listed, line, 'columns' if len(columns) > 1 else 'column', ', '.join(map(str, columns)),
-             'an empty cell' if kept else 'a cell that names something else', 'accepted' if kept else 'refused'), got[()] == [] and sorted(got[('--boxes',)]) == sorted([] if kept else cells), '%d refused' % len(got[('--boxes',)]))
+        there = [int(q[0]) for q in t.rows[t.samples[n]['exports']['Channel']]]
+        place = 'in front of the first one' if kept and kept < min(there) else 'behind the last one' if kept and kept > max(there) else 'between two others'
+        said_of = {C.normal(c) for h in (C.GONE_HEADERS[listed, q] for q in columns) for c in when.get('%s, column "%s"' % (listed, h), ())}
+        fits = any(c.startswith("if it names a line that doesn't exist") or kept and 'missing ' + place in c for c in said_of)
+        test('%s, line %d, %s %s, %s: "unknown" is %s' % (listed, line, 'columns' if len(columns) > 1 else 'column', ', '.join(map(str, columns)),
+             'an empty cell, the line was %s' % place if kept else 'a cell that names something else',
+             'accepted without the word, and %s with it' % ('accepted' if kept else 'refused') if fits else 'wrong without the word and with it, by the words of this layout'),
+             got[()] == [] and sorted(got[('--boxes',)]) == sorted([] if kept else cells) if fits else
+             got[()] == got[('--boxes',)] and sorted(w[:2] for w in got[()]) == sorted(c[:2] for c in cells) and not any(w[2] == C.LOST for w in got[()]), '%d refused' % len(got[('--boxes',)]))
 
 
 def zone_box_tests(bundle, work, bench):
@@ -3629,23 +3831,29 @@ def new_condition_tests(bundle, work, bench, jobs):
         t.set_shown(x, 'AMAir', k, 'AM Air: Frequency[MHz]', t.shown(x, 'AMAir', k, 'AM Air: Frequency[MHz]')[:-1] + '3')
 
     same = lambda x: None
+    words = {f: {C.normal(c) for c in l} for f, l in conditions(json.load(open(bench.layout, encoding='utf-8'))).items()}
+    gap, gap_id, either = C.GAP[kind] in words.get(kind, ()), C.GAP[ident] in words.get(ident, ()), C.METRES_OR_FEET in words.get(feet, ())
+    two, five = C.TWO_FEET in words.get(feet, ()), C.FIFTH in words.get('AMAir, column "Frequency[MHz]"', ())
+    say('The layout has words for: %s' % ', '.join(w for w, yes in (('an All Call behind a missing line', gap), ('its TG/DMR ID', gap_id), ('metres or feet', either), ('two factors for feet', two), ('a fifth decimal of AM Air', five)) if yes))
+    nobody, step = {'GPS/Ranging: Distance Unit': ['-', '1']}, lambda yes: lambda x: (x['fields'].update(nobody), x.update(inch_by_record=yes))
     todo = [  # (what, sample, what the decoder says, change of the table, field, whether it is accepted)
-        ('Call Type of an All Call behind a missing line', 'edited-02', contact % (3, kind), same, kind, True),
-        ('its TG/DMR ID', 'edited-02', contact % (3, ident), same, ident, True),
+        ('Call Type of an All Call behind a missing line', 'edited-02', contact % (3, kind), same, kind, gap),
+        ('its TG/DMR ID', 'edited-02', contact % (3, ident), same, ident, gap_id),
         ('Call Type of an All Call, no line missing in front', 'random-05', contact % (1, kind), same, kind, False),
         ('its TG/DMR ID, no line missing in front', 'random-05', contact % (1, ident), same, ident, False),
         ('Call Type of another contact behind the missing line', 'edited-02', "k = [l for l in L['DigitalContactList']['lines'] if l['line'] > 3 and l['export'][8] != 'All Call'][0]; k['fields']['%s'] = {'unknown': 'x'}" % kind, same, kind, False),
-        ('Radius in feet, the factors give two numbers', 'random-15', inch % 8, same, feet, True),
-        ('Radius in feet, they give the same number', 'random-15', inch % 1, same, feet, False),
+        ('Radius in feet, the factors give two numbers', 'random-15', inch % 8, same, feet, two or either),
+        ('Radius in feet, they give the same number', 'random-15', inch % 1, same, feet, either),
         ('Radius in metres', 'random-15', inch % 8, lambda x: x['fields'].update({'GPS/Ranging: Distance Unit': 'Metric'}), feet, False),
-        ('Radius, and the unit is not known', 'random-15', inch % 8, lambda x: x['fields'].update({'GPS/Ranging: Distance Unit': ['-', '1']}), feet, False),
+        ('Radius, and no picture and no step has the unit', 'random-15', inch % 8, step(False), feet, False),
+        ('Radius, no picture of the unit, and a step that confirmed Inch System', 'random-15', inch % 8, step(True), feet, either),
         ('altitude in metres, typed in metres', 'random-15', high, same, alt, False),
         ('altitude in metres, 625 feet typed before: what was typed does not prove what the file has', 'random-15', high, typed(625, 'Meter'), alt, False),
         ('altitude in metres, 812 feet typed before: the same', 'random-15', high, typed(812, 'Meter'), alt, False),
         ('altitude in metres, 1000 feet typed before', 'random-15', high, typed(1000, 'Meter'), alt, False),
         ('altitude in feet, 625 typed', 'random-15', high, typed(625, 'Feet'), alt, False),
         ('frequency of an AM Air line, four decimals in the window', 'random-15', air, same, am, False),
-        ('the same, a fifth decimal in the window', 'random-15', air, fifth, am, True)]
+        ('the same, a fifth decimal in the window', 'random-15', air, fifth, am, five)]
 
     def one(job):
         what, name, says, change, field, _ = job
@@ -3656,7 +3864,8 @@ def new_condition_tests(bundle, work, bench, jobs):
             f.write(FAKE % {'decoder': bench.decoder, 'change': says})
         code, wrong, _ = bench.run(t, x, data[name], p, strict=True)
         os.remove(p)
-        return code, [w for w in wrong or () if w[0] == field and w[2].startswith('unknown')]
+        line = re.search(r"\['line'\] == (\d+)", says)            # the decoder can say "unknown" for other lines by itself; they are judged for themselves
+        return code, [w for w in wrong or () if w[0] == field and w[2].startswith('unknown') and (line is None or w[1] == 'line ' + line[1])]
     for (what, name, _, _, _, accepted), (code, wrong) in zip(todo, jobs.map(one, todo)):
         test('"unknown" for %s (%s): %s' % (what, name, 'accepted' if accepted else 'a wrong value'), code in (0, 1) and len(wrong) == (0 if accepted else 1), 'exit code %d' % code)
 

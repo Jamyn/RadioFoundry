@@ -1376,6 +1376,9 @@
     ]
    },
    "n83": {
+    "with records": [
+     "00"
+    ],
     "without records": [
      "00",
      "01",
@@ -1439,9 +1442,6 @@
      "fd",
      "fe",
      "ff"
-    ],
-    "with records": [
-     "00"
     ]
    }
   },
@@ -27858,7 +27858,7 @@
     "first": 1
    },
    "most_records": 100,
-   "records_seen": 12036,
+   "records_seen": 12045,
    "columns": [
     {
      "name": "NO.",
@@ -27964,7 +27964,7 @@
     "first": 0
    },
    "most_records": 16,
-   "records_seen": 10580,
+   "records_seen": 10596,
    "columns": [
     {
      "name": "DTMF ID",
@@ -28010,7 +28010,7 @@
     "first": 1
    },
    "most_records": 24,
-   "records_seen": 10933,
+   "records_seen": 10944,
    "columns": [
     {
      "name": "NO.",
@@ -28097,7 +28097,7 @@
     "first": 0
    },
    "most_records": 32,
-   "records_seen": 11459,
+   "records_seen": 11488,
    "columns": [
     {
      "name": "No.",
@@ -28819,7 +28819,7 @@
       "single-2tone-1st_Tone_Duration_s-a",
       "asked4-a2-d",
       "cell-hotkey-menu-1-a",
-      "... 4156 different files in all"
+      "... 4166 different files in all"
      ]
     },
     {
@@ -28935,7 +28935,48 @@
           },
           "split": {
            "column": 3,
-           "name": "Call Type"
+           "name": "Call Type",
+           "one": {
+            "list": "ContactTalkGroups",
+            "type": {
+             "at": [
+              "n81",
+              5
+             ],
+             "w": 1,
+             "mask": 48,
+             "code": 32
+            },
+            "number": {
+             "at": [
+              "n81",
+              0
+             ],
+             "w": 3,
+             "code": 16777215
+            },
+            "own": {
+             "list": "ContactTalkGroups",
+             "by": "export column \"Radio ID\"",
+             "type": {
+              "at": [
+               "n81",
+               5
+              ],
+              "w": 1,
+              "mask": 48,
+              "code": 32
+             },
+             "number": {
+              "at": [
+               "n81",
+               0
+              ],
+              "w": 3,
+              "code": 16777215
+             }
+            }
+           }
           },
           "states": [
            "none",
@@ -28988,7 +29029,48 @@
           },
           "split": {
            "column": 3,
-           "name": "Call Type"
+           "name": "Call Type",
+           "one": {
+            "list": "ContactTalkGroups",
+            "type": {
+             "at": [
+              "n81",
+              5
+             ],
+             "w": 1,
+             "mask": 48,
+             "code": 32
+            },
+            "number": {
+             "at": [
+              "n81",
+              0
+             ],
+             "w": 3,
+             "code": 16777215
+            },
+            "own": {
+             "list": "ContactTalkGroups",
+             "by": "export column \"Radio ID\"",
+             "type": {
+              "at": [
+               "n81",
+               5
+              ],
+              "w": 1,
+              "mask": 48,
+              "code": 32
+             },
+             "number": {
+              "at": [
+               "n81",
+               0
+              ],
+              "w": 3,
+              "code": 16777215
+             }
+            }
+           }
           },
           "states": [
            "none",
@@ -29040,7 +29122,48 @@
           },
           "split": {
            "column": 3,
-           "name": "Call Type"
+           "name": "Call Type",
+           "one": {
+            "list": "ContactTalkGroups",
+            "type": {
+             "at": [
+              "n81",
+              5
+             ],
+             "w": 1,
+             "mask": 48,
+             "code": 32
+            },
+            "number": {
+             "at": [
+              "n81",
+              0
+             ],
+             "w": 3,
+             "code": 16777215
+            },
+            "own": {
+             "list": "ContactTalkGroups",
+             "by": "export column \"Radio ID\"",
+             "type": {
+              "at": [
+               "n81",
+               5
+              ],
+              "w": 1,
+              "mask": 48,
+              "code": 32
+             },
+             "number": {
+              "at": [
+               "n81",
+               0
+              ],
+              "w": 3,
+              "code": 16777215
+             }
+            }
+           }
           },
           "states": [
            "there: Group Call"
@@ -29088,7 +29211,48 @@
           },
           "split": {
            "column": 3,
-           "name": "Call Type"
+           "name": "Call Type",
+           "one": {
+            "list": "ContactTalkGroups",
+            "type": {
+             "at": [
+              "n81",
+              5
+             ],
+             "w": 1,
+             "mask": 48,
+             "code": 32
+            },
+            "number": {
+             "at": [
+              "n81",
+              0
+             ],
+             "w": 3,
+             "code": 16777215
+            },
+            "own": {
+             "list": "ContactTalkGroups",
+             "by": "export column \"Radio ID\"",
+             "type": {
+              "at": [
+               "n81",
+               5
+              ],
+              "w": 1,
+              "mask": 48,
+              "code": 32
+             },
+             "number": {
+              "at": [
+               "n81",
+               0
+              ],
+              "w": 3,
+              "code": 16777215
+             }
+            }
+           }
           },
           "states": [
            "there: Private Call"
@@ -29137,7 +29301,48 @@
           },
           "split": {
            "column": 3,
-           "name": "Call Type"
+           "name": "Call Type",
+           "one": {
+            "list": "ContactTalkGroups",
+            "type": {
+             "at": [
+              "n81",
+              5
+             ],
+             "w": 1,
+             "mask": 48,
+             "code": 32
+            },
+            "number": {
+             "at": [
+              "n81",
+              0
+             ],
+             "w": 3,
+             "code": 16777215
+            },
+            "own": {
+             "list": "ContactTalkGroups",
+             "by": "export column \"Radio ID\"",
+             "type": {
+              "at": [
+               "n81",
+               5
+              ],
+              "w": 1,
+              "mask": 48,
+              "code": 32
+             },
+             "number": {
+              "at": [
+               "n81",
+               0
+              ],
+              "w": 3,
+              "code": 16777215
+             }
+            }
+           }
           },
           "states": [
            "none",
@@ -29189,7 +29394,48 @@
           },
           "split": {
            "column": 3,
-           "name": "Call Type"
+           "name": "Call Type",
+           "one": {
+            "list": "ContactTalkGroups",
+            "type": {
+             "at": [
+              "n81",
+              5
+             ],
+             "w": 1,
+             "mask": 48,
+             "code": 32
+            },
+            "number": {
+             "at": [
+              "n81",
+              0
+             ],
+             "w": 3,
+             "code": 16777215
+            },
+            "own": {
+             "list": "ContactTalkGroups",
+             "by": "export column \"Radio ID\"",
+             "type": {
+              "at": [
+               "n81",
+               5
+              ],
+              "w": 1,
+              "mask": 48,
+              "code": 32
+             },
+             "number": {
+              "at": [
+               "n81",
+               0
+              ],
+              "w": 3,
+              "code": 16777215
+             }
+            }
+           }
           },
           "states": [
            "there: Group Call"
@@ -29237,7 +29483,48 @@
           },
           "split": {
            "column": 3,
-           "name": "Call Type"
+           "name": "Call Type",
+           "one": {
+            "list": "ContactTalkGroups",
+            "type": {
+             "at": [
+              "n81",
+              5
+             ],
+             "w": 1,
+             "mask": 48,
+             "code": 32
+            },
+            "number": {
+             "at": [
+              "n81",
+              0
+             ],
+             "w": 3,
+             "code": 16777215
+            },
+            "own": {
+             "list": "ContactTalkGroups",
+             "by": "export column \"Radio ID\"",
+             "type": {
+              "at": [
+               "n81",
+               5
+              ],
+              "w": 1,
+              "mask": 48,
+              "code": 32
+             },
+             "number": {
+              "at": [
+               "n81",
+               0
+              ],
+              "w": 3,
+              "code": 16777215
+             }
+            }
+           }
           },
           "states": [
            "there: Private Call"
@@ -29285,7 +29572,48 @@
           },
           "split": {
            "column": 3,
-           "name": "Call Type"
+           "name": "Call Type",
+           "one": {
+            "list": "ContactTalkGroups",
+            "type": {
+             "at": [
+              "n81",
+              5
+             ],
+             "w": 1,
+             "mask": 48,
+             "code": 32
+            },
+            "number": {
+             "at": [
+              "n81",
+              0
+             ],
+             "w": 3,
+             "code": 16777215
+            },
+            "own": {
+             "list": "ContactTalkGroups",
+             "by": "export column \"Radio ID\"",
+             "type": {
+              "at": [
+               "n81",
+               5
+              ],
+              "w": 1,
+              "mask": 48,
+              "code": 32
+             },
+             "number": {
+              "at": [
+               "n81",
+               0
+              ],
+              "w": 3,
+              "code": 16777215
+             }
+            }
+           }
           },
           "states": [
            "none",
@@ -29335,7 +29663,48 @@
           },
           "split": {
            "column": 3,
-           "name": "Call Type"
+           "name": "Call Type",
+           "one": {
+            "list": "ContactTalkGroups",
+            "type": {
+             "at": [
+              "n81",
+              5
+             ],
+             "w": 1,
+             "mask": 48,
+             "code": 32
+            },
+            "number": {
+             "at": [
+              "n81",
+              0
+             ],
+             "w": 3,
+             "code": 16777215
+            },
+            "own": {
+             "list": "ContactTalkGroups",
+             "by": "export column \"Radio ID\"",
+             "type": {
+              "at": [
+               "n81",
+               5
+              ],
+              "w": 1,
+              "mask": 48,
+              "code": 32
+             },
+             "number": {
+              "at": [
+               "n81",
+               0
+              ],
+              "w": 3,
+              "code": 16777215
+             }
+            }
+           }
           },
           "states": [
            "there: All Call"
@@ -29384,7 +29753,48 @@
           },
           "split": {
            "column": 3,
-           "name": "Call Type"
+           "name": "Call Type",
+           "one": {
+            "list": "ContactTalkGroups",
+            "type": {
+             "at": [
+              "n81",
+              5
+             ],
+             "w": 1,
+             "mask": 48,
+             "code": 32
+            },
+            "number": {
+             "at": [
+              "n81",
+              0
+             ],
+             "w": 3,
+             "code": 16777215
+            },
+            "own": {
+             "list": "ContactTalkGroups",
+             "by": "export column \"Radio ID\"",
+             "type": {
+              "at": [
+               "n81",
+               5
+              ],
+              "w": 1,
+              "mask": 48,
+              "code": 32
+             },
+             "number": {
+              "at": [
+               "n81",
+               0
+              ],
+              "w": 3,
+              "code": 16777215
+             }
+            }
+           }
           },
           "states": [
            "none",
@@ -29436,7 +29846,48 @@
           },
           "split": {
            "column": 3,
-           "name": "Call Type"
+           "name": "Call Type",
+           "one": {
+            "list": "ContactTalkGroups",
+            "type": {
+             "at": [
+              "n81",
+              5
+             ],
+             "w": 1,
+             "mask": 48,
+             "code": 32
+            },
+            "number": {
+             "at": [
+              "n81",
+              0
+             ],
+             "w": 3,
+             "code": 16777215
+            },
+            "own": {
+             "list": "ContactTalkGroups",
+             "by": "export column \"Radio ID\"",
+             "type": {
+              "at": [
+               "n81",
+               5
+              ],
+              "w": 1,
+              "mask": 48,
+              "code": 32
+             },
+             "number": {
+              "at": [
+               "n81",
+               0
+              ],
+              "w": 3,
+              "code": 16777215
+             }
+            }
+           }
           },
           "states": [
            "none",
@@ -29491,9 +29942,51 @@
           },
           "split": {
            "column": 3,
-           "name": "Call Type"
+           "name": "Call Type",
+           "one": {
+            "list": "ContactTalkGroups",
+            "type": {
+             "at": [
+              "n81",
+              5
+             ],
+             "w": 1,
+             "mask": 48,
+             "code": 32
+            },
+            "number": {
+             "at": [
+              "n81",
+              0
+             ],
+             "w": 3,
+             "code": 16777215
+            },
+            "own": {
+             "list": "ContactTalkGroups",
+             "by": "export column \"Radio ID\"",
+             "type": {
+              "at": [
+               "n81",
+               5
+              ],
+              "w": 1,
+              "mask": 48,
+              "code": 32
+             },
+             "number": {
+              "at": [
+               "n81",
+               0
+              ],
+              "w": 3,
+              "code": 16777215
+             }
+            }
+           }
           },
           "states": [
+           "there: All Call, beside another one",
            "before",
            "behind",
            "empty list"
@@ -29532,10 +30025,52 @@
           },
           "split": {
            "column": 3,
-           "name": "Call Type"
+           "name": "Call Type",
+           "one": {
+            "list": "ContactTalkGroups",
+            "type": {
+             "at": [
+              "n81",
+              5
+             ],
+             "w": 1,
+             "mask": 48,
+             "code": 32
+            },
+            "number": {
+             "at": [
+              "n81",
+              0
+             ],
+             "w": 3,
+             "code": 16777215
+            },
+            "own": {
+             "list": "ContactTalkGroups",
+             "by": "export column \"Radio ID\"",
+             "type": {
+              "at": [
+               "n81",
+               5
+              ],
+              "w": 1,
+              "mask": 48,
+              "code": 32
+             },
+             "number": {
+              "at": [
+               "n81",
+               0
+              ],
+              "w": 3,
+              "code": 16777215
+             }
+            }
+           }
           },
           "states": [
            "there: All Call",
+           "there: All Call, beside another one",
            "empty list",
            "other"
           ]
@@ -29573,10 +30108,52 @@
           },
           "split": {
            "column": 3,
-           "name": "Call Type"
+           "name": "Call Type",
+           "one": {
+            "list": "ContactTalkGroups",
+            "type": {
+             "at": [
+              "n81",
+              5
+             ],
+             "w": 1,
+             "mask": 48,
+             "code": 32
+            },
+            "number": {
+             "at": [
+              "n81",
+              0
+             ],
+             "w": 3,
+             "code": 16777215
+            },
+            "own": {
+             "list": "ContactTalkGroups",
+             "by": "export column \"Radio ID\"",
+             "type": {
+              "at": [
+               "n81",
+               5
+              ],
+              "w": 1,
+              "mask": 48,
+              "code": 32
+             },
+             "number": {
+              "at": [
+               "n81",
+               0
+              ],
+              "w": 3,
+              "code": 16777215
+             }
+            }
+           }
           },
           "states": [
            "there: All Call",
+           "there: All Call, beside another one",
            "behind",
            "empty list",
            "other"
@@ -29615,10 +30192,52 @@
           },
           "split": {
            "column": 3,
-           "name": "Call Type"
+           "name": "Call Type",
+           "one": {
+            "list": "ContactTalkGroups",
+            "type": {
+             "at": [
+              "n81",
+              5
+             ],
+             "w": 1,
+             "mask": 48,
+             "code": 32
+            },
+            "number": {
+             "at": [
+              "n81",
+              0
+             ],
+             "w": 3,
+             "code": 16777215
+            },
+            "own": {
+             "list": "ContactTalkGroups",
+             "by": "export column \"Radio ID\"",
+             "type": {
+              "at": [
+               "n81",
+               5
+              ],
+              "w": 1,
+              "mask": 48,
+              "code": 32
+             },
+             "number": {
+              "at": [
+               "n81",
+               0
+              ],
+              "w": 3,
+              "code": 16777215
+             }
+            }
+           }
           },
           "states": [
            "there: Private Call",
+           "there: All Call, beside another one",
            "before",
            "behind",
            "empty list",
@@ -29659,9 +30278,51 @@
           },
           "split": {
            "column": 3,
-           "name": "Call Type"
+           "name": "Call Type",
+           "one": {
+            "list": "ContactTalkGroups",
+            "type": {
+             "at": [
+              "n81",
+              5
+             ],
+             "w": 1,
+             "mask": 48,
+             "code": 32
+            },
+            "number": {
+             "at": [
+              "n81",
+              0
+             ],
+             "w": 3,
+             "code": 16777215
+            },
+            "own": {
+             "list": "ContactTalkGroups",
+             "by": "export column \"Radio ID\"",
+             "type": {
+              "at": [
+               "n81",
+               5
+              ],
+              "w": 1,
+              "mask": 48,
+              "code": 32
+             },
+             "number": {
+              "at": [
+               "n81",
+               0
+              ],
+              "w": 3,
+              "code": 16777215
+             }
+            }
+           }
           },
           "states": [
+           "there: All Call, beside another one",
            "before",
            "behind",
            "empty list",
@@ -29701,9 +30362,51 @@
           },
           "split": {
            "column": 3,
-           "name": "Call Type"
+           "name": "Call Type",
+           "one": {
+            "list": "ContactTalkGroups",
+            "type": {
+             "at": [
+              "n81",
+              5
+             ],
+             "w": 1,
+             "mask": 48,
+             "code": 32
+            },
+            "number": {
+             "at": [
+              "n81",
+              0
+             ],
+             "w": 3,
+             "code": 16777215
+            },
+            "own": {
+             "list": "ContactTalkGroups",
+             "by": "export column \"Radio ID\"",
+             "type": {
+              "at": [
+               "n81",
+               5
+              ],
+              "w": 1,
+              "mask": 48,
+              "code": 32
+             },
+             "number": {
+              "at": [
+               "n81",
+               0
+              ],
+              "w": 3,
+              "code": 16777215
+             }
+            }
+           }
           },
           "states": [
+           "there: All Call, beside another one",
            "behind",
            "empty list",
            "other"
@@ -30179,7 +30882,7 @@
     "first": 0
    },
    "most_records": 4002,
-   "records_seen": 85874,
+   "records_seen": 86039,
    "columns": [
     {
      "name": "No.",
@@ -30281,7 +30984,7 @@
        "seen": 41
       },
       "decimals": 5,
-      "seen": 10483
+      "seen": 10485
      },
      "values_seen": 17450,
      "sure": "sure"
@@ -30357,7 +31060,7 @@
        "0": {
         "as": "const",
         "text": "Off",
-        "seen": 497
+        "seen": 487
        },
        "1": {
         "as": "table",
@@ -30456,7 +31159,7 @@
        "0": {
         "as": "const",
         "text": "Off",
-        "seen": 475
+        "seen": 465
        },
        "1": {
         "as": "table",
@@ -30557,7 +31260,7 @@
       "first": 0,
       "words": {},
       "missing": "",
-      "seen": 6287,
+      "seen": 6293,
       "missing_in": {
        "before": {
         "names": [
@@ -30589,7 +31292,7 @@
        }
       }
      },
-     "values_seen": 6253,
+     "values_seen": 6259,
      "files_that_show_a_place": 144,
      "sure": "sure"
     },
@@ -30659,7 +31362,7 @@
       "first": 0,
       "words": {},
       "missing": "-1",
-      "seen": 6224,
+      "seen": 6230,
       "missing_in": {
        "before": {
         "names": [
@@ -30691,7 +31394,7 @@
        }
       }
      },
-     "values_seen": 6194,
+     "values_seen": 6200,
      "files_that_show_a_place": 144,
      "sure": "sure"
     },
@@ -30722,11 +31425,11 @@
        },
        "empty list": {
         "names": [
-         "asked4-a1-a",
-         "number-roamch-Receive_Frequency-high",
-         "single-BT-Handset_Long_Key1_P1-a"
+         "allcall-a",
+         "number-dtmf-M9-short",
+         "single-BT-Backlight_Duration-a"
         ],
-        "samples": 1321
+        "samples": 1331
        }
       }
      },
@@ -31659,11 +32362,11 @@
       "empty_shown_by": {
        "names": [
         "asked4-a1-a-first-001",
-        "program-only-ok-channel-new-0",
-        "third-edited-10-13"
+        "number-channel-Transmit_Frequency-low-0",
+        "third-edited-09-14"
        ],
-       "pictures": 2408,
-       "samples": 193
+       "pictures": 2409,
+       "samples": 194
       }
      },
      "sure": "sure",
@@ -37269,7 +37972,7 @@
     "first": 0
    },
    "most_records": 250,
-   "records_seen": 11644,
+   "records_seen": 11651,
    "columns": [
     {
      "name": "No.",
@@ -37401,7 +38104,7 @@
     "first": 0
    },
    "most_records": 250,
-   "records_seen": 11529,
+   "records_seen": 11538,
    "behind": {
     "node": "n69",
     "bytes": 1
@@ -37560,7 +38263,7 @@
        "w": 2,
        "order": "little",
        "first": 0,
-       "seen": 11496
+       "seen": 11505
       },
       "missing_in": {
        "between": {
@@ -37600,7 +38303,7 @@
        "w": 2,
        "order": "little",
        "first": 0,
-       "seen": 11496
+       "seen": 11505
       },
       "missing_in": {
        "between": {
@@ -37640,7 +38343,7 @@
        "w": 2,
        "order": "little",
        "first": 0,
-       "seen": 11496
+       "seen": 11505
       },
       "missing_in": {
        "between": {
@@ -38190,7 +38893,7 @@
     "first": 0
    },
    "most_records": 250,
-   "records_seen": 10798,
+   "records_seen": 10807,
    "columns": [
     {
      "name": "No.",
@@ -39718,7 +40421,7 @@
     "first": 0
    },
    "most_records": 128,
-   "records_seen": 11901,
+   "records_seen": 11919,
    "columns": [
     {
      "name": "No.",
@@ -39819,7 +40522,7 @@
     "at": 3
    },
    "most_records": 10000,
-   "records_seen": 56317,
+   "records_seen": 56441,
    "columns": [
     {
      "name": "No.",
@@ -39848,9 +40551,9 @@
        1
       ],
       "decimals": 0,
-      "seen": 20055
+      "seen": 20120
      },
-     "values_seen": 20055,
+     "values_seen": 20120,
      "sure": "sure"
     },
     {
@@ -39860,7 +40563,7 @@
       "node": "n82",
       "k": 0
      },
-     "values_seen": 20148,
+     "values_seen": 20218,
      "sure": "sure"
     },
     {
@@ -39939,15 +40642,65 @@
         "own": [
          "None"
         ],
-        "where": [],
+        "where": [
+         {
+          "by": "All Call",
+          "is": "beside",
+          "list": "ContactTalkGroups",
+          "type": {
+           "at": [
+            "n81",
+            5
+           ],
+           "w": 1,
+           "mask": 48,
+           "code": 32
+          },
+          "number": {
+           "at": [
+            "n81",
+            0
+           ],
+           "w": 3,
+           "code": 16777215
+          },
+          "own": {
+           "list": "ContactTalkGroups",
+           "by": "export column \"Radio ID\"",
+           "type": {
+            "at": [
+             "n81",
+             5
+            ],
+            "w": 1,
+            "mask": 48,
+            "code": 32
+           },
+           "number": {
+            "at": [
+             "n81",
+             0
+            ],
+            "w": 3,
+            "code": 16777215
+           }
+          },
+          "states": [
+           "no All Call",
+           "none",
+           "this line",
+           "another line"
+          ]
+         }
+        ],
         "pictures": {
          "names": [
-          "asked4-a11-a-first-001",
-          "asked5-8-c-first-001",
-          "sweep-contact-private-alert-1-0"
+          "allcall-e-first-004",
+          "asked4-a15-a-first-012",
+          "number-contact-TG_DMR_ID-high-0"
          ],
-         "pictures": 48,
-         "samples": 15
+         "pictures": 62,
+         "samples": 20
         }
        },
        {
@@ -39972,6 +40725,54 @@
            "16": "Group Call",
            "32": "All Call"
           }
+         },
+         {
+          "by": "All Call",
+          "is": "beside",
+          "list": "ContactTalkGroups",
+          "type": {
+           "at": [
+            "n81",
+            5
+           ],
+           "w": 1,
+           "mask": 48,
+           "code": 32
+          },
+          "number": {
+           "at": [
+            "n81",
+            0
+           ],
+           "w": 3,
+           "code": 16777215
+          },
+          "own": {
+           "list": "ContactTalkGroups",
+           "by": "export column \"Radio ID\"",
+           "type": {
+            "at": [
+             "n81",
+             5
+            ],
+            "w": 1,
+            "mask": 48,
+            "code": 32
+           },
+           "number": {
+            "at": [
+             "n81",
+             0
+            ],
+            "w": 3,
+            "code": 16777215
+           }
+          },
+          "states": [
+           "no All Call",
+           "none",
+           "this line"
+          ]
          }
         ],
         "shows": "Online Alert",
@@ -40040,31 +40841,192 @@
            "16": "Group Call",
            "32": "All Call"
           }
+         },
+         {
+          "by": "All Call",
+          "is": "beside",
+          "list": "ContactTalkGroups",
+          "type": {
+           "at": [
+            "n81",
+            5
+           ],
+           "w": 1,
+           "mask": 48,
+           "code": 32
+          },
+          "number": {
+           "at": [
+            "n81",
+            0
+           ],
+           "w": 3,
+           "code": 16777215
+          },
+          "own": {
+           "list": "ContactTalkGroups",
+           "by": "export column \"Radio ID\"",
+           "type": {
+            "at": [
+             "n81",
+             5
+            ],
+            "w": 1,
+            "mask": 48,
+            "code": 32
+           },
+           "number": {
+            "at": [
+             "n81",
+             0
+            ],
+            "w": 3,
+            "code": 16777215
+           }
+          },
+          "states": [
+           "no All Call",
+           "none",
+           "this line"
+          ]
          }
         ],
         "shows": "None",
         "pictures": {
          "names": [
-          "asked4-a11-b-first-001",
+          "allcall-b-first-004",
           "asked5-8-c-first-002",
-          "single-contact-Call_Alert-a-0"
+          "single-contact-Call_Alert-b-0"
          ],
-         "pictures": 23,
-         "samples": 11
+         "pictures": 25,
+         "samples": 12
         }
        }
       ],
-      "not_seen": [],
-      "seen": 105,
+      "not_seen": [
+       {
+        "own": [
+         "None"
+        ],
+        "where": [
+         {
+          "by": "All Call",
+          "is": "beside",
+          "list": "ContactTalkGroups",
+          "type": {
+           "at": [
+            "n81",
+            5
+           ],
+           "w": 1,
+           "mask": 48,
+           "code": 32
+          },
+          "number": {
+           "at": [
+            "n81",
+            0
+           ],
+           "w": 3,
+           "code": 16777215
+          },
+          "own": {
+           "list": "ContactTalkGroups",
+           "by": "export column \"Radio ID\"",
+           "type": {
+            "at": [
+             "n81",
+             5
+            ],
+            "w": 1,
+            "mask": 48,
+            "code": 32
+           },
+           "number": {
+            "at": [
+             "n81",
+             0
+            ],
+            "w": 3,
+            "code": 16777215
+           }
+          },
+          "states": [
+           "several",
+           "another type"
+          ]
+         }
+        ],
+        "why": "no picture shows it"
+       },
+       {
+        "own": [
+         "Ring",
+         "Online Alert"
+        ],
+        "where": [
+         {
+          "by": "All Call",
+          "is": "beside",
+          "list": "ContactTalkGroups",
+          "type": {
+           "at": [
+            "n81",
+            5
+           ],
+           "w": 1,
+           "mask": 48,
+           "code": 32
+          },
+          "number": {
+           "at": [
+            "n81",
+            0
+           ],
+           "w": 3,
+           "code": 16777215
+          },
+          "own": {
+           "list": "ContactTalkGroups",
+           "by": "export column \"Radio ID\"",
+           "type": {
+            "at": [
+             "n81",
+             5
+            ],
+            "w": 1,
+            "mask": 48,
+            "code": 32
+           },
+           "number": {
+            "at": [
+             "n81",
+             0
+            ],
+            "w": 3,
+            "code": 16777215
+           }
+          },
+          "states": [
+           "another line",
+           "several",
+           "another type"
+          ]
+         }
+        ],
+        "why": "no picture shows it"
+       }
+      ],
+      "seen": 121,
       "evidence": [
        {
         "own": "`Online Alert`",
         "shows": "`None`",
-        "before_any_key": 19,
-        "lines": 23,
+        "before_any_key": 20,
+        "lines": 24,
         "example": "asked5-8-a (line 7)",
         "never_as_before_ok": true,
-        "fewest": 11,
+        "fewest": 12,
         "combinations": 2
        },
        {
@@ -40101,28 +41063,295 @@
      "values_seen": 3,
      "samples": [
       "single-contact-Call_Type-a",
-      "asked4-a11-a",
+      "allcall-b",
       "asked5-8-c",
-      "... 135 different files in all"
+      "... 139 different files in all"
      ],
      "codes_seen": 3,
      "enc": {
-      "as": "choice",
-      "at": [
-       "n81",
-       5
+      "as": "shown_by",
+      "of": {
+       "as": "choice",
+       "at": [
+        "n81",
+        5
+       ],
+       "w": 1,
+       "mask": 48,
+       "texts": [
+        "Private Call",
+        "Group Call",
+        "All Call"
+       ],
+       "first": 0,
+       "seen": 3
+      },
+      "rules": [
+       {
+        "own": [
+         "Private Call",
+         "Group Call"
+        ],
+        "where": [
+         {
+          "by": "export column \"Radio ID\"",
+          "at": [
+           "n81",
+           0
+          ],
+          "w": 3,
+          "is": "not",
+          "codes": [
+           16777215
+          ],
+          "texts": {}
+         }
+        ],
+        "pictures": {
+         "names": [
+          "asked4-a11-a-first-003",
+          "asked5-8-a-first-003",
+          "asked5-8-c-first-003"
+         ],
+         "pictures": 10,
+         "samples": 7
+        }
+       },
+       {
+        "own": [
+         "All Call"
+        ],
+        "where": [
+         {
+          "by": "All Call",
+          "is": "beside",
+          "list": "ContactTalkGroups",
+          "type": {
+           "at": [
+            "n81",
+            5
+           ],
+           "w": 1,
+           "mask": 48,
+           "code": 32
+          },
+          "number": {
+           "at": [
+            "n81",
+            0
+           ],
+           "w": 3,
+           "code": 16777215
+          },
+          "own": {
+           "list": "ContactTalkGroups",
+           "by": "export column \"Radio ID\"",
+           "type": {
+            "at": [
+             "n81",
+             5
+            ],
+            "w": 1,
+            "mask": 48,
+            "code": 32
+           },
+           "number": {
+            "at": [
+             "n81",
+             0
+            ],
+            "w": 3,
+            "code": 16777215
+           }
+          },
+          "its_text_says_so": true,
+          "states": [
+           "none",
+           "this line"
+          ]
+         }
+        ],
+        "pictures": {
+         "names": [
+          "allcall-b-first-004",
+          "allcall-i-first-004",
+          "third-random-22-first-082"
+         ],
+         "pictures": 21,
+         "samples": 13
+        }
+       },
+       {
+        "own": [
+         "All Call"
+        ],
+        "where": [
+         {
+          "by": "All Call",
+          "is": "beside",
+          "list": "ContactTalkGroups",
+          "type": {
+           "at": [
+            "n81",
+            5
+           ],
+           "w": 1,
+           "mask": 48,
+           "code": 32
+          },
+          "number": {
+           "at": [
+            "n81",
+            0
+           ],
+           "w": 3,
+           "code": 16777215
+          },
+          "own": {
+           "list": "ContactTalkGroups",
+           "by": "export column \"Radio ID\"",
+           "type": {
+            "at": [
+             "n81",
+             5
+            ],
+            "w": 1,
+            "mask": 48,
+            "code": 32
+           },
+           "number": {
+            "at": [
+             "n81",
+             0
+            ],
+            "w": 3,
+            "code": 16777215
+           }
+          },
+          "its_text_says_so": true,
+          "states": [
+           "another line"
+          ]
+         },
+         {
+          "by": "export column \"Radio ID\"",
+          "at": [
+           "n81",
+           0
+          ],
+          "w": 3,
+          "is": "not",
+          "codes": [
+           16777215
+          ],
+          "texts": {}
+         }
+        ],
+        "shows": "Group Call",
+        "pictures": {
+         "names": [
+          "allcall-j-first-008"
+         ],
+         "pictures": 2,
+         "samples": 1
+        }
+       }
       ],
-      "w": 1,
-      "mask": 48,
-      "texts": [
-       "Private Call",
-       "Group Call",
-       "All Call"
+      "not_seen": [
+       {
+        "own": [
+         "Private Call",
+         "Group Call"
+        ],
+        "where": [
+         {
+          "by": "export column \"Radio ID\"",
+          "at": [
+           "n81",
+           0
+          ],
+          "w": 3,
+          "is": "in",
+          "codes": [
+           16777215
+          ],
+          "texts": {}
+         }
+        ],
+        "why": "no picture shows it"
+       },
+       {
+        "own": [
+         "All Call"
+        ],
+        "where": [
+         {
+          "by": "All Call",
+          "is": "beside",
+          "list": "ContactTalkGroups",
+          "type": {
+           "at": [
+            "n81",
+            5
+           ],
+           "w": 1,
+           "mask": 48,
+           "code": 32
+          },
+          "number": {
+           "at": [
+            "n81",
+            0
+           ],
+           "w": 3,
+           "code": 16777215
+          },
+          "own": {
+           "list": "ContactTalkGroups",
+           "by": "export column \"Radio ID\"",
+           "type": {
+            "at": [
+             "n81",
+             5
+            ],
+            "w": 1,
+            "mask": 48,
+            "code": 32
+           },
+           "number": {
+            "at": [
+             "n81",
+             0
+            ],
+            "w": 3,
+            "code": 16777215
+           }
+          },
+          "its_text_says_so": true,
+          "states": [
+           "several",
+           "another type"
+          ]
+         }
+        ],
+        "why": "no picture shows it"
+       }
       ],
-      "first": 0,
-      "seen": 3
+      "seen": 33,
+      "evidence": [
+       {
+        "own": "`All Call`",
+        "shows": "`Group Call`",
+        "before_any_key": 1,
+        "lines": 1,
+        "example": "allcall-j (line 8)",
+        "never_as_before_ok": false,
+        "fewest": 1,
+        "combinations": 1
+       }
+      ]
      },
-     "sure": "sure",
+     "sure": "likely",
      "overruled": {
       "pair-39-a": [
        "All Call",
@@ -40209,19 +41438,24 @@
        "Group Call"
       ]
      },
-     "judge": "export",
+     "judge": "window",
      "column": 3,
-     "same_words": true
+     "same_words": false,
+     "pictures": [
+      "asked5-8-a-first-003",
+      "allcall-j-first-007",
+      "allcall-j-first-012"
+     ]
     },
     {
      "window": "Contact/Talk Groups",
      "field": "Name",
-     "values_seen": 276,
+     "values_seen": 280,
      "samples": [
       "single-contact-Name-a",
       "single-contact-Name-b",
-      "edit-contact-rename-2",
-      "... 112 different files in all"
+      "allcall-b",
+      "... 116 different files in all"
      ],
      "enc": null,
      "sure": "sure",
@@ -40267,32 +41501,74 @@
         ],
         "where": [
          {
-          "by": "Contact/Talk Groups: Call Type",
+          "by": "All Call",
+          "is": "beside",
+          "list": "ContactTalkGroups",
+          "type": {
+           "at": [
+            "n81",
+            5
+           ],
+           "w": 1,
+           "mask": 48,
+           "code": 32
+          },
+          "number": {
+           "at": [
+            "n81",
+            0
+           ],
+           "w": 3,
+           "code": 16777215
+          },
+          "own": {
+           "list": "ContactTalkGroups",
+           "by": "export column \"Radio ID\"",
+           "type": {
+            "at": [
+             "n81",
+             5
+            ],
+            "w": 1,
+            "mask": 48,
+            "code": 32
+           },
+           "number": {
+            "at": [
+             "n81",
+             0
+            ],
+            "w": 3,
+            "code": 16777215
+           }
+          },
+          "states": [
+           "no All Call",
+           "another line"
+          ]
+         },
+         {
+          "by": "export column \"Radio ID\"",
           "at": [
            "n81",
-           5
+           0
           ],
-          "w": 1,
-          "mask": 48,
-          "is": "in",
+          "w": 3,
+          "is": "not",
           "codes": [
-           0,
-           16
+           16777215
           ],
-          "texts": {
-           "0": "Private Call",
-           "16": "Group Call"
-          }
+          "texts": {}
          }
         ],
         "pictures": {
          "names": [
-          "asked4-a11-a-first-002",
-          "asked5-8-c-first-001",
-          "sweep-contact-private-alert-1-0"
+          "allcall-j-first-008",
+          "asked5-8-b-first-037",
+          "single-contact-Call_Type-a-0"
          ],
-         "pictures": 72,
-         "samples": 19
+         "pictures": 74,
+         "samples": 20
         }
        },
        {
@@ -40301,46 +41577,202 @@
         ],
         "where": [
          {
-          "by": "Contact/Talk Groups: Call Type",
-          "at": [
-           "n81",
-           5
-          ],
-          "w": 1,
-          "mask": 48,
-          "is": "in",
-          "codes": [
-           32
-          ],
-          "texts": {
-           "32": "All Call"
-          }
+          "by": "All Call",
+          "is": "beside",
+          "list": "ContactTalkGroups",
+          "type": {
+           "at": [
+            "n81",
+            5
+           ],
+           "w": 1,
+           "mask": 48,
+           "code": 32
+          },
+          "number": {
+           "at": [
+            "n81",
+            0
+           ],
+           "w": 3,
+           "code": 16777215
+          },
+          "own": {
+           "list": "ContactTalkGroups",
+           "by": "export column \"Radio ID\"",
+           "type": {
+            "at": [
+             "n81",
+             5
+            ],
+            "w": 1,
+            "mask": 48,
+            "code": 32
+           },
+           "number": {
+            "at": [
+             "n81",
+             0
+            ],
+            "w": 3,
+            "code": 16777215
+           }
+          },
+          "states": [
+           "none",
+           "this line"
+          ]
          }
         ],
         "shows": "16777215",
         "pictures": {
          "names": [
+          "allcall-b-first-004",
           "asked4-a11-a-first-001",
-          "asked5-8-b-first-046",
-          "third-random-22-first-082"
+          "late-edited-02-first-005"
          ],
-         "pictures": 30,
-         "samples": 11
+         "pictures": 45,
+         "samples": 18
         }
        }
       ],
-      "not_seen": [],
-      "seen": 102,
+      "not_seen": [
+       {
+        "own": [
+         "*"
+        ],
+        "where": [
+         {
+          "by": "All Call",
+          "is": "beside",
+          "list": "ContactTalkGroups",
+          "type": {
+           "at": [
+            "n81",
+            5
+           ],
+           "w": 1,
+           "mask": 48,
+           "code": 32
+          },
+          "number": {
+           "at": [
+            "n81",
+            0
+           ],
+           "w": 3,
+           "code": 16777215
+          },
+          "own": {
+           "list": "ContactTalkGroups",
+           "by": "export column \"Radio ID\"",
+           "type": {
+            "at": [
+             "n81",
+             5
+            ],
+            "w": 1,
+            "mask": 48,
+            "code": 32
+           },
+           "number": {
+            "at": [
+             "n81",
+             0
+            ],
+            "w": 3,
+            "code": 16777215
+           }
+          },
+          "states": [
+           "several",
+           "another type"
+          ]
+         }
+        ],
+        "why": "no picture shows it"
+       },
+       {
+        "own": [
+         "*"
+        ],
+        "where": [
+         {
+          "by": "All Call",
+          "is": "beside",
+          "list": "ContactTalkGroups",
+          "type": {
+           "at": [
+            "n81",
+            5
+           ],
+           "w": 1,
+           "mask": 48,
+           "code": 32
+          },
+          "number": {
+           "at": [
+            "n81",
+            0
+           ],
+           "w": 3,
+           "code": 16777215
+          },
+          "own": {
+           "list": "ContactTalkGroups",
+           "by": "export column \"Radio ID\"",
+           "type": {
+            "at": [
+             "n81",
+             5
+            ],
+            "w": 1,
+            "mask": 48,
+            "code": 32
+           },
+           "number": {
+            "at": [
+             "n81",
+             0
+            ],
+            "w": 3,
+            "code": 16777215
+           }
+          },
+          "states": [
+           "no All Call",
+           "several",
+           "another type"
+          ]
+         },
+         {
+          "by": "export column \"Radio ID\"",
+          "at": [
+           "n81",
+           0
+          ],
+          "w": 3,
+          "is": "in",
+          "codes": [
+           16777215
+          ],
+          "texts": {}
+         }
+        ],
+        "why": "no picture shows it"
+       }
+      ],
+      "seen": 119,
       "evidence": [
        {
         "own": "any number",
         "shows": "`16777215`",
-        "before_any_key": 26,
-        "lines": 30,
-        "example": "asked4-a11-a (line 6)",
+        "before_any_key": 34,
+        "lines": 38,
+        "example": "allcall-b (line 3)",
         "never_as_before_ok": false,
-        "fewest": 30,
-        "combinations": 1
+        "fewest": 14,
+        "combinations": 2
        }
       ]
      },
@@ -40350,8 +41782,8 @@
      "same_words": false,
      "pictures": [
       "number-contact-TG_DMR_ID-low-0",
-      "asked5-8-c-first-007",
-      "asked5-8-b-first-059"
+      "allcall-j-first-008",
+      "allcall-j-first-011"
      ]
     }
    ],
@@ -40368,21 +41800,21 @@
    },
    "behind_a_gap": {
     "names": [
-     "asked4-a11-a-first-001",
-     "asked4-a15-b-first-012",
+     "allcall-b-first-004",
+     "asked4-a15-a-first-012",
      "asked5-8-c-first-002",
-     "third-edited-02-10",
-     "third-edited-08-9",
-     "third-random-03-65",
+     "third-edited-04-9",
+     "third-random-02-65",
      "third-random-06-65",
-     "third-random-09-65",
-     "third-random-12-65",
-     "third-random-15-66",
+     "third-random-10-65",
+     "third-random-14-65",
      "third-random-18-65",
-     "third-random-21-65"
+     "third-random-22-65",
+     "wanted-08-a-66",
+     "wanted-08-c-66"
     ],
-    "pictures": 185,
-    "samples": 46
+    "pictures": 189,
+    "samples": 48
    }
   },
   "DigitalContactList": {
@@ -40548,7 +41980,7 @@
     }
    },
    "most_records": 500000,
-   "records_seen": 4952556,
+   "records_seen": 4952914,
    "columns": [
     {
      "name": "No.",
@@ -40577,9 +42009,9 @@
        1
       ],
       "decimals": 0,
-      "seen": 56913
+      "seen": 56915
      },
-     "values_seen": 4098697,
+     "values_seen": 4098927,
      "sure": "sure"
     },
     {
@@ -40599,7 +42031,7 @@
       "node": "n85",
       "k": 0
      },
-     "values_seen": 2959945,
+     "values_seen": 2960271,
      "sure": "sure"
     },
     {
@@ -40609,7 +42041,7 @@
       "node": "n85",
       "k": 1
      },
-     "values_seen": 2823362,
+     "values_seen": 2823688,
      "sure": "sure"
     },
     {
@@ -40619,7 +42051,7 @@
       "node": "n85",
       "k": 3
      },
-     "values_seen": 2838768,
+     "values_seen": 2839094,
      "sure": "sure"
     },
     {
@@ -40629,7 +42061,7 @@
       "node": "n85",
       "k": 4
      },
-     "values_seen": 2855380,
+     "values_seen": 2855706,
      "sure": "sure"
     },
     {
@@ -40639,7 +42071,7 @@
       "node": "n85",
       "k": 5
      },
-     "values_seen": 2838789,
+     "values_seen": 2839115,
      "sure": "sure"
     },
     {
@@ -40750,15 +42182,65 @@
         "own": [
          "None"
         ],
-        "where": [],
+        "where": [
+         {
+          "by": "All Call",
+          "is": "beside",
+          "list": "ContactTalkGroups",
+          "type": {
+           "at": [
+            "n81",
+            5
+           ],
+           "w": 1,
+           "mask": 48,
+           "code": 32
+          },
+          "number": {
+           "at": [
+            "n81",
+            0
+           ],
+           "w": 3,
+           "code": 16777215
+          },
+          "own": {
+           "list": "DigitalContactList",
+           "by": "export column \"Radio ID\"",
+           "type": {
+            "at": [
+             "n84",
+             5
+            ],
+            "w": 1,
+            "mask": 48,
+            "code": 32
+           },
+           "number": {
+            "at": [
+             "n84",
+             0
+            ],
+            "w": 3,
+            "code": 16777215
+           }
+          },
+          "states": [
+           "no All Call",
+           "none",
+           "this line",
+           "another line"
+          ]
+         }
+        ],
         "pictures": {
          "names": [
-          "asked4-a11-c-first-001",
-          "asked5-8-b-first-002",
-          "number-digital-TG_DMR_ID-high-0"
+          "allcall-b-first-001",
+          "asked4-a12-c-first-001",
+          "asked5-9-c-first-001"
          ],
-         "pictures": 117,
-         "samples": 21
+         "pictures": 133,
+         "samples": 26
         }
        },
        {
@@ -40783,17 +42265,66 @@
            "16": "Group Call",
            "32": "All Call"
           }
+         },
+         {
+          "by": "All Call",
+          "is": "beside",
+          "list": "ContactTalkGroups",
+          "type": {
+           "at": [
+            "n81",
+            5
+           ],
+           "w": 1,
+           "mask": 48,
+           "code": 32
+          },
+          "number": {
+           "at": [
+            "n81",
+            0
+           ],
+           "w": 3,
+           "code": 16777215
+          },
+          "own": {
+           "list": "DigitalContactList",
+           "by": "export column \"Radio ID\"",
+           "type": {
+            "at": [
+             "n84",
+             5
+            ],
+            "w": 1,
+            "mask": 48,
+            "code": 32
+           },
+           "number": {
+            "at": [
+             "n84",
+             0
+            ],
+            "w": 3,
+            "code": 16777215
+           }
+          },
+          "states": [
+           "no All Call",
+           "none",
+           "this line",
+           "another line"
+          ]
          }
         ],
         "shows": "Online Alert",
         "pictures": {
          "names": [
-          "asked4-a11-d-first-001",
-          "asked5-8-a-first-032",
-          "asked5-8-b-first-006"
+          "allcall-e-first-001",
+          "allcall-j-first-001",
+          "asked4-a11-d-first-001"
          ],
-         "pictures": 16,
-         "samples": 3
+         "pictures": 22,
+         "samples": 5
         }
        },
        {
@@ -40852,21 +42383,128 @@
            "16": "Group Call",
            "32": "All Call"
           }
+         },
+         {
+          "by": "All Call",
+          "is": "beside",
+          "list": "ContactTalkGroups",
+          "type": {
+           "at": [
+            "n81",
+            5
+           ],
+           "w": 1,
+           "mask": 48,
+           "code": 32
+          },
+          "number": {
+           "at": [
+            "n81",
+            0
+           ],
+           "w": 3,
+           "code": 16777215
+          },
+          "own": {
+           "list": "DigitalContactList",
+           "by": "export column \"Radio ID\"",
+           "type": {
+            "at": [
+             "n84",
+             5
+            ],
+            "w": 1,
+            "mask": 48,
+            "code": 32
+           },
+           "number": {
+            "at": [
+             "n84",
+             0
+            ],
+            "w": 3,
+            "code": 16777215
+           }
+          },
+          "states": [
+           "no All Call",
+           "none",
+           "this line",
+           "another line"
+          ]
          }
         ],
         "shows": "None",
         "pictures": {
          "names": [
-          "asked4-a11-d-first-003",
-          "long-070013-edited-after-line-2",
-          "random-17-71"
+          "allcall-a-first-001",
+          "asked5-8-c-first-009",
+          "random-05-69"
          ],
-         "pictures": 34,
-         "samples": 18
+         "pictures": 49,
+         "samples": 25
         }
        }
       ],
       "not_seen": [
+       {
+        "own": [
+         "None",
+         "Ring",
+         "Online Alert"
+        ],
+        "where": [
+         {
+          "by": "All Call",
+          "is": "beside",
+          "list": "ContactTalkGroups",
+          "type": {
+           "at": [
+            "n81",
+            5
+           ],
+           "w": 1,
+           "mask": 48,
+           "code": 32
+          },
+          "number": {
+           "at": [
+            "n81",
+            0
+           ],
+           "w": 3,
+           "code": 16777215
+          },
+          "own": {
+           "list": "DigitalContactList",
+           "by": "export column \"Radio ID\"",
+           "type": {
+            "at": [
+             "n84",
+             5
+            ],
+            "w": 1,
+            "mask": 48,
+            "code": 32
+           },
+           "number": {
+            "at": [
+             "n84",
+             0
+            ],
+            "w": 3,
+            "code": 16777215
+           }
+          },
+          "states": [
+           "none there, one here",
+           "several",
+           "another type"
+          ]
+         }
+        ],
+        "why": "no picture shows it"
+       },
        {
         "own": [
          "Online Reminder"
@@ -40894,27 +42532,27 @@
         "why": "no picture shows it"
        }
       ],
-      "seen": 187,
+      "seen": 223,
       "evidence": [
        {
         "own": "`Online Alert`",
         "shows": "`None`",
-        "before_any_key": 26,
-        "lines": 34,
+        "before_any_key": 33,
+        "lines": 42,
         "example": "asked4-a11-d (line 6)",
         "never_as_before_ok": true,
-        "fewest": 13,
-        "combinations": 2
+        "fewest": 3,
+        "combinations": 3
        },
        {
         "own": "`Ring`",
         "shows": "`Online Alert`",
-        "before_any_key": 16,
-        "lines": 16,
+        "before_any_key": 19,
+        "lines": 19,
         "example": "asked4-a11-d (line 1)",
         "never_as_before_ok": false,
-        "fewest": 8,
-        "combinations": 2
+        "fewest": 2,
+        "combinations": 3
        }
       ]
      },
@@ -40928,14 +42566,6 @@
      "judge": "window",
      "column": 9,
      "same_words": false,
-     "set_aside": [
-      {
-       "picture": "edited-02-0",
-       "line": 3,
-       "shows": "`None`",
-       "file": "`Online Alert`"
-      }
-     ],
      "pictures": [
       "rehearsal3-random-01-first-089",
       "asked5-8-b-first-021",
@@ -40948,9 +42578,9 @@
      "values_seen": 3,
      "samples": [
       "single-digital-Call_Type-a",
+      "allcall-a",
       "edited-06",
-      "edited-10",
-      "... 134 different files in all"
+      "... 140 different files in all"
      ],
      "codes_seen": 3,
      "enc": {
@@ -40975,23 +42605,256 @@
        {
         "own": [
          "Private Call",
-         "Group Call",
-         "All Call"
+         "Group Call"
         ],
-        "where": [],
+        "where": [
+         {
+          "by": "export column \"Radio ID\"",
+          "at": [
+           "n84",
+           0
+          ],
+          "w": 3,
+          "is": "not",
+          "codes": [
+           16777215
+          ],
+          "texts": {}
+         }
+        ],
         "pictures": {
          "names": [
           "asked4-a11-c-first-001",
-          "asked5-8-b-first-001",
-          "random-16-70"
+          "asked4-a12-e-first-002",
+          "asked5-9-c-first-005"
          ],
-         "pictures": 169,
-         "samples": 26
+         "pictures": 113,
+         "samples": 19
+        }
+       },
+       {
+        "own": [
+         "All Call"
+        ],
+        "where": [
+         {
+          "by": "All Call",
+          "is": "beside",
+          "list": "ContactTalkGroups",
+          "type": {
+           "at": [
+            "n81",
+            5
+           ],
+           "w": 1,
+           "mask": 48,
+           "code": 32
+          },
+          "number": {
+           "at": [
+            "n81",
+            0
+           ],
+           "w": 3,
+           "code": 16777215
+          },
+          "own": {
+           "list": "DigitalContactList",
+           "by": "export column \"Radio ID\"",
+           "type": {
+            "at": [
+             "n84",
+             5
+            ],
+            "w": 1,
+            "mask": 48,
+            "code": 32
+           },
+           "number": {
+            "at": [
+             "n84",
+             0
+            ],
+            "w": 3,
+            "code": 16777215
+           }
+          },
+          "its_text_says_so": true,
+          "states": [
+           "none",
+           "this line"
+          ]
+         }
+        ],
+        "pictures": {
+         "names": [
+          "allcall-a-first-001",
+          "asked4-a11-c-first-002",
+          "asked5-9-a-first-001"
+         ],
+         "pictures": 74,
+         "samples": 29
+        }
+       },
+       {
+        "own": [
+         "All Call"
+        ],
+        "where": [
+         {
+          "by": "All Call",
+          "is": "beside",
+          "list": "ContactTalkGroups",
+          "type": {
+           "at": [
+            "n81",
+            5
+           ],
+           "w": 1,
+           "mask": 48,
+           "code": 32
+          },
+          "number": {
+           "at": [
+            "n81",
+            0
+           ],
+           "w": 3,
+           "code": 16777215
+          },
+          "own": {
+           "list": "DigitalContactList",
+           "by": "export column \"Radio ID\"",
+           "type": {
+            "at": [
+             "n84",
+             5
+            ],
+            "w": 1,
+            "mask": 48,
+            "code": 32
+           },
+           "number": {
+            "at": [
+             "n84",
+             0
+            ],
+            "w": 3,
+            "code": 16777215
+           }
+          },
+          "its_text_says_so": true,
+          "states": [
+           "another line"
+          ]
+         }
+        ],
+        "shows": "Group Call",
+        "pictures": {
+         "names": [
+          "allcall-g-first-001",
+          "allcall-i-first-001",
+          "allcall-j-first-001"
+         ],
+         "pictures": 19,
+         "samples": 5
         }
        }
       ],
-      "not_seen": [],
-      "seen": 170
+      "not_seen": [
+       {
+        "own": [
+         "Private Call",
+         "Group Call"
+        ],
+        "where": [
+         {
+          "by": "export column \"Radio ID\"",
+          "at": [
+           "n84",
+           0
+          ],
+          "w": 3,
+          "is": "in",
+          "codes": [
+           16777215
+          ],
+          "texts": {}
+         }
+        ],
+        "why": "no picture shows it"
+       },
+       {
+        "own": [
+         "All Call"
+        ],
+        "where": [
+         {
+          "by": "All Call",
+          "is": "beside",
+          "list": "ContactTalkGroups",
+          "type": {
+           "at": [
+            "n81",
+            5
+           ],
+           "w": 1,
+           "mask": 48,
+           "code": 32
+          },
+          "number": {
+           "at": [
+            "n81",
+            0
+           ],
+           "w": 3,
+           "code": 16777215
+          },
+          "own": {
+           "list": "DigitalContactList",
+           "by": "export column \"Radio ID\"",
+           "type": {
+            "at": [
+             "n84",
+             5
+            ],
+            "w": 1,
+            "mask": 48,
+            "code": 32
+           },
+           "number": {
+            "at": [
+             "n84",
+             0
+            ],
+            "w": 3,
+            "code": 16777215
+           }
+          },
+          "its_text_says_so": true,
+          "states": [
+           "none there, one here",
+           "several",
+           "another type"
+          ]
+         }
+        ],
+        "why": "no picture shows it"
+       }
+      ],
+      "seen": 206,
+      "evidence": [
+       {
+        "own": "`All Call`",
+        "shows": "`Group Call`",
+        "before_any_key": 9,
+        "lines": 10,
+        "example": "allcall-g (line 3)",
+        "never_as_before_ok": true,
+        "fewest": 5,
+        "combinations": 2
+       }
+      ]
      },
      "sure": "sure",
      "overruled": {
@@ -41140,32 +43003,24 @@
        "Group Call"
       ]
      },
-     "judge": "export",
+     "judge": "window",
      "column": 8,
-     "same_words": true,
-     "set_aside": [
-      {
-       "picture": "edited-02-0",
-       "line": 3,
-       "shows": "`Group Call`",
-       "file": "`All Call`"
-      }
-     ],
+     "same_words": false,
      "pictures": [
       "single-digital-TG_DMR_ID-a-0",
-      "asked5-9-d-first-003",
-      "asked5-9-d-first-004"
+      "allcall-j-first-003",
+      "allcall-j-first-016"
      ]
     },
     {
      "window": "Digital Contact List 1",
      "field": "City",
-     "values_seen": 272,
+     "values_seen": 279,
      "samples": [
       "single-digital-City-a",
       "single-digital-City-b",
-      "asked4-a12-b",
-      "... 109 different files in all"
+      "allcall-a",
+      "... 116 different files in all"
      ],
      "enc": null,
      "sure": "sure",
@@ -41176,12 +43031,12 @@
     {
      "window": "Digital Contact List 1",
      "field": "Country",
-     "values_seen": 267,
+     "values_seen": 274,
      "samples": [
       "single-digital-Country-a",
       "single-digital-Country-b",
-      "edited-02",
-      "... 108 different files in all"
+      "allcall-a",
+      "... 115 different files in all"
      ],
      "enc": null,
      "sure": "sure",
@@ -41192,12 +43047,12 @@
     {
      "window": "Digital Contact List 1",
      "field": "Name",
-     "values_seen": 270,
+     "values_seen": 277,
      "samples": [
       "single-digital-Name-a",
       "single-digital-Name-b",
-      "asked4-a12-b",
-      "... 109 different files in all"
+      "allcall-a",
+      "... 116 different files in all"
      ],
      "enc": null,
      "sure": "sure",
@@ -41208,12 +43063,12 @@
     {
      "window": "Digital Contact List 1",
      "field": "Remarks",
-     "values_seen": 272,
+     "values_seen": 279,
      "samples": [
       "single-digital-Remarks-a",
       "single-digital-Remarks-b",
-      "edited-02",
-      "... 108 different files in all"
+      "allcall-a",
+      "... 115 different files in all"
      ],
      "enc": null,
      "sure": "sure",
@@ -41224,12 +43079,12 @@
     {
      "window": "Digital Contact List 1",
      "field": "Repeater Number",
-     "values_seen": 239,
+     "values_seen": 246,
      "samples": [
       "single-digital-Repeater_Number-a",
       "single-digital-Repeater_Number-b",
-      "edited-02",
-      "... 100 different files in all"
+      "allcall-a",
+      "... 107 different files in all"
      ],
      "enc": null,
      "sure": "sure",
@@ -41240,12 +43095,12 @@
     {
      "window": "Digital Contact List 1",
      "field": "State/Prov",
-     "values_seen": 268,
+     "values_seen": 275,
      "samples": [
       "single-digital-State_Prov-a",
       "single-digital-State_Prov-b",
-      "edited-02",
-      "... 108 different files in all"
+      "allcall-a",
+      "... 115 different files in all"
      ],
      "enc": null,
      "sure": "sure",
@@ -41291,32 +43146,62 @@
         ],
         "where": [
          {
-          "by": "Digital Contact List 1: Call Type",
-          "at": [
-           "n84",
-           5
-          ],
-          "w": 1,
-          "mask": 48,
-          "is": "in",
-          "codes": [
-           0,
-           16
-          ],
-          "texts": {
-           "0": "Private Call",
-           "16": "Group Call"
-          }
+          "by": "All Call",
+          "is": "beside",
+          "list": "ContactTalkGroups",
+          "type": {
+           "at": [
+            "n81",
+            5
+           ],
+           "w": 1,
+           "mask": 48,
+           "code": 32
+          },
+          "number": {
+           "at": [
+            "n81",
+            0
+           ],
+           "w": 3,
+           "code": 16777215
+          },
+          "own": {
+           "list": "DigitalContactList",
+           "by": "export column \"Radio ID\"",
+           "type": {
+            "at": [
+             "n84",
+             5
+            ],
+            "w": 1,
+            "mask": 48,
+            "code": 32
+           },
+           "number": {
+            "at": [
+             "n84",
+             0
+            ],
+            "w": 3,
+            "code": 16777215
+           }
+          },
+          "states": [
+           "none",
+           "this line"
+          ]
          }
         ],
+        "shows": "16777215",
         "pictures": {
          "names": [
-          "asked4-a11-c-first-001",
-          "asked4-a12-e-first-002",
-          "asked5-9-c-first-005"
+          "allcall-a-first-001",
+          "asked4-a11-c-first-002",
+          "asked5-9-a-first-001"
          ],
-         "pictures": 113,
-         "samples": 19
+         "pictures": 74,
+         "samples": 29
         }
        },
        {
@@ -41325,46 +43210,302 @@
         ],
         "where": [
          {
-          "by": "Digital Contact List 1: Call Type",
+          "by": "All Call",
+          "is": "beside",
+          "list": "ContactTalkGroups",
+          "type": {
+           "at": [
+            "n81",
+            5
+           ],
+           "w": 1,
+           "mask": 48,
+           "code": 32
+          },
+          "number": {
+           "at": [
+            "n81",
+            0
+           ],
+           "w": 3,
+           "code": 16777215
+          },
+          "own": {
+           "list": "DigitalContactList",
+           "by": "export column \"Radio ID\"",
+           "type": {
+            "at": [
+             "n84",
+             5
+            ],
+            "w": 1,
+            "mask": 48,
+            "code": 32
+           },
+           "number": {
+            "at": [
+             "n84",
+             0
+            ],
+            "w": 3,
+            "code": 16777215
+           }
+          },
+          "states": [
+           "no All Call",
+           "another line"
+          ]
+         },
+         {
+          "by": "export column \"Radio ID\"",
           "at": [
            "n84",
-           5
+           0
           ],
-          "w": 1,
-          "mask": 48,
-          "is": "in",
+          "w": 3,
+          "is": "not",
           "codes": [
-           32
+           16777215
           ],
-          "texts": {
-           "32": "All Call"
-          }
+          "texts": {}
          }
         ],
-        "shows": "16777215",
         "pictures": {
          "names": [
-          "asked4-a11-c-first-002",
-          "asked4-a12-e-first-001",
-          "asked5-9-d-first-001"
+          "allcall-i-first-001",
+          "asked4-a12-d-first-002",
+          "asked5-9-c-first-005"
          ],
-         "pictures": 56,
-         "samples": 20
+         "pictures": 123,
+         "samples": 21
+        }
+       },
+       {
+        "own": [
+         "*"
+        ],
+        "where": [
+         {
+          "by": "All Call",
+          "is": "beside",
+          "list": "ContactTalkGroups",
+          "type": {
+           "at": [
+            "n81",
+            5
+           ],
+           "w": 1,
+           "mask": 48,
+           "code": 32
+          },
+          "number": {
+           "at": [
+            "n81",
+            0
+           ],
+           "w": 3,
+           "code": 16777215
+          },
+          "own": {
+           "list": "DigitalContactList",
+           "by": "export column \"Radio ID\"",
+           "type": {
+            "at": [
+             "n84",
+             5
+            ],
+            "w": 1,
+            "mask": 48,
+            "code": 32
+           },
+           "number": {
+            "at": [
+             "n84",
+             0
+            ],
+            "w": 3,
+            "code": 16777215
+           }
+          },
+          "states": [
+           "another line"
+          ]
+         },
+         {
+          "by": "export column \"Radio ID\"",
+          "at": [
+           "n84",
+           0
+          ],
+          "w": 3,
+          "is": "in",
+          "codes": [
+           16777215
+          ],
+          "texts": {}
+         }
+        ],
+        "shows": "",
+        "pictures": {
+         "names": [
+          "allcall-g-first-001",
+          "allcall-i-first-003",
+          "allcall-j-first-006"
+         ],
+         "pictures": 9,
+         "samples": 5
         }
        }
       ],
-      "not_seen": [],
-      "seen": 170,
+      "not_seen": [
+       {
+        "own": [
+         "*"
+        ],
+        "where": [
+         {
+          "by": "All Call",
+          "is": "beside",
+          "list": "ContactTalkGroups",
+          "type": {
+           "at": [
+            "n81",
+            5
+           ],
+           "w": 1,
+           "mask": 48,
+           "code": 32
+          },
+          "number": {
+           "at": [
+            "n81",
+            0
+           ],
+           "w": 3,
+           "code": 16777215
+          },
+          "own": {
+           "list": "DigitalContactList",
+           "by": "export column \"Radio ID\"",
+           "type": {
+            "at": [
+             "n84",
+             5
+            ],
+            "w": 1,
+            "mask": 48,
+            "code": 32
+           },
+           "number": {
+            "at": [
+             "n84",
+             0
+            ],
+            "w": 3,
+            "code": 16777215
+           }
+          },
+          "states": [
+           "none there, one here",
+           "several",
+           "another type"
+          ]
+         }
+        ],
+        "why": "no picture shows it"
+       },
+       {
+        "own": [
+         "*"
+        ],
+        "where": [
+         {
+          "by": "All Call",
+          "is": "beside",
+          "list": "ContactTalkGroups",
+          "type": {
+           "at": [
+            "n81",
+            5
+           ],
+           "w": 1,
+           "mask": 48,
+           "code": 32
+          },
+          "number": {
+           "at": [
+            "n81",
+            0
+           ],
+           "w": 3,
+           "code": 16777215
+          },
+          "own": {
+           "list": "DigitalContactList",
+           "by": "export column \"Radio ID\"",
+           "type": {
+            "at": [
+             "n84",
+             5
+            ],
+            "w": 1,
+            "mask": 48,
+            "code": 32
+           },
+           "number": {
+            "at": [
+             "n84",
+             0
+            ],
+            "w": 3,
+            "code": 16777215
+           }
+          },
+          "states": [
+           "no All Call",
+           "none there, one here",
+           "several",
+           "another type"
+          ]
+         },
+         {
+          "by": "export column \"Radio ID\"",
+          "at": [
+           "n84",
+           0
+          ],
+          "w": 3,
+          "is": "in",
+          "codes": [
+           16777215
+          ],
+          "texts": {}
+         }
+        ],
+        "why": "no picture shows it"
+       }
+      ],
+      "seen": 206,
       "evidence": [
        {
         "own": "any number",
-        "shows": "`16777215`",
-        "before_any_key": 49,
-        "lines": 56,
-        "example": "asked4-a11-d (line 2)",
+        "shows": "an empty box",
+        "before_any_key": 4,
+        "lines": 5,
+        "example": "allcall-g (line 3)",
         "never_as_before_ok": false,
-        "fewest": 20,
-        "combinations": 2
+        "fewest": 5,
+        "combinations": 1
+       },
+       {
+        "own": "any number",
+        "shows": "`16777215`",
+        "before_any_key": 58,
+        "lines": 65,
+        "example": "allcall-a (line 3)",
+        "never_as_before_ok": false,
+        "fewest": 3,
+        "combinations": 4
        }
       ]
      },
@@ -41372,18 +43513,10 @@
      "judge": "window",
      "column": 1,
      "same_words": false,
-     "set_aside": [
-      {
-       "picture": "edited-02-0",
-       "line": 3,
-       "shows": "an empty box",
-       "file": "any number"
-      }
-     ],
      "pictures": [
-      "single-digital-TG_DMR_ID-a-0",
-      "asked5-9-c-first-008",
-      "asked5-8-a-first-034"
+      "edited-02-0",
+      "allcall-j-first-002",
+      "allcall-j-first-017"
      ]
     }
    ],
@@ -41405,21 +43538,21 @@
    },
    "behind_a_gap": {
     "names": [
+     "allcall-a-first-001",
      "asked4-a11-c-first-001",
      "asked4-a12-e-first-001",
      "asked5-9-b-first-002",
-     "rehearsal3-long-02-after-line-10173",
-     "third-edited-05-12",
-     "third-long-03-after-line-15823",
-     "third-random-04-71",
-     "third-random-09-71",
-     "third-random-14-71",
-     "third-random-19-71",
-     "third-random-24-71",
-     "wanted-08-b-73"
+     "long-070013-edited-after-line-2",
+     "third-edited-04-11",
+     "third-long-01-after-line-12928",
+     "third-random-03-71",
+     "third-random-08-71",
+     "third-random-13-71",
+     "third-random-18-71",
+     "third-random-23-71"
     ],
-    "pictures": 254,
-    "samples": 62
+    "pictures": 264,
+    "samples": 68
    }
   },
   "Friend List": {
@@ -41451,7 +43584,14 @@
       "first": 0,
       "words": {},
       "missing": null,
-      "seen": 271
+      "seen": 271,
+      "only_for": {
+       "column": 8,
+       "name": "Call Type",
+       "texts": [
+        "Private Call"
+       ]
+      }
      },
      "sure": "sure",
      "judge": "window"
@@ -41465,7 +43605,7 @@
     "first": 0
    },
    "most_records": 100,
-   "records_seen": 11951,
+   "records_seen": 11977,
    "columns": [
     {
      "name": "No.",
@@ -41537,7 +43677,7 @@
     "first": 0
    },
    "most_records": 101,
-   "records_seen": 18912,
+   "records_seen": 18986,
    "columns": [
     {
      "name": "No.",
@@ -41691,7 +43831,7 @@
     "first": 0
    },
    "most_records": 250,
-   "records_seen": 11176,
+   "records_seen": 11189,
    "columns": [
     {
      "name": "No.",
@@ -41938,7 +44078,7 @@
     "first": 0
    },
    "most_records": 7,
-   "records_seen": 9120,
+   "records_seen": 9121,
    "columns": [
     {
      "name": "No.",
@@ -42030,18 +44170,18 @@
      "edited-01-8",
      "edited-07-3",
      "fresh-edited-06-11",
-     "rehearsal3-random-02-14",
-     "third-edited-08-1",
-     "third-random-01-15",
-     "third-random-05-14",
-     "third-random-09-16",
-     "third-random-13-15",
-     "third-random-17-15",
-     "third-random-21-14",
-     "tick-01-b-14"
+     "rehearsal3-random-01-14",
+     "third-edited-07-4",
+     "third-edited-12-2",
+     "third-random-04-14",
+     "third-random-08-14",
+     "third-random-12-14",
+     "third-random-16-14",
+     "third-random-20-14",
+     "third-random-24-15"
     ],
-    "pictures": 152,
-    "samples": 56
+    "pictures": 153,
+    "samples": 57
    }
   },
   "2Tone decode": {
@@ -42182,7 +44322,7 @@
     "first": 0
    },
    "most_records": 250,
-   "records_seen": 15010,
+   "records_seen": 15044,
    "columns": [
     {
      "name": "No.",
@@ -42496,7 +44636,7 @@
     "first": 0
    },
    "most_records": 64,
-   "records_seen": 11665,
+   "records_seen": 11678,
    "columns": [
     {
      "name": "No.",
@@ -42590,7 +44730,7 @@
     "first": 0
    },
    "most_records": 101,
-   "records_seen": 18031,
+   "records_seen": 18057,
    "behind": {
     "node": "n125",
     "bytes": 16,
@@ -42797,15 +44937,15 @@
      "asked5-10-1b-first-002",
      "edited-12-5",
      "fresh-edited-10-5",
+     "late-edited-02-first-022",
      "third-edited-01-first-054",
      "third-edited-03-first-046",
      "third-edited-06-first-047",
      "third-edited-09-first-052",
-     "tick-01-b-54",
-     "wanted-08-a-53"
+     "tick-01-b-54"
     ],
-    "pictures": 47,
-    "samples": 19
+    "pictures": 48,
+    "samples": 20
    }
   }
  },
@@ -48525,8 +50665,8 @@
    ],
    "bytes": 1,
    "values": {
-    "1": 4442,
-    "0": 149
+    "1": 4452,
+    "0": 150
    },
    "samples": [
     "asked4-a14-l",
@@ -49830,7 +51970,7 @@
   ],
   [
    "APRS: Report Channel 1",
-   "if it names 0, which is no line at all or a line that doesn't exist behind the last one or a line that exists but isn't offered behind the last one, in list Channel: no picture shows the box then"
+   "if it names a line that doesn't exist behind the last one or a line that exists but isn't offered behind the last one, in list Channel: no picture shows the box then"
   ],
   [
    "APRS: Report Channel 1",
@@ -49838,7 +51978,7 @@
   ],
   [
    "APRS: Report Channel 2",
-   "if it names 0, which is no line at all or a line that doesn't exist behind the last one, in list Channel: no picture shows the box then"
+   "if it names a line that doesn't exist behind the last one, in list Channel: no picture shows the box then"
   ],
   [
    "APRS: Report Channel 2",
@@ -49846,7 +51986,7 @@
   ],
   [
    "APRS: Report Channel 3",
-   "if it names 0, which is no line at all or a line that doesn't exist behind the last one or a line that exists but isn't offered behind the last one, in list Channel: no picture shows the box then"
+   "if it names a line that doesn't exist behind the last one or a line that exists but isn't offered behind the last one, in list Channel: no picture shows the box then"
   ],
   [
    "APRS: Report Channel 3",
@@ -49854,7 +51994,7 @@
   ],
   [
    "APRS: Report Channel 4",
-   "if it names 0, which is no line at all or a line that doesn't exist behind the last one or a line that exists but isn't offered behind the last one, in list Channel: no picture shows the box then"
+   "if it names a line that doesn't exist behind the last one or a line that exists but isn't offered behind the last one, in list Channel: no picture shows the box then"
   ],
   [
    "APRS: Report Channel 4",
@@ -49862,7 +52002,7 @@
   ],
   [
    "APRS: Report Channel 5",
-   "if it names 0, which is no line at all or a line that doesn't exist behind the last one or a line that exists but isn't offered behind the last one, in list Channel: no picture shows the box then"
+   "if it names a line that doesn't exist behind the last one or a line that exists but isn't offered behind the last one, in list Channel: no picture shows the box then"
   ],
   [
    "APRS: Report Channel 5",
@@ -49870,7 +52010,7 @@
   ],
   [
    "APRS: Report Channel 6",
-   "if it names 0, which is no line at all or a line that doesn't exist behind the last one or a line that exists but isn't offered behind the last one, in list Channel: no picture shows the box then"
+   "if it names a line that doesn't exist behind the last one or a line that exists but isn't offered behind the last one, in list Channel: no picture shows the box then"
   ],
   [
    "APRS: Report Channel 6",
@@ -49878,7 +52018,7 @@
   ],
   [
    "APRS: Report Channel 7",
-   "if it names 0, which is no line at all or a line that doesn't exist behind the last one or a line that exists but isn't offered behind the last one, in list Channel: no picture shows the box then"
+   "if it names a line that doesn't exist behind the last one or a line that exists but isn't offered behind the last one, in list Channel: no picture shows the box then"
   ],
   [
    "APRS: Report Channel 7",
@@ -49886,7 +52026,7 @@
   ],
   [
    "APRS: Report Channel 8",
-   "if it names 0, which is no line at all or a line that doesn't exist behind the last one or a line that exists but isn't offered behind the last one, in list Channel: no picture shows the box then"
+   "if it names a line that doesn't exist behind the last one or a line that exists but isn't offered behind the last one, in list Channel: no picture shows the box then"
   ],
   [
    "APRS: Report Channel 8",
@@ -50842,27 +52982,27 @@
   ],
   [
    "Hot Key: Digi Call Type",
-   "if it has `Off` and Hot Key: Call Object in n56 + 4, 2 bytes names a line that is missing in front of the first one or a line that is missing behind the last one or a line, while the whole list is empty, in list ContactTalkGroups, with 2 (Digital) in n56 + 3: no picture shows it"
+   "if it has `Off` and Hot Key: Call Object in n56 + 4, 2 bytes names a line that is there with `All Call` in \"Call Type\", while another contact of this list has the number 16777215 or a line that is missing in front of the first one or a line that is missing behind the last one or a line, while the whole list is empty, in list ContactTalkGroups, with 2 (Digital) in n56 + 3: no picture shows it"
   ],
   [
    "Hot Key: Digi Call Type",
-   "if it has `Group Call` and Hot Key: Call Object in n56 + 4, 2 bytes names a line that is there with `All Call` in \"Call Type\" or a line, while the whole list is empty, in list ContactTalkGroups, or Hot Key: Call Type in n56 + 3 isn't 2 (Digital), so that the place holds something else: no picture shows it"
+   "if it has `Group Call` and Hot Key: Call Object in n56 + 4, 2 bytes names a line that is there with `All Call` in \"Call Type\" or a line that is there with `All Call` in \"Call Type\", while another contact of this list has the number 16777215 or a line, while the whole list is empty, in list ContactTalkGroups, or Hot Key: Call Type in n56 + 3 isn't 2 (Digital), so that the place holds something else: no picture shows it"
   ],
   [
    "Hot Key: Digi Call Type",
-   "if it has `Person Call` and Hot Key: Call Object in n56 + 4, 2 bytes names a line that is there with `All Call` in \"Call Type\" or a line that is missing behind the last one or a line, while the whole list is empty, in list ContactTalkGroups, or Hot Key: Call Type in n56 + 3 isn't 2 (Digital), so that the place holds something else: no picture shows it"
+   "if it has `Person Call` and Hot Key: Call Object in n56 + 4, 2 bytes names a line that is there with `All Call` in \"Call Type\" or a line that is there with `All Call` in \"Call Type\", while another contact of this list has the number 16777215 or a line that is missing behind the last one or a line, while the whole list is empty, in list ContactTalkGroups, or Hot Key: Call Type in n56 + 3 isn't 2 (Digital), so that the place holds something else: no picture shows it"
   ],
   [
    "Hot Key: Digi Call Type",
-   "if it has `All Call` and Hot Key: Call Object in n56 + 4, 2 bytes names a line that is there with `Private Call` in \"Call Type\" or a line that is missing in front of the first one or a line that is missing behind the last one or a line, while the whole list is empty, in list ContactTalkGroups, or Hot Key: Call Type in n56 + 3 isn't 2 (Digital), so that the place holds something else: no picture shows it"
+   "if it has `All Call` and Hot Key: Call Object in n56 + 4, 2 bytes names a line that is there with `Private Call` in \"Call Type\" or a line that is there with `All Call` in \"Call Type\", while another contact of this list has the number 16777215 or a line that is missing in front of the first one or a line that is missing behind the last one or a line, while the whole list is empty, in list ContactTalkGroups, or Hot Key: Call Type in n56 + 3 isn't 2 (Digital), so that the place holds something else: no picture shows it"
   ],
   [
    "Hot Key: Digi Call Type",
-   "if it has `Hot Text` or `Call Tip` and Hot Key: Call Object in n56 + 4, 2 bytes names a line that is missing in front of the first one or a line that is missing behind the last one or a line, while the whole list is empty, in list ContactTalkGroups, or Hot Key: Call Type in n56 + 3 isn't 2 (Digital), so that the place holds something else: no picture shows it"
+   "if it has `Hot Text` or `Call Tip` and Hot Key: Call Object in n56 + 4, 2 bytes names a line that is there with `All Call` in \"Call Type\", while another contact of this list has the number 16777215 or a line that is missing in front of the first one or a line that is missing behind the last one or a line, while the whole list is empty, in list ContactTalkGroups, or Hot Key: Call Type in n56 + 3 isn't 2 (Digital), so that the place holds something else: no picture shows it"
   ],
   [
    "Hot Key: Digi Call Type",
-   "if it has `State Information` and Hot Key: Call Object in n56 + 4, 2 bytes names a line that is missing behind the last one or a line, while the whole list is empty, in list ContactTalkGroups, or Hot Key: Call Type in n56 + 3 isn't 2 (Digital), so that the place holds something else: no picture shows it"
+   "if it has `State Information` and Hot Key: Call Object in n56 + 4, 2 bytes names a line that is there with `All Call` in \"Call Type\", while another contact of this list has the number 16777215 or a line that is missing behind the last one or a line, while the whole list is empty, in list ContactTalkGroups, or Hot Key: Call Type in n56 + 3 isn't 2 (Digital), so that the place holds something else: no picture shows it"
   ],
   [
    "Hot Key: Digi Call Type",
@@ -51370,7 +53510,7 @@
   ],
   [
    "Zone: B Channel",
-   "if it names a line that is there but is no member, in list Channel, and the file has another number than 0: no picture shows the box then"
+   "if it names a line that is there but is no member, in list Channel, and this is another line than 1: no picture shows the box then"
   ],
   [
    "Zone: Zone Hide",
@@ -51498,11 +53638,35 @@
   ],
   [
    "Contact/Talk Groups: Call Alert",
+   "if it has `None` and it is an All Call and (two or more All Calls of ContactTalkGroups have the number 16777215 or a contact of ContactTalkGroups with the number 16777215 is no All Call): no picture shows it"
+  ],
+  [
+   "Contact/Talk Groups: Call Alert",
+   "if it has `Ring` or `Online Alert` and it is an All Call and (the All Call with 16777215 in ContactTalkGroups is on a line with another number or two or more All Calls of ContactTalkGroups have the number 16777215 or a contact of ContactTalkGroups with the number 16777215 is no All Call): no picture shows it"
+  ],
+  [
+   "Contact/Talk Groups: Call Alert",
    "if the code in n81 + 5, bits c0 isn't one of those given"
   ],
   [
    "Contact/Talk Groups: Call Type",
+   "if it has `Private Call` or `Group Call` and export column \"Radio ID\" in n81 + 0, 3 bytes is 16777215: no picture shows it"
+  ],
+  [
+   "Contact/Talk Groups: Call Type",
+   "if it has `All Call` and (two or more All Calls of ContactTalkGroups have the number 16777215 or a contact of ContactTalkGroups with the number 16777215 is no All Call): no picture shows it"
+  ],
+  [
+   "Contact/Talk Groups: Call Type",
    "if the code in n81 + 5, bits 30 isn't one of those given"
+  ],
+  [
+   "Contact/Talk Groups: TG/DMR ID",
+   "if it has any number and it is an All Call and (two or more All Calls of ContactTalkGroups have the number 16777215 or a contact of ContactTalkGroups with the number 16777215 is no All Call): no picture shows it"
+  ],
+  [
+   "Contact/Talk Groups: TG/DMR ID",
+   "if it has any number and (it is no All Call or two or more All Calls of ContactTalkGroups have the number 16777215 or a contact of ContactTalkGroups with the number 16777215 is no All Call) and export column \"Radio ID\" in n81 + 0, 3 bytes is 16777215: no picture shows it"
   ],
   [
    "DigitalContactList, column \"Call Type\"",
@@ -51514,6 +53678,10 @@
   ],
   [
    "Digital Contact List 1: Call Alert",
+   "if it has `None` or `Ring` or `Online Alert` and it is an All Call and (no contact of ContactTalkGroups has the number 16777215, but another one of DigitalContactList or two or more All Calls of ContactTalkGroups have the number 16777215 or a contact of ContactTalkGroups with the number 16777215 is no All Call): no picture shows it"
+  ],
+  [
+   "Digital Contact List 1: Call Alert",
    "if it has `Online Reminder` and Digital Contact List 1: Call Type in n84 + 5, bits 30 is one of 16 (Group Call), 32 (All Call): no picture shows it"
   ],
   [
@@ -51522,11 +53690,31 @@
   ],
   [
    "Digital Contact List 1: Call Type",
+   "if it has `Private Call` or `Group Call` and export column \"Radio ID\" in n84 + 0, 3 bytes is 16777215: no picture shows it"
+  ],
+  [
+   "Digital Contact List 1: Call Type",
+   "if it has `All Call` and (no contact of ContactTalkGroups has the number 16777215, but another one of DigitalContactList or two or more All Calls of ContactTalkGroups have the number 16777215 or a contact of ContactTalkGroups with the number 16777215 is no All Call): no picture shows it"
+  ],
+  [
+   "Digital Contact List 1: Call Type",
    "if the code in n84 + 5, bits 30 isn't one of those given"
+  ],
+  [
+   "Digital Contact List 1: TG/DMR ID",
+   "if it has any number and it is an All Call and (no contact of ContactTalkGroups has the number 16777215, but another one of DigitalContactList or two or more All Calls of ContactTalkGroups have the number 16777215 or a contact of ContactTalkGroups with the number 16777215 is no All Call): no picture shows it"
+  ],
+  [
+   "Digital Contact List 1: TG/DMR ID",
+   "if it has any number and (it is no All Call or no contact of ContactTalkGroups has the number 16777215, but another one of DigitalContactList or two or more All Calls of ContactTalkGroups have the number 16777215 or a contact of ContactTalkGroups with the number 16777215 is no All Call) and export column \"Radio ID\" in n84 + 0, 3 bytes is 16777215: no picture shows it"
   ],
   [
    "Friend List: TG/DMR ID",
    "if it names a line that doesn't exist in list DigitalContactList"
+  ],
+  [
+   "Friend List: TG/DMR ID",
+   "if the line of list DigitalContactList that it names has something else in column \"Call Type\" than `Private Call`: no sample has that"
   ],
   [
    "FM, column \"Scan\"",
@@ -51794,7 +53982,7 @@
   ],
   [
    "Channel: Custom Scrambler",
-   "in line 4001, unless it is `2.6k` or `1.7k`: no picture of these two lines shows another value. The cells of the export are known"
+   "in line 4001, unless it is `2.6k` or `1.7k`: no picture of these two lines shows another value. No export has this box"
   ],
   [
    "Channel: DMR MODE",
@@ -51806,7 +53994,7 @@
   ],
   [
    "Channel: Digital Encryption",
-   "in line 4001, unless it is `Off`: no picture of these two lines shows another value. The cells of the export are known"
+   "in line 4001, unless it is `Off`: no picture of these two lines shows another value. No export has this box"
   ],
   [
    "Channel: Optional Signal",
@@ -51838,7 +54026,7 @@
   ],
   [
    "Channel: TX Interrupt",
-   "in line 4001, unless it is `Off` or `Low priority`: no picture of these two lines shows another value. The cells of the export are known"
+   "in line 4001, unless it is `Off` or `Low priority`: no picture of these two lines shows another value. No export has this box"
   ],
   [
    "Channel: Talk Around(Simplex)",
@@ -51870,7 +54058,7 @@
   ],
   [
    "Channel: Custom Scrambler",
-   "in line 4002, unless it is `2.6k` or `1.7k`: no picture of these two lines shows another value. The cells of the export are known"
+   "in line 4002, unless it is `2.6k` or `1.7k`: no picture of these two lines shows another value. No export has this box"
   ],
   [
    "Channel: DMR MODE",
@@ -51882,7 +54070,7 @@
   ],
   [
    "Channel: Digital Encryption",
-   "in line 4002, unless it is `Off`: no picture of these two lines shows another value. The cells of the export are known"
+   "in line 4002, unless it is `Off`: no picture of these two lines shows another value. No export has this box"
   ],
   [
    "Channel: Optional Signal",
@@ -51914,7 +54102,7 @@
   ],
   [
    "Channel: TX Interrupt",
-   "in line 4002, unless it is `Off` or `Low priority`: no picture of these two lines shows another value. The cells of the export are known"
+   "in line 4002, unless it is `Off` or `Low priority`: no picture of these two lines shows another value. No export has this box"
   ],
   [
    "Channel: Talk Around(Simplex)",
@@ -51923,7 +54111,7 @@
  ],
  "builds": {
   "control": {
-   "same": 358,
+   "same": 359,
    "others": []
   },
   "opened-by-control": {
@@ -51945,7 +54133,7 @@
    ]
   },
   "second": {
-   "same": 1490,
+   "same": 1491,
    "others": []
   }
  }

@@ -2066,6 +2066,7 @@ ALL_CALL = '16777215'
 OTHER_NUMBER = 'All Call, and the cell has another number than 16777215'
 NO_RADIO = 'an empty cell, though the list has radio IDs'
 OTHER_TYPE = 'Call Object is empty, or a contact of another type than the cell'
+NO_MEMBER = 'the cell names a channel that is none of the members'
 IN_METRES = 'metres, with Inch System: no tab of Optional Setting was opened since the start of the CPS'
 
 
@@ -2118,6 +2119,9 @@ class Derived:
                 for f, (v, case) in d.items():
                     f = first + ': ' + f
                     self.set(r, k, f, by_rule(f, v, case))
+        for k, r in enumerate(rows) if name == 'Zone' else ():       # pictures show the first member there, and not the channel of the cell
+            if r[8] != '' and tuple(r[8:11]) not in set(zip(*(r[c].split('|') for c in (2, 3, 4)))):
+                self.set(r, k, first + ': B Channel', (['!', NO_MEMBER], NO_MEMBER))
         for f, c in NAMES_NONE.get(name, {}).items():           # no open picture shows an empty box there: some show another channel, or Off
             for k, r in enumerate(rows):
                 if r[c] == '':
@@ -2241,7 +2245,7 @@ def expected(sam, base):
     win, lists, other = touched(sam)
     X = sam.exports
     out = {'sample': sam.name, 'base': b, 'exports': {}, 'fields': {}, 'told': {}, 'pictured': {}, 'untouched': {}, 'lines': {}, 'told_lines': {},
-           'hidden': {}, 'members': {}, 'gone': [], 'texts': {}, 'window_export': [], 'compared': {}, 'first': sam.first, 'by_rule': [], 'vfo': [], 'metres': []}
+           'hidden': {}, 'members': {}, 'gone': [], 'texts': {}, 'window_export': [], 'compared': {}, 'first': sam.first, 'by_rule': [], 'vfo': [], 'metres': [], 'inch_by_record': False}
     if sam.name == sam.own:
         out['sha256'], out['bytes'] = sam.rec['sha256'], sam.rec['size']
     rows = {n: table(r) for n, r in X.items()}
@@ -2343,6 +2347,7 @@ def expected(sam, base):
             compare_windows(sam, n, d, out, named)
             if n == 'GPSRoaming':
                 in_metres(sam, d, out)
+                out['inch_by_record'] = d.inches is None and inch_system(sam, None)     # no picture of the unit: a step confirmed it
             count_told(out, n, d, r)
             t = table(d.form())
             out['texts'][t[0]] = t[1]
@@ -2767,13 +2772,19 @@ def states(sam, ground, was, old, now):
                 out[f] = 'not offered'
     # Analog Emergency ID: a number of the DTMF codes or of the 5Tone codes
     f = 'Alarm Setting: Analog Emergency ID'
-    v = [e[-1] for s in sam.steps for e in s.get('entered', []) if e[0] == 'Analog Emergency ID'] or [was.get(f, ground['fields'].get(f))]
-    v = v[-1]['text'] if isinstance(v[-1], dict) else v[-1]
+    v = emergency_id(sam, ground, was)
     if isinstance(v, str) and v.isdigit():
         for l in ('DTMFEncode', '5ToneEncode'):
             if l in sam.exports and v not in {r[0] for r in sam.exports[l]}:
                 out[f + ', ' + l] = 'missing' if sam.exports[l] else 'empty'
     return out
+
+
+def emergency_id(sam, ground, was):
+    """The text that the box Analog Emergency ID had last, by the record"""
+    f = 'Alarm Setting: Analog Emergency ID'
+    v = [e[-1] for s in sam.steps for e in s.get('entered', []) if e[0] == 'Analog Emergency ID'] or [was.get(f, ground['fields'].get(f))]
+    return v[-1]['text'] if isinstance(v[-1], dict) else v[-1]
 
 
 def untouched_line(sam, ground, f, l, c, v):
@@ -2969,13 +2980,19 @@ def gone_boxes(sam, ground, was, old):
     out = {}
     for f, v in was.items():
         l, c = SHOWS[f]
-        if c == 0 or l not in sam.exports or not isinstance(v, str) or v in NO_LINE or v.startswith('Channel VFO'):
+        if l not in sam.exports or not isinstance(v, str) or v in NO_LINE or v.startswith('Channel VFO'):
             continue
-        at = [k for k, r in old.items() if r[1] == v] if l == 'Channel' else line_numbers(sam, l, c, ground).get(v, [])
+        at = [int(v)] if c == 0 and v.isdigit() else [k for k, r in old.items() if r[1] == v] if l == 'Channel' else line_numbers(sam, l, c, ground).get(v, [])
         now = {int(r[0]): r for r in sam.exports[l]}
-        if at and not any(k in now and not (f.startswith('APRS: Report Channel') and now[k][4] == 'A-Analog') for k in at) and v not in {
-                r[c] for k, r in now.items() if k not in at}:
+        offered = lambda k: now[k][4] != 'A-Analog' if f.startswith('APRS: Report Channel') else now[k][4][:1] == ALARM[f] if f in ALARM else True
+        if at and not any(k in now and offered(k) for k in at) and v not in {r[c] for k, r in now.items() if k not in at}:
             out[f] = at
+    # Analog Emergency ID has the number of a line of the DTMF codes, or of the 5Tone codes
+    for l in ('DTMFEncode', '5ToneEncode'):
+        f = 'Alarm Setting: Analog Emergency ID'
+        v = emergency_id(sam, ground, was)
+        if isinstance(v, str) and v.isdigit() and sam.exports.get(l) and v not in {r[0] for r in sam.exports[l]}:
+            out['%s, %s' % (f, l)] = [int(v)]
     return out
 
 

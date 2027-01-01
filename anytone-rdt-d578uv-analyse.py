@@ -181,18 +181,18 @@ SHOWN = {
         'Ring': 'sweep-windows-003-9 sweep-windows-009-9 sweep-windows-015-9',
     },
     ('Digital Contact List 1', 'Call Alert'): {
-        'None': 'rehearsal3-random-01-first-089 rehearsal3-random-01-first-090 edited-02-0 random-05-69 random-07-70 random-16-70 random-17-71 random-23-70 random-13-70 wanted-17-window-0 single-digital-Call_Type-a-0 single-digital-Call_Type-b-0 sweep-windows-002-10 number-digital-Repeater_Number-short-0 number-digital-TG_DMR_ID-high-0 number-digital-TG_DMR_ID-low-0 wanted-08-amateur-72 wanted-08-b-74 wanted-08-commercial-8-74 long-065003-after-line-65003 long-066007-after-line-1 long-070013-edited-after-line-2 long-070013-edited-after-line-70014 long-100000-after-line-100000 long-200000-after-line-1',
+        'None': 'rehearsal3-random-01-first-089 rehearsal3-random-01-first-090 edited-02-0 late-edited-02-first-001 late-edited-02-first-002 random-05-69 random-07-70 random-16-70 random-17-71 random-23-70 random-13-70 wanted-17-window-0 single-digital-Call_Type-a-0 single-digital-Call_Type-b-0 sweep-windows-002-10 number-digital-Repeater_Number-short-0 number-digital-TG_DMR_ID-high-0 number-digital-TG_DMR_ID-low-0 wanted-08-amateur-72 wanted-08-b-74 wanted-08-commercial-8-74 long-065003-after-line-65003 long-066007-after-line-1 long-070013-edited-after-line-2 long-070013-edited-after-line-70014 long-100000-after-line-100000 long-200000-after-line-1',
         'Online Alert': 'single-digital-City-b-0 single-digital-Country-b-0 single-digital-Name-b-0',
         'Online Reminder': 'wanted-18-c-0',
         'Ring': 'edit-digital-rename-2-0 single-digital-Call_Alert-a-0 sweep-windows-001-10',
     },
     ('Digital Contact List 1', 'Call Type'): {
         'Private Call': 'single-digital-TG_DMR_ID-a-0 wanted-08-c-73 wanted-18-c-1 wanted-08-e-74',
-        'Group Call': 'wanted-08-e-72 wanted-08-d-74 wanted-08-e-73 edited-02-0',
+        'Group Call': 'wanted-08-e-72 wanted-08-d-74 wanted-08-e-73 edited-02-0 late-edited-02-first-001 late-edited-02-first-002',
         'All Call': 'wanted-17-window-0 random-07-70 random-13-70 random-16-70 random-17-71 random-21-69 random-23-70',
     },
     ('Digital Contact List 1', 'TG/DMR ID'): {
-        '': 'edited-02-0',
+        '': 'edited-02-0 late-edited-02-first-001 late-edited-02-first-002',
         '1234599': 'single-digital-TG_DMR_ID-a-0',
         '193949': 'wanted-08-c-73',
         '5214182': 'wanted-18-c-1',
@@ -405,6 +405,17 @@ ASKED5 = {
 }
 
 
+# source: the same of the samples allcall-*, without "allcall-" and "-first-": all All Calls. Where the whole drawing of a box is the same, one of them was looked at
+ALLCALL = {
+    ('Contact/Talk Groups', 'Call Alert'): {'None': 'b 4,7 | e 4,7 | g 3,6 | h 3-6 | i 4,7 | j 7-8,11-12'},
+    ('Contact/Talk Groups', 'Call Type'): {'All Call': 'b 4,7 | e 4,7 | g 3,6 | h 3-6 | i 4,7 | j 7,12', 'Group Call': 'j 8,11'},
+    ('Contact/Talk Groups', 'TG/DMR ID'): {'12286396': 'j 8,11', '16777215': 'b 4,7 | e 4,7 | g 3,6 | h 3-6 | i 4,7 | j 7,12'},
+    ('Digital Contact List 1', 'Call Alert'): {'None': 'a 1,6 | b 1,10 | c 1,6 | d 1,6 | f 1,4 | g 1,8 | h 1,8 | i 1-3,8-10 | j 2-5,14-17', 'Online Alert': 'e 1,10 | j 1,6,13,18'},
+    ('Digital Contact List 1', 'Call Type'): {'All Call': 'a 1,6 | b 1,10 | c 1,6 | d 1,6 | e 1,10 | f 1,4 | h 1,8 | i 2,9 | j 3,16', 'Group Call': 'g 1,8 | i 1,3,8,10 | j 1-2,4-6,13-15,17-18'},
+    ('Digital Contact List 1', 'TG/DMR ID'): {'': 'g 1,8 | i 3,8 | j 6,13', '10713283': 'j 1,18', '15312347': 'j 4,15', '16777215': 'a 1,6 | b 1,10 | c 1,6 | d 1,6 | e 1,10 | f 1,4 | h 1,8 | i 2,9 | j 3,16', '3380406': 'i 1,10', '6036053': 'j 5,14', '6619323': 'j 2,17'},
+}
+
+
 def spelled_out(t, samples='asked4-'):
     """'a1-a 1-2,5:3-4 | a1-b 1' -> names of pictures, with the line of a table; samples: with what the names begin"""
     out = []
@@ -423,15 +434,19 @@ SHOWN['Contact/Talk Groups', 'TG/DMR ID'] = {
     '2463461': 'wanted-08-alias-67', '14133842': 'rehearsal3-random-01-first-084', '16760852': 'wanted-08-commercial-8-68', '16776415': 'number-contact-TG_DMR_ID-high-0',
     '16777215': 'wanted-08-a-66 wanted-08-alias-66 wanted-08-amateur-66 third-random-22-first-082 third-random-24-first-082 fresh-random-03-64'}
 SHOWN.update({k: {} for k in (('Zone', 'A Channel'), ('Scan List', 'Priority Channel 1'), ('Scan List', 'Priority Channel 2'), ('Channel', 'Radio ID'))})   # boxes that only asked4-* and asked5-* show otherwise than the export
-for samples_, table_ in (('asked4-', ASKED4), ('asked5-', ASKED5)):
+# source: the pictures named, looked at
+SHOWN['Contact/Talk Groups', 'Call Type'] = {
+    'Private Call': 'asked5-8-a-first-003 asked5-8-b-first-040 sweep-contact-private-alert-1-0', 'Group Call': 'asked5-8-c-first-003 asked5-8-c-first-004 asked4-a15-a-first-014 number-contact-TG_DMR_ID-high-0',
+    'All Call': 'wanted-08-a-66 wanted-08-alias-66 wanted-08-amateur-66 third-random-22-first-082 third-random-24-first-082 fresh-random-03-64 late-edited-02-first-005'}
+SHOWN['Contact/Talk Groups', 'TG/DMR ID']['16777215'] += ' late-edited-02-first-005'
+WITH_TABLE = {'asked4-': ASKED4, 'asked5-': ASKED5, 'allcall-': ALLCALL}   # what the names of these samples begin with -> what their pictures show
+for samples_, table_ in WITH_TABLE.items():
     for key_, texts_ in table_.items():
         for text_, names_ in texts_.items():
             if key_ in SHOWN:
                 SHOWN[key_][text_] = ' '.join([*SHOWN[key_].get(text_, '').split(), *spelled_out(names_, samples_)])
 # source: the pictures named, looked at: the window of line 1 of AM Air while the file has no record of this line
 WITHOUT_LINE = {('AM Air', 'Frequency[MHz]'): {'108.00000': 'asked4-a7-f-first-001 asked4-a7-g-first-001 asked5-10-1a-first-001 asked5-10-1b-first-001'}, ('AM Air', 'Scan'): {'Add': 'asked4-a7-f-first-001 asked4-a7-g-first-001 asked5-10-1a-first-001 asked5-10-1b-first-001'}, ('AM Air', 'Name'): {'': 'asked5-10-1a-first-001', 'KALITIOJ': 'asked5-10-1b-first-001', 'RIKENOQI': 'asked4-a7-f-first-001', 'VENEVIRI': 'asked4-a7-g-first-001'}}
-# source: picture edited-02-0.png, looked at: the cursor stands in the empty box TG/DMR ID, so it was taken after a key. Ten pictures of such a line from before any key show something else (asked4-a11-*, -a12-*)
-AFTER_A_KEY = {'edited-02-0'}
 # source: the pictures named, looked at: the blue ground is still in the box in which the window opens (Channel Name, or Name), so no Tab was pressed before them. Other pictures of windows that were opened again may have been taken after one or two Tabs (deviations, section 21)
 NOT_MOVED = set('single-channel-Channel_Type-a-0 needed-channel-08-0 needed-channel-13-0 number-channel-Correct_Frequency_Hz-high-0 number-channel-Correct_Frequency_Hz-low-0 random-20-30 long-065003-after-line-65003 long-066007-after-line-1 long-070013-edited-after-line-2 long-070013-edited-after-line-70014 long-100000-after-line-100000 long-200000-after-line-1'.split())
 # source: the pictures <sample>-first-002 ... -041 of the samples wanted3-02-* (`first_pictures` of their records): the window of each of the channels 1 to 40 as it stood when it had just been opened. For each sample what the boxes Band Width, Optional Signal, Squelch Mode, Color Code (in hexadecimal) and Talk Around(Simplex) show, one sign for each channel
@@ -598,10 +613,12 @@ LAST_SHOWN.update({   # source: the same, of the samples asked5-*.
     'asked5-vfo-b-first-004': {'Channel Name': 'Channel VFO B', 'Receive Frequency': '158.60000', 'Auto Scan': 'ticked', 'Transmit Frequency': '138.92000', 'APRS RX': 'ticked', 'Correct Frequency[Hz]': '720', 'Channel Type': 'A-Analog', 'Radio ID': '', 'Transmit Power': 'Mid', 'Band Width': '25K', 'Busy Lock/TX Permit': 'Different CDT', 'Scan List': 'RIBETEOX', 'APRS Report Type': 'Analog', 'Analog APRS PTT Mode': 'Start Of Transmission', 'Exclude Channel From Roaming': 'On', 'Analog APRS Report Freq': '4', 'CTCSS/DCS Decode': 'CTCSS', 'Scrambler Set': '4.095k', 'CTCSS/DCS Encode': 'DCS', 'Squelch Mode': 'CTC/DCS&Optional Signal', 'Reverse': 'ticked', 'Optional Signal': 'DTMF', '2TONE Decode': '', 'DTMF ID': '3', 'Custom CTCSS': '255.1', '2Tone ID': '1', 'R5toneBot': '1', '5Tone ID': '1', 'R5ToneEot': '1', 'PTT ID': 'Start&End', 'Decode Tone': '62.5', 'Encode Tone': 'D344I'},
 })
 
-# source: the pictures of SHOWN: which other settings of the record have to be looked at. (the ones that the text depends on: 'zero' if only 0 or not 0 counts, 'line' if it counts whether it names no line, one that is there, or one that isn't, and in which place that one would be; 'gap' if it counts whether a line in front of this one is missing; settings that change nothing in the pictures: only named where no picture has one of their choices)
+# source: the pictures of SHOWN: which other settings of the record have to be looked at. (the ones that the text depends on: 'zero' if only 0 or not 0 counts, 'line' if it counts whether it names no line, one that is there, or one that isn't, and in which place that one would be; 'beside' if it counts whether another record is the All Call with the number that the windows show for all of them, in which list, for this box itself or, with 'apart', only whether that is this line or none, another line, or something else; 'its number' if it counts whether the record has this number; settings that change nothing in the pictures: only named where no picture has one of their choices)
 DEPENDS = {('Channel', 'DMR MODE'): ([('Simplex', '')], []), ('Channel', 'Band Width'): ([('Channel Type', '')], []), ('Channel', 'Optional Signal'): ([('Channel Type', '')], []), ('Channel', 'Squelch Mode'): ([('CTCSS/DCS Decode', 'zero'), ('CTCSS/DCS Encode', 'zero'), ('Reverse', ''), ('Optional Signal', 'zero'), ('Channel Type', '')], []), ('Channel', 'Color Code'): ([('DMR MODE', '')], ['Simplex']), ('Channel', 'Talk Around(Simplex)'): ([('Reverse', '')], ['Channel Type', 'DMR MODE', 'Simplex']),
-           ('Contact/Talk Groups', 'Call Alert'): ([('Call Type', '')], []), ('Digital Contact List 1', 'Call Alert'): ([('Call Type', '')], []), ('Digital Contact List 1', 'Call Type'): ([('', 'gap')], []), ('Digital Contact List 1', 'TG/DMR ID'): ([('Call Type', ''), ('', 'gap')], []), ('Hot Key', 'Digi Call Type'): ([('Call Object', 'line, Call Type')], []),
-           ('Contact/Talk Groups', 'TG/DMR ID'): ([('Call Type', '')], [])}
+           ('Contact/Talk Groups', 'Call Alert'): ([('Call Type', ''), ('', 'apart')], []), ('Digital Contact List 1', 'Call Alert'): ([('Call Type', ''), ('', 'apart')], []), ('Digital Contact List 1', 'Call Type'): ([('', 'beside'), ('', 'its number')], []), ('Digital Contact List 1', 'TG/DMR ID'): ([('', 'beside'), ('', 'its number')], []), ('Hot Key', 'Digi Call Type'): ([('Call Object', 'line, Call Type')], []),
+           ('Contact/Talk Groups', 'Call Type'): ([('', 'beside'), ('', 'its number')], []), ('Contact/Talk Groups', 'TG/DMR ID'): ([('', 'beside'), ('', 'its number')], [])}
+# source: the survey: two lists of contacts with the same types. Each has one All Call that is made in a window; the samples allcall-* show that the one of the first list counts for both
+CONTACTS = ('ContactTalkGroups', 'DigitalContactList'), 'Call Type', 'All Call', 'TG/DMR ID'
 # a setting among those that changes nothing by itself, but that decides whether the box of another one shows what the file has: (the setting, the other one). Where it does, or where the other one is 0, a picture holds for all such choices of the setting; where it doesn't, or where that isn't known, a picture holds only for the choice that it was taken with. A text that the box shows instead of others, and that is itself never replaced, holds for all
 THROUGH = {('Channel', 'Squelch Mode'): ('Channel Type', 'Optional Signal')}
 CONTENT_BY = {('Hot Key', 'Content'): 'Digi Call Type'}   # this one says from which list the text is
@@ -890,7 +907,7 @@ def saved_later(root):
 
 
 def in_older_words(st):
-    """the steps of the samples asked4-* and asked5-* in the words of the others. Source: bundle notes, "The samples asked4-*" and "The samples asked5-*". `set` is a window with its entries, `rows` a table, `keys` and `item` are edits of a list by keys or by its menu; a window that the CPS refused was left with Cancel. `lines` is an import of a list with its records on other lines; `once-more` opens the file another time"""
+    """the steps of the samples asked4-*, asked5-* and allcall-* in the words of the others. Source: bundle notes, "The samples asked4-*", "The samples asked5-*" and "allcall-*". `set` is a window with its entries, `rows` a table, `keys` and `item` are edits of a list by keys or by its menu; a window that the CPS refused was left with Cancel. `lines` is an import of a list with its records on other lines; `once-more` opens the file another time"""
     q = st.get('step') if isinstance(st, dict) else None
     if not q or q[0] not in ('set', 'rows', 'keys', 'item', 'back', 'then', 'lines', 'once-more'):
         return st
@@ -974,9 +991,10 @@ def load(job):
         if w['text'] is not None and w['window'] != 'hotkey':
             s.shown[w['tab'] if w['window'] == 'optional' else WINDOWS[w['window']], w['row'], w['field']] = w['text']
     if 'read' in rc:
-        for (w, f), texts in {'asked4-': ASKED4, 'asked5-': ASKED5}[name[:7]].items():
+        begin = next(k for k in WITH_TABLE if name.startswith(k))
+        for (w, f), texts in WITH_TABLE[begin].items():
             for t, names in texts.items():
-                for p in spelled_out(names, name[:7]) if name[7:] + ' ' in names else ():
+                for p in spelled_out(names, begin) if name[len(begin):] + ' ' in names else ():
                     if p.startswith(name + '-first-') and p in s.opened and (w if w in WINDOWS.values() else 'optional') == WINDOWS.get(s.opened[p][0], s.opened[p][0]):
                         s.shown[w, s.opened[p][1], f] = {'ticked': True, 'not ticked': False}.get(t, t)
     for k, t in s.shown.items():   # what is shown in the end counts, not what was chosen before the lists were edited; a line of another list is compared where its place is sought (locate_line)
@@ -3459,6 +3477,13 @@ class Columns:
                         fits.append(e)
                 except Unknown:
                     pass
+        for e in fits if len(fits) == 1 else ():   # the windows of a contact show another number for some types: which types had the contacts of these friends?
+            head = next(iter(self.S[k].exp[e['list']][0] for k in facts))
+            k2, got = head.index(CONTACTS[1]), set()
+            for k in facts:
+                L = self.lines_of(self.S[k])(e['list'])
+                got |= {L[n][k2] for v, _ in self.S[k].recs[l] for n in [code(v, e) + 1 - e['first']] if n in L}
+            e['only_for'] = {'column': k2, 'name': CONTACTS[1], 'texts': sorted(got)}
         self.log('  %s: %s, %d samples' % (l, ' / '.join(map(brief, fits)) or 'NOT FOUND', len(facts)))
         self.fl.fields[l, 'TG/DMR ID'] = {'enc': fits[0] if len(fits) == 1 else None, 'facts': {(n, 1): ' '.join(f) for n, f in facts.items()}, 'strays': ([], []), 'also': [], 'list': l}
 
@@ -4839,7 +4864,7 @@ class Boxes:
 
     def run(self):
         self.pics = {p: (n, *w) for n, s in self.S.items() for p, w in s.pics.items()}
-        self.no_record, self.aside = {}, set()
+        self.no_record, self.aside, self.for_all = {}, set(), None
         for key, shown in SHOWN.items():
             f, l, step = self.find(key)
             facts, there, aside = [], [], []
@@ -5213,13 +5238,17 @@ class Boxes:
     # -- a text that depends on a second setting of the record
     def dimension(self, key, l, name, kind):
         """a setting that a box depends on, with its place"""
-        if kind == 'gap':
-            return {'by': 'line in front', 'kind': kind, 'list': l, 'texts': {}}
+        if kind in ('beside', 'apart'):
+            return {'by': CONTACTS[2], 'kind': kind, 'one': self.one_of_all(l), 'texts': {}}
+        if kind == 'its number':
+            o = self.one_of_all(l)
+            return {'by': o['own']['by'], 'kind': kind, 'enc': o['own']['number'], 'texts': {}}
         if kind.startswith('line, '):   # and what the line has in this column
             d = self.dimension(key, l, name, 'line')
             q = self.out['lists'][d['enc']['list']]['columns']
             k = next(k for k, c in enumerate(q) if c['name'] == kind[6:])
-            return dict(d, split={'column': k, 'name': kind[6:]}, types=sorted(set(self.texts(q[k]['enc']).values())))
+            more = {'one': self.one_of_all(d['enc']['list'])} if d['enc']['list'] == CONTACTS[0][0] and kind[6:] == CONTACTS[1] and self.shown_for_all() else {}
+            return dict(d, split={'column': k, 'name': kind[6:], **more}, types=sorted(set(self.texts(q[k]['enc']).values())) + ([CONTACTS[2] + BESIDE] if more else []))
         f = next((f for f in self.out['lists'][l]['fields'] if f['field'] == name), None)
         x = f['enc'] if f and f['enc'] else next((c['enc'] for k, c in enumerate(self.out['lists'][l]['columns']) if (k == f.get('column') if f else c['name'] == name)), None)   # some settings have only a column of the export
         if not x:
@@ -5237,21 +5266,94 @@ class Boxes:
             only, x = {'only': {'by': '%s: %s' % (g['window'], g['field']), 'at': x['at'], 'w': x['w'], 'code': int(c), 'text': kinds['codes'][c]}}, y
         return {'by': '%s: %s' % (key[0], name) if f else 'export column "%s"' % name, 'kind': kind, 'enc': x, 'texts': self.texts(x), **only}
 
+    def one_of_all(self, l):
+        """the All Call whose number the windows show for every All Call: where a record has its type and its number, in this list and in the one that counts for both"""
+        def parts(q):
+            e, n = (next(c['enc'] for c in self.out['lists'][q]['columns'] if c['name'] == x) for x in (CONTACTS[1], self.column_of(q)))
+            return {'type': {'at': e['at'], 'w': e['w'], 'mask': e['mask'], 'code': next(int(c) for c, t in e['codes'].items() if t == CONTACTS[2])}, 'number': {'at': n['at'], 'w': n['w'], 'code': self.shown_for_all()}}
+        first = CONTACTS[0][0]
+        return {'list': first, **parts(first), 'own': {'list': l, 'by': 'export column "%s"' % self.column_of(l), **parts(l)}}
+
+    def column_of(self, q):
+        """the name of the column with the number of a contact"""
+        x = self.out['lists'][q]
+        k = next(f.get('column') for f in x['fields'] if f['field'] == CONTACTS[3])
+        if k is None:   # this box isn't settled itself
+            raise Unsettled('the number of a contact in %s' % q)
+        return x['columns'][k]['name']
+
+    def shown_for_all(self):
+        """the number that windows show for an All Call instead of its own one: the same one in all pictures; 0 if no picture shows another number than that of the record, as in a run with fewer samples"""
+        if self.for_all is None:
+            got = collections.defaultdict(set)
+            for q in CONTACTS[0]:
+                x = self.out['lists'][q]
+                key = next((f['window'], f['field']) for f in x['fields'] if f['field'] == CONTACTS[3])
+                e, n = (next(c['enc'] for c in x['columns'] if c['name'] == y) for y in (CONTACTS[1], self.column_of(q)))
+                for t, names in SHOWN[key].items():
+                    for name in names.split():
+                        s, row = self.picture(key, name)
+                        vec = self.record(s, q)[row][0] if s and row in self.record(s, q) else None
+                        if t and vec and self.texts(e).get(self.code(e, q, vec)) == CONTACTS[2] and t != str(self.code(n, q, vec)):
+                            got[t].add((s.name, row))
+            if got and (len(got) != 1 or len(next(iter(got.values()))) < 2):
+                raise Unsettled('the number that is shown for an All Call: %s' % {t: len(x) for t, x in got.items()})
+            self.for_all = int(next(iter(got), 0))
+        return self.for_all
+
+    def beside(self, o, s, row, l, vec):
+        """one of BESIDE_STATES: where is the All Call with the number that is shown for all?"""
+        has = lambda x, q, v: self.code(x, q, v) == x['code']
+        if not has(o['own']['type'], l, vec):
+            return 'no All Call'
+        holders = [p for p, (v, _) in self.record(s, o['list']).items() if has(o['number'], o['list'], v)]
+        if any(not has(o['type'], o['list'], self.record(s, o['list'])[p][0]) for p in holders):
+            return 'another type'
+        if len(holders) > 1:
+            return 'several'
+        if holders:
+            return 'this line' if holders == [row] else 'another line'
+        here = l != o['list'] and any(p != row and has(o['own']['number'], l, v) for p, (v, _) in self.record(s, l).items())
+        return 'none there, one here' if here else 'none'
+
+    @staticmethod
+    def never(l, own, dims, c):
+        """states that exclude each other: these needn't have a picture"""
+        at = {d['kind']: x for d, x in zip(dims, c)}
+        x, n = at.get('beside'), at.get('its number')
+        if 'apart' in at:
+            k = next(k for k, d in enumerate(dims) if not d['kind'])
+            return at['apart'] > 0 and dims[k]['texts'][c[k]] != CONTACTS[2]
+        if x is None:
+            return False
+        if own != '*' and (own == CONTACTS[2]) != (x != 'no All Call'):
+            return True
+        one = next(d['one'] for d in dims if d['kind'] == 'beside')
+        return l == one['list'] and (x == 'none there, one here' or (x, n) in (('none', 1), ('this line', 0), ('another line', 1)))
+
     def state(self, d, s, row, l, vec):
-        """what this record has for the setting: its code, or 0 and 1"""
-        if d['kind'] == 'gap':
-            return int(self.first_gap(s, l) < row)
+        """what this record has for the setting: its code, or 0 and 1, or the name of a state"""
+        if d['kind'] == 'beside':
+            return self.beside(d['one'], s, row, l, vec)
+        if d['kind'] == 'apart':
+            return place_of(self.beside(d['one'], s, row, l, vec))
         c = self.code(d['enc'], l, vec)
+        if d['kind'] == 'its number':
+            return int(c == d['enc']['code'])
         if d['kind'] == 'line':   # the names of LINE_STATES
             if 'only' in d and self.code(d['only'], l, vec) != d['only']['code']:
                 return 'other'
             L = self.lines(s, d['enc']['list'])
             n = c + 1 - d['enc']['first']
-            return 'none' if str(c) in d['enc']['words'] else 'there' + (': ' + L[n][d['split']['column']] if 'split' in d else '') if n in L else missing_case(n, sorted(L), False) if L else 'empty list'
+            o = d['split'].get('one') if 'split' in d and n in L else None   # a contact that is an All Call, and another one is the one whose number is shown for all
+            far = BESIDE if o and self.beside(o, s, n, o['list'], self.record(s, o['list'])[n][0]) in APART else ''
+            return 'none' if str(c) in d['enc']['words'] else 'there' + (': ' + L[n][d['split']['column']] + far if 'split' in d else '') if n in L else missing_case(n, sorted(L), False) if L else 'empty list'
         return int(c != 0) if d['kind'] else c
 
     def depends(self, key, e, l, facts):
         by, others = DEPENDS[key]
+        if {k for _, k in by} & set(ANOTHER_RECORD) and not self.shown_for_all():   # then nothing says that another contact matters
+            by = [x for x in by if x[1] not in ANOTHER_RECORD]
         dims, more = [self.dimension(key, l, *x) for x in by], [self.dimension(key, l, x, '') for x in others]
         base = e['is'] if e['as'] == 'listed' else e
         own_all = list(self.texts(base).values()) + ([e['listed']] if e['as'] == 'listed' else []) or ['*']   # '*': a number; all of them alike
@@ -5260,18 +5362,18 @@ class Boxes:
             return '*' if own_all == ['*'] else self.co.lines_of(s)(l)[row][self.find(key)[0]['column']] if e['as'] == 'listed' else self.texts(base).get(self.code(base, l, vec))
         with_pictures = collections.defaultdict(set)
         met, late = [], []   # (its own text, the text of the picture, record, bytes, how good the picture is)
-        domain = [tuple(y for x in LINE_STATES for y in (['there: ' + t for t in d['types']] if x == 'there' and 'split' in d else [x])) + (('other',) if 'only' in d else ()) if d['kind'] == 'line' else (0, 1) if d['kind'] else tuple(sorted(d['texts'])) for d in dims]
+        domain = [tuple(y for x in LINE_STATES for y in (['there: ' + t for t in d['types']] if x == 'there' and 'split' in d else [x])) + (('other',) if 'only' in d else ()) if d['kind'] == 'line' else BESIDE_STATES if d['kind'] == 'beside' else (0, 1, 2) if d['kind'] == 'apart' else (0, 1) if d['kind'] else tuple(sorted(d['texts'])) for d in dims]
         everything, named = list(itertools.product(*domain)), []
         cell = lambda s, row, vec, dims: tuple(self.state(d, s, row, l, vec) for d in dims)
         for s, row, vec, tree, text, name, step in facts:
             own = own_of(s, row, vec)
             if e['as'] == 'tick':
                 text = {'ticked': True, 'not ticked': False}[text]
-            if own == '*' and text == show(self.code(e, l, vec) * Fraction(*e['mul']) + Fraction(*e['add']), e['decimals']):
+            if own == '*' and text == show(self.code(e, l, vec) * Fraction(*e['mul']) + Fraction(*e['add']), e['decimals']) and not any(d['kind'] == 'its number' and self.state(d, s, row, l, vec) for d in dims):   # with that number both texts would be the same
                 text = own
             how = 'first' if name in s.first or name in s.opened or name in NOT_MOVED or ':' in name else 'other'   # before any key (in a table the first cell still has the focus); or perhaps after one or two Tabs: the script that compared the windows pressed them as long as a field didn't look as before OK (deviations, section 21)
             same, never = s.said.get(name, ((), ()))
-            if how == 'other' and text != own and (key[1] in same or name in AFTER_A_KEY):   # at the first comparisons it looked as before OK, in the picture it doesn't: it changed when the focus moved
+            if how == 'other' and text != own and key[1] in same:   # at the first comparisons it looked as before OK, in the picture it doesn't: it changed when the focus moved
                 late.append({'picture': name, 'line': row, 'shows': own_text(text), 'file': own_text(own)})
                 continue
             if how == 'other' and any(a in self.pics and b in self.pics for a, b in STEADY.get(key[0], ())):
@@ -5342,14 +5444,15 @@ class Boxes:
                 backed.append({'own': own_text(own), 'shows': own_text(t), 'before_any_key': some_first[own, c, t], 'lines': x, 'example': line, 'never_as_before_ok': 'never' in best[own, c, t], **({'steady': len(STEADY[key[0]])} if best[own, c, t] <= {'steady'} else {})})
             shows[own, c] = t
         rules = []
-        for box in self.boxes(list(shows), own_all, domain, lambda o, c: (shows[o, c] == o, None if shows[o, c] == o else shows[o, c]) if (o, c) in shows else None):
-            o, c = box[0][0], tuple(x[0] for x in box[1])
-            rules.append({'own': box[0], 'where': self.where(dims, domain, box[1]), **({} if shows[o, c] == o else {'shows': shows[o, c]}), 'pictures': some_names({p for q in box[0] for d in itertools.product(*box[1]) for p in with_pictures[q, d]})})
+        impossible = lambda o, c: self.never(l, o, dims, c)
+        for box in self.boxes(list(shows), own_all, domain, lambda o, c: (shows[o, c] == o, None if shows[o, c] == o else shows[o, c]) if (o, c) in shows else None, impossible):
+            o, c = next((o, c) for o in box[0] for c in itertools.product(*box[1]) if (o, c) in shows)
+            rules.append({'own': box[0], 'where': self.where(dims, domain, box[1], box[0], impossible), **({} if shows[o, c] == o else {'shows': shows[o, c]}), 'pictures': some_names({p for q in box[0] for d in itertools.product(*box[1]) for p in with_pictures[q, d]})})
         for (o, c), (t, g) in sorted(narrow.items()):
             rules.append({'own': [o], 'where': self.where(dims + more, domain + [tuple(sorted(d['texts'])) for d in more], [(x,) for x in (*c, *g)]), 'shows': t, 'pictures': some_names(with_pictures[o, c])})
-        missing = [(o, c) for o in own_all for c in everything if (o, c) not in shows]
+        missing = [(o, c) for o in own_all for c in everything if (o, c) not in shows and not impossible(o, c)]
         kind = lambda o, c: (1, why.get((o, c), 'no picture shows it')) if (o, c) not in shows else None
-        not_seen = [{'own': box[0], 'where': self.where(dims, domain, box[1]), 'why': kind(box[0][0], tuple(x[0] for x in box[1]))[1]} for box in self.boxes(missing, own_all, domain, kind)]
+        not_seen = [{'own': box[0], 'where': self.where(dims, domain, box[1], box[0], impossible), 'why': next(k[1] for o in box[0] for c in itertools.product(*box[1]) for k in [kind(o, c)] if k and not impossible(o, c))} for box in self.boxes(missing, own_all, domain, kind, impossible)]
         # which choices of the settings that change nothing have no picture? All pictures of the window count, not only those of the table: the self-test compares each of them
         wide, pictured = dims + more, set()
         domain2 = domain + [tuple(sorted(d['texts'])) for d in more]
@@ -5378,8 +5481,8 @@ class Boxes:
         return [{**y, 'before_any_key': len(y['before_any_key']), 'lines': len(y['lines'])} for y in out.values()]
 
     @staticmethod
-    def boxes(cells_, owns, domain, kind):
-        """covers the cells with as few products of sets as it finds: [(own texts, (values, values ...))]"""
+    def boxes(cells_, owns, domain, kind, impossible=lambda o, c: False):
+        """covers the cells with as few products of sets as it finds: [(own texts, (values, values ...))]. What is impossible may be in them"""
         out = []
         for o in owns:
             left = {c for p, c in cells_ if p == o}
@@ -5387,9 +5490,10 @@ class Boxes:
                 best = None
                 for c in sorted(left):
                     k, sides = kind(o, c), [[x] for x in c]
-                    for d in range(len(domain)):   # as wide as possible, one setting after the other
+                    for even, d in itertools.product((False, True), range(len(domain))):   # as wide as possible, one setting after the other; what is impossible comes last
                         for x in domain[d]:
-                            if x not in sides[d] and all(kind(o, y) == k for y in itertools.product(*sides[:d], [x], *sides[d + 1:])):
+                            to = list(itertools.product(*sides[:d], [x], *sides[d + 1:])) if x not in sides[d] else []
+                            if to and all(impossible(o, y) or kind(o, y) == k for y in to) and (even or not all(impossible(o, y) for y in to)):
                                 sides[d].append(x)
                     n = len(left & set(itertools.product(*sides)))
                     if best is None or n > best[0]:
@@ -5402,11 +5506,17 @@ class Boxes:
                     out.append(([o], *best[1:]))
         return [(os, sides) for os, _, sides in out]
 
-    def where(self, dims, domain, sides):
+    def where(self, dims, domain, sides, owns=(), impossible=None):
         out = []
-        for d, all_, x in zip(dims, domain, sides):
-            if len(x) < len(all_) and d['kind'] == 'gap':
-                out.append({'by': d['by'], 'is': 'missing' if x == (1,) else 'there', 'list': d['list']})
+        for k, (d, all_, x) in enumerate(zip(dims, domain, sides)):
+            if len(x) < len(all_) and d['kind'] in ('beside', 'apart'):
+                own = d['one']['own']['list'] == d['one']['list']
+                if d['kind'] == 'beside' and impossible:   # what can't be needn't be named
+                    x = [y for y in x if not all(impossible(o, c) for o in owns for c in itertools.product(*sides[:k], [y], *sides[k + 1:]))]
+                out.append({'by': d['by'], 'is': 'beside', **d['one'], **({'its_text_says_so': True} if list(owns) == [CONTACTS[2]] else {}), 'states': [k for k in BESIDE_STATES if (k if d['kind'] == 'beside' else place_of(k)) in x and not (own and k == 'none there, one here')]})
+            elif len(x) < len(all_) and d['kind'] == 'its number':
+                e = d['enc']
+                out.append({'by': d['by'], 'at': e['at'], 'w': e['w'], 'is': 'in' if x == (1,) else 'not', 'codes': [e['code']], 'texts': {}})
             elif len(x) < len(all_) and d['kind'] == 'line':
                 e = d['enc']
                 out.append({'by': d['by'], 'at': e['at'], 'w': e['w'], 'is': 'line', 'list': e['list'], 'first': e['first'], 'words': e['words'], **({'only': d['only']} if 'only' in d else {}), **({'split': d['split']} if 'split' in d else {}), 'states': [k for k in all_ if k in x]})
@@ -6021,7 +6131,7 @@ def way(e, L=None):
         t = line_number('the number of a line of list %s' % e['list'], e['first'])
         gone = '' if e['missing'] is None else '; no such line: %s, **but only for** %s; for %s it is **unknown**, no sample has that' % (quote(e['missing']), '; '.join('%s (exports: %s)' % (ref_case(k), samples_text(v)) for k, v in e['missing_in'].items()) or 'no case', ' or '.join(map(ref_case, not_exported_cases(e))))
         if a == 'ref':
-            return '%s: %s; shown is column "%s"%s%s' % (where, t, x.get('column'), words(), (gone if 'instead' not in e else instead_text(e, L)) + ('; a line that is there but is none of the members in %s: **unknown**, no sample has that (%d lines were looked at)' % (e['among']['node'], e['among']['seen']) if 'among' in e else '')) + ('. The highest line that a sample names here is %d; how a line is written that needs more bytes isn\'t shown' % e['highest_named'] if 'no_room' in e else '. **Taken over:** the highest line that a sample names here is %d, so only the lowest byte was seen in use. The %d bytes behind it are 0 in all samples. The list can have more lines than they allow without them, the record has no other bytes, and all other numbers of the file have the low byte first; so they are taken as the upper bytes of this number. The samples would also allow that they mean something else' % (e['highest_named'], e['w'] - 1) if 'highest_named' in e else '')
+            return '%s: %s; shown is column "%s"%s%s' % (where, t, x.get('column'), words(), (gone if 'instead' not in e else instead_text(e, L)) + ('; a line that is there but is none of the members in %s: **unknown**, no sample has that (%d lines were looked at)' % (e['among']['node'], e['among']['seen']) if 'among' in e else '')) + ('. The highest line that a sample names here is %d; how a line is written that needs more bytes isn\'t shown' % e['highest_named'] if 'no_room' in e else '. **Taken over:** the highest line that a sample names here is %d, so only the lowest byte was seen in use. The %d bytes behind it are 0 in all samples. The list can have more lines than they allow without them, the record has no other bytes, and all other numbers of the file have the low byte first; so they are taken as the upper bytes of this number. The samples would also allow that they mean something else' % (e['highest_named'], e['w'] - 1) if 'highest_named' in e else '') + only_for(e)
         return 'members in %s, %d byte%s each%s: %s; shown is column "%s" of each in their order, with `%s` between%s' % (e['node'], e['step'], 's' if e['step'] > 1 else '', ', the number in the last %d' % e['w'] if e['off'] else '', t, x.get('column'), e['between'], gone)
     if a == 'listed':
         h = e.get('holds') or {}
@@ -6087,16 +6197,25 @@ def line_number(what, first):
 
 def met_text(w):
     """a condition of a rule in words"""
-    if w['is'] in ('missing', 'there'):
-        return 'a line in front of it is missing (one with a smaller number has no record in the file)' if w['is'] == 'missing' else 'no line in front of it is missing'
+    if w['is'] == 'beside':
+        return beside_text(w)
     if w['is'] == 'line':
         words = {'none': 'no line (%s)' % ', '.join(w['words']), 'there': 'a line that is there', 'empty list': 'a line, while the whole list is empty'}
-        words.update({k: 'a line that is there with %s in "%s"' % (own_text(k[7:]), w['split']['name']) for k in w['states'] if k.startswith('there: ')})
+        words.update({k: 'a line that is there with %s in "%s"' % (own_text(k[7:].replace(BESIDE, '')), w['split']['name']) + (', while another contact of this list has the number %d' % w['split']['one']['number']['code'] if k.endswith(BESIDE) else '') for k in w['states'] if k.startswith('there: ')})
         o, t = w.get('only'), [words.get(k) or CASES[k] for k in w['states'] if k != 'other']
         o = '%s in %s isn\'t %d (%s), so that the place holds something else' % (o['by'], at_text(o['at'], o['w']), o['code'], o['text']) if 'other' in w['states'] else 'with %d (%s) in %s' % (o['code'], o['text'], at_text(o['at'], o['w'])) if o else ''
         return (('%s in %s names %s, in list %s' % (w['by'], at_text(w['at'], w['w']), ' or '.join(t), w['list']) if t else '') + (', or ' if t and 'other' in w['states'] else ', ' if t and o else '') + o)
     have = ', '.join('%d%s' % (c, ' (%s)' % w['texts'][str(c)] if w['texts'].get(str(c), str(c)) != str(c) else '') for c in w['codes'])
     return '%s in %s is %s' % (w['by'], at_text(w['at'], w['w'], w.get('mask')), ('not ' if w['is'] == 'not' else '') + (have if len(w['codes']) < 2 else 'one of ' + have))
+
+
+def beside_text(w):
+    """the states of BESIDE_STATES in words"""
+    n, l, here = w['number']['code'], w['list'], w['own']['list']
+    words = {'no All Call': 'it is no All Call', 'none': 'no contact of %s has the number %d%s' % (l, n, ' and no other one of %s' % here if here != l else ''), 'this line': 'the All Call with %d in %s is on the line with the same number%s' % (n, l, ', this one' if here == l else ''),
+             'another line': 'the All Call with %d in %s is on a line with another number' % (n, l), 'none there, one here': 'no contact of %s has the number %d, but another one of %s' % (l, n, here), 'several': 'two or more All Calls of %s have the number %d' % (l, n),
+             'another type': 'a contact of %s with the number %d is no All Call' % (l, n)}
+    return ('it is an All Call and ' if 'no All Call' not in w['states'] and 'its_text_says_so' not in w else '') + ('(%s)' if len(w['states']) > 1 else '%s') % ' or '.join(words[k] for k in w['states'])
 
 
 def own_text(t):
@@ -6191,6 +6310,17 @@ def other_members(k, members, there):
     return out
 
 
+ANOTHER_RECORD = 'beside', 'apart', 'its number'   # the kinds of DEPENDS that need the number that is shown for all
+BESIDE_STATES = ('no All Call', 'none', 'this line', 'another line', 'none there, one here', 'several', 'another type')   # where is the All Call with the number that the windows show for all of them?
+APART = BESIDE_STATES[3:]   # it isn't this record, or that isn't known
+
+
+def place_of(state):
+    """0: this record is the one, or there is none; 1: another line has it; 2: anything else"""
+    return 0 if state not in APART else 1 if state == 'another line' else 2
+
+
+BESIDE = ', beside another one'   # a contact that is an All Call, while another contact of the list has the number: the states APART
 LINE_STATES = ('none', 'there', 'before', 'between', 'behind', 'empty list')   # ('other', if the number stands for something else in this record) what a setting that names a line of another list can have, for a box that depends on it
 
 
@@ -6208,6 +6338,12 @@ def not_instead(e):
 
 def codes_text(x):
     return ' (only with %s in the file)' % ' or '.join(map(str, x['codes'])) if 'codes' in x else ''
+
+
+def only_for(e):
+    """the types of the lines that a sample names here, if the windows show the number of other types in another way"""
+    x = e.get('only_for')
+    return '; a line with something else in column "%s" than %s: **unknown**, no sample names one' % (x['name'], ' or '.join('`%s`' % q for q in x['texts'])) if x else ''
 
 
 def instead_text(e, L):
@@ -6229,7 +6365,7 @@ def case_text(k, e):
 
 def not_pictured(e):
     """the cases of a missing line that no picture shows"""
-    have = [k + x for k in CASES if k != 'no line' or e['first'] == 1 for x in (('', ', not offered') if e.get('only') and k != 'no line' else ('',))]
+    have = [k + x for k in CASES if k != 'no line' or e['first'] == 1 and '0' not in e.get('words', {}) for x in (('', ', not offered') if e.get('only') and k != 'no line' else ('',))]
     return [k for k in have if k not in e['gone_in'] and not ('always' in e and k in ('no line', 'before', 'empty list'))]   # always: line 1 is there in any case
 
 
@@ -6313,7 +6449,7 @@ def unknown_when(L):
             add(name, 'if it names %s, in list %s: no picture shows the box then' % (' or '.join(map(instead_case, not_instead(e))), e['list']))
             for k, x in e['instead'].items():
                 if 'codes' in x:
-                    add(name, 'if it names %s, in list %s, and the file has another number than %s: no picture shows the box then' % (instead_case(k), e['list'], ' or '.join(map(str, x['codes']))))
+                    add(name, 'if it names %s, in list %s, and this is another line than %s: no picture shows the box then' % (instead_case(k), e['list'], ' or '.join(str(c + 1 - e['first']) for c in x['codes'])))
                 if x.get('or'):
                     add(name, 'if it names %s, in list %s, unless the first member that is there is also %s: the pictures leave open which of them is shown' % (instead_case(k), e['list'], ' and '.join(WAYS_TEXT[w] for w in x['or'])))
                 if x.get('shows') == 'first member' and 'without_members' not in x:
@@ -6324,6 +6460,8 @@ def unknown_when(L):
             add(name, 'if it names %s, in list %s: no sample has that' % (' or '.join(map(ref_case, not_exported_cases(e))), e['list']))
         if a == 'ref' and 'among' in e:
             add(name, 'if it names a line of list %s that is there but is none of the members in %s: no sample has that' % (e['list'], e['among']['node']))
+        if a == 'ref' and 'only_for' in e:
+            add(name, 'if the line of list %s that it names has something else in column "%s" than %s: no sample has that' % (e['list'], e['only_for']['name'], ' or '.join('`%s`' % x for x in e['only_for']['texts'])))
         if a == 'line_of' and e['missing'] is None:
             add(name, 'if line %d of list %s doesn\'t exist' % (e['line'], e['list']))
         if a == 'same_line' and not e['other']:
@@ -6379,8 +6517,14 @@ def unknown_when(L):
                 k = '%s: %s' % (f['window'], f['field'])
                 t = last_text(y['fields'].get(k), L, field_encoding(f, x))
                 if t:
-                    add(k, 'in line %s, %s. The cells of the export are known' % (p, t))
+                    exported = isinstance(f.get('column'), int) or places_in(field_encoding(f, x)) & {q for c in x['columns'] for q in places_in(c['enc'])}
+                    add(k, 'in line %s, %s. %s' % (p, t, 'The cells of the export are known' if exported else 'No export has this box'))
     return out
+
+
+def places_in(e):
+    """all places that an encoding reads"""
+    return ({tuple(e['at'])} if 'at' in e else set()).union(*map(places_in, e.values())) if isinstance(e, dict) else set().union(*map(places_in, e)) if isinstance(e, list) else set()
 
 
 def last_text(g, L, e=None):
