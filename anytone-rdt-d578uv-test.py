@@ -807,20 +807,32 @@ class Samples(unittest.TestCase):
         try: R.A, R.NAME = A, 'allcall'; js = R.jobs(pathlib.Path(R.HERE, 'anytone-rdt-d578uv-allcall-run.txt').read_text(encoding='utf-8')); s.assertLessEqual(len(js), 11); s.assertEqual({j['order'] for j in js}, {'forward', 'backward'}); s.assertTrue(all(j['name'].startswith('allcall-main-') for j in js))
         finally: R.A, R.NAME = old
     def test_late(s):
-        """`edited-02` made again: the steps of the older sample, the window in question looked at before all others and closed without a key, and each build compared with the same build's older file"""
+        """older samples made again for their pictures: the steps of the older ones, by every build that made them and by the maker that made them; the window in question looked at before all others, and every line of AM Air at the end, line 1 too if the export hasn't got it, without a key; and each file compared with the same build's older one"""
         import pathlib
-        Q = importlib.import_module('anytone-rdt-d578uv-late'); M = s.M; P = s.S; old = next(x for x in s.held if x['id'] == 'edited-02'); xs = Q.samples(); s.assertEqual([x['id'] for x in xs], ['late-edited-02']); s.assertEqual((xs[0]['steps'], xs[0]['base']), (old['steps'], old['base'])); s.assertIn(Q.WINDOW, [(st[1], st[3]) for st in old['steps'] if st[0] == 'window'])
-        done = []; keep = sys.argv, M.Maker, M.main, P.samples; press = C.press
+        Q = importlib.import_module('anytone-rdt-d578uv-late'); M = s.M; P = s.S; A = importlib.import_module('anytone-rdt-d578uv-asked4-make'); R = importlib.import_module('anytone-rdt-d578uv-compare'); xs = Q.samples(); s.assertEqual([x['id'] for x in xs], ['late-' + n for n in Q.LATE]); s.assertEqual((len(xs), sum(map(len, Q.LATE.values()))), (35, 45)); held = {x['id']: x for x in s.held}
+        old = {x['id']: x for x in [*s.open, *s.held, *s.fresh, *(x for n in ('asked4', 'asked5') for x in importlib.import_module(f'anytone-rdt-d578uv-{n}').samples())]}; s.assertEqual([(x['steps'], x['base']) for x in xs], [(old[n]['steps'], old[n]['base']) for n in Q.LATE]); s.assertIn(Q.WINDOW, [(st[1], st[3]) for st in held['edited-02']['steps'] if st[0] == 'window'])
+        tables = {b: {r['sample'] for t in Q.TABLES if pathlib.Path(f := f'{R.HERE}/anytone-rdt-d578uv-hashes-{t}-{b}.tsv').exists() for r in R.rows(f)} for b in Q.ALL}; s.assertEqual({n: tuple(b for b in Q.ALL if n in tables[b]) for n in Q.LATE}, Q.LATE)
+        done = []; keep = sys.argv, M.Maker, M.main, P.samples, A.make, M.Maker.read_again, M.Maker.open_more, C.press, A.A, A.NAME
         def main():
-            s.assertEqual(sys.argv[4:], ['wanted3', 'all', '0/1', 'forward', 'all', 'none']); s.assertEqual(P.samples('wanted3'), xs); m = M.Maker.__new__(M.Maker); m.now = 'late-edited-02'; m.first = lambda id, w, window, tab, row, no, after: done.append((id, window, row, after)); m.c = types.SimpleNamespace(open=lambda *a: done.append(a), shut=lambda: done.append('shut') or True); m.more_open = None; s.assertEqual([(m.read_again(n), m.more_open) for n in ('baseline-new', 'late-edited-02')], [('all', None), ('all', ('', '', ()))])
-        again = M.Maker.read_again; M.Maker.read_again = lambda m, n: done.append('all ' + n) or 'all'; M.main = main; C.press = lambda *a, **k: done.append('KEY')
-        try: Q.make(['x', 'exe', 'machine', 'out', 'late', 'all', '0/1', 'forward', 'all', 'none'])
-        finally: now = P.samples is keep[3] and M.Maker is keep[1]; sys.argv, M.Maker, M.main, P.samples = keep; M.Maker.read_again = again; C.press = press
-        s.assertTrue(now); s.assertEqual(done, ['all baseline-new', ('digital', 3), ('late-edited-02', 'digital', 3, 'opened'), 'shut', 'all late-edited-02'])
-        R = importlib.import_module('anytone-rdt-d578uv-compare'); s.assertEqual(Q.older(R.HERE, R.rows, R.HERE), dict(main=True, second=True, control=True))
+            m = M.Maker.__new__(M.Maker); m.pictures = []; m.first = lambda id, w, window, tab, row, no, after: (done.append((id, window, row, after)), m.pictures.append(dict(window=window, row=row))); m.c = types.SimpleNamespace(open=lambda *a: done.append(a), shut=lambda: done.append('shut') or True)
+            for n in ('baseline-new', *(x['id'] for x in P.samples('wanted3'))): m.now = n; m.more_open = None; m.pictures.clear(); m.read_again(n); m.open_more(n, 'folder')
+        def asked(argv): done.append((argv[1:], [x['id'] for x in A.A.samples()], A.NAME, A.A.S is P, A.A.G is P.G, A.A.K is P.K)); main_ = P.samples; P.samples = lambda what: A.A.samples(); main(); P.samples = main_
+        M.Maker.read_again = lambda m, n: done.append('all ' + n); M.main = lambda: (s.assertEqual(sys.argv[4:], ['wanted3', 'ids=' + ids, '0/1', 'forward', 'all', 'none']), main()); A.make = asked; C.press = lambda *a, **k: done.append('KEY'); lines = {}
+        def open_more(m, id, folder):
+            for n in lines.get(id, ()): m.c.open('am', n); m.first(id, 0, 'am', '', n, None, 'opened'); m.c.shut()
+        M.Maker.open_more = open_more; am = lambda id, n: [('am', n), (id, 'am', n, 'opened'), 'shut']
+        try:
+            ids = 'late-edited-02,late-edit-am-delete-1'; lines = {'late-edited-02': [1, 3], 'late-edit-am-delete-1': [2, 3]}; Q.make(['x', 'exe', 'machine', 'out', ids, '0/1', 'forward'])
+            s.assertEqual(done, ['all baseline-new', ('digital', 3), ('late-edited-02', 'digital', 3, 'opened'), 'shut', 'all late-edited-02', *am('late-edited-02', 1), *am('late-edited-02', 3), 'all late-edit-am-delete-1', *am('late-edit-am-delete-1', 2), *am('late-edit-am-delete-1', 3), *am('late-edit-am-delete-1', 1)])
+            done.clear(); ids = 'late-asked4-a7-e'; lines = {}; Q.make(['x', 'exe', 'machine', 'out', ids, '0/1', 'backward']); s.assertEqual(done, [(['exe', 'machine', 'out', ids, '0/1', 'backward'], [ids], 'late', True, True, True), 'all baseline-new', 'all ' + ids, *am(ids, 1)])
+            s.assertRaises(ValueError, Q.make, ['x', 'exe', 'machine', 'out', 'late-asked4-a7-e,late-edited-08', '0/1', 'forward']); s.assertRaises(ValueError, Q.make, ['x', 'exe', 'machine', 'out', 'late-edited-07', '0/1', 'forward'])
+        finally: now = P.samples is keep[3] and M.Maker is keep[1]; sys.argv, M.Maker, M.main, P.samples, A.make, _, _, C.press, A.A, A.NAME = keep; M.Maker.read_again, M.Maker.open_more = keep[5:7]
+        s.assertTrue(now); s.assertEqual({Q.maker(n) for n in Q.LATE}, {'make', 'asked'}); js = Q.jobs('main edited-08,asked4-a7-e 3\nsecond rest 1 forward'); s.assertEqual([(j['name'], j['build'], j['ids'], j['part']) for j in js[:3]], [('late-main-all-make-00-1of1-forward', 'main', 'late-edited-08', '0/1'), ('late-main-all-make-01-1of1-backward', 'main', 'late-edited-08', '0/1'), ('late-main-all-asked-02-1of1-forward', 'main', 'late-asked4-a7-e', '0/1')])
+        for bad in ('second edited-09 1', 'main edited-07 1', 'third rest 1', '', 'main rest 1 both'): s.assertRaises(ValueError, Q.jobs, bad)
+        s.assertTrue(pathlib.Path(f'{R.HERE}/anytone-rdt-d578uv-late-run.txt').exists()); same = Q.older(R.HERE, R.rows, R.HERE); s.assertEqual({v for v in same.values()}, {True}); s.assertLessEqual({(b, ID) for b in Q.ALL for ID in ['late-edited-02']}, set(same))
         with tempfile.TemporaryDirectory() as d:
             for build, sha in (('main', next(r['sha256'] for r in R.rows(f'{R.HERE}/anytone-rdt-d578uv-hashes-held-back-main.tsv') if r['sample'] == 'edited-02')), ('second', '0' * 64)): pathlib.Path(f'{d}/anytone-rdt-d578uv-hashes-late-{build}.tsv').write_text(f'sample\tsha256\nlate-edited-02\t{sha}\n')
-            s.assertEqual(Q.older(d, R.rows, R.HERE), {'main': True, 'second': False})
+            s.assertEqual(Q.older(d, R.rows, R.HERE), {('main', 'late-edited-02'): True, ('second', 'late-edited-02'): False})
     def test_no_real_callsigns(s):
         """callsigns are of forms that aren't issued: with Q or ZZ in front"""
         for x in s.open + s.held + s.fresh:

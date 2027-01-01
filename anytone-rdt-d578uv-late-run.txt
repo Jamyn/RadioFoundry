@@ -1,0 +1,5 @@
+# late: a build, names of older samples with commas or `rest`, how many jobs for each maker, and forward or backward if only one runner is asked for. At most 11 machines at once
+# the trial: each maker, each build and each kind of older sample
+main edit-am-delete-1,wanted-03-am-a,edited-12,fresh-edited-10,asked4-a7-f,asked5-1-b1 1
+second edited-12 1
+control fresh-edited-10 1
