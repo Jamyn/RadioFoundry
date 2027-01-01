@@ -775,6 +775,21 @@ class Samples(unittest.TestCase):
             m = types.SimpleNamespace(out='o', tmp='t', c=Cps(), fresh=lambda: done.append('fresh'), save_as=lambda p, n: n); r = Q.look(m, id, lambda p: dict(sha256=disk.get(p, 'first')), lambda e: {})
             made = {q['save']: q['as_made'] for q in r['saves']}; s.assertEqual(done, ['fresh', 'load'] * len(Q.sessions(id))); s.assertEqual([made[f'alone-{n}'] for n in (1, 2, 3)], [by_window] * 3); s.assertEqual([made['windows-1'], made['windows-2'], made['export-2'], made['others-2']], [by_window, False, by_window, by_window]); s.assertFalse(made['after-1'])
             s.assertTrue(all(q['as_before'] for q in r['saves'] if q['save'] in ('after-1', 'after-2')))
+    def test_late(s):
+        """`edited-02` made again: the steps of the older sample, the window in question looked at before all others and closed without a key, and each build compared with the same build's older file"""
+        import pathlib
+        Q = importlib.import_module('anytone-rdt-d578uv-late'); M = s.M; P = s.S; old = next(x for x in s.held if x['id'] == 'edited-02'); xs = Q.samples(); s.assertEqual([x['id'] for x in xs], ['late-edited-02']); s.assertEqual((xs[0]['steps'], xs[0]['base']), (old['steps'], old['base'])); s.assertIn(Q.WINDOW, [(st[1], st[3]) for st in old['steps'] if st[0] == 'window'])
+        done = []; keep = sys.argv, M.Maker, M.main, P.samples; press = C.press
+        def main():
+            s.assertEqual(sys.argv[4:], ['wanted3', 'all', '0/1', 'forward', 'all', 'none']); s.assertEqual(P.samples('wanted3'), xs); m = M.Maker.__new__(M.Maker); m.now = 'late-edited-02'; m.first = lambda id, w, window, tab, row, no, after: done.append((id, window, row, after)); m.c = types.SimpleNamespace(open=lambda *a: done.append(a), shut=lambda: done.append('shut') or True); m.more_open = None; s.assertEqual([(m.read_again(n), m.more_open) for n in ('baseline-new', 'late-edited-02')], [('all', None), ('all', ('', '', ()))])
+        again = M.Maker.read_again; M.Maker.read_again = lambda m, n: done.append('all ' + n) or 'all'; M.main = main; C.press = lambda *a, **k: done.append('KEY')
+        try: Q.make(['x', 'exe', 'machine', 'out', 'late', 'all', '0/1', 'forward', 'all', 'none'])
+        finally: now = P.samples is keep[3] and M.Maker is keep[1]; sys.argv, M.Maker, M.main, P.samples = keep; M.Maker.read_again = again; C.press = press
+        s.assertTrue(now); s.assertEqual(done, ['all baseline-new', ('digital', 3), ('late-edited-02', 'digital', 3, 'opened'), 'shut', 'all late-edited-02'])
+        R = importlib.import_module('anytone-rdt-d578uv-compare')
+        with tempfile.TemporaryDirectory() as d:
+            for build, sha in (('main', next(r['sha256'] for r in R.rows(f'{R.HERE}/anytone-rdt-d578uv-hashes-held-back-main.tsv') if r['sample'] == 'edited-02')), ('second', '0' * 64)): pathlib.Path(f'{d}/anytone-rdt-d578uv-hashes-late-{build}.tsv').write_text(f'sample\tsha256\nlate-edited-02\t{sha}\n')
+            s.assertEqual(Q.older(d, R.rows, R.HERE), {'main': True, 'second': False})
     def test_no_real_callsigns(s):
         """callsigns are of forms that aren't issued: with Q or ZZ in front"""
         for x in s.open + s.held + s.fresh:
