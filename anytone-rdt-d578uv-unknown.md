@@ -3,7 +3,7 @@
 
 # AnyTone AT-D578UV: what stays "unknown"
 
-Sections 1 to 6 are about the open samples up to `asked4-*`. Section 7 has what the samples `asked5-*` add; the decoder wasn't run on those.
+**Section 8 is about the third candidate, and is the one that holds now.** Sections 1 to 6 are about the candidate of 2026-12-31 and the open samples up to `asked4-*`. Section 7 has what the samples `asked5-*` add; that candidate's decoder wasn't run on those.
 
 The candidate of 2026-12-31 names 677 conditions under which the value of a field is "unknown". They were gone through word for word, and looked for in all open samples. An older version of this text had the 576 conditions of the former format, put together to 48 cases. What became of those is in section 5.
 
@@ -228,3 +228,32 @@ Read from the first pictures and the exports alone. The decoder of the candidate
 Nothing new: hot keys, column 6; the key of the AES Encryption Code; the fields with one value only; DMR MODE 1 with Simplex `On`, and 2 or 3 with `Off`, which the import doesn't take; and what only the file shows (section 3).
 
 **One case has no explanation:** in 11-3a Priority Zone(A) and (B) show the first zone, and in 11-3b the one on the chosen line, after the same kind of step. Whoever names a condition for it has to say how the two samples differ.
+
+## 8. The third candidate
+
+It names 583 conditions. All were gone through word for word again.
+
+| conditions | |
+|---|---|
+| an export, the record or a picture can show that it is met | 128 |
+| only the file shows it | 441 |
+| what the CPS gives back doesn't tell it | 14 |
+
+**What sections 1 and 7 list as shown has a value now.** In all 25 open sets, the third one too, no "unknown" is left where the pictures of such a case show one value. These are the limits that samples get into. The numbers are samples, and places in brackets; samples with the same name in several builds count once.
+
+| field | condition | before `asked4` | `asked4` | `asked5` | third set |
+|---|---|---|---|---|---|
+| GPS Roaming: Radius | Distance Unit is `Inch System`, and the number isn't 0 | 84 (993) | 2 (12) | 4 (76) | 8 (141) |
+| hot keys, column 6, key k | there is no channel on line k | 5,747 (104,530) | 109 (1,922) | 85 (1,596) | 44 (497) |
+| Channel VFO A and B: DMR MODE | `1` in the export, with Simplex `Off` | 1 (1) | - | - | 1 (1) |
+| the same: Talk Around(Simplex) | `On`, with Reverse `On` | - | - | - | 2 (2) |
+| the same: Band Width | `25K`, and the type isn't `A-Analog` | - | - | - | 1 (1) |
+| * the same: Custom Scrambler | something else than `2.6k` and `1.7k` | 1 (1) | - | - | - |
+| AES Encryption Code: Encryption Key | no key was typed | 4 (4) | - | - | - |
+| Zone: B Channel | the channel is there but is no member, and isn't on line 1 | 1 (1) | - | - | - |
+| * Digital Emergency Channel | the line has a channel that isn't digital, in front of all that are | 1 (1) | - | - | - |
+| Language; Channel, column 28; ScanList, column 5; APRS, the column without a name | always | all | all | all | all |
+
+With a star: nothing outside the file shows in that sample that the condition is met. For Custom Scrambler no export has the field. For the emergency channel (`edit-channel-down-1`) the channel that was chosen is still in the list, on another line, and the CPS often chooses another one itself. So these two "unknown" count as wrong values.
+
+The boxes for which the record isn't enough (section 2, "Boxes for which the CPS chose another line itself") are the same as before. In no sample does the third candidate say "unknown" for one of them where only the record and the export speak for it.
