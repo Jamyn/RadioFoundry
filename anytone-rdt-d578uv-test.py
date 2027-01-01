@@ -758,6 +758,23 @@ class Samples(unittest.TestCase):
             if q.startswith(('open', 'tab', 'put', 'keys')): s.assertEqual(inside[n + 1], 'PICTURE', inside)
         s.assertEqual(inside[inside.index('open zone 4'):][:3], ['open zone 4', 'PICTURE', 'shut']); s.assertGreater(inside.index('mark 1'), len(inside) - 4)
         s.assertEqual([(p['window'], p['tab'], p['after']) for p in picked[0]['first_pictures']], [('zone', '', 'opened'), ('optional', '', 'opened'), ('optional', 'AM/FM', 'tab'), ('5tone', '', 'opened'), ('5tone', '', 'record chosen'), ('2tone', '', 'opened'), ('2tone', '2tone-decode', 'tab'), ('2tone', '2tone-decode', 'next page'), ('aprs', '', 'opened')]); s.assertEqual(picked[0]['marked'][0]['copied'], '_')
+    def test_saves(s):
+        """the pilot that saves a codeplug several times: a CPS that changes the file only when the window of the list is looked at is told from one that changes it at every opening, and each session starts anew"""
+        Q = importlib.import_module('anytone-rdt-d578uv-saves'); s.assertEqual([x['id'] for x in Q.samples()], ['saves-am-a', 'saves-am-b', 'saves-dtmf-a', 'saves-dtmf-b']); s.assertEqual([Q.changed({'a': ['1', '2']}, {'a': ['1', '3', '4']}), Q.changed({'a': ['1']}, {'a': ['1']})], [[['a', 2, [['2', '3'], ['lines', 2, 3]]]], []])
+        for id, by_window in (('saves-dtmf-a', True), ('saves-am-b', False)):
+            disk, now, done = {}, {}, []; bad = Q.own(id)[0][0]
+            class Cps:
+                def load(c, p): now['v'] = disk.get(p, 'first') if by_window else 'second'; done.append('load')
+                def save(c, p): disk[p] = now['v']
+                def open(c, w, row): now['v'] = 'second' if by_window and w == bad else now['v']; return 1
+                def tab(c, w, t): pass
+                def picture(c, w): return None
+                def shut(c): return True
+                def ok(c, w): return []
+                def exports(c, e): pass
+            m = types.SimpleNamespace(out='o', tmp='t', c=Cps(), fresh=lambda: done.append('fresh'), save_as=lambda p, n: n); r = Q.look(m, id, lambda p: dict(sha256=disk.get(p, 'first')), lambda e: {})
+            made = {q['save']: q['as_made'] for q in r['saves']}; s.assertEqual(done, ['fresh', 'load'] * len(Q.sessions(id))); s.assertEqual([made[f'alone-{n}'] for n in (1, 2, 3)], [by_window] * 3); s.assertEqual([made['windows-1'], made['windows-2'], made['export-2'], made['others-2']], [by_window, False, by_window, by_window]); s.assertFalse(made['after-1'])
+            s.assertTrue(all(q['as_before'] for q in r['saves'] if q['save'] in ('after-1', 'after-2')))
     def test_no_real_callsigns(s):
         """callsigns are of forms that aren't issued: with Q or ZZ in front"""
         for x in s.open + s.held + s.fresh:

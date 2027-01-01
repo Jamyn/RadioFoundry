@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 The RadioFoundry Authors
+name: AnyTone D578UV pilot of saving several times
+on:
+  push:
+    branches: [evidence/anytone-rdt-d578uv-more-samples]
+    paths: [.github/workflows/anytone-rdt-d578uv-saves.yml]
+permissions:
+  contents: read
+jobs:
+  test:
+    name: test the scripts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Test the scripts
+        run: python3 anytone-rdt-d578uv-test.py
+  make:
+    name: look at saves-${{ matrix.order }}
+    needs: test
+    runs-on: windows-2025
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        order: [forward, backward]
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: powershell
+    env:
+      MINUTES: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Fetch and install
+        run: ./anytone-rdt-d578uv-fetch.ps1 -Build main -Work "$env:RUNNER_TEMP\get" -Out "$env:RUNNER_TEMP\view"
+      - name: Save, look and save again
+        timeout-minutes: 70
+        run: python -I "$env:GITHUB_WORKSPACE\anytone-rdt-d578uv-saves.py" make (Get-Content "$env:RUNNER_TEMP\view\machine.json" -Raw | ConvertFrom-Json).program "$env:RUNNER_TEMP\view\machine.json" "$env:RUNNER_TEMP\made" ${{ matrix.order }}; exit $LASTEXITCODE
+      - name: Sort and encrypt
+        if: always()
+        run: |
+          $made="$env:RUNNER_TEMP\made"; $view="$env:RUNNER_TEMP\view"
+          foreach($d in 'work','again'){ if(Test-Path "$made\$d"){ Remove-Item -Recurse -Force "$made\$d" } }
+          foreach($d in 'failed','notes'){ if(Test-Path "$made\$d"){ Copy-Item -Recurse "$made\$d" "$view\$d" } }
+          if(Test-Path "$made\look"){ Move-Item "$made\look" "$view\look" }
+          ./anytone-rdt-d578uv-encrypt.ps1 -From $view -To encrypted\view\view.tar.cms
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: view-saves-${{ matrix.order }}
+          path: encrypted/view
+          retention-days: 5
