@@ -37,8 +37,9 @@ They are listed in `anytone-rdt-d578uv-left-out.tsv`; the reasons are in `anyton
 | 53048196429, 53051890417, 53055068084 | f35afa0, 6ff66d4, 8ac630f | `asked4-*`, see below |
 | 53066056581, 53073517731, 53079086739, 53081372369, 53083793333, 53087144784, 53090098484 | bbdc032, 97e1ba1, 159370b, 71cc926, 4dec5ff, d0a7831, 196242a | `asked5-*`, see below |
 | 53116056735 | 5560adc | `late-edited-02`, see below |
+| 53119325767, 53121406606, 53122777981 | a430929, f5ff145, 9a64ef1 | `allcall-*`, see below |
 
-Without `tick-*`, `long-*`, `wanted3-*`, `rehearsal3-*`, `zonebox-*`, `asked4-*`, `asked5-*` and `late-*`, which have tables of their own, there are 4200 open samples of the main build; the 89 `wanted-*` and the 17 `wanted2-*` were made with that build only. The builds that were tried make the same file from the same steps: no sample made by two of them differs. All samples were made on 2026-12-27 and 2026-12-28, `wanted-*` and `wanted2-*` on 2026-12-29, `tick-*`, `long-*`, `wanted3-*`, `rehearsal3-*` and `zonebox-*` after them, on Windows Server 2025 with code page 1252.
+Without `tick-*`, `long-*`, `wanted3-*`, `rehearsal3-*`, `zonebox-*`, `asked4-*`, `asked5-*`, `late-*` and `allcall-*`, which have tables of their own, there are 4200 open samples of the main build; the 89 `wanted-*` and the 17 `wanted2-*` were made with that build only. The builds that were tried make the same file from the same steps: no sample made by two of them differs. All samples were made on 2026-12-27 and 2026-12-28, `wanted-*` and `wanted2-*` on 2026-12-29, `tick-*`, `long-*`, `wanted3-*`, `rehearsal3-*` and `zonebox-*` after them, on Windows Server 2025 with code page 1252.
 
 ## How to read a record
 
@@ -352,7 +353,7 @@ Added to the record: `read` is the text of boxes in those windows, `chosen` a re
 - a: by hand, Call Alert is `None` as soon as the Call Type changes, so nothing else can be had if it is set first. Contact/Talk Groups takes one All Call: the second and the third turned out as `Group Call` with their old number, without a word.
 - c: Digital Contact List refuses a second All Call: "Number is invalid or already exists, please change the number!" The window was closed with Cancel (`refused`), and those three contacts are as they were imported.
 - b, d: the import takes every combination, and several All Calls, and the export has them as they were imported. **The window shows something else for group calls and all calls:** `Online Alert` where `Ring` was imported, and `None` where `Online Alert` was.
-- An All Call shows 16777215 in the window, in grey. The export has the number that was imported, or 16777215 if All Call was chosen by hand.
+- An All Call shows 16777215 in the window, in grey, if nothing of "`allcall-*`" below applies. The export has the number that was imported, or 16777215 if All Call was chosen by hand.
 
 ### A12: All Call behind a missing line
 
@@ -591,8 +592,48 @@ The question was line 3 of Digital Contact List. The older picture has `Group Ca
 - **So the keys aren't the reason.** The window shows this from the start, and the older picture is right. Window and export differ.
 - All other texts of the contact are the same in the window and in the export.
 - The contact came by import on line 3 as a private call and was made an All Call in its window. Then line 2 was deleted.
-- **It is the only one of its kind.** There are first pictures of 75 other All Calls in the open samples, in both lists of contacts, and all show `All Call` and 16777215: 69 from an import, also behind a missing line, and six made by hand, five of them behind a missing line, and all six with `None`. This one is the only one that was made by hand and has an alert in the export, and the only one for which it is known that the line in front of it went away after it was made by hand. Which of it matters isn't known. The All Call in Contact/Talk Groups of the same sample, line 2, made by hand with `None`, is shown as `All Call`.
+- At first it was the only one of its kind: 75 other All Calls with first pictures all show `All Call` and 16777215. **Since then the reason is known, and it is neither the alert nor the deleted line:** the All Call in Contact/Talk Groups of the same sample, made by hand with `None`, is on line 2, and this one is on line 3. See "`allcall-*`" below.
 - AM Air, whose line 5 was deleted, was looked at too: lines 1 to 4 have their names in the window, line 6 has none. In the export the name of line 6 is 16 bytes that aren't text.
+
+## `allcall-*`: when an All Call shows as a group call
+
+Ten samples of the main build, each on two runners, all with the same hash: runs 53119325767 (a to f), 53121406606 (g to i), 53122777981 (j). Table `anytone-rdt-d578uv-hashes-allcall-main.tsv`, archives `samples-allcall-*`, scripts `anytone-rdt-d578uv-allcall.py` and `-allcall-make.py`. The question came from `late-edited-02`: why does line 3 of its Digital Contact List show `Group Call` and no number, while the export has `All Call` and 16777215?
+
+**What the samples say: it depends on one thing, whether Contact/Talk Groups has an All Call with the number 16777215, and on which line.**
+
+- If there is one, every All Call **on a line with another number** shows as `Group Call`, in Digital Contact List and in Contact/Talk Groups. TG/DMR ID shows the number that the export has, and nothing if that is 16777215.
+- The All Call on the line with the same number, in either list, shows as `All Call` with 16777215 in grey.
+- If Contact/Talk Groups has none with that number, every All Call shows as `All Call` with 16777215.
+- **The export has `All Call` in every case,** with the number that was imported, or 16777215 if it was made by hand. Name and texts are the same in the window and in the export.
+- Call Alert is grey and shows what it shows for every All Call: `Online Alert` for `Ring`, `None` for the others.
+
+An All Call that was made by hand always has 16777215. One that was imported has the number of the import. So two All Calls by hand on different lines of the two lists are enough.
+
+| | Digital Contact List | Contact/Talk Groups | Shows `Group Call` |
+|---|---|---|---|
+| a | line 3 by hand, from an import with `Ring`; then line 2 deleted | none | none |
+| b | as a, without an alert | line 3 by hand, from an import with `Ring`; then line 2 deleted | none |
+| c | as a, nothing deleted | none | none |
+| d | as a, line 2 deleted before line 3 is made an All Call | none | none |
+| e | line 3 by import with `Ring` and a number of its own; then line 2 deleted | line 3 by hand, from a group call with `Online Alert`; then line 2 deleted | none |
+| f | line 34 entered by hand with `Ring`, made an All Call in a second visit; then line 33 deleted | none | none |
+| g | line 3 by hand | line 5 by hand | **digital 3**, no number |
+| h | line 3 by hand | lines 5 and 8 by import, numbers of their own | none |
+| i | lines 3 and 5 by import, numbers of their own; line 8 by import, 16777215 | line 5 by hand | **digital 3**, its number; **digital 8**, no number |
+| j | lines 3, 4, 5, 6, 8 by import, numbers of their own; line 10 by import, 16777215 | line 5 by import, 16777215; line 8 by import, a number of its own | **digital 3, 4, 6, 8**, their numbers; **digital 10**, no number; **contact 8**, its number |
+
+- a has the steps of `late-edited-02` in that list and doesn't show it. Alert, by hand or by import, and the deleted line, before or after, make no difference: a to f.
+- b and e have the All Calls of both lists on line 3. In `late-edited-02` they are on line 3 and line 2.
+- Why the later ones were made: a to f left the question open. Two older samples, `tick-01-d` and `asked5-8-c`, pointed at the other list, see below. g to i were made for that. They left open whether it is the hand or the number, and whether Contact/Talk Groups can show it too; that is why there is j.
+- The pictures were taken before any key, and that window was the first one opened; after another start it was the last one. Both times it showed the same.
+- **Contact/Talk Groups can do it only by an import:** the window takes one All Call, and that one has 16777215.
+- **All first pictures of All Calls in these and the older open samples agree with this: 101 contacts, 311 pictures, without an exception.** Ten of them show `Group Call`: nine here and the one in `late-edited-02`.
+
+**When it is entered, something else happens.** If Contact/Talk Groups has such an All Call already, and `All Call` is then chosen in the window of a digital contact on another line, the box goes to `Group Call` at once. After OK the contact **is** a group call with a number of its own, in the export too: `tick-01-d`, digital 3 and contact 1; `asked5-8-c`, digital 19 and contact 8. On the line with the same number it stayed an All Call; no open sample of a later group has that, only samples of the first set. So the order counts: first digital, then contact gives an All Call that shows as a group call; first contact, then digital gives a group call.
+
+Also in j: an All Call with `Online Reminder` has `None` in the export, as in `asked5-8-b`.
+
+Not known: what shows if Contact/Talk Groups has 16777215 on more than one line; if a group call or a private call has that number; if only Digital Contact List has it, beside All Calls with other numbers.
 
 ## Known exceptions
 
@@ -647,6 +688,7 @@ For these the CPS changes, drops, hides or exports something else than what was 
 - 5Tone: some settings take the window back to information record 1.
 - Contact/Talk Groups: there has to be at least one group call. A contact that was cut and pasted has the number of its new line as TG/DMR ID: 40 in `wanted2-01-b`, 33 in `wanted2-04-c`.
 - Digital Contact List and Contact/Talk Groups: a second "All Call" isn't taken in the window. The import takes several (`asked4-a11-*`).
+- Both lists of contacts: an All Call shows as `Group Call` if Contact/Talk Groups has an All Call with 16777215 on a line with another number. The export keeps `All Call` (`allcall-*`). And if that one is there first, `All Call` can't be chosen for a digital contact on another line: it becomes a group call, in the export too.
 - APRS: Latitude, North or South, Longitude and East or West can only be changed with Fixed Location Beacon "On". Latitude and Longitude are rounded: 29.03438 comes back as 29.03433. Digipeater Path turns small letters into capitals.
 - 5Tone, Information Function Option "Remotely Kill" and "Remotely Stun" are only taken if another record has "Remotely Wake Up". Samples with them set record 16 (or 15) to it, and sample `cell-5tone-wake-up` holds that record alone.
 - GPS Template Text and 5Tone Information Function Name lose spaces at their end. An empty Roaming Zone Name doesn't stay empty.
