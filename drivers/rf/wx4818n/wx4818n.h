@@ -158,7 +158,7 @@ void wx4818n_mic(wx4818n_t *c, bool digital, uint16_t word);
 // What a board's line input changes besides 0x10, 0x11 and 0x18 (zero: nothing)
 typedef struct {
 	uint16_t mic_word;	// 0x10 when the line goes off; 0 keeps the line word (its gain settles over hundreds of ms)
-	bool digital_bit;	// 0x19 bit 2 with the line, the analog word without it
+	bool digital_bit;	// 0x19 bits 2 and 5 with the line, the voice's word without it
 	uint16_t r30_line;	// 0x30 with the line and without it; 0 leaves 0x30 alone
 	uint16_t r30_mic;
 } wx4818n_line_t;
