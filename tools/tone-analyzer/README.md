@@ -7,17 +7,19 @@ A web page that turns a recording of radio beeps into a list of frequencies and 
 recording. A recording is a file or comes from the microphone, up to 10 seconds. Download
 [index.html](index.html) and open it in a browser on Windows, macOS or Linux. There is nothing to install.
 
-- **Full version**: every note in each step, including notes played at the same time.
-- **One note per step**: a close version for radios that play one note at a time, cut to the limits of the radio.
-- **Edit**: change the steps in a table or as text, such as `392 + 784 Hz, 200 ms`, or paste a post that someone shared.
-- **Compare**: a spectrogram of the original above one of the recreated sound, with playback of both.
-- **Export**: a WAV file of each version, a text file to open and edit later, and a post for Discord, Reddit, a forum or plain text.
+- **For your radio**: one note per step, for radios that play one note at a time, cut to the limits of the radio. The page
+  says what it changed.
+- **Compare**: a picture of the original above one of the recreated sound, with playback of both.
+- **All notes**: every note in each step, including notes played at the same time. Change the steps in a table or as
+  text, such as `392 + 784 Hz, 200 ms`, or paste a post that someone shared.
+- **Share**: a post for Discord, Reddit, a forum or plain text. Both versions can be saved as a WAV file, and the steps as
+  a text file to open and edit later.
 
-The recording is analyzed in the browser. It isn't uploaded, and nothing is stored after the page is closed. The page's content security policy blocks its network
-requests.
+The recording is analyzed in the browser. It isn't uploaded, and nothing is stored after the page is closed. The page's
+content security policy blocks its network requests.
 
 The page works best on clean recordings of steady tones. Hold the microphone close to the radio in a quiet
-room. Noise, strong echo, a voice or a sliding pitch lowers the match shown
-beside a step, and the values can be corrected by hand.
+room. Noise, strong echo, a voice or a sliding pitch lowers the match shown beside a step, and the values can be
+corrected by hand.
 
 To run the tests: `node --test tools/tone-analyzer/analyze.test.mjs`
