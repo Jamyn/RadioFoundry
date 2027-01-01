@@ -5,7 +5,7 @@
 
 The only sources are the files of the bundle and general knowledge about number formats and character sets. This text goes through the questions in the order in which they were asked. `anytone-rdt-d578uv-analyse.py` does the same steps again from nothing but the samples; the names of parts (n58 ...) are those of `anytone-rdt-d578uv-layout.md`.
 
-It was done in thirteen rounds. The first one had the samples of the plan. It left questions open (`anytone-rdt-d578uv-samples-wanted.md`), and 89 more open samples were made for them, `wanted-*`. What was open then is in `anytone-rdt-d578uv-samples-wanted-2.md`, and 17 last samples were made for that, `wanted2-*`. In the fourth round there were no new samples, but another check of the open ones, which found differences between the reader and the pictures. In the fifth round the fourth result was tried on a first set of samples that had been held back, `random-*` and `edited-*`; since then they are open samples. In the sixth round there were no new samples, but a second list of differences and a rule for pictures that don't count. In the seventh round the samples `tick-*` came, with pictures of windows before any key. In the eighth the samples `long-*` came, with up to 500,000 digital contacts. In the ninth the samples `wanted3-*` came, with friends in far lines and with channels of every type. In the tenth the samples `rehearsal3-*` and `zonebox-*` came, and a list of cases that no picture shows. In the eleventh the second and the third set of held-back samples were opened, `fresh-*` and `third-*`, with a list of the wrong values of the third. Other sets are held back, and of their files and values nothing is known here. Sections 1 to 8 are the state after the tenth round, and the numbers of samples in them too; **where an older section says something else than a later one, the later one counts.** Section 9 says what the samples of the second round confirmed, and what they showed to be wrong or too narrow in the first result; section 10 says the same of the third round and the second result, section 11 what was wrong in the third result, section 12 what the first set showed about the fourth, section 13 what was corrected in the fifth, section 14 what was corrected in the sixth, section 15 what the long lists changed in the seventh, section 16 what was wrong or open in the eighth, section 17 what was open in the ninth or given without a picture, and section 18 what the third set showed about the tenth. In the twelfth, 109 samples were read that somebody else had asked for, `asked4-*`, and what they show against the eleventh is in section 19. In the thirteenth, 85 more were read, `asked5-*`; what they show, and what stays unknown after them, is in section 20.
+It was done in fourteen rounds. The first one had the samples of the plan. It left questions open (`anytone-rdt-d578uv-samples-wanted.md`), and 89 more open samples were made for them, `wanted-*`. What was open then is in `anytone-rdt-d578uv-samples-wanted-2.md`, and 17 last samples were made for that, `wanted2-*`. In the fourth round there were no new samples, but another check of the open ones, which found differences between the reader and the pictures. In the fifth round the fourth result was tried on a first set of samples that had been held back, `random-*` and `edited-*`; since then they are open samples. In the sixth round there were no new samples, but a second list of differences and a rule for pictures that don't count. In the seventh round the samples `tick-*` came, with pictures of windows before any key. In the eighth the samples `long-*` came, with up to 500,000 digital contacts. In the ninth the samples `wanted3-*` came, with friends in far lines and with channels of every type. In the tenth the samples `rehearsal3-*` and `zonebox-*` came, and a list of cases that no picture shows. In the eleventh the second and the third set of held-back samples were opened, `fresh-*` and `third-*`, with a list of the wrong values of the third. Other sets are held back, and of their files and values nothing is known here. Sections 1 to 8 are the state after the tenth round, and the numbers of samples in them too; **where an older section says something else than a later one, the later one counts.** Section 9 says what the samples of the second round confirmed, and what they showed to be wrong or too narrow in the first result; section 10 says the same of the third round and the second result, section 11 what was wrong in the third result, section 12 what the first set showed about the fourth, section 13 what was corrected in the fifth, section 14 what was corrected in the sixth, section 15 what the long lists changed in the seventh, section 16 what was wrong or open in the eighth, section 17 what was open in the ninth or given without a picture, and section 18 what the third set showed about the tenth. In the twelfth, 109 samples were read that somebody else had asked for, `asked4-*`, and what they show against the eleventh is in section 19. In the thirteenth, 85 more were read, `asked5-*`; what they show, and what stays unknown after them, is in section 20. In the fourteenth, eleven more were read about one question, when an All Call shows as a group call: section 21.
 
 ## 1. What kind of file is it?
 
@@ -293,7 +293,7 @@ Each case was looked at in all pictures of the old and the new samples together.
 - **Talk Around.** The fourth result had one picture without its tick (`wanted-08-alias-37`) and gave unknown for the combination of DMR MODE and Channel Type of this channel. That was the wrong condition: the new samples have ticks with every DMR MODE and every Channel Type, also with this combination. There is one more picture without its tick, `random-13-30`, and it has another combination. What these two have in common in the file is a large distance between Receive and Transmit Frequency: 67.4125 MHz and 249.08125 MHz. But the ticks of `random-10-30` (269.9875 MHz) and `random-06-32` (282.8875 MHz) are there. All 36 other pictures with `On` have their tick; the largest distance among them is 47.375 MHz (`edited-10-9`). So the reader gives the tick up to this distance, and unknown beyond it.
   There is a sign that the two pictures aren't about the file at all. In both samples the record says that the box looked as it did before `OK`, when it was ticked. These are the only two places among all ticks of channels where record and picture don't agree. But the picture is what counts, and nothing in the file tells such a case from the others. Up to 47.375 MHz none has happened in 36 pictures; that is all that can be said. `random-13` line 1 and `wanted-08-alias` line 3 are named as **exceptions that no rule explains**. *This was the state of the fifth result. The limit is gone; section 14 has the reason.*
 - **Call Alert of a digital contact.** `Online Alert` with `All Call` shows `None`, as with `Group Call` (`random-07-70`, `random-16-70`, `random-17-71`, `random-23-70`, `edited-02-0`). `Ring` and `Online Reminder` with these two types have no picture, and in the window Contact/Talk Groups `Online Alert` with `All Call` has none either: unknown, as before. It isn't taken over from the digital contacts, since there a picture shows that the box replaces a text. *The `All Call` with `Online Alert` is unknown again since the seventh round, see section 14.*
-- **An `All Call` behind a missing line.** `edited-02-0` shows line 3 of the digital contacts. Line 2 was deleted before. File and export have `All Call` and `16777215`; the box has `Group Call` and an empty ID, in all three builds. The 15 other pictures of an `All Call` in this list have no missing line in front, and show what the file has. Contacts of the other two types behind a missing line are right in all pictures (for example `wanted-08-c-73`, `wanted-08-d-74`), and so is an `All Call` behind one in Contact/Talk Groups (`wanted-08-c-66`). One sample is no rule: the reader gives unknown for the two boxes of an `All Call` with a missing line in front, and the layout names the sample. The export isn't touched by this.
+- **An `All Call` behind a missing line.** `edited-02-0` shows line 3 of the digital contacts. Line 2 was deleted before. File and export have `All Call` and `16777215`; the box has `Group Call` and an empty ID, in all three builds. The 15 other pictures of an `All Call` in this list have no missing line in front, and show what the file has. Contacts of the other two types behind a missing line are right in all pictures (for example `wanted-08-c-73`, `wanted-08-d-74`), and so is an `All Call` behind one in Contact/Talk Groups (`wanted-08-c-66`). One sample is no rule: the reader gives unknown for the two boxes of an `All Call` with a missing line in front, and the layout names the sample. The export isn't touched by this. *The missing line isn't the reason: another contact is (section 21).*
 - **APRS Symbol Table.** The analysis had read the column of the export as a table with the nine codes that were seen. With 17 codes, all of which are the letter itself, it is a letter, as the field in the window was already.
 - **GPS Roaming: Zone.** The drop-down has all zones and one empty choice. It shows eight rows, and if there are more zones, the record has the number of the row and says that there are eight choices. So this number isn't used for the comparison and for the analysis. The line itself is compared with the export and the text with the picture. The self-test only looks whether the row can be one of that line.
 - **PTT ID Pause Time** of the DTMF window: four records count 9, 60, 81 and 170 choices instead of 247; the list was read while it was being filled. The numbers of the choices fit the reader. The analysis doesn't use them.
@@ -348,7 +348,7 @@ The analysis has the two pictures before OK in a table (`BEFORE_OK`), and looks 
 
 ### Where the list isn't followed
 
-- **`edited-02-0`.** The list says that this picture is no evidence, and that the reader should give what the export has for Call Type and TG/DMR ID. Section 18, which is newer, says that it counts. The record agrees with that: it names Call Type under `other`; TG/DMR ID isn't under `same`, and no step of the sample set it. So nothing shows that the opened window ever looked as before OK. Export and picture don't agree here, one sample is no rule, and the two boxes of an `All Call` behind a missing line stay unknown (section 12).
+- **`edited-02-0`.** The list says that this picture is no evidence, and that the reader should give what the export has for Call Type and TG/DMR ID. Section 18, which is newer, says that it counts. The record agrees with that: it names Call Type under `other`; TG/DMR ID isn't under `same`, and no step of the sample set it. So nothing shows that the opened window ever looked as before OK. Export and picture don't agree here, one sample is no rule, and the two boxes of an `All Call` behind a missing line stay unknown (section 12). *It counts, and it was right (section 21).*
 
 No other condition for "unknown" hung on a picture that was set aside: the only field with such a picture was Talk Around.
 
@@ -403,7 +403,7 @@ For every window each pair of a setting and a field was looked at in all picture
 - **Band Width and Optional Signal of a channel. New.** `tick-01-d`, line 23, is a channel `A+D TX A` that was imported with `25K` and `2Tone`. The window shows `12.5K` and `Off`, both in grey, in the first look, with all three builds. File and export have `25K` and `2Tone`. The older results gave the words of the export here. No other line of this type with such values was opened. So the reader has this for just these two cases. They rest on one line, which has other values too, so it isn't settled that the type alone decides; the two fields are called likely for it, no longer sure. `25K` with the types `D-Digital` and `D+A TX D`, `DTMF` and `5Tone` with the two mixed types, and `2Tone` with `D+A TX D` were never seen in an opened window: **unknown**, where the older results had taken over the export. The CPS doesn't let one choose these; only a channel that was imported or whose type was changed can have them.
 - **Squelch Mode** hangs on the same. Its three choices with an Optional Signal in their name show as `Carrier` if Optional Signal is `Off`. For a type whose box Optional Signal doesn't show what the file has, or isn't known to, a picture of another type says nothing. So these choices are unknown now for the mixed types with an Optional Signal, and `CTCSS/DCS` with an Optional Signal is unknown for `D+A TX D`. That "the type of the channel doesn't matter" (section 12) was said too widely. New from the looks is one line with CTCSS/DCS Decode `Off` (`tick-07`, line 18): `CTCSS/DCS` shows as `Carrier` for `A-Analog` without an Optional Signal. Only this line shows it, so this field is called likely too. The other cases with Decode `Off` stay unknown.
 - **Call Alert of a digital contact**, `Online Alert` with `All Call`. All 12 pictures show `None`, but each of them may have been taken after a Tab, and no record names the box under `other` there. The fifth and the sixth result gave `None`; it is unknown now. For a `Group Call` the records do say that the box never looked as before OK, so `None` stays.
-- **An `All Call` behind a missing line** (section 12): the picture was taken after a Tab too. It stays unknown.
+- **An `All Call` behind a missing line** (section 12): the picture was taken after a Tab too. It stays unknown. *Settled in section 21.*
 - DMR MODE and Digi Call Type of a hot key have pictures of the first kind, or tables, and stay as they were.
 
 A pair of settings that no sample has in an opened window can't be found in this way. That is the weak point of this list.
@@ -713,7 +713,7 @@ That is something else than a chosen contact that was *deleted* (`wanted-03-cont
 
 The mistake behind the cases 1 to 4 is one of the layout, not of a single box: "a line that isn't there" was one condition. But there are five cases: the missing line is in front of all that are there, between two of them, or behind the last one; the list is empty; or the number is 0 and no line at all. For the boxes that offer only some of the channels there is one more, a line that is there but isn't offered. What a box shows was known for some of these cases and was given for others too, or was called unknown for all of them although some are shown.
 
-Now the layout has for each box and each cell the cases that were seen for just this box or cell, each with its samples, and the decoder gives a value for these only. Nothing is taken over from one box to the next, nor from one case to another. The table has all of them. *Both tables are those after the thirteenth round, with the samples `asked4-*` and `asked5-*` (sections 19 and 20).* Where a table says "no sample shows it", that is a limit: the box or cell is unknown then. The list of all limits, and what each can be told from, is in section 20. "Empty" means an empty box or cell; the number is how many pictures, or files, show it, if there are more than are named.
+Now the layout has for each box and each cell the cases that were seen for just this box or cell, each with its samples, and the decoder gives a value for these only. Nothing is taken over from one box to the next, nor from one case to another. The table has all of them. *Both tables are those after the fourteenth round, with the samples `asked4-*`, `asked5-*` and `allcall-*` (sections 19 to 21).* Where a table says "no sample shows it", that is a limit: the box or cell is unknown then. The list of all limits, and what each can be told from, is in section 20; those of the contacts are in section 21. "Empty" means an empty box or cell; the number is how many pictures, or files, show it, if there are more than are named.
 
 | box (bold) or cell | the line is in front of all others | between two others | behind the last | the list is empty | the line has another record on it now |
 |---|---|---|---|---|---|
@@ -747,7 +747,7 @@ Now the layout has for each box and each cell the cases that were seen for just 
 | **Hot Key: Call Object**, the window | empty: `asked5-11-2b-first-001:22`, `asked5-11-2d-first-001:13` (4) | empty: `asked4-a2-a-first-001:23`, `asked5-11-1a-first-001:12` (150) | empty: `asked5-4-d-first-001:7` | no sample shows it | as the export |
 | **Hot Key: Content**, lines of PrefabricatedSMS | no sample shows it | `Off`: `asked4-a8-a-first-001:13`, `asked5-4-a-first-001:23` (50) | no sample shows it | no sample shows it | its text: `asked5-11-3a`, `asked5-11-3b`, new text of the record: `third-edited-06` |
 | **Hot Key: Content**, lines of HotKey_State | no sample shows it | `Off`: `asked4-a8-b-first-001:14`, `asked5-4-b-first-001:24` (40) | no sample shows it | no sample shows it | its text: `asked5-11-3a`, `asked5-11-3b`, new text of the record: `third-edited-06` |
-| **Channel: 2TONE Decode** | 0 in the box, no line: the first line that is there: `asked4-a5-c-first-004`, `pair-20-b-0` (1414); no sample shows it | no sample shows it | no sample shows it | empty: `asked4-a1-a-first-001`, `program-only-ok-channel-new-0` (2408) | the box has the number of the line, whatever record is on it |
+| **Channel: 2TONE Decode** | 0 in the box, no line: the first line that is there: `asked4-a5-c-first-004`, `pair-20-b-0` (1414); no sample shows it | no sample shows it | no sample shows it | empty: `asked4-a1-a-first-001`, `number-channel-Transmit_Frequency-low-0` (2409) | the box has the number of the line, whatever record is on it |
 | **Channel: 2Tone ID** | the first line that is there: `asked5-3-g-first-003`, `asked5-own-a-first-001` (9) | no sample shows it | no sample shows it | empty: `asked4-a1-a-first-001`, `single-channel-BT_Hands_Free-a-0` (689) | the box has the number of the line, whatever record is on it |
 | **Channel: 5Tone ID** | the first line that is there: `asked5-3-g-first-003`, `asked5-own-a-first-001` (9) | no sample shows it | no sample shows it | empty: `asked4-a1-a-first-001`, `single-channel-BT_Hands_Free-a-0` (689) | the box has the number of the line, whatever record is on it |
 | **Channel: AES Digital Encryption** | the line has no number (`Off`), Encryption Key is still filled: `Off`: `asked5-1-a3-first-016` | the line has no number (`Off`), Encryption Key is still filled: `Off`: `asked4-a5-g-first-002`, `asked5-1-b1-first-016` (6) | the line has no number (`Off`), Encryption Key is still filled: `Off`: `asked5-1-c1-first-016`, `asked5-1-c2-2-first-016` | the line has no number (`Off`), Encryption Key is still filled: `Off`: `asked5-1-d2-2-first-016` | no sample shows it |
@@ -768,7 +768,7 @@ Now the layout has for each box and each cell the cases that were seen for just 
 | Channel, `export[9]` "Contact" | empty: `asked5-1-a1`, `asked5-1-a3` (8) | empty: `asked5-1-b1`, `rehearsal3-edited-02` (20) | empty: `asked5-1-c1` | empty: `text-contact-Name-empty` | its text: `asked5-11-3a`, `asked5-11-3b` (28), new text of the record: `edited-01` (20) |
 | Channel, `export[10]` "Contact Call Type" | empty: `asked5-1-a1`, `asked5-1-a3` (8) | empty: `asked5-1-b1`, `rehearsal3-edited-02` (20) | empty: `asked5-1-c1` | empty: `text-contact-Name-empty` | its text: `asked5-11-3a`, `asked5-11-3b` (28), new text of the record: `edited-01` (20) |
 | Channel, `export[11]` "Contact TG/DMR ID" | `-1`: `asked5-1-a1`, `asked5-1-a3` (8) | `-1`: `asked5-1-b1`, `rehearsal3-edited-02` (20) | `-1`: `asked5-1-c1` | `-1`: `text-contact-Name-empty` | its text: `asked5-11-3a`, `asked5-11-3b` (28), new text of the record: `edited-01` (20) |
-| Channel, `export[12]` "Radio ID" | empty: `asked5-3-c`, `asked5-3-e` (6) | no sample shows it | no sample shows it | empty: `asked4-a1-a`, `number-roamch-Receive_Frequency-high` (1321) | its text: `asked5-11-3a`, `asked5-11-3b`, new text of the record: `edited-03` (20) |
+| Channel, `export[12]` "Radio ID" | empty: `asked5-3-c`, `asked5-3-e` (6) | no sample shows it | no sample shows it | empty: `allcall-a`, `number-dtmf-M9-short` (1331) | its text: `asked5-11-3a`, `asked5-11-3b`, new text of the record: `edited-03` (20) |
 | Channel, `export[22]` "Scan List" | no sample shows it | no sample shows it | no sample shows it | `None`: `wanted2-03-a`, `wanted2-03-c` | only the record itself with a new text: `asked5-11-3a` (18) |
 | Channel, `export[23]` "Receive Group List" | no sample shows it | no sample shows it | no sample shows it | no sample shows it | its text: `asked5-11-3b`, new text of the record: `asked5-11-3a` (12) |
 | Zone, `export[2]` "Zone Channel Member" (each member) | empty: `asked5-1-a1`, `asked5-1-a3` | empty: `asked4-a3-b-1`, `asked5-1-a2` (19) | no sample shows it | no sample shows it | its text: `asked4-a3-a`, `asked4-a3-b-1` (34), new text of the record: `asked5-11-3a` (34) |
@@ -815,12 +815,12 @@ Three things that the table shows:
 | Hot Key: Digi Call Type | `All Call` | Hot Key: Call Object names a line that is there, with `All Call` in Call Type | own | `asked4-a2-a-first-001:8`, `asked5-4-b-first-001:15` (79) |
 | Hot Key: Digi Call Type | `Hot Text`, `Call Tip` | Hot Key: Call Object names no line or a line that is there, with `All Call` in Call Type or a line that is there, with `Group Call` in Call Type or a line that is there, with `Private Call` in Call Type or a missing line between two | own | `asked4-a2-a-first-001:11`, `asked5-10-3b-first-001:22` (282) |
 | Hot Key: Digi Call Type | `State Information` | Hot Key: Call Object names no line or a line that is there, with `All Call` in Call Type or a line that is there, with `Group Call` in Call Type or a line that is there, with `Private Call` in Call Type or a missing line in front of all or a missing line between two | own | `asked4-a2-a-first-001:22`, `asked4-a8-b-first-001:14` (148) |
-| Hot Key: Digi Call Type | `Off` | Hot Key: Call Object names a missing line in front of all or a missing line behind all or a line of an empty list | unknown | no sample shows it |
-| Hot Key: Digi Call Type | `Group Call` | Hot Key: Call Object names a line that is there, with `All Call` in Call Type or a line of an empty list or something else (Hot Key: Call Type isn't `Digital`) | unknown | no sample shows it |
-| Hot Key: Digi Call Type | `Person Call` | Hot Key: Call Object names a line that is there, with `All Call` in Call Type or a missing line behind all or a line of an empty list or something else (Hot Key: Call Type isn't `Digital`) | unknown | no sample shows it |
-| Hot Key: Digi Call Type | `All Call` | Hot Key: Call Object names a line that is there, with `Private Call` in Call Type or a missing line in front of all or a missing line behind all or a line of an empty list or something else (Hot Key: Call Type isn't `Digital`) | unknown | no sample shows it |
-| Hot Key: Digi Call Type | `Hot Text`, `Call Tip` | Hot Key: Call Object names a missing line in front of all or a missing line behind all or a line of an empty list or something else (Hot Key: Call Type isn't `Digital`) | unknown | no sample shows it |
-| Hot Key: Digi Call Type | `State Information` | Hot Key: Call Object names a missing line behind all or a line of an empty list or something else (Hot Key: Call Type isn't `Digital`) | unknown | no sample shows it |
+| Hot Key: Digi Call Type | `Off` | Hot Key: Call Object names a line that is there, with `All Call` in Call Type while another contact has the number 16777215 or a missing line in front of all or a missing line behind all or a line of an empty list | unknown | no sample shows it |
+| Hot Key: Digi Call Type | `Group Call` | Hot Key: Call Object names a line that is there, with `All Call` in Call Type or a line that is there, with `All Call` in Call Type while another contact has the number 16777215 or a line of an empty list or something else (Hot Key: Call Type isn't `Digital`) | unknown | no sample shows it |
+| Hot Key: Digi Call Type | `Person Call` | Hot Key: Call Object names a line that is there, with `All Call` in Call Type or a line that is there, with `All Call` in Call Type while another contact has the number 16777215 or a missing line behind all or a line of an empty list or something else (Hot Key: Call Type isn't `Digital`) | unknown | no sample shows it |
+| Hot Key: Digi Call Type | `All Call` | Hot Key: Call Object names a line that is there, with `Private Call` in Call Type or a line that is there, with `All Call` in Call Type while another contact has the number 16777215 or a missing line in front of all or a missing line behind all or a line of an empty list or something else (Hot Key: Call Type isn't `Digital`) | unknown | no sample shows it |
+| Hot Key: Digi Call Type | `Hot Text`, `Call Tip` | Hot Key: Call Object names a line that is there, with `All Call` in Call Type while another contact has the number 16777215 or a missing line in front of all or a missing line behind all or a line of an empty list or something else (Hot Key: Call Type isn't `Digital`) | unknown | no sample shows it |
+| Hot Key: Digi Call Type | `State Information` | Hot Key: Call Object names a line that is there, with `All Call` in Call Type while another contact has the number 16777215 or a missing line behind all or a line of an empty list or something else (Hot Key: Call Type isn't `Digital`) | unknown | no sample shows it |
 | Channel: Band Width | `12.5K` | always | own | `asked4-a1-a-first-001`, `asked5-1-c2-2-first-016` (1277) |
 | Channel: Band Width | `25K` | Channel: Channel Type is `D-Digital` or `A+D TX A` or `D+A TX D` | **`12.5K`** | `asked5-11-6a-first-006`, `rehearsal3-random-01-first-112` (510) |
 | Channel: Band Width | `25K` | Channel: Channel Type is `A-Analog` | own | `asked4-a1-b-first-002`, `asked5-vfo-b-first-001` (175) |
@@ -854,20 +854,37 @@ Three things that the table shows:
 | Channel: Talk Around(Simplex) | a tick, no tick | export column "DMR MODE" is `1` and export column "Simplex" is `On` | unknown | no sample shows it |
 | Channel: Talk Around(Simplex) | a tick | Channel: Reverse is `ticked` and export column "DMR MODE" is `0` or `2` or `3` and export column "Simplex" is `Off` | unknown | no sample shows it |
 | Channel: Talk Around(Simplex) | no tick | Channel: Reverse is `ticked` and Channel: Channel Type is `D-Digital` or `D+A TX D` and export column "DMR MODE" is `0` or `2` or `3` and export column "Simplex" is `Off` | unknown | no sample shows it |
-| Contact/Talk Groups: Call Alert | `None` | always | own | `asked4-a11-a-first-001`, `asked5-8-c-first-001` (48) |
-| Contact/Talk Groups: Call Alert | `Ring` | Contact/Talk Groups: Call Type is `Group Call` or `All Call` | **`Online Alert`** | `asked4-a11-b-first-002`, `asked5-8-a-first-001` (16) |
+| Contact/Talk Groups: Call Alert | `None` | (it is no All Call, or no contact of Contact/Talk Groups has 16777215, or the All Call with 16777215 in Contact/Talk Groups is this one, or the All Call with 16777215 in Contact/Talk Groups is on a line with another number) | own | `allcall-e-first-004`, `asked4-a15-a-first-012` (62) |
+| Contact/Talk Groups: Call Alert | `Ring` | Contact/Talk Groups: Call Type is `Group Call` or `All Call` and (it is no All Call, or no contact of Contact/Talk Groups has 16777215, or the All Call with 16777215 in Contact/Talk Groups is this one) | **`Online Alert`** | `asked4-a11-b-first-002`, `asked5-8-a-first-001` (16) |
 | Contact/Talk Groups: Call Alert | `Ring`, `Online Alert` | Contact/Talk Groups: Call Type is `Private Call` | own | `asked5-8-a-first-003`, `sweep-contact-private-alert-3-0` (18) |
-| Contact/Talk Groups: Call Alert | `Online Alert` | Contact/Talk Groups: Call Type is `Group Call` or `All Call` | **`None`** | `asked4-a11-b-first-001`, `asked5-8-c-first-002` (23) |
-| Contact/Talk Groups: TG/DMR ID | any number | Contact/Talk Groups: Call Type is `Private Call` or `Group Call` | own | `asked4-a11-a-first-002`, `asked5-8-c-first-001` (72) |
-| Contact/Talk Groups: TG/DMR ID | any number | Contact/Talk Groups: Call Type is `All Call` | **`16777215`** | `asked4-a11-a-first-001`, `asked5-8-b-first-046` (30) |
-| Digital Contact List 1: Call Alert | `None` | always | own | `asked4-a11-c-first-001`, `asked5-8-b-first-002` (117) |
-| Digital Contact List 1: Call Alert | `Ring` | Digital Contact List 1: Call Type is `Group Call` or `All Call` | **`Online Alert`** | `asked4-a11-d-first-001`, `asked5-8-a-first-032` (16) |
+| Contact/Talk Groups: Call Alert | `Online Alert` | Contact/Talk Groups: Call Type is `Group Call` or `All Call` and (it is no All Call, or no contact of Contact/Talk Groups has 16777215, or the All Call with 16777215 in Contact/Talk Groups is this one) | **`None`** | `allcall-b-first-004`, `asked5-8-c-first-002` (25) |
+| Contact/Talk Groups: Call Alert | `None` | it is an All Call, and (several All Calls of Contact/Talk Groups have 16777215, or a contact of Contact/Talk Groups with 16777215 is no All Call) | unknown | no sample shows it |
+| Contact/Talk Groups: Call Alert | `Ring`, `Online Alert` | it is an All Call, and (the All Call with 16777215 in Contact/Talk Groups is on a line with another number, or several All Calls of Contact/Talk Groups have 16777215, or a contact of Contact/Talk Groups with 16777215 is no All Call) | unknown | no sample shows it |
+| Contact/Talk Groups: Call Type | `Private Call`, `Group Call` | export column "Radio ID" is not `16777215` | own | `asked4-a11-a-first-003`, `asked5-8-a-first-003` (10) |
+| Contact/Talk Groups: Call Type | `All Call` | (no contact of Contact/Talk Groups has 16777215, or the All Call with 16777215 in Contact/Talk Groups is this one) | own | `allcall-b-first-004`, `allcall-i-first-004` (21) |
+| Contact/Talk Groups: Call Type | `All Call` | the All Call with 16777215 in Contact/Talk Groups is on a line with another number and export column "Radio ID" is not `16777215` | **`Group Call`** | `allcall-j-first-008` (2) |
+| Contact/Talk Groups: Call Type | `Private Call`, `Group Call` | export column "Radio ID" is `16777215` | unknown | no sample shows it |
+| Contact/Talk Groups: Call Type | `All Call` | (several All Calls of Contact/Talk Groups have 16777215, or a contact of Contact/Talk Groups with 16777215 is no All Call) | unknown | no sample shows it |
+| Contact/Talk Groups: TG/DMR ID | any number | (it is no All Call, or the All Call with 16777215 in Contact/Talk Groups is on a line with another number) and export column "Radio ID" is not `16777215` | own | `allcall-j-first-008`, `asked5-8-b-first-037` (74) |
+| Contact/Talk Groups: TG/DMR ID | any number | it is an All Call, and (no contact of Contact/Talk Groups has 16777215, or the All Call with 16777215 in Contact/Talk Groups is this one) | **`16777215`** | `allcall-b-first-004`, `asked4-a11-a-first-001` (45) |
+| Contact/Talk Groups: TG/DMR ID | any number | it is an All Call, and (several All Calls of Contact/Talk Groups have 16777215, or a contact of Contact/Talk Groups with 16777215 is no All Call) | unknown | no sample shows it |
+| Contact/Talk Groups: TG/DMR ID | any number | (it is no All Call, or several All Calls of Contact/Talk Groups have 16777215, or a contact of Contact/Talk Groups with 16777215 is no All Call) and export column "Radio ID" is `16777215` | unknown | no sample shows it |
+| Digital Contact List 1: Call Alert | `None` | (it is no All Call, or no contact of Contact/Talk Groups has 16777215, and no other one of Digital Contact List, or the All Call with 16777215 in Contact/Talk Groups is on the line with the same number, or the All Call with 16777215 in Contact/Talk Groups is on a line with another number) | own | `allcall-b-first-001`, `asked4-a12-c-first-001` (133) |
+| Digital Contact List 1: Call Alert | `Ring` | Digital Contact List 1: Call Type is `Group Call` or `All Call` and (it is no All Call, or no contact of Contact/Talk Groups has 16777215, and no other one of Digital Contact List, or the All Call with 16777215 in Contact/Talk Groups is on the line with the same number, or the All Call with 16777215 in Contact/Talk Groups is on a line with another number) | **`Online Alert`** | `allcall-e-first-001`, `allcall-j-first-001` (22) |
 | Digital Contact List 1: Call Alert | `Ring`, `Online Alert`, `Online Reminder` | Digital Contact List 1: Call Type is `Private Call` | own | `asked5-8-a-first-034`, `single-digital-Call_Alert-a-0` (19) |
-| Digital Contact List 1: Call Alert | `Online Alert` | Digital Contact List 1: Call Type is `Group Call` or `All Call` | **`None`** | `asked4-a11-d-first-003`, `long-070013-edited-after-line-2` (34) |
+| Digital Contact List 1: Call Alert | `Online Alert` | Digital Contact List 1: Call Type is `Group Call` or `All Call` and (it is no All Call, or no contact of Contact/Talk Groups has 16777215, and no other one of Digital Contact List, or the All Call with 16777215 in Contact/Talk Groups is on the line with the same number, or the All Call with 16777215 in Contact/Talk Groups is on a line with another number) | **`None`** | `allcall-a-first-001`, `asked5-8-c-first-009` (49) |
+| Digital Contact List 1: Call Alert | `None`, `Ring`, `Online Alert` | it is an All Call, and (no contact of Contact/Talk Groups has 16777215, but another one of Digital Contact List, or several All Calls of Contact/Talk Groups have 16777215, or a contact of Contact/Talk Groups with 16777215 is no All Call) | unknown | no sample shows it |
 | Digital Contact List 1: Call Alert | `Online Reminder` | Digital Contact List 1: Call Type is `Group Call` or `All Call` | unknown | no sample shows it |
-| Digital Contact List 1: Call Type | `Private Call`, `Group Call`, `All Call` | always | own | `asked4-a11-c-first-001`, `asked5-8-b-first-001` (169) |
-| Digital Contact List 1: TG/DMR ID | any number | Digital Contact List 1: Call Type is `Private Call` or `Group Call` | own | `asked4-a11-c-first-001`, `asked4-a12-e-first-002` (113) |
-| Digital Contact List 1: TG/DMR ID | any number | Digital Contact List 1: Call Type is `All Call` | **`16777215`** | `asked4-a11-c-first-002`, `asked4-a12-e-first-001` (56) |
+| Digital Contact List 1: Call Type | `Private Call`, `Group Call` | export column "Radio ID" is not `16777215` | own | `asked4-a11-c-first-001`, `asked4-a12-e-first-002` (113) |
+| Digital Contact List 1: Call Type | `All Call` | (no contact of Contact/Talk Groups has 16777215, and no other one of Digital Contact List, or the All Call with 16777215 in Contact/Talk Groups is on the line with the same number) | own | `allcall-a-first-001`, `asked4-a11-c-first-002` (74) |
+| Digital Contact List 1: Call Type | `All Call` | the All Call with 16777215 in Contact/Talk Groups is on a line with another number | **`Group Call`** | `allcall-g-first-001`, `allcall-i-first-001` (19) |
+| Digital Contact List 1: Call Type | `Private Call`, `Group Call` | export column "Radio ID" is `16777215` | unknown | no sample shows it |
+| Digital Contact List 1: Call Type | `All Call` | (no contact of Contact/Talk Groups has 16777215, but another one of Digital Contact List, or several All Calls of Contact/Talk Groups have 16777215, or a contact of Contact/Talk Groups with 16777215 is no All Call) | unknown | no sample shows it |
+| Digital Contact List 1: TG/DMR ID | any number | it is an All Call, and (no contact of Contact/Talk Groups has 16777215, and no other one of Digital Contact List, or the All Call with 16777215 in Contact/Talk Groups is on the line with the same number) | **`16777215`** | `allcall-a-first-001`, `asked4-a11-c-first-002` (74) |
+| Digital Contact List 1: TG/DMR ID | any number | (it is no All Call, or the All Call with 16777215 in Contact/Talk Groups is on a line with another number) and export column "Radio ID" is not `16777215` | own | `allcall-i-first-001`, `asked4-a12-d-first-002` (123) |
+| Digital Contact List 1: TG/DMR ID | any number | it is an All Call, and the All Call with 16777215 in Contact/Talk Groups is on a line with another number and export column "Radio ID" is `16777215` | **an empty box** | `allcall-g-first-001`, `allcall-i-first-003` (9) |
+| Digital Contact List 1: TG/DMR ID | any number | it is an All Call, and (no contact of Contact/Talk Groups has 16777215, but another one of Digital Contact List, or several All Calls of Contact/Talk Groups have 16777215, or a contact of Contact/Talk Groups with 16777215 is no All Call) | unknown | no sample shows it |
+| Digital Contact List 1: TG/DMR ID | any number | (it is no All Call, or no contact of Contact/Talk Groups has 16777215, but another one of Digital Contact List, or several All Calls of Contact/Talk Groups have 16777215, or a contact of Contact/Talk Groups with 16777215 is no All Call) and export column "Radio ID" is `16777215` | unknown | no sample shows it |
 
 ### Channel VFO A and B
 
@@ -985,7 +1002,7 @@ The other boxes that offer only a part of a list were looked at for the same thi
 
 Other boxes that depend on a record of another list: Call Object and Content have the text of that record, and the samples with another record on the line show this text. No other box does.
 
-**An All Call.** TG/DMR ID shows `16777215` for an All Call, whatever number the list has; the export has the number of the list. It is the same in Contact/Talk Groups and in the Digital Contact List, each with its own pictures. 19 older pictures of contacts agree. The other boxes of these windows that could depend on the type are Call Alert, see below, and Call Type.
+**An All Call.** TG/DMR ID shows `16777215` for an All Call, whatever number the list has; the export has the number of the list. It is the same in Contact/Talk Groups and in the Digital Contact List, each with its own pictures. 19 older pictures of contacts agree. The other boxes of these windows that could depend on the type are Call Alert, see below, and Call Type. *That is so unless another contact has this number: section 21.*
 
 ### What was unknown and is shown now
 
@@ -1006,13 +1023,13 @@ Other boxes that depend on a record of another list: Call Object and Content hav
 | Channel: R5toneBot and R5ToneEot, no list, every number | `customize`: nine numbers from 0 to 99 | `a5-e`, `a5-f` and older ones |
 | Channel: Color Code and Talk Around(Simplex) with DMR MODE 0 | as in the file | `a10-a` to `a10-d` |
 | Call Alert, `Ring` in the list, for Group Call and All Call | `Online Alert` | A11 |
-| Digital Contact List, an All Call behind a missing line | `All Call` and `16777215` | `a11-c`, `a12-c` |
+| Digital Contact List, an All Call behind a missing line | `All Call` and `16777215`; *the missing line doesn't matter, another contact can: section 21* | `a11-c`, `a12-c` |
 | AM Air, line 1, after it was deleted | 108.00000, `Add`, and the name that the export has | `a7-f`, `a7-g` |
 | GPS Roaming: Radius in feet | every whole number that the box takes is settled: no factor that the pictures allow gives another one. *When the box has feet at all is another question: section 20* | A14 |
 | APRS TG and Transmission Frequency | three and four bytes | `a14-l`, `a14-m` |
 | The windows of Channel VFO A and B | 40 of 58 boxes follow the rules of the other channels for every value; the other 18 are known for the values and cases that a picture has | A1 |
 
-**An older picture speaks against one of them.** `edited-02-0` has an All Call behind a missing line as `Group Call` with an empty number. It was taken after a key had been pressed in the window. Eight new pictures, taken at once, have `All Call` and the number. So the older one isn't used for this any more.
+**An older picture speaks against one of them.** `edited-02-0` has an All Call behind a missing line as `Group Call` with an empty number. It was taken after a key had been pressed in the window. Eight new pictures, taken at once, have `All Call` and the number. So the older one isn't used for this any more. *This was wrong. The older picture is right, and the missing line isn't what matters: section 21.*
 
 **For Channel VFO A and B** the rule is: a box whose pictures have at least three different texts, or all that it can have, each as the other channels have it, follows their rule. Else only the texts are known that were seen. This is a rule of this work, not one of the CPS. Two boxes are enough to see what it does: Color Code has pictures of five of its 16 numbers, and is given for each number but 15, which depends on DMR MODE; Reverse has pictures without the tick only, and is unknown with it.
 
@@ -1272,9 +1289,119 @@ The layout and the decoder of the twelfth round and those of this one were run o
 | Channel: 13 fields of the lines 4001 and 4002 | unknown → known | 96, 27 | the pictures of `3-*`, `vfo-*` and `own-*` |
 | Channel: Radio ID of the lines 4001 and 4002 | the same text, another form | 12,878, 6,439 | the pictures of `3-*`, `vfo-*` and `own-*` |
 
-## 21. What was compared at the end
+## 21. The fourteenth round: an All Call that shows as a group call
 
-*This is the state of the tenth round. Since then the self-test compares the second and the third set and `asked4-*` in the same way. The whole test and the controls are run when the layout is final (sections 18 to 20).*
+New were `allcall-a` to `-j`, ten samples about contacts, and `late-edited-02`, which is `edited-02` made again in all three builds with its pictures taken before any key. They were read with the result of the thirteenth round as it was, before anything was changed: 13,720 cells of exports of `allcall-*` and 8,938 of each `late-edited-02`, 116 pictures before any key with 992 boxes, ticks and buttons.
+
+### What the unchanged result had
+
+- All files were read, and **no cell of an export was wrong**.
+- **Two boxes were wrong, Call Type and TG/DMR ID, in both lists of contacts, for one cause:** ten contacts that are All Calls. The reader gave `All Call` and `16777215`. The window had `Group Call`, and as the number that of the contact's own record, or nothing. They are line 3 of `allcall-g`, lines 3 and 8 of `-i`, lines 3, 4, 6, 8 and 10 of `-j`, and line 3 of `late-edited-02` in Digital Contact List; and line 8 of `allcall-j` in Contact/Talk Groups.
+- All other boxes of these windows were right, Call Alert too.
+
+### The cause
+
+All open pictures of an All Call were looked at, of all builds and in both lists: 352, and 178 of them before any key. The same file and the same export are there in both cases, and no other box of the contact's own window goes with it: not the alert, not the line, not a missing line in front, not the number. What goes with it in all 352 is **another contact, in Contact/Talk Groups:**
+
+| Contact/Talk Groups has the number 16777215 | an All Call in Digital Contact List | an All Call in Contact/Talk Groups |
+|---|---|---|
+| on no line | `All Call`, `16777215` (79 pictures) | `All Call`, `16777215` (26) |
+| on the line with the same number, in an All Call | `All Call`, `16777215` (31) | `All Call`, `16777215`; it is this contact (186) |
+| on a line with another number, in an All Call | **`Group Call`**; the number of the record, and nothing if that is 16777215 (28) | **`Group Call`**; the number of the record (2, both of `allcall-j`, line 8) |
+
+It doesn't matter whether the other line is lower or higher. The list that counts is Contact/Talk Groups for the digital contacts too: an All Call with 16777215 in Digital Contact List changes nothing for Contact/Talk Groups (`allcall-h`). The exports have `All Call` and the number of the record in every case.
+
+**The old picture was right.** `edited-02-0` has shown this all the time (section 12). First it was explained by the missing line in front of the contact. Then eight pictures with a missing line had `All Call`, and the picture was set aside, in the analysis and in the self-test, as one that had been taken after the focus had moved. `late-edited-02` shows the same before any key. The other contact had been in the file all the time. One picture that doesn't fit should have been the reason to look at the other lists, and not to doubt the picture. It counts again, and no table of pictures that are set aside for this is left.
+
+**How a file comes there.** By an import, and also by copying: an All Call that is copied and pasted on another line of Contact/Talk Groups gets the number of its line. `edited-01` and `fresh-edited-08` have line 40 in this way, beside line 1 with 16777215. Neither has a picture; the rule gives `Group Call` and 40.
+
+### What nobody has shown
+
+No open file has any of these, so nothing was ever read wrong because of them. The reader says unknown, and the exports of the two lists tell each of them.
+
+| Case | Unknown |
+|---|---|
+| two or more All Calls with 16777215 in Contact/Talk Groups | Call Type, TG/DMR ID and Call Alert of every All Call, in both lists |
+| a private call or a group call with 16777215 in Contact/Talk Groups, alone or beside an All Call | the same |
+| 16777215 on no line of Contact/Talk Groups, but in another contact of Digital Contact List | the same, for an All Call of Digital Contact List |
+| a private call or a group call whose own number is 16777215 | its Call Type and TG/DMR ID |
+| an All Call of Contact/Talk Groups that shows as `Group Call`, with `Ring` or `Online Alert` | Call Alert; line 8 of `allcall-j` has `None`. In Digital Contact List all three alerts have pictures |
+
+In Contact/Talk Groups the rule rests on **one line**, in two pictures. It is the same rule as in the other list, where nine lines show it before any key, and nothing speaks against it. So it is given, and Call Type is called likely there.
+
+### The same mistake elsewhere: does a window depend on another list than the one that it names?
+
+The mistake wasn't in the rule about the type. It was the question: in all rounds a box was compared with its own record, with other boxes of the same window, and with the line that it names. Nobody had asked about lines that it doesn't name. So this was done once for every box that has a picture, with all lists of every sample:
+
+- For each of the 23 lists: is it empty, does it have lines, and does it have the line with the same number as the record that the window shows?
+- For each pair of a text of the record and a column of a list: does another line have the same text? 700 such pairs came up in the open samples, 371 of them with a picture.
+
+Where one of these goes with a box that differs from the record, it is one of this table:
+
+| Box | The other list, or the other line | Since |
+|---|---|---|
+| **Call Type and TG/DMR ID of both lists of contacts** | **All Calls with 16777215 in Contact/Talk Groups** | **now** |
+| **Hot Key: Digi Call Type** | the type of the contact that the key names was known. That this type can itself show as another one is new. Where the keys of open samples name an All Call, no contact has 16777215, or it is the one that has it. With one that shows as `Group Call` there is no picture, and no open file has it: **unknown, new** | now |
+| **Friend List: TG/DMR ID** | the number of the contact. The friends of all open samples are private calls. What the list shows for a group call, or for an All Call, has no picture: **unknown, new** | now |
+| Digital Contact List 1: Call Alert | Friend List: `Online Reminder` for a friend | section 10 |
+| Zone: A Channel and B Channel, Scan List: Priority Channel 1 and 2 | the members of the record that are there | sections 18 and 20 |
+| Startup Channel A and B | the members of the chosen zone | section 18 |
+| Report Channel 1 to 8, the two Emergency Channels | the types of all channels: which are offered, and what stands in front | section 18 |
+| Hot Key: Content | the list that Digi Call Type chooses | section 20 |
+| Channel: AES Digital Encryption and ARC4 Encryption Code | whether the chosen line has a number | sections 18 and 20 |
+| AM/FM: AM Work Channel | line 1, which is always there | section 20 |
+
+All other pairs are equal by chance or always: frequencies and tones that two lists have, names that were made in the same way, and lists that are never empty. What can't be ruled out is a box whose other list never changed in a way that matters in an open sample. A case of this kind that the samples don't have: the same number in a private call of both lists of contacts.
+
+### What the analysis had to learn
+
+- A condition can be about **another record** than the one that the window shows, in the same list or in another one. The analysis counts in which of seven states a contact is: no All Call; nobody has the number; the line with the same number has it; another line has it; only the digital list has it; several have it; one that is no All Call has it. Each state needs pictures of its own. The first four have some.
+- States that exclude each other aren't named as unknown.
+- The contact of a hot key has one state more: an All Call, while another contact of Contact/Talk Groups has the number 16777215.
+- For the friends it looks which types the contacts of all known friends have.
+- If no picture of a run shows another number for an All Call than its own, as with fewer samples, the condition is left out, because nothing says then that another contact matters. If the pictures of the two lists show different numbers, nothing that depends on it is settled.
+
+### What the self-test had to learn
+
+- The two boxes of `edited-02-0` are compared with the reader again, in each build.
+- **Entries of Call Type.** The export used to be the judge of this box. Now it is the window, so the self-test has to say itself what becomes of an entry. Where the export has another type than the one that was entered, or not this line, the entry is set aside, as before: the CPS takes one All Call by hand. These are the same 72 entries as in the thirteenth round. Where both have `All Call`, and the export of Contact/Talk Groups has an All Call with 16777215 on another line, the window has to show `Group Call`. That is taken from the exports and the pictures, and not from the layout.
+- **Part 10** has a new test: 84 copies of a file with both lists, hot keys and friends. Types, alerts and numbers are changed, and the number 16777215 is on no line, one or two lines of Contact/Talk Groups, with an All Call, a group call or a private call, and on none, one or two of Digital Contact List. The test finds out from the pictures itself which cases were seen, and looks whether the reader gives just these. It found one mistake of this round before it was finished: Call Alert was given in the cases for which the type was unknown.
+
+### The long runs of the thirteenth round
+
+The self-test and the controls of the unchanged files were run on another computer, on the whole bundle without the samples of this round. The self-test passed, and in the controls everything happened that has to. What the analysis without the added samples reads otherwise is known from the twelfth and the thirteenth round: numbers of All Calls, Radius, Color Code `15`, and the lines of digital contacts above 65,535, which it refuses.
+
+Two things in the controls are new:
+
+- `Group Call` and `All Call` exchanged in the pictures of Digital Contact List: the rule has to turn round, and does.
+- Another number in the pictures of TG/DMR ID of one list only: until now the layout followed it. The number counts for both lists now, so the two don't agree, and the field isn't settled. The script says so.
+
+### The list of the check
+
+`anytone-rdt-d578uv-check-differences-7.md` was gone through as a list of samples to look at.
+
+- **Wrong values.** The All Call of `edited-02` is the case above. Talk Around(Simplex) in four pictures that were taken after a Tab, and characters that a box can't show, `_` and a tab, are as they were: the reader has what the file has, and `output.md` names both (sections 14 and 19).
+- **Zone: A Channel in `third-edited-09`, zones 4 and 21:** no picture of them. The first member that is there has the pictures `asked5-5-a` to `-d` for this case.
+- **A condition that never comes about.** For Report Channel 1 to 8 the layout named the number 0 as unknown, "no line at all". But 0 is `Current Channel` there, and the reader has always given it. It isn't named any more. No value changed by it.
+- **Words that were wrong.** For Custom Scrambler, Digital Encryption and TX Interrupt of the lines 4001 and 4002 the layout said that the cells of the export are known. No export has these three boxes. It says so now.
+- **Words that weren't clear.** For B Channel the layout gave the number of the file, and now the line. `output.md` gives the numbers of `export[45]` for DMR MODE, because the box shows `Repeater` for two of them, and says for each condition what it can be told from: for a channel that is no member the export, for a key that was never typed the record, for the content of a hot key the columns 8 and 9.
+
+### Old against new
+
+The layout and the decoder of the thirteenth round and those of this one were run on all 6,452 open files that weren't only opened and saved again by another build, 6.6 million lines, and every value was compared. Everything that changed:
+
+| Field | Change | Values, files | |
+|---|---|---|---|
+| Contact/Talk Groups: Call Type | another value | 5, 5 | `All Call` → `Group Call` |
+| Contact/Talk Groups: TG/DMR ID | another value | 5, 5 | 16777215 → the number of the record: 40 in `edited-01` and `fresh-edited-08`, line 40, which have no picture |
+| Digital Contact List 1: Call Type | another value | 14, 9 | `All Call` → `Group Call` |
+| Digital Contact List 1: TG/DMR ID | another value | 14, 9 | 16777215 → the number of the record, or empty |
+
+No value of an export changed, and none that was known is unknown now.
+
+## 22. What was compared at the end
+
+*This is the state of the tenth round. Since then the self-test compares the second and the third set and `asked4-*` in the same way. The whole test and the controls are run when the layout is final (sections 18 to 21).*
 
 `anytone-rdt-d578uv-selftest.py` reads records, exports and pictures in its own way and compares every value of every open file of every build; see `anytone-rdt-d578uv-selftest.txt`. No value differs. 14 pictures in which the focus had left a frequency box aren't compared for Talk Around(Simplex) (section 14); the report lists them. The one field for which section 10 of `anytone-rdt-d578uv-deviations.md` has its own rule, the key of "Encryption Code", is compared by this rule. Of "GPS Roaming: Zone" the number of the choice is compared only where the record doesn't count the visible rows (section 12). Report Channel 1 to 8 are compared by name, not by the number of the choice, in the 16 samples of each build where the CPS offered all channels (section 4); the report counts them.
 
@@ -1289,13 +1416,17 @@ What no part compares with a picture: the lists of members and the text of a mes
 ## Unknown, or only likely
 
 - Everything under "still open" in section 10, and the cases of sections 11, 12 and 14 that no picture shows or that the pictures don't settle. The layout names each of these fields with its condition ("Where a value can be unknown"), and the reader gives `unknown`.
-- Some numbers that are calculated and rounded: altitude in metres (section 13). An `All Call` behind a missing line and line 1 of AM Air are settled (section 19). So is the number of a radius in feet, but not when the window shows feet (section 20).
+- Some numbers that are calculated and rounded: altitude in metres (section 13). Line 1 of AM Air is settled (section 19), and so is an `All Call` behind a missing line: that line doesn't matter (section 21). So is the number of a radius in feet, but not when the window shows feet (section 20).
+- **An All Call, while the number 16777215 stands in several contacts of Contact/Talk Groups, in one that is no All Call, or only in Digital Contact List in another line:** Call Type, TG/DMR ID and Call Alert (section 21). Call Alert also, if it is `Ring` or `Online Alert`, for an All Call of Contact/Talk Groups that shows as `Group Call`.
+- A private call or a group call whose own number is 16777215: Call Type and TG/DMR ID (section 21).
+- A hot key whose contact is an All Call, while another contact has 16777215: Digi Call Type (section 21).
+- A friend whose contact is a group call or an All Call: its TG/DMR ID (section 21).
 - **GPS Roaming: Radius with `Inch System`**, metres or feet: it depends on a window that was opened before, and not on the file (section 20).
 - A channel in A Channel, Priority Channel 1 or Priority Channel 2 that is there but is no member, and one in B Channel, if it isn't the one on line 1 (section 19).
 - PTT ID Pause Time of the DTMF window: codes of 76 and more are shown as `Off` by the CPS after opening; the reader does the same.
 - DMR MODE 1 with Simplex `On`, and 2 or 3 with Simplex `Off`: no file has them. DMR MODE, Color Code and Talk Around(Simplex) are unknown there (sections 11 and 16).
 - Boxes and cells that name a line that isn't there, in each case for which the table of section 18 says "no sample shows it".
-- Channel VFO A and B: each box of the windows of the lines 4001 and 4002 that has a value or a case for which no picture of these two lines counts (sections 19 and 20). The cells of the export are known.
+- Channel VFO A and B: each box of the windows of the lines 4001 and 4002 that has a value or a case for which no picture of these two lines counts (sections 19 and 20). The cells of the export are known; Custom Scrambler, Digital Encryption and TX Interrupt are in no export.
 - The columns called likely in the layout: two APRS columns with two values each, and two of the hot keys ("Call Object Call Type" and "Digi Call Type"), of which few values were seen.
 - DTMF Self ID: every sample has exactly three letters, because the CPS fills a shorter one up itself (`1` becomes `100`). So nothing shows whether a shorter text would be closed by a 0 or filled up in the file. The layout says so. It is the only text of this kind.
 - All constant bytes in the layout.
@@ -1306,12 +1437,12 @@ In the order of how likely it seems:
 
 1. **Language and the three constant columns.** They are unknown in every file, so they count as not solved. So were they in the first set.
 2. **A field that names a line that isn't there, in one of the open cases of section 10.** The reader says unknown. The `edited-*` samples can get there by a list that loses its last member, or by a channel that is moved or put in while an Emergency Channel names its old line.
-3. **A box that depends on a second setting**, in a combination that no picture of an open sample has. Thirteen such boxes are known (sections 11, 12, 14 and 16; `rehearsal3-*` had no new one); the layout names what is unknown and what is taken over. That there is another one can't be ruled out: a picture only shows the combinations that its sample has. The first set had two that no older sample showed, the samples `tick-*` had three, the samples `wanted3-*` two. The most exposed are channels that were imported with values that the window itself doesn't let one set.
+3. **A box that depends on a second setting**, in a combination that no picture of an open sample has. Thirteen such boxes are known (sections 11, 12, 14 and 16; `rehearsal3-*` had no new one); the layout names what is unknown and what is taken over. That there is another one can't be ruled out: a picture only shows the combinations that its sample has. The first set had two that no older sample showed, the samples `tick-*` had three, the samples `wanted3-*` two. The most exposed are channels that were imported with values that the window itself doesn't let one set. The box can also depend on a line that it doesn't name: that was found in the fourteenth round only (section 21).
 4. **A line that isn't there**, in a case that no sample has for just this box (section 18). The box is unknown then. The number in the file and the lines that are there are given beside it.
-5. **An edited list of digital contacts.** What a window shows behind a missing line is known from few pictures (section 12), and they may have been taken after a Tab.
+5. **An All Call, and 16777215 in another contact** of Contact/Talk Groups, in one of the cases that no sample has (section 21). The reader says unknown then. The nearest of them: Digital Contact List has an imported All Call and another one made by hand, and Contact/Talk Groups has none of this number. For an All Call of Contact/Talk Groups itself the rule rests on one line of one sample.
 6. **Channel VFO A and B.** 57 pictures show their windows. 19 of the 58 boxes are known for some values or cases only (sections 19 and 20). Each other value of these counts as not solved. The cells of the export are known.
 7. **Names of AM Air behind gaps**: right in all open samples, but the CPS changes them again when the file is saved once more.
 8. **Radius with `Inch System`.** The reader says unknown. Somebody who knows which window was opened first can take the right one of the two numbers in the reason (section 20). **Altitude in metres**: the reader is only as good as the standard factor with more or fewer decimals.
 9. **Numbers and texts at limits that no open sample reached.** The reader reads a text that is longer than any seen only if one way fits the whole file, and says so in `notes`.
 10. **Call Object TG/DMR ID of hot keys**: unknown wherever there is no channel with the number of the key.
-11. **A hot key whose contact is an `All Call` now**, or was one, in the pairs that no picture has (section 19).
+11. **A hot key whose contact is an `All Call` now**, or was one, in the pairs that no picture has (section 19). The same holds if another contact has 16777215 beside it (section 21).

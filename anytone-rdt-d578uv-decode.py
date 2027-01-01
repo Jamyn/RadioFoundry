@@ -369,10 +369,21 @@ class File:
             self.kept[key] = make()
         return self.kept[key]
 
-    def first_missing(self, name):
-        """the smallest line number that has no record"""
-        there = self.lists[name]
-        return self.keep(('missing', name), lambda: next(n for n in itertools.count(1) if n not in there))
+    def beside(self, o, r):
+        """The windows show one number for all contacts of one type. Where is the contact that has this type and this number itself? One of the states that the layout names"""
+        has = lambda x, q: self.code(x, q) == x['code']
+        if not has(o['own']['type'], r):
+            return 'no All Call'
+        holders = self.keep(('holders', o['list']), lambda: [(p, has(o['type'], q)) for p, q in self.lists[o['list']].items() if has(o['number'], q)])
+        if not all(same for _, same in holders):
+            return 'another type'
+        if len(holders) > 1:
+            return 'several'
+        if holders:
+            return 'this line' if holders[0][0] == r['place'] else 'another line'
+        own = o['own']['list']
+        here = self.keep(('holders', own), lambda: [(p, None) for p, q in self.lists[own].items() if has(o['own']['number'], q)]) if own != o['list'] else ()
+        return 'none there, one here' if any(p != r['place'] for p, _ in here) else 'none'
 
     def met(self, w, r):
         """a condition on another setting of the same line"""
@@ -381,10 +392,13 @@ class File:
                 return 'other' in w['states']
             c = self.code(w, r)
             n = c + 1 - w['first']
-            there = 'there' + (': ' + self.cell(w['list'], n, w['split']['column']) if 'split' in w else '') if n in self.lists[w['list']] else None   # and what does it have in this column?
+            q = self.lists[w['list']].get(n)
+            there = 'there' + (': ' + self.cell(w['list'], n, w['split']['column']) if 'split' in w else '') if q is not None else None   # and what does it have in this column?
+            if there and 'one' in w.get('split', ()) and self.beside(w['split']['one'], q) not in ('no All Call', 'none', 'this line'):
+                there += ', beside another one'
             return ('none' if str(c) in w['words'] else there or self.gone_case(w['list'], n)) in w['states']
-        if w['is'] in ('missing', 'there'):   # is a line in front of this one missing?
-            return (self.first_missing(w['list']) < r['place']) == (w['is'] == 'missing')
+        if w['is'] == 'beside':
+            return self.beside(w, r) in w['states']
         return (self.code(w, r) in w['codes']) == (w['is'] == 'in')
 
     def rule_fits(self, rule, t, r):
@@ -535,6 +549,8 @@ class File:
                     return self.instead(e, c, n, t is not None, all_)
             if 'among' in e and t is not None and n not in self.members(e['among'], r):
                 raise Unknown('the file names line %d of %s, which is no member here; no sample has that' % (n, e['list']))
+            if 'only_for' in e and t is not None and self.cell(e['list'], n, e['only_for']['column']) not in e['only_for']['texts']:
+                raise Unknown('line %d of %s has %r in "%s"; no sample shows this box for it' % (n, e['list'], self.cell(e['list'], n, e['only_for']['column']), e['only_for']['name']))
             return self.text_for_missing(e, c + 1 - e['first']) if t is None else t
         if a == 'shown_by':   # the box doesn't always show the text that belongs to the code: another setting says when
             t = self.value(e['of'], r)

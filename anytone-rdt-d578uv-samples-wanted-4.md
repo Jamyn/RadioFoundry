@@ -3,7 +3,7 @@
 
 # Open samples that are still wanted, fourth text
 
-This is the state after the samples `asked5-*`. What they and `asked4-*` answer isn't here any more. **Nothing in this list is needed to read a codeplug:** every case here is one that the reader names as unknown. Each is here because a codeplug with random values and edited lists can come into it. "Random" says how often.
+This is the state after the samples `allcall-*`. What they, `asked4-*` and `asked5-*` answer isn't here any more. **Nothing in this list is needed to read a codeplug:** every case here is one that the reader names as unknown. Each is here because a codeplug with random values and edited lists can come into it. "Random" says how often.
 
 What isn't asked for, because nothing suggests that a codeplug can have it: a box that names a zone, a Radio ID, a scan list, a receive group list or a code of DTMF, 2Tone or 5Tone whose line is empty, in the places that no sample has. In `asked5-1-*` and `asked5-3-*` the CPS chose another line by itself in each of these cases.
 
@@ -80,3 +80,40 @@ What isn't asked for, because nothing suggests that a codeplug can have it: a bo
 **Samples:** four. **Look at:** the two windows first, then a channel with the same values.
 
 **Random:** yes, if these two lines are edited.
+
+## 8. Several contacts with the number 16777215
+
+**Question:** an All Call shows as `Group Call` if another All Call in Contact/Talk Groups has the number 16777215. What if two of them have it, or one that is no All Call, or only contacts of Digital Contact List?
+
+**Do:** for every sample import eight contacts into Contact/Talk Groups and eight into Digital Contact List, of all three types and with all three alerts. Two or three of each list are All Calls with other numbers than 16777215. Then, in two samples each, with other lines:
+
+- **a, b:** Contact/Talk Groups without that number. Choose All Call by hand for one contact of Digital Contact List, in a on a line behind the other All Calls, in b on one in front of them.
+- **c, d:** the import of Contact/Talk Groups has two All Calls with 16777215, in d three.
+- **e, f:** it has a Private Call with 16777215 in e, and a Group Call with it in f, and no All Call with it.
+- **g, h:** the same as e and f, and an All Call with 16777215 on a line behind it.
+
+If the import refuses or changes one of these, that is the answer.
+
+**Look at:** the windows of all All Calls and of all contacts with 16777215; Contact/Talk Groups first in one sample of each pair, Digital Contact List first in the other one.
+
+**Random:** a and b yes, whenever a list has an imported All Call and another contact is made one by hand. The others only if the import itself has the number in these lines: by hand each list takes one All Call.
+
+## 9. Contact/Talk Groups: an All Call beside another one
+
+**Question:** only one contact of this list was seen that shows as `Group Call` although it is an All Call, and its Call Alert was `None`. Is it the same on other lines and with other alerts? And what does a hot key show that names such a contact?
+
+**Do:** import eight contacts into Contact/Talk Groups: six All Calls with numbers of their own, two with each alert, on lines in front of and behind a seventh contact. Choose All Call by hand in the window of the seventh. In the table Hot Key set keys to Mode Call and Call Type Digital, each with one of the six contacts, with Group Call, Person Call, All Call and Hot Text. Save. In the second sample make one of the six by Copy and Paste of an All Call instead of an import.
+
+**Look at:** Hot Key first, then Contact/Talk Groups.
+
+**Random:** yes, whenever Contact/Talk Groups has an imported All Call and another contact of it is made one by hand, or an All Call is copied.
+
+## 10. Friend List: a friend that is no Private Call
+
+**Question:** what does TG/DMR ID of Friend List show for a Group Call and for an All Call?
+
+**Do:** import six contacts into Digital Contact List, two of each type, and add all of them to Friend List. If the CPS doesn't offer some of them, or doesn't keep them, that is the answer. In the second sample add six Private Calls first, and then change four of them to Group Call and All Call in their windows. Save.
+
+**Look at:** Friend List first, then Digital Contact List.
+
+**Random:** yes, if the type of a contact is changed after it became a friend.

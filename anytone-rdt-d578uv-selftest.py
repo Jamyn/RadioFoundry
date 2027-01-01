@@ -144,7 +144,7 @@ def set_of(root, st, name):
     return where_all(root, st, 'samples').get(name + '.rdt', '')
 
 
-SET_NAMES = {'': '', 'first-set': ', first set (held back once, open now)', 'added-long': ', added later: long lists of digital contacts', 'added-tick': ', added later: Talk Around', 'added-wanted3': ', added later: friends in far lines, channels of every type', 'added-rehearsal3': ', added later: channels of every kind, lists with gaps, windows photographed at once', 'added-zonebox': ', added last: zones, none of them on line 1, and no window confirmed'}
+SET_NAMES = {'': '', 'first-set': ', first set (held back once, open now)', 'added-long': ', added later: long lists of digital contacts', 'added-tick': ', added later: Talk Around', 'added-wanted3': ', added later: friends in far lines, channels of every type', 'added-rehearsal3': ', added later: channels of every kind, lists with gaps, windows photographed at once', 'added-zonebox': ', added last: zones, none of them on line 1, and no window confirmed', 'added-late': ', added later: one sample again, windows photographed at once', 'added-allcall': ', added later: contacts that are All Calls'}
 
 
 def looks_told(root):
@@ -278,7 +278,7 @@ SHOWN_LATER_5 = {
 
 
 def in_older_words(rec):
-    """the records of the samples asked4-* and asked5-* with the steps of the others. Source: bundle notes, "The samples asked4-*" and "The samples asked5-*": `set` is a window with its entries, `rows` a table, `keys` and `item` edit a list by keys or by its menu, `then` and `look` are windows that were only looked at, `back` is an import, `lines` an import with some records on other lines (`moved`: line -> lines), `once-more` opens the file another time. `read` has texts of boxes in the windows that had just been opened: they count like `shown`"""
+    """the records of the samples asked4-*, asked5-* and allcall-* with the steps of the others. Source: bundle notes, "The samples asked4-*", "The samples asked5-*" and the section about allcall-*: `set` is a window with its entries, `rows` a table, `keys` and `item` edit a list by keys or by its menu, `then` and `look` are windows that were only looked at, `back` is an import, `lines` an import with some records on other lines (`moved`: line -> lines), `once-more` opens the file another time. `read` has texts of boxes in the windows that had just been opened: they count like `shown`"""
     if 'read' not in rec:   # only these have it
         return rec
     steps = []
@@ -519,8 +519,12 @@ def a_row(name, v, g, out):
 ENTERED_BEFORE = {'Channel: Color Code': ('Channel', 'Color Code')}
 
 
+# what was entered there wasn't always taken: a second All Call (plan, and bundle notes, "The samples asked4-*", A11), and a contact on a line that was never made. Where the export has another type, or not this line, the record is set aside. Where both have `All Call`, expected() knows what the window shows
+ENTERED_TYPE = {'Contact/Talk Groups: Call Type': ('ContactTalkGroups', 'Call Type'), 'Digital Contact List 1: Call Type': ('DigitalContactList', 'Call Type')}
+
+
 def exported(exports, name, line):
-    l, c = ENTERED_BEFORE[name]
+    l, c = (ENTERED_BEFORE.get(name) or ENTERED_TYPE[name])
     R = exports.get(l) or [[]]
     return next((r[R[0].index(c)] for r in R[1:] if r[0] == str(line)), None)
 
@@ -564,7 +568,7 @@ def compare(out, exports, facts, cells, friends, judge, texts):
             seen[name].add(show(v['text'] if isinstance(v, dict) and 'shown' in v else v))
         elif ok is None:
             unknown[name] += 1
-        elif exports and (judge.get(name) == 'export' or name in ENTERED_BEFORE and exported(exports, name, line) not in (None, chosen(v, texts.get(name)))):
+        elif exports and (judge.get(name) == 'export' or name in ENTERED_BEFORE and exported(exports, name, line) not in (None, chosen(v, texts.get(name))) or name in ENTERED_TYPE and not isinstance(v, dict) and exported(exports, name, line) != chosen(v, texts.get(name))):
             over.append((name, line, show(v), show(g)))
         else:
             wrong.append(('%s, line %s' % (name, line), v, g))
@@ -599,6 +603,8 @@ def together(out):
                     got.add((k, t, show(v), words))
                 elif k in ALL_CALLS and (r['fields'].get(k.split(': ')[0] + ': Call Type') or {}).get('text') == 'All Call':
                     got.add((k, 'number', 'as in the export' if v == '16777215' else 'All Call: %s' % v, None))
+                elif k in ALL_CALLS and v == '' and t == ALL:   # an All Call beside another one: nothing, see all_calls()
+                    continue
                 elif t == '' and k in GONE_IN_EXPORT:
                     continue
                 elif v != t:   # a number with other decimals
@@ -662,6 +668,11 @@ def expected(root, st, name):
     p = where_is(root, st, 'records', name + '.json')
     rec = in_older_words(json.load(open(p, encoding='utf-8'))) if os.path.exists(p) else {}
     facts, lost = entered(rec, E)
+    C = {l: {int(x[0]): (x[R[0].index('Radio ID')], x[R[0].index('Call Type')]) for x in R[1:]} for l in ('ContactTalkGroups', CONTACTS) for R in [E.get(l) or [['Radio ID', 'Call Type']]]}
+    for k in [k for k in facts if k[0] in ENTERED_TYPE]:   # an All Call, and another contact has the number 16777215: the pictures allcall-g-first-001, -i-, -j- and others; part 8 compares them
+        l = ENTERED_TYPE[k[0]][0]
+        if C[l].get(k[1], ('', ''))[1] == 'All Call' and call_case(C, l, k[1]) == 'another line':
+            facts[k] = {'text': 'Group Call'}   # not what was entered, so the export doesn't contradict it
     H = E.get('Channel', [[]])[0]
     if 'Reverse' in H:   # tick.md: if Reverse is On, the window opens without the tick of Talk Around(Simplex), whatever was entered; the export keeps it
         both = {int(x[0]) for x in E['Channel'][1:] if x[H.index('Reverse')] == 'On'}
@@ -1186,8 +1197,6 @@ def learn(texts, limits=(12, 4, 2, 2)):
 
 
 # source: the pictures wanted-08-a-82 and those of six samples of the first set, looked at: the sign "_" lies on the lowest line of its box, and the edge of the box covers it
-# source: the picture, looked at: the cursor stands in the empty box TG/DMR ID, so the focus had left the first box. Each picture of such a line from before any key has `All Call` and the number (asked4-a11-c, -a12-c)
-NOT_JUST_OPENED = {('edited-02-0.png', 'Digital Contact List 1: ' + f) for f in ('Call Type', 'TG/DMR ID')}
 LOOKED_AT = {('APRS: APRS Map Icon', '_'), ('APRS: APRS Symbol Table', '_')}
 ROOM = 2.5   # pixels; with the right texts nearly all are off by less than 1
 
@@ -1197,7 +1206,6 @@ def pictures_part(root, pool, say):
     jobs = sorted(all_pictures(root), key=lambda x: -len(x[2]))
     bad, n, kinds, silent, noline, blind = False, collections.Counter(), collections.Counter(), collections.defaultdict(list), collections.Counter(), collections.Counter()
     empty, ticks, drawn = collections.defaultdict(list), collections.defaultdict(list), {'box': collections.defaultdict(lambda: collections.defaultdict(list)), 'cell': collections.defaultdict(lambda: collections.defaultdict(list)), 'letter': collections.defaultdict(lambda: collections.defaultdict(list))}
-    aside = collections.defaultdict(list)
     hooks, selfs, every, fields, later, inks, moved, changed = set(), [], [], set(), [], collections.defaultdict(list), [], collections.defaultdict(collections.Counter)
     buttons = collections.defaultdict(lambda: collections.defaultdict(list))
 
@@ -1208,9 +1216,6 @@ def pictures_part(root, pool, say):
         n[st + (' (%s)' % set_of(root, st, name) if set_of(root, st, name) else '')] += len({x[5] for x in got})
         for kind, f, v, d, edge, p in got:
             field, where = re.sub(r', line \d+$', '', f) if kind == 'cell' else f, '%s/%s, %s' % (st, p, f)
-            if (p, field) in NOT_JUST_OPENED:
-                aside[field].append('%s/%s' % (st, p))
-                continue
             if kind == 'hook':
                 hooks.add((v, d))
                 continue
@@ -1274,8 +1279,6 @@ def pictures_part(root, pool, say):
             say('         ' + ('only together with the pictures of the other texts of this field' if other else 'NO PICTURE THAT COUNTS'))
             bad |= not other
     say('   Fields of windows seen in a picture: %d. In no picture, or only in one that can\'t be compared: %s' % (len(fields), '; '.join(sorted(k for k in JUDGE if k not in fields and k.split(', letter')[0] not in fields)) or 'none'))
-    for f, x in sorted(aside.items()):
-        say('   Set aside, because the picture was taken after the focus had moved (table NOT_JUST_OPENED): %s: %s' % (f, ', '.join(sorted(set(x)))))
     say('   Boxes that can\'t be read (colours of another kind): %s' % (', '.join('%s: %d' % x for x in sorted(blind.items())) or 'none'))
     say('   Pictures of a line whose record is gone (the window opens with a new line): %d' % sum(noline.values()))
 
@@ -1833,7 +1836,7 @@ def long_part(root, pool, say):
             say('      %s: %d: %s' % (what, sum(c.values()), ', '.join('%s %d' % x for x in sorted(c.items()))))
         say('      why refused: ' + '; '.join('%s (%d)' % x for x in sorted(sum(texts.values(), collections.Counter()).items(), key=lambda x: (-x[1], x[0]))))
         if behind:
-            say('      with a line taken away, the export of all others is the same; the window of line %s is another one: it is an All Call, and what is shown there behind a missing line is unknown (layout)' % ', '.join(map(str, sorted(set(behind)))))
+            say('      with a line taken away, the export of all others is the same; the window of line %s is another one: it is an All Call, and what is shown there depends on the other contacts (layout)' % ', '.join(map(str, sorted(set(behind)))))
         for x in odd[:12]:
             say('      ' + x)
         bad |= bool(odd)
@@ -2363,6 +2366,8 @@ def keys_in_pictures(x):
     for r in F.lists['HotKey_HotKey'].values():
         n = F.code({'at': C['Call Object']['cases']['2']['at'], 'w': 2}, r)
         state = 'other' if F.code({'at': C['Call Object']['at']}, r) != 2 else 'none' if not n else 'empty list' if not there else F.cell('ContactTalkGroups', n, 3) if n in there else missing_place(n, there)
+        if state == 'All Call' and call_case(contacts_of(F), 'ContactTalkGroups', n) not in BY_ITSELF:
+            state += ', beside another one'
         got.add((C['Content']['codes'][str(F.code({'at': C['Content']['at']}, r))], state))
     return got
 
@@ -2421,6 +2426,127 @@ def hot_keys(root, pool, pictured, judge, odd):
         c = [F.cell('ContactTalkGroups', n, q) if n in there else None if n > there[-1] else x for q, x in ((3, ''), (1, '-1'))]
         for q, x in zip((5, 7), c):
             judge('Hot Key: the columns that all lines take from key 1', got[1]['export'][q], x, 'contact %d, export[%d]' % (n, q), n)
+
+
+ALL = '16777215'
+BY_ITSELF = ('none', 'this line')   # no other All Call of Contact/Talk Groups has the number that the window shows for all
+
+
+def contacts_of(F, lists=('ContactTalkGroups', CONTACTS)):
+    """{list: {line: (number, type)}} of both lists of contacts, from the cells of the exports"""
+    at = {l: [next(k for k, c in enumerate(LAYOUT['lists'][l]['columns']) if c['name'] == w) for w in ('Radio ID', 'Call Type')] for l in lists}
+    return {l: {n: tuple(F.cell(l, n, k) for k in at[l]) for n in F.lists[l]} for l in lists}
+
+
+def call_case(C, l, line):
+    """where the number 16777215 stands in both lists, for an All Call in this line of this list. Source: the first pictures allcall-a to -j, looked at, and all others of an All Call (part 8 compares them): see the derivation"""
+    there = {n: t for n, (number, t) in C['ContactTalkGroups'].items() if number == ALL}
+    if set(there.values()) - {'All Call'}:
+        return 'another type'
+    if there:
+        return 'several' if len(there) > 1 else 'this line' if line in there else 'another line'
+    return 'none there, one here' if l == CONTACTS and any(number == ALL and n != line for n, (number, _) in C[l].items()) else 'none'
+
+
+CALL_WINDOWS = {'contact': ('ContactTalkGroups', 'Contact/Talk Groups'), 'digital': (CONTACTS, 'Digital Contact List 1')}
+
+
+def calls_in_pictures(x):
+    """the windows of contacts of one sample: (list, what, type, case, is its own number the one that is shown for all?) and the same with the alert; and the types of the contacts that are friends, from the pictures of that table"""
+    st, name, pics, _ = x
+    rows = {(CALL_WINDOWS[w][0], row) for _, w, _, row, _ in pics if w in CALL_WINDOWS}
+    friends = any(w == 'friend' for _, w, *_ in pics)
+    if not rows and not friends:
+        return set()
+    F, got = reader.File(LAYOUT, open(where_is(ROOT, st, 'samples', name + '.rdt'), 'rb').read()), set()
+    C = contacts_of(F)
+    for l, n in rows:
+        if n in C[l]:
+            number, kind = C[l][n]
+            case = call_case(C, l, n) if kind == 'All Call' else None
+            alert = next(k for k, c in enumerate(LAYOUT['lists'][l]['columns']) if c['name'] == 'Call Alert')
+            got |= {(l, kind, case, number == ALL), (l, 'alert', kind, 'by itself' if case in BY_ITSELF else case, F.cell(l, n, alert))}
+    if friends:
+        e = LAYOUT['lists'][FRIENDS[0]]['fields'][0]['enc']
+        got |= {('friend', C[CONTACTS][n][1]) for r in F.lists[FRIENDS[0]].values() for n in [F.code(e, r) + 1 - e['first']] if n in C[CONTACTS]}
+    return got
+
+
+def with_contacts(x):
+    """a copy of a sample in which some bits of some lines of several lists are others -> what the reader gives for these lists, and what the exports have of the contacts"""
+    name, puts = x
+    data = bytearray(open(where_is(ROOT, 'main', 'samples', name + '.rdt'), 'rb').read())
+    F, R = Where(LAYOUT, bytes(data), {}), reader.File(LAYOUT, bytes(data))
+    F.found = {at[0]: [] for _, _, at, _, _, _ in puts}
+    F.parts(LAYOUT['structure'], 0, {})
+    for l, line, at, w, mask, code in puts:
+        p = F.found[at[0]][sorted(R.lists[l]).index(line)] + at[1]
+        data[p:p + w] = (int.from_bytes(data[p:p + w], 'little') & ~mask | code).to_bytes(w, 'little')
+    out = reader.decode(LAYOUT, bytes(data), at_once=False)
+    return contacts_of(reader.File(LAYOUT, bytes(data))), {l: {r['line']: r for r in out['lists'][l]['lines']} for l in ('ContactTalkGroups', CONTACTS, 'HotKey_HotKey', FRIENDS[0])}
+
+
+def all_calls(root, pool, small, judge, odd):
+    """the windows of contacts, with the number 16777215 in no line, in one and in several lines of both lists; the hot keys that name such a contact; and friends of every type"""
+    # source: the pictures allcall-*-first-*, late-edited-02-first-001 and -002 and the others of All Calls, looked at: if an All Call in another line of Contact/Talk Groups has the number 16777215, the boxes show `Group Call` and the number of the contact's own record, and nothing if that is 16777215 too; if it is this line, or none, `All Call` and 16777215. Call Alert: asked4-a11-b-first-*, -d-first-*: with a Group Call and an All Call `Ring` shows as `Online Alert` and `Online Alert` as `None`. What no picture shows is unknown
+    seen, keys_seen = (set().union(*pool.imap_unordered(f, small, chunksize=32)) for f in (calls_in_pictures, keys_in_pictures))
+    name = 'rehearsal3-random-01'   # it has both lists, hot keys and friends
+    F, rnd = reader.File(LAYOUT, open(where_is(root, 'main', 'samples', name + '.rdt'), 'rb').read()), random.Random(14)
+    enc = {(l, c['name']): c['enc'] for l in ('ContactTalkGroups', CONTACTS, 'HotKey_HotKey') for c in LAYOUT['lists'][l]['columns']}
+    types, alerts = [0, 16, 32], [0, 64, 128]
+    lists = {l: sorted(F.lists[l]) for l in ('ContactTalkGroups', CONTACTS, 'HotKey_HotKey')}
+    obj, content = enc['HotKey_HotKey', 'Call Object'], enc['HotKey_HotKey', 'Content']
+    e_friend = LAYOUT['lists'][FRIENDS[0]]['fields'][0]['enc']
+    friend_of = lambda r: F.code(e_friend, r) + 1 - e_friend['first']
+    friends = {friend_of(r) for r in F.lists[FRIENDS[0]].values()}
+    jobs = []
+    for _ in range(4):
+        for there, here in itertools.product(((), (32,), (32, 32), (0,), (16,), (32, 0), (16, 0)), (0, 1, 2)):   # the types of the contacts in Contact/Talk Groups that have the number, and how many have it in the other list
+            puts = []
+            for l, have in (('ContactTalkGroups', list(there)), (CONTACTS, [None] * here)):
+                number, kind, alert = enc[l, 'Radio ID'], enc[l, 'Call Type'], enc[l, 'Call Alert']
+                alert = alert.get('is', alert)
+                holders = dict(zip(rnd.sample(lists[l], len(have)), have))
+                for n in lists[l]:
+                    t = holders.get(n)
+                    puts += [(l, n, number['at'], 3, 0xffffff, 16777215 if n in holders else rnd.randrange(1, 16777000)), (l, n, kind['at'], 1, kind['mask'], rnd.choice(types + [32, 32]) if t is None else t), (l, n, alert['at'], 1, alert['mask'], rnd.choice(alerts))]
+                if l == 'ContactTalkGroups':   # the keys name contacts: those with the number, and others
+                    for k, n in zip(lists['HotKey_HotKey'], list(holders) * 3 + rnd.sample(lists[l], len(lists['HotKey_HotKey']))):
+                        puts += [('HotKey_HotKey', k, obj['at'], 1, 255, 2), ('HotKey_HotKey', k, obj['cases']['2']['at'], 2, 0xffff, n), ('HotKey_HotKey', k, content['at'], 1, 255, int(rnd.choice([c for c, t in content['codes'].items() if t in CALL_WORDS.values()])))]
+            jobs.append((name, puts))
+    met = set()
+    plain = lambda v: dict(v, missing_line=None) if isinstance(v, dict) and 'unknown' in v else v
+    for (_, puts), (C, got) in zip(jobs, pool.imap(with_contacts, jobs)):
+        code = {(l, n, tuple(at), mask): c for l, n, at, _, mask, c in puts}
+        for l, window in CALL_WINDOWS.values():
+            number_at, kind_at, e = enc[l, 'Radio ID']['at'], enc[l, 'Call Type']['at'], enc[l, 'Call Alert']
+            e = e.get('is', e)
+            for n, (number, kind) in C[l].items():
+                if (number, kind) != (str(code[l, n, tuple(number_at), 0xffffff]), enc[l, 'Call Type']['codes'][str(code[l, n, tuple(kind_at), 48])]):
+                    odd.append('contacts: %s, line %d: the exports have %s, %s' % (l, n, number, kind))
+                case, own, v = call_case(C, l, n) if kind == 'All Call' else None, number == ALL, got[l][n]['fields']
+                alert = e['codes'][str(code[l, n, tuple(e['at']), e['mask']])]
+                alert = 'Online Reminder' if l == CONTACTS and n in friends and alert == 'Online Alert' else alert
+                about = '%s, line %d: %s, %s, 16777215: %s' % (l, n, kind, number, case)
+                met.add((l, kind, case, own))
+                known = (l, kind, case, own) in seen
+                judge(window + ': Call Type', v[window + ': Call Type'], (kind if case in (None, *BY_ITSELF) else 'Group Call') if known else None, about)
+                judge(window + ': TG/DMR ID', plain(v[window + ': TG/DMR ID']), (number if case is None else ALL if case in BY_ITSELF else '' if own else number) if known else None, about)
+                known = (l, 'alert', kind, 'by itself' if case in BY_ITSELF else case, alert) in seen
+                judge(window + ': Call Alert', v[window + ': Call Alert'], (alert if kind == 'Private Call' else {'Ring': 'Online Alert', 'Online Alert': 'None'}.get(alert, alert)) if known else None, about + ', ' + alert)
+        for k, r in ((k, got['HotKey_HotKey'][k]) for k in lists['HotKey_HotKey']):
+            n, t = code['HotKey_HotKey', k, tuple(obj['cases']['2']['at']), 0xffff], content['codes'][str(code['HotKey_HotKey', k, tuple(content['at']), 255])]
+            state = C['ContactTalkGroups'][n][1]
+            if state == 'All Call' and call_case(C, 'ContactTalkGroups', n) not in BY_ITSELF:
+                state += ', beside another one'
+            judge('Hot Key: Digi Call Type, by the contact', plain(r['fields']['Hot Key: Digi Call Type']), CALL_WORDS[state] if (t, state) in keys_seen else None, 'key %d, %s, contact %d: %s' % (k, t, n, state))
+        for k, r in got[FRIENDS[0]].items():
+            n = friend_of(F.lists[FRIENDS[0]][k])
+            number, kind = C[CONTACTS][n]
+            judge('Friend List: TG/DMR ID', plain(r['fields']['Friend List: TG/DMR ID']), number if ('friend', kind) in seen else None, 'contact %d: %s' % (n, kind))
+    miss = {(l, 'All Call', case, own) for l in lists if l in ('ContactTalkGroups', CONTACTS) for case, own in (('none', False), ('another line', False), ('several', False), ('several', True), ('another type', False), ('another type', True))} | {(CONTACTS, 'All Call', 'none there, one here', False), (CONTACTS, 'All Call', 'another line', True)}
+    odd.extend('contacts: no copy has %s' % (x,) for x in sorted(miss - met, key=str))
+    return '   Contacts, in %d copies of %s with other types, alerts and numbers; of an All Call the windows were seen with: %s' % (len(jobs), name, '; '.join('%s: %s' % (w, ', '.join(sorted({x[2] + (' (its own number is %s)' % ALL if x[3] else '') for x in seen if x[:2] == (l, 'All Call')}))) for l, w in CALL_WINDOWS.values()))
 
 
 def not_pictured_part(root, pool, say):
@@ -2496,6 +2622,7 @@ def not_pictured_part(root, pool, say):
     say(no_member(root, pool, judge, odd))
     say('   Settings of a channel that the opened windows of all samples have together, and the places of missing lines: from the exports. Copies of %s, baseline-filled, baseline-new and the samples named in the script get every combination and every number; the box has to be unknown where no picture has it, and given elsewhere:' % base)
     hot_keys(root, pool, small, judge, odd)
+    say(all_calls(root, pool, small, judge, odd))
     vfo = vfo_lines(root, pool, judge, odd)
     left = shown_before_ok(root, pool, judge, odd)
     for w, c in sorted(count.items()):
@@ -2741,7 +2868,7 @@ def main(argv):
 
 
 # source: the pictures: these boxes show a line of a list as it is when the file is opened, or a text that another setting of the line changes
-NOT_ONE_TO_ONE = {'Channel: ' + f for f in ('Talk Around(Simplex)', 'Band Width', 'Optional Signal', 'DTMF ID', '2Tone ID', '5Tone ID', '2TONE Decode', 'R5toneBot', 'R5ToneEot', 'DMR MODE', 'Squelch Mode', 'Color Code', 'Radio ID')} | {'Scan List: Priority Channel 2', 'Contact/Talk Groups: Call Alert', 'Digital Contact List 1: Call Alert', 'Zone: B Channel', 'Hot Key: Content', 'Hot Key: Digi Call Type'}
+NOT_ONE_TO_ONE = {'Channel: ' + f for f in ('Talk Around(Simplex)', 'Band Width', 'Optional Signal', 'DTMF ID', '2Tone ID', '5Tone ID', '2TONE Decode', 'R5toneBot', 'R5ToneEot', 'DMR MODE', 'Squelch Mode', 'Color Code', 'Radio ID')} | {'Scan List: Priority Channel 2', 'Contact/Talk Groups: Call Alert', 'Digital Contact List 1: Call Alert', 'Zone: B Channel', 'Hot Key: Content', 'Hot Key: Digi Call Type', 'Contact/Talk Groups: Call Type', 'Digital Contact List 1: Call Type'}
 
 
 # differences that something in the samples explains: none are left
