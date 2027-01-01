@@ -490,7 +490,7 @@ static void test_tx(void)
 	wx4818n_line_in(&c, true, &bit19);
 	wx4818n_line_in(&c, false, &bit19);
 	SEQ(&f, n, { 0x10, 0xA0A3 }, { 0x11, 0x000A }, { 0x18, 0x2068 }, { 0x19, 0x03A5 }, { 0x11, 0x041A },
-	    { 0x18, 0x0068 }, { 0x19, 0x03A1 });
+	    { 0x18, 0x0068 }, { 0x19, 0x0381 });	// back to the voice's word, not the receive path's (#2279)
 	n = f.n;
 	wx4818n_line_in(&c, true, &all);
 	wx4818n_line_in(&c, false, &all);
@@ -662,7 +662,7 @@ static void test_jobs(void)
 	wx4818n_tx_run(&c, &job_board, &t);
 	CHECK(f.regs[WX4818N_REG_DRIVE] == (0x41u | 0x1000u) && f.regs[0x48] == 0x082E && f.regs[0x5C] == 1);
 	CHECK(f.regs[WX4818N_REG_MIC] == (0xA380u | 0x25u) && f.regs[0x2B] == 0x708D && f.regs[0x56] == WX4818N_RUN_TX);
-	// The voice words the manufacturer's firmware keys with (#2279): 0x11 = 0x041A (0 over-deviates), 0x19 bit 5 clear
+	// The voice's words (#2279): 0x11 = 0x041A, 0x19 bit 5 clear
 	CHECK(f.regs[0x11] == 0x041A && f.regs[0x19] == 0x0381);
 	f.n = 0;
 	superhet_tx_t d = { 446000000u, 446000000u, SUPERHET_TONE_NONE, 0, true, true, 0x41, 0x2C, 0x33, 4, 0x1E };
