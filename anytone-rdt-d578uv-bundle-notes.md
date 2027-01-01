@@ -35,7 +35,7 @@ They are listed in `anytone-rdt-d578uv-left-out.tsv`; the reasons are in `anyton
 | 52788094773, 52816964300, 52852151833 | 6314536, db0eda4, 726b2d5 | `rehearsal3-*`, see below |
 | 52985523489 | 01c7bb4 | `zonebox-1` and `zonebox-2`, see below |
 | 53048196429, 53051890417, 53055068084 | f35afa0, 6ff66d4, 8ac630f | `asked4-*`, see below |
-| 53066056581, 53073517731, 53079086739, 53081372369 | bbdc032, 97e1ba1, 159370b, 71cc926 | `asked5-*`, see below |
+| 53066056581, 53073517731, 53079086739, 53081372369, 53083793333, 53087144784 | bbdc032, 97e1ba1, 159370b, 71cc926, 4dec5ff, d0a7831 | `asked5-*`, see below |
 
 Without `tick-*`, `long-*`, `wanted3-*`, `rehearsal3-*`, `zonebox-*`, `asked4-*` and `asked5-*`, which have tables of their own, there are 4200 open samples of the main build; the 89 `wanted-*` and the 17 `wanted2-*` were made with that build only. The builds that were tried make the same file from the same steps: no sample made by two of them differs. All samples were made on 2026-12-27 and 2026-12-28, `wanted-*` and `wanted2-*` on 2026-12-29, `tick-*`, `long-*`, `wanted3-*`, `rehearsal3-*` and `zonebox-*` after them, on Windows Server 2025 with code page 1252.
 
@@ -383,7 +383,7 @@ VFO Scan doesn't round alike everywhere: 462.98767 became .98760, and 137.90904 
 
 ## The samples `asked5-*`
 
-They were made on 2027-01-01 by the main build on two runners in opposite order. Table: `anytone-rdt-d578uv-hashes-asked5-main.tsv`, archives `samples-asked5-*`, scripts `anytone-rdt-d578uv-asked5.py` (what they are) and `anytone-rdt-d578uv-asked5-make.py`. `asked5-5-a` is sample a of number 5 of the list that asks for them, `asked5-11-3a` the first one of rule 3 of number 11, `asked5-gap-*` are three that the list doesn't have. All start from `new`. They were saved, opened after a new start, looked at, saved again and exported, and the record is that of `asked4-*`.
+They were made on 2027-01-01 by the main build on two runners in opposite order. Table: `anytone-rdt-d578uv-hashes-asked5-main.tsv`, archives `samples-asked5-*`, scripts `anytone-rdt-d578uv-asked5.py` (what they are) and `anytone-rdt-d578uv-asked5-make.py`. `asked5-5-a` is sample a of number 5 of the list that asks for them, `asked5-11-3a` the first one of rule 3 of number 11, `asked5-gap-*`, `-dtmf-*`, `-vfo-*` and `-own-*` are some that the list doesn't have. All start from `new`. They were saved, opened after a new start, looked at, saved again and exported, and the record is that of `asked4-*`.
 
 | Run | What counts |
 |---|---|
@@ -391,16 +391,18 @@ They were made on 2027-01-01 by the main build on two runners in opposite order.
 | 53073517731 | `asked5-11-3a` and numbers 2, 3, 7, 8, 9 and 10. **Its `asked5-3-i` doesn't count:** the import had emptied the DTMF codes there |
 | 53079086739 | `asked5-1-f1`, `-1-f2` and `-3-i` |
 | 53081372369 | `asked5-11-7a` and `-11-7b` |
+| 53083793333 | `asked5-dtmf-a`, `-dtmf-b` and `-vfo-b`. `asked5-vfo-a` failed there on both runners: the script chose a value that the list Scrambler Set doesn't have |
+| 53087144784 | `asked5-vfo-a`, `-own-a` and `-own-b` |
 
 New in the record:
 
 - `lines`: a list was exported and imported again with records on other lines, or without them: `[9, [10]]` is the record of line 9 on line 10, `[9, []]` is no line 9.
-- `once-more`: the CPS was started anew and the same file opened a second time. The same windows come in the opposite order then, so the one that was opened first is opened last. It is in 50 samples: all of number 1 to 5, `11-3`, `11-4`, `11-7` and `gap-c`. **In each of them every box shows the same both times.**
+- `once-more`: the CPS was started anew and the same file opened a second time. The same windows come in the opposite order then, so the one that was opened first is opened last. It is in 56 samples: all of number 1 to 5, `11-3`, `11-4`, `11-7`, `gap-c`, `dtmf-*`, `vfo-*` and `own-*`. **In each of them every box shows the same both times.**
 - A text `null` in `read` means that the box shows a name that the script doesn't know from the steps, most often one with a "1" behind it, as the CPS names a copy. The picture has it.
 
 "Moved by the menu" is "Move Up" or "Move Down", which only Channel and Contact/Talk Groups have, as they have Insert(Paste). "Moved by import" is the step `lines`.
 
-Fifteen of them have another SHA-256 when they are opened and saved again, all with records in AM Air: `asked5-1-a1`, `-a2`, `-a3`, `-b1`, `-b2`, `-c1`, `-c2-1`, `-d1`, `-d2-1`, `-e1-1`, `-e2`, `asked5-10-1a`, `-10-1b`, `-11-3a` and `-11-3b`. `saved_again` in the table tells it for each file.
+Sixteen of them have another SHA-256 when they are opened and saved again: `asked5-dtmf-a`, and fifteen with records in AM Air: `asked5-1-a1`, `-a2`, `-a3`, `-b1`, `-b2`, `-c1`, `-c2-1`, `-d1`, `-d2-1`, `-e1-1`, `-e2`, `asked5-10-1a`, `-10-1b`, `-11-3a` and `-11-3b`. `saved_again` in the table tells it for each file.
 
 ### Number 1: a chosen line is empty
 
@@ -433,7 +435,7 @@ Sample a: in front of all records and never chosen by hand; b, e: between two; c
 - Nothing chosen (a1, a2): every box shows the first record that is there, Startup Channel `VFO`, the offsets `Off`, Report Channel `Current Channel`, Analog Emergency ID nothing. `a3` has the settings that a box needs made in `new` before the lists came, and shows the same.
 - **GPS Roaming, Zone: the number in the export is that of the line, one less, if the line was imported, and the window shows the zone on that line.** A zone that is chosen in the window is exported as its place among the zones that there are. The window then shows the zone on the line with that number, or nothing. So in a list with gaps the box shows another zone than the one that was chosen, or none, in every sample; also where no zone was touched (c2-1, e1-1). An emptied line shows nothing.
 - AM Air, line 1: it is always there, also after the list was emptied (d2-2) or line 1 deleted (d1).
-- **DTMF codes are exported empty, so the step `lines` with DTMFEncode empties that list.** In all samples of number 1 but c2-1, e1-1 and d2-1 the box DTMF ID is therefore that of an empty list: nothing in the window, 1 in the export. `1-f1` and `1-f2` move the codes in the window DTMF instead: **DTMF ID and Analog Emergency ID show the first line that has a code if the chosen line is empty,** wherever the chosen one stood, and the export has that line for DTMF ID too, also for channels in which nothing was chosen. A line with another code on it keeps its number.
+- **DTMF codes are exported empty if M1 is empty, as in these samples (see "DTMF codes" below), so the step `lines` with DTMFEncode empties that list.** In all samples of number 1 but c2-1, e1-1 and d2-1 the box DTMF ID is therefore that of an empty list: nothing in the window, 1 in the export. `1-f1` and `1-f2` move the codes in the window DTMF instead: **DTMF ID and Analog Emergency ID show the first line that has a code if the chosen line is empty,** wherever the chosen one stood, and the export has that line for DTMF ID too, also for channels in which nothing was chosen. A line with another code on it keeps its number.
 - Without any channel (d2-1) no zone and no scan list is left.
 
 ### Number 2: a chosen channel changes its type
@@ -492,7 +494,7 @@ Both are in the same four samples. First opening: Zone before Scan List; second 
 - 1, AM Air: with line 1 deleted, its window shows 108.00000. In `10-1a` the names of lines 1, 4 and 9 are empty; in `10-1b` the window shows names of other lines (line 1 that of 2, 2 that of 4, 4 that of 6), 5 and 6 have none. The deleted line 3 is empty.
 - 2, 5Tone: after Squelch Off, Function Name is empty in the window. Where Function Option was `Msg Group`, Information ID shows the name that was entered.
 - 3, Hot Key Content: when Digi Call Type is changed to one without texts, the window shows `Off` and the export keeps the number. Changed to State Information or Hot Text, it shows the text on that line of the other list, or `Off`.
-- 4, GPS: the radius in feet is the same in the import, the window and the export for all 64 values (1 to 2144 and 26993 to 30000). Minutes are exported rounded to .00.
+- 4, GPS: with Distance Unit `Inch System` the window shows the radius as it was imported and as it is exported, in metres, for all 64 values (1 to 2144 and 26993 to 30000). Under A14 the window has feet. There the tab GPS/Ranging had been opened after the start, here no window before GPS Roaming. Minutes are exported rounded to .00.
 
 ### Number 11: samples that are to break a rule
 
@@ -512,6 +514,37 @@ None of the rules broke.
 - `gap-b`, "Move Up" and "Move Down" beside an empty line: the contact is gone from the channel, as above; a receive group has an empty member with -1.
 - `gap-c`, two channels of one type change places: **Priority Channel, the emergency channels and Report Channel show the channel that is on the old line now.**
 
+### DTMF codes: what the export says, and what the window shows
+
+`asked5-dtmf-a` imports 16 codes, each another one, and `asked5-dtmf-b` has 16 typed into the window. Both were opened twice after a new start.
+
+- **The window shows M1 to M16 each with its own code, in both samples and both times.**
+- **The export has the code of M1 on every line, cut to the length of the code that belongs there.** In b M1 is `115683000B1` and M2 `49940C2`; line 2 of the export is `1156830`. In a M1 is the shortest code, so it is there whole on each line.
+- It is the same in every sample of `asked4-*` and `asked5-*` that has codes. If M1 is empty, all lines are. So this export is no source for a code but M1, and an import of it doesn't give the codes back.
+- `asked5-dtmf-a` has another SHA-256 when it is opened and saved again, `-b` has the same.
+
+### VFO A and VFO B with Reverse
+
+`asked5-vfo-a` has A-Analog in VFO A and A+D TX A in VFO B, `asked5-vfo-b` the other way round. Talk Around(Simplex) isn't ticked. The other boxes have values of their own in each of the four windows, and some that `asked5-3-*` don't have: APRS Report Type `Analog` with its two boxes, ARC4 with Random key, the scrambler, SMS Forbid.
+
+- **Reverse is ticked in both windows, in both samples and both times**, and the export has `On`.
+- Every box shows what was entered. With A+D TX A, Band Width and Random key were grey and weren't entered; Band Width is 12.5K there.
+- ARC4 Encryption Code shows the number that the code has, 21 and 13, and the export the line, as in other channels.
+
+### Channels entered by hand without a record on line 1
+
+The lists Radio ID, 2Tone, 5Tone, the DTMF codes and 2Tone decode have nothing on line 1, and nobody chooses anything in these boxes. Seven channels of all four types are typed into the window Channel: in `asked5-own-a` after the lists were there, in `asked5-own-b` before.
+
+| | Window, both | Export, a | Export, b |
+|---|---|---|---|
+| Radio ID | the first one, grey for A-Analog | empty | the first one |
+| DTMF ID, 2Tone ID, 5Tone ID | the first line that is there, also where the box is grey | 1, 1, 1 | the first line |
+| 2TONE Decode | the first line that is there | 0 | 0 |
+| R5toneBot, R5ToneEot | the first line that is there | 0 | 0 |
+
+- So the window doesn't tell the two apart, and the export does. Channel 1, Channel 2, VFO A and VFO B, which `new` has already, are as in b in both samples.
+- The seven channels of a say the same as the two in `asked5-3-g`.
+
 ## Known exceptions
 
 For these the CPS changes, drops, hides or exports something else than what was entered. The expected value is always the one that comes back; this list says where the export can't be the judge, or where export and window differ.
@@ -525,7 +558,7 @@ For these the CPS changes, drops, hides or exports something else than what was 
 
 ### The import changes or drops
 
-- DTMF Encode: all 16 codes become copies of the first one. The codes are therefore typed in their window.
+- DTMF Encode: all 16 codes become copies of the first one in the export, each cut to its own length, see "DTMF codes" under `asked5-*`. The window keeps them, also imported ones. The codes are therefore typed in their window.
 - Zone: the B Channel isn't taken. As long as the window of the zone isn't confirmed, the export has the channel on line 1 as its B Channel, also where that channel isn't in the zone; without a channel on line 1 it has nothing. That is so in every such zone of `zonebox-*`, `rehearsal3-random-*` and `tick-01-*`, and, without a channel on line 1, of `wanted2-01-*` to `wanted2-04-*`. An earlier version of these notes said that the B Channel becomes the A Channel; that was wrong. The B Channel is therefore chosen in the window.
 - Receive groups: private contacts among the members are dropped.
 - Hot Key Quick Call isn't taken. It is chosen in the window.
