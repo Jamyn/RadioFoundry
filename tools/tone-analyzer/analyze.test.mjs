@@ -182,8 +182,8 @@ test("a post with a link still reads back as the same steps", () => {
 
 test("the page's examples fit a RadioFoundry tone without a change, and each lasts a quarter of a second in steps of 30 ms or more", () => {
 	const examples = [...html.matchAll(/data-tones="([^"]+)"/g)].map((m) => engine.fromLink(m[1].replace(/&amp;/g, "&")));
-	assert.equal(examples.length, 12);
-	assert.equal(new Set(examples.map((e) => e.name)).size, 12);
+	assert.equal(examples.length, 22);
+	assert.equal(new Set(examples.map((e) => e.name)).size, 22);
 	for (const { steps, name, error } of examples) {
 		assert.ok(!error && name, error);
 		assert.equal(steps.reduce((n, s) => n + s.ms, 0), 250, name);
