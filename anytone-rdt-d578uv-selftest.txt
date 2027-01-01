@@ -5,11 +5,17 @@ Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by
 
 1. Files read and compared
 
-   main              main build: 4202 files, all read; 4200 of them with exports (100800 lists); 35707 entries in windows compared, 383 of them as the text that a box showed when the file was open again
+   main              main build: 4202 files, all read; 4200 of them with exports (100800 lists); 35703 entries in windows compared, 383 of them as the text that a box showed when the file was open again
    second            second build: 1426 files, all read; 1424 of them with exports (34176 lists); 1575 entries in windows compared
    control           control build: 294 files, all read; 292 of them with exports (7008 lists); 306 entries in windows compared
    opened-by-second  files of the main build, opened and saved by the second one: 781 files, all read; 781 of them with exports (18744 lists); 0 entries in windows compared
    opened-by-control the same, by the control build: 781 files, all read; 781 of them with exports (18744 lists); 0 entries in windows compared
+   main              main build, added later: contacts that are All Calls: 10 files, all read; 10 of them with exports (240 lists); 32 entries in windows compared
+   main              main build, added-asked4: 109 files, all read; 109 of them with exports (2616 lists); 1806 entries in windows compared, 847 of them as the text that a box showed when the file was open again
+   main              main build, added-asked5: 85 files, all read; 85 of them with exports (2040 lists); 3418 entries in windows compared, 2281 of them as the text that a box showed when the file was open again
+   main              main build, added later: one sample again, windows photographed at once: 1 files, all read; 1 of them with exports (24 lists); 100 entries in windows compared
+   second            second build, added later: one sample again, windows photographed at once: 1 files, all read; 1 of them with exports (24 lists); 100 entries in windows compared
+   control           control build, added later: one sample again, windows photographed at once: 1 files, all read; 1 of them with exports (24 lists); 100 entries in windows compared
    main              main build, added later: long lists of digital contacts: 15 files, all read; 15 of them with exports (360 lists); 0 entries in windows compared
    second            second build, added later: long lists of digital contacts: 2 files, all read; 2 of them with exports (48 lists); 0 entries in windows compared
    control           control build, added later: long lists of digital contacts: 2 files, all read; 2 of them with exports (48 lists); 0 entries in windows compared
@@ -19,11 +25,17 @@ Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by
    control           control build, added later: Talk Around: 21 files, all read; 21 of them with exports (504 lists); 2741 entries in windows compared
    main              main build, added later: friends in far lines, channels of every type: 31 files, all read; 31 of them with exports (744 lists); 84 entries in windows compared
    main              main build, added last: zones, none of them on line 1, and no window confirmed: 2 files, all read; 2 of them with exports (48 lists); 0 entries in windows compared
-   main              main build, first set (held back once, open now): 36 files, all read; 36 of them with exports (864 lists); 17884 entries in windows compared
-   second            second build, first set (held back once, open now): 12 files, all read; 12 of them with exports (288 lists); 4859 entries in windows compared
-   control           control build, first set (held back once, open now): 12 files, all read; 12 of them with exports (288 lists); 4859 entries in windows compared
+   main              main build, first set (held back once, open now): 36 files, all read; 36 of them with exports (864 lists); 17868 entries in windows compared
+   second            second build, first set (held back once, open now): 12 files, all read; 12 of them with exports (288 lists); 4851 entries in windows compared
+   control           control build, first set (held back once, open now): 12 files, all read; 12 of them with exports (288 lists); 4851 entries in windows compared
+   main              main build, second-set: 36 files, all read; 36 of them with exports (864 lists); 17489 entries in windows compared
+   second            second build, second-set: 12 files, all read; 12 of them with exports (288 lists); 4740 entries in windows compared
+   control           control build, second-set: 12 files, all read; 12 of them with exports (288 lists); 4740 entries in windows compared
+   main              main build, third-set: 44 files, all read; 44 of them with exports (1056 lists); 17366 entries in windows compared
+   second            second build, third-set: 17 files, all read; 17 of them with exports (408 lists); 5978 entries in windows compared
+   control           control build, third-set: 17 files, all read; 17 of them with exports (408 lists); 5978 entries in windows compared
 
-   Files with a list of more than 20000 lines, compared part by part: main/long-030017: 30017, main/long-040000: 40000, main/long-050021: 50021, main/long-060001: 60001, main/long-065003: 65003, main/long-066007: 66007, main/long-070013-edited: 70009, main/long-070013: 70013, main/long-100000: 100000, main/long-100003-filled: 100003, main/long-150029: 150029, main/long-200000: 200000, main/long-300007: 300007, main/long-500000: 500000, main/long-500001: 500000, main/rehearsal3-long-01: 110021, main/rehearsal3-long-02: 36002, main/wanted3-01-a: 200000, main/wanted3-01-b: 500000, main/wanted3-01-c: 199998, second/long-070013-edited: 70009, second/long-070013: 70013, control/long-070013-edited: 70009, control/long-070013: 70013
+   Files with a list of more than 20000 lines, compared part by part: main/long-030017: 30017, main/long-040000: 40000, main/long-050021: 50021, main/long-060001: 60001, main/long-065003: 65003, main/long-066007: 66007, main/long-070013-edited: 70009, main/long-070013: 70013, main/long-100000: 100000, main/long-100003-filled: 100003, main/long-150029: 150029, main/long-200000: 200000, main/long-300007: 300007, main/long-500000: 500000, main/long-500001: 500000, main/rehearsal3-long-01: 110021, main/rehearsal3-long-02: 36002, main/third-long-01: 23451, main/third-long-02: 47111, main/third-long-03: 68204, main/third-long-04: 91352, main/third-long-05: 138017, main/third-long-06: 262147, main/third-long-07: 417923, main/third-long-08: 499993, main/wanted3-01-a: 200000, main/wanted3-01-b: 500000, main/wanted3-01-c: 199998, second/long-070013-edited: 70009, second/long-070013: 70013, second/third-long-01: 23451, second/third-long-03: 68204, second/third-long-04: 91352, control/long-070013-edited: 70009, control/long-070013: 70013, control/third-long-01: 23451, control/third-long-03: 68204, control/third-long-04: 91352
 
    Looks at the window Channel before any key or click (table of the looks), the box Talk Around(Simplex): 2422 first ones, 2324 half a second later; the reader has another tick for 0. Export of the same channel: 4746, otherwise: 0
 
@@ -32,26 +44,47 @@ Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by
    0 in all
 
    Entries in windows that the export of the same sample contradicts. The export counts, and the reader agrees with it in every one of them (the exports are compared above):
-   APRS: Latitude: 8, for example tick-01-b, line 1: window "1033", reader "46.39633"
-   APRS: Longitude: 8, for example tick-01-b, line 1: window "1033", reader "130.56000"
-   Channel: Color Code: 32, for example edited-03, line 1: window "10", reader {"choice": 9, "text": "9"}
+   APRS: Latitude: 23, for example third-random-01, line 1: window "5799", reader "73.73400"
+   APRS: Longitude: 23, for example third-random-01, line 1: window "5799", reader "75.55967"
+   Channel: Color Code: 79, for example asked5-3-a, line 4002: window "15", reader {"choice": 14, "text": "14"}
    Channel: Custom CTCSS: 5, for example edited-12, line 1: window "", reader "251.1"
    Contact/Talk Groups: Call Type: 31, for example pair-39-a-then-b, line 2: window "All Call", reader {"choice": 1, "text": "Group Call"}
-   Digital Contact List 1: Call Type: 27, for example random-02, line 3: window [2, 3], reader {"choice": 1, "text": "Group Call"}
+   Digital Contact List 1: Call Type: 41, for example asked5-8-c, line 19: window "All Call", reader {"choice": 1, "text": "Group Call"}
    GPS Roaming: Radius: 1, for example number-gpsroam-Radius-low, line 1: window "1", reader "10"
    Prefabricated SMS: Content: 1, for example text-sms-Content-empty, line 1: window "", reader null
 
    Notes of the reader about unexpected things: 0
-   Fields that both a window and an export show: 285 different pairs of window value and export text. Left out here, because the box depends on more than the text of the export (part 8 compares them with the pictures): Channel: 2TONE Decode, Channel: 2Tone ID, Channel: 5Tone ID, Channel: Band Width, Channel: Color Code, Channel: DMR MODE, Channel: DTMF ID, Channel: Optional Signal, Channel: R5ToneEot, Channel: R5toneBot, Channel: Squelch Mode, Channel: Talk Around(Simplex), Contact/Talk Groups: Call Alert, Digital Contact List 1: Call Alert, Hot Key: Content, Hot Key: Digi Call Type, Zone: B Channel
+   Fields that both a window and an export show: 281 different pairs of window value and export text. Left out here, because the box depends on more than the text of the export (part 8 compares them with the pictures): Channel: 2TONE Decode, Channel: 2Tone ID, Channel: 5Tone ID, Channel: Band Width, Channel: Color Code, Channel: DMR MODE, Channel: DTMF ID, Channel: Optional Signal, Channel: R5ToneEot, Channel: R5toneBot, Channel: Radio ID, Channel: Squelch Mode, Channel: Talk Around(Simplex), Contact/Talk Groups: Call Alert, Contact/Talk Groups: Call Type, Digital Contact List 1: Call Alert, Digital Contact List 1: Call Type, Hot Key: Content, Hot Key: Digi Call Type, Scan List: Priority Channel 2, Zone: B Channel
       export with two values of the window: 0 
       window with two values of the export: 0 
       numbers that differ by more than their last decimal: 0 
-   Texts of a record that the picture of the same box contradicts (table PICTURES; the picture counts): 26
+   Texts of a record that the picture of the same box contradicts (table PICTURES; the picture counts): 65
+      5Tone Setting: Information Function Name, line 13, fresh-random-06-77.png: the record has "NJ71q", the box shows ""
+      5Tone Setting: Information Function Name, line 11, fresh-random-08-77.png: the record has "FnJgVB", the box shows ""
       5Tone Setting: Information Function Name, line 8, random-03-77.png: the record has ".", the box shows ""
       5Tone Setting: Information Function Name, line 1, random-07-77.png: the record has "RAe", the box shows ""
       5Tone Setting: Information Function Name, line 1, random-23-77.png: the record has "XZe", the box shows ""
       5Tone Setting: Information Function Name, line 2, rehearsal3-random-01-first-097.png: the record has "YMdReZ", the box shows ""
       5Tone Setting: Information Function Name, line 1, rehearsal3-random-02-first-106.png: the record has "mtz", the box shows ""
+      5Tone Setting: Information Function Name, line 12, third-random-01-first-104.png: the record has "s7S", the box shows ""
+      5Tone Setting: Information Function Name, line 1, third-random-03-first-097.png: the record has "E", the box shows ""
+      5Tone Setting: Information Function Name, line 10, third-random-03-first-105.png: the record has "sMaxT.", the box shows ""
+      5Tone Setting: Information Function Name, line 1, third-random-04-first-103.png: the record has "hpoq", the box shows ""
+      5Tone Setting: Information Function Name, line 14, third-random-04-first-097.png: the record has "5F3", the box shows ""
+      5Tone Setting: Information Function Name, line 6, third-random-05-first-097.png: the record has "a", the box shows ""
+      5Tone Setting: Information Function Name, line 9, third-random-06-first-106.png: the record has "2v-F", the box shows ""
+      5Tone Setting: Information Function Name, line 13, third-random-07-first-104.png: the record has "4ZMCxpn", the box shows ""
+      5Tone Setting: Information Function Name, line 8, third-random-08-first-104.png: the record has "vwBy", the box shows ""
+      5Tone Setting: Information Function Name, line 10, third-random-08-first-106.png: the record has "nfGE", the box shows ""
+      5Tone Setting: Information Function Name, line 2, third-random-10-first-105.png: the record has "yQh3h", the box shows ""
+      5Tone Setting: Information Function Name, line 7, third-random-11-first-104.png: the record has "NxFZQ", the box shows ""
+      5Tone Setting: Information Function Name, line 5, third-random-14-first-097.png: the record has "hfD", the box shows ""
+      5Tone Setting: Information Function Name, line 9, third-random-15-first-105.png: the record has "aHXK6cp", the box shows ""
+      5Tone Setting: Information Function Name, line 2, third-random-17-first-097.png: the record has "hhZrnM", the box shows ""
+      5Tone Setting: Information Function Name, line 4, third-random-17-first-105.png: the record has "4hsVJYb", the box shows ""
+      5Tone Setting: Information Function Name, line 7, third-random-17-first-103.png: the record has "hU5m", the box shows ""
+      5Tone Setting: Information Function Name, line 6, third-random-22-first-104.png: the record has "ggZ.", the box shows ""
+      5Tone Setting: Information Function Name, line 12, third-random-23-first-097.png: the record has "viH", the box shows ""
       5Tone Setting: Information Function Name, line 11, wanted-16-every-second-12.png: the record has "1GJM5SV", the box shows ""
       5Tone Setting: Information Function Name, line 5, wanted-16-half-6.png: the record has "3QTW", the box shows ""
       5Tone Setting: Information Function Name, line 11, wanted-16-half-12.png: the record has "9UXA", the box shows ""
@@ -70,55 +103,66 @@ Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by
       5Tone Setting: Information Function Name, line 8, random-03-77.png: the record has ".", the box shows ""
       5Tone Setting: Information Function Name, line 1, random-07-77.png: the record has "RAe", the box shows ""
       5Tone Setting: Information Function Name, line 1, random-23-77.png: the record has "XZe", the box shows ""
+      5Tone Setting: Information Function Name, line 6, third-random-05-first-097.png: the record has "a", the box shows ""
+      5Tone Setting: Information Function Name, line 8, third-random-08-first-104.png: the record has "vwBy", the box shows ""
+      5Tone Setting: Information Function Name, line 10, third-random-08-first-106.png: the record has "nfGE", the box shows ""
+      5Tone Setting: Information Function Name, line 7, third-random-11-first-104.png: the record has "NxFZQ", the box shows ""
+      5Tone Setting: Information Function Name, line 5, third-random-14-first-097.png: the record has "hfD", the box shows ""
+      5Tone Setting: Information Function Name, line 2, third-random-17-first-097.png: the record has "hhZrnM", the box shows ""
+      5Tone Setting: Information Function Name, line 4, third-random-17-first-105.png: the record has "4hsVJYb", the box shows ""
+      5Tone Setting: Information Function Name, line 7, third-random-17-first-103.png: the record has "hU5m", the box shows ""
+      5Tone Setting: Information Function Name, line 12, third-random-23-first-097.png: the record has "viH", the box shows ""
       5Tone Setting: Information Function Name, line 8, random-03-77.png: the record has ".", the box shows ""
       5Tone Setting: Information Function Name, line 1, random-07-77.png: the record has "RAe", the box shows ""
       5Tone Setting: Information Function Name, line 1, random-23-77.png: the record has "XZe", the box shows ""
-   Range of the frequency mode against the title of the window: 6056 titles, 14 modes; 0 otherwise 
+      5Tone Setting: Information Function Name, line 6, third-random-05-first-097.png: the record has "a", the box shows ""
+      5Tone Setting: Information Function Name, line 8, third-random-08-first-104.png: the record has "vwBy", the box shows ""
+      5Tone Setting: Information Function Name, line 10, third-random-08-first-106.png: the record has "nfGE", the box shows ""
+      5Tone Setting: Information Function Name, line 7, third-random-11-first-104.png: the record has "NxFZQ", the box shows ""
+      5Tone Setting: Information Function Name, line 5, third-random-14-first-097.png: the record has "hfD", the box shows ""
+      5Tone Setting: Information Function Name, line 2, third-random-17-first-097.png: the record has "hhZrnM", the box shows ""
+      5Tone Setting: Information Function Name, line 4, third-random-17-first-105.png: the record has "4hsVJYb", the box shows ""
+      5Tone Setting: Information Function Name, line 7, third-random-17-first-103.png: the record has "hU5m", the box shows ""
+      5Tone Setting: Information Function Name, line 12, third-random-23-first-097.png: the record has "viH", the box shows ""
+   Range of the frequency mode against the title of the window: 6401 titles, 14 modes; 0 otherwise 
    Fields with a column of an export: 149; the layout says for each whether the words are the same, and that is wrong for 0
    Lines that the CPS shows and that have no record: fields with a value of a form that no line with a record has: 0; lists whose lines then have other fields: 0
 
 3. Not compared
 
    Fields for which the reader said "unknown" or gave a text where the record has only the number of a choice (then the export is what is compared):
-   APRS, column 64 : 7663
-   Channel, column 29 AES Digital Encryption: 167611
-   Channel: Busy Lock/TX Permit: 139
-   Channel: Receive Group List: 3
-   Channel: Squelch Mode: 44
-   Contact/Talk Groups: Call Alert: 159
-   Digital Contact List 1: Call Alert: 97
-   HotKey_HotKey, column 7 Call Object TG/DMR ID: 137034
-   Other: Language: 63
-   Scan List: Priority Channel 1: 115
-   Scan List: Priority Channel 2: 84
-   Scan List: Revert Channel: 197
-   ScanList, column 6 Scan Mode: 17495
-   Zone: A Channel: 239
-   Zone: B Channel: 240
-   Entries that came back otherwise and that only a picture shows (left out here): 5Tone Setting: Information Decoding Response: 1, 5Tone Setting: Information Function Option: 1, 5Tone Setting: Information ID: 1, 5Tone Setting: Stop Code: 10, 5Tone Setting: Stop Time Length[ms]: 10, AM Air: Scan: 1, AM/FM: AM Work Channel: 9, AM/FM: Am SqLevel: 2, AM/FM: AmOffset: 2, AM/FM: FM Monitor: 2, AM/FM: FM Work Channel: 3, APRS: Report Channel 1: 7, APRS: Report Channel 2: 5, APRS: Report Channel 3: 6, APRS: Report Channel 4: 6, APRS: Report Channel 5: 7, APRS: Report Channel 6: 6, APRS: Report Channel 7: 5, APRS: Report Channel 8: 6, Alarm Setting: Analog Duration of RX[s]: 2, Alarm Setting: Analog Duration of TX[s]: 2, Alarm Setting: Analog ENI Type Select: 2, Alarm Setting: Analog Emergency Channel: 11, Alarm Setting: Analog Emergency ID: 6, Alarm Setting: Digital Emergency Channel: 6, Auto repeater: Roaming Zone: 30, BT: Handset Long Key1 P1: 1, BT: Handset Long Key1 P2: 1, BT: Handset Long Key1 P3: 1, BT: Handset Long Key2 P1: 1, BT: Handset Long Key2 P2: 1, BT: Handset Long Key2 P3: 1, Channel: 2Tone ID: 1, Channel: 5Tone ID: 8, Channel: AES Digital Encryption: 1, Channel: APRS RX: 6, Channel: APRS Report Type: 6, Channel: ARC4 Encryption Code: 2, Channel: Analog APRS PTT Mode: 13, Channel: Analog APRS Report Freq: 31, Channel: Auto Scan: 3, Channel: BT Hands Free: 3, Channel: Band Width: 3, Channel: Busy Lock/TX Permit: 22, Channel: CTCSS/DCS Decode: 3, Channel: CTCSS/DCS Encode: 3, Channel: Channel Name: 1, Channel: Channel Type: 3, Channel: Color Code: 3, Channel: Compander: 3, Channel: Custom Scrambler: 20, Channel: DMR MODE: 3, Channel: DTMF ID: 1, Channel: DataACK Disable: 6, Channel: Digital APRS PTT Mode: 10, Channel: Digital APRS Report Channel: 10, Channel: Digital Encryption: 3, Channel: Exclude Channel From Roaming: 3, Channel: Extend Encryption Type: 3, Channel: Multiple key: 46, Channel: Optional Signal: 3, Channel: PTT ID: 3, Channel: R5ToneEot: 8, Channel: R5toneBot: 8, Channel: Radio ID: 36, Channel: Random key: 46, Channel: Ranging: 3, Channel: Receive Group List: 56, Channel: Reverse: 3, Channel: SMS Confirmation: 3, Channel: SMS Forbid: 6, Channel: Scan List: 80, Channel: Scrambler Set: 3, Channel: Send Talker Alias: 12, Channel: Squelch Mode: 10, Channel: TDMA Adaptive: 3, Channel: Talk Around(Simplex): 2, Channel: Transmit Power: 6, Contact/Talk Groups: Call Alert: 45, Contact/Talk Groups: Name: 1, DTMF Setting: PTT ID Pause Time[s]: 226, Digital Contact List 1: Call Alert: 29, Digital Contact List 1: Call Type: 3, Digital Contact List 1: Name: 1, GPS Roaming: Radius: 66, GPS Roaming: Zone: 59, GPS/Ranging: GPS Roaming: 11, Key Function: Long Key P1: 1, Key Function: Long Key P2: 1, Key Function: Long Key P3: 1, Key Function: Long Key P4: 1, Key Function: Long Key P5: 1, Key Function: Long Key P6: 1, Key Function: Long Key PA: 1, Key Function: Long Key PB: 1, Key Function: Long Key PC: 1, Key Function: Long Key PD: 1, Other: Priority Zone A: 27, Other: Priority Zone B: 29, Power-on: Startup Channel A: 14, Power-on: Startup Channel B: 12, Power-on: Startup Zone A: 28, Power-on: Startup Zone B: 26, Radio ID List: Radio ID Name: 1, Receive Group Call List: Receive Group Name: 1, Roaming Channel: Color Code: 1, Roaming Channel: Slot: 1, Roaming Zone: Roaming Zone Name: 1, Scan List: Priority Channel 1: 14, Scan List: Priority Channel 2: 8, Scan List: Revert Channel: 5, Scan List: Scan List Name: 1, Work Mode: MEM Zone(A): 23, Work Mode: MEM Zone(B): 9, Work Mode: VF/MR(A): 4, Work Mode: VF/MR(B): 4, Zone: A Channel: 3, Zone: B Channel: 4
+   APRS, column 64 : 8008
+   Channel, column 29 AES Digital Encryption: 187475
+   Channel: Busy Lock/TX Permit: 315
+   Channel: Receive Group List: 12
+   Channel: Squelch Mode: 147
+   Contact/Talk Groups: Call Alert: 294
+   Digital Contact List 1: Call Alert: 177
+   GPS Roaming: Radius: 53
+   HotKey_HotKey, column 7 Call Object TG/DMR ID: 142641
+   Other: Language: 151
+   Scan List: Priority Channel 1: 221
+   Scan List: Priority Channel 2: 163
+   Scan List: Revert Channel: 412
+   ScanList, column 6 Scan Mode: 18573
+   Zone: A Channel: 497
+   Zone: B Channel: 495
+   Entries that came back otherwise and that only a picture shows (left out here): 5Tone Setting: Information Decoding Response: 2, 5Tone Setting: Information Function Option: 5, 5Tone Setting: Information ID: 7, 5Tone Setting: Stop Code: 28, 5Tone Setting: Stop Time Length[ms]: 28, AES Encryption Code: Encryption Id: 32, AES Encryption Code: Encryption Key: 24, AM Air: Frequency[MHz]: 94, AM Air: Name: 108, AM Air: Scan: 1, AM/FM: AM VFO/MEM: 9, AM/FM: AM Work Channel: 9, AM/FM: Am SqLevel: 2, AM/FM: AmOffset: 2, AM/FM: FM Monitor: 2, AM/FM: FM VFO/MEM: 9, AM/FM: FM Work Channel: 3, APRS: Report Channel 1: 12, APRS: Report Channel 2: 10, APRS: Report Channel 3: 11, APRS: Report Channel 4: 11, APRS: Report Channel 5: 12, APRS: Report Channel 6: 11, APRS: Report Channel 7: 9, APRS: Report Channel 8: 10, ARC4 Encryption Code: Encryption ID: 24, ARC4 Encryption Code: No.: 32, Alarm Setting: Analog Duration of RX[s]: 25, Alarm Setting: Analog Duration of TX[s]: 25, Alarm Setting: Analog ENI Type Select: 34, Alarm Setting: Analog Emergency Alarm: 9, Alarm Setting: Analog Emergency Channel: 36, Alarm Setting: Analog Emergency ENI Send Select: 13, Alarm Setting: Analog Emergency ID: 36, Alarm Setting: Digital Emergency Channel: 41, Alarm Setting: Digital Emergency ENI Send Select: 13, Auto repeater: Auto Repeater(UHF): 3, Auto repeater: Auto Repeater(VHF): 3, Auto repeater: Roaming Zone: 72, BT: Handset Long Key1 P1: 1, BT: Handset Long Key1 P2: 1, BT: Handset Long Key1 P3: 1, BT: Handset Long Key2 P1: 1, BT: Handset Long Key2 P2: 1, BT: Handset Long Key2 P3: 1, Channel: 2TONE Decode: 15, Channel: 2Tone ID: 20, Channel: 5Tone ID: 29, Channel: AES Digital Encryption: 20, Channel: APRS RX: 6, Channel: APRS Report Type: 6, Channel: ARC4 Encryption Code: 30, Channel: Analog APRS PTT Mode: 39, Channel: Analog APRS Report Freq: 59, Channel: Auto Scan: 3, Channel: BT Hands Free: 3, Channel: Band Width: 3, Channel: Busy Lock/TX Permit: 22, Channel: CTCSS/DCS Decode: 3, Channel: CTCSS/DCS Encode: 3, Channel: Channel Name: 5, Channel: Channel Type: 11, Channel: Color Code: 3, Channel: Compander: 3, Channel: Custom Scrambler: 56, Channel: DMR MODE: 3, Channel: DTMF ID: 46, Channel: DataACK Disable: 6, Channel: Digital APRS PTT Mode: 43, Channel: Digital APRS Report Channel: 43, Channel: Digital Encryption: 3, Channel: Exclude Channel From Roaming: 3, Channel: Extend Encryption Type: 27, Channel: Multiple key: 106, Channel: Optional Signal: 42, Channel: PTT ID: 3, Channel: R5ToneEot: 29, Channel: R5toneBot: 29, Channel: Radio ID: 81, Channel: Random key: 106, Channel: Ranging: 3, Channel: Receive Frequency: 8, Channel: Receive Group List: 107, Channel: Reverse: 3, Channel: SMS Confirmation: 3, Channel: SMS Forbid: 6, Channel: Scan List: 196, Channel: Scrambler Set: 3, Channel: Send Talker Alias: 31, Channel: Squelch Mode: 29, Channel: TDMA Adaptive: 3, Channel: Talk Around(Simplex): 13, Channel: Transmit Frequency: 8, Channel: Transmit Power: 6, Contact/Talk Groups: Call Alert: 102, Contact/Talk Groups: Call Type: 15, Contact/Talk Groups: Name: 7, Contact/Talk Groups: TG/DMR ID: 4, DTMF Setting: M1: 1, DTMF Setting: M12: 13, DTMF Setting: M15: 13, DTMF Setting: M2: 1, DTMF Setting: M3: 16, DTMF Setting: M4: 2, DTMF Setting: M5: 1, DTMF Setting: M6: 15, DTMF Setting: M7: 1, DTMF Setting: M8: 1, DTMF Setting: M9: 15, DTMF Setting: PTT ID Pause Time[s]: 265, Digital Contact List 1: Call Alert: 81, Digital Contact List 1: Call Type: 9, Digital Contact List 1: City: 3, Digital Contact List 1: Country: 3, Digital Contact List 1: Name: 4, Digital Contact List 1: Remarks: 3, Digital Contact List 1: Repeater Number: 3, Digital Contact List 1: State/Prov: 3, Digital Contact List 1: TG/DMR ID: 1, GPS Roaming: OnOff: 8, GPS Roaming: Radius: 150, GPS Roaming: Zone: 150, GPS/Ranging: GPS Roaming: 26, Key Function: Long Key P1: 1, Key Function: Long Key P2: 1, Key Function: Long Key P3: 1, Key Function: Long Key P4: 1, Key Function: Long Key P5: 1, Key Function: Long Key P6: 1, Key Function: Long Key PA: 1, Key Function: Long Key PB: 1, Key Function: Long Key PC: 1, Key Function: Long Key PD: 1, Other: Encryption Type: 9, Other: Priority Zone A: 73, Other: Priority Zone B: 80, Power-on: Startup Channel A: 30, Power-on: Startup Channel B: 26, Power-on: Startup Zone A: 66, Power-on: Startup Zone B: 76, Radio ID List: Radio ID Name: 1, Receive Group Call List: Receive Group Name: 1, Roaming Channel: Color Code: 3, Roaming Channel: Slot: 3, Roaming Zone: Roaming Zone Name: 1, Scan List: Priority Channel 1: 42, Scan List: Priority Channel 2: 46, Scan List: Priority Channel Select: 50, Scan List: Revert Channel: 33, Scan List: Scan List Name: 1, Work Mode: MEM Zone(A): 58, Work Mode: MEM Zone(B): 43, Work Mode: VF/MR(A): 21, Work Mode: VF/MR(B): 21, Zone: A Channel: 4, Zone: B Channel: 8
    Entries compared by the name of the line, not by the number of the choice, because the CPS offered all channels there and not only the digital ones (the file doesn't tell which): APRS: Report Channel 1: 4, APRS: Report Channel 2: 4, APRS: Report Channel 3: 4, APRS: Report Channel 4: 4, APRS: Report Channel 5: 4, APRS: Report Channel 6: 4, APRS: Report Channel 7: 4, APRS: Report Channel 8: 4
-   Fields never compared by an entry in a window: Contact/Talk Groups: Call Alert (its column of the export is: 3 values); Hot Key: Call Object (its column of the export is: 176 values); Hot Key: Call Type (its column of the export is: 3 values); Hot Key: Content (its column of the export is: 9 values); Hot Key: Digi Call Type (its column of the export is: 7 values); Hot Key: Menu (its column of the export is: 14 values); Hot Key: Mode (its column of the export is: 2 values); Hot Key: State Information (its column of the export is: 904 values); Other: Language (NOT COMPARED AT ALL); Power-on: Power-on Display, line 1 (NOT COMPARED AT ALL); Power-on: Power-on Display, line 2 (NOT COMPARED AT ALL)
+   Fields never compared by an entry in a window: Contact/Talk Groups: Call Alert (its column of the export is: 3 values); Hot Key: Call Object (its column of the export is: 641 values); Hot Key: Call Type (its column of the export is: 3 values); Hot Key: Content (its column of the export is: 28 values); Hot Key: Digi Call Type (its column of the export is: 7 values); Hot Key: Menu (its column of the export is: 14 values); Hot Key: Mode (its column of the export is: 2 values); Hot Key: State Information (its column of the export is: 2179 values); Other: Language (NOT COMPARED AT ALL); Power-on: Power-on Display, line 1 (NOT COMPARED AT ALL); Power-on: Power-on Display, line 2 (NOT COMPARED AT ALL)
    What the reader gave as "unknown" in all files, compared or not:
-   Channel, 58 fields of the window: 15338 each, no picture shows the window of this line (Channel VFO A or B)
+   Channel, 2 fields of the window: 1 each, no picture shows the window of this line (Channel VFO A or B) in this case
+   Channel, 2 fields of the window: 2 each, no picture shows the window of this line (Channel VFO A or B) in this case
    AES Encryption Code: Encryption Key: 6, the number of letters doesn't fit
-   AM Air: Frequency[MHz]: 2, no picture shows the window of this line; the export has `N.N`
-   AM Air: Name: 2, no sample shows it
-   AM Air: Scan: 2, no picture shows the window of this line; the export has `N`
-   AM/FM: FM Work Channel: 22, line N of FM doesn't exist
-   APRS, column "": 7669, not found in the samples
-   Alarm Setting: Digital Emergency Channel: 1, line N of Channel isn't one that is offered here
-   Alarm Setting: Digital Emergency Channel: 14, the file names line N of Channel, but there is none to choose; no picture shows the box then
-   Auto repeater: Roaming Zone: 69, the file names line N of RoamingZone, but there is none to choose; no picture shows the box then
-   Channel, column "AES Digital Encryption": 167650, not found in the samples
-   Digital Contact List 1: Call Alert: 4, what the box has for 'Ring' with these other settings: no picture shows it
-   Digital Contact List 1: Call Type: 8, what the box has for 'All Call' with these other settings: only one record shows it, with `Group Call`: edited-N (line N), and the picture was taken after the focus had moved
-   Digital Contact List 1: TG/DMR ID: 8, what the box has for 'N' with these other settings: only one record shows it, with an empty box: edited-N (line N), and the picture was taken after the focus had moved
-   GPS Roaming: Radius: 3, the samples leave open whether the CPS shows N or N here (rounding)
-   HotKey_HotKey, column "Call Object TG/DMR ID": 137151, not in the file: the CPS exports this line from line N of Channel, which doesn't exist
-   Other: Language: 7669, no place in the file was found for it
-   Scan List: Priority Channel 1: 2, the file names line N of Channel, which doesn't exist; the export has '', but no picture shows what the window has
-   ScanList, column "Scan Mode": 17504, not found in the samples
-   Values read by eye from 72 pictures (table PICTURES in this script): 265, of which the reader gives another one for 0; it says "unknown" for Other: Language: 2
+   APRS, column "": 8014, not found in the samples
+   Alarm Setting: Digital Emergency Channel: 1, the file names line N of Channel, which isn't offered; no picture shows what the box has for a line in this place (before, not offered)
+   Channel, column "AES Digital Encryption": 187514, not found in the samples
+   GPS Roaming: Radius: 2084, the CPS shows N here until the window Optional Setting has been opened since it was started, and N from then on; the file doesn't say which
+   HotKey_HotKey, column "Call Object TG/DMR ID": 142758, not in the file: the CPS exports this line from line N of Channel, which doesn't exist
+   Other: Language: 8014, no place in the file was found for it
+   ScanList, column "Scan Mode": 18582, not found in the samples
+   Zone: B Channel: 1, the file names line N of Channel, which is no member here; no picture shows what the box has then (there, no member)
+   Values read by eye from 93 pictures (table PICTURES in this script): 343, of which the reader gives another one for 0; it says "unknown" for GPS Roaming: Radius: 5, Other: Language: 2
 
 4. A new codeplug and what the survey says about it ("New: ...")
 
@@ -138,14 +182,14 @@ Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by
        23  2Tone Setting: Gap Time[ms]
        98  2Tone Setting: Long Tone Duration[s]
         2  2Tone Setting: Side Tone
-      215  2Tone decode: 1st Tone Frequency[Hz]
-      214  2Tone decode: 2nd Tone Frequency[Hz]
-      215  2Tone decode: Name
+      557  2Tone decode: 1st Tone Frequency[Hz]
+      561  2Tone decode: 2nd Tone Frequency[Hz]
+      569  2Tone decode: Name
         4  2Tone decode: Response
        24  2ToneEncode, column 1 NO.
-      666  2ToneEncode, column 2 1st Tone Frequency[Hz]
-      641  2ToneEncode, column 3 2nd Tone Frequency[Hz]
-      673  2ToneEncode, column 4 Name
+     1532  2ToneEncode, column 2 1st Tone Frequency[Hz]
+     1549  2ToneEncode, column 3 2nd Tone Frequency[Hz]
+     1642  2ToneEncode, column 4 Name
         2  5Tone Setting: 5TONE Dec Units 1
         2  5Tone Setting: 5TONE Dec Units 2
         2  5Tone Setting: 5TONE Dec Units 3
@@ -153,122 +197,122 @@ Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by
         2  5Tone Setting: 5TONE Dec Units 5
         2  5Tone Setting: 5TONE Dec Units 6
         2  5Tone Setting: 5TONE Dec Units 7
-      255  5Tone Setting: Auto Reset Time[s]
-       18  5Tone Setting: BOT Encode ID
+      279  5Tone Setting: Auto Reset Time[s]
+       52  5Tone Setting: BOT Encode ID
        17  5Tone Setting: BOT Standard
        73  5Tone Setting: BOT Time Of Tone[ms]
        17  5Tone Setting: Decode Standard
       203  5Tone Setting: Decode Time[ms]
         5  5Tone Setting: Decoding Response
         2  5Tone Setting: Disp AnyId
-       16  5Tone Setting: EOT Encode ID
+       48  5Tone Setting: EOT Encode ID
        17  5Tone Setting: EOT Standard
        73  5Tone Setting: EOT Time Of Tone[ms]
       254  5Tone Setting: First Tone Length After Stop[ms]
       257  5Tone Setting: First Tone Length[ms]
         5  5Tone Setting: Information Decoding Response
-       92  5Tone Setting: Information Function Name
-       13  5Tone Setting: Information Function Option
-       64  5Tone Setting: Information ID
+      166  5Tone Setting: Information Function Name
+       14  5Tone Setting: Information Function Option
+      146  5Tone Setting: Information ID
        74  5Tone Setting: PTT ID Pause Time[s]
       257  5Tone Setting: Pretime[ms]
-       44  5Tone Setting: Self ID
+       94  5Tone Setting: Self ID
         2  5Tone Setting: Side Tone
-        8  5Tone Setting: Stop Code
+        9  5Tone Setting: Stop Code
       258  5Tone Setting: Stop Time Length[ms]
        73  5Tone Setting: Time Of Decode Tone[ms]
       257  5Tone Setting: Time-Lapse After Encode[ms]
       100  5ToneEncode, column 1 NO.
-      939  5ToneEncode, column 2 Encode ID
+     1727  5ToneEncode, column 2 Encode ID
        15  5ToneEncode, column 3 Encode Standard
        71  5ToneEncode, column 4 Time Of Encode Tone[ms]
-     1121  5ToneEncode, column 5 Name
-       67  AES Encryption Code: Encryption Id
-      138  AES Encryption Code: Encryption Key
-      113  AM Air: Frequency[MHz]
-      111  AM Air: Name
+     2464  5ToneEncode, column 5 Name
+      101  AES Encryption Code: Encryption Id
+      335  AES Encryption Code: Encryption Key
+      249  AM Air: Frequency[MHz]
+      260  AM Air: Name
         4  AM Air: Scan
         2  AM/FM: AM VFO/MEM
-        9  AM/FM: AM Work Channel
+       19  AM/FM: AM Work Channel
         8  AM/FM: AM/FM Function
         6  AM/FM: Am SqLevel
         2  AM/FM: AmOffset
         2  AM/FM: FM Monitor
         3  AM/FM: FM VFO/MEM
-       16  AM/FM: FM Work Channel
+       31  AM/FM: FM Work Channel
       100  AMAir, column 1 No.
-      749  AMAir, column 2 Frequency[MHz]
+     1033  AMAir, column 2 Frequency[MHz]
         2  AMAir, column 3 Scan
-     1163  AMAir, column 4 Name
+     2461  AMAir, column 4 Name
       256  APRS, column 1 Manual TX Interval[s]
-       30  APRS, column 10 LongtiMinInt
-       15  APRS, column 100 SSID12
+       44  APRS, column 10 LongtiMinInt
+       16  APRS, column 100 SSID12
         2  APRS, column 101 Receive Filter13
-       24  APRS, column 102 Call Sign13
-        9  APRS, column 103 SSID13
+       54  APRS, column 102 Call Sign13
+       17  APRS, column 103 SSID13
         2  APRS, column 104 Receive Filter14
-       26  APRS, column 105 Call Sign14
-       13  APRS, column 106 SSID14
+       49  APRS, column 105 Call Sign14
+       17  APRS, column 106 SSID14
         2  APRS, column 107 Receive Filter15
-       25  APRS, column 108 Call Sign15
-       14  APRS, column 109 SSID15
-       35  APRS, column 11 LongtiMinMark
+       53  APRS, column 108 Call Sign15
+       17  APRS, column 109 SSID15
+       58  APRS, column 11 LongtiMinMark
         2  APRS, column 110 Receive Filter16
-       27  APRS, column 111 Call Sign16
-       13  APRS, column 112 SSID16
+       61  APRS, column 111 Call Sign16
+       17  APRS, column 112 SSID16
         2  APRS, column 113 Receive Filter17
-       32  APRS, column 114 Call Sign17
+       59  APRS, column 114 Call Sign17
        17  APRS, column 115 SSID17
         2  APRS, column 116 Receive Filter18
-       26  APRS, column 117 Call Sign18
-       14  APRS, column 118 SSID18
+       51  APRS, column 117 Call Sign18
+       17  APRS, column 118 SSID18
         2  APRS, column 119 Receive Filter19
         2  APRS, column 12 East or West Hemisphere
-       24  APRS, column 120 Call Sign19
-       13  APRS, column 121 SSID19
+       53  APRS, column 120 Call Sign19
+       17  APRS, column 121 SSID19
         2  APRS, column 122 Receive Filter20
-       24  APRS, column 123 Call Sign20
-       16  APRS, column 124 SSID20
+       46  APRS, column 123 Call Sign20
+       17  APRS, column 124 SSID20
         2  APRS, column 125 Receive Filter21
-       26  APRS, column 126 Call Sign21
-       12  APRS, column 127 SSID21
+       50  APRS, column 126 Call Sign21
+       17  APRS, column 127 SSID21
         2  APRS, column 128 Receive Filter22
-       28  APRS, column 129 Call Sign22
-       42  APRS, column 13 channel1
-       14  APRS, column 130 SSID22
+       57  APRS, column 129 Call Sign22
+       91  APRS, column 13 channel1
+       16  APRS, column 130 SSID22
         2  APRS, column 131 Receive Filter23
-       22  APRS, column 132 Call Sign23
-       12  APRS, column 133 SSID23
+       47  APRS, column 132 Call Sign23
+       16  APRS, column 133 SSID23
         2  APRS, column 134 Receive Filter24
-       22  APRS, column 135 Call Sign24
-       11  APRS, column 136 SSID24
+       49  APRS, column 135 Call Sign24
+       15  APRS, column 136 SSID24
         2  APRS, column 137 Receive Filter25
-       23  APRS, column 138 Call Sign25
-       14  APRS, column 139 SSID25
+       55  APRS, column 138 Call Sign25
+       17  APRS, column 139 SSID25
         3  APRS, column 14 slot1
         2  APRS, column 140 Receive Filter26
-       31  APRS, column 141 Call Sign26
-       16  APRS, column 142 SSID26
+       54  APRS, column 141 Call Sign26
+       17  APRS, column 142 SSID26
         2  APRS, column 143 Receive Filter27
-       23  APRS, column 144 Call Sign27
-       12  APRS, column 145 SSID27
+       50  APRS, column 144 Call Sign27
+       16  APRS, column 145 SSID27
         2  APRS, column 146 Receive Filter28
-       30  APRS, column 147 Call Sign28
-       14  APRS, column 148 SSID28
+       59  APRS, column 147 Call Sign28
+       17  APRS, column 148 SSID28
         2  APRS, column 149 Receive Filter29
-       44  APRS, column 15 Aprs Tg1
-       28  APRS, column 150 Call Sign29
-       14  APRS, column 151 SSID29
+       91  APRS, column 15 Aprs Tg1
+       53  APRS, column 150 Call Sign29
+       17  APRS, column 151 SSID29
         2  APRS, column 152 Receive Filter30
-       18  APRS, column 153 Call Sign30
-       13  APRS, column 154 SSID30
+       48  APRS, column 153 Call Sign30
+       17  APRS, column 154 SSID30
         2  APRS, column 155 Receive Filter31
-       28  APRS, column 156 Call Sign31
-       14  APRS, column 157 SSID31
+       56  APRS, column 156 Call Sign31
+       16  APRS, column 157 SSID31
         2  APRS, column 158 Receive Filter32
-       29  APRS, column 159 Call Sign32
+       51  APRS, column 159 Call Sign32
         3  APRS, column 16 Call Type1
-       15  APRS, column 160 SSID32
+       16  APRS, column 160 SSID32
         2  APRS, column 161 POSITION
         2  APRS, column 162 MIC-E
         2  APRS, column 163 OBJECT
@@ -278,118 +322,118 @@ Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by
         2  APRS, column 167 NMEA REPORT
         2  APRS, column 168 STATUS REPORT
         2  APRS, column 169 OTHER
-       38  APRS, column 17 channel2
-       44  APRS, column 170 Transmission Frequency0
-       44  APRS, column 171 Transmission Frequency1
-       44  APRS, column 172 Transmission Frequency2
-       44  APRS, column 173 Transmission Frequency3
-       44  APRS, column 174 Transmission Frequency4
-       44  APRS, column 175 Transmission Frequency5
-       44  APRS, column 176 Transmission Frequency6
-       44  APRS, column 177 Transmission Frequency7
+       91  APRS, column 17 channel2
+       90  APRS, column 170 Transmission Frequency0
+       91  APRS, column 171 Transmission Frequency1
+       91  APRS, column 172 Transmission Frequency2
+       90  APRS, column 173 Transmission Frequency3
+       91  APRS, column 174 Transmission Frequency4
+       91  APRS, column 175 Transmission Frequency5
+       91  APRS, column 176 Transmission Frequency6
+       91  APRS, column 177 Transmission Frequency7
         3  APRS, column 18 slot2
-       44  APRS, column 19 Aprs Tg2
+       91  APRS, column 19 Aprs Tg2
       256  APRS, column 2 APRS Auto TX Interval[s]
         3  APRS, column 20 Call Type2
-       38  APRS, column 21 channel3
+       94  APRS, column 21 channel3
         3  APRS, column 22 slot3
-       44  APRS, column 23 Aprs Tg3
+       91  APRS, column 23 Aprs Tg3
         3  APRS, column 24 Call Type3
-       44  APRS, column 25 channel4
+       97  APRS, column 25 channel4
         3  APRS, column 26 slot4
-       44  APRS, column 27 Aprs Tg4
+       91  APRS, column 27 Aprs Tg4
         3  APRS, column 28 Call Type4
-       43  APRS, column 29 channel5
+       94  APRS, column 29 channel5
         2  APRS, column 3 Support For Roaming
         3  APRS, column 30 slot5
-       44  APRS, column 31 Aprs Tg5
+       91  APRS, column 31 Aprs Tg5
         3  APRS, column 32 Call Type5
-       40  APRS, column 33 channel6
+       97  APRS, column 33 channel6
         3  APRS, column 34 slot6
-       44  APRS, column 35 Aprs Tg6
+       91  APRS, column 35 Aprs Tg6
         3  APRS, column 36 Call Type6
-       41  APRS, column 37 channel7
+       88  APRS, column 37 channel7
         3  APRS, column 38 slot7
-       44  APRS, column 39 Aprs Tg7
+       91  APRS, column 39 Aprs Tg7
         2  APRS, column 4 Fixed Location Beacon
         3  APRS, column 40 Call Type7
-       40  APRS, column 41 channel8
+       88  APRS, column 41 channel8
         3  APRS, column 42 slot8
-       44  APRS, column 43 Aprs Tg8
+       91  APRS, column 43 Aprs Tg8
         3  APRS, column 44 Call Type8
-        2  APRS, column 45 APRS TG
+        4  APRS, column 45 APRS TG
         3  APRS, column 46 Call Type
        11  APRS, column 47 Repeater Activation Delay[ms]
         2  APRS, column 48 APRS TX Tone
-       46  APRS, column 49 TOCALL
-       32  APRS, column 5 LatiDegree
+       85  APRS, column 49 TOCALL
+       50  APRS, column 5 LatiDegree
        16  APRS, column 50 TOCALL SSID   (default is 0)
-       45  APRS, column 51 Your Call Sign
+       87  APRS, column 51 Your Call Sign
        16  APRS, column 52 Your SSID
-       18  APRS, column 53 APRS Symbol Table
-       11  APRS, column 54 APRS Map Icon
-       51  APRS, column 55 Digipeater Path
-       52  APRS, column 56 Enter Your Sending Text
-        2  APRS, column 57 Transmission Frequency [MHz]
+       20  APRS, column 53 APRS Symbol Table
+       14  APRS, column 54 APRS Map Icon
+       98  APRS, column 55 Digipeater Path
+      101  APRS, column 56 Enter Your Sending Text
+        4  APRS, column 57 Transmission Frequency [MHz]
       256  APRS, column 58 Transmit Delay[ms]
         3  APRS, column 59 Send Sub Tone
-       29  APRS, column 6 LatiMinInt
+       45  APRS, column 6 LatiMinInt
        51  APRS, column 60 CTCSS
       512  APRS, column 61 DCS
       256  APRS, column 62 Prewave Time[ms]
         4  APRS, column 63 Transmit Power
         2  APRS, column 65 Receive Filter1
-       22  APRS, column 66 Call Sign1
-       12  APRS, column 67 SSID1
+       52  APRS, column 66 Call Sign1
+       16  APRS, column 67 SSID1
         2  APRS, column 68 Receive Filter2
-       23  APRS, column 69 Call Sign2
-       33  APRS, column 7 LatiMinMark
-       15  APRS, column 70 SSID2
+       56  APRS, column 69 Call Sign2
+       58  APRS, column 7 LatiMinMark
+       17  APRS, column 70 SSID2
         2  APRS, column 71 Receive Filter3
-       33  APRS, column 72 Call Sign3
-       16  APRS, column 73 SSID3
+       57  APRS, column 72 Call Sign3
+       17  APRS, column 73 SSID3
         2  APRS, column 74 Receive Filter4
-       29  APRS, column 75 Call Sign4
-       14  APRS, column 76 SSID4
+       54  APRS, column 75 Call Sign4
+       17  APRS, column 76 SSID4
         2  APRS, column 77 Receive Filter5
-       26  APRS, column 78 Call Sign5
-       16  APRS, column 79 SSID5
+       49  APRS, column 78 Call Sign5
+       17  APRS, column 79 SSID5
         2  APRS, column 8 North or South
         2  APRS, column 80 Receive Filter6
-       29  APRS, column 81 Call Sign6
-       14  APRS, column 82 SSID6
+       51  APRS, column 81 Call Sign6
+       16  APRS, column 82 SSID6
         2  APRS, column 83 Receive Filter7
-       26  APRS, column 84 Call Sign7
-       13  APRS, column 85 SSID7
+       58  APRS, column 84 Call Sign7
+       17  APRS, column 85 SSID7
         2  APRS, column 86 Receive Filter8
-       27  APRS, column 87 Call Sign8
-       14  APRS, column 88 SSID8
+       57  APRS, column 87 Call Sign8
+       16  APRS, column 88 SSID8
         2  APRS, column 89 Receive Filter9
-       34  APRS, column 9 LongtiDegree
-       26  APRS, column 90 Call Sign9
-       14  APRS, column 91 SSID9
+       68  APRS, column 9 LongtiDegree
+       53  APRS, column 90 Call Sign9
+       17  APRS, column 91 SSID9
         2  APRS, column 92 Receive Filter10
-       28  APRS, column 93 Call Sign10
-       15  APRS, column 94 SSID10
+       54  APRS, column 93 Call Sign10
+       17  APRS, column 94 SSID10
         2  APRS, column 95 Receive Filter11
-       28  APRS, column 96 Call Sign11
-       14  APRS, column 97 SSID11
+       56  APRS, column 96 Call Sign11
+       17  APRS, column 97 SSID11
         2  APRS, column 98 Receive Filter12
-       23  APRS, column 99 Call Sign12
+       49  APRS, column 99 Call Sign12
       258  APRS: APRS Auto TX Interval[s]
-       11  APRS: APRS Map Icon
-       18  APRS: APRS Symbol Table
-       43  APRS: APRS TG 1
-       43  APRS: APRS TG 2
-       43  APRS: APRS TG 3
-       43  APRS: APRS TG 4
-       43  APRS: APRS TG 5
-       43  APRS: APRS TG 6
-       43  APRS: APRS TG 7
-       43  APRS: APRS TG 8
+       13  APRS: APRS Map Icon
+       20  APRS: APRS Symbol Table
+       90  APRS: APRS TG 1
+       90  APRS: APRS TG 2
+       90  APRS: APRS TG 3
+       90  APRS: APRS TG 4
+       90  APRS: APRS TG 5
+       90  APRS: APRS TG 6
+       90  APRS: APRS TG 7
+       90  APRS: APRS TG 8
         3  APRS: APRS TX Tone
         3  APRS: Ana AprsTx
-       51  APRS: Aprs Alt Data
+      101  APRS: Aprs Alt Data
         4  APRS: Aprs Alt Data unit
        16  APRS: AprsDisTime
        54  APRS: CTCSS
@@ -402,13 +446,13 @@ Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by
         5  APRS: Call Type 7
         5  APRS: Call Type 8
       515  APRS: DCS
-       50  APRS: Digipeater Path
+       97  APRS: Digipeater Path
         3  APRS: East or West Hemisphere
-       50  APRS: Enter Your Sending Text
+       97  APRS: Enter Your Sending Text
         4  APRS: Fixed Location Beacon
         2  APRS: ITEM
-       35  APRS: Latitude
-       35  APRS: Longitude
+       72  APRS: Latitude
+       72  APRS: Longitude
         2  APRS: MESSAGE
         2  APRS: MIC-E
       258  APRS: Manual TX Interval[s]
@@ -420,14 +464,14 @@ Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by
         2  APRS: POSITION
       258  APRS: Prewave Time[ms]
        13  APRS: Repeater Activation Delay[ms]
-       39  APRS: Report Channel 1
-       40  APRS: Report Channel 2
-       39  APRS: Report Channel 3
-       40  APRS: Report Channel 4
-       41  APRS: Report Channel 5
-       40  APRS: Report Channel 6
-       41  APRS: Report Channel 7
-       40  APRS: Report Channel 8
+       87  APRS: Report Channel 1
+       90  APRS: Report Channel 2
+       90  APRS: Report Channel 3
+       91  APRS: Report Channel 4
+       90  APRS: Report Channel 5
+       90  APRS: Report Channel 6
+       98  APRS: Report Channel 7
+       95  APRS: Report Channel 8
         5  APRS: Report Slot 1
         5  APRS: Report Slot 2
         5  APRS: Report Slot 3
@@ -439,121 +483,121 @@ Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by
         2  APRS: STATUS REPORT
         5  APRS: Send Sub Tone
         3  APRS: Support For Roaming
-       44  APRS: TOCALL
+       83  APRS: TOCALL
        18  APRS: TOCALL SSID
-       43  APRS: Transmission Frequency1[MHz]
-       43  APRS: Transmission Frequency2[MHz]
-       43  APRS: Transmission Frequency3[MHz]
-       43  APRS: Transmission Frequency4[MHz]
-       43  APRS: Transmission Frequency5[MHz]
-       43  APRS: Transmission Frequency6[MHz]
-       43  APRS: Transmission Frequency7[MHz]
-       43  APRS: Transmission Frequency8[MHz]
+       89  APRS: Transmission Frequency1[MHz]
+       90  APRS: Transmission Frequency2[MHz]
+       90  APRS: Transmission Frequency3[MHz]
+       89  APRS: Transmission Frequency4[MHz]
+       90  APRS: Transmission Frequency5[MHz]
+       90  APRS: Transmission Frequency6[MHz]
+       90  APRS: Transmission Frequency7[MHz]
+       90  APRS: Transmission Frequency8[MHz]
       258  APRS: Transmit Delay[ms]
         6  APRS: Transmit Power
         2  APRS: WX REPORT
-       43  APRS: Your Call Sign
+       82  APRS: Your Call Sign
        18  APRS: Your SSID
-      134  ARC4 Encryption Code: Encryption ID
-      101  ARC4 Encryption Code: No.
+      333  ARC4 Encryption Code: Encryption ID
+      193  ARC4 Encryption Code: No.
       255  Alarm Setting: Analog Alarm Time[s]
       257  Alarm Setting: Analog Duration of RX[s]
       257  Alarm Setting: Analog Duration of TX[s]
         6  Alarm Setting: Analog ENI Type Select
         8  Alarm Setting: Analog Emergency Alarm
-       27  Alarm Setting: Analog Emergency Channel
+       93  Alarm Setting: Analog Emergency Channel
       258  Alarm Setting: Analog Emergency Cycle
         4  Alarm Setting: Analog Emergency ENI Send Select
-       17  Alarm Setting: Analog Emergency ID
+       33  Alarm Setting: Analog Emergency ID
       257  Alarm Setting: Digital Alarm Time[s]
         5  Alarm Setting: Digital Call Type
       257  Alarm Setting: Digital Duration of RX[s]
       257  Alarm Setting: Digital Duration of TX[s]
         6  Alarm Setting: Digital Emergency Alarm
-       36  Alarm Setting: Digital Emergency Channel
+       95  Alarm Setting: Digital Emergency Channel
       258  Alarm Setting: Digital Emergency Cycle
         4  Alarm Setting: Digital Emergency ENI Send Select
-       40  Alarm Setting: Digital TG/DMR ID
+       90  Alarm Setting: Digital TG/DMR ID
         2  Alarm Setting: Receive Alarm
         3  Alarm Setting: Work Alone Response
       258  Alarm Setting: Work Alone Response Time
       258  Alarm Setting: Work Alone Warning Time
-       39  Alert Tone 1: Call All Tone, Fifth Tone Frequency[Hz]
-       19  Alert Tone 1: Call All Tone, Fifth Tone Period[10ms]
-       38  Alert Tone 1: Call All Tone, First Tone Frequency[Hz]
-       15  Alert Tone 1: Call All Tone, First Tone Period[10ms]
-       38  Alert Tone 1: Call All Tone, Fourth Tone Frequency[Hz]
-       18  Alert Tone 1: Call All Tone, Fourth Tone Period[10ms]
-       35  Alert Tone 1: Call All Tone, Second Tone Frequency[Hz]
-       19  Alert Tone 1: Call All Tone, Second Tone Period[10ms]
-       35  Alert Tone 1: Call All Tone, Third Tone Frequency[Hz]
-       18  Alert Tone 1: Call All Tone, Third Tone Period[10ms]
-       37  Alert Tone 1: Call End Tone, Fifth Tone Frequency[Hz]
-       20  Alert Tone 1: Call End Tone, Fifth Tone Period[10ms]
-       40  Alert Tone 1: Call End Tone, First Tone Frequency[Hz]
-       18  Alert Tone 1: Call End Tone, First Tone Period[10ms]
-       35  Alert Tone 1: Call End Tone, Fourth Tone Frequency[Hz]
-       19  Alert Tone 1: Call End Tone, Fourth Tone Period[10ms]
-       38  Alert Tone 1: Call End Tone, Second Tone Frequency[Hz]
-       17  Alert Tone 1: Call End Tone, Second Tone Period[10ms]
-       36  Alert Tone 1: Call End Tone, Third Tone Frequency[Hz]
-       18  Alert Tone 1: Call End Tone, Third Tone Period[10ms]
+       77  Alert Tone 1: Call All Tone, Fifth Tone Frequency[Hz]
+       21  Alert Tone 1: Call All Tone, Fifth Tone Period[10ms]
+       71  Alert Tone 1: Call All Tone, First Tone Frequency[Hz]
+       21  Alert Tone 1: Call All Tone, First Tone Period[10ms]
+       74  Alert Tone 1: Call All Tone, Fourth Tone Frequency[Hz]
+       21  Alert Tone 1: Call All Tone, Fourth Tone Period[10ms]
+       67  Alert Tone 1: Call All Tone, Second Tone Frequency[Hz]
+       21  Alert Tone 1: Call All Tone, Second Tone Period[10ms]
+       76  Alert Tone 1: Call All Tone, Third Tone Frequency[Hz]
+       21  Alert Tone 1: Call All Tone, Third Tone Period[10ms]
+       74  Alert Tone 1: Call End Tone, Fifth Tone Frequency[Hz]
+       21  Alert Tone 1: Call End Tone, Fifth Tone Period[10ms]
+       75  Alert Tone 1: Call End Tone, First Tone Frequency[Hz]
+       21  Alert Tone 1: Call End Tone, First Tone Period[10ms]
+       70  Alert Tone 1: Call End Tone, Fourth Tone Frequency[Hz]
+       21  Alert Tone 1: Call End Tone, Fourth Tone Period[10ms]
+       80  Alert Tone 1: Call End Tone, Second Tone Frequency[Hz]
+       20  Alert Tone 1: Call End Tone, Second Tone Period[10ms]
+       77  Alert Tone 1: Call End Tone, Third Tone Frequency[Hz]
+       21  Alert Tone 1: Call End Tone, Third Tone Period[10ms]
         3  Alert Tone: Ana Idle Channel Tone
         3  Alert Tone: Call Alert
-       40  Alert Tone: Call Permit Tone, Fifth Tone Frequency[Hz]
-       19  Alert Tone: Call Permit Tone, Fifth Tone Period[10ms]
-       33  Alert Tone: Call Permit Tone, First Tone Frequency[Hz]
-       20  Alert Tone: Call Permit Tone, First Tone Period[10ms]
-       35  Alert Tone: Call Permit Tone, Fourth Tone Frequency[Hz]
-       18  Alert Tone: Call Permit Tone, Fourth Tone Period[10ms]
-       34  Alert Tone: Call Permit Tone, Second Tone Frequency[Hz]
-       17  Alert Tone: Call Permit Tone, Second Tone Period[10ms]
-       34  Alert Tone: Call Permit Tone, Third Tone Frequency[Hz]
-       18  Alert Tone: Call Permit Tone, Third Tone Period[10ms]
-       39  Alert Tone: Call Reset Tone, Fifth Tone Frequency[Hz]
-       18  Alert Tone: Call Reset Tone, Fifth Tone Period[10ms]
-       36  Alert Tone: Call Reset Tone, First Tone Frequency[Hz]
-       18  Alert Tone: Call Reset Tone, First Tone Period[10ms]
-       35  Alert Tone: Call Reset Tone, Fourth Tone Frequency[Hz]
-       19  Alert Tone: Call Reset Tone, Fourth Tone Period[10ms]
-       36  Alert Tone: Call Reset Tone, Second Tone Frequency[Hz]
-       18  Alert Tone: Call Reset Tone, Second Tone Period[10ms]
-       38  Alert Tone: Call Reset Tone, Third Tone Frequency[Hz]
-       18  Alert Tone: Call Reset Tone, Third Tone Period[10ms]
+       74  Alert Tone: Call Permit Tone, Fifth Tone Frequency[Hz]
+       21  Alert Tone: Call Permit Tone, Fifth Tone Period[10ms]
+       69  Alert Tone: Call Permit Tone, First Tone Frequency[Hz]
+       21  Alert Tone: Call Permit Tone, First Tone Period[10ms]
+       71  Alert Tone: Call Permit Tone, Fourth Tone Frequency[Hz]
+       21  Alert Tone: Call Permit Tone, Fourth Tone Period[10ms]
+       68  Alert Tone: Call Permit Tone, Second Tone Frequency[Hz]
+       21  Alert Tone: Call Permit Tone, Second Tone Period[10ms]
+       72  Alert Tone: Call Permit Tone, Third Tone Frequency[Hz]
+       21  Alert Tone: Call Permit Tone, Third Tone Period[10ms]
+       76  Alert Tone: Call Reset Tone, Fifth Tone Frequency[Hz]
+       21  Alert Tone: Call Reset Tone, Fifth Tone Period[10ms]
+       70  Alert Tone: Call Reset Tone, First Tone Frequency[Hz]
+       21  Alert Tone: Call Reset Tone, First Tone Period[10ms]
+       72  Alert Tone: Call Reset Tone, Fourth Tone Frequency[Hz]
+       20  Alert Tone: Call Reset Tone, Fourth Tone Period[10ms]
+       72  Alert Tone: Call Reset Tone, Second Tone Frequency[Hz]
+       20  Alert Tone: Call Reset Tone, Second Tone Period[10ms]
+       75  Alert Tone: Call Reset Tone, Third Tone Frequency[Hz]
+       21  Alert Tone: Call Reset Tone, Third Tone Period[10ms]
         3  Alert Tone: Digi Call ResetTone
         6  Alert Tone: Digi Idle Channel Tone
-       37  Alert Tone: Idle Channel Tone, Fifth Tone Frequency[Hz]
-       16  Alert Tone: Idle Channel Tone, Fifth Tone Period[10ms]
-       38  Alert Tone: Idle Channel Tone, First Tone Frequency[Hz]
-       17  Alert Tone: Idle Channel Tone, First Tone Period[10ms]
-       36  Alert Tone: Idle Channel Tone, Fourth Tone Frequency[Hz]
-       18  Alert Tone: Idle Channel Tone, Fourth Tone Period[10ms]
-       39  Alert Tone: Idle Channel Tone, Second Tone Frequency[Hz]
-       19  Alert Tone: Idle Channel Tone, Second Tone Period[10ms]
-       32  Alert Tone: Idle Channel Tone, Third Tone Frequency[Hz]
-       20  Alert Tone: Idle Channel Tone, Third Tone Period[10ms]
+       68  Alert Tone: Idle Channel Tone, Fifth Tone Frequency[Hz]
+       20  Alert Tone: Idle Channel Tone, Fifth Tone Period[10ms]
+       70  Alert Tone: Idle Channel Tone, First Tone Frequency[Hz]
+       20  Alert Tone: Idle Channel Tone, First Tone Period[10ms]
+       71  Alert Tone: Idle Channel Tone, Fourth Tone Frequency[Hz]
+       21  Alert Tone: Idle Channel Tone, Fourth Tone Period[10ms]
+       75  Alert Tone: Idle Channel Tone, Second Tone Frequency[Hz]
+       20  Alert Tone: Idle Channel Tone, Second Tone Period[10ms]
+       68  Alert Tone: Idle Channel Tone, Third Tone Frequency[Hz]
+       21  Alert Tone: Idle Channel Tone, Third Tone Period[10ms]
        13  Alert Tone: Key Tone
         3  Alert Tone: SMS Alert
         3  Alert Tone: Startup Sound
         6  Alert Tone: Talk Permit
         3  Alert Tone: plug-in recording tone
-      127  Analog Address Book: Name
-      112  Analog Address Book: Number
+      274  Analog Address Book: Name
+      248  Analog Address Book: Number
       128  AnalogAddressBook, column 1 No.
-     1006  AnalogAddressBook, column 2 Number
-     1086  AnalogAddressBook, column 3 Name
-      133  Auto Repeater Offset Frequencys: Offset Frequency[MHz]
+     2158  AnalogAddressBook, column 2 Number
+     2352  AnalogAddressBook, column 3 Name
+      300  Auto Repeater Offset Frequencys: Offset Frequency[MHz]
         5  Auto repeater: Auto Repeater A
         5  Auto repeater: Auto Repeater B
-       10  Auto repeater: Auto Repeater(UHF)
-       10  Auto repeater: Auto Repeater(VHF)
+       16  Auto repeater: Auto Repeater(UHF)
+       16  Auto repeater: Auto Repeater(VHF)
         3  Auto repeater: Auto Roaming
         3  Auto repeater: Auto Roaming Start Condition
       258  Auto repeater: Auto Roaming at Fixed Time[m]
-       41  Auto repeater: Max Freq Of Auto Repeater(UHF)
-       41  Auto repeater: Max Freq Of Auto Repeater(VHF)
-       42  Auto repeater: Min Freq Of Auto Repeater(UHF)
-       42  Auto repeater: Min Freq Of Auto Repeater(VHF)
+       87  Auto repeater: Max Freq Of Auto Repeater(UHF)
+       88  Auto repeater: Max Freq Of Auto Repeater(VHF)
+       89  Auto repeater: Min Freq Of Auto Repeater(UHF)
+       89  Auto repeater: Min Freq Of Auto Repeater(VHF)
        12  Auto repeater: Out of Range Notify(Times)
         5  Auto repeater: Rep Cc Limit
         5  Auto repeater: Rep Slot PathA
@@ -564,9 +608,9 @@ Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by
        12  Auto repeater: Repeater check Interval Set
         3  Auto repeater: Repeater mode
        33  Auto repeater: Roaming Effect Wait[s]
-       30  Auto repeater: Roaming Zone
-        9  AutoRepeaterOffsetFrequencys, column 1 No.
-      132  AutoRepeaterOffsetFrequencys, column 2 Offset Frequency
+       68  Auto repeater: Roaming Zone
+       29  AutoRepeaterOffsetFrequencys, column 1 No.
+      383  AutoRepeaterOffsetFrequencys, column 2 Offset Frequency
         3  BT: BT + int mic
         3  BT: BT + int spk
        34  BT: BT Hold Time
@@ -596,38 +640,38 @@ Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by
        12  BT: VoxDelay
        11  BT: VoxLevel
      4002  Channel, column 1 No.
-     2741  Channel, column 10 Contact
+     6259  Channel, column 10 Contact
         4  Channel, column 11 Contact Call Type
-     2707  Channel, column 12 Contact TG/DMR ID
-      602  Channel, column 13 Radio ID
+     6200  Channel, column 12 Contact TG/DMR ID
+     1338  Channel, column 13 Radio ID
         7  Channel, column 14 Busy Lock/TX Permit
         5  Channel, column 15 Squelch Mode
         4  Channel, column 16 Optional Signal
        16  Channel, column 17 DTMF ID
-       16  Channel, column 18 2Tone ID
-       18  Channel, column 19 5Tone ID
-    11113  Channel, column 2 Channel Name
+       22  Channel, column 18 2Tone ID
+       38  Channel, column 19 5Tone ID
+    22134  Channel, column 2 Channel Name
         4  Channel, column 20 PTT ID
        16  Channel, column 21 Color Code
         2  Channel, column 22 Slot
-      378  Channel, column 23 Scan List
-      544  Channel, column 24 Receive Group List
+      867  Channel, column 23 Scan List
+     1197  Channel, column 24 Receive Group List
         2  Channel, column 25 PTT Prohibit
         2  Channel, column 26 Reverse
         2  Channel, column 27 TDMA
         2  Channel, column 28 TDMA Adaptive
-     9710  Channel, column 3 Receive Frequency
-        6  Channel, column 30 Digital Encryption
+    17490  Channel, column 3 Receive Frequency
+       15  Channel, column 30 Digital Encryption
         2  Channel, column 31 Call Confirmation
         2  Channel, column 32 Talk Around(Simplex)
         2  Channel, column 33 Work Alone
-      371  Channel, column 34 Custom CTCSS
-        3  Channel, column 35 2TONE Decode
+      469  Channel, column 34 Custom CTCSS
+       10  Channel, column 35 2TONE Decode
         2  Channel, column 36 Ranging
         2  Channel, column 37 Simplex
         2  Channel, column 38 APRS RX
         3  Channel, column 39 Analog APRS PTT Mode
-     9723  Channel, column 4 Transmit Frequency
+    17450  Channel, column 4 Transmit Frequency
         2  Channel, column 40 Digital APRS PTT Mode
         3  Channel, column 41 APRS Report Type
         8  Channel, column 42 Digital APRS Report Channel
@@ -636,24 +680,24 @@ Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by
         2  Channel, column 45 Exclude Channel From Roaming
         4  Channel, column 46 DMR MODE
         2  Channel, column 47 DataACK Disable
-       16  Channel, column 48 R5toneBot
-       16  Channel, column 49 R5ToneEot
+       37  Channel, column 48 R5toneBot
+       34  Channel, column 49 R5ToneEot
         4  Channel, column 5 Channel Type
         2  Channel, column 50 Auto Scan
         2  Channel, column 51 Send Talker Alias
-        7  Channel, column 52 ARC4
+       14  Channel, column 52 ARC4
         2  Channel, column 53 ex_emg_kind
         4  Channel, column 6 Transmit Power
         2  Channel, column 7 Band Width
      1076  Channel, column 8 CTCSS/DCS Decode
      1076  Channel, column 9 CTCSS/DCS Encode
         3  Channel: 2TONE Decode
-       22  Channel: 2Tone ID
-       11  Channel: 5Tone ID
+       41  Channel: 2Tone ID
+       29  Channel: 5Tone ID
         4  Channel: AES Digital Encryption
         2  Channel: APRS RX
         6  Channel: APRS Report Type
-       10  Channel: ARC4 Encryption Code
+       14  Channel: ARC4 Encryption Code
         3  Channel: Analog APRS PTT Mode
         8  Channel: Analog APRS Report Freq
         2  Channel: Auto Scan
@@ -663,101 +707,101 @@ Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by
         5  Channel: CTCSS/DCS Decode
         5  Channel: CTCSS/DCS Encode
         3  Channel: Call Confirmation
-       57  Channel: Channel Name
+      251  Channel: Channel Name
         9  Channel: Channel Type
-       25  Channel: Color Code
+       32  Channel: Color Code
         2  Channel: Compander
-        5  Channel: Contact
-       84  Channel: Correct Frequency[Hz]
-       98  Channel: Custom CTCSS
-       31  Channel: Custom Scrambler
-        7  Channel: DMR MODE
-       18  Channel: DTMF ID
+       31  Channel: Contact
+      119  Channel: Correct Frequency[Hz]
+      213  Channel: Custom CTCSS
+       33  Channel: Custom Scrambler
+        8  Channel: DMR MODE
+       21  Channel: DTMF ID
         2  Channel: DataACK Disable
-       41  Channel: Decode Tone
+       94  Channel: Decode Tone
         2  Channel: Digital APRS PTT Mode
         8  Channel: Digital APRS Report Channel
        33  Channel: Digital Encryption
-       38  Channel: Encode Tone
+       83  Channel: Encode Tone
         4  Channel: Exclude Channel From Roaming
         4  Channel: Extend Encryption Type
         3  Channel: Multiple key
         8  Channel: Optional Signal
-        6  Channel: PTT ID
+        7  Channel: PTT ID
         3  Channel: PTT Prohibit
-       12  Channel: R5ToneEot
-       12  Channel: R5toneBot
-       49  Channel: Radio ID
+       30  Channel: R5ToneEot
+       29  Channel: R5toneBot
+      144  Channel: Radio ID
         3  Channel: Random key
         2  Channel: Ranging
-       38  Channel: Receive Frequency
-       38  Channel: Receive Group List
+      242  Channel: Receive Frequency
+       87  Channel: Receive Group List
         2  Channel: Reverse
         3  Channel: SMS Confirmation
         3  Channel: SMS Forbid
-       66  Channel: Scan List
-       17  Channel: Scrambler Set
+      145  Channel: Scan List
+       20  Channel: Scrambler Set
         2  Channel: Send Talker Alias
         4  Channel: Slot
         8  Channel: Squelch Mode
         2  Channel: TDMA Adaptive
-        5  Channel: TX Interrupt
+        6  Channel: TX Interrupt
         3  Channel: Talk Around(Simplex)
-       38  Channel: Transmit Frequency
-        7  Channel: Transmit Power
+      237  Channel: Transmit Frequency
+        8  Channel: Transmit Power
         3  Channel: Work Alone
-        4  Contact/Talk Groups: Call Type
-      129  Contact/Talk Groups: Name
-       89  Contact/Talk Groups: TG/DMR ID
+        6  Contact/Talk Groups: Call Type
+      279  Contact/Talk Groups: Name
+      195  Contact/Talk Groups: TG/DMR ID
     10000  ContactTalkGroups, column 1 No.
-    13802  ContactTalkGroups, column 2 Radio ID
-    13853  ContactTalkGroups, column 3 Name
+    20120  ContactTalkGroups, column 2 Radio ID
+    20218  ContactTalkGroups, column 3 Name
         3  ContactTalkGroups, column 4 Call Type
         3  ContactTalkGroups, column 5 Call Alert
-      255  DTMF Setting: Auto Reset Time[s]
+      278  DTMF Setting: Auto Reset Time[s]
        19  DTMF Setting: D Code Pause
         8  DTMF Setting: DTMF Interval Character
-       44  DTMF Setting: DTMF Self ID
+       89  DTMF Setting: DTMF Self ID
         7  DTMF Setting: DTMF Transmitting Time
         5  DTMF Setting: Decoding Response
       253  DTMF Setting: First Digit Time[ms]
         9  DTMF Setting: Group Code
-       44  DTMF Setting: M1
-       43  DTMF Setting: M10
-       43  DTMF Setting: M11
-       41  DTMF Setting: M12
-       43  DTMF Setting: M13
-       42  DTMF Setting: M14
-       42  DTMF Setting: M15
-       44  DTMF Setting: M16
-       44  DTMF Setting: M2
-       43  DTMF Setting: M3
-       43  DTMF Setting: M4
-       44  DTMF Setting: M5
-       43  DTMF Setting: M6
-       43  DTMF Setting: M7
-       42  DTMF Setting: M8
-       42  DTMF Setting: M9
+      101  DTMF Setting: M1
+       93  DTMF Setting: M10
+       91  DTMF Setting: M11
+       91  DTMF Setting: M12
+       92  DTMF Setting: M13
+       88  DTMF Setting: M14
+       94  DTMF Setting: M15
+       93  DTMF Setting: M16
+      101  DTMF Setting: M2
+      104  DTMF Setting: M3
+       98  DTMF Setting: M4
+      101  DTMF Setting: M5
+       94  DTMF Setting: M6
+       90  DTMF Setting: M7
+       90  DTMF Setting: M8
+       95  DTMF Setting: M9
         2  DTMF Setting: PTT ID
-       47  DTMF Setting: PTT ID Ending(EOT)
-       78  DTMF Setting: PTT ID Pause Time[s]
-       47  DTMF Setting: PTT ID Starting(BOT)
+       93  DTMF Setting: PTT ID Ending(EOT)
+       99  DTMF Setting: PTT ID Pause Time[s]
+       92  DTMF Setting: PTT ID Starting(BOT)
       252  DTMF Setting: Pretime[ms]
-       46  DTMF Setting: Remotely Kill
-       45  DTMF Setting: Remotely Stun
+       91  DTMF Setting: Remotely Kill
+       92  DTMF Setting: Remotely Stun
         2  DTMF Setting: Side Tone
       252  DTMF Setting: Time-Lapse After Encode[ms]
        16  DTMFEncode, column 1 DTMF ID
-      215  DTMFEncode, column 2 DTMF Encode
+      435  DTMFEncode, column 2 DTMF Encode
         6  Digital Contact List 1: Call Alert
-        5  Digital Contact List 1: Call Type
-      124  Digital Contact List 1: City
-      121  Digital Contact List 1: Country
-      121  Digital Contact List 1: Name
-      123  Digital Contact List 1: Remarks
-      107  Digital Contact List 1: Repeater Number
-      123  Digital Contact List 1: State/Prov
-      101  Digital Contact List 1: TG/DMR ID
+        6  Digital Contact List 1: Call Type
+      276  Digital Contact List 1: City
+      271  Digital Contact List 1: Country
+      274  Digital Contact List 1: Name
+      276  Digital Contact List 1: Remarks
+      243  Digital Contact List 1: Repeater Number
+      272  Digital Contact List 1: State/Prov
+      242  Digital Contact List 1: TG/DMR ID
         5  Digital Func: Digital Monitor
         4  Digital Func: Digital Monitor CC
         3  Digital Func: Digital Monitor ID
@@ -774,13 +818,13 @@ Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by
         9  Digital Func: Voice header repetitions
    200000+ DigitalContactList, column 1 No.
         4  DigitalContactList, column 10 Call Alert
-   244049+ DigitalContactList, column 2 Radio ID
-   237349+ DigitalContactList, column 3 Callsign
-   218194+ DigitalContactList, column 4 Name
-   217668+ DigitalContactList, column 5 City
-   218626+ DigitalContactList, column 6 State
-   218357+ DigitalContactList, column 7 Country
-   218312+ DigitalContactList, column 8 Remarks
+   248850+ DigitalContactList, column 2 Radio ID
+   237482+ DigitalContactList, column 3 Callsign
+   222981+ DigitalContactList, column 4 Name
+   222469+ DigitalContactList, column 5 City
+   223438+ DigitalContactList, column 6 State
+   223155+ DigitalContactList, column 7 Country
+   223115+ DigitalContactList, column 8 Remarks
         3  DigitalContactList, column 9 Call Type
         9  Display: A Channel Name Color
         9  Display: A Zone Name Colour
@@ -806,62 +850,62 @@ Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by
        10  Display: Standby Char Color
         3  Display: Time Display
         3  Display: Volume Bar
-      136  Encryption Code: Encryption Id
-      136  Encryption Code: Encryption Key
+      330  Encryption Code: Encryption Id
+      330  Encryption Code: Encryption Key
       100  FM, column 1 No.
-      397  FM, column 2 Frequency[MHz]
+      401  FM, column 2 Frequency[MHz]
         2  FM, column 3 Scan
-       97  FM: Frequency[MHz]
+      193  FM: Frequency[MHz]
         4  FM: Scan
-      101  Friend List: TG/DMR ID
+      271  Friend List: TG/DMR ID
         4  GPS Roaming, tab ddd.ddddd: East or West
-      109  GPS Roaming, tab ddd.ddddd: Latitude Degree
-      109  GPS Roaming, tab ddd.ddddd: Longtitude Degree
+      232  GPS Roaming, tab ddd.ddddd: Latitude Degree
+      232  GPS Roaming, tab ddd.ddddd: Longtitude Degree
         3  GPS Roaming, tab ddd.ddddd: North or South
         4  GPS Roaming: East or West
        93  GPS Roaming: Latitude Degree
-      104  GPS Roaming: Latitude Minute
+      220  GPS Roaming: Latitude Minute
       183  GPS Roaming: Longtitude Degree
-      107  GPS Roaming: Longtitude Minute
+      223  GPS Roaming: Longtitude Minute
         3  GPS Roaming: North or South
-        3  GPS Roaming: OnOff
-       65  GPS Roaming: Radius
-       16  GPS Roaming: Zone
+        4  GPS Roaming: OnOff
+      107  GPS Roaming: Radius
+       28  GPS Roaming: Zone
         3  GPS/Ranging: Distance Unit
         4  GPS/Ranging: GPS
         5  GPS/Ranging: GPS Mode
         2  GPS/Ranging: GPS Roaming
         3  GPS/Ranging: GPS Template Information
-       50  GPS/Ranging: GPS Template Text
+      101  GPS/Ranging: GPS Template Text
         3  GPS/Ranging: Get GPS Positioning
       253  GPS/Ranging: Ranging Interval[s]
        34  GPS/Ranging: Time Zone
         2  GPSRoaming, column 1 OnOff
-       96  GPSRoaming, column 10 Longtitude Minute1
-     1086  GPSRoaming, column 11 Radius(Meter)
-       30  GPSRoaming, column 2 Zone
+      100  GPSRoaming, column 10 Longtitude Minute1
+     2456  GPSRoaming, column 11 Radius(Meter)
+       32  GPSRoaming, column 2 Zone
        91  GPSRoaming, column 3 Latitude Degree
         2  GPSRoaming, column 4 North or South
       181  GPSRoaming, column 5 Longtitude Degree
         2  GPSRoaming, column 6 East or West
        61  GPSRoaming, column 7 Latitude Minute
-       98  GPSRoaming, column 8 Latitude Minute1
+      100  GPSRoaming, column 8 Latitude Minute1
        61  GPSRoaming, column 9 Longtitude Minute
        24  HotKey_HotKey, column 1 Key
-        9  HotKey_HotKey, column 10 
+       28  HotKey_HotKey, column 10 
         2  HotKey_HotKey, column 2 Mode
        14  HotKey_HotKey, column 3 Menu
         3  HotKey_HotKey, column 4 Call Type
-      176  HotKey_HotKey, column 5 Call Object
+      641  HotKey_HotKey, column 5 Call Object
         4  HotKey_HotKey, column 6 Call Object Call Type
         4  HotKey_HotKey, column 7 Call Object TG/DMR ID
-       18  HotKey_HotKey, column 8 Digi Call Type
+       40  HotKey_HotKey, column 8 Digi Call Type
         7  HotKey_HotKey, column 9 Content
         4  HotKey_QuickCall, column 1 No.
         4  HotKey_QuickCall, column 2 Operation Type
-       10  HotKey_QuickCall, column 3 Call ID
+       19  HotKey_QuickCall, column 3 Call ID
        32  HotKey_State, column 1 No.
-      904  HotKey_State, column 2 State Content
+     2179  HotKey_State, column 2 State Content
         3  Key Function: Forced Lock Key
         3  Key Function: Key Lock
         3  Key Function: Keyboard Lock
@@ -897,8 +941,8 @@ Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by
        12  Other: Frequency Step
         3  Other: HandOpMode
         3  Other: Microphone Speaker Path
-       30  Other: Priority Zone A
-       31  Other: Priority Zone B
+       70  Other: Priority Zone A
+       70  Other: Priority Zone B
         8  Other: SQL Level(A)
         8  Other: SQL Level(B)
         5  Other: Speaker Mode
@@ -913,40 +957,40 @@ Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by
         4  Power-on: Default Startup Channel
         5  Power-on: Power-on Interface
         3  Power-on: Power-on Password
-       48  Power-on: Power-on Password Char
-       47  Power-on: Startup Channel A
-       44  Power-on: Startup Channel B
-       38  Power-on: Startup Zone A
-       36  Power-on: Startup Zone B
-      124  Prefabricated SMS: Content
+       98  Power-on: Power-on Password Char
+       83  Power-on: Startup Channel A
+       83  Power-on: Startup Channel B
+       80  Power-on: Startup Zone A
+       73  Power-on: Startup Zone B
+      273  Prefabricated SMS: Content
       100  PrefabricatedSMS, column 1 No.
-     1106  PrefabricatedSMS, column 2 Text
-      115  Radio ID List: Radio ID
-      123  Radio ID List: Radio ID Name
+     2618  PrefabricatedSMS, column 2 Text
+      269  Radio ID List: Radio ID
+      276  Radio ID List: Radio ID Name
       250  RadioIDList, column 1 No.
-      844  RadioIDList, column 2 Radio ID
-      853  RadioIDList, column 3 Name
-      121  Receive Group Call List: Receive Group Name
+     1721  RadioIDList, column 2 Radio ID
+     1729  RadioIDList, column 3 Name
+      262  Receive Group Call List: Receive Group Name
       250  ReceiveGroupCallList, column 1 No.
-      809  ReceiveGroupCallList, column 2 Group Name
-      669  ReceiveGroupCallList, column 3 Contact
-      667  ReceiveGroupCallList, column 4 Contact TG/DMR ID
+     1613  ReceiveGroupCallList, column 2 Group Name
+     1460  ReceiveGroupCallList, column 3 Contact
+     1458  ReceiveGroupCallList, column 4 Contact TG/DMR ID
         3  Record: Record Function
-       19  Roaming Channel: Color Code
-      125  Roaming Channel: Name
-      118  Roaming Channel: Receive Frequency
-        5  Roaming Channel: Slot
-      118  Roaming Channel: Transmit Frequency
-      127  Roaming Zone: Roaming Zone Name
+       20  Roaming Channel: Color Code
+      271  Roaming Channel: Name
+      266  Roaming Channel: Receive Frequency
+        6  Roaming Channel: Slot
+      264  Roaming Channel: Transmit Frequency
+      272  Roaming Zone: Roaming Zone Name
       250  RoamingChannel, column 1 No.
-     1227  RoamingChannel, column 2 Receive Frequency
-     1231  RoamingChannel, column 3 Transmit Frequency
+     2609  RoamingChannel, column 2 Receive Frequency
+     2621  RoamingChannel, column 3 Transmit Frequency
        17  RoamingChannel, column 4 Color Code
         3  RoamingChannel, column 5 Slot
-     1273  RoamingChannel, column 6 Name
+     2736  RoamingChannel, column 6 Name
        64  RoamingZone, column 1 No.
-      443  RoamingZone, column 2 Name
-      451  RoamingZone, column 3 Roaming Channel Member
+     1120  RoamingZone, column 2 Name
+     1114  RoamingZone, column 3 Roaming Channel Member
         8  STE: STE Type Of CTCSS
         5  STE: STE When No Signal
       102  STE: Ste Time
@@ -956,34 +1000,34 @@ Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by
        53  Scan List: Dwell Time[s]
        48  Scan List: Look Back Time A[s]
        48  Scan List: Look Back Time B[s]
-        2  Scan List: Priority Channel 1
-        2  Scan List: Priority Channel 2
+       21  Scan List: Priority Channel 1
+       21  Scan List: Priority Channel 2
         8  Scan List: Priority Channel Select
        14  Scan List: Revert Channel
-      123  Scan List: Scan List Name
+      272  Scan List: Scan List Name
       250  ScanList, column 1 No.
-       57  ScanList, column 10 Priority Channel 1 TX Frequency
-       43  ScanList, column 11 Priority Channel 2
-       40  ScanList, column 12 Priority Channel 2 RX Frequency
-       40  ScanList, column 13 Priority Channel 2 TX Frequency
+      139  ScanList, column 10 Priority Channel 1 TX Frequency
+      117  ScanList, column 11 Priority Channel 2
+      113  ScanList, column 12 Priority Channel 2 RX Frequency
+      113  ScanList, column 13 Priority Channel 2 TX Frequency
         8  ScanList, column 14 Revert Channel
        46  ScanList, column 15 Look Back Time A[s]
        46  ScanList, column 16 Look Back Time B[s]
        50  ScanList, column 17 Dropout Delay Time[s]
        50  ScanList, column 18 Dwell Time[s]
-      640  ScanList, column 2 Scan List Name
-      670  ScanList, column 3 Scan Channel Member
-      671  ScanList, column 4 Scan Channel Member RX Frequency
-      673  ScanList, column 5 Scan Channel Member TX Frequency
+     1315  ScanList, column 2 Scan List Name
+     1314  ScanList, column 3 Scan Channel Member
+     1315  ScanList, column 4 Scan Channel Member RX Frequency
+     1317  ScanList, column 5 Scan Channel Member TX Frequency
         4  ScanList, column 7 Priority Channel Select
-       57  ScanList, column 8 Priority Channel 1
-       56  ScanList, column 9 Priority Channel 1 RX Frequency
+      139  ScanList, column 8 Priority Channel 1
+      137  ScanList, column 9 Priority Channel 1 RX Frequency
         5  Talk Alias Settings: Alias Data Format
         5  Talk Alias Settings: Alias Display Priority
-       43  VFO Scan: VFO Scan End Freq(UHF)
-       41  VFO Scan: VFO Scan End Freq(VHF)
-       42  VFO Scan: VFO Scan Start Freq(UHF)
-       42  VFO Scan: VFO Scan Start Freq(VHF)
+       93  VFO Scan: VFO Scan End Freq(UHF)
+       91  VFO Scan: VFO Scan End Freq(VHF)
+       91  VFO Scan: VFO Scan Start Freq(UHF)
+       91  VFO Scan: VFO Scan Start Freq(VHF)
         5  VFO Scan: VFO Scan Type
         7  Volume/Audio: Ana Mic Gain
         7  Volume/Audio: Digi Mic Gain
@@ -991,28 +1035,28 @@ Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by
        11  Volume/Audio: Maximum Volume
         3  Work Mode: Choose Working Mode
         4  Work Mode: Display mode
-       37  Work Mode: MEM Zone(A)
-       43  Work Mode: MEM Zone(B)
+       84  Work Mode: MEM Zone(A)
+       92  Work Mode: MEM Zone(B)
         3  Work Mode: Main Channel Set
         3  Work Mode: Sub-Channel Mode
         3  Work Mode: VF/MR(A)
         3  Work Mode: VF/MR(B)
       250  Zone, column 1 No.
-      200  Zone, column 10 B Channel RX Frequency
-      200  Zone, column 11 B Channel TX Frequency
+      467  Zone, column 10 B Channel RX Frequency
+      465  Zone, column 11 B Channel TX Frequency
         2  Zone, column 12 Zone Hide 
-      881  Zone, column 2 Zone Name
-      901  Zone, column 3 Zone Channel Member
-      902  Zone, column 4 Zone Channel Member RX Frequency
-      904  Zone, column 5 Zone Channel Member TX Frequency
-      831  Zone, column 6 A Channel
-      817  Zone, column 7 A Channel RX Frequency
-      816  Zone, column 8 A Channel TX Frequency
-      200  Zone, column 9 
-       10  Zone: A Channel
-       11  Zone: B Channel
+     1988  Zone, column 2 Zone Name
+     2008  Zone, column 3 Zone Channel Member
+     2009  Zone, column 4 Zone Channel Member RX Frequency
+     2011  Zone, column 5 Zone Channel Member TX Frequency
+     1777  Zone, column 6 A Channel
+     1734  Zone, column 7 A Channel RX Frequency
+     1736  Zone, column 8 A Channel TX Frequency
+      469  Zone, column 9 
+      101  Zone: A Channel
+      100  Zone: B Channel
         3  Zone: Zone Hide
-      126  Zone: Zone Name
+      276  Zone: Zone Name
 
    882 in all, 0 of them with fewer than two different values
 
@@ -1026,8 +1070,8 @@ Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by
    number of records: 46 noticed, 0 not noticed
    table of another sample: 16 noticed, 0 not noticed
    choice in a window: 20 noticed, 0 not noticed
+   line of a list in a window: 12 noticed, 0 not noticed
    tick in a window: 12 noticed, 0 not noticed
-   line of a list in a window: 10 noticed, 0 not noticed
    text or number in a window: 13 noticed, 0 not noticed
 
 7. Damaged files
@@ -1038,7 +1082,7 @@ Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by
       its last byte twice: refused: 1 bytes are left at the end
       two files one behind the other: refused: 22872 bytes are left at the end
    baseline-filled, 200 copies with one byte at a random place changed to a random other value: another value 195 (97.5 %), refused 3 (1.5 %), named as without a value because of another setting 1 (0.5 %), a place without known meaning 1 (0.5 %)
-   baseline-filled, one copy for every byte of the file, one bit changed: another value 22244 (97.3 %), refused 326 (1.4 %), a place without known meaning 210 (0.9 %), named as without a value because of another setting 67 (0.3 %), named as only in a window that no picture shows (lines 4001 and 4002 of the channels) 20 (0.1 %), named as two codes for the same value 3 (0.0 %), named as digits below those that the CPS shows 1 (0.0 %), named as an entry whose line isn't there 1 (0.0 %)
+   baseline-filled, one copy for every byte of the file, one bit changed: another value 22264 (97.3 %), refused 326 (1.4 %), a place without known meaning 210 (0.9 %), named as without a value because of another setting 67 (0.3 %), named as two codes for the same value 3 (0.0 %), named as digits below those that the CPS shows 1 (0.0 %), named as an entry whose line isn't there 1 (0.0 %)
    column-all-1: empty, extended (3) or cut off (201): 205 copies, 205 refused
       empty: refused: the file is too short
       one byte more: refused: 1 bytes are left at the end
@@ -1051,7 +1095,7 @@ Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by
       its last byte twice: refused: 1 bytes are left at the end
       two files one behind the other: refused: 25525 bytes are left at the end
    wanted3-02-ad12-random, 200 copies with one byte at a random place changed to a random other value: another value 190 (95.0 %), a place without known meaning 5 (2.5 %), refused 5 (2.5 %)
-   wanted3-02-ad12-random, one copy for every byte of the file, one bit changed: another value 24657 (96.6 %), a place without known meaning 371 (1.5 %), refused 324 (1.3 %), named as without a value because of another setting 151 (0.6 %), named as only in a window that no picture shows (lines 4001 and 4002 of the channels) 20 (0.1 %), named as the byte behind a list without records 1 (0.0 %), named as an entry whose line isn't there 1 (0.0 %)
+   wanted3-02-ad12-random, one copy for every byte of the file, one bit changed: another value 24677 (96.7 %), a place without known meaning 371 (1.5 %), refused 324 (1.3 %), named as without a value because of another setting 151 (0.6 %), named as the byte behind a list without records 1 (0.0 %), named as an entry whose line isn't there 1 (0.0 %)
    cell-friends-5, one bit changed in the Friend List: number of friends (16): refused 16; the line in a friend (72): read, and this friend is another contact or unknown 72
    wanted3-01-a, one bit changed in the Friend List: number of friends (16): refused 16; the line in a friend (24): read, and this friend is another contact or unknown 24
    long-066007 (66007 lines, 1676432 bytes): 423 copies
@@ -1068,7 +1112,6 @@ Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by
       a record taken away, the sizes left: 6: refused 6
       one byte at a random place of the list changed: 150: read, and one line has another value 70, refused 80
       why refused: the numbers of the records of DigitalContactList don't go up (132); the file ends in nN (107); a control character in the text nN (78); the records of nN don't fill the size that is given for them (12); DigitalContactList, record N: bits N of byte N aren't N. Beside them stand the highest bits of the number of the line, so it isn't known which line this is; no sample has that (6); DigitalContactList: a record has the line number N; the first line of a list is N (1)
-      with a line taken away, the export of all others is the same; the window of line 63963 is another one: it is an All Call, and what is shown there behind a missing line is unknown (layout)
    wanted3-01-b (500000 lines, 24459887 bytes): 26 copies
       cut off: 7: refused 7
       cut off, and the size of the file put right: 7: refused 7
@@ -1080,13 +1123,91 @@ Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by
 
 8. What the pictures show
 
-   Pictures of windows and tables that were opened again: main (added-tick) 1123, main (added-rehearsal3) 649, second (added-tick) 552, control (added-tick) 552, main (first-set) 2309, second (first-set) 615, control (first-set) 615, main 9124, main (added-wanted3) 1222, main (added-long) 34, second (added-long) 8, control (added-long) 8, main (added-zonebox) 2, second 1344, control 212. Compared: 409645 boxes, 3621 buttons, 128064 cells of tables, 6188 letters of the power-on display, 74698 ticks
-   Pictures of Talk Around(Simplex) that say nothing about the opened window, because the focus had left a frequency box and the two frequencies are different: 14; the reader has a tick in each of them
+   Pictures of windows and tables that were opened again: main (added-tick) 1123, main (added-rehearsal3) 649, main (third-set) 6135, second (third-set) 2212, control (third-set) 2212, second (added-tick) 552, control (added-tick) 552, main (second-set) 2311, main (first-set) 2309, second (second-set) 615, second (first-set) 615, control (second-set) 615, control (first-set) 615, main 9124, main (added-asked5) 1576, main (added-wanted3) 1222, main (added-late) 30, second (added-late) 30, control (added-late) 30, main (added-asked4) 479, main (added-allcall) 86, main (added-long) 34, second (added-long) 8, control (added-long) 8, main (added-zonebox) 2, second 1344, control 212. Compared: 627311 boxes, 6359 buttons, 256732 cells of tables, 10976 letters of the power-on display, 120346 ticks
+   Boxes of the window DTMF that say nothing about the opened window, because the focus had gone through them and the record says that they never looked as before OK: 73
+      main/single-dtmf-Remotely_Kill-b-0.png, line 1: M1 has "123A" in the file
+      main/single-dtmf-Remotely_Stun-b-0.png, line 1: M2 has "456B" in the file
+      main/sweep-long-014-5.png, line 1: M1 has "123A" in the file
+      main/sweep-long-015-5.png, line 1: M1 has "123A" in the file
+      main/sweep-long-016-5.png, line 1: M2 has "456B" in the file
+      main/sweep-long-017-5.png, line 1: M2 has "456B" in the file
+      main/sweep-long-018-5.png, line 1: M3 has "789C" in the file
+      main/sweep-long-019-5.png, line 1: M3 has "789C" in the file
+      main/sweep-long-222-5.png, line 1: M1 has "123A" in the file
+      main/sweep-long-223-5.png, line 1: M2 has "456B" in the file
+      main/sweep-long-224-5.png, line 1: M3 has "789C" in the file
+      main/sweep-pause-017-0.png, line 1: M1 has "123A" in the file
+      main/sweep-pause-018-0.png, line 1: M1 has "123A" in the file
+      main/sweep-pause-019-0.png, line 1: M2 has "456B" in the file
+      main/sweep-pause-020-0.png, line 1: M2 has "456B" in the file
+      main/sweep-pause-021-0.png, line 1: M3 has "789C" in the file
+      main/sweep-pause-022-0.png, line 1: M3 has "789C" in the file
+      main/sweep-pause-025-0.png, line 1: M1 has "123A" in the file
+      main/sweep-pause-057-0.png, line 1: M1 has "123A" in the file
+      main/sweep-pause-058-0.png, line 1: M1 has "123A" in the file
+      main/sweep-pause-059-0.png, line 1: M2 has "456B" in the file
+      main/sweep-pause-060-0.png, line 1: M2 has "456B" in the file
+      main/sweep-pause-061-0.png, line 1: M3 has "789C" in the file
+      main/sweep-pause-062-0.png, line 1: M3 has "789C" in the file
+      main/sweep-pause-097-0.png, line 1: M1 has "123A" in the file
+      main/sweep-pause-098-0.png, line 1: M1 has "123A" in the file
+      main/sweep-pause-099-0.png, line 1: M2 has "456B" in the file
+      main/sweep-pause-100-0.png, line 1: M2 has "456B" in the file
+      main/sweep-pause-101-0.png, line 1: M3 has "789C" in the file
+      main/sweep-pause-102-0.png, line 1: M3 has "789C" in the file
+      main/sweep-pause-137-0.png, line 1: M1 has "123A" in the file
+      main/sweep-pause-138-0.png, line 1: M1 has "123A" in the file
+      main/sweep-pause-139-0.png, line 1: M2 has "456B" in the file
+      main/sweep-pause-140-0.png, line 1: M2 has "456B" in the file
+      main/sweep-pause-141-0.png, line 1: M3 has "789C" in the file
+      main/sweep-pause-142-0.png, line 1: M3 has "789C" in the file
+      main/sweep-pause-177-0.png, line 1: M1 has "123A" in the file
+      main/sweep-pause-178-0.png, line 1: M1 has "123A" in the file
+      main/sweep-pause-179-0.png, line 1: M2 has "456B" in the file
+      main/sweep-pause-180-0.png, line 1: M2 has "456B" in the file
+      main/sweep-pause-181-0.png, line 1: M3 has "789C" in the file
+      main/sweep-pause-182-0.png, line 1: M3 has "789C" in the file
+      main/sweep-pause-217-0.png, line 1: M1 has "123A" in the file
+      main/sweep-pause-218-0.png, line 1: M1 has "123A" in the file
+      main/sweep-pause-219-0.png, line 1: M2 has "456B" in the file
+      main/sweep-pause-220-0.png, line 1: M2 has "456B" in the file
+      main/sweep-pause-221-0.png, line 1: M3 has "789C" in the file
+      main/sweep-pause-222-0.png, line 1: M3 has "789C" in the file
+      main/sweep-windows-030-12.png, line 1: M1 has "123A" in the file
+      main/sweep-windows-031-12.png, line 1: M1 has "123A" in the file
+      main/sweep-windows-032-12.png, line 1: M2 has "456B" in the file
+      main/sweep-windows-033-12.png, line 1: M2 has "456B" in the file
+      main/sweep-windows-034-12.png, line 1: M3 has "789C" in the file
+      main/sweep-windows-035-12.png, line 1: M3 has "789C" in the file
+      main/third-random-06-13.png, line 1: M13 has "904*852" in the file
+      second/needed-dtmf-33-0.png, line 1: M1 has "123A" in the file
+      second/program-only-ok-dtmf-filled-0.png, line 1: M1 has "123A" in the file
+      second/single-dtmf-M10-b-0.png, line 1: M3 has "789C" in the file
+      second/single-dtmf-M11-b-0.png, line 1: M1 has "123A" in the file
+      second/single-dtmf-M12-b-0.png, line 1: M2 has "456B" in the file
+      second/single-dtmf-M13-b-0.png, line 1: M3 has "789C" in the file
+      second/single-dtmf-M15-b-0.png, line 1: M1 has "123A" in the file
+      second/single-dtmf-M16-b-0.png, line 1: M2 has "456B" in the file
+      second/single-dtmf-M4-b-0.png, line 1: M1 has "123A" in the file
+      second/single-dtmf-M5-b-0.png, line 1: M2 has "456B" in the file
+      second/single-dtmf-M6-b-0.png, line 1: M3 has "789C" in the file
+      second/single-dtmf-M8-b-0.png, line 1: M1 has "123A" in the file
+      second/single-dtmf-M9-b-0.png, line 1: M2 has "456B" in the file
+      second/single-dtmf-PTT_ID-b-0.png, line 1: M1 has "123A" in the file
+      second/single-dtmf-PTT_ID_Ending_EOT-b-0.png, line 1: M3 has "789C" in the file
+      second/single-dtmf-PTT_ID_Starting_BOT-b-0.png, line 1: M2 has "456B" in the file
+      second/single-dtmf-Remotely_Stun-b-0.png, line 1: M1 has "123A" in the file
+      second/single-dtmf-Side_Tone-b-0.png, line 1: M3 has "789C" in the file
+   Pictures of Talk Around(Simplex) that say nothing about the opened window, because the focus had left a frequency box and the two frequencies are different: 18; the reader has a tick in each of them
       control/tick-01-a-30.png, line 1: the focus is in Transmit Frequency, the frequencies are "168.60625" and "417.68750"; the box is not ticked
       control/tick-01-b-37.png, line 3: the focus is in Transmit Frequency, the frequencies are "469.45250" and "402.04000"; the box is not ticked
       control/tick-01-c-30.png, line 1: the focus is in Transmit Frequency, the frequencies are "449.41875" and "161.85000"; the box is not ticked
       control/tick-01-d-30.png, line 1: the focus is in Transmit Frequency, the frequencies are "422.20000" and "171.16250"; the box is not ticked
+      main/fresh-random-14-30.png, line 1: the focus is in Transmit Frequency, the frequencies are "449.41875" and "161.85000"; the box is not ticked
+      main/fresh-random-20-30.png, line 1: the focus is in Transmit Frequency, the frequencies are "422.20000" and "171.16250"; the box is not ticked
       main/random-13-30.png, line 1: the focus is in Transmit Frequency, the frequencies are "168.60625" and "417.68750"; the box is not ticked
+      main/third-random-13-34.png, line 1: the focus is in Transmit Frequency, the frequencies are "449.35750" and "420.00000"; the box is not ticked
+      main/third-random-16-36.png, line 3: the focus is in Transmit Frequency, the frequencies are "427.65750" and "405.50250"; the box is not ticked
       main/tick-01-a-30.png, line 1: the focus is in Transmit Frequency, the frequencies are "168.60625" and "417.68750"; the box is not ticked
       main/tick-01-b-37.png, line 3: the focus is in Transmit Frequency, the frequencies are "469.45250" and "402.04000"; the box is not ticked
       main/tick-01-c-30.png, line 1: the focus is in Transmit Frequency, the frequencies are "449.41875" and "161.85000"; the box is not ticked
@@ -1097,102 +1218,152 @@ Selftest of the reader anytone-rdt-d578uv-decode.py on the open samples. Made by
       second/tick-01-c-30.png, line 1: the focus is in Transmit Frequency, the frequencies are "449.41875" and "161.85000"; the box is not ticked
       second/tick-01-d-30.png, line 1: the focus is in Transmit Frequency, the frequencies are "422.20000" and "171.16250"; the box is not ticked
    Boxes that show another text than the one that belongs to the code in the file, because of another setting, and when their pictures were taken:
-      Channel: Band Width: "12.5K" instead of "25K": before any key: 488
-      Channel: Color Code: "0" instead of "15": before any key: 12
-      Channel: DMR MODE: "Repeater" instead of "DMO/simplex": perhaps after a Tab: 48, the focus is still in the first box: 89
-      Channel: Optional Signal: "Off" instead of "2Tone": before any key: 154
-      Channel: Optional Signal: "Off" instead of "5Tone": before any key: 153
-      Channel: Optional Signal: "Off" instead of "DTMF": before any key: 159
-      Channel: Squelch Mode: "Carrier" instead of "CTC/DCS&Optional Signal": before any key: 189, perhaps after a Tab: 2, the focus is still in the first box: 1
-      Channel: Squelch Mode: "Carrier" instead of "CTC/DCS|Optional Signal": before any key: 196, perhaps after a Tab: 2
-      Channel: Squelch Mode: "Carrier" instead of "CTCSS/DCS": before any key: 109
-      Channel: Squelch Mode: "Carrier" instead of "Optional Signal": before any key: 157, perhaps after a Tab: 3
-      Channel: Talk Around(Simplex): false instead of true: before any key: 203
-      Contact/Talk Groups: Call Alert: "None" instead of "Online Alert": before any key: 1, never seen as before OK: 44
-      Digital Contact List 1: Call Alert: "None" instead of "Online Alert": before any key: 3, never seen as before OK: 29, perhaps after a Tab: 12, the focus is still in the first box: 11
+      Channel: Band Width: "12.5K" instead of "25K": before any key: 1085
+      Channel: Color Code: "0" instead of "15": before any key: 60
+      Channel: DMR MODE: "Repeater" instead of "DMO/simplex": before any key: 166, perhaps after a Tab: 60, the focus is still in the first box: 89
+      Channel: Optional Signal: "Off" instead of "2Tone": before any key: 357
+      Channel: Optional Signal: "Off" instead of "5Tone": before any key: 366
+      Channel: Optional Signal: "Off" instead of "DTMF": before any key: 373
+      Channel: Squelch Mode: "Carrier" instead of "CTC/DCS&Optional Signal": before any key: 448, perhaps after a Tab: 2, the focus is still in the first box: 1
+      Channel: Squelch Mode: "Carrier" instead of "CTC/DCS|Optional Signal": before any key: 409, perhaps after a Tab: 9
+      Channel: Squelch Mode: "Carrier" instead of "CTCSS/DCS": before any key: 190
+      Channel: Squelch Mode: "Carrier" instead of "Optional Signal": before any key: 384, perhaps after a Tab: 6
+      Channel: Talk Around(Simplex): false instead of true: before any key: 756
+      Contact/Talk Groups: Call Alert: "None" instead of "Online Alert": before any key: 59, never seen as before OK: 98, perhaps after a Tab: 8
+      Contact/Talk Groups: Call Alert: "Online Alert" instead of "Ring": before any key: 16
+      Contact/Talk Groups: Call Type: "Group Call" instead of "All Call": before any key: 2
+      Digital Contact List 1: Call Alert: "None" instead of "Online Alert": before any key: 66, never seen as before OK: 80, perhaps after a Tab: 16, the focus is still in the first box: 18
+      Digital Contact List 1: Call Alert: "Online Alert" instead of "Ring": before any key: 22
+      Digital Contact List 1: Call Type: "Group Call" instead of "All Call": before any key: 22, never seen as before OK: 6
    Fields of windows seen in a picture: 562. In no picture, or only in one that can't be compared: AES Encryption Code: Encryption Key; ARC4 Encryption Code: Encryption ID; Encryption Code: Encryption Key; Friend List: TG/DMR ID; Prefabricated SMS: Content
-   Boxes that can't be read (colours of another kind): APRS: Digipeater Path: 1, APRS: Enter Your Sending Text: 1, Friend List: the table, column Line: 82, GPS/Ranging: GPS Template Text: 1, Roaming Channel: Name: 1
-   Pictures of a line whose record is gone (the window opens with a new line): 352
+   Boxes that can't be read (colours of another kind): APRS: Digipeater Path: 1, APRS: Enter Your Sending Text: 1, Friend List: the table, column Line: 228, GPS/Ranging: GPS Template Text: 1, Roaming Channel: Name: 1
+   Pictures of a line whose record is gone (the window opens with a new line): 1120
    a) Something is in the box and the reader gives an empty text, or the other way round: 0
    b) Ticks that are otherwise: 0
    c) One drawing for which the reader gives different texts (the one that it gives most often stands behind): 0
       One text with different drawings of the same size: 0
-      Channel: Contact: 2518 pictures, 134 texts, 134 drawings; 85 of them in one picture only
-      Channel: Contact, greyed out: 1061 pictures, 86 texts, 86 drawings; 58 of them in one picture only
+      Channel: Contact: 4064 pictures, 700 texts, 700 drawings; 351 of them in one picture only
+      Channel: Contact, greyed out: 1841 pictures, 351 texts, 351 drawings; 174 of them in one picture only
       The name on a button: one drawing for different texts, or one text with different drawings: 0
-      widths of 12698 different texts in boxes: 12548 within 1 pixel of the sum of their letters, 12698 within 2.5
-      widths of 2459 different texts in tables: 2457 within 1 pixel of the sum of their letters, 2459 within 2.5
+      widths of 29284 different texts in boxes: 29021 within 1 pixel of the sum of their letters, 29284 within 2.5
+      widths of 5660 different texts in tables: 5657 within 1 pixel of the sum of their letters, 5660 within 2.5
    d) Drawings that are wider or narrower than the letters of the text: 0
-      ink of 12445 different texts in boxes: 11520 within 2 of the sum of their letters
+      ink of 28732 different texts in boxes: 25827 within 2 of the sum of their letters
       Drawings with more or less ink than the letters of the text: 0
-   e) The box shows something and the reader says "unknown": Digital Contact List 1: Call Type: 3 (for example main/edited-02-0.png); Digital Contact List 1: TG/DMR ID: 3 (for example main/edited-02-0.png); Other: Language: 514 (for example main/rehearsal3-random-02-23.png)
+   e) The box shows something and the reader says "unknown": Other: Language: 684 (for example main/rehearsal3-random-02-23.png)
    f) Would a wrong text be noticed? 4000 drawings, each with other texts:
-      a letter changed: 3803 noticed, 197 not
-      a letter missing: 3860 noticed, 6 not
-      another text of the same field: 3971 noticed, 29 not
-      one decimal more: 698 noticed, 0 not
-      the number of the line instead of the text: 2336 noticed, 1 not
+      a letter changed: 3787 noticed, 213 not
+      a letter missing: 3910 noticed, 5 not
+      another text of the same field: 3966 noticed, 34 not
+      one decimal more: 940 noticed, 0 not
+      the number of the line instead of the text: 2872 noticed, 0 not
 
 9. Numbers that the CPS calculates and rounds
 
-   Altitude in metres (the file has feet): 37 different numbers that a window showed
+   Altitude in metres (the file has feet): 61 different numbers that a window showed
       feet times 0.3048, a half goes up: fits all
       the same, a half goes down: fits all
       feet divided by 3.28084: fits all
       feet divided by 3.2808: fits all
-      feet divided by 3.281: wrong for 2
-      feet times 0.305: wrong for 25
-      feet times 0.3048, cut off: wrong for 19
-      numbers from 1 to 9999 for which the ways that fit differ: 189; the reader says "unknown" for 189 (625, 812, 1104, 1291, 1583, 1770, 1875, 1957, 2062 ...); otherwise than it should: 0 
-   Radius in feet (the file has metres): 62 different numbers that a window showed
+      feet divided by 3.281: wrong for 4
+      feet times 0.305: wrong for 48
+      feet times 0.3048, cut off: wrong for 33
+      numbers from 1 to 9999 for which the ways that fit differ: 189; the reader says "unknown" because of that for 189 (625, 812, 1104, 1291, 1583, 1770, 1875, 1957, 2062 ...); otherwise than it should: 0 
+   Radius in feet (the file has metres): 18 different numbers that a window showed
       metres divided by 0.3048, a half goes up: fits all
       the same, a half goes down: fits all
-      metres times 3.28084: fits all
-      metres times 3.28084, a half goes down: fits all
-      metres times 3.2808398: fits all
-      metres times 3.2808: wrong for 11
-      metres times 3.281: wrong for 36
-      metres divided by 0.3048, cut off: wrong for 33
-      numbers from 1 to 30000 for which the ways that fit differ: 88; the reader says "unknown" for 88 (12500, 12881, 13262, 13643, 14024, 14170, 14405, 14551, 14786 ...); otherwise than it should: 0 
-   AM Air: Frequency[MHz], five decimals in the file and four shown: last figure in the samples: 0 (16161 times). The reader, for 1000 numbers: ending in 0: 100 given, 0 unknown; others: 0 given, 900 unknown
+      metres times 3.28084: wrong for 7
+      metres times 3.28084, a half goes down: wrong for 6
+      metres times 3.2808398: wrong for 5
+      metres times 3.2808: wrong for 9
+      metres times 3.281: wrong for 14
+      metres divided by 0.3048, cut off: wrong for 10
+      the reader says "unknown" for 30000 of them and names both numbers, that of the export and the calculated one, with the window after which it changes; not so: 0 
+      numbers from 1 to 30000 for which the ways that fit differ: 0; the reader says "unknown" because of that for 0; otherwise than it should: 0 
+   AM Air: Frequency[MHz], five decimals in the file and four shown: last figure in the samples: 0 (18051 times), 1 (2 times), 5 (2 times), 9 (2 times). The reader, for 1000 numbers: ending in 0: 100 given, 0 unknown; others: 900 given, 0 unknown
 
 10. What no picture shows
 
-   Settings of a channel that the opened windows of all samples have together, and the places of missing lines: from the exports. Copies of wanted-08-d, baseline-filled, baseline-new and wanted2-02-a get every combination and every number; the box has to be unknown where no picture has it, and given elsewhere:
-      AM Air, line 1 without a record: unknown, as it has to be: 3
-      APRS: Report Channels, nothing to choose: given, as it has to be: 320
-      Alarm Setting: Analog Emergency Channel: given, as it has to be: 4, unknown, as it has to be: 11
+   Is a channel that one cell names a member of its zone or scan list? Cells of the exports with another one: Zone, column 5: 0 of 11535; Zone, column 8: 4717 of 11535; ScanList, column 7: 0 of 10804; ScanList, column 10: 0 of 10804. Where no export has one, the reader has to say unknown
+   Settings of a channel that the opened windows of all samples have together, and the places of missing lines: from the exports. Copies of wanted-08-d, baseline-filled, baseline-new and the samples named in the script get every combination and every number; the box has to be unknown where no picture has it, and given elsewhere:
+   Contacts, in 84 copies of rehearsal3-random-01 with other types, alerts and numbers; of an All Call the windows were seen with: Contact/Talk Groups: another line, none, this line (its own number is 16777215); Digital Contact List 1: another line, another line (its own number is 16777215), none, none (its own number is 16777215), this line, this line (its own number is 16777215)
+      AM Air, line 1 without a record: given, as it has to be: 3
+      AM/FM: AM Work Channel, every number: given, as it has to be: 255, unknown, as it has to be: 1
+      AM/FM: FM Work Channel, every number: given, as it has to be: 510, unknown, as it has to be: 2
+      APRS: Report Channels, every number: given, as it has to be: 1360, unknown, as it has to be: 48
+      APRS: Report Channels, nothing to choose: given, as it has to be: 8, unknown, as it has to be: 312
+      Alarm Setting: Analog Emergency Channel, every number: given, as it has to be: 141, unknown, as it has to be: 35
       Alarm Setting: Analog Emergency Channel, nothing to choose: given, as it has to be: 40
-      Alarm Setting: Digital Emergency Channel, nothing to choose: unknown, as it has to be: 40
-      Auto repeater: Roaming Zone, nothing to choose: unknown, as it has to be: 256
-      Channel, the window of the lines 4001 and 4002: unknown, as it has to be: 8700
+      Alarm Setting: Analog Emergency ID, every number: given, as it has to be: 6, unknown, as it has to be: 250
+      Alarm Setting: Analog Emergency ID, nothing to choose: given, as it has to be: 256
+      Alarm Setting: Digital Emergency Channel, every number: given, as it has to be: 168, unknown, as it has to be: 8
+      Alarm Setting: Digital Emergency Channel, nothing to choose: given, as it has to be: 40
+      Auto repeater: Roaming Zone, every number: given, as it has to be: 512
+      Auto repeater: Roaming Zone, nothing to choose: given, as it has to be: 256
+      Channel, the window of the lines 4001 and 4002: given, as it has to be: 3764, unknown, as it has to be: 6
       Channel: 2TONE Decode: given, as it has to be: 8, unknown, as it has to be: 248
       Channel: 2TONE Decode, nothing to choose: given, as it has to be: 256
       Channel: 2Tone ID, nothing to choose: given, as it has to be: 256
       Channel: 5Tone ID, nothing to choose: given, as it has to be: 256
-      Channel: Color Code: given, as it has to be: 70, unknown, as it has to be: 58
+      Channel: AES Digital Encryption: given, as it has to be: 8, unknown, as it has to be: 14
+      Channel: ARC4 Encryption Code: given, as it has to be: 22
+      Channel: Color Code: given, as it has to be: 80, unknown, as it has to be: 48
       Channel: DTMF ID, nothing to choose: given, as it has to be: 256
       Channel: R5ToneEot: given, as it has to be: 256
-      Channel: R5ToneEot, nothing to choose: given, as it has to be: 2, unknown, as it has to be: 254
+      Channel: R5ToneEot, nothing to choose: given, as it has to be: 256
       Channel: R5toneBot: given, as it has to be: 256
-      Channel: R5toneBot, nothing to choose: given, as it has to be: 2, unknown, as it has to be: 254
-      Channel: Radio ID, a list with others: given, as it has to be: 7, unknown, as it has to be: 249
+      Channel: R5toneBot, nothing to choose: given, as it has to be: 256
+      Channel: Radio ID, a list with others: given, as it has to be: 13, unknown, as it has to be: 243
       Channel: Radio ID, nothing to choose: given, as it has to be: 256
       Channel: Receive Group List, nothing to choose: given, as it has to be: 1, unknown, as it has to be: 255
       Channel: Scan List, a list with others: given, as it has to be: 9, unknown, as it has to be: 247
       Channel: Scan List, nothing to choose: given, as it has to be: 256
-      Channel: Talk Around(Simplex): given, as it has to be: 72, unknown, as it has to be: 56
+      Channel: Talk Around(Simplex): given, as it has to be: 74, unknown, as it has to be: 54
+      Contact/Talk Groups: Call Alert: given, as it has to be: 2129, unknown, as it has to be: 1987
+      Contact/Talk Groups: Call Type: given, as it has to be: 2309, unknown, as it has to be: 1807
+      Contact/Talk Groups: TG/DMR ID: given, as it has to be: 2309, unknown, as it has to be: 1807
+      Digital Contact List 1: Call Alert: given, as it has to be: 742, unknown, as it has to be: 770
+      Digital Contact List 1: Call Type: given, as it has to be: 749, unknown, as it has to be: 763
+      Digital Contact List 1: TG/DMR ID: given, as it has to be: 749, unknown, as it has to be: 763
+      Friend List: TG/DMR ID: given, as it has to be: 64, unknown, as it has to be: 272
+      Hot Key: Call Object: given, as it has to be: 119
+      Hot Key: Call Object, the export: given, as it has to be: 119
+      Hot Key: Content: given, as it has to be: 85, unknown, as it has to be: 11
+      Hot Key: Digi Call Type: given, as it has to be: 66, unknown, as it has to be: 53
+      Hot Key: Digi Call Type, by the contact: given, as it has to be: 746, unknown, as it has to be: 1102
+      Hot Key: the columns that all lines take from key 1: given, as it has to be: 10, unknown, as it has to be: 2
+      Other: Priority Zone A, every number: given, as it has to be: 512
       Other: Priority Zone A, nothing to choose: given, as it has to be: 256
+      Other: Priority Zone B, every number: given, as it has to be: 512
       Other: Priority Zone B, nothing to choose: given, as it has to be: 256
+      Power-on: Startup Zone A, every number: given, as it has to be: 512
       Power-on: Startup Zone A, nothing to choose: given, as it has to be: 256
+      Power-on: Startup Zone B, every number: given, as it has to be: 512
       Power-on: Startup Zone B, nothing to choose: given, as it has to be: 256
-      Scan List: Priority Channel 1, a list with others: given, as it has to be: 43, unknown, as it has to be: 3950
-      Work Mode: MEM Zone(A), a list with others: given, as it has to be: 1024
+      Scan List: Priority Channel 1, a list with others: given, as it has to be: 3970, unknown, as it has to be: 23
+      Scan List: Priority Channel 2, a list with others: given, as it has to be: 3970, unknown, as it has to be: 23
+      ScanList, column 10, a channel that is there: given, as it has to be: 12, unknown, as it has to be: 14
+      ScanList, column 11, a channel that is there: given, as it has to be: 12, unknown, as it has to be: 14
+      ScanList, column 12, a channel that is there: given, as it has to be: 12, unknown, as it has to be: 14
+      ScanList, column 7, a channel that is there: given, as it has to be: 12, unknown, as it has to be: 14
+      ScanList, column 8, a channel that is there: given, as it has to be: 12, unknown, as it has to be: 14
+      ScanList, column 9, a channel that is there: given, as it has to be: 12, unknown, as it has to be: 14
+      Work Mode: MEM Zone(A), a list with others: given, as it has to be: 217, unknown, as it has to be: 807
+      Work Mode: MEM Zone(A), every number: given, as it has to be: 154, unknown, as it has to be: 358
       Work Mode: MEM Zone(A), nothing to choose: given, as it has to be: 256
       Work Mode: MEM Zone(B), a list with others: given, as it has to be: 40, unknown, as it has to be: 984
+      Work Mode: MEM Zone(B), every number: given, as it has to be: 27, unknown, as it has to be: 485
       Work Mode: MEM Zone(B), nothing to choose: given, as it has to be: 256
-      Zone: B Channel: given, as it has to be: 117, unknown, as it has to be: 15
-   Lines 4001 and 4002 of the channels: pictures of their windows in all samples: 0. In 9 samples and in 66 copies with another setting in both lines every field of the window has to be unknown, and every cell of the export given as the CPS has it; without the entry of the layout the reader would give 116 values there
-   Pictures just before OK in which a box of a window that is there once names a line that isn't there, because it is as the baseline has it: Alarm Setting: Analog Emergency Channel, empty list: 23 (needed-alarm-48-entered-0.png); Alarm Setting: Analog Emergency Channel, in front: 547 (needed-alarm-49-entered-0.png); Other: Priority Zone A, empty list: 22 (single-Other-Address_Book_Is_Sent_With_Its_Own_Code-a-entered-0.png); Other: Priority Zone B, empty list: 22 (single-Other-Address_Book_Is_Sent_With_Its_Own_Code-a-entered-0.png); Power-on: Startup Zone A, empty list: 14 (cell-power-on-text-1-entered-0.png); Power-on: Startup Zone B, empty list: 14 (cell-power-on-text-1-entered-0.png); Work Mode: MEM Zone(A), empty list: 4 (single-Work_Mode-Choose_Working_Mode-a-entered-0.png); Work Mode: MEM Zone(A), in front: 1 (rehearsal3-edited-02-entered-1.png); Work Mode: MEM Zone(B), empty list: 4 (single-Work_Mode-Choose_Working_Mode-a-entered-0.png); Work Mode: MEM Zone(B), in front: 1 (rehearsal3-edited-02-entered-1.png). `rehearsal3-edited-02-entered-1.png` shows "nD." in MEM Zone(A) and (B), the zone of line 3. The windows of zonebox-1 and zonebox-2, opened again, show the first zone in both boxes, line 4 and line 17; the files name line 1
+      Zone, column 10, a channel that is there: given, as it has to be: 40
+      Zone, column 5, a channel that is there: given, as it has to be: 20, unknown, as it has to be: 20
+      Zone, column 6, a channel that is there: given, as it has to be: 20, unknown, as it has to be: 20
+      Zone, column 7, a channel that is there: given, as it has to be: 20, unknown, as it has to be: 20
+      Zone, column 8, a channel that is there: given, as it has to be: 40
+      Zone, column 9, a channel that is there: given, as it has to be: 40
+      Zone: A Channel: given, as it has to be: 663, unknown, as it has to be: 280
+      Zone: B Channel: given, as it has to be: 694, unknown, as it has to be: 249
+   Cases in which a picture shows a box of a setting whose line isn't there or isn't offered: AM/FM: AM Work Channel: behind; AM/FM: FM Work Channel: before, behind, between; APRS: Report Channel 1: before, before, not offered, between, between, not offered; APRS: Report Channel 2: before, before, not offered, behind, not offered, between, between, not offered; APRS: Report Channel 3: before, before, not offered, between, between, not offered; APRS: Report Channel 4: before, before, not offered, between, between, not offered; APRS: Report Channel 5: before, before, not offered, between, between, not offered; APRS: Report Channel 6: before, before, not offered, between, between, not offered; APRS: Report Channel 7: before, before, not offered, between, between, not offered; APRS: Report Channel 8: before, before, not offered, between, between, not offered; Alarm Setting: Analog Emergency Channel: before, before, not offered, behind, between, empty list; Alarm Setting: Analog Emergency ID: between, empty list; Alarm Setting: Digital Emergency Channel: before, behind, between, between, not offered; Auto repeater: Roaming Zone: before, behind, between; Other: Priority Zone A: before, behind, between, empty list; Other: Priority Zone B: before, behind, between, empty list; Power-on: Startup Zone A: before, behind, between, empty list; Power-on: Startup Zone B: before, behind, between, empty list; Work Mode: MEM Zone(A): before, between, empty list; Work Mode: MEM Zone(B): before, empty list
+   Lines 4001 and 4002 of the channels: 35 pictures of their windows (asked4-a1-a line 4001, asked4-a1-a line 4002, asked4-a1-b line 4001, asked4-a1-b line 4002, asked4-a1-c line 4001, asked4-a1-c line 4002, asked4-a1-d line 4001, asked4-a1-d line 4002, asked5-3-a line 4001, asked5-3-a line 4002, asked5-3-b line 4001, asked5-3-b line 4002, asked5-3-c line 4001, asked5-3-c line 4002, asked5-3-d line 4001, asked5-3-d line 4002, asked5-3-e line 4001, asked5-3-e line 4002, asked5-3-f line 4001, asked5-3-f line 4002, asked5-3-g line 4001, asked5-3-g line 4002, asked5-3-h line 4001, asked5-3-h line 4002, asked5-3-i line 4001, asked5-3-i line 4002, asked5-vfo-a line 4001, asked5-vfo-a line 4002, asked5-vfo-b line 4001, asked5-vfo-b line 4002, third-edited-04 line 4001, third-edited-06 line 4001, third-long-03 line 4002, third-random-09 line 4001, third-random-24 line 4002). In these samples every field has to be given; in 15 others every field that is as in a picture of one of the two lines, or that follows the rule of the other channels for all its texts, and no other one; that were 6 unknown ones. Every cell of the export has to be as the CPS has it.
+   Pictures just before OK in which a box of a window that is there once names a line that isn't there, because it is as the baseline has it: Alarm Setting: Analog Emergency Channel, before, not offered: 547 (needed-alarm-49-entered-0.png); Alarm Setting: Analog Emergency Channel, empty list: 23 (needed-alarm-48-entered-0.png); Alarm Setting: Analog Emergency ID, empty list: 43 (edited-04-entered-11.png); Other: Priority Zone A, empty list: 22 (single-Other-Address_Book_Is_Sent_With_Its_Own_Code-a-entered-0.png); Other: Priority Zone B, empty list: 22 (single-Other-Address_Book_Is_Sent_With_Its_Own_Code-a-entered-0.png); Power-on: Startup Zone A, before: 1 (third-edited-02-entered-1.png); Power-on: Startup Zone A, empty list: 14 (cell-power-on-text-1-entered-0.png); Power-on: Startup Zone B, before: 1 (third-edited-02-entered-1.png); Power-on: Startup Zone B, empty list: 14 (cell-power-on-text-1-entered-0.png); Work Mode: MEM Zone(A), before: 3 (rehearsal3-edited-02-entered-1.png); Work Mode: MEM Zone(A), empty list: 4 (single-Work_Mode-Choose_Working_Mode-a-entered-0.png); Work Mode: MEM Zone(B), before: 3 (rehearsal3-edited-02-entered-1.png); Work Mode: MEM Zone(B), empty list: 4 (single-Work_Mode-Choose_Working_Mode-a-entered-0.png). `rehearsal3-edited-02-entered-1.png` shows "nD." in MEM Zone(A) and (B), the zone of line 3. The windows of zonebox-1 and zonebox-2, opened again, show the first zone in both boxes, line 4 and line 17; the files name line 1
 
 Result: passed
