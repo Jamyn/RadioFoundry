@@ -180,12 +180,14 @@ test("a post with a link still reads back as the same steps", () => {
 	}
 });
 
-test("the page's examples fit a RadioFoundry tone without a change, and each lasts a quarter of a second", () => {
+test("the page's examples fit a RadioFoundry tone without a change, and each lasts a quarter of a second in steps of 30 ms or more", () => {
 	const examples = [...html.matchAll(/data-tones="([^"]+)"/g)].map((m) => engine.fromLink(m[1].replace(/&amp;/g, "&")));
 	assert.equal(examples.length, 7);
 	for (const { steps, name, error } of examples) {
 		assert.ok(!error && name, error);
 		assert.equal(steps.reduce((n, s) => n + s.ms, 0), 250, name);
+		// The radio changes an FM tone's step every 25 ms at most (RADIO_POLL_MS): a shorter one can be skipped
+		assert.ok(steps.every((s) => s.ms >= 30), name);
 		const list = engine.oneNote(steps, { octave: 0 }), parts = engine.fitRadio(list, RADIO);
 		assert.ok(steps.every((s) => s.notes.every((n) => n.f <= 3400)));
 		assert.deepEqual(parts, [list], name);

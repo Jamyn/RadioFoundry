@@ -84,6 +84,8 @@ meter { width:100%; height:1.2em; }
 #steps { list-style:none; margin:0; padding:0; }
 .step { display:grid; grid-template-columns:1.5rem minmax(0, 1fr) 5.2rem 44px; gap:6px; align-items:center; padding:6px 0; border-bottom:1px solid var(--border); font-variant-numeric:tabular-nums; }
 .step.head { font-size:.875rem; font-weight:600; border:0; padding-bottom:0; }
+/* A title starts where the text in its fields does: their border and padding */
+.step.head > :nth-child(2), .step.head > :nth-child(3), .step.head > .db { padding-left:11px; white-space:nowrap; }
 .step > .extra { display:none; } .step.open > .extra, .step > .match.low { display:flex; }
 .step .db, .step .match, .step .err { grid-column:2 / -1; } .step .err { margin:0; } .step .acts { grid-column:2 / -1; gap:8px; }
 .step .db { align-items:center; gap:8px; font-size:.875rem; } .step .db input { font-size:1rem; }
@@ -91,6 +93,7 @@ meter { width:100%; height:1.2em; }
 .head .extra { display:none !important; }
 @media (min-width:640px) {
 	.step { grid-template-columns:2rem minmax(0, 2fr) 6.5rem minmax(0, 1fr) 8.5rem auto; gap:8px; }
+	.hand .step { grid-template-columns:2rem minmax(0, 2fr) 6.5rem minmax(0, 1fr) auto; }
 	.step > .extra, .step.head > .extra { display:flex !important; } .step .more { display:none; }
 	.step .word { display:none; }
 	.step .db, .step .match, .step .acts, .step.many .hz, .step.many .ms { grid-column:auto; } .step .db span { display:none; } .step.head .db span { display:inline; }
@@ -103,7 +106,7 @@ meter { width:100%; height:1.2em; }
 .drop-tip { display:none; } @media (hover:hover) and (pointer:fine) { .drop-tip { display:block; } .touch-tip { display:none; } }
 #start.over { border-color:var(--accent); background:var(--accent-soft); }
 footer { margin-top:24px; }
-[hidden], .hand .orig { display:none !important; }
+[hidden], .hand .orig, .hand .step.head > .orig { display:none !important; }
 </style>
 </head>
 <body>
@@ -132,13 +135,13 @@ footer { margin-top:24px; }
 	<button id="playLink" class="primary">Play</button>
 	<div id="examples" class="row">
 		<span class="dim">Or try a tone made for this page:</span>
-		<button data-tones="#t=300x40.380x30.500x30.680x30.920x20.1260x20.1740x20.2400x20.3300x40&amp;n=Liftoff">Liftoff</button>
-		<button data-tones="#t=3200x20.2700x20.2260x20.1880x20.1540x20.1240x20.980x30.750x40.540x60&amp;n=Zap">Zap</button>
-		<button data-tones="#t=1500x70.1440x20.1330x20.1190x20.1070x20.1000x20.960x80&amp;n=Flyby">Flyby</button>
-		<button data-tones="#t=1130x20.740x30.1890x20.1310x30.0x20.2230x20.860x30.1570x20.0x20.2610x40&amp;n=Robot%20chatter">Robot chatter</button>
-		<button data-tones="#t=840x20.1120x20.840x20.1120x20.0x40.960x20.1440x20.960x20.1440x20.2020x50&amp;n=Tree%20frog">Tree frog</button>
-		<button data-tones="#t=620x50.0x30.930x40.0x20.1240x30.0x20.1550x20.0x20.1860x20&amp;n=Skipping%20stone">Skipping stone</button>
-		<button data-tones="#t=2780x20.0x20.2910x20.0x20.2780x20.0x90.2910x20.0x20.2780x20&amp;n=Cricket">Cricket</button>
+		<button data-tones="#t=300x40.400x30.540x30.780x30.1100x30.1600x30.2400x30.3300x30&amp;n=Liftoff">Liftoff</button>
+		<button data-tones="#t=3200x30.2500x30.1940x30.1480x30.1120x30.820x40.540x60&amp;n=Zap">Zap</button>
+		<button data-tones="#t=1500x50.1440x30.1330x30.1190x30.1070x30.1000x30.960x50&amp;n=Flyby">Flyby</button>
+		<button data-tones="#t=1130x30.740x30.1890x30.1310x30.0x30.2230x30.860x30.2610x40&amp;n=Robot%20chatter">Robot chatter</button>
+		<button data-tones="#t=840x30.1120x30.840x30.1120x30.0x30.960x30.1440x30.2020x40&amp;n=Tree%20frog">Tree frog</button>
+		<button data-tones="#t=620x50.0x40.930x40.0x30.1240x30.0x30.1550x30&amp;n=Skipping%20stone">Skipping stone</button>
+		<button data-tones="#t=2780x30.0x30.2910x30.0x60.2910x30.0x30.2780x40&amp;n=Cricket">Cricket</button>
 	</div>
 	<p id="micNote" class="warn" role="status"></p>
 	<p id="notice" class="warn" role="status"></p>
@@ -207,7 +210,7 @@ footer { margin-top:24px; }
 	</div>
 	<div id="asTable">
 		<p class="dim">Join notes that play together with +. Leave the notes empty for a pause. <span class="orig">Match is how much of the recorded sound the notes account for.</span></p>
-		<div class="step head" aria-hidden="true"><span></span><span>Notes (Hz)</span><span>Length (ms)</span><span class="extra db"><span>Levels (dB)</span></span><span class="extra"><span class="orig">Match</span></span><span class="extra acts"><button tabindex="-1">Add</button><button tabindex="-1">Remove</button></span></div>
+		<div class="step head" aria-hidden="true"><span></span><span>Notes (Hz)</span><span>Length (ms)</span><span class="extra db"><span>Levels (dB)</span></span><span class="extra orig"><span>Match</span></span><span class="extra acts"><button tabindex="-1">Add</button><button tabindex="-1">Remove</button></span></div>
 		<ol id="steps"></ol>
 		<div class="row"><button id="add">Add a step</button></div>
 	</div>
