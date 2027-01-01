@@ -1,3 +1,3 @@
 # asked5: numbers or names, how many jobs, and forward or backward if only one runner is asked for. At most 11 machines at once
-# a trial: one runner, one sample at least with every new step
-1-a3,1-b1,1-c2-2,1-d1,1-d2-1,1-d2-2,1-e1-1,1-e2,4-a,4-f,5-c,11-1b,11-2d,11-3b,11-4a,11-6a,gap-a,gap-c 9 forward
+# a second trial, one runner: what failed in run 53058177157 or was edited on a wrong line there because a list stood further down, and the other numbers
+1-a3,1-b1,1-c2-2,1-d2-1,1-d2-2,1-e1-1,1-e2,11-3b,11-4a,2-a,2-g,3-a,3-d,3-e,3-g,3-h,7-c,8-b,8-c,9-a,9-b,10-1a,10-1b,10-2a,10-3a,10-3b,10-4b 11 forward

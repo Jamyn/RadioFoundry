@@ -35,7 +35,17 @@ def make(argv):
     def stack(ps): return F.Picture(ps[0].w, sum(p.h for p in ps), b''.join(p.rgb for p in ps))
     class Cps(C.Cps):
         """a CPS that writes down which windows were opened and how they were closed"""
-        def __init__(s, *a): s.trail = []; super().__init__(*a)
+        def __init__(s, *a): s.trail = []; s.here, s.top = None, None; super().__init__(*a)
+        def start(s): super().start(); s.top = None
+        def node(s, name): s.here = name; super().node(name)
+        @property
+        def moved(s):
+            """whether this list may stand elsewhere than at its first line. Each list keeps its place while others are shown, so once one of them went far each has to go back when its turn comes. top: the lists that did since then; None: nothing went far yet"""
+            return s.top is not None and s.here not in s.top
+        @moved.setter
+        def moved(s, far):
+            if far: s.top = set()
+            elif s.top is not None: s.top.add(s.here)
         def open(s, name, row=1): w = super().open(name, row); s.trail.append([name, row, 'open']); return w
         def ended(s, how):
             if s.trail and s.trail[-1][2] == 'open': s.trail[-1][2] = how
@@ -83,6 +93,17 @@ def make(argv):
                     c.at(w, *f[5]); q = until(c.list, 1.5)
                     if not q: passed.append([label, 'no list opens']); continue
                     time.sleep(0.15); C.press('pgup', times=45); time.sleep(0.2); p, n = s.popup(); s.offer(p, n, label); C.press('enter'); time.sleep(0.3); said += c.said(); entered.append([label, v, c.text_in(w, f)]); continue
+                if (window, label) == ('gpsroam', 'Zone') and isinstance(v, dict) and 'at' in v:      # Home and End only move the text cursor in this list. The first line is clicked, or one of the eight that show, and the arrow keys go on from there
+                    c.at(w, *f[5]); q = until(c.list, 1.5)
+                    if not q: passed.append([label, 'no list opens']); continue
+                    time.sleep(0.15); p, n = s.popup(); s.offer(p, n, label)
+                    if v['at'] >= n and n < 8: C.press('esc'); passed.append([label, f'offers {n} choices']); continue
+                    c.item(q, v['at'] if v['at'] < n else 0, n); now = c.crop(w, f)
+                    for _ in range(v['at'] if v['at'] >= n else 0):
+                        C.press('down'); new = c.settle(w, f, now, 0.6)
+                        if F.alike(new, now): raise C.Stop('a key was lost in the list of zones')
+                        now = new
+                    C.press('tab'); time.sleep(0.15); said += c.said(); entered.append([label, v]); s.chosen.append([window, row, label, v['is'], F.word(c.crop(w, f))]); continue
                 if isinstance(v, dict) or label in OFFERS and f[0] == 'combo':
                     n = s.choices(w, f, label)
                     if isinstance(v, dict): name = v.get('is'); v = [v['at'], n] if 'at' in v else [CALLS[n].index(v['text']), n] if n in CALLS and v['text'] in CALLS[n] else [n, n]
@@ -183,7 +204,7 @@ def make(argv):
             r.update(offered=s.offered, windows=dict(steps=[q for q in s.steps_trail], opened_again=s.look_trail), marked=s.marked)
             if not r['saved_again_same']:                      # was it a window that was looked at, or the opening alone?
                 q = f'{s.tmp}\\alone.rdt'; s.fresh(); s.c.load(f"{s.out}\\samples\\{x['id']}.rdt"); s.c.save(q); r['saved_again_without_windows'] = M.digest(q)['sha256'] == r['sha256']
-            words = [n for q in s.chosen for n in [q[3]]] + (M.FIXED + [v[2 if k in ('RadioIDList', 'ContactTalkGroups') else 1] for d in s.lists for k, vs in d.items() if k in ('Zone', 'ScanList', 'ReceiveGroupCallList', 'RadioIDList', 'ContactTalkGroups', 'FM') for v in vs] + [c[1] for d in s.lists for c in d.get('Channel', [])] if any(q[5] for q in s.seen) else [])
+            words = [n for q in s.chosen for n in [q[3]]] + (M.FIXED + [v[2 if k in ('RadioIDList', 'ContactTalkGroups') else 1] for d in s.lists for k, vs in d.items() if k in ('Zone', 'RoamingZone', 'AutoRepeaterOffsetFrequencys', 'ScanList', 'ReceiveGroupCallList', 'RadioIDList', 'ContactTalkGroups', 'FM') for v in vs] + [c[1] for d in s.lists for c in d.get('Channel', []) if any(q[0] in ('zone', 'scan', 'aprs', 'alarm', 'optional') for q in s.seen)] if any(q[5] for q in s.seen) else [])
             if words and not long: s.learn([t for t in words if t and '\t' not in t and '_' not in t], 20)
             say = lambda k: None if k is None else '' if not k[0] else ' or '.join(sorted(t for t, v in s.words.items() if k in v or k in map(F.clipped, [q for q in v if q[0]]))) or None
             r['read'] = [dict(window=a, tab=b, row=c, field=l, kind=k, text=say(v)) for a, b, c, l, k, v in s.seen]; r['chosen'] = [dict(window=a, row=b, field=l, meant=n, shown=say(v)) for a, b, l, n, v in s.chosen]
