@@ -327,9 +327,16 @@ def sixteen_codes(m):
     """another number in each of M1 to M16: a imports them as the list DTMF Encode, b types them in the window DTMF"""
     r = m.r; code = [''.join(r.choice('0123456789') for _ in range(r.randint(3, 9))) + 'ABCD'[n % 4] + str(n) for n in range(1, 17)]
     return [bring(DTMFEncode=[[str(n), t] for n, t in enumerate(code, 1)]) if m.x == 'a' else put('dtmf', 1, *[(f'M{n}', t) for n, t in enumerate(code, 1)]), then('dtmf'), ONCE_MORE, then('dtmf')]
+def own_channels(m):
+    """channels that are entered in the window, with a name, a type, frequencies and the Optional Signal and nothing else, in a codeplug whose radio IDs and codes of 2Tone, 5Tone and DTMF aren't on line 1. What do Radio ID and the boxes of the codes show, and what is exported? a: the lists are there before the channels, b: they come after them. asked5-3-g is the only sample that had this"""
+    x = m.x; r = m.r; tg = [m.contact(n, 'Group Call') for n in m.apart(3, 30)]; ids = [[str(n), m.number(), m.name(), ''] for n in m.apart(3, 20)]; two = [[str(n), f'{r.randint(400, 900)}.0', f'{r.randint(901, 1900)}.0', m.name(3)] for n in m.apart(3, 14, first=4)]; five = [[str(n), ''.join(r.sample('123456789', 5)), 'ZVEI1', '70', m.name(3)] for n in m.apart(3, 24, first=5)]
+    code = put('dtmf', 1, *[(f'M{n}', f'{r.randint(100, 999)}D{n}') for n in m.apart(3, 15, first=2)]); decode = rows('2tone-decode', *[(n, dict(first=f'{r.randint(400, 900)}.0', second=f'{r.randint(901, 1900)}.0', response=[1, 3], name=m.name(3))) for n in m.apart(3, 15, first=2)]); lists = [bring(ContactTalkGroups=tg, RadioIDList=ids, **{'2ToneEncode': two, '5ToneEncode': five}), code, decode]
+    kinds = [(ANALOG, 'Off'), (ANALOG, 'DTMF'), (ANALOG, '2Tone'), (ANALOG, '5Tone'), (DIGITAL, None), (MIXED_A, None), (MIXED_D, None)]; r.shuffle(kinds); where = m.apart(len(kinds), 38)
+    ch = [put('channel', n, ('Channel Name', m.name()), ('Channel Type', k), ('Receive Frequency', m.mhz()), ('Transmit Frequency', m.mhz()), *([('Optional Signal', s)] if s else [])) for n, (k, s) in zip(where, kinds)]; looks = [then('channel', n) for n in where]
+    return [*(lists + ch if x == 'a' else ch + lists), *looks, ONCE_MORE, *looks[::-1]]
 GROUPS = {'1': (empty_lines, 'a1 a2 a3 b1 b2 c1 c2-1 c2-2 d1 d2-1 d2-2 e1-1 e1-2 e2'), '4': (lost_contacts, 'a b c d e f'), '5': (chosen_members, 'a b c d'), '11': (rules, '1a 1b 2a 2b 2d 3a 3b 4a 4b 6a 6b'), 'gap': (gaps, 'a b c'),
-    '2': (other_type, 'a b c d e f g h'), '3': (vfo, 'a b c d e f g h i'), '7': (combinations, 'a b c'), '8': (call_alerts, 'a b c'), '9': (all_calls, 'a b c d'), '10': (single, '1a 1b 2a 2b 3a 3b 4a 4b'), 'vfo': (vfo_reverse, ''), 'dtmf': (sixteen_codes, '')}
-ORDER = [f'{g}-{x}' for g, (_, xs) in GROUPS.items() for x in xs.split()] + ['1-f1', '1-f2', '11-7a', '11-7b', 'vfo-a', 'vfo-b', 'dtmf-a', 'dtmf-b']      # new samples go behind the others, so that these keep their words
+    '2': (other_type, 'a b c d e f g h'), '3': (vfo, 'a b c d e f g h i'), '7': (combinations, 'a b c'), '8': (call_alerts, 'a b c'), '9': (all_calls, 'a b c d'), '10': (single, '1a 1b 2a 2b 3a 3b 4a 4b'), 'vfo': (vfo_reverse, ''), 'dtmf': (sixteen_codes, ''), 'own': (own_channels, '')}
+ORDER = [f'{g}-{x}' for g, (_, xs) in GROUPS.items() for x in xs.split()] + ['1-f1', '1-f2', '11-7a', '11-7b', 'vfo-a', 'vfo-b', 'dtmf-a', 'dtmf-b', 'own-a', 'own-b']      # new samples go behind the others, so that these keep their words
 def samples(only=None):
     """all of them, or those of some groups or with some names"""
     return [S.sample('asked5', k, 'new', *GROUPS[k.split('-')[0]][0](Made(f'asked5-{k}'))) for k in ORDER if only is None or k.split('-')[0] in only or k in only or f'asked5-{k}' in only]

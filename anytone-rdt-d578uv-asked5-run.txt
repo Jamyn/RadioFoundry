@@ -1,3 +1,3 @@
 # asked5: numbers or names, how many jobs, and forward or backward if only one runner is asked for. At most 11 machines at once
-# four more: VFO A and VFO B with Reverse, and another DTMF code in each of M1 to M16
-vfo-a,vfo-b,dtmf-a,dtmf-b 1
+# two more: channels entered by hand where no radio ID and no code is on line 1
+own-a,own-b 1
