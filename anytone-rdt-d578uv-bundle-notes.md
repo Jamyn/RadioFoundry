@@ -559,6 +559,22 @@ The lists Radio ID, 2Tone, 5Tone, the DTMF codes and 2Tone decode have nothing o
 - So the window doesn't tell the two apart, and the export does. Channel 1, Channel 2, VFO A and VFO B, which `new` has already, are as in b in both samples.
 - The seven channels of a say the same as the two in `asked5-3-g`.
 
+## A pilot: does looking change the file?
+
+`anytone-rdt-d578uv-saves.py`, run 53104506352, main build on two runners. Its files don't count and weren't kept. Four codeplugs were saved, opened after a new start and saved several times, with windows and an export in between; only the SHA-256 was compared. Both runners gave the same hashes throughout.
+
+| Codeplug | Opened and saved again | Export, windows, further saves in the same session |
+|---|---|---|
+| AM Air, six channels imported, lines 1 and 3 deleted | another file, every time the same one | no change |
+| AM Air, three channels imported on the lines 2, 5 and 9 | the same file; the import closes such gaps | no change |
+| all 16 DTMF codes imported | the same file | **another file after the window DTMF, also with Cancel**; no change after that one |
+| DTMF codes 2, 5 and 9 imported | the same file | the same |
+
+- The other windows were four tabs of Optional Setting, Alarm Setting, APRS, Talk Alias Settings, 2Tone, 5Tone, Hot Key, GPS Roaming, a channel and VFO A. None of them changed a file.
+- DTMF: OK gives the same file as Cancel, and that one stays the same when it is opened, looked at and saved. Window and export show the same codes before and after. Codes that were typed don't have this: `asked5-dtmf-b` stays the same file.
+- AM Air with a gap: the file that was saved again changes once more when it is opened in its turn, and one more name is gone then: line 4 showed the name of line 6 after the first opening and none after the second. So what a sample shows is only seen by opening the sample itself.
+- In the export the name of a line that has none can look otherwise from one export to the next.
+
 ## Known exceptions
 
 For these the CPS changes, drops, hides or exports something else than what was entered. The expected value is always the one that comes back; this list says where the export can't be the judge, or where export and window differ.
