@@ -190,3 +190,17 @@ test("the page's examples fit a RadioFoundry tone without a change", () => {
 		assert.deepEqual(parts, [list], name);
 	}
 });
+
+test("clicks and bumps in the room around a beep are not steps, but a quiet long note and a quiet rest of a chord are", () => {
+	// measured with a phone beside a radio: the two tones, and what the room added
+	const room = "#t=167-24a360-38x10.0x120.800x150.0x100.600-4x200.0x110.183-29a369-38a1298-47x10.0x40.176-26a437-43x20.0x50.157-28a1236-46x20.0x310.194-24a387-42x10.193-28a365-39a545-46a680-47a1270-44x10.0x980.176-28a243-38a310-41a389-45a474-47x30";
+	const steps = [{ ms: 300, notes: [] }, ...engine.fromLink(room).steps, { ms: 300, notes: [] }];
+	const got = engine.analyze(Float32Array.from(engine.synth(steps, SR), (v) => v + .0005 * rnd()), SR);
+	assert.deepEqual(short(got.steps), [[150, 800], [100], [200, 600]]);
+	assert.ok(got.left >= 3);
+	check([[150, [800, 0]], [100], [150, [500, -24]]], { hum: 0, noise: .001 });
+	check([[20, [800, 0]], [100], [20, [500, -12]], [50], [20, [900, -15]]], { hum: 0, noise: .001 });
+	// the setting for quiet notes holds for whole steps too
+	const quiet = clip([[150, [800, 0]], [100], [150, [500, -24]]], { hum: 0, noise: .001 });
+	assert.deepEqual(short(read(quiet, { rel: -10 })), [[150, 800]]);
+});

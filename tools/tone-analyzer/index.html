@@ -492,8 +492,13 @@ const ToneEngine = (() => {
 		// a very short sound right against one 12 dB louder is that one's ringing
 		segs = segs.filter((s, i, all) => s.b - s.a >= .03 * sr || !(by(s, all[i - 1]) || by(s, all[i + 1])));
 		const loud = Math.max(1e-9, ...segs.map(top)), steps = [];
-		// what is left 30 dB under the loudest note is ringing or a compression leftover, not a step
-		segs = segs.filter((s) => top(s) > loud * 10 ** (-30 / 20));
+		// A quiet step that is long can be part of a chime, but one under 40 ms is a click or a bump in the room. What is
+		// 10 dB quieter still is ringing or a compression leftover.
+		segs = segs.filter((s) => {
+			const db = 20 * Math.log10(top(s) / loud), faint = db <= o.rel - 10, bump = !faint && db < o.rel && s.b - s.a < .036 * sr;
+			if (bump) left++;
+			return !faint && !bump;
+		});
 		segs.forEach((s, i) => {
 			const prev = segs[i - 1], gap = prev ? (s.a - prev.b) / sr * 1000 : 0;
 			if (gap >= 4) steps.push({ t0: prev.b / sr, t1: s.a / sr, ms: gap, notes: [] });
@@ -773,7 +778,7 @@ function run(part, first) {
 		steps = r.steps.map((s) => ({ ...s, ms: Math.max(grid, Math.round(s.ms / grid) * grid) }));
 		const n = steps.filter((s) => s.notes.length).length, ms = steps.reduce((t, s) => t + s.ms, 0);
 		const found = n ? `Found ${count(n, "tone")}, ${ms < 1000 ? ms + " ms" : +(ms / 1000).toFixed(1) + " seconds"}.` : "No steady tones were found. Record again closer to the radio, or change the settings under “Wrong or missing tones?”.";
-		if (r.left && n) notes.push(r.left === 1 ? "One sound was left out because it isn't a steady tone." : `${r.left} sounds were left out because they aren't steady tones.`);
+		if (r.left && n) notes.push(r.left === 1 ? "One sound was left out because it is too quiet or isn't a steady tone." : `${r.left} sounds were left out because they are too quiet or aren't steady tones.`);
 		if (slice().some((v) => Math.abs(v) > .97)) notes.push("The recording is very loud and may be clipped, so the levels of the notes can be off.");
 		if (first && audio.length / SR > LONGEST + .5) notes.push(`Only the first ${LONGEST} seconds were used. Drag across the original picture to choose another part.`);
 		$("status").textContent = found; if (!first) out.textContent = found;
