@@ -10,7 +10,7 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import bundle as 
 P,REPO=B.P,B.REPO; H=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
 def main(old,key,samples,task,out,commit,kinds,*more):
     old,out=pathlib.Path(old).resolve(),pathlib.Path(out).resolve(); sums={l[66:]:l[:64] for l in (old/'SHA256SUMS').read_text().splitlines()}; out.mkdir(mode=0o700)
-    opened={n:h for n,h in sums.items() if re.match(r'(second|third)-set/|'+P+r'-hashes-(second|third)-set-',n)}
+    opened={n:h for n,h in sums.items() if re.match(r'(second|third)-set(-check)?/|'+P+r'-hashes-(second|third)-set-',n)}
     def text(n):
         r=subprocess.run(['git','-C',REPO,'show',f'{commit}:{P}-{n}'],capture_output=True); return r.stdout if not r.returncode else (REPO/f'{P}-{n}').read_bytes()
     def put(src,name):
