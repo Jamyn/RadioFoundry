@@ -30,37 +30,35 @@
       "parts": {
         "add15.00": "b3e3a3200c6ac0fc74a96743a62dec7e2da8e3c6efe6b3283e92144291a2542d"
       }
+    },
+    "chk4": {
+      "list": "e48755cf550c89f27dbc13e9c5b01b7a472e90a4b0a61d132ed425a33df563aa",
+      "parts": {
+        "chk4.00": "01536ff38daced77fe9ea1011495afa0210fdf560284c45499ad48a4d73cf5dc"
+      }
     }
   },
   "runs": [
     {
-      "name": "selftest-candidate-4",
+      "name": "check-candidate-4",
       "packages": [
         "base11",
         "add12",
         "add13",
         "add14",
-        "add15"
+        "add15",
+        "chk4"
       ],
       "command": [
-        "anytone-rdt-d578uv-selftest.py",
+        "anytone-rdt-d578uv-check-test.py",
         "/bundle",
-        "/scripts/anytone-rdt-d578uv-layout.json"
-      ]
-    },
-    {
-      "name": "controls-candidate-4",
-      "packages": [
-        "base11",
-        "add12",
-        "add13",
-        "add14",
-        "add15"
-      ],
-      "command": [
-        "anytone-rdt-d578uv-controls.py",
-        "/bundle",
-        "/scripts/anytone-rdt-d578uv-layout.json"
+        "/input/untouched.json",
+        "/scripts/anytone-rdt-d578uv-readings-open.tsv",
+        "/scripts/anytone-rdt-d578uv-readings-first-set.tsv",
+        "/work/test",
+        "/work/check-test.txt",
+        "--lanes",
+        "3"
       ]
     }
   ]
