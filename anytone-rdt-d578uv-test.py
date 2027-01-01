@@ -234,7 +234,7 @@ class Samples(unittest.TestCase):
         for d, _, fs in os.walk(Q.HERE + '/anytone-rdt-d578uv-signed-tables'):
             for f in fs:
                 for r in Q.rows(f'{d}/{f}') if 'looks' not in f else []: signed.setdefault((f, r['sample']), set()).update((r['sha256'], r.get('other_sha256')))
-        for name, want in (('open-main', {x['id'] for x in s.open} | more), ('held-back-main', {x['id'] for x in s.held} | {'baseline-new'}), ('open-second', None), ('open-control', None), ('open-main_second', None), ('open-main_control', None), ('held-back-second', None), ('held-back-control', None), ('held-back-2-main', {x['id'] for x in s.fresh} | {'baseline-new'}), ('held-back-2-second', None), ('held-back-2-control', None), ('long-main', {x['id'] for x in s.S.samples('long')} | {'baseline-new'}), ('long-second', {'long-070013', 'long-070013-edited', 'baseline-new'}), ('long-control', {'long-070013', 'long-070013-edited', 'baseline-new'}), ('wanted3-main', {x['id'] for x in s.S.samples('wanted3')} | {'baseline-new'}), ('rehearsal3-main', {x['id'] for x in s.S.samples('rehearsal3')} | {'baseline-new'}), ('zonebox-main', {'zonebox-1', 'zonebox-2', 'baseline-new'}), ('held-back-3-main', {x['id'] for x in s.S.samples('held3')} | {'baseline-new'}), ('held-back-3-second', s.others()), ('held-back-3-control', s.others()), ('tick-main', None), ('tick-second', None), ('tick-control', None)):
+        for name, want in (('open-main', {x['id'] for x in s.open} | more), ('held-back-main', {x['id'] for x in s.held} | {'baseline-new'}), ('open-second', None), ('open-control', None), ('open-main_second', None), ('open-main_control', None), ('held-back-second', None), ('held-back-control', None), ('held-back-2-main', {x['id'] for x in s.fresh} | {'baseline-new'}), ('held-back-2-second', None), ('held-back-2-control', None), ('long-main', {x['id'] for x in s.S.samples('long')} | {'baseline-new'}), ('long-second', {'long-070013', 'long-070013-edited', 'baseline-new'}), ('long-control', {'long-070013', 'long-070013-edited', 'baseline-new'}), ('wanted3-main', {x['id'] for x in s.S.samples('wanted3')} | {'baseline-new'}), ('rehearsal3-main', {x['id'] for x in s.S.samples('rehearsal3')} | {'baseline-new'}), ('zonebox-main', {'zonebox-1', 'zonebox-2', 'baseline-new'}), *((f'late-{b}', {'late-edited-02', 'baseline-new'}) for b in ('main', 'second', 'control')), ('asked4-main', {x['id'] for x in importlib.import_module('anytone-rdt-d578uv-asked4').samples()} | {'baseline-new'}), ('asked5-main', {x['id'] for x in importlib.import_module('anytone-rdt-d578uv-asked5').samples()} | {'baseline-new'}), ('held-back-3-main', {x['id'] for x in s.S.samples('held3')} | {'baseline-new'}), ('held-back-3-second', s.others()), ('held-back-3-control', s.others()), ('tick-main', None), ('tick-second', None), ('tick-control', None)):
             f = f'anytone-rdt-d578uv-hashes-{name}.tsv'; rs = Q.rows(f'{Q.HERE}/{f}'); s.assertEqual({r['result'] for r in rs}, {'same'}); s.assertEqual(len(rs), len({r['sample'] for r in rs})); s.assertTrue(want is None or {r['sample'] for r in rs} == want, name)
             for r in rs: s.assertIn(r['sha256'], signed[f, r['sample']])
     def test_wanted_apart(s):
@@ -594,6 +594,202 @@ class Samples(unittest.TestCase):
             C.press = press; sys.argv, P.samples = old; M.__dict__.update(keep); M.__dict__.pop('open', None)
             for k, v in dict(picture, text=text).items(): setattr(M.W, k, v) if v else delattr(M.W, k)
         s.assertEqual(done, ['clean path', 'new', 'import', 'save', 'fresh', 'load', 'open optional', 'picture', 'tab Work Mode', 'picture', 'shut', 'save', 'export']); s.assertIs(M.Maker, keep['Maker'])
+    def test_asked4(s):
+        """the samples of the fourth list: what each needs is so, played through again from their steps; no text or number is in two of them; and what the request asks for is shared out"""
+        import re, tempfile
+        A = importlib.import_module('anytone-rdt-d578uv-asked4'); R = importlib.import_module('anytone-rdt-d578uv-asked4-make'); P = s.S; xs = {x['id'][7:]: x for x in A.samples()}; s.assertEqual([len(A.GROUPS[g][1].split()) for g in A.GROUPS], [4, 11, 10, 4, 8, 10, 15, 4, 8, 6, 4, 5, 2, 12, 6]); s.assertEqual(list(xs.values()), A.samples()); seen = {}
+        for k, x in xs.items():
+            words = set()
+            for st in x['steps']:
+                s.assertIn(st[0], ('import', 'set', 'rows', 'item', 'keys', 'reopen', 'then', 'back', 'friend', 'look'))
+                if st[0] == 'import':
+                    with tempfile.TemporaryDirectory() as d: P.G.write(d, st[1])
+                    for n, v in st[1].items(): words |= {t for r in v for c in r for t in str(c).split('|') if n not in ('GPSRoaming', 'APRS') and re.search(r'[A-Z]{6}|^\d{7,8}$', t) and t not in ('GROUP CALL',)}
+            kinds = [st[0] for st in x['steps']]; s.assertEqual(kinds[kinds.index('then'):], ['then'] * kinds.count('then'), k); s.assertTrue(kinds.count('reopen') < 2)
+            for w in words: s.assertFalse(w in seen, (w, k, seen.get(w))); seen[w] = k
+        def play(k, node, name=1):
+            """the records on their lines, before and after the edits, and the lines on which Move Down was pressed with what was on it and below it"""
+            i = importlib.import_module('anytone-rdt-d578uv-asked4'); lists = {i.CHANNEL: 'Channel', i.CONTACT: 'ContactTalkGroups'}; at = {int(r[0]): r[name] for st in xs[k]['steps'] if st[0] == 'import' for r in st[1].get(lists[node], [])}; first = dict(at); held = None; downs = []
+            for st in xs[k]['steps']:
+                if st[0] not in ('item', 'keys') or st[1] != node: continue
+                n = st[2]
+                if st[-1] == 'Copy' or st[-1] == 'x': held = at[n]; at.pop(n) if st[-1] == 'x' else None
+                elif st[-1] == 'Insert(Paste)': at = {m + (m >= n): v for m, v in at.items()}; at[n] = '+'
+                elif st[-1] == 'v': s.assertNotIn(n, at); at[n] = held
+                elif st[-1] == 'delete': at.pop(n)
+                else: a, b = (n, n + 1) if st[-1] == 'Move Down' else (n - 1, n); u, v = at.pop(a, None), at.pop(b, None); at.update({m: t for m, t in ((a, v), (b, u)) if t}); downs.append((st[-1], u, v))
+            return first, at, downs
+        chosen = lambda k, window: [st for st in xs[k]['steps'] if st[0] == 'set' and st[1] == window]; key = lambda k: {n: c for st in xs[k]['steps'] if st[0] == 'rows' and st[1] == 'keys' for n, c in st[2]}; line = lambda at, t: next((n for n, v in at.items() if v == t), None)
+        for k in ('a2-a', 'a2-b-1', 'a2-b-2', 'a2-c', 'a2-d', 'a2-e', 'a2-f', 'a2-g-1', 'a2-g-2', 'a2-h', 'a2-i'):
+            q = key(k); a, b, _ = play(k, A.CONTACT, 2); s.assertIn(1, q); types = [c['digi'].get('is') or c['digi']['type'] for c in q.values() if 'digi' in c]; s.assertEqual(set(types), {'Off', 'Group Call', 'Person Call', 'All Call', 'Call Tip', 'Hot Text', 'State Information'}, k); s.assertTrue(8 <= len(types) and len(a) == 30)
+            kind = {r[2]: r[3] for st in xs[k]['steps'] if st[0] == 'import' for r in st[1].get('ContactTalkGroups', [])}; names = sorted(kind); s.assertEqual(sorted(kind.values()).count('All Call'), 1)
+            for c in q.values():
+                if c.get('object', {}).get('is', 'Off') != 'Off' and 'digi' in c:
+                    s.assertEqual(names[c['object']['contact'] - 1], c['object']['is']); s.assertTrue(c['digi']['is'] not in A.OF or A.OF[c['digi']['is']] == kind[c['object']['is']])
+            one = q[1].get('object', {}).get('is') if isinstance(q[1].get('object'), dict) else None; lost = [c['digi']['is'] for c in q.values() if 'digi' in c and c['object']['is'] in a.values() and line(a, c['object']['is']) not in b]
+            if k == 'a2-a': s.assertEqual(line(a, one), line(b, one))
+            if k[:4] == 'a2-b': s.assertTrue(all(lost.count(t) >= 2 for t in A.OF) and line(a, one) not in b)
+            if k == 'a2-c': s.assertTrue(line(b, one) == line(a, one) + 1 and b.get(line(a, one)) not in (None, one))
+            if k == 'a2-g-1' or k == 'a2-g-2': gone = [c['digi']['is'] for c in q.values() if 'digi' in c and c['object']['is'] not in b.values()]; s.assertTrue(one not in b.values() and set(A.OF) <= set(gone))
+            if k == 'a2-f': far = [c['object']['is'] for c in q.values() if (line(b, c['object']['is']) or 0) > 45]; s.assertTrue(len(far) == 4 and sum(line(a, n) in b for n in far) == 1)
+            if k == 'a2-h': s.assertEqual(a, b)
+        for k in [k for k in xs if k[:3] in ('a2-', 'a8-') and key(k)]:                      # Off is the first choice for Content, then come the texts in the order of their lines
+            lists = {n: v for st in xs[k]['steps'] if st[0] == 'import' for n, v in st[1].items()}; on = {}
+            for c in key(k).values():
+                if 'content' in c: d = {'Hot Text': 'PrefabricatedSMS', 'State Information': 'HotKey_State'}[c['digi']['is']]; e = sorted(lists[d], key=lambda q: int(q[0]))[c['content']['at'] - 1]; s.assertEqual(e[1], c['content']['is']); s.assertGreater(c['content']['at'], 0); on.setdefault(d, set()).add(int(e[0]))
+            if k in ('a8-a', 'a8-b'):
+                s.assertEqual([len(on['PrefabricatedSMS']), len(on['HotKey_State'])], [4, 4]); gone = [st[2] for st in xs[k]['steps'] if st[0] == 'keys' and st[1] == 'Prefabricated SMS' and st[-1] in ('delete', 'x')]; s.assertTrue(len(gone) == 3 and set(gone) <= on['PrefabricatedSMS'])
+                bare = [n for st in xs[k]['steps'] if st[0] == 'rows' and st[1] == 'state' for n, c in st[2] if c == {'text': ''}]; s.assertTrue(len(bare) == (2 if k == 'a8-b' else 0) and set(bare) <= on['HotKey_State'])
+        for k in [k for k in xs if k.startswith('a3-')]:
+            a, b, downs = play(k, A.CHANNEL); z = {int(r[0]): r[2].split('|') for r in xs[k]['steps'][0][1]['Zone'] if r[2]}; A_, B_ = ([dict(map(lambda v: (v[0], v[1]), st[4]))[l]['is'] for st in chosen(k, 'zone') if len(st[4]) == 2] for l in ('A Channel', 'B Channel')); s.assertTrue(len(z) == 6 and all(5 <= len(m) <= 20 for m in z.values()) and len(a) == 40 and len(A_) == 4 and len(set(A_ + B_)) == 8)
+            for st in chosen(k, 'zone'):
+                for l, v in st[4]: s.assertTrue(l == 'Zone Name' or z[st[3]][v['at']] == v['is'])
+            s.assertEqual(sum(min(m, key=lambda n: line(a, n)) != m[0] for m in z.values()), 2, k)
+            if k[:4] in ('a3-b', 'a3-c'): up = [v for _, u, v in downs if u is None]; s.assertEqual(up, A_[:1] if k[3] == 'b' else B_[:3])
+            if k[:4] == 'a3-c': own = [z[st[3]] for st in chosen(k, 'zone')]; at = [sorted(line(a, n) for n in m) for m in own]; s.assertTrue(line(a, B_[0]) == at[0][0] and line(a, B_[1]) == at[1][-1] and at[2][0] < line(a, B_[2]) < at[2][-1])
+            if k == 'a3-f': s.assertEqual(set(a.values()) - set(b.values()), {A_[0], B_[1], A_[2], B_[2]})
+        for k in ('a4-a', 'a4-b', 'a4-c', 'a4-d'):
+            a, b, downs = play(k, A.CHANNEL); P1, P2 = ([st[4][i][1]['is'] for st in chosen(k, 'scan')] for i in (1, 2)); gone = set(a.values()) - set(b.values()); s.assertEqual(len(P1), 5); s.assertTrue(k not in ('a4-a', 'a4-b') or gone == {P1[0], P1[1], P2[2], P2[3]}); s.assertTrue(k != 'a4-b' or {1, max(a)} <= {line(a, n) for n in gone}); s.assertTrue(k != 'a4-c' or downs == [('Move Down', None, P1[0])])
+        for k in 'abcdefgh':
+            rows = dict(zip('abcdefgh', ['ReceiveGroupCallList'] * 2 + ['Zone'] * 2 + ['ScanList'] * 2 + ['RoamingZone'] * 2))[k]; d = xs[f'a9-{k}']['steps'][0][1]; s.assertEqual(sorted(len([m for m in r[2].split('|') if m]) for r in d[rows]), [0, 1, 1, 1, 2]); s.assertEqual(sum(st[0] == 'then' for st in xs[f'a9-{k}']['steps']), 5)
+        many = R.jobs('a1,a2,a3,a7 6\n# x\na4-c,a12 1 forward\n'); s.assertEqual(len(many), 13); s.assertEqual(len({j['name'] for j in many}), 13); s.assertEqual(many[0]['ids'].count(','), 39); s.assertIn('-again-', many[-1]['name']); s.assertRaises(ValueError, R.jobs, 'a1,a99 2'); s.assertRaises(ValueError, R.jobs, 'a1 2 back'); import pathlib; s.assertTrue(R.jobs(pathlib.Path(R.HERE, 'anytone-rdt-d578uv-asked4-run.txt').read_text(encoding='utf-8')))
+    def test_asked5(s):
+        """the samples of the fifth list, played through again from their steps: the line that a box has chosen is empty afterwards, or has another record, at the place that is asked for; and no text or number is in two samples, nor in one of the fourth list"""
+        import re, tempfile
+        A = importlib.import_module('anytone-rdt-d578uv-asked5'); Q = importlib.import_module('anytone-rdt-d578uv-asked4-make'); four = importlib.import_module('anytone-rdt-d578uv-asked4'); P = s.S; xs = {x['id'][7:]: x for x in A.samples()}; s.assertEqual(list(xs.values()), A.samples()); s.assertEqual(list(xs), A.ORDER); s.assertLessEqual(len(A.ORDER), 100); seen = {}
+        C = importlib.import_module('anytone-rdt-d578uv-choices').CHOICES; picked = [(k, st[1], l, v) for k, x in xs.items() for st in x['steps'] if st[0] == 'set' for l, v in st[4] if isinstance(v, str) and l in C.get(st[1], {})]; s.assertGreater(len(picked), 300)
+        for k, w, l, v in picked: s.assertIn(v, C[w][l], (k, w, l))      # a text that the list of the window doesn't have stops the sample on the runner
+        long = lambda st: {t for v in st[1].items() if v[0] not in ('GPSRoaming', 'APRS') for r in v[1] for c in r for t in str(c).split('|') if re.search(r'[A-Z]{6}|^\d{7,8}$', t)}
+        for x in [*four.samples(), *xs.values()]:
+            words = {t for st in x['steps'] if st[0] == 'import' for t in long(st)}
+            for w in words: s.assertFalse(w in seen, (w, x['id'], seen.get(w))); seen[w] = x['id']
+        node = {v: k for k, v in A.NODES.items()}
+        def play(k):
+            """{list: {line: name}} before and after everything that comes after the file was opened again"""
+            now, first, held, line = {}, None, {}, None
+            for st in xs[k]['steps']:
+                if st[0] == 'import': now.update({n: {int(r[0]): r[A.NAME.get(n, 1)] for r in v} for n, v in st[1].items()})
+                elif st[0] == 'set' and st[1] in ('am', 'contact'): now.setdefault({'am': 'AMAir', 'contact': 'ContactTalkGroups'}[st[1]], {})[st[3]] = dict(map(tuple, st[4]))['Name']
+                elif st[0] == 'reopen': first = {n: dict(v) for n, v in now.items()}
+                elif st[0] == 'lines': rows = [b'"%d","%s"' % (n, t.encode()) for n, t in sorted(now[st[1]].items())] if st[1] != 'DTMFEncode' and st[1] in now else None; now.update({st[1]: {int(r.split(b',')[0].strip(b'"')): r.split(b'"')[3].decode() for r in Q.moved_lines(rows, st[2])}}) if rows is not None else None
+                elif st[0] in ('item', 'keys') and st[1] in node and node[st[1]] in now:
+                    L = now[node[st[1]]]; n, do = st[2], st[-1]
+                    if do in ('Copy', 'c'): held[st[1]] = L[n]
+                    elif do == 'x': held[st[1]] = L.pop(n)
+                    elif do == 'v': L[n] = held[st[1]]
+                    elif do == 'delete': del L[n]
+                    elif do == 'Insert(Paste)': L.update(dict([(m + 1, L.pop(m)) for m in sorted(L, reverse=True) if m >= n])); L[n] = '+'
+                    else: a, b = (n, n + 1) if do == 'Move Down' else (n - 1, n); s.assertTrue(a in L or b in L); u, v = L.pop(a, None), L.pop(b, None); L.update({m: t for m, t in ((a, v), (b, u)) if t})
+            return first, now
+        BOX = {'Scan List': 'ScanList', 'Receive Group List': 'ReceiveGroupCallList', 'Radio ID': 'RadioIDList', 'Contact': 'ContactTalkGroups', 'Roaming Zone': 'RoamingZone', 'FM Work Channel': 'FM', 'AM Work Channel': 'AMAir', 'Auto Repeater(UHF)': 'AutoRepeaterOffsetFrequencys', 'Zone': 'Zone'}; BOX.update({f'{t} {c}': 'Zone' for t in ('Priority Zone', 'Startup Zone') for c in 'AB'}, **{f'MEM Zone({c})': 'Zone' for c in 'AB'}, **{f'Report Channel {i}': 'Channel' for i in range(1, 7)}, **{f'{t} Emergency Channel': 'Channel' for t in ('Analog', 'Digital')})
+        chosen = lambda k: {(BOX[l], v['is']) for st in xs[k]['steps'] if st[0] == 'set' and not (st[1] == 'gpsroam' and st[3] == 2) for l, v in st[4] if l in BOX and isinstance(v, dict)}
+        for k in [k for k in xs if k[:2] == '1-' and k not in ('1-d1', '1-f1', '1-f2')] + ['11-3a', '11-3b', '11-4a', '11-4b']:
+            a, b = play(k); c = chosen(k); part = {'c2-1': 1, 'd2-1': 1, 'e1-1': 1, 'c2-2': 2, 'd2-2': 2, 'e1-2': 2}.get(k[2:]); s.assertGreaterEqual(len(c), 4 if k[2] == 'a' else 2 if k[3] == '4' else 10, k)
+            for kind, name in c:
+                old = next(n for n, t in a[kind].items() if t == name); low, high = min(a[kind]), max(a[kind]); s.assertGreater(low, 1)
+                if part and (part == 1) != (kind == 'Channel'): s.assertEqual(a[kind], b[kind]); continue
+                if k[:4] == '11-3': s.assertTrue(b[kind].get(old, name) != name, (k, kind)); continue
+                s.assertNotIn(old, b[kind], (k, kind)); left = list(b[kind]) or [0]; near = kind == 'Channel'      # of two channels only one can be the first or the last of all
+                s.assertTrue({'a': old < min(left) or near, 'b': min(left) < old < max(left), 'c': old > max(left) or near, 'd': left == [0], 'e': min(left) < old < max(left)}['b' if k[:2] == '11' else k[2]], (k, kind, old, left))
+        for k in ('4-a', '4-b', '4-c', '4-d', '4-e', '4-f'):
+            a, b = play(k); a, b = a['ContactTalkGroups'], b['ContactTalkGroups']; table = next(dict(map(tuple, st[2])) for st in xs[k]['steps'] if st[0] == 'rows' and st[1] == 'keys'); kind = {r[2]: r[3] for r in xs[k]['steps'][0][1]['ContactTalkGroups']}; line = {t: n for n, t in a.items()}; s.assertEqual((len(a), len(table)), (14, 24)); nine = [table[i]['object']['is'] for i in range(1, 10)]; s.assertEqual(len(set(nine)), 9); lost = [i for i in range(1, 10) if line[nine[i - 1]] not in b]
+            s.assertEqual(lost, {'e': [*range(2, 10)], 'f': [2, 3, 5, 6, 8, 9]}.get(k[2], [*range(1, 10)])); s.assertEqual([[table[i]['digi']['is'] for i in range(1, 10)].count(t) for t in A.OF], [3, 3, 3]); s.assertTrue(all(b[line[table[i]['object']['is']]] == table[i]['object']['is'] for i in range(13, 19)))
+            for i, c in table.items(): s.assertEqual(sorted(kind)[c['object']['contact'] - 1], c['object']['is']); s.assertTrue(c['digi']['is'] not in A.OF or kind[c['object']['is']] == A.OF[c['digi']['is']])
+            if k == '4-c': s.assertIn(min(a), [line[t] for t in nine])
+            if k == '4-d': s.assertIn(max(a), [line[t] for t in nine])
+            if k == '4-f': s.assertTrue(all(b[line[nine[i]]] != nine[i] for i in (0, 3, 6)))
+        for k in ('5-a', '5-b', '5-c', '5-d'):
+            a, b = (q['Channel'] for q in play(k)); line = {t: n for n, t in a.items()}; d = xs[k]['steps'][0][1]; own = {w: {int(r[0]): r[2].split('|') for r in d[n]} for w, n in (('zone', 'Zone'), ('scan', 'ScanList'))}; two = {w: [[v for l, v in st[4] if isinstance(v, dict)] + [st[3]] for st in xs[k]['steps'] if st[0] == 'set' and st[1] == w] for w in own}; ins = min(a) + 1
+            for w, off in (('zone', 0), ('scan', 2)):
+                s.assertEqual([[p['is'] == q['is'] for p, q, _ in two[w]], len(own[w])], [[True] * 3 + [False] * 3, 6]); s.assertTrue(all(own[w][n][v['at'] - off] == v['is'] for p, q, n in two[w] for v in (p, q)))
+                for p, q, n in two[w]:
+                    for v in (p, q): n0 = line[v['is']]; s.assertNotIn(n0 + (n0 >= ins), b, (k, v['is']))
+            if k == '5-c': s.assertEqual([two['zone'][i][0]['is'] for i in (0, 3)], [a[min(a)]] * 2)
+            if k == '5-d': s.assertEqual([two['zone'][i][0]['is'] for i in (0, 3)], [a[max(a)]] * 2)
+        for k in ('1-f1', '1-f2'):
+            st = xs[k]['steps']; one, two = [dict(map(tuple, q[4])) for q in st if q[:2] == ['set', 'dtmf']]; c = [f"M{dict(map(tuple, q[4]))['DTMF ID']['is']}" for q in st if q[:2] == ['set', 'channel']]; now = {**one, **two}; s.assertEqual([now[n] == '' for n in c], [True, False, True, False, True]); s.assertEqual(now[c[1]], one[c[3 if k == '1-f2' else 1]]); s.assertTrue({one[c[i]] for i in (0, 2, 4)} <= set(now.values()) and all(0 < int(n[1:]) < 17 for n in now))
+        for k, line in (('vfo-a', 4001), ('vfo-b', 4002)):
+            st = xs[k]['steps']; v = {q[3]: dict(map(tuple, q[4])) for q in st if q[:2] == ['set', 'channel']}; s.assertEqual(({c['Channel Type'] for c in v.values()}, set(v)), ({A.ANALOG, A.MIXED_A}, {4001, 4002})); s.assertTrue(all(c['Reverse'] is True and 'Talk Around(Simplex)' not in c for c in v.values())); s.assertEqual(next(q[3] for q in st if q[0] == 'then'), line)
+        code = [[c[1] for c in xs['dtmf-a']['steps'][0][1]['DTMFEncode']], [c[1] for c in xs['dtmf-b']['steps'][0][4]]]; s.assertEqual((len(set(code[0] + code[1])), [len(c) for c in code]), (32, [16, 16])); s.assertLessEqual(max(map(len, code[0] + code[1])), 14)
+        for k in ('own-a', 'own-b'): st = xs[k]['steps']; d = next(q[1] for q in st if q[0] == 'import'); M_ = next(q[4] for q in st if q[:2] == ['set', 'dtmf']); s.assertTrue(all(min(int(c[0]) for c in d[n]) > 1 for n in ('RadioIDList', '2ToneEncode', '5ToneEncode')) and 'M1' not in dict(map(tuple, M_))); s.assertFalse(any(w in dict(map(tuple, q[4])) for q in st if q[:2] == ['set', 'channel'] for w in ('Radio ID', 'DTMF ID', '2Tone ID', '5Tone ID')))
+        numbers = [{c[10] for c in xs[k]['steps'][0][1]['GPSRoaming'][:6]} for k in ('unit-a', 'unit-b')]; feet = {c[10] for x in four.samples() if x['id'] in ('asked4-a14-a', 'asked4-a14-b') for c in x['steps'][0][1]['GPSRoaming'][:6]}; metres = {c[10] for k in ('10-4a', '10-4b') for c in xs[k]['steps'][0][1]['GPSRoaming']}
+        for v in numbers: s.assertEqual([len({str(c) for c in v} & {str(c) for c in w}) for w in (feet, metres)], [3, 3])
+        for k, n in (('11-7a', 5), ('11-7b', 4)): st = xs[k]['steps']; z = [int(r[0]) for r in st[0][1]['Zone']]; s.assertTrue(len(z) == n and min(z) > 1); s.assertEqual([q for q in st[1:] if q[0] not in ('then', 'once-more')], [] if n == 5 else [['set', 'optional', 'Power-on', 1, [['Default Startup Channel', 'On']]]]); s.assertEqual(next(q[2] for q in st if q[0] == 'then'), 'Power-on')
+        for k in ('11-1a', '11-1b'): a, b = play(k); s.assertTrue(len(a['ContactTalkGroups']) == 2 and not set(a['ContactTalkGroups']) & set(b['ContactTalkGroups']))
+        for k in ('gap-a', 'gap-b'): a, b = play(k); a, b = a['ContactTalkGroups'], b['ContactTalkGroups']; block = sorted(a)[:14]; s.assertEqual(block, list(range(block[0], block[0] + 14))); s.assertTrue(k == 'gap-b' or b[block[0]] == '+' and all(b[n + 1] == a[n] for n in a)); s.assertTrue(k == 'gap-a' or sum(a.get(n) != b.get(n) for n in a) == 4)
+        a, b = (q['Channel'] for q in play('gap-c')); kind = {r[1]: r[4] for r in xs['gap-c']['steps'][0][1]['Channel']}; line = {t: n for n, t in a.items()}; c = [v['is'] for st in xs['gap-c']['steps'] if st[0] == 'set' for l, v in st[4] if isinstance(v, dict) and l in ('Priority Channel 1', 'Analog Emergency Channel', 'Digital Emergency Channel')]; s.assertTrue(len(c) == 6 and all(b[line[t]] != t and kind[b[line[t]]] == kind[t] for t in c))
+        for k in 'abcdefgh':
+            st = xs[f'2-{k}']['steps']; kind = {r[1]: r[4] for r in st[0][1]['Channel']}; line = {r[1]: int(r[0]) for r in st[0][1]['Channel']}; name = {n: t for t, n in line.items()}; after = dict(kind); after.update({name[q[3]]: q[4][0][1] for q in st if q[0] == 'set' and q[1] == 'channel'}); picks = [[v['is'] for l, v in q[4] if isinstance(v, dict)] for q in st if q[0] == 'set' and q[1] in ('aprs', 'alarm')]; D, N = picks[0] + picks[1][1:], picks[1][:1]; s.assertEqual((len(D), {kind[t] for t in D}, {kind[t] for t in N}), (9, {A.DIGITAL}, {A.ANALOG})); left = sorted(line[t] for t in after if after[t] == A.DIGITAL and kind[t] == A.DIGITAL)
+            s.assertTrue(k in 'gh' or all(after[t] != kind[t] for t in D + N)); s.assertTrue(all({'a': n < left[0], 'b': n < left[0], 'c': left[0] < n < left[-1], 'd': left[0] < n < left[-1], 'e': n > left[-1], 'f': n > left[-1]}[k] for n in map(line.get, D)) if k not in 'gh' else len(set(after.values())) == 1)
+        for k in 'abc':
+            H = P.G.HEAD['Channel']; ch = {int(r[0]): dict(zip(H, r)) for r in xs[f'7-{k}']['steps'][0][1]['Channel']}; f = lambda *c: {tuple(ch[n][q] for q in c) for n in ch}; s.assertEqual((len(ch), len(f('Channel Type', 'DMR MODE', 'Simplex', 'Reverse', 'Talk Around(Simplex)')), len(f('DMR MODE', 'Simplex', 'Color Code'))), (200, 128, 128)); s.assertEqual(sum(c['Receive Frequency'] == c['Transmit Frequency'] for c in ch.values()), 100); seen_ = [st[3] for st in xs[f'7-{k}']['steps'] if st[0] == 'then']
+            s.assertTrue(k == 'c' or len({tuple(ch[n][q] for q in ('Channel Type', 'DMR MODE', 'Simplex', 'Reverse')) for n in seen_}) == 64 and {str(c) for c in (0, 2, 4, 5, 7, 8, 10, 12, 15)} <= {ch[n]['Color Code'] for n in seen_ if (ch[n]['DMR MODE'], ch[n]['Simplex']) == ('0', 'Off')})
+        s.assertEqual({(r[3], r[4]) for r in xs['8-a']['steps'][0][1]['ContactTalkGroups']}, {(a, b) for a in ('Private Call', 'Group Call', 'All Call') for b in ('None', 'Ring', 'Online Alert')})
+        for x in ('4a', '4b'): v = [int(r[10]) for r in xs[f'10-{x}']['steps'][0][1]['GPSRoaming']]; s.assertTrue(len(set(v)) == 32 and 1 <= min(v) and max(v) <= 30000)
+        s.assertEqual(Q.moved_lines([b'"3","A"', b'"5","B,5"', b'7,C'], [[3, [4, 5]], [7, []]]), [b'"4","A"', b'"5","A"']); s.assertRaises(ValueError, Q.moved_lines, [b'"3","A"'], [[4, [5]]])
+        for x in xs.values():
+            for st in x['steps']:
+                s.assertIn(st[0], ('import', 'set', 'rows', 'item', 'keys', 'reopen', 'then', 'lines', 'once-more', 'friend'))
+                if st[0] == 'import':
+                    with tempfile.TemporaryDirectory() as d: P.G.write(d, st[1])
+                if st[0] == 'rows': s.assertEqual([n for n, _ in st[2]], sorted(n for n, _ in st[2])); s.assertLessEqual(max(n for n, _ in st[2]), s.M.GRIDS[st[1]]['lines'])
+        old = Q.A, Q.NAME
+        try: Q.A, Q.NAME = A, 'asked5'; many = Q.jobs('1,4 5\n5-a,gap-c 1 forward\n'); s.assertEqual(len(many), 11); s.assertEqual((many[0]['ids'].count(','), many[-1]['ids']), (21, 'asked5-5-a,asked5-gap-c')); s.assertTrue(many[-1]['name'].startswith('asked5-main-again-')); s.assertRaises(ValueError, Q.jobs, '1-a9 1'); import pathlib; s.assertTrue(Q.jobs(pathlib.Path(Q.HERE, 'anytone-rdt-d578uv-asked5-run.txt').read_text(encoding='utf-8')))
+        finally: Q.A, Q.NAME = old
+    def test_asked4_looks(s):
+        """a finished sample of the fourth list is opened, then its windows come up in their order, each is photographed before any key or click, also a tab, a record of 5Tone and a further page, and closed without OK; only then it is saved again and exported"""
+        import io
+        R = importlib.import_module('anytone-rdt-d578uv-asked4-make'); M = s.M; done = []; pic = F.Picture(1, 1, b'\0\0\0'); note = lambda what, back=None: lambda *a, **k: (done.append(' '.join([what, *(str(q) for q in a if isinstance(q, (str, int)) and '\\' not in str(q))])), back)[1]
+        keep = {k: M.__dict__[k] for k in ('Maker', 'main', 'digest', 'G', 'png', 'shutil', 'time')}; low = {k: getattr(M.W, k, None) for k in ('rect', 'grab', 'text')}; cps, press, old, picked = C.Cps, C.press, (sys.argv, s.S.samples), []
+        looks = [['then', 'zone', '', 4], ['then', 'optional', 'AM/FM', 1], ['then', '5tone', '', 1, {'no': 5}], ['then', '2tone', '2tone-decode', 1, {'last': 16}], ['then', 'aprs', '', 1, {'mark': ['APRS Map Icon']}]]
+        def main():
+            s.assertEqual(sys.argv[4:], ['wanted3', 'ids=asked4-a3-a', '0/1', 'forward', 'all', 'none']); s.assertEqual(s.S.samples('wanted3')[0]['id'], 'asked4-a1-a'); c = object.__new__(C.Cps); c.top, moved = None, []; super_node = c.__class__.__mro__[1].node; c.__class__.__mro__[1].node = lambda *a: None; [(c.node(n), moved.append(c.moved), setattr(c, 'moved', far)) for n, far in (('Zone', False), ('Channel', True), ('Zone', False), ('Zone', False), ('Channel', False), ('Channel', False))]; c.__class__.__mro__[1].node = super_node; s.assertEqual(moved, [False, False, True, False, True, False])      # a list that stands further down keeps its place while another one is shown
+            m = M.Maker.__new__(M.Maker); m.out = m.tmp = 'out'; m.at_once, m.watch, m.want, m.times, m.words, m.trace = True, None, None, [], {}, False
+            m.c = types.SimpleNamespace(main=0, trail=[], asked_on=[], save=note('save'), load=note('load'), exports=note('export'), open=note('open', 1), tab=lambda w, t: done.append('tab ' + t), at=note('click'), put=note('put'), shut=note('shut', True), still=lambda take: (done.append('PICTURE'), take())[1], field=lambda *a: ('text', 0, 0, 1, 1, None), crop=lambda *a: pic, picture=lambda w: pic, text_in=note('mark', '_'), reach=lambda w, g, line, bottom, col=None: (done.append('keys to the next page'), (g['y'], line))[1])
+            m.base = lambda *a: ('path', dict(sha256='0'), None); m.clean = note('clean'); m.fresh = note('fresh'); m.tones = lambda *a: None; m.learn = note('learn'); picked.append(m.sample(dict(id='x', base='new', steps=looks), []))
+        try:
+            C.press = note('KEY'); M.main = main; M.time = types.SimpleNamespace(sleep=lambda n: None, time=C.time.time); M.digest = lambda p: dict(sha256='1', size=1); M.png = lambda p: b''; M.G = types.SimpleNamespace(compare=lambda *a: [], HEAD=M.G.HEAD); M.shutil = types.SimpleNamespace(rmtree=lambda *a, **k: None); M.W.text = lambda w: 'a title'; M.W.rect = lambda w: (0, 0, 1, 1); M.W.grab = lambda *a: (1, 1, b'\0\0\0')
+            M.open = R.open = lambda *a, **k: io.BytesIO(); R.make(['x', 'exe', 'machine', 'out', 'asked4-a3-a', '0/1', 'forward'])
+        finally:
+            C.press, C.Cps = press, cps; sys.argv, s.S.samples = old; M.__dict__.update(keep); M.__dict__.pop('open', None); R.__dict__.pop('open', None)
+            for k, v in low.items(): setattr(M.W, k, v) if v else delattr(M.W, k)
+        i, j = done.index('load'), len(done) - 1 - done[::-1].index('save'); inside = done[i + 1:j]; s.assertEqual([q for q in inside if q.startswith('open')], ['open zone 4', 'open optional 1', 'open 5tone 1', 'open 2tone 1', 'open aprs 1']); s.assertEqual(inside.count('shut'), 5); s.assertFalse(any('OK' in q for q in done)); s.assertEqual(done[j + 1], 'export')
+        for n, q in enumerate(inside):                        # what brings something into view is followed by its picture
+            if q.startswith(('open', 'tab', 'put', 'keys')): s.assertEqual(inside[n + 1], 'PICTURE', inside)
+        s.assertEqual(inside[inside.index('open zone 4'):][:3], ['open zone 4', 'PICTURE', 'shut']); s.assertGreater(inside.index('mark 1'), len(inside) - 4)
+        s.assertEqual([(p['window'], p['tab'], p['after']) for p in picked[0]['first_pictures']], [('zone', '', 'opened'), ('optional', '', 'opened'), ('optional', 'AM/FM', 'tab'), ('5tone', '', 'opened'), ('5tone', '', 'record chosen'), ('2tone', '', 'opened'), ('2tone', '2tone-decode', 'tab'), ('2tone', '2tone-decode', 'next page'), ('aprs', '', 'opened')]); s.assertEqual(picked[0]['marked'][0]['copied'], '_')
+    def test_saves(s):
+        """the pilot that saves a codeplug several times: a CPS that changes the file only when the window of the list is looked at is told from one that changes it at every opening, and each session starts anew"""
+        Q = importlib.import_module('anytone-rdt-d578uv-saves'); s.assertEqual([x['id'] for x in Q.samples()], ['saves-am-a', 'saves-am-b', 'saves-dtmf-a', 'saves-dtmf-b']); s.assertEqual([Q.changed({'a': ['1', '2']}, {'a': ['1', '3', '4']}), Q.changed({'a': ['1']}, {'a': ['1']})], [[['a', 2, [['2', '3'], ['lines', 2, 3]]]], []])
+        for id, by_window in (('saves-dtmf-a', True), ('saves-am-b', False)):
+            disk, now, done = {}, {}, []; bad = Q.own(id)[0][0]
+            class Cps:
+                def load(c, p): now['v'] = disk.get(p, 'first') if by_window else 'second'; done.append('load')
+                def save(c, p): disk[p] = now['v']
+                def open(c, w, row): now['v'] = 'second' if by_window and w == bad else now['v']; return 1
+                def tab(c, w, t): pass
+                def picture(c, w): return None
+                def shut(c): return True
+                def ok(c, w): return []
+                def exports(c, e): pass
+            m = types.SimpleNamespace(out='o', tmp='t', c=Cps(), fresh=lambda: done.append('fresh'), save_as=lambda p, n: n); r = Q.look(m, id, lambda p: dict(sha256=disk.get(p, 'first')), lambda e: {})
+            made = {q['save']: q['as_made'] for q in r['saves']}; s.assertEqual(done, ['fresh', 'load'] * len(Q.sessions(id))); s.assertEqual([made[f'alone-{n}'] for n in (1, 2, 3)], [by_window] * 3); s.assertEqual([made['windows-1'], made['windows-2'], made['export-2'], made['others-2']], [by_window, False, by_window, by_window]); s.assertFalse(made['after-1'])
+            s.assertTrue(all(q['as_before'] for q in r['saves'] if q['save'] in ('after-1', 'after-2')))
+    def test_late(s):
+        """`edited-02` made again: the steps of the older sample, the window in question looked at before all others and closed without a key, and each build compared with the same build's older file"""
+        import pathlib
+        Q = importlib.import_module('anytone-rdt-d578uv-late'); M = s.M; P = s.S; old = next(x for x in s.held if x['id'] == 'edited-02'); xs = Q.samples(); s.assertEqual([x['id'] for x in xs], ['late-edited-02']); s.assertEqual((xs[0]['steps'], xs[0]['base']), (old['steps'], old['base'])); s.assertIn(Q.WINDOW, [(st[1], st[3]) for st in old['steps'] if st[0] == 'window'])
+        done = []; keep = sys.argv, M.Maker, M.main, P.samples; press = C.press
+        def main():
+            s.assertEqual(sys.argv[4:], ['wanted3', 'all', '0/1', 'forward', 'all', 'none']); s.assertEqual(P.samples('wanted3'), xs); m = M.Maker.__new__(M.Maker); m.now = 'late-edited-02'; m.first = lambda id, w, window, tab, row, no, after: done.append((id, window, row, after)); m.c = types.SimpleNamespace(open=lambda *a: done.append(a), shut=lambda: done.append('shut') or True); m.more_open = None; s.assertEqual([(m.read_again(n), m.more_open) for n in ('baseline-new', 'late-edited-02')], [('all', None), ('all', ('', '', ()))])
+        again = M.Maker.read_again; M.Maker.read_again = lambda m, n: done.append('all ' + n) or 'all'; M.main = main; C.press = lambda *a, **k: done.append('KEY')
+        try: Q.make(['x', 'exe', 'machine', 'out', 'late', 'all', '0/1', 'forward', 'all', 'none'])
+        finally: now = P.samples is keep[3] and M.Maker is keep[1]; sys.argv, M.Maker, M.main, P.samples = keep; M.Maker.read_again = again; C.press = press
+        s.assertTrue(now); s.assertEqual(done, ['all baseline-new', ('digital', 3), ('late-edited-02', 'digital', 3, 'opened'), 'shut', 'all late-edited-02'])
+        R = importlib.import_module('anytone-rdt-d578uv-compare'); s.assertEqual(Q.older(R.HERE, R.rows, R.HERE), dict(main=True, second=True, control=True))
+        with tempfile.TemporaryDirectory() as d:
+            for build, sha in (('main', next(r['sha256'] for r in R.rows(f'{R.HERE}/anytone-rdt-d578uv-hashes-held-back-main.tsv') if r['sample'] == 'edited-02')), ('second', '0' * 64)): pathlib.Path(f'{d}/anytone-rdt-d578uv-hashes-late-{build}.tsv').write_text(f'sample\tsha256\nlate-edited-02\t{sha}\n')
+            s.assertEqual(Q.older(d, R.rows, R.HERE), {'main': True, 'second': False})
     def test_no_real_callsigns(s):
         """callsigns are of forms that aren't issued: with Q or ZZ in front"""
         for x in s.open + s.held + s.fresh:

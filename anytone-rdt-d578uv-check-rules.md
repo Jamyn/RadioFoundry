@@ -19,7 +19,7 @@ The third set was checked once with the files frozen for it, and it isn't passed
 
 Changed since the format was corrected after the third set (2027-01-01). Nothing that was refused before is accepted under the same words.
 
-- **Lines 4001 and 4002 (Channel VFO A and B)**: the rule for other channels is a source for 44 fields, because pictures of these two lines show it now. See "Channel VFO A and B".
+- **Lines 4001 and 4002 (Channel VFO A and B)**: the rule for other channels is a source for all 45 fields that the export has, because pictures of these two lines show it now. Reverse was the last one, by `asked5-3-c`, `-d`, `-vfo-a` and `-b`. See "Channel VFO A and B".
 - **New words of the format** for "unknown": see "The words of the corrected format". The report lists every condition of the layout by kind, and names each one whose words this check doesn't know.
 - **A Channel of a zone and Priority Channel 1 and 2 of a scan list with an empty cell**: "as the cell of the export" isn't used for the window any more. `asked4-a3-*` and `-a4-*` show a zone's first member, or `Off`, where the cell is empty. No plan has a rule for it, so a window that wasn't opened has no source there. In the third set that is two boxes, in `third-edited-09`.
 - **DTMF Setting, M1 to M16**: "as in the baseline" holds only if DTMF Encode is as in the baseline, because its lines are these boxes. Otherwise reason 1. The export can't tell them: it has the first number on every line. This was a mistake of the script.
@@ -27,6 +27,27 @@ Changed since the format was corrected after the third set (2027-01-01). Nothing
 - **Steps of `asked4-*`** that are read: a record chosen by its place in a list, "Move Up", "Move Down", Insert and Cut by menu or keys, an import that takes lines away, and one that the CPS refused.
 - **Boxes whose chosen line is gone:** stricter with `--boxes`, see "The stricter form for boxes". Every set is checked with it from now on. In the third set that refuses 4 / 0 / 0 more, in `asked4-*` 13.
 - The table has two more parts, which change no expected value: `gone_lines` and `gone_boxes`, the lines that a cell or a box can have named before the record was gone.
+
+## With the samples `asked5-*`
+
+85 samples, all with first pictures. The table has 55,036 values of pictures. The script read every one of them, so nothing had to be read by eye. 3,322 texts that the records have of the same boxes are the same as what was read. 56 samples were opened twice, and each box shows the same both times.
+
+**Steps that are new.** `once-more` only starts the CPS anew and looks again. `lines` imports a list again with records on other lines, or without some of them. Afterwards a line number of this list says nothing about what was chosen there before. So the record isn't taken as proof for a cell of such a list, and no "unknown" is accepted by it.
+
+**Rules that were wrong.** In these cases "as the cell of the export" isn't what the window shows. None of them had been told apart before. A window that wasn't opened has no source there now, instead of a wrong value. No case was made a rule, since no plan that holds has one:
+
+| field | case | pictures | what they show |
+|---|---|---|---|
+| Channel: Radio ID | the cell is empty, and the list has radio IDs | 17, in `asked5-3-c` to `-g` and `-own-a` | the first radio ID of the list |
+| TG/DMR ID in both lists of contacts | `All Call`, and the cell has another number than 16777215 | 28 in `asked5-8-a`, `-b`, `-9-b`, `-c`; 7 in `asked4-a11-b`, `-d`, `-a12-b`, `-d` | `16777215` |
+| Hot Key: Digi Call Type | Call Object is empty, or a contact of another type | 65 in `asked5-4-*`, `-11-1a`, `-2a`, `-2b`, `-2d`; the 22 in `asked4-a2-*` | `Off`, or the type of the contact that is there now |
+| GPS Roaming: Radius | Distance Unit is `Inch System`, and no tab of Optional Setting was opened since the start of the CPS | 76 in `asked5-10-4a`, `-4b`, `-unit-a`, `-b` | metres, as the cell. Feet only after Optional Setting was opened |
+
+**Radius.** For samples with a list of first pictures, `expect.py` follows the order of the windows. A picture taken before Optional Setting was opened is compared with the cell in metres, a later one with the rule in feet. If there are both, the value is the one in feet. If there is only the first, the value is what it shows, and `metres` in the table names the line. Any other difference between two pictures of the same box is an error, as before. Whether the checker may turn the feet that the decoder gives for such a line into metres is an open question (`QUESTIONS.md`, 22). It doesn't.
+
+**What the pictures of `asked5-*` settle without being a rule here,** each in every picture: `Off` for Priority Channel 1 and 2 with an empty cell (48); the first member that is there, in the order of the zone's own list, for A Channel and B Channel with an empty cell (24 and 23), also where the missing one wasn't the first and where the first isn't the lowest line; Call Alert `Ring` shown as `Online Alert` (24) and `Online Alert` as `None` (28, of them 22 by a rule that is there), for Group Call and All Call; `All Call` and `16777215` behind a missing line (28); the first line that is there for DTMF ID, 2Tone ID and 5Tone ID that name none (9 each); `Off` for a Content whose line is gone (23); `customize` for another number than 0 with an empty 5Tone Encode; and feet by 0.3048 for numbers where the usual factors differ (6). None speaks against what the draft of plan 4 says about these boxes.
+
+**In `check-test.py`** they are a set of their own, and a part of their own, `asked5`. The check isn't run on them with the first candidate of the format, which was made before them. The test knows that one by its SHA-256 and says so. With any other one it is run.
 
 ## The order of the work
 
@@ -314,6 +335,7 @@ The third plan has a table for the window Channel ("Other fields of the window C
 | Channel: Band Width (columns 6, 4) | the cell for A-Analog; `12.5K` for the three other types |
 | Channel: Optional Signal (columns 15, 4) | the cell for A-Analog and D-Digital; `Off` for A+D TX A and D+A TX D |
 | Channel: Squelch Mode (column 14) | the cell if the window has what it needs, otherwise `Carrier`. `CTCSS/DCS` needs a tone, `Optional Signal` a signal, the two with both names need both. The signal is what the window shows as Optional Signal. The tone is column 7 (CTCSS/DCS Decode), with Reverse `On` column 8 (Encode); it is there if the cell isn't `Off` |
+| Channel: Radio ID (column 12) | the cell; no rule for an empty one if the list has radio IDs |
 | Channel: Color Code (columns 20, 45) | the cell; `0` for 15 with DMR MODE 2 or 3 |
 | Channel: DMR MODE (columns 45, 36) | 0: `DMO/simplex` with Simplex `On`, `Repeater` with `Off`; 1: `Repeater`; 2: `DCDM/Double Slot`; 3: `DCDM TS split` |
 | Channel: DTMF ID, 2Tone ID, 5Tone ID (columns 16, 17, 18), 2TONE Decode (column 34) | the number of the cell if the list has this line; an empty box if the list is empty; 2TONE Decode also the first line for 0. No rule for another line that isn't there, see below |
@@ -321,11 +343,12 @@ The third plan has a table for the window Channel ("Other fields of the window C
 | Channel: Decode Tone, Encode Tone (columns 7, 8) | with `Off` there is no box; the text is `Off` |
 | Channel: AES Digital Encryption, ARC4 Encryption Code | no column has them. The window shows the number on the chosen line, the export the number of the line (notes, number 5). The line has to be one with that number. `Off` can also be a line of ARC4 whose number is `Off` |
 | Contact/Talk Groups: Call Alert (column 4), Digital Contact List 1: Call Alert (column 9) | the cell for `Private Call` and for `None`; otherwise `None` |
-| Digital Contact List 1: Call Type, TG/DMR ID (columns 8, 1) | the cell; no rule for `All Call` if the export lacks a line with a smaller number, see below |
+| Digital Contact List 1: Call Type, TG/DMR ID (columns 8, 1) | the cell; no rule for `All Call` if the export lacks a line with a smaller number, see below. TG/DMR ID: no rule for `All Call` with another number than 16777215 |
+| Contact/Talk Groups: TG/DMR ID (column 1) | the cell; no rule for `All Call` with another number than 16777215 |
 | Zone: B Channel (columns 8, 2, 3) | the cell; if it is empty and the zone has members, the first member |
 | GPS Roaming: Zone (column 1) | the name of zone n + 1, since this column counts from 0; an empty box if there is no such zone |
-| GPS Roaming: Radius (column 10) | the cell in metres; with Distance Unit `Inch System` feet: divided by 0.3048 and rounded half up. The pictures in feet lie between 3.2808394 (`random-17-56`) and 3.2808418 (`random-10-56`) feet to a metre, so the foot of the standards and the usual figure 3.28084 both fit. Where the two figures 3.28084 and 3.2808398, or the foot of 0.3048 m, give different numbers there is no rule; these are 88 numbers of metres up to 30000 |
-| Hot Key: Digi Call Type (columns 8, 4) | the cell; `Off` for a call without a Call Object |
+| GPS Roaming: Radius (column 10) | the cell in metres; with Distance Unit `Inch System` feet: divided by 0.3048 and rounded half up. The pictures in feet lie between 3.2808394 (`random-17-56`) and 3.2808418 (`random-10-56`) feet to a metre, so the foot of the standards and the usual figure 3.28084 both fit. Where the two figures 3.28084 and 3.2808398, or the foot of 0.3048 m, give different numbers there is no rule; these are 88 numbers of metres up to 30000. Before any tab of Optional Setting was opened the window shows metres, see "With the samples `asked5-*`" |
+| Hot Key: Digi Call Type (columns 8, 4) | the cell; `Off` for a call whose Call Object is `Off`. No rule if Call Object is empty or a contact of another type |
 | Hot Key: Content (column 9) | `Off` for 0; the text of line n of Prefabricated SMS with `Hot Text`, of the state information with `State Information`. No rule for a line that isn't there |
 | AM Air: Name (column 3) | the picture. In open samples whose line wasn't opened again: the export up to its first byte 0, if no line in front is missing and no line of the list was edited; otherwise reason 1 |
 | 5Tone Setting: Information ID NO. | isn't compared; it tells which of the 16 records the fields below it show (plan: "It isn't a setting itself") |
@@ -336,13 +359,13 @@ The third plan has a table for the window Channel ("Other fields of the window C
 
 **Records that were copied and inserted.** What the export and the window have is expected, also for channels whose contact is gone afterwards: columns 9 to 11 are empty then. The window shows the contact on a button beside the label Contact, for which the decoder has no field; the script reads it from each picture of a channel and compares it with column 9. A greyed out button is only looked at for whether it has a text.
 
-**Channel VFO A and B**, lines 4001 and 4002, have a window like every channel (departures, section 26, which corrects section 24). "A rule may say what the window shows, and only if pictures of open samples show that rule" (third plan). When the third set was checked no open sample showed one. Now 13 pictures do: two each of `asked4-a1-a` to `-d`, and five of the third set (`third-edited-04-first-043`, `third-edited-06-first-043`, `third-long-03-first-021`, `third-random-09-first-131`, `third-random-24-first-134`). Pictures of other channels aren't taken as proof for these two lines.
+**Channel VFO A and B**, lines 4001 and 4002, have a window like every channel (departures, section 26, which corrects section 24). "A rule may say what the window shows, and only if pictures of open samples show that rule" (third plan). When the third set was checked no open sample showed one. Now 35 pictures do: two each of `asked5-3-a` to `-i`, `-vfo-a` and `-vfo-b`, two each of `asked4-a1-a` to `-d`, and five of the third set (`third-edited-04-first-043`, `third-edited-06-first-043`, `third-long-03-first-021`, `third-random-09-first-131`, `third-random-24-first-134`). Pictures of other channels aren't taken as proof for these two lines.
 
-- **A field of these lines gets its value by the rule for other channels if their own pictures show it: with two different values of this field at least, and no picture against it.** Fields aren't put together to reach two values. That is so for 44 of the 45 fields that the export has a column for. It isn't for Reverse: all 13 pictures have no tick.
+- **A field of these lines gets its value by the rule for other channels if their own pictures show it: with two different values of this field at least, and no picture against it.** Fields aren't put together to reach two values. That is so for all 45 fields that the export has a column for. Reverse was the last one: 8 of the 35 pictures have a tick, in lines 4001 and 4002 of `asked5-3-c`, `-3-d`, `-vfo-a` and `-vfo-b`, 27 have none, and each agrees with its export.
 - `expect.py` writes `vfo-windows.tsv` with each table: field, line, picture, and whether it shows what the rule says. `expect.py vfo RULES.json OUT ...` counts them into the part "lines 4001 and 4002" of `anytone-rdt-d578uv-expect-rules.json`, with the names of the pictures, how many different values they show, and the pictures against the rule. `check-test.py` counts again and fails if anything is different, or if one picture is against a rule that is used.
 - If a first picture shows the window, what it shows is expected, as for any other channel, whatever the rule says.
 - Values that the rule tells are listed by themselves in the report ("as in any other channel"). None of these windows, with a picture or without, helps a field to its two different values.
-- Reverse in a window that wasn't opened has no source, and the check isn't passed with it. For the 13 fields that no export has a column for it is reason 1.
+- For the 13 fields that no export has a column for it is reason 1.
 - "Unknown" is accepted under the conditions of the tables above, and counts as not solved.
 
 The cases, and the pictures that show them. The other fields show the cell in other words; their case is "as the cell of the export", and each has at least two pictures too, unless it is named here as one without.
@@ -545,7 +568,6 @@ The table is as it was before `asked4-*`. These samples have pictures for four o
 | Call Alert `Ring` or `Online Reminder` for a contact that isn't `Private Call`; in Contact/Talk Groups also `All Call` with `Online Alert` | pictures show only `Online Alert`, as `None`. `All Call` with `Ring` is in open samples: `long-030017`, `long-065003`, `long-066007`, `wanted-17-import`, all without a picture of that line |
 | DTMF ID, 2Tone ID, 5Tone ID, 2TONE Decode with a line that isn't there, though the list has others | no open sample has it |
 | 2Tone, Decode: a line that was set and that no picture that counts shows | A picture has room for 12 of the 16 lines. The second page is a first picture of its own (`next page`). `rehearsal3-edited-01`, `-random-01` and `-random-02` were made again with it, and now every line of the table has a source in all six samples of the rehearsal. A line that is set and that still no page shows whole stays without a source |
-| Reverse in the windows of Channel VFO A and B | 13 pictures, all without a tick; see above |
 | A Channel of a zone, Priority Channel 1 and 2 of a scan list, and the cell is empty | pictures of `asked4-*` show another channel, or `Off`. No plan has a rule |
 | Hot Key, `Person Call` or `All Call` without a Call Object | no open sample has it |
 | a text in a cell that none of these rules covers | |

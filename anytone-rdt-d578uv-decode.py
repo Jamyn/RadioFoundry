@@ -474,6 +474,8 @@ class File:
             u = e.get('other_unit')
             if u and self.code(u['if']) == u['if']['code']:   # a setting of the file says in which unit the window shows it
                 self.one_result(v, u)
+                if 'only_after' in u and v:   # the CPS shows it only after another window has been opened
+                    raise Unknown('the CPS shows %s here until the window %s has been opened since it was started, and %s from then on; the file doesn\'t say which' % (decimals(v, e['decimals']), u['only_after']['window'], decimals(v * Fraction(*u['mul']), e['decimals'])))
                 v *= Fraction(*u['mul'])
             if 'open' in e:
                 self.one_result(c, e['open'])
@@ -732,7 +734,7 @@ class File:
     def offered(self, e):
         """the lines that a drop-down shows"""
         L = self.L['lists'][e['list']]
-        there = [p for p in sorted(self.lists[e['list']]) if p not in L.get('not_exported', ())]
+        there = [p for p in sorted({*self.lists[e['list']], *(int(p) for p in L.get('always_shown', ()))}) if p not in L.get('not_exported', ())]   # a line that the CPS shows without a record is offered too
         if e.get('only'):   # channels of a certain kind
             kind = next(k for k, x in enumerate(L['columns']) if x['name'] == 'Channel Type')
             fits = lambda p: self.cell(e['list'], p, kind).startswith(e['only'])
