@@ -18,15 +18,22 @@
       "parts": {
         "add13.00": "60d3bd6fe8ad2add997d8da18f2aa070a1f14073fc0eda7d7e8d14872945e0be"
       }
+    },
+    "add14": {
+      "list": "2ca5763a2b7e65f2c7594404e0ef4106b12a9242d8b14e29f5c5d50f6d240bde",
+      "parts": {
+        "add14.00": "1fe1239770989e1653a7791aed99cb18f72bf4c8099d1ba0671f79098d34dec8"
+      }
     }
   },
   "runs": [
     {
-      "name": "selftest-candidate-2",
+      "name": "selftest-candidate-3",
       "packages": [
         "base11",
         "add12",
-        "add13"
+        "add13",
+        "add14"
       ],
       "command": [
         "anytone-rdt-d578uv-selftest.py",
@@ -35,11 +42,12 @@
       ]
     },
     {
-      "name": "controls-candidate-2",
+      "name": "controls-candidate-3",
       "packages": [
         "base11",
         "add12",
-        "add13"
+        "add13",
+        "add14"
       ],
       "command": [
         "anytone-rdt-d578uv-controls.py",
