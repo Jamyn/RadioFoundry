@@ -3,7 +3,7 @@
 
 # AnyTone AT-D578UV: what stays "unknown"
 
-**Section 8 is about the third candidate, and section 9 about the All Call that shows as a group call. These two hold now.** Sections 1 to 6 are about the candidate of 2026-12-31 and the open samples up to `asked4-*`. Section 7 has what the samples `asked5-*` add; that candidate's decoder wasn't run on those.
+**Section 10 is about the fourth candidate and holds now, with the table of section 8 and what section 9 says about the All Call that shows as a group call.** Section 8 is about the third candidate. Sections 1 to 6 are about the candidate of 2026-12-31 and the open samples up to `asked4-*`. Section 7 has what the samples `asked5-*` add; that candidate's decoder wasn't run on those.
 
 The candidate of 2026-12-31 names 677 conditions under which the value of a field is "unknown". They were gone through word for word, and looked for in all open samples. An older version of this text had the 576 conditions of the former format, put together to 48 cases. What became of those is in section 5.
 
@@ -275,4 +275,36 @@ The same as in the notes about the samples, and compared with all 300 pictures o
 
 Nothing shows what a hot key has in Digi Call Type if its contact is such an All Call. Whether the key goes by the type that the file has or by the one that the window shows isn't known.
 
-**APRS Map Icon and APRS Symbol Table with `_` or a control character** aren't unknown to the format, but the check has no source for them before plan 4: the boxes are empty in every picture, whatever the cell has. In the samples with two readings the empty box counts as it stands.
+**APRS Map Icon and APRS Symbol Table with `_` or a control character** aren't unknown to the format. The boxes are empty in every picture, whatever the cell has. What they count as is for plan 4. Until then the check has no source for them in a window that nobody opened (three samples, in three builds). In a window that was opened the source is the one that the plan locked for the sample names: the record of the copied text in the older samples, and the two readings in the newer ones, where the empty box counts as it stands.
+
+## 10. The fourth candidate
+
+It names 595 conditions. All were gone through word for word again.
+
+| conditions | third | fourth |
+|---|---|---|
+| an export, the record or a picture can show that it is met | 128 | 140 |
+| only the file shows it | 441 | 441 |
+| what the CPS gives back doesn't tell it | 14 | 14 |
+
+**The All Calls of section 9 have their values now.** What the last three rows of its first table leave open is named as unknown, for Call Type, TG/DMR ID and Call Alert. So is the rest that it says isn't known: the hot key whose contact is such an All Call. None is wider than what the samples leave open.
+
+**No open sample gets into one of the new conditions**, the third set included. So the table of section 8 holds for this candidate, with the samples that came after it:
+
+| field | `late-*` | `allcall-*` |
+|---|---|---|
+| GPS Roaming: Radius with `Inch System` | 1 (16) | - |
+| hot keys, column 6, key k without a channel on line k | 1 (17) | 10 (220) |
+| always unknown: Language; Channel, column 28; ScanList, column 5; APRS, the column without a name | all | all |
+
+| new condition | what shows it | met in |
+|---|---|---|
+| an All Call, and two or more All Calls of Contact/Talk Groups have 16777215, or a contact there that is no All Call has it | the exports of both lists | none |
+| an All Call of Digital Contact List, and only another contact of this list has 16777215 | the same | none |
+| an All Call of Contact/Talk Groups with `Ring` or `Online Alert`, and the All Call with 16777215 is on another line: only Call Alert | the same | none |
+| a Private Call or a Group Call with 16777215: Call Type and TG/DMR ID | the line itself | none |
+| a hot key whose contact is an All Call, while another contact has 16777215 | the exports of the hot keys and of Contact/Talk Groups | none |
+| a friend with another type than `Private Call` | the window Friend List and the export of Digital Contact List | none |
+| Channel VFO A and B: Custom Scrambler, Digital Encryption, TX Interrupt | nothing: no export has them | `wanted-08-e`, line 4002, Custom Scrambler: a wrong value, as in section 8 |
+
+The last row had these words in another form before, with "The cells of the export are known". That wasn't so for these three, and isn't said any more.

@@ -2084,7 +2084,8 @@ OTHER_NUMBER = 'All Call, and the cell has another number than 16777215'
 AS_GROUP = 'All Call, and Contact/Talk Groups has one with 16777215 on a line with another number'
 NUMBER_ELSEWHERE = 'All Call, and the number 16777215 is on another line in a way that no picture shows'
 # "_" can't be seen in these two boxes, and neither can a tab: pictures of them are empty. What is to be compared then is for plan 4 to say (question 24).
-# A window that two readings have as empty isn't touched by this: what was read counts, as it stands.
+# So a window that nobody opened has no source. Of one that was opened the older plans name the copied text in the record as the source, which has "_",
+# and where the third plan holds, what two readings say counts, as it stands.
 NOT_TO_BE_SEEN = 'the cell has a letter that this box does not show'
 NO_RADIO = 'an empty cell, though the list has radio IDs'
 OTHER_TYPE = 'Call Object is empty, or a contact of another type than the cell'
@@ -2347,10 +2348,9 @@ def expected(sam, base):
             except (ValueError, KeyError, IndexError):
                 v = ['!', 'a text that no open sample has']
             w = got_once(seen, 'aprs/', f)
-            at_all = v if w is None else w                      # "_" only from the cell or from the record: the picture, if there is one, is empty
-            if f in HIDES_LOW and isinstance(at_all, str) and any(c == '_' or c < ' ' for c in at_all) and 'underscore' not in PROPOSALS:
+            if w is None and f in HIDES_LOW and isinstance(v, str) and any(c == '_' or c < ' ' for c in v) and 'underscore' not in PROPOSALS:
                 out['told'].pop(f, None)
-                v = ['!', NOT_TO_BE_SEEN]
+                v = ['!', NOT_TO_BE_SEEN]                       # a window that nobody opened; of one that was opened the record has the text of the box
             elif w is not None and not isinstance(w, tuple):
                 v = judge(sam, out, where_shown(sam, 'aprs/', 1, f), f, w, v, CELL)
                 out['told'].pop(f, None)

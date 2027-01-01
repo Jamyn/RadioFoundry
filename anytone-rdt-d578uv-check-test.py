@@ -811,17 +811,19 @@ MET = (
     ('Contact/Talk Groups: Call Alert', 'ContactTalkGroups', {3: 'All Call', 4: 'Online Alert'}),
     ('Digital Contact List 1: Call Alert', 'DigitalContactList', {8: 'All Call', 9: 'Ring'}),
     ('Digital Contact List 1: Call Alert', 'DigitalContactList', {8: 'Group Call', 9: 'Online Reminder'}),
+    ('Contact/Talk Groups: Call Type', 'ContactTalkGroups', {1: '16777215'}),
+    ('Digital Contact List 1: Call Type', 'DigitalContactList', {1: '16777215'}),
     ('Hot Key: Digi Call Type', 'HotKey_HotKey', {4: 'Off', 8: 'Person Call'}),
     ('Hot Key: Digi Call Type', 'HotKey_HotKey', {4: 'Off', 8: 'All Call'}),
 )
 # an ordinary line, for which no condition is met
 PLAIN = {'Channel': {4: 'D-Digital', 7: 'D023N', 14: 'Carrier', 15: 'DTMF', 25: 'Off', 31: 'Off', 36: 'Off', 45: '1'},
-         'ContactTalkGroups': {3: 'Private Call', 4: 'None'}, 'DigitalContactList': {8: 'Private Call', 9: 'None'},
+         'ContactTalkGroups': {1: '1234567', 3: 'Private Call', 4: 'None'}, 'DigitalContactList': {1: '1234567', 8: 'Private Call', 9: 'None'},
          'HotKey_HotKey': {4: 'Some name', 8: 'Off'}}
 
 # what a cell has instead
 OTHER = {'Channel': {4: ('D-Digital', 'A-Analog'), 7: ('D023N',), 14: ('Carrier',), 15: ('DTMF',), 20: ('16',), 25: ('Off',), 31: ('Off', 'On'), 36: ('On', 'Off'), 45: ('1', '0')},
-         'ContactTalkGroups': {3: ('Private Call',), 4: ('None',)}, 'DigitalContactList': {8: ('Private Call',), 9: ('None',)},
+         'ContactTalkGroups': {1: ('1234567',), 3: ('Private Call',), 4: ('None',)}, 'DigitalContactList': {1: ('1234567',), 8: ('Private Call',), 9: ('None',)},
          'HotKey_HotKey': {4: ('Some name',), 8: ('Off',)}}
 
 
@@ -831,7 +833,7 @@ def condition_tests(layout):
     say('== Conditions for "unknown" that the export has to show ==')
     when = conditions(layout)
     # those that look at another list too are tested with the missing lines below
-    every = {(f, c) for f, l in when.items() for c in l if c.endswith(C.UNSEEN) and not C.KEY_CALL.fullmatch(C.normal(c)) and C.read_condition(f, c) != 'never'}
+    every = {(f, c) for f, l in when.items() for c in l if c.endswith(C.UNSEEN) and not C.KEY_CALL.fullmatch(C.normal(c)) and not C.Contacts.words(f, C.normal(c)) and C.read_condition(f, c) != 'never'}
 
     def met(field, name, cells):
         row = [''] * 60
@@ -3259,13 +3261,13 @@ def single_condition_tests(layout):
     hit |= missing_line_tests(when, kinds, sample, line)
     hit |= no_member_tests(when, kinds, sample, line)
     hit |= vfo_line_tests(when, kinds, line)
+    hit |= contact_condition_tests(when, kinds, sample, line)
+    hit |= friend_condition_tests(when, line)
     own = {(f, c) for (f, c), k in kinds.items() if k == 'evidence' and not C.normal(c).endswith(C.UNSEEN)}
-    friends = {(f, c) for f, c in own if f == 'Friend List: TG/DMR ID'}
-    test('every condition that something can show is reached here or by the cells of one line, but Friend List, which is tested below (%d)' % len(own), hit | friends >= own,
-         '; '.join('%s: %s' % q for q in sorted(own - hit - friends))[:900])
+    test('every condition that something can show is reached here or by the cells of one line (%d)' % len(own), hit >= own, '; '.join('%s: %s' % q for q in sorted(own - hit))[:900])
     file = sorted((f, c) for (f, c), k in kinds.items() if k == 'file')
     every = sorted({v for k, v in vars(C).items() if k in ('VFO', 'NO_ZONE', 'NO_KEY', 'SQUELCH', 'HOTKEY', 'ANALOG', 'DIGITAL', 'DIGITAL_NONE', 'R5TONE', 'DECODE', 'NO_MEMBERS', 'ZONE_B', 'B_CHANNEL', 'PRIORITY_1', 'TWO_FEET', 'TWO_METRES', 'FIFTH',
-                                                               'NO_MEMBER', 'B_NO_MEMBER', 'B_NO_MEMBER_THERE', 'B_LEFT_OPEN', 'CONTENT_ALL_CALL', 'METRES_OR_FEET')}
+                                                               'NO_MEMBER', 'B_NO_MEMBER', 'B_NO_MEMBER_TOO', 'FRIEND_TYPE', 'B_NO_MEMBER_THERE', 'B_LEFT_OPEN', 'CONTENT_ALL_CALL', 'METRES_OR_FEET')}
                    | {*C.AM_FIRST.values(), *C.GAP.values(), *C.STATES.values(), *C.CELL_REFERENCE.values(), *(w for _, w in C.REFERENCE.values())})
     taken = [(f, c) for f, c in file if C.Check.met(c, every) or any(C.Cells(n, [''] * 60).meets(f, C.normal(c)) for n in C.CELL)]
     test('the %d conditions about something that only the file has are met by nothing' % len(file), not taken, str(taken[:2]))
@@ -3370,6 +3372,14 @@ def missing_line_tests(when, kinds, sample, line):
                     tried += 1
                     if says(f, q, contacts(*t), {}, line(1, c3='Digital', c4='C', c8=v)) != all('there, ' + w in parts for w in t):
                         bad.append('%s: %s with contacts of the types %s' % (f, v, ' and '.join(t)))
+                # an All Call, and another contact that has 16777215 or hasn't: some words are about each All Call, some only about one beside such a contact
+                every, beside = 'there, All Call' in parts, 'there, All Call, beside another one' in parts
+                for others, near in (((), False), (((2, '16777215', 'All Call'),), True), (((2, '16777215', 'Group Call'),), True), (((2, '7', 'All Call'),), False), (((1, '16777215', 'All Call'),), False),
+                                     (((1, '16777215', 'All Call'), (4, '16777215', 'All Call')), True)):
+                    tried += 1
+                    rows = {1: line(1, c1='5', c2='C', c3='All Call'), **{k: line(k, c1=n, c2='C' if k == 1 else 'D', c3=w) for k, n, w in others}}
+                    if says(f, q, {other: [rows[k] for k in sorted(rows)]}, {}, line(1, c3='Digital', c4='C', c8=v)) != (every or near and beside):
+                        bad.append('%s: %s with an All Call beside %s' % (f, v, others))
                 if says(f, q, contacts('All Call'), {}, line(1, c3='Digital', c4='D', c8=v)):
                     bad.append('%s: %s with a name that no contact has' % (f, v))
         bad += ['%s: accepted though: %s' % (f, k) for k, (l, r, w) in refused.items() if says(f, q, l, r, w)]
@@ -3408,7 +3418,7 @@ def no_member_tests(when, kinds, sample, line):
     for (f, q), kind in sorted(kinds.items()):
         words = C.normal(q)
         m = C.GONE.fullmatch(words)
-        if kind != 'evidence' or words not in (C.NO_MEMBER, C.B_NO_MEMBER) and not (m and m[2] == 'Channel' and 'no member' in (C.Gone.parts(m[1], C.GONE_PARTS) or ())):
+        if kind != 'evidence' or words not in (C.NO_MEMBER, C.B_NO_MEMBER, C.B_NO_MEMBER_TOO) and not (m and m[2] == 'Channel' and 'no member' in (C.Gone.parts(m[1], C.GONE_PARTS) or ())):
             continue
         column = re.fullmatch(r'(\w+), column "(.*)"', f)
         n = column[1] if column else {'Zone': 'Zone', 'Scan List': 'ScanList'}[f.split(':')[0]]
@@ -3422,7 +3432,7 @@ def no_member_tests(when, kinds, sample, line):
             check.numbers = {}
             shown = [C.Gone(C.GONE_CELL[n, k][1], check.places(x, n, 1, k, row), row)] if column else check.shown(x, n, 1, row, f)
             return check.met(q, shown) or any(hasattr(s, 'meets') and s.meets(f, q) for s in shown)
-        for what, got, yes in (('another channel that is there', says(('N3', 'r3', 't3')), True), ('the channel on line 1', says(('N1', 'r1', 't1')), words != C.B_NO_MEMBER),
+        for what, got, yes in (('another channel that is there', says(('N3', 'r3', 't3')), True), ('the channel on line 1', says(('N1', 'r1', 't1')), words not in (C.B_NO_MEMBER, C.B_NO_MEMBER_TOO)),
                                ('a channel with the name of a member', says(('N7', 'other', 't7')), True), ('a member', says(('N5', 'r5', 't5')), False), ('the last member', says(('N7', 'r7', 't7')), False),
                                ('a name that no channel has', says(('N9', 'r9', 't9')), False), ('a name with other frequencies', says(('N3', 'r5', 't5')), False), ('an empty cell', says(('', '', '')), False),
                                ('no export of Channel', says(('N3', 'r3', 't3'), {}), False), ('no member at all', says(('N3', 'r3', 't3'), c2='', c3='', c4=''), True)):
@@ -3431,6 +3441,97 @@ def no_member_tests(when, kinds, sample, line):
                 bad.append('%s: %s' % (f, what))
         hit.add((f, q))
     test('%d conditions about a channel that is there but is no member: accepted in just the cases that the two exports show, of %d' % (len(hit), tried), not bad, '; '.join(bad)[:900])
+    return hit
+
+
+# What the lists have: contacts of Contact/Talk Groups and of Digital Contact List as (line, number, type), None for a list without an export, then
+# what the words of the layout say about it for a contact of Contact/Talk Groups on line 5 and for one of Digital Contact List on line 5. By hand.
+ANOTHER, SEVERAL, OTHER_KIND, ONLY_DIGITAL = ('the All Call with 16777215 in ContactTalkGroups is on a line with another number', 'two or more All Calls of ContactTalkGroups have the number 16777215',
+                                              'a contact of ContactTalkGroups with the number 16777215 is no All Call', 'no contact of ContactTalkGroups has the number 16777215, but another one of DigitalContactList')
+BIG, AC, GC, PC = '16777215', 'All Call', 'Group Call', 'Private Call'
+CONTACTS = (
+    ('nobody has it', (), (), (), ()),
+    ('other numbers only', ((2, '7', AC), (9, '8', GC)), ((3, '9', AC),), (), ()),
+    ('one on another line', ((2, BIG, AC),), (), (ANOTHER,), (ANOTHER,)),
+    ('one on the line with this number', ((5, BIG, AC),), (), (), ()),
+    ('two on other lines', ((2, BIG, AC), (9, BIG, AC)), (), (SEVERAL,), (SEVERAL,)),
+    ('two, one on the line with this number', ((5, BIG, AC), (9, BIG, AC)), (), (SEVERAL,), (SEVERAL,)),
+    ('a group call on another line', ((2, BIG, GC),), (), (OTHER_KIND,), (OTHER_KIND,)),
+    ('a private call on the line with this number', ((5, BIG, PC),), (), (OTHER_KIND,), (OTHER_KIND,)),
+    ('one on another line, and a group call', ((2, BIG, AC), (9, BIG, GC)), (), (ANOTHER, OTHER_KIND), (ANOTHER, OTHER_KIND)),
+    ('another digital contact only', ((2, '7', AC),), ((3, BIG, AC),), (), (ONLY_DIGITAL,)),
+    ('another digital contact only, a private call', (), ((3, BIG, PC),), (), (ONLY_DIGITAL,)),
+    ('only the digital contact on this line', (), ((5, BIG, AC),), (), ()),
+    ('another digital contact, and one on the line with this number', ((5, BIG, AC),), ((3, BIG, AC),), (), ()),
+    ('no export of Contact/Talk Groups', None, ((3, BIG, AC),), (), ()))
+
+
+def contact_condition_tests(when, kinds, sample, line):
+    """An All Call, and which other contacts have the number 16777215: both lists are changed, and the words have to fit what is there"""
+    hit, bad, tried, met = set(), [], 0, collections.Counter()
+    for (f, q), kind in sorted(kinds.items()):
+        words = C.normal(q)
+        plain = f in ('Contact/Talk Groups: Call Type', 'Digital Contact List 1: Call Type') and 'Radio ID' in words
+        if kind != 'evidence' or not (C.Contacts.words(f, words) or plain):
+            continue
+        mine = 'ContactTalkGroups' if f.startswith('Contact/') else 'DigitalContactList'
+        for (what, contacts, digital, group_words, digital_words), number, call, alert in itertools.product(CONTACTS, (None, '1234567', BIG), (AC, GC, PC), ('None', 'Ring', 'Online Alert', 'Online Reminder')):
+            own = next((r for r in (contacts if mine == 'ContactTalkGroups' else digital) or () if r[0] == 5), None)
+            if contacts is None and mine == 'ContactTalkGroups' or (number is None) != (own is not None) or own and own[2] != call:
+                continue                                        # the line itself is one of those of the situation, or a further one without the number
+            if own is None and number == BIG and mine == 'ContactTalkGroups':
+                continue                                        # then it is one of the contacts that have it there, and the situation is another one
+            number = own[1] if own else number
+            row = line(5, c1=number, c3=call, c4=alert) if mine == 'ContactTalkGroups' else line(5, c1=number, c8=call, c9=alert)
+            lists = {n: sorted([line(k, c1=v, **{column: w}) for k, v, w in L if (n, k) != (mine, 5)] + [row] * (n == mine), key=lambda r: int(r[0]))
+                     for n, L, column in (('ContactTalkGroups', contacts, 'c3'), ('DigitalContactList', digital, 'c8')) if L is not None}
+            x, rows = sample(lists=lists)
+            c = C.Check({f: [q]}, {}, rows, C.Result('x'))
+            c.numbers = {}
+            got = any(hasattr(s, 'meets') and s.meets(f, q) for s in c.shown(x, mine, 5, row, f))
+            fits = any(w in words for w in (group_words if mine == 'ContactTalkGroups' else digital_words))
+            if 'it is no All Call or' in words:
+                want = number == BIG and (call != AC or fits)
+            elif plain:
+                want = number == BIG and call != AC
+            else:
+                want = call == AC and fits and (not f.endswith('Call Alert') or '`%s`' % alert in words)
+            tried += 1
+            met[f, q] += got
+            if got != want:
+                bad.append('%s (%s): %s, %s, %s, number %s' % (f, words[:40], what, call, alert, number))
+        # other words, and the words of another field
+        for other in (words.replace('16777215', '16777216'), words.replace('two or more', 'three or more'), words.replace(' or ', ' and '), words.replace('no picture', 'one picture')):
+            if other != words and C.read_condition(f, other):
+                bad.append('%s: known in other words' % f)
+        if not plain and any(C.Contacts.words(g, words) for g in ('Hot Key: Digi Call Type', 'Friend List: TG/DMR ID', 'Contact/Talk Groups: Name')):
+            bad.append('%s: known for another field' % f)
+        hit.add((f, q))
+    test('%d conditions about contacts with the number 16777215: in %d situations each is accepted just where the two exports show it, and each is accepted in some' % (len(hit), tried),
+         not bad and all(met[q] for q in hit), '; '.join(bad)[:900])
+    return hit
+
+
+def friend_condition_tests(when, line):
+    """A friend whose ID the decoder doesn't know: the picture has the friends with the numbers of their lines, and the export has the contacts"""
+    f, hit, bad = 'Friend List: TG/DMR ID', set(), []
+    people = [['3', 'N3', '777', 'C3'], ['4', 'N4', '888', 'C4']]
+    # (what, the types of the contacts 3 and 4, the friends of the window, how many are gone, IDs of the decoder, how many wrong values for each of the two conditions)
+    cases = (('a group call', {3: GC, 4: PC}, people, 0, (None, '888'), {'type': 0, 'gone': 1}), ('an All Call', {3: AC, 4: PC}, people, 0, (None, '888'), {'type': 0, 'gone': 1}),
+             ('a private call', {3: PC, 4: PC}, people, 0, (None, '888'), {'type': 1, 'gone': 1}), ('one group call, and two without an ID', {3: GC, 4: PC}, people, 0, (None, None), {'type': 1, 'gone': 1}),
+             ('a contact that the export does not have', {4: PC}, people, 0, (None, '888'), {'type': 1, 'gone': 1}), ('nobody in the window', {3: GC, 4: PC}, [], 0, (None,), {'type': 1, 'gone': 1}),
+             ('a group call that is no friend', {3: PC, 4: PC, 5: GC}, people, 0, (None, '888'), {'type': 1, 'gone': 1}), ('a friend that is gone', {3: PC, 4: PC}, people, 1, ('777', '888', None), {'type': 1, 'gone': 0}))
+    own = {q: 'type' if C.normal(q) == C.FRIEND_TYPE else 'gone' for q in when.get(f, ()) if C.read_condition(f, q) == 'evidence'}
+    for q, kind in own.items():
+        for what, types, friends, gone, ids, wanted in cases:
+            r = C.Result('x')
+            rows = {'D': [line(k, c8=v) for k, v in types.items()]}
+            x = {'friends': copy.deepcopy(friends), 'friends_gone': gone, 'told': {}, 'exports': {'DigitalContactList': 'D'}}
+            C.Check({f: [q]}, {}, rows, r).friends(x, [{'line': i + 1, 'fields': {f: {'unknown': 'x'} if v is None else v}} for i, v in enumerate(ids)])
+            if bool(r.wrong) != bool(wanted[kind]):
+                bad.append('%s, %s: %s' % (kind, what, 'refused' if r.wrong else 'accepted'))
+        hit.add((f, q))
+    test('%d conditions about friends: each is accepted just where the picture and the export show it, in %d cases' % (len(hit), len(cases)), not bad, '; '.join(bad)[:600])
     return hit
 
 
@@ -3629,6 +3730,11 @@ def all_call_shown(x, rows):
             yield n, r[0], by_notes, {f: seen.get(first + f) for f in by_notes if first + f in seen}, {f: other.get(first + f, [None])[0] for f in by_notes}, place
 
 
+# windows that were opened, and whose record names the text that was copied from APRS Map Icon as their source: it has _
+COPIED_LOW = {'main': ['wanted-08-a'], 'first-set-main': ['edited-10', 'random-04', 'random-07', 'random-13'], 'first-set-second': ['edited-10', 'random-07'], 'first-set-control': ['edited-10', 'random-07'],
+              'second-set-main': ['fresh-random-12'], **{'added-tick-' + b: ['tick-01-a'] for b in ('main', 'second', 'control')}}
+
+
 def all_call_tests(bundle, untouched, work):
     """What "late" and "allcall" brought: an All Call shows as a group call if Contact/Talk Groups has one with 16777215 on a line with another number"""
     say()
@@ -3636,7 +3742,7 @@ def all_call_tests(bundle, untouched, work):
     say('The description in the notes about the samples: an All Call shows as Group Call, with the number of the export or nothing for 16777215, if Contact/Talk Groups has an All Call')
     say('with 16777215 on a line with another number. Otherwise it shows as All Call with 16777215. No plan has it as a rule, so a window that was not opened has no source then.')
     sets = [n for n, *_ in (*SETS, *ADDED, *FIRST, *SECOND_SET, *THIRD_SET, *ASKED4, *ASKED5, *LATE_SETS, *ALLCALL)] + ['added-rehearsal3-main']
-    count, against, ruled, groups, icons, samples = collections.Counter(), [], [], collections.defaultdict(set), collections.Counter(), collections.defaultdict(set)
+    count, against, ruled, groups, icons, samples = collections.Counter(), [], [], collections.defaultdict(set), collections.defaultdict(set), collections.defaultdict(set)
     for name in sets:
         path = os.path.join(work, name, 'expected.jsonl')
         where = C.table_lines(path)
@@ -3647,7 +3753,7 @@ def all_call_tests(bundle, untouched, work):
                 continue
             for f in E.HIDES_LOW:
                 v = x['fields'].get(f)
-                icons[name in {n for n, *_ in (*THIRD_SET, *ASKED4)}, '_' if isinstance(v, str) and any(c == '_' or c < ' ' for c in v) else 'none' if v == ['!', E.NOT_TO_BE_SEEN] else ''] += 1
+                icons[name, '_' if isinstance(v, str) and any(c == '_' or c < ' ' for c in v) else 'none' if v == ['!', E.NOT_TO_BE_SEEN] else ''].add(x['sample'])
             for n, line, notes, seen, other, place in all_call_shown(x, rows):
                 count[place, 'opened' if 'Call Type' in seen else 'not opened', notes['Call Type']] += 1
                 if 'Call Type' in seen:
@@ -3665,8 +3771,9 @@ def all_call_tests(bundle, untouched, work):
     test('a group call is shown in %d samples, and only where the description says so' % len(groups), late == {'late-edited-02', 'allcall-g', 'allcall-i', 'allcall-j'} and groups.keys() - late == {'edited-02'},
          ', '.join('%s %d' % (n, len(groups[n])) for n in sorted(groups)))
     test('where the description has Group Call, no value rests on a rule: the picture, or no source', not ruled, '; '.join(ruled[:5]))
-    test('APRS Map Icon and APRS Symbol Table: _ or a tab is expected nowhere. An empty box that two readings have counts as it stands, and in the older samples there is no source',
-         not any(k for (_, v), k in icons.items() if v == '_') and icons[False, 'none'] > 0 and not icons[True, 'none'], '%d values without a source' % icons[False, 'none'])
+    none, low = ({n: sorted(v) for (n, w), v in icons.items() if w == k} for k in ('none', '_'))
+    test('APRS Map Icon and APRS Symbol Table: no source in just the windows that nobody opened', none == {'added-tick-' + b: ['tick-01-a-ok', 'tick-01-a-ok-after-1', 'tick-01-a-ok-at-once'] for b in ('main', 'second', 'control')}, str(none)[:600])
+    test('_ is expected only where a window was opened and its record names the text that was copied from the box', low == COPIED_LOW, str(low)[:900])
 
     say('The situations, one by one, with exports that no sample has:')
     AC, GC, big, small = 'All Call', 'Group Call', E.ALL_CALL, '1234567'
@@ -3954,11 +4061,23 @@ def new_condition_tests(bundle, work, bench, jobs):
     gap, gap_id, either = C.GAP[kind] in words.get(kind, ()), C.GAP[ident] in words.get(ident, ()), C.METRES_OR_FEET in words.get(feet, ())
     two, five = C.TWO_FEET in words.get(feet, ()), C.FIFTH in words.get('AMAir, column "Frequency[MHz]"', ())
     say('The layout has words for: %s' % ', '.join(w for w, yes in (('an All Call behind a missing line', gap), ('its TG/DMR ID', gap_id), ('metres or feet', either), ('two factors for feet', two), ('a fifth decimal of AM Air', five)) if yes))
+    said = {f: {q for q in words.get(f, ()) if C.Contacts.words(f, q) and SEVERAL in q and OTHER_KIND in q and 'Radio ID' not in q} for f in (kind, ident)}
+
+    def groups(*more, others=True):
+        # the export of Contact/Talk Groups with further lines that have 16777215, or without those it has; the decoder's own lines differ then, and that is no "unknown"
+        def change(x):
+            rows = [list(r) for r in t.rows[x['exports']['ContactTalkGroups']] if others or r[1] != BIG]
+            t.set_rows(x, 'exports', 'ContactTalkGroups', rows + [[str(900 + k), BIG, 'N%d' % k, call, 'None'] for k, call in more])
+        return change
     nobody, step = {'GPS/Ranging: Distance Unit': ['-', '1']}, lambda yes: lambda x: (x['fields'].update(nobody), x.update(inch_by_record=yes))
     todo = [  # (what, sample, what the decoder says, change of the table, field, whether it is accepted)
         ('Call Type of an All Call behind a missing line', 'edited-02', contact % (3, kind), same, kind, gap),
         ('its TG/DMR ID', 'edited-02', contact % (3, ident), same, ident, gap_id),
         ('Call Type of an All Call, no line missing in front', 'random-05', contact % (1, kind), same, kind, False),
+        *(('%s of an All Call, and Contact/Talk Groups has %s' % (short, how), 'edited-02', contact % (3, field), change, field, yes and bool(said[field]))
+          for short, field in (('Call Type', kind), ('TG/DMR ID', ident)) for how, change, yes in (
+              ('one with 16777215 on another line', groups(), False), ('two with 16777215', groups((7, 'All Call')), True), ('a group call with 16777215 besides', groups((7, 'Group Call')), True),
+              ('nobody with 16777215, and no other digital contact has it', groups(others=False), False))),
         ('its TG/DMR ID, no line missing in front', 'random-05', contact % (1, ident), same, ident, False),
         ('Call Type of another contact behind the missing line', 'edited-02', "k = [l for l in L['DigitalContactList']['lines'] if l['line'] > 3 and l['export'][8] != 'All Call'][0]; k['fields']['%s'] = {'unknown': 'x'}" % kind, same, kind, False),
         ('Radius in feet, the factors give two numbers', 'random-15', inch % 8, same, feet, two or either),

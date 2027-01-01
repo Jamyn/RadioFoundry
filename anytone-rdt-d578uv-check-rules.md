@@ -78,9 +78,21 @@ Hot Key, Digi Call Type, of a closed window has no source either if the contact 
 
 **An All Call behind a missing line** still has no source if its window wasn't opened. All pictures of this kind fit the description above, so the missing line isn't the reason; but the older plans have no rule for it, and dropping the case would make the check less strict.
 
-**`_` or a control character in APRS Map Icon and APRS Symbol Table.** These two boxes don't show their lowest dots, so `_` can't be seen in them. Until plan 4 says what is compared, there is no source for them: not in a window that wasn't opened, and not where the picture is empty and the `_` came from the record or the export. In the samples with two readings that have the box as empty (third set, `asked4-*`) the empty box counts, as it did. 10 samples of main had `_` as the expected value before: `edited-10`, `random-04`, `-07`, `-13`, `fresh-random-12`, `wanted-08-a`, `tick-01-a`, `-a-ok`, `-a-ok-after-1`, `-a-ok-at-once`. In the last three the window wasn't opened; in the others it was, and the record has `_`. The 12 pictures of them in the sets that count for the rules aren't counted for "as the cell" any more: 1,418 instead of 1,430 in `-expect-rules.json`.
+**`_` or a control character in APRS Map Icon and APRS Symbol Table.** These two boxes don't show their lowest dots, so `_` can't be seen in them. What such a box counts as is for plan 4. Until then:
+
+- A window that nobody opened has no source for the box. Every picture of such a box is empty, so "as the cell" would be against all of them. In the open samples these are `tick-01-a-ok`, `-a-ok-after-1` and `-a-ok-at-once`, in three builds.
+- A window that was opened has the source that the plan locked for its sample names. In the older samples that is the record of the text that was copied from the box, and it has `_`: `edited-10`, `random-04`, `-07`, `-13`, `fresh-random-12`, `wanted-08-a` and `tick-01-a`. For a short time these had no source in the table either. That was a mistake: a source that a locked plan names isn't taken away.
+- In the samples with two readings (third set, `asked4-*`) the empty box counts as it stands, as it did.
 
 **In `check-test.py`** they are four sets, and All Calls have a part of their own, `all call`: the description against the pictures of all sets, the situations one by one, and altered exports.
+
+## With the fourth candidate of the format
+
+Changed on 2027-01-01, after the fourth candidate was written. Its author had `late-*` and `allcall-*`. The expected values are the same as before but for APRS Map Icon in the windows named above.
+
+- **New words of the format** for "unknown" are in the table "The words of the fourth candidate": contacts that have to do with an All Call with 16777215, the hot keys and friends that name such contacts, and Channel VFO A and B. Each was taken by itself, as with the third candidate.
+- **What shows them is the two exported lists of contacts.** Which contacts have the number 16777215, on which lines and with which type, is read from there, and never from the decoder. Without an export of Contact/Talk Groups none of them is met.
+- **16777215 is part of the words.** The same words with another number aren't known.
 
 ## The order of the work
 
@@ -220,7 +232,7 @@ Third plan, "Unknown": only for a field, or a condition of a field, that `unknow
 
 The check knows the words of each condition, letter by letter; only the place in the file (`n58 + 14`) may be any. A condition with other words, or one that the layout has for another field, is never accepted. The layout of the third check had 576 entries: 138 that something outside the file can show, in the first two tables, and 438 that nothing can, in the last one.
 
-The layout that was corrected after the third set had 677: 202 that can be shown, 464 that can't, and 11 that aren't only about the file but that this check has no way to prove; "unknown" is refused under these too. Where it has the words of the first two tables, they hold as they are. Its new words are in the table "The words of the corrected format". The report gives these numbers for the layout that it was given, and names the 11 and every condition in other words than these. So a new layout can be gone through by its report. The third candidate has 583: 128, 441 and 14.
+The layout that was corrected after the third set had 677: 202 that can be shown, 464 that can't, and 11 that aren't only about the file but that this check has no way to prove; "unknown" is refused under these too. Where it has the words of the first two tables, they hold as they are. Its new words are in the table "The words of the corrected format". The report gives these numbers for the layout that it was given, and names the 11 and every condition in other words than these. So a new layout can be gone through by its report. The third candidate has 583: 128, 441 and 14. The fourth has 595: 140, 441 and 14.
 
 Every row rests on the same two sentences of the third plan: "'Unknown' is accepted only for a field, or a condition of a field, that the written format names before the check. A condition has to be shown by the export, the record or a picture of that sample, not by the decoder alone." Section 15 of the departures says the same: "If they don't show it, the 'unknown' counts as a wrong value." Where a row needs another sentence too, it is in the row.
 
@@ -291,9 +303,24 @@ Each is taken by itself. The list X is the one that the condition names, and it 
 | "if ... `Inch System`) and the number ... isn't 0: the window shows the number as it is, like the export, until ..." | GPS Roaming: Radius | the unit as said above, and the cell isn't 0 |
 | "in line 4001, unless it has A; or it has B and X is C ...: no picture of these two lines shows another case", "unless it is A or B: ...", "unless it names a line that is there or a line, while the whole list is empty ...", the same for 4002 | 19 fields of the window Channel | the cells of the line show a case that is none of those after "unless": for each of them the value, or one of the settings beside it, is another one. For Digital Encryption, Custom Scrambler and TX Interrupt no export has the value, so nothing shows it |
 
+**The words of the fourth candidate**
+
+"Another contact with 16777215" stands here for these four, which the words put together in different ways: the All Call with 16777215 in Contact/Talk Groups is on a line with another number; two or more All Calls of Contact/Talk Groups have it; a contact of Contact/Talk Groups with it is no All Call; no contact of Contact/Talk Groups has it, but another one of Digital Contact List.
+
+| condition in the layout | fields | what has to show it |
+|---|---|---|
+| "if it has A or B and it is an All Call and (*another contact with 16777215*): no picture shows it" | Call Alert in both lists of contacts | the exported line has `All Call`, and A or B in Call Alert; and one of the cases that the words name is there in the exports of the two lists |
+| "if it has `All Call` and (...)", "if it has any number and it is an All Call and (...)" | Call Type and TG/DMR ID in both lists | the exported line has `All Call`, and one of the cases that the words name is there |
+| "if it has `Private Call` or `Group Call` and export column "Radio ID" ... is 16777215: no picture shows it" | Call Type in both lists | both cells of the line |
+| "if it has any number and (it is no All Call or ...) and export column "Radio ID" ... is 16777215" | TG/DMR ID in both lists | the cell has 16777215, and the line has another type than `All Call` or one of the cases is there |
+| "... names a line that is there with `All Call` in "Call Type", while another contact of this list has the number 16777215 ..." | Hot Key: Digi Call Type | as in the table before. Besides, a contact on another line than the one that the key names has 16777215, whatever its type |
+| "if the line of list DigitalContactList that it names has something else in column "Call Type" than `Private Call`: no sample has that" | Friend List: TG/DMR ID | the picture of the list has the friend with its number, and the export of Digital Contact List has another type on that line |
+| "... and this is another line than 1 ..." | Zone: B Channel | as "the file has another number than 0" in the table before: it says the same in other words |
+| "in line 4001, unless ...: No export has this box", the same for 4002 | Channel: Custom Scrambler, Digital Encryption, TX Interrupt | nothing: no export and no record of a sample has the value, as the words say themselves. It is never accepted |
+
 `check-test.py` tries each condition of the layout that it is given: accepted with what shows it, refused as soon as a part of that is missing, and refused in other words. A wording that only an older layout has is named there and not tried.
 
-**14 conditions of the third candidate aren't only about the file, and this check has no way to prove them.** 11 are the ones of the next paragraph. The others: B Channel "... missing in front of the first one, ... unless the first member that is there is also the next one behind the line that is named", since nothing tells whether the missing channel was a member; and AES Digital Encryption and ARC4 Encryption Code "unless ... its "Encryption Key" is still there" and "... its "Encryption ID" is empty", since no export has that line of the table.
+**14 conditions of the third candidate, and the same 14 of the fourth, aren't only about the file, and this check has no way to prove them.** 11 are the ones of the next paragraph. The others: B Channel "... missing in front of the first one, ... unless the first member that is there is also the next one behind the line that is named", since nothing tells whether the missing channel was a member; and AES Digital Encryption and ARC4 Encryption Code "unless ... its "Encryption Key" is still there" and "... its "Encryption ID" is empty", since no export has that line of the table.
 
 The 11 without a way: Aprs Alt Data of APRS in metres, for 189 numbers of feet. The record has the feet that were typed before the unit was changed. Until 2027-01-01 that was taken as proof, but no open sample supports it, and `asked4-a14-c` to `-f` show that the value can be told there. Then the columns with the members of Zone, Scan List and Receive Group Call List, where one of many names can be gone; and Startup Channel A and B "if the box with the zone names a line that is missing in front of the first one, and this box a member".
 

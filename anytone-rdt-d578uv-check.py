@@ -90,7 +90,7 @@ VFO_UNLESS = re.compile(r"in line (400[12]), unless it (?:is (`[^`]*`|no tick|a 
                         r"|names (.+), in list ([\w ]+): no picture of this line shows another case)\. The cells of the export are known")
 # the same two lines, in words about more than one value, other settings of the line, or several cases of a line that is named
 VFO_TWO = re.compile(r"in line (400[12]), unless it (?:is (?P<is>.+)|names (?P<names>.+), in list (?P<list>[\w ]+)|(?P<has>has .+)): no picture of these two lines shows "
-                     r"another (?:value|case)\. The cells of the export are known")
+                     r"another (?:value|case)\. (?P<where>The cells of the export are known|No export has this box)")
 STANDS = {'in front of the first one': 'front', 'behind the last one': 'behind', 'between two others': 'between'}
 NAMED = {'line': 'a line that is there', 'front': 'a line that is missing in front of the first one', 'zero': '0, which is no line at all',
          'empty': 'a line, while the whole list is empty (it shows an empty box)', 'none': '`None`'}
@@ -106,7 +106,21 @@ NO_MEMBER = 'if it names a line of list Channel that is there but is none of the
 KEY_CALL = re.compile(r'if it has (`[^`]*`(?: or `[^`]*`)*) and Hot Key: Call Object in n, 2 bytes names (.+), in list ContactTalkGroups, (with 2 \(Digital\) in n'
                       r"|or Hot Key: Call Type in n isn't 2 \(Digital\), so that the place holds something else): no picture shows it")
 KEY_PARTS = {'no line (0)': 'zero', 'a line, while the whole list is empty': 'empty', **{"a line that is missing %s" % w: k for w, k in STANDS.items()},
-             **{'a line that is there with `%s` in "Call Type"' % t: 'there, ' + t for t in ('Private Call', 'Group Call', 'All Call')}}
+             **{'a line that is there with `%s` in "Call Type"' % t: 'there, ' + t for t in ('Private Call', 'Group Call', 'All Call')},
+             'a line that is there with `All Call` in "Call Type", while another contact of this list has the number 16777215': 'there, All Call, beside another one'}
+# The two lists of contacts: what the window shows of an All Call depends on the contacts with this number, and where they are. Words -> Contacts.states
+ALL_CALL = '16777215'
+CONTACT_WORDS = {'the All Call with 16777215 in ContactTalkGroups is on a line with another number': 'another line',
+                 'two or more All Calls of ContactTalkGroups have the number 16777215': 'several',
+                 'a contact of ContactTalkGroups with the number 16777215 is no All Call': 'another type',
+                 'no contact of ContactTalkGroups has the number 16777215, but another one of DigitalContactList': 'only digital'}
+CONTACT_WAYS = '(?:%s)' % '|'.join(map(re.escape, CONTACT_WORDS))
+CONTACT_WAYS = '%s(?: or %s)*' % (CONTACT_WAYS, CONTACT_WAYS)
+CONTACT = re.compile(r'if it has (?P<has>any number|`[^`]*`(?: or `[^`]*`)*) and (?P<call>it is an All Call and )?\((?P<ways>%s)\): no picture shows it' % CONTACT_WAYS)
+CONTACT_NUMBER = re.compile(r'if it has any number and \(it is no All Call or (?P<ways>%s)\) and export column "Radio ID" in n, 3 bytes is 16777215: no picture shows it' % CONTACT_WAYS)
+CONTACT_LISTS = {'ContactTalkGroups': ('Contact/Talk Groups: ', 3, 4), 'DigitalContactList': ('Digital Contact List 1: ', 8, 9)}        # the columns Call Type and Call Alert
+# the friend's line, by its window, and the export of the contacts
+FRIEND_TYPE = 'if the line of list DigitalContactList that it names has something else in column "Call Type" than `Private Call`: no sample has that'
 BOTH_IN_FRONT = ('if the box with the zone names a line that is missing in front of the first one, and this box a member: no picture shows it')
 NO_ZONE = 'if there is no zone'
 NO_KEY = "if there is a control character in n, 64 bytes, or its number of letters doesn't fit"       # the record: confirmed with an empty key box
@@ -134,6 +148,7 @@ B_LEFT_OPEN = ('if it names a line that is missing in front of the first one, in
                'behind the line that is named, if this is a member: the pictures leave open which of them is shown')
 B_NO_MEMBER_THERE = 'if it names a line that is missing in front of the first one, in list Channel, and no member is there'
 B_NO_MEMBER = ('if it names a line that is there but is no member, in list Channel, and the file has another number than 0: no picture shows the box then')     # 0: line 1
+B_NO_MEMBER_TOO = 'if it names a line that is there but is no member, in list Channel, and this is another line than 1: no picture shows the box then'     # the same in other words
 PRIORITY_1 = "in the window, if it names a line that doesn't exist in list Channel: no picture shows it. The cell of the export is known"
 NO_NUMBER = 'if it names a line of table %s that has no number'
 # not accepted: no export has the line that the channel names, and the picture shows `Off` or a number
@@ -240,8 +255,8 @@ CELL = {'Channel': {'Channel: Color Code': lambda r: r[20], 'Channel: Talk Aroun
                     'Channel: DMR MODE': dmr_mode, 'Channel: Channel Type': lambda r: r[4],
                     'Channel: Reverse': lambda r: 'ticked' if r[25] in ('On', '1') else 'not ticked',
                     'export column "DMR MODE"': lambda r: r[45], 'export column "Simplex"': lambda r: r[36]},
-        'ContactTalkGroups': {'Contact/Talk Groups: Call Type': lambda r: r[3], 'Contact/Talk Groups: Call Alert': lambda r: r[4]},
-        'DigitalContactList': {'Digital Contact List 1: Call Type': lambda r: r[8], 'Digital Contact List 1: Call Alert': lambda r: r[9]},
+        'ContactTalkGroups': {'export column "Radio ID"': lambda r: r[1], 'Contact/Talk Groups: Call Type': lambda r: r[3], 'Contact/Talk Groups: Call Alert': lambda r: r[4]},
+        'DigitalContactList': {'export column "Radio ID"': lambda r: r[1], 'Digital Contact List 1: Call Type': lambda r: r[8], 'Digital Contact List 1: Call Alert': lambda r: r[9]},
         'HotKey_HotKey': {'Hot Key: Call Object': lambda r: r[4], 'Hot Key: Digi Call Type': lambda r: r[8]}}
 PART = re.compile(r'((?:export column "[^"]+")|(?:[^`"]+?: [^`"]+?)) in n(?:, \d+ bytes|, bits? [0-9a-f]+)? is (?:one of )?(.+)')
 CODE = re.compile(r'(\d+)(?: \(([^()]+)\))?')
@@ -250,6 +265,7 @@ HAS = re.compile(r'`[^`]*`(?: or `[^`]*`)*|a tick|no tick|a tick or no tick')
 
 class Cells:
     """The cells of one exported line."""
+    ID = 'export column "Radio ID"'                            # of a contact; the words are known with one number only, 16777215
 
     def __init__(self, name, row):
         self.of, self.row = CELL.get(name, {}), row
@@ -268,9 +284,55 @@ class Cells:
         for part in more:
             m = PART.fullmatch(part)
             codes = [CODE.fullmatch(c) for c in m[2].split(', ')] if m else [None]
-            if not all(codes) or m[1] not in self.of or self.of[m[1]](self.row) not in [c[2] or c[1] for c in codes]:
+            if not all(codes) or m[1] not in self.of or m[1] == self.ID and m[2] != ALL_CALL or self.of[m[1]](self.row) not in [c[2] or c[1] for c in codes]:
                 return False
         return True
+
+
+class Contacts:
+    """A line of one of the two lists of contacts, for the conditions that look at the other contacts with the number 16777215.
+    big: {line: type} of Contact/Talk Groups with this number, or None if it has no export; digital: the same lines of Digital Contact List."""
+
+    def __init__(self, name, row, big, digital):
+        self.name, self.row, self.states = name, row, set()
+        if big is None:                                        # then nothing is shown
+            return
+        calls = [k for k, t in big.items() if t == 'All Call']
+        if len(calls) == 1 and calls[0] != row[0]:
+            self.states.add('another line')
+        if len(calls) > 1:
+            self.states.add('several')
+        if len(calls) < len(big):
+            self.states.add('another type')
+        if not big and name == 'DigitalContactList' and any(k != row[0] for k in digital):
+            self.states.add('only digital')
+
+    @staticmethod
+    def words(field, condition):
+        """(the match, its list, which field) if these words are ones for this field, or None"""
+        m = CONTACT.fullmatch(condition) or CONTACT_NUMBER.fullmatch(condition)
+        for name, (first, _, _) in CONTACT_LISTS.items():
+            what = field[len(first):]
+            if m and field.startswith(first) and what in ('Call Type', 'Call Alert', 'TG/DMR ID') and (m.re is CONTACT_NUMBER or m['has'] == 'any number') == (what == 'TG/DMR ID') and (
+                    name == 'DigitalContactList' or 'DigitalContactList' not in m['ways']):
+                # Call Type says itself that it is an All Call; for the two other fields the words have to say it
+                fits = m.re is CONTACT_NUMBER or (m['has'] == '`All Call`' and not m['call'] if what == 'Call Type' else bool(m['call']))
+                return (m, name, what) if fits else None
+        return None
+
+    def meets(self, field, condition):
+        got = self.words(field, normal(condition))
+        if not got or got[1] != self.name:
+            return False
+        m, _, what = got
+        _, kind, alert = CONTACT_LISTS[self.name]
+        call = self.row[kind] == 'All Call'
+        shown = bool({CONTACT_WORDS[w] for w in re.findall('|'.join(map(re.escape, CONTACT_WORDS)), m['ways'])} & self.states)
+        if m.re is CONTACT_NUMBER:
+            return self.row[1] == ALL_CALL and (not call or shown)
+        if what != 'TG/DMR ID' and self.row[kind if what == 'Call Type' else alert] not in re.findall(r'`([^`]*)`', m['has']):
+            return False
+        return call and shown
 
 
 class Gone:
@@ -290,7 +352,7 @@ class Gone:
     def meets(self, field, condition):
         c = normal(condition)
         m, k = GONE.fullmatch(c), KEY_CALL.fullmatch(c)
-        if c in (NO_MEMBER, B_NO_MEMBER):
+        if c in (NO_MEMBER, B_NO_MEMBER, B_NO_MEMBER_TOO):
             return self.other == 'Channel' and bool(self.states) and self.states <= ({'no member, not line 1'} | ({'no member'} if c == NO_MEMBER else set()))
         if c == B_NO_MEMBER_THERE:
             return self.other == 'Channel' and self.states == {'front'} and self.row is not None and self.row[2].strip('|') == ''
@@ -303,6 +365,8 @@ class Gone:
             if self.row[3] != 'Digital':
                 return k[3].startswith('or ')
             parts = self.parts(k[2], KEY_PARTS)
+            if parts is not None and 'there, All Call' in parts:       # these words are about each All Call, whatever the other contacts are
+                parts = parts | {'there, All Call, beside another one'}
             return self.other == 'ContactTalkGroups' and parts is not None and bool(self.states) and self.states <= parts
         return False
 
@@ -410,6 +474,8 @@ def read_condition(field, condition):
         return 'never'                 # the record has the feet that were typed, and no sample shows that the file still has them in metres
     if c == B_LEFT_OPEN and field == 'Zone: B Channel' or field in NUMBERED and c == NO_NUMBER_UNLESS[NUMBERED[field]]:
         return 'never'
+    if Contacts.words(field, c):
+        return 'evidence'
     if KEY_CALL.fullmatch(c) and field == 'Hot Key: Digi Call Type':
         return 'evidence' if Gone.parts(KEY_CALL.fullmatch(c)[2], KEY_PARTS) else None
     n = next((n for n, of in CELL.items() if field in of), None)
@@ -417,7 +483,7 @@ def read_condition(field, condition):
         # each part has to be one that can be read, with a field that the export has
         first, *more = re.split(r' and (?=export column "|[A-Z][^`]*?: )', c[len('if it has '):-len(next(u for u in UNSEEN if c.endswith(u)))])
         parts = [PART.fullmatch(p) for p in more]
-        return 'evidence' if HAS.fullmatch(first) and parts and all(m and m[1] in CELL[n] and all(CODE.fullmatch(q) for q in m[2].split(', ')) for m in parts) else None
+        return 'evidence' if HAS.fullmatch(first) and parts and all(m and m[1] in CELL[n] and (m[1] != Cells.ID or m[2] == ALL_CALL) and all(CODE.fullmatch(q) for q in m[2].split(', ')) for m in parts) else None
     m = re.fullmatch(r'(\w+), column "(.*)"', field)
     gone = GONE.fullmatch(c)
     if c == BOTH_IN_FRONT or gone and m and (m[1], m[2]) in MEMBER_COLUMNS and Gone.parts(gone[1], GONE_PARTS):
@@ -441,7 +507,9 @@ def read_condition(field, condition):
         known |= {VFO} if field.startswith('Channel: ') else set()
         m = VFO_TWO.fullmatch(c) if field.startswith('Channel: ') else None
         if m:
-            return 'file' if field in ONLY_WINDOW['Channel'] and m['is'] and HAS.fullmatch(m['is']) else 'evidence' if VfoLine.known(field, m) else None
+            if field in ONLY_WINDOW['Channel']:                # no export has them, whatever the words say about that
+                return 'file' if m['is'] and HAS.fullmatch(m['is']) else None
+            return 'evidence' if VfoLine.known(field, m) and m['where'].startswith('The cells') else None
         m = VFO_UNLESS.fullmatch(c) if field.startswith('Channel: ') else None
         if m and (m[2] or field in VfoLine.CELLS and set(m[3].split(' or ')) <= set(NAMED.values())):
             # fields that no export has: nothing outside the file shows which value this line has
@@ -451,8 +519,8 @@ def read_condition(field, condition):
         known |= {OTHERS % NAMES[field][0]} if field in NAMES else set()
         known |= {AM_FIRST[field]} if field in AM_FIRST else {GAP[field]} if field in GAP else {R5TONE} if field in R5 else set()
         known |= {'Hot Key: Content': {LINE % l for l in CONTENT.values()} | {CONTENT_ALL_CALL}, 'Channel: 2TONE Decode': {DECODE},
-                  'Zone: B Channel': {NO_MEMBERS, B_CHANNEL, B_NO_MEMBER_THERE, B_NO_MEMBER},
-                  'Scan List: Priority Channel 1': {PRIORITY_1}, 'Friend List: TG/DMR ID': {LINE % 'DigitalContactList'},
+                  'Zone: B Channel': {NO_MEMBERS, B_CHANNEL, B_NO_MEMBER_THERE, B_NO_MEMBER, B_NO_MEMBER_TOO},
+                  'Scan List: Priority Channel 1': {PRIORITY_1}, 'Friend List: TG/DMR ID': {LINE % 'DigitalContactList', FRIEND_TYPE},
                   'Channel: AES Digital Encryption': {NO_NUMBER % 'AES Encryption Code'}, 'Channel: ARC4 Encryption Code': {NO_NUMBER % 'ARC4 Encryption Code'},
                   'Power-on: Startup Channel A': {NO_ZONE}, 'Power-on: Startup Channel B': {NO_ZONE}, 'GPS Roaming: Radius': {TWO_FEET, METRES_OR_FEET},
                   FUNCTION_NAME: {SQUELCH}, 'AES Encryption Code: Encryption Key': {NO_KEY}}.get(field, set())
@@ -996,6 +1064,8 @@ class Check:
     def shown(self, x, n, k, row, f):
         """What the exports and the record show about the conditions of a field of this line."""
         out = [Cells(n, row)] + [VFO] * (n == 'Channel' and k in VFO_LINES)
+        if n in CONTACT_LISTS:
+            out.append(Contacts(n, row, *self.all_call_lines(x)))
         if f in GONE_FIELD:
             out.append(Gone(GONE_CELL[n, GONE_FIELD[f]][1], self.places(x, n, k, GONE_FIELD[f], row), row))
         if f == 'GPS Roaming: Zone' and row[1].isdigit() and 'Zone' in x['exports']:      # the cell has one less than the number of the line
@@ -1047,12 +1117,20 @@ class Check:
         if n in ('Zone', 'ScanList') and row[c] != '':
             return self.no_member(x, row, c)
         if n == 'HotKey_HotKey' and row[c] not in ('', 'Off'):                  # the contact is there: what it is, if all of this name are the same
-            return {'there, ' + r[3] for r in self.exported_rows(x, other) if r[2] == row[c]}
+            big = self.all_call_lines(x)[0]
+            return {'there, ' + r[3] + ', beside another one' * (r[3] == 'All Call' and any(q != r[0] for q in big)) for r in self.exported_rows(x, other) if r[2] == row[c]}
         there, before = self.lines_of(x, other), x.get('gone_lines', {}).get(n, {}).get(str(k), {}).get(str(c))
         if before:
             got = {place_of(q, there) for q in before}
             return set() if None in got else got
         return {'zero', 'empty'} if row[c] == '' and not there else set()
+
+    def all_call_lines(self, x):
+        """The lines of the two lists of contacts that have the number 16777215, with their types; None for Contact/Talk Groups without an export"""
+        if 'all calls' not in self.numbers:
+            self.numbers['all calls'] = [{r[0]: r[kind] for r in self.exported_rows(x, n) if r[1] == ALL_CALL} if n in x['exports'] else None if n == 'ContactTalkGroups' else {}
+                                         for n, (_, kind, _) in CONTACT_LISTS.items()]
+        return self.numbers['all calls']
 
     def no_member(self, x, row, c):
         """Whether the channel in this cell and the two behind it is there, and is none of the members of the same line"""
@@ -1176,6 +1254,7 @@ class Check:
         if [l.get('line') for l in lines] != list(range(1, len(lines) + 1)):
             r.bad('Friend List: place', '', 'lines twice, not in order or left out')
         fields = [l.get('fields') if isinstance(l.get('fields'), dict) else {} for l in lines]
+        types = {r[0]: r[8] for r in self.exported_rows(x, 'DigitalContactList')} if any('unknown' in h[f] for h in fields if isinstance(h.get(f), dict)) else {}
         for i, h in enumerate(fields):
             for k in sorted(set(h) - set(FRIEND)) + [f] * (f not in h):
                 r.bad(k, 'line %d' % (i + 1), 'not expected' if k in h else 'missing in the output')
@@ -1185,6 +1264,12 @@ class Check:
                 r.count(r.unknown, f, 'line %d' % (i + 1))
                 fields.remove(h)
                 gone -= 1
+                continue
+            other = [w for w in want if not any(isinstance(q, list) for q in w) and types.get(w[0], 'Private Call') != 'Private Call'] if isinstance(v, dict) and 'unknown' in v else ()
+            if other and any(normal(c) == FRIEND_TYPE for c in self.when.get(f, ())):
+                r.count(r.unknown, f, 'line %d' % (i + 1))
+                fields.remove(h)
+                want = [w for w in want if w is not other[0]]
         self.number('Friend List: number of records', '', len(want), len(fields))
         open_ones = [w for w in want if any(isinstance(v, list) for v in w)]
         r.unread += sum(isinstance(v, list) for w in open_ones for v in w)
