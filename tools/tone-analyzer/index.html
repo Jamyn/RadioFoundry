@@ -89,6 +89,7 @@ meter { width:100%; height:1.2em; }
 @media (min-width:640px) {
 	.step { grid-template-columns:2rem minmax(0, 2fr) 6.5rem minmax(0, 1fr) 8.5rem auto; gap:8px; }
 	.step > .extra, .step.head > .extra { display:flex !important; } .step .more { display:none; }
+	.step .word { display:none; }
 	.step .db, .step .match, .step .acts, .step.many .hz, .step.many .ms { grid-column:auto; } .step .db span { display:none; } .step.head .db span { display:inline; }
 	.step .acts button { padding:6px 12px; }
 	.step.head .acts { visibility:hidden; height:0; overflow:hidden; } .step.head .acts button { min-height:0; font-size:1rem; }
@@ -181,7 +182,7 @@ footer { margin-top:24px; }
 </div>
 
 <section class="card" id="notesCard" aria-labelledby="notesTitle">
-	<h2 id="notesTitle">All notes</h2>
+	<h2 id="notesTitle" tabindex="-1">All notes</h2>
 	<fieldset class="tabs"><legend>Edit as</legend>
 		<label><input type="radio" name="edit" value="table" checked>Table</label><label><input type="radio" name="edit" value="text">Text</label>
 	</fieldset>
@@ -634,7 +635,7 @@ const ToneEngine = (() => {
 "use strict";
 const $ = (id) => document.getElementById(id), E = ToneEngine, SR = 44100, LONGEST = 10, WAIT = 30;
 let audio = null, sel = [0, 0], steps = [], parts = [], raised = false, topHz = 5000, ctx = null, playing = null, rec = null;
-// edited: the steps were changed by hand. fresh: a microphone recording that wasn't saved.
+// undo: earlier { steps, sel, edited }. edited: the steps were changed by hand. fresh: a microphone recording that wasn't saved.
 let undo = [], edited = false, fresh = false;
 
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
@@ -689,11 +690,10 @@ function show(name, recorded) {
 	document.body.classList.add("has-result");
 	$("two").after($("notesCard"));
 	$("picTitle").textContent = "Compare"; $("madeName").textContent = "Recreated"; label("playMade", "Play recreated"); $("mic").textContent = recorded ? "Record again" : "Record a beep";
-	sel = [0, Math.min(audio.length / SR, LONGEST)];
 	undo = []; steps = []; edited = false; fresh = recorded;
 	$("name").value = name; $("saveRec").hidden = !recorded; $("results").hidden = false; $("tuneNote").textContent = "";
 	view("table");
-	run(true);
+	run([0, Math.min(audio.length / SR, LONGEST)], true);
 }
 
 // The channels' average, or the louder channel where the average cancels out
@@ -704,19 +704,20 @@ function mono(buf) {
 	return power(avg) < power(loud) * .2 ? loud : avg;
 }
 
-// Finds the steps in the chosen part. first: a new recording, so the answer goes to the top of the page.
-function run(first) {
+// Finds the steps in a part of the recording. first: a new recording, so the answer goes to the top of the page.
+function run(part, first) {
 	const out = first ? $("status") : $("tuneNote");
 	stop();
 	out.textContent = "Analyzing…";
-	$("from").value = sel[0].toFixed(2); $("to").value = sel[1].toFixed(2);
+	if (!first) keep();
+	sel = part; edited = false;
+	showPart();
 	setTimeout(() => {
 		const grid = +$("grid").value, r = E.analyze(slice(), SR, { fmin: lowest(), rel: +$("rel").value }), notes = [];
-		if (!first) { undo.push(JSON.stringify(steps)); edited = false; }
 		steps = r.steps.map((s) => ({ ...s, ms: Math.max(grid, Math.round(s.ms / grid) * grid) }));
 		const n = steps.filter((s) => s.notes.length).length, ms = steps.reduce((t, s) => t + s.ms, 0);
-		const found = n ? `Found ${count(n, "tone")}, ${ms < 1000 ? ms + " ms" : +(ms / 1000).toFixed(1) + " seconds"}.` : "No steady tones were found. Choose a part with only the beeps in it, or ignore fewer quiet notes.";
-		if (r.left) notes.push(r.left === 1 ? "One sound was left out because it isn't a steady tone." : `${r.left} sounds were left out because they aren't steady tones.`);
+		const found = n ? `Found ${count(n, "tone")}, ${ms < 1000 ? ms + " ms" : +(ms / 1000).toFixed(1) + " seconds"}.` : "No steady tones were found. Record again closer to the radio, or change the settings under “Wrong or missing tones?”.";
+		if (r.left && n) notes.push(r.left === 1 ? "One sound was left out because it isn't a steady tone." : `${r.left} sounds were left out because they aren't steady tones.`);
 		if (slice().some((v) => Math.abs(v) > .97)) notes.push("The recording is very loud and may be clipped, so the levels of the notes can be off.");
 		if (first && audio.length / SR > LONGEST + .5) notes.push(`Only the first ${LONGEST} seconds were used. Drag across the original picture to choose another part.`);
 		$("status").textContent = found; if (!first) out.textContent = found;
@@ -795,8 +796,16 @@ async function record() {
 }
 
 // ---- the steps
-// Call before a change to the steps, so that Undo can go back to them
-function keep() { undo.push(JSON.stringify(steps)); if (undo.length > 100) undo.shift(); edited = true; $("undo").disabled = false; }
+// Call before a change to the steps, so that Undo can go back to them. Their times count from the start of the chosen part.
+function keep() { undo.push(JSON.stringify({ steps, sel, edited })); if (undo.length > 100) undo.shift(); edited = true; $("undo").disabled = false; }
+function back() {
+	if (!undo.length) return;
+	stop();
+	({ steps, sel, edited } = JSON.parse(undo.pop()));
+	typing = false; showPart(); table(); update();
+	if (!undo.length) $("notesTitle").focus({ preventScroll: true });
+}
+function showPart() { $("from").value = sel[0].toFixed(2); $("to").value = sel[1].toFixed(2); }
 const newStep = () => ({ ms: 100, notes: [{ f: 1000, db: 0 }] });
 const hzText = (s) => s.notes.map((n) => Math.round(n.f)).join(" + "), dbText = (s) => s.notes.map((n) => Math.round(n.db)).join(", ");
 
@@ -818,7 +827,7 @@ function row(s, i) {
 		const low = s.match < .9;
 		li.className = `step${s.notes.length > 2 ? " many" : ""}${li.classList.contains("open") ? " open" : ""}`;
 		match.className = `extra match orig${low ? " low warn" : ""}`;
-		match.textContent = s.match === undefined ? "" : low ? `${Math.floor(s.match * 100)}%, check by ear` : `${Math.floor(s.match * 100)}%`;
+		match.replaceChildren(...(s.match === undefined ? [] : [el("span", { className: "word", textContent: "Match\u00a0" }), `${Math.floor(s.match * 100)}%${low ? ", check by ear" : ""}`]));
 	};
 	const wrong = (input, why) => { for (const f of [hz, ms, db]) attrs(f, { "aria-invalid": null, "aria-describedby": null }); err.hidden = !why; err.textContent = why || ""; if (why) { attrs(input, { "aria-invalid": "true", "aria-describedby": err.id }); say(why); } };
 	const change = (input, read) => { input.onchange = () => { const r = read(input.value.trim()); if (typeof r === "string") { wrong(input, r); return; } wrong(); keep(); r(); fill(); text(); update(); }; };
@@ -882,6 +891,7 @@ function update() {
 	if (list.some((s) => s.hz && Math.abs(s.hz - Math.round(s.hz / hz) * hz) >= .5)) said.push(`Rounded to ${hz} Hz.`);
 	if (parts.length > 1) said.push(`Too long for one tone on this radio, so it is in ${parts.length} parts, without the pauses between them.`);
 	if ($("partsNote").textContent !== said.join(" ")) $("partsNote").textContent = said.join(" ");
+	$("radioCard").hidden = $("shareCard").hidden = !steps.length && !!audio; $("two").classList.toggle("two", !$("radioCard").hidden);
 	$("lists").replaceChildren(...parts.map((p, i) => el("div", {}, ...(parts.length > 1 ? [el("h3", { textContent: `Part ${i + 1}` })] : []),
 		el("table", {}, el("thead", {}, el("tr", {}, ...["Step", "Frequency", "Length"].map((t) => attrs(el("th", { textContent: t }), { scope: "col" })))),
 			el("tbody", {}, ...p.map((s, k) => el("tr", {}, el("td", { textContent: k + 1 }), el("td", { textContent: s.hz ? s.hz + " Hz" : "0 Hz (pause)" }), el("td", { textContent: s.ms + " ms" }))))),
@@ -895,10 +905,14 @@ function update() {
 	post();
 }
 
-function post() {
-	const format = chosen("format"), name = { discord: "Discord", reddit: "Reddit", forum: "a forum", plain: "" }[format];
-	$("post").value = steps.length ? E.post($("name").value || "Radio tone", steps, parts, raised, format, !!audio) : "";
+function copyLabels() {
+	const name = { discord: "Discord", reddit: "Reddit", forum: "a forum", plain: "" }[chosen("format")];
 	for (const b of document.querySelectorAll(".copy")) { b.textContent = name ? `Copy for ${name}` : "Copy as text"; b.disabled = !steps.length; }
+}
+function post() {
+	const format = chosen("format");
+	$("post").value = steps.length ? E.post($("name").value || "Radio tone", steps, parts, raised, format, !!audio) : "";
+	copyLabels();
 	$("postNote").textContent = {
 		discord: $("post").value.length > 2000 ? "This is over Discord's limit of 2,000 characters for one message. Split it into two messages." : "",
 		reddit: "On the Reddit website, switch the editor to Markdown before you paste.",
@@ -1009,10 +1023,9 @@ addEventListener("pagehide", () => { if (rec) rec.end(); });
 addEventListener("beforeunload", (e) => { if (edited || fresh) e.preventDefault(); });
 $("again").onclick = () => {
 	const end = audio.length / SR, a = Math.max(0, Math.min(end, +$("from").value || 0)), b = Math.min(end, +$("to").value || end, a + LONGEST);
-	if (b - a >= .03) sel = [a, b];
-	run();
+	run(b - a >= .03 ? [a, b] : sel);
 };
-$("all").onclick = () => { sel = [0, Math.min(audio.length / SR, LONGEST)]; run(); };
+$("all").onclick = () => run([0, Math.min(audio.length / SR, LONGEST)]);
 $("playOrig").onclick = () => play("playOrig", "orig", Float32Array.from(slice()), sel[0]);
 $("playMade").onclick = () => play("playMade", chosen("made"), made, madeAt);
 $("playFull").onclick = () => play("playFull", "full", sound("full"), madeAt);
@@ -1022,7 +1035,7 @@ $("saveOne").onclick = () => save(sound("one"), "radio");
 $("saveFull").onclick = () => { save(sound("full"), "all-notes"); edited = false; };
 $("saveText").onclick = () => { download(new Blob([E.toText(steps) + "\n"], { type: "text/plain" }), "tones.txt"); edited = false; };
 $("add").onclick = () => { keep(); steps.push(newStep()); table(steps.length - 1); update(); };
-$("undo").onclick = () => { if (undo.length) { steps = JSON.parse(undo.pop()); typing = false; stop(); table(); update(); if ($("undo").disabled) $("notesTitle").tabIndex = -1, $("notesTitle").focus({ preventScroll: true }); } };
+$("undo").onclick = back;
 $("text").oninput = typed;
 $("text").onblur = () => { typing = false; };
 for (const b of document.querySelectorAll("[name=edit]")) b.onchange = () => { view(b.value); text(); };
@@ -1041,7 +1054,7 @@ for (const b of document.querySelectorAll(".copy")) b.onclick = async () => {
 	try { await navigator.clipboard.writeText($("post").value); } catch { $("post").select(); done = document.execCommand("copy"); b.focus(); }
 	b.textContent = done ? "Copied" : "Couldn't copy";
 	say(done ? "Copied." : "The post couldn't be copied. Select the text under Share and copy it.");
-	setTimeout(post, 1800);
+	setTimeout(copyLabels, 1800);
 };
 {
 	let from = null;
@@ -1054,7 +1067,7 @@ for (const b of document.querySelectorAll(".copy")) b.onclick = async () => {
 		if (from === null) return;
 		const r = range(e); from = null;
 		if (r[1] - r[0] < .03) { draw(); return; }
-		sel = [r[0], Math.min(r[1], r[0] + LONGEST, audio.length / SR)]; $("tune").open = true; run();
+		$("tune").open = true; run([r[0], Math.min(r[1], r[0] + LONGEST, audio.length / SR)]);
 	};
 }
 addEventListener("resize", () => draw());
