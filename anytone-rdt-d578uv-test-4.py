@@ -2,9 +2,14 @@
 # Copyright (c) 2026 The RadioFoundry Authors
 """Tests of the scripts of plan 4. They need no CPS and no sample: everything they read is a stand-in that they write themselves.
 python3 -B anytone-rdt-d578uv-test-4.py [<part of a name> ...]"""
-import contextlib, copy, csv, hashlib, importlib, io, json, os, re, shutil, subprocess, sys, tempfile, unittest, zlib
+import builtins, contextlib, copy, csv, hashlib, importlib, io, json, os, pickle, re, shutil, subprocess, sys, tempfile, time, types, unittest, zlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); N = 'anytone-rdt-d578uv-'
-O, W, G, F, P = (importlib.import_module(N + m) for m in ('open-sets', 'files-4', 'gate-4', 'fourth', 'first-pictures'))
+class Nobody:
+    """stands for the parts of Windows that the maker's scripts name as soon as they are loaded. Nothing here calls them"""
+    def __getattr__(s, name): return Nobody()
+    def __call__(s, *a, **k): return 0
+if os.name != 'nt': win = types.ModuleType(N + 'win'); win.U = win.T = win.K = Nobody(); win.pid = lambda h: 0; sys.modules[N + 'win'] = win
+O, W, G, F, P, Q = (importlib.import_module(N + m) for m in ('open-sets', 'files-4', 'gate-4', 'fourth', 'first-pictures', 'fourth-make'))
 sha = lambda t: hashlib.sha256(str(t).encode()).hexdigest(); REAL = ('open-sets.py', 'files-4.py', 'gate-4.py')
 # the exit code of a stand-in is 0, or 1 if the folder has a file named like the call
 STUB = "import os, sys\nn = 'no-' + '-'.join([os.path.basename(sys.argv[0])[19:-3], *sys.argv[1:]]).replace('/', '_')\nprint(n); sys.exit(1 if any(n.startswith(f) for f in os.listdir('.') if f.startswith('no-')) else 0)\n"
@@ -210,12 +215,27 @@ class Test(unittest.TestCase):
     def drawn(s, word, again={}):
         """a whole set from seeds that belong to nothing, and how each of its samples was drawn"""
         L = F.L; longs = [(21234, 'none', 'mixed', L.ALL_EMPTY, True), (12111, 'down', 'full', (), False), (31209, 'up', 'mixed', L.ALL_EMPTY, True), (41357, 'none', 'short', ('Remarks', 'State'), True), (10500, 'none', 'mixed', (), False), (23600, 'up', 'mixed', (), True), (22700, 'down', 'mixed', (), True), (11800, 'none', 'full', (), False)]
-        seed = lambda kind, n, which=None: f'only a test, {word}, {kind}, {n}, {which or again.get((kind, n), 1)}'; return F.set_of('throwaway', seed, longs), seed, longs
+        seed = lambda kind, n, which=None: f'only a test, {word}, {kind}, {n}, {which or again.get((kind, n), 1)}'; keep = os.environ.get('DRAWN'); f = f'{keep}/{word}-{len(again)}'
+        if keep and os.path.exists(f):
+            with open(f, 'rb') as g: return pickle.load(g), seed, longs
+        xs = F.set_of('throwaway', seed, longs)
+        if keep:                                              # the tests run at the same time in processes of their own, and several use the same set
+            with open(f'{f}.{os.getpid()}', 'wb') as g: pickle.dump(xs, g)
+            os.replace(f'{f}.{os.getpid()}', f)
+        return xs, seed, longs
+    def few(s, word, *names):
+        """some samples of such a set, without drawing the others"""
+        out = []
+        for name in names: kind, n = name.split('-'); steps, situations = F.one(kind, int(n), f'only a test, {word}, {kind}, {int(n)}, 1', ()); out.append(dict(F.S.sample('throwaway-' + kind, n, 'new', *[F.S.ready(st) for st in steps]), situations=situations, number=int(n)))
+        return out
     def test_fourth(s):
-        """three throw-away sets have what the plan wants; the same seed gives the same samples and another one others; and each wish of the plan is noticed when it isn't met"""
-        sets = [s.drawn(w)[0] for w in 'abc']
+        """two throw-away sets have what the plan wants; the same seed gives the same samples, and another one others"""
+        sets = [s.drawn(w)[0] for w in 'ab']
         for xs in sets: s.assertEqual(F.wrong(xs), [])
-        xs = sets[0]; s.assertEqual(s.drawn('a')[0], xs); s.assertFalse(any(x['steps'] == y['steps'] for x, y in zip(xs, sets[1]))); s.assertEqual([len(F.made_by(xs, b)) for b in G.BUILDS], [G.COUNT[b] for b in G.BUILDS])
+        xs = sets[0]; s.assertEqual(s.few('a', 'random-07', 'edited-09', 'edited-24'), [dict(x, id=x['id'], group=x['group']) for x in xs if x['id'].endswith(('random-07', 'edited-09', 'edited-24'))]); s.assertFalse(any(x['steps'] == y['steps'] for x, y in zip(xs, sets[1]))); s.assertEqual([len(F.made_by(xs, b)) for b in G.BUILDS], [G.COUNT[b] for b in G.BUILDS])
+    def test_fourth_wishes(s):
+        """each wish of the plan is noticed when a set doesn't meet it"""
+        xs = s.drawn('a')[0]
         ed = lambda q: [x for x in q if '-edited-' in x['id']]; ra = lambda q: [x for x in q if '-random-' in x['id']]; import_ = lambda x: next(st[1] for st in x['steps'] if st[0] == 'import')
         def change(how, says):
             q = copy.deepcopy(xs); how(q); bad = F.wrong(q); s.assertTrue(any(re.search(says, t) for t in bad), (says, bad[:5]))
@@ -227,16 +247,16 @@ class Test(unittest.TestCase):
         change(lambda q: without(ra(q)[:1], lambda st: st[:2] == ['set', 'channel'] and st[3] not in F.R.VFO), 'not four channels by hand'); change(lambda q: q[-1]['steps'][1][1]['first'].clear(), 'among the first 40'); change(lambda q: ed(q)[0]['steps'].append(['set', 'channel', '', 1, [['Channel Type', 'D-Digital'], ['Reverse', True]]]), 'closes the CPS')
     def test_fourth_apart(s):
         """no text or number of an older sample: what comes up again is found, a later seed is chosen for it, and then nothing is left; also lines of long lists"""
-        older = [x for k in F.OLDER for x in F.S.samples(k)] + [x for m in F.LISTS for x in importlib.import_module(N + m).samples()]; s.assertGreater(len(older), 4000); xs, seed, longs = s.drawn('apart'); short = [x for x in older if not any(st[0] == 'long' for st in x['steps'])]
-        again = F.later(seed, longs, older); s.assertTrue(again); ys = s.drawn('apart', again)[0]; s.assertEqual(F.wrong(ys), []); s.assertEqual(F.shared(ys, older), {}); bad = F.shared(xs, older); s.assertTrue(bad); s.assertLessEqual({(k.split('-')[-2], int(k[-2:])) for k in bad}, set(again)); s.assertEqual(len(F.shared(ys, short + ys[:1])), 1 + len(F.shared(ys[1:], ys[:1])))
+        older = [x for k in F.OLDER for x in F.S.samples(k)] + [x for m in F.LISTS for x in importlib.import_module(N + m).samples()]; s.assertGreater(len(older), 4000); xs, seed, longs = s.drawn('a'); short = [x for x in older if not any(st[0] == 'long' for st in x['steps'])]
+        again = F.later(seed, longs, older); s.assertTrue(again); ys = s.drawn('a', again)[0]; s.assertEqual(F.wrong(ys), []); s.assertEqual(F.shared(ys, older), {}); bad = F.shared(xs, older); s.assertTrue(bad); s.assertLessEqual({(k.split('-')[-2], int(k[-2:])) for k in bad}, set(again)); s.assertEqual(len(F.shared(ys, short + ys[:1])), 1 + len(F.shared(ys[1:], ys[:1])))
         s.assertEqual(F.shared_long(ys, []), {}); q = copy.deepcopy(ys[-8:]); s.assertEqual(set(F.shared_long(q[:1], ys[-8:-7])), {q[0]['id']}); st = next(st for x in q for st in x['steps'] if st[0] == 'long-line' and st[2] != 'delete' and any(l == 'TG/DMR ID' for l, _ in st[2])); x = next(x for x in q if st in x['steps']); have = F.long_lines(next(k[1] for k in x['steps'] if k[0] == 'long'))[5][1]; [v.__setitem__(1, have) for v in st[2] if v[0] == 'TG/DMR ID']; s.assertEqual(set(F.shared_long(q, [])), {x['id']})
     def test_fourth_command(s):
         """the command works with the seeds of a round only, prints no value, and has the three exit codes"""
         def run(*a):
             with contextlib.redirect_stdout(io.StringIO()) as out: return F.main(['x', *a]), out.getvalue()
-        xs = s.drawn('command')[0]; keep = F.samples, F.earlier; s.addCleanup(lambda: [setattr(F, k, v) for k, v in zip(('samples', 'earlier'), keep)])
+        xs = s.drawn('a')[0]; keep = F.samples, F.earlier; s.addCleanup(lambda: [setattr(F, k, v) for k, v in zip(('samples', 'earlier'), keep)])
         for name in ('rehearsal4-', 'rehearsal3', 'held-back-3', 'reserve4-1', '../x', 'rehearsal4-99'): s.assertEqual(run('situations', name)[0], 2)
-        s.assertEqual([run()[0], run('draw', 'rehearsal4-1')[0]], [2, 2]); F.samples = lambda name: xs; s.assertEqual(run('situations', 'rehearsal4-1'), (0, '56 samples: nothing is wrong\n')); F.earlier = lambda name: []; s.assertEqual(run('apart', 'rehearsal4-1')[0], 0)
+        s.assertEqual([run()[0], run('draw', 'rehearsal4-1')[0]], [2, 2]); F.samples = lambda name: xs; s.assertEqual(run('situations', 'rehearsal4-1'), (0, '56 samples: nothing is wrong\n')); F.samples = lambda name: xs[:12]; F.earlier = lambda name: []; s.assertEqual(run('apart', 'rehearsal4-1')[0], 0)
         F.earlier = lambda name: xs[:1]; code, said = run('apart', 'rehearsal4-1'); s.assertEqual(code, 1); s.assertFalse(any(t in said for t in F.marks(xs[0]['steps']) - F.constants() if not t.isdigit())); F.samples = lambda name: xs[:-1]; s.assertEqual(run('situations', 'rehearsal4-1')[0], 1)
     # ---- first pictures
     def picture(s, white=False, boxes=(), full=False, w=760, h=20):
@@ -267,7 +287,7 @@ class Test(unittest.TestCase):
         return d, w
     def test_first_pictures(s):
         """list and test agree on good samples; and one fault after the other is refused, in the list, the records, and the pictures of either runner"""
-        xs = s.drawn('pictures')[0]; xs = [next(x for x in xs if x['id'].endswith(e)) for e in ('random-02', 'edited-07')]; d, w = s.folder(xs); tsv = d + '/windows.tsv'; a, b = (x['id'] for x in xs)
+        xs = s.few('pictures', 'random-02', 'edited-07'); d, w = s.folder(xs); tsv = d + '/windows.tsv'; a, b = (x['id'] for x in xs)
         def run(*q):
             with contextlib.redirect_stdout(io.StringIO()) as out: return P.main(['x', *q]), out.getvalue()
         s.assertEqual(run('list', d, tsv)[0], 0); s.assertEqual(run('test', d, tsv), (0, 'every window has its first picture\n')); good = w.get('windows.tsv'); rows = P.read(tsv); s.assertEqual({q[0] for q in rows}, {a, b})
@@ -288,7 +308,7 @@ class Test(unittest.TestCase):
         s.assertEqual(run('test', d, tsv)[0], 0); w.drop(rec2); s.assertRegex(run('test', d, tsv)[1], 'other samples'); w.put(rec2, old[rec2]); w.put('windows.tsv', 'sample\n'); s.assertEqual(run('test', d, tsv)[0], 2); w.put('windows.tsv', good); w.put(rec, '{'); s.assertEqual([run('test', d, tsv)[0], run('list', d, tsv)[0]], [2, 2]); w.put(rec, old[rec]); w.drop(f'exports/{a}'); s.assertEqual(run('list', d, tsv)[0], 2); s.assertEqual([run()[0], run('list', d)[0], run('test', d, tsv, '--open')[0], run('list', d + '/none', tsv)[0]], [2] * 4)
     def test_first_pictures_open(s):
         """with --open the list of an older sample names the pictures that there are, whatever older records call the first page, the front tab and the first record; the others are empty"""
-        xs = s.drawn('older')[0][:1]; d, w = s.folder(xs); f = f'records/{xs[0]["id"]}.json'; r = json.loads(w.get(f)); [r.pop(k) for k in ('steps_taken', 'wanted')]; gone = r['first_pictures'].pop(3)
+        xs = s.few('older', 'random-01'); d, w = s.folder(xs); f = f'records/{xs[0]["id"]}.json'; r = json.loads(w.get(f)); [r.pop(k) for k in ('steps_taken', 'wanted')]; gone = r['first_pictures'].pop(3)
         for p in r['first_pictures']:
             if p['tab'] in ('GPS/Ranging', 'keys'): p['tab'] = ''
             if p['window'] == '5tone' and p['no'] == '0': p['no'] = None
@@ -298,11 +318,128 @@ class Test(unittest.TestCase):
         w.put(f, json.dumps(r))
         with contextlib.redirect_stdout(io.StringIO()) as out: s.assertEqual(P.main(['x', 'list', d, d + '/o.tsv', '--open']), 0)
         s.assertIn(', 1 of them not there', out.getvalue()); rows = [l.split('\t') for l in w.get('o.tsv').splitlines()]; s.assertEqual(rows[0][-1], 'picture'); s.assertEqual([tuple(q[1:6]) for q in rows[1:] if not q[7]], [(gone['window'], gone['tab'], gone['row'], gone['no'] or '', gone['lines'] or '')])
+    # ---- the maker, with a stand-in for the CPS
+    def stand_in(s, number=1, changes=None, empty=(), lost=(), deaf=(), white=False):
+        """a maker whose CPS only writes down what is done to it. changes: the window after which the file is another; empty: boxes without a text; deaf: empty ones that take no focus; lost: boxes whose text the clipboard doesn't give"""
+        M = importlib.import_module(N + 'make'); C, L = M.C, M.W; d = tempfile.mkdtemp(); s.addCleanup(shutil.rmtree, d); [os.makedirs(f'{d}/{q}') for q in ('pictures', 'samples', 'work', 'exports/x')]; done = []; png = s.picture(white=white); now = dict(file='second', window=None, clip=None, box=None, focus=None)
+        slash = lambda p, *a, **k: builtins.open(str(p).replace('\\', '/'), *a, **k); pic = P.F.Picture(4, 1, b'\0' * 3 + b'\xff' * 9); blank = P.F.Picture(4, 1, b'\xff' * 12); cursor = P.F.Picture(4, 1, b'\xff' * 9 + b'\0' * 3); keep = [(M, 'open', None), (M, 'png', M.png), (M, 'time', M.time), (C, 'press', C.press), (C, 'clipboard', C.clipboard), (L, 'rect', getattr(L, 'rect', None)), (L, 'grab', getattr(L, 'grab', None)), (L, 'text', getattr(L, 'text', None)), (Q, 'time', Q.time)]
+        s.addCleanup(lambda: [setattr(o, k, v) if v is not None else o.__dict__.pop(k, None) for o, k, v in keep]); M.open = slash; M.png = lambda p: png; M.time = Q.time = types.SimpleNamespace(sleep=lambda n: None, time=time.time); L.rect = lambda w: (0, 0, 1, 1); L.grab = lambda *a: (1, 1, b'\0\0\0'); L.text = lambda w: 'a title'
+        def press(*k, times=1):
+            done.append(('KEY', *k))
+            if k == ('ctrl', 'c') and now['focus'] and now['focus'] not in empty: now['clip'] = None if now['focus'] in lost else f'text of {now["focus"]}'
+        def opened(window, row=1): now.update(window=window, focus=None); done.append(('open', window, row)); return 1
+        def shut():
+            if changes == now['window'] and now['file'] == 'second': now['file'] = 'another'
+            done.append(('shut',)); return True
+        def labels(w, name): return {l: ('text', 0, 0, 1, 1, l) for c in (P.T.OPTIONAL.get(name) or P.T.WINDOWS[name]).values() for l in c.values() if P.V.TEXTS.get(name, {}).get(l)} | {'Color Code': ('combo', 0, 0, 1, 1, 'Color Code')}
+        def at(w, *xy): done.append(('click', *xy)); now['focus'] = None if now['box'] in deaf else now['box']
+        def crop(w, f): now['box'] = f[5]; return pic if f[5] not in empty else cursor if now['focus'] == f[5] else blank
+        def save(p): done.append(('save',)); open(f'{d}/{p}'.replace('\\', '/') if not p.startswith(d) else p.replace('\\', '/'), 'w').write(now['file'])
+        C.press = press; C.clipboard = lambda clear=False: now['clip']
+        m = Q.maker_of(M.Maker, M, {'x': number}).__new__(type('Made', (Q.maker_of(M.Maker, M, {'x': number}),), {})); m.out, m.tmp, m.at_once, m.want, m.pictures, m.log = d, d + '/work', True, None, [], []; m.word = lambda: (done.append(('word',)), now.update(clip=Q.WORD)); m.fresh = lambda: done.append(('fresh',))
+        m.c = types.SimpleNamespace(open=opened, shut=shut, at=at, tab=lambda w, t: done.append(('tab', t)), put=lambda w, n, l, v: done.append(('record', v[0])), still=lambda take: (done.append(('PICTURE',)), take())[1], labels=labels, crop=crop, greyed=lambda w, f: f[5] == 'Remarks', picture=lambda w: pic, save=save, load=lambda p: (done.append(('load',)), now.update(file='second')), reach=lambda w, g, line, bottom, col=None: (done.append(('further',)), (g['y'], line))[1], person=lambda n: opened('digital', n), free=lambda: done.append(('free',)))
+        with open(d + '/work/again.rdt', 'w') as f: f.write('second')
+        return m, done, d
+    def made(s, x, **k):
+        """the looks at one finished sample"""
+        m, done, d = s.stand_in(number=x['number'], **k); m.log = [dict(step=st) for st in x['steps']]
+        for e, rows in F.exported(x).items():
+            with open(f'{d}/exports/x/{e}.CSV', 'w', encoding='cp1252', newline='') as f: csv.writer(f).writerows(rows)
+        err = None
+        try: m.open_more('x', d + '\\exports\\x')
+        except Q.Failed as e: err = str(e)
+        return m, done, err
+    def boxes(s, copied): return sorted((q['window'], q['tab'], q['field']) for q in copied if q['window'] in ('optional', 'aprs', 'dtmf', 'alarm'))
+    def test_maker(s):
+        """a finished sample: every window on the list and no other, each picture at once, before any key or click but the one that brings its tab, record or page; only then the texts are copied, each with the script's own word on the clipboard before; no window is closed with OK; an even number goes through the windows backwards; and the third save comes last"""
+        orders = []
+        for x in s.few('maker', 'edited-03', 'edited-04'):
+            m, done, err = s.made(x); s.assertIsNone(err); s.assertEqual(m.wanted, P.wanted(dict(steps=[dict(step=st) for st in x['steps']]), F.exported(x))); s.assertEqual(P.pictures(dict(first_pictures=m.pictures), m.wanted, m.out + '/pictures'), []); s.assertEqual(sorted(map(P.key_of, m.pictures)), sorted(map(P.key, m.wanted))); s.assertEqual(done[-1], ('save',)); s.assertEqual(m.saves, [m.saves[0]] * 2)
+            i = 0; turns = []                                  # each window by itself
+            while ('open', *done[i][1:]) == done[i] if i < len(done) - 1 else False: j = done.index(('shut',), i); turns.append(done[i:j]); i = j + 1
+            s.assertEqual(i, len(done) - 1); s.assertTrue(all(('PICTURE',) in q for q in turns))
+            for q in turns:
+                s.assertEqual(q[1], ('PICTURE',), q[:3]); n = max(k for k, a in enumerate(q) if a == ('PICTURE',)); s.assertNotIn(('word',), q[:n]); s.assertNotIn(('KEY', 'ctrl', 'c'), q[:n])
+                for k, a in enumerate(q[:n + 1]):
+                    if a[0] in ('tab', 'record', 'further'): s.assertIn(('PICTURE',), q[k + 1:k + 2], (q[0], a))
+            for k, a in enumerate(done):
+                if a == ('KEY', 'ctrl', 'c'): s.assertEqual([b for b in done[:k] if b in (('word',), ('KEY', 'ctrl', 'c'))][-1], ('word',))
+            s.assertFalse(any(a == ('KEY', 'enter') for a in done)); orders.append([q[0][1] for q in turns]); s.assertTrue(all(isinstance(p.get('sha256'), str) and (p['tab'] or p['window'] not in Q.FRONT) for p in m.pictures)); s.assertEqual({p['after'] for p in m.pictures}, set(P.AFTER)); s.assertEqual([p['lines'] for p in m.pictures if p['tab'] == 'state'], [[1, 24], [9, 32]])
+            s.assertEqual(len({(q['window'], q['tab'], q['row'], q['no'], q['field']) for q in m.copied}), len(m.copied)); s.assertEqual(sum(q['field'] == 'Radius' for q in m.copied), 32); s.assertEqual([q['no'] for q in m.copied if q['field'] == 'Information ID'], list(range(16))); s.assertEqual([q['no'] for q in m.copied if q['field'] == 'Self ID'], [0]); s.assertEqual({q['text'] for q in m.copied if q['field'] == 'APRS Map Icon'}, {'text of APRS Map Icon'}); s.assertFalse(any(q['field'] in ('Color Code', 'Remarks') or 'search' in q['field'] for q in m.copied)); s.assertFalse(any(q['window'] == '2tone' for q in m.copied)); s.assertEqual(s.boxes(m.copied), s.boxes([dict(window=w, tab=t, row=1, field=l) for w, t in [('optional', t) for t in P.T.OPTIONAL] + [('aprs', ''), ('dtmf', ''), ('alarm', '')] for l in Q.typed(w, t) if P.V.TEXTS.get(t or w, {}).get(l)]))
+        s.assertEqual([orders[0][0], orders[1][-1]], ['optional', 'optional']); s.assertGreater(orders[0].index('gpsroam'), orders[0].index('optional')); s.assertLess(orders[1].index('gpsroam'), orders[1].index('optional'))
+    def test_maker_copies(s):
+        """an empty box gives nothing, also one that can't be used, in which no key is pressed; a clipboard that gives no text is tried three times, and then the sample has failed"""
+        x = s.few('copies', 'edited-03')[0]; m, done, err = s.made(x, empty=('APRS Map Icon', 'TOCALL'), deaf=('TOCALL',)); s.assertIsNone(err); own = {q['field']: q for q in m.copied if q['window'] == 'aprs'}; s.assertEqual([own[l].get('nothing') for l in ('APRS Map Icon', 'TOCALL', 'Your Call Sign')], [True, True, None]); s.assertNotIn('text', own['TOCALL'])
+        i = done.index(('open', 'aprs', 1)); part = done[i:done.index(('shut',), i)]; s.assertEqual(sum(a == ('KEY', 'ctrl', 'c') for a in part), len(own) - 1); m, done, err = s.made(x, lost=('Your Call Sign',)); s.assertEqual(err, 'a box could not be copied: aprs, Your Call Sign'); i = done.index(('open', 'aprs', 1)); last = [k for k, a in enumerate(done) if a == ('KEY', 'ctrl', 'c')][-3:]; s.assertTrue(all(done[k - 4][0] == 'word' or ('word',) in done[k - 5:k] for k in last))
+    def test_maker_third_save(s):
+        """a third save that is another file: the sample has failed, and the first window after which it is so is named, without a value"""
+        x = s.few('third', 'edited-03')[0]
+        for window in ('dtmf', 'zone'):
+            m, done, err = s.made(x, changes=window); s.assertEqual(err, f'the third save is another file: after {window}'); i = done.index(('load',)); s.assertEqual(done[i - 1], ('fresh',)); s.assertEqual(done[i + 1], ('save',)); s.assertNotIn(('PICTURE',), done[i:]); s.assertEqual([done[k - 1] for k in range(i + 2, len(done)) if done[k] == ('save',)], [('shut',)] * (done[i + 2:].count(('save',)))); s.assertTrue(m.pictures); s.assertTrue(m.at_once)
+    def test_maker_record(s):
+        """what the record of a finished sample says of its steps, and when a box didn't show what was chosen"""
+        log = [dict(step=['a']), dict(step=['b'], refused='no'), dict(step=['c'], passed_over=[['DMR MODE', 'offers 2 choices'], 'Name'])]; t = Q.taken(log); s.assertEqual(t, [dict(taken=True), dict(taken=False), dict(taken=True, passed=[['DMR MODE', 'offers 2 choices'], 'Name'])]); s.assertEqual(Q.digest_of(t), Q.digest_of(json.loads(json.dumps(t)))); s.assertNotEqual(Q.digest_of(t), Q.digest_of(t[:2])); q = dict(window='zone', field='A Channel', meant='ABA', shown='ABA'); bad = lambda **k: Q.wrong_choice(dict(chosen=[q, {**q, **k}]))
+        s.assertEqual([bad(), bad(shown='X or ABA'), bad(field='Contact', shown=None)], [None] * 3); s.assertEqual([bad(shown=None), bad(shown=''), bad(shown='ABAB'), bad(meant='7', shown='17')], ['zone, A Channel'] * 4); n = Q.readable([{'at': 3, 'is': '14'}, {'at': 1, 'is': 'ABA'}, 'x']); s.assertTrue(n[0]['is'].isupper()); s.assertEqual(json.dumps(n), json.dumps([{'at': 3, 'is': '14'}, {'at': 1, 'is': 'ABA'}, 'x']))
+    def test_jobs(s):
+        """the jobs of a round, a reserve and a try: the samples that each build makes, only names that the set has, both runners or the one that is asked for; and no set that the plan doesn't know"""
+        keep = F.samples; s.addCleanup(setattr, F, 'samples', keep); xs = s.drawn('a')[0]; F.samples = lambda name: xs; names = {b: [x['id'] for x in F.made_by(xs, b)] for b in G.BUILDS}
+        js = Q.jobs('# a round\nrehearsal4-1 main 3\n\nrehearsal4-1 second 2\n'); s.assertEqual(len(js), 10); s.assertEqual([j['name'] for j in js[:2] + js[-1:]], ['rehearsal4-1-main-all-00-1of3-forward', 'rehearsal4-1-main-all-01-1of3-backward', 'rehearsal4-1-second-all-09-2of2-backward']); s.assertEqual([j['ids'].split(',') for j in (js[0], js[-1])], [names['main'], names['second']]); s.assertTrue(all(j['keep'] is True and j['set'] == 'rehearsal4-1' for j in js)); s.assertEqual({(j['part'], j['order']) for j in js if j['build'] == 'main'}, {(f'{i}/3', o) for i in range(3) for o in ('forward', 'backward')})
+        one = names['control'][0]; js = Q.jobs(f'held-back-4 control 1 {one} backward'); s.assertEqual([(j['name'], j['ids'], j['order']) for j in js], [('held-back-4-control-again-00-1of1-backward', one, 'backward')]); js = Q.jobs('try4 second 1 edited-01,asked4-a7-f'); s.assertEqual([(j['ids'], j['keep']) for j in js], [('try4-edited-01,try4-asked4-a7-f', False)] * 2)
+        other = next(n for n in names['main'] if n not in names['control'])
+        for bad in ('', 'rehearsal4-1 third 1', 'rehearsal3 main 1', 'rehearsal4-0 main 1', 'try4 main 1', 'try4 main 1 nobody', f'rehearsal4-1 control 1 {other}', f'rehearsal4-1 main 1 {one},{one}', 'rehearsal4-1 main 0', 'rehearsal4-1 main 1\nrehearsal4-2 main 1', f'rehearsal4-1 main 1 {one} forward backward'): s.assertRaises((ValueError, KeyError), Q.jobs, bad)
+        ts = Q.samples('try4', ['edited-01', 'try4-asked4-a7-f']); s.assertEqual([(x['id'], x['number']) for x in ts], [('try4-edited-01', 1), ('try4-asked4-a7-f', 2)]); s.assertFalse(any(st[0] == 'then' for x in ts for st in x['steps']))
+    def test_compare(s):
+        """a round from the public tables of its jobs: the same on both runners or not, failed on one, missing; what is made later comes beside it; other steps taken by another build are no error, the same steps and another file are one; and a window that changed the file of two samples is named"""
+        D = importlib.import_module(N + 'compare'); d = tempfile.mkdtemp(); s.addCleanup(shutil.rmtree, d); w = World(d); there = {'hashes', 'contents', 'archives'}
+        def job(set_, build, order, lines, again='all', n=[0]):
+            n[0] += 1; f = f'found/public-{set_}-{build}-{again}-{n[0]:02}-1of1-{order}'; w.table(f'{f}/{set_}.tsv', 'sample sha256 saved_again steps attempt said build', *([k, sha(v) if v != 'failed' else v, 'same', sha(st), 1, said, build] for k, v, st, said in lines)); w.table(f'{f}/contents.tsv', 'sample order file sha256', *([k, order, f'samples/{k}.rdt', sha(v)] for k, v, _, _ in lines if v != 'failed')); w.table(f'{f}/archives.tsv', 'archive order sha256 bytes', [f'samples-{n[0]}', order, sha(n[0]), 5])
+        def run(here='here'):
+            os.makedirs(f'{d}/{here}', exist_ok=True)
+            with contextlib.redirect_stdout(io.StringIO()) as out: code = D.round_(d + '/found', d + '/tables', f'{d}/{here}')
+            shutil.rmtree(d + '/found'); return code, out.getvalue()
+        def lines(kind, b='main'): return O.rows(f'{d}/tables/{N}{kind}-r-{b}.tsv', ['sha256'])
+        good = [('a', 1, 's', ''), ('b', 2, 't', '')]; [job('r', 'main', o, good) for o in D.RUNNERS]; [job('r', 'second', o, [('a', 1, 's', ''), ('b', 9, 'u', '')]) for o in D.RUNNERS]; code, said = run(); s.assertEqual(code, 0, said); s.assertIn('other steps taken: b, main and second', said); s.assertEqual([(r['sample'], r['sha256'], r['result'], r['steps']) for r in lines('hashes')], [('a', sha(1), 'same', sha('s')), ('b', sha(2), 'same', sha('t'))]); s.assertEqual([len(lines('contents')), len(lines('archives'))], [4, 2]); s.assertEqual(set(r['order'] for r in lines('contents')), set(D.RUNNERS))
+        [job('r', 'main', o, good) for o in D.RUNNERS]; [job('r', 'control', o, [('a', 7, 's', '')]) for o in D.RUNNERS]; code, said = run(); s.assertEqual(code, 1); s.assertIn('a: main and control took the same steps and made another file', said); third = 'the third save is another file: after dtmf'
+        job('r', 'main', 'forward', good); job('r', 'main', 'backward', [('a', 1, 's', third), ('b', 'failed', '', third + '; Stop')]); code, said = run(); s.assertEqual(code, 1); s.assertIn('b, main: failed', said); s.assertEqual([r['result'] for r in lines('hashes')], ['same', 'failed']); shutil.copytree(d + '/tables', d + '/second')
+        job('r', 'main', 'backward', [('b', 2, 't', '')], 'again'); code, said = run('second'); s.assertEqual(code, 0, said); r = lines('hashes'); s.assertEqual([(q['sample'], q['result'], q['forward'] == q['backward'] == q['sha256']) for q in r], [('a', 'same', True), ('b', 'same', True)]); s.assertIn('after dtmf', r[1]['said']); s.assertEqual([len(lines('contents')), len(lines('archives'))], [4, 3])
+        for what, says in (([('b', 3, 't', '')], 'b, main: differs'), ([('b', 2, 'x', '')], 'b, main: differs'), ([('a', 5, 's', '')], 'a: backward made another file than before')): job('r', 'main', 'backward', what, 'again'); code, said = run('second'); s.assertEqual(code, 1); s.assertIn(says, said)
+        job('r', 'main', 'forward', good); code, said = run(); s.assertEqual(code, 1); s.assertIn('a, main: missing', said); job('r', 'main', 'forward', good); job('r', 'main', 'forward', [('a', 4, 's', '')]); s.assertIn('two jobs of one runner', run()[1]); os.makedirs(d + '/found/public-x'); code, said = run(); s.assertEqual(code, 1); s.assertIn('nobody asked', said); os.makedirs(d + '/found'); s.assertEqual(run()[0], 1)
+        with contextlib.redirect_stdout(io.StringIO()) as out: s.assertEqual([D.windows('r', d + '/second'), D.windows('q', d + '/second')], [1, 2])
+        s.assertIn('dtmf: a, b', out.getvalue()); w.change(f'second/{N}hashes-r-main.tsv', third, 'x')
+        with contextlib.redirect_stdout(io.StringIO()): s.assertEqual(D.windows('r', d + '/second'), 0)
+    def test_maker_run(s):
+        """the samples of a job: one that fails is made again, one that fails twice is in the public table with the words for it, and nothing that is public has a text or number of a sample"""
+        M = importlib.import_module(N + 'make'); d = tempfile.mkdtemp(); s.addCleanup(shutil.rmtree, d); [os.makedirs(f'{d}/{q}') for q in ('samples', 'records', 'exports', 'pictures', 'table', 'failed', 'look')]; xs = s.few('run', 'random-01', 'edited-02', 'edited-03'); xs = [dict(x, number=i) for i, x in enumerate(xs, 1)]; turns = []
+        class Made:
+            def __init__(m, exe, out): m.bases, m.c, m.log = {}, None, [['x']]
+            def start(m): m.c = types.SimpleNamespace(close=lambda: None)
+            def base(m, b, steps): builtins.open(f'{d}/b.rdt', 'w').write('b'); m.bases[b] = (f'{d}/b.rdt', dict(sha256=sha('b'), size=1), [])
+            def sample(m, x, steps):
+                turns.append(x['id']); n = turns.count(x['id']); k = x['number']
+                with builtins.open(f'{d}/samples/{x["id"]}.rdt', 'w') as f: f.write(x['id'])
+                with builtins.open(f'{d}/pictures/{x["id"]}-first-001.png', 'w') as f: f.write('p')
+                if k == 2 and n == 1: raise Q.Failed('the third save is another file: after dtmf')
+                if k == 3 and n == 1: raise M.C.Stop('A SECRET TEXT')
+                return dict(id=x['id'], sha256=sha(x['id']), saved_again_same=True, steps_taken=[dict(taken=True)], seconds=[1, 2], first_pictures=[1], copied=[], chosen=[dict(window='zone', field='A Channel', meant='SECRET', shown='OTHER')] if k == 3 else [])
+        old = {(o, k): o.__dict__.get(k) for o, k in ((M, 'Maker'), (M, 'open'), (M.C, 'screen'), (M.W, 'shot'), (M, 'shutil'))}; s.addCleanup(lambda: [setattr(o, k, v) if v is not None else o.__dict__.pop(k, None) for (o, k), v in old.items()]); fix = lambda p: str(p).replace('\\', '/'); M.Maker = Made; M.C.screen = lambda *a: 0; M.W.shot = lambda p: None; M.shutil = types.SimpleNamespace(copy=lambda a, b: shutil.copy(a, fix(b)), move=lambda a, b: shutil.move(fix(a), fix(b))); Q.open = lambda p, *a, **k: builtins.open(fix(p), *a, **k); s.addCleanup(lambda: Q.__dict__.pop('open', None))
+        with contextlib.redirect_stdout(io.StringIO()) as out: code = Q.run(M, 'exe', dict(build='main'), d, 'rehearsal4-1', 'main', xs, '0/1', 'forward')
+        s.assertEqual(code, 1); t = O.rows(f'{d}/table/rehearsal4-1.tsv', Q.HEAD); a, b, c = (x['id'] for x in xs); s.assertEqual([(r['sample'], r['sha256'], r['attempt'], r['said'], r['order']) for r in t], [(a, sha(a), '1', '', 'forward'), (b, sha(b), '2', 'the third save is another file: after dtmf', 'forward'), (c, 'failed', '2', 'Stop; a box did not show what was chosen in it: zone, A Channel', 'forward'), ('baseline-new', sha('b'), '1', '', 'forward')]); s.assertEqual(turns, [a, b, b, c, c])
+        q = O.rows(f'{d}/table/contents.tsv', ['sample', 'order', 'file', 'sha256']); s.assertEqual([(r['sample'], r['file']) for r in q], [(n, f) for n in (a, b) for f in (f'samples/{n}.rdt', f'records/{n}.json', f'pictures/{n}-first-001.png')]); s.assertEqual(q[0]['sha256'], sha(a)); public = out.getvalue() + ''.join(builtins.open(f'{d}/table/{f}').read() for f in os.listdir(d + '/table')); s.assertNotIn('SECRET', public); s.assertFalse(any(m in public for x in xs for m in F.marks(x['steps']) - F.constants() if re.search('[A-Z]{4}', m)))
+        s.assertEqual([sorted(f for f in os.listdir(f'{d}/{k}') if c in f) for k in ('samples', 'records', 'pictures')], [[]] * 3); s.assertTrue(os.path.exists(f'{d}/failed/{c}-2-{c}.json')); s.assertRaises(M.C.Stop, Q.run, M, 'exe', dict(build='second'), d, 'rehearsal4-1', 'main', xs, '0/1', 'forward')
+        with builtins.open(d + '/x.cms', 'w') as f: f.write('c')
+        Q.archive(['x', d, d + '/x.cms', 'backward']); s.assertEqual(O.rows(d + '/archives.tsv', ['archive', 'order', 'sha256', 'bytes']), [dict(archive='x.cms', order='backward', sha256=sha('c'), bytes='1')])
+    def test_workflow(s):
+        """the workflow keeps to the rules: only this branch and a list of paths, no more than eleven machines, the actions that are allowed, only what may stand in an expression; the files of a try aren't kept, and what failed in the set isn't shown to anybody"""
+        with open(f'{HERE}/.github/workflows/{N}fourth.yml', encoding='utf-8') as f: t = f.read()
+        s.assertIn("branches: [evidence/anytone-rdt-d578uv-more-samples]\n    paths: [anytone-rdt-d578uv-fourth-run.txt]\n", t); s.assertIn('\npermissions:\n  contents: read\njobs:', t); s.assertEqual([int(n) <= 11 for n in re.findall(r'max-parallel: (\d+)', t)], [True]); s.assertEqual(set(re.findall(r'runs-on: (\S+)', t)), {'windows-2025', 'ubuntu-24.04'}); s.assertEqual(t.count('runs-on:'), len(re.findall(r'^    timeout-minutes:', t, re.M))); s.assertNotRegex(t, r'secrets|(^|\s)[&*!][A-Za-z]|pull_request|schedule|workflow_dispatch')
+        s.assertLessEqual(set(re.findall(r'uses: (\S+)', t)), {'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1', 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9', 'actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333', 'actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8'}); s.assertTrue(all(re.match(r'(matrix|needs|steps|runner|env|strategy)\.|fromJSON\(needs\.', e.strip()) for e in re.findall(r'\$\{\{(.*?)\}\}', t))); s.assertEqual(t.count('retention-days: 5'), t.count('actions/upload-artifact'))
+        up = [q for q in re.split(r'\n      - ', t) if 'name: samples-' in q]; s.assertEqual(len(up), 1); s.assertIn('if: always() && matrix.keep\n', up[0]); s.assertIn("if('${{ matrix.set }}' -ne 'held-back-4' -and (Test-Path \"$made\\failed\"))", t); s.assertIn("'${{ matrix.keep }}' -eq 'true'", t); s.assertNotIn(N + 'late', t)
 def all_at_once(names):
     """each test in a process of its own, four at a time; what a failed one said is printed"""
     from concurrent.futures import ThreadPoolExecutor
-    with ThreadPoolExecutor(4) as pool: got = list(pool.map(lambda n: subprocess.run([sys.executable, '-B', os.path.abspath(__file__), '--one', n], capture_output=True, text=True), names))
-    bad = [(n, r) for n, r in zip(names, got) if r.returncode or 'Ran 1 test' not in r.stderr]; print(''.join(f'{n}\n{r.stdout}{r.stderr}\n' for n, r in bad) + f'{len(names)} tests, {len(bad)} failed'); return 1 if bad or not names else 0
+    first = ('apart', 'wishes', 'fourth', 'gate', 'maker'); names = sorted(names, key=lambda n: next((i for i, f in enumerate(first) if f in n), 9))      # the long ones first
+    with tempfile.TemporaryDirectory() as d, ThreadPoolExecutor(4) as pool: one = lambda n: subprocess.run([sys.executable, '-B', os.path.abspath(__file__), '--one', n], capture_output=True, text=True, env={**os.environ, 'DRAWN': d}); first_ = [one(n) for n in names[:1]]; got = first_ + list(pool.map(one, names[1:]))
+    slow = sorted(((float(m[1]), n) for n, r in zip(names, got) if (m := re.search(r'Ran 1 test in ([\d.]+)s', r.stderr))), reverse=True)[:3]; bad = [(n, r) for n, r in zip(names, got) if r.returncode or 'Ran 1 test' not in r.stderr]; print(''.join(f'{n}\n{r.stdout}{r.stderr}\n' for n, r in bad) + f'{len(names)} tests, {len(bad)} failed; the slowest: ' + ', '.join(f'{n} {k:.0f} s' for k, n in slow)); return 1 if bad or not names else 0
 if __name__ == '__main__':
-    if sys.argv[1:2] == ['--one']: unittest.main(argv=[sys.argv[0], 'Test.' + sys.argv[2]])
+    if sys.argv[1:2] == ['--one']: unittest.main(argv=[sys.argv[0], 'Test.' + sys.argv[2]], warnings='ignore')
     sys.exit(all_at_once([n for n in unittest.TestLoader().getTestCaseNames(Test) if not sys.argv[1:] or any(a in n for a in sys.argv[1:])]))
