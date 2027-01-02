@@ -3,7 +3,8 @@
 """compare.py <folder with the tables of all jobs> <output folder>: puts the tables of the two runners side by side. A sample is accepted only if both made it with the same SHA-256.
 Tables of samples that are held back hold only names and hashes. Ends with an error if a sample failed, is missing on one runner or differs, also from the table of an earlier run that is on the branch, or from the same sample made by the main build in other jobs. Whether another build makes the same file is only told.
 compare.py round <folder with the tables of all jobs> <output folder>: the same for a rehearsal, a reserve or the fourth set, by plan 4. What is made later, on the runner where it failed, is put beside what the tables on the branch have. Two builds that took the same steps have to make the same file; if the steps differ, that is told, and it isn't an error.
-compare.py windows <set>: whether two samples of a set failed because the same window changed the file, also if they were made later. Ends with 0 if none did, 1 if one did, 2 if there is no table."""
+compare.py windows <set>: whether two samples of a set failed because the same window changed the file, also if they were made later. Ends with 0 if none did, 1 if one did, 2 if there is no table.
+compare.py failed: whether anytone-rdt-d578uv-failed-4.tsv has the same samples as failed as the tables of the fourth set. Exit codes as for windows."""
 import csv, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); FILE = {'open': 'open', 'held': 'held-back', 'held2': 'held-back-2', 'tick': 'tick', 'long': 'long', 'held3': 'held-back-3', 'rehearsal3': 'rehearsal3', 'wanted3': 'wanted3'}      # the names of the tables
 def rows(path):
@@ -76,7 +77,14 @@ def windows(set_, here=HERE):
     for f in files:
         for r in rows(f): [there.setdefault(w, set()).add(r['sample']) for w in re.findall(r'the third save is another file: after ([\w ]+)', r['said'])]
     bad = {w: sorted(n) for w, n in there.items() if len(n) > 1}; print('\n'.join(f'{w}: {", ".join(n)}' for w, n in sorted(bad.items())) or 'no window changed the file of two samples'); return 1 if bad else 0
+def failed(here=HERE, set_='held-back-4'):
+    """what is listed as failed is what failed or is missing on a runner in the tables of the set, no more and no less, and each once"""
+    f = f'{here}/anytone-rdt-d578uv-failed-4.tsv'; files = {b: f'{here}/anytone-rdt-d578uv-hashes-{set_}-{b}.tsv' for b in ('main', 'second', 'control')}; gone = [os.path.basename(p) for p in (f, *files.values()) if not os.path.exists(p)]
+    if gone: print('stopped: ' + ', '.join(gone) + ' is missing'); return 2
+    listed = [(r['sample'], r['build']) for r in rows(f)]; there = {(r['sample'], b) for b, p in files.items() for r in rows(p) if r['result'] in ('failed', 'missing')}; bad = [f'{k}, {b} is listed {listed.count((k, b))} times' for k, b in sorted(set(listed)) if listed.count((k, b)) > 1]
+    bad += [f'{k}, {b} failed and is not listed' for k, b in sorted(there - set(listed))] + [f'{k}, {b} is listed and did not fail' for k, b in sorted(set(listed) - there)]; print('\n'.join(bad) or f'{len(listed)} failed samples, as in the tables'); return 1 if bad else 0
 def main():
+    if sys.argv[1:] == ['failed']: sys.exit(failed())
     if sys.argv[1:2] == ['round']: sys.exit(round_(*sys.argv[2:4]))
     if sys.argv[1:2] == ['windows']: sys.exit(windows(sys.argv[2]))
     found, out = sys.argv[1:3]; os.makedirs(out, exist_ok=True); sets = {}; looks = []; once = set(); bad = 0; no = left_out()

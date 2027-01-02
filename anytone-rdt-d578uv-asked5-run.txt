@@ -1,3 +1,5 @@
 # asked5: numbers or names, how many jobs, and forward or backward if only one runner is asked for. At most 11 machines at once
-# what boxes show whose record disappeared, if what is left is all on one side of it, for questions that no older sample answers and that no list of unknown conditions can take
-12-a,12-b 1
+# samples that an earlier request has asked for and whose table is not here yet stand behind "on their way"
+# on their way: 12-a,12-b
+# a long Digital Contact List with the two further keys of its step: some of the first lines with another call and alert, and a line that is left out
+long-a 1

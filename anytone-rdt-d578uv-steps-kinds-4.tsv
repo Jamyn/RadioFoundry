@@ -1,0 +1,37 @@
+kind	form	sample	what
+again	window, seed, [name, ...]	rehearsal3-random-01	at the end windows of this kind are opened again, drawn from the export with this seed, and those of the channels with these names
+back	list, [line, ...]	asked4-a7-m	export, then import of this list without these lines
+band	number, number	rehearsal3-random-01	the two choices of the band mode
+far	list, lines up, key, ...	rehearsal3-edited-01	to the last line of a list, up by so many lines, then these keys
+friend	[DMR ID, ...], [place, ...]	asked4-a8-c	these DMR IDs are added to the Friend List, then the members at these places are taken out
+import	{list: [[cell, ...], ...]}	zonebox-1	these lists are imported, each line with all its cells
+item	list, line, item	asked5-1-a1	an item of the menu of a line
+keys	list, line, key, ...	allcall-a	these keys on a line of a list
+long	{empty, first, lines, order, out, seed, texts}	asked5-long-a	a long Digital Contact List, drawn by the function lines of long.py from seed, lines, order, texts and empty, and then imported. first: [line, call type, call alert] for lines that get these two instead of the drawn ones. out: lines that are left out of the import, so their numbers are missing. With first every other All Call of the drawn list becomes a Private Call with the alert None. Example: "first": [[17, "All Call", "Ring"], [4, "Group Call", "Ring"], [27, "Group Call", "Online Alert"]], "out": [16]
+long-friend	{but, many, seed}	asked5-long-a	friends from a long list. many, seed and but: so many lines, drawn by the function pick of long.py, none of them in but. out: which of the friends are taken out again, counted from 0 in the order in which they were added
+long-friend	{out}	rehearsal3-long-02	friends from a long list. many, seed and but: so many lines, drawn by the function pick of long.py, none of them in but. out: which of the friends are taken out again, counted from 0 in the order in which they were added
+long-line	line, [[field, text], ...]	rehearsal3-long-02	one line of a long list: taken out with the Delete key, or its window filled in. friend: the line of this friend, counted from 0. The value is a text that is typed or chosen
+long-line	line, [[field, {at, text}], ...]	rehearsal3-long-02	one line of a long list: taken out with the Delete key, or its window filled in. friend: the line of this friend, counted from 0. The value is a text that is typed or chosen
+long-line	line, delete	rehearsal3-long-02	one line of a long list: taken out with the Delete key, or its window filled in. friend: the line of this friend, counted from 0
+long-line	{friend}, delete	rehearsal3-long-02	one line of a long list: taken out with the Delete key, or its window filled in. friend: the line of this friend, counted from 0
+operation	name, button	program-zone_hide-All_Checked-new	a button of a window of the menu
+press	window, tab, line, [x, y] or {type}, ...	rehearsal3-random-01	inside a window: [x, y] is a click, type is typed
+reopen	nothing	allcall-a	saved and opened again in the same session
+rows	table, [[line, {column: [place, choices]}], ...]	asked5-1-a1	lines of a table in a window. The value is the choice at a place, counted from 0, of so many
+rows	table, [[line, {column: text}], ...]	asked5-1-a1	lines of a table in a window. The value is a text that is typed or chosen
+rows	table, [[line, {column: {at, is}}], ...]	asked5-4-a	lines of a table in a window. The value is the choice at a place, counted from 0, and the text that is meant
+rows	table, [[line, {column: {at}}], ...]	asked5-11-2d	lines of a table in a window. The value is the choice at a place, counted from 0
+rows	table, [[line, {column: {contact, is}}], ...]	asked5-4-a	lines of a table in a window. The value is a contact by its place in the window Contact Selection, counted from 1, and its DMR ID
+set	window, tab, line, [[field, text], ...]	allcall-a	a window filled in and closed with OK. What a field does not take is passed over and written into the record. The value is a text that is typed or chosen
+set	window, tab, line, [[field, true or false], ...]	asked5-3-a	a window filled in and closed with OK. What a field does not take is passed over and written into the record. The value is a tick
+set	window, tab, line, [[field, {at, is}], ...]	asked5-1-a1	a window filled in and closed with OK. What a field does not take is passed over and written into the record. The value is the choice at a place, counted from 0, and the text that is meant
+set	window, tab, line, [[field, {at}], ...]	asked5-1-a1	a window filled in and closed with OK. What a field does not take is passed over and written into the record. The value is the choice at a place, counted from 0
+table	table, [[line, {column: [place, choices]}], ...]	rehearsal3-random-01	lines of a table in a window. The value is the choice at a place, counted from 0, of so many
+table	table, [[line, {column: text}], ...]	rehearsal3-random-01	lines of a table in a window. The value is a text that is typed or chosen
+table	table, [[line, {column: {at}}], ...]	rehearsal3-random-01	lines of a table in a window. The value is the choice at a place, counted from 0
+table	table, [[line, {column: {contact}}], ...]	rehearsal3-random-01	lines of a table in a window. The value is a contact by its place in the window Contact Selection, counted from 1
+window	window, tab, line, [[field, [place, choices]], ...], soft	rehearsal3-random-01	a window filled in and closed with OK. With soft a field that is greyed out or not there is passed over and written into the record. The value is the choice at a place, counted from 0, of so many
+window	window, tab, line, [[field, text], ...], soft	rehearsal3-random-01	a window filled in and closed with OK. With soft a field that is greyed out or not there is passed over and written into the record. The value is a text that is typed or chosen
+window	window, tab, line, [[field, true or false], ...], soft	rehearsal3-random-01	a window filled in and closed with OK. With soft a field that is greyed out or not there is passed over and written into the record. The value is a tick
+window	window, tab, line, [[field, {any}], ...], soft	rehearsal3-random-01	a window filled in and closed with OK. With soft a field that is greyed out or not there is passed over and written into the record. The value is a share of the length of the list of choices. Which one it was is in the export only
+window	window, tab, line, [[field, {at}], ...], soft	rehearsal3-random-01	a window filled in and closed with OK. With soft a field that is greyed out or not there is passed over and written into the record. The value is the choice at a place, counted from 0

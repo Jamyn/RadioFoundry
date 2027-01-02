@@ -223,6 +223,37 @@ class Test(unittest.TestCase):
             with open(f'{f}.{os.getpid()}', 'wb') as g: pickle.dump(xs, g)
             os.replace(f'{f}.{os.getpid()}', f)
         return xs, seed, longs
+    def test_failed(s):
+        """the list of failed samples against the tables of the set: the same, one too few, one too many, one twice, none, and a file that is missing. Once the real list is there, it is looked at too"""
+        D = importlib.import_module(N + 'compare'); d = tempfile.mkdtemp(); s.addCleanup(shutil.rmtree, d); w = World(d)
+        def run():
+            with contextlib.redirect_stdout(io.StringIO()) as out: code = D.failed(d)
+            return code, out.getvalue()
+        listed = lambda *r: w.table('failed-4.tsv', 'sample build runs said', *r); s.assertEqual(run()[0], 2); [w.hashes('held-back-4', b, ['x-1', 'x-2', 'x-3']) for b in G.BUILDS]; s.assertEqual(run()[0], 2); listed(); s.assertEqual(run(), (0, '0 failed samples, as in the tables\n'))
+        w.change(N + 'hashes-held-back-4-main.tsv', f'x-2\t{sha("x-2")}\tsame', 'x-2\tfailed\tfailed'); s.assertEqual(run(), (1, 'x-2, main failed and is not listed\n')); listed(['x-2', 'main', 2, 'x']); s.assertEqual(run()[0], 0); listed(['x-2', 'second', 2, 'x']); s.assertEqual(run(), (1, 'x-2, main failed and is not listed\nx-2, second is listed and did not fail\n')); listed(*[['x-2', 'main', 2, 'x']] * 2); s.assertEqual(run(), (1, 'x-2, main is listed 2 times\n'))
+        if os.path.exists(f'{HERE}/{N}failed-4.tsv'): s.assertEqual(quiet(D.failed)[0], 0)
+    def test_late(s):
+        """the older samples that were made again: every one that the plan names is in the table of its build, the same on both runners and with the SHA-256 of the older file"""
+        Q = importlib.import_module(N + 'late'); C = importlib.import_module(N + 'compare'); done = Q.older(HERE, C.rows, HERE); s.assertEqual({k: len([1 for b, _ in done if b == k]) for k in G.BUILDS}, dict(main=78, second=39, control=39)); s.assertEqual(set(done), {(b, 'late-' + n) for n, bs in Q.LATE.items() for b in bs}); s.assertEqual([k for k, same in done.items() if not same], [])
+        for b in G.BUILDS: s.assertEqual({r['result'] for r in O.rows(f'{HERE}/{N}hashes-late-{b}.tsv', ['result'])}, {'same'})
+    def test_open_sets_real(s):
+        """the lists that are on the branch fit the tables that are on the branch, and writing them again changes nothing"""
+        s.assertEqual(O.listed(), []); new = {t: O.line_of(t) for t in O.tables() if not t.startswith(O.FOURTH)}; s.assertEqual({r['table']: [r[h] for h in O.HEAD] for r in O.rows(f'{HERE}/{O.LIST}', O.HEAD)}, new); s.assertEqual([[r[h] for h in O.LATE_HEAD] for r in O.rows(f'{HERE}/{O.LATE}', O.LATE_HEAD)], O.late_lines())
+    def test_scripts(s):
+        """the list of the scripts: each line has a command that really runs something, and each of the planner's own for the lock and for a round is there"""
+        rs = O.rows(f'{HERE}/{N}scripts-4.tsv', G.SCRIPT_HEAD); s.assertEqual({r['step'] for r in rs}, {'lock', 'round', 'set'}); names = [n for n in dir(Test) if n.startswith('test_')]
+        for r in rs:
+            c = r['command'].split(); s.assertEqual(c[:2], ['python3', '-B'])
+            if c[2] == N + 'test-4.py': s.assertTrue(len(c) > 3 and all(any(a in n for n in names) for a in c[3:]) or r['step'] == 'set', r['file'])
+            if r['whose'] == 'planner' and r['step'] != 'set': s.assertTrue(os.path.exists(f'{HERE}/' + (r['file'] if '/' in r['file'] else N + r['file'])), r['file'])
+    def test_steps_kinds(s):
+        """every form of every step that a set can have is in the list, with its meaning, and its open sample really has such a step; no sample of a set that was ever held back is named; and a form that the list doesn't have, or a wrong sample, is found"""
+        T = importlib.import_module(N + 'steps-kinds'); rs = O.rows(f'{T.HERE}/{T.TABLE}', T.HEAD); listed = {(r['kind'], r['form']): r['sample'] for r in rs}; s.assertEqual(len(rs), len(listed)); old = {x['id']: x for x in T.opened()}
+        for word, again in (('a', {}), ('kinds', {})):
+            for k in T.of(s.drawn(word, again)[0]): s.assertIn(k, listed)
+        for (k, f), id in listed.items(): s.assertIn((k, f), T.of([old[id]])); s.assertFalse(id.startswith(('fourth', 'rehearsal4', 'held', 'random', 'edited', 'fresh', 'third-', 'baseline')), id)
+        s.assertEqual({k for k, _ in listed}, set(T.WHAT)); s.assertTrue(all('unknown' not in r['form'] and len(r['what']) > 20 for r in rs)); q = next(r for r in rs if r['kind'] == 'long'); s.assertEqual((q['sample'], q['form']), ('asked5-long-a', '{empty, first, lines, order, out, seed, texts}')); s.assertIn('first: [line, call type, call alert]', q['what']); s.assertIn('out: lines that are left out', q['what']); s.assertEqual([r['sample'] for r in rs if r['form'] == '{first, lines, seed}'], [])
+        s.assertEqual(T.forms(['set', 'channel', '', 1, [['A', {'at': 1, 'to': 2}]]]), ['window, tab, line, [[field, {at, to}], ...]']); s.assertNotIn(('set', T.forms(['set', 'channel', '', 1, [['A', {'at': 1, 'to': 2}]]])[0]), listed); s.assertEqual(T.forms(['other', 1]), ['unknown'])
     def few(s, word, *names):
         """some samples of such a set, without drawing the others"""
         out = []
@@ -445,4 +476,5 @@ def all_at_once(names):
     slow = sorted(((float(m[1]), n) for n, r in zip(names, got) if (m := re.search(r'Ran 1 test in ([\d.]+)s', r.stderr))), reverse=True)[:3]; bad = [(n, r) for n, r in zip(names, got) if r.returncode or 'Ran 1 test' not in r.stderr]; print(''.join(f'{n}\n{r.stdout}{r.stderr}\n' for n, r in bad) + f'{len(names)} tests, {len(bad)} failed; the slowest: ' + ', '.join(f'{n} {k:.0f} s' for k, n in slow)); return 1 if bad or not names else 0
 if __name__ == '__main__':
     if sys.argv[1:2] == ['--one']: unittest.main(argv=[sys.argv[0], 'Test.' + sys.argv[2]], warnings='ignore')
-    sys.exit(all_at_once([n for n in unittest.TestLoader().getTestCaseNames(Test) if not sys.argv[1:] or any(a in n for a in sys.argv[1:])]))
+    names = unittest.TestLoader().getTestCaseNames(Test); none = [a for a in sys.argv[1:] if not any(a in n for n in names)]      # a word that fits no test would be a test that is always good
+    sys.exit('no test has the name ' + ', '.join(none) if none else all_at_once([n for n in names if not sys.argv[1:] or any(a in n for a in sys.argv[1:])]))

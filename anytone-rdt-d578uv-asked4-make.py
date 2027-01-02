@@ -185,7 +185,7 @@ def make(argv):
         def look(s):
             for x in s.then:
                 if x is None: s.fresh(); s.c.load(f'{s.out}\\samples\\{s.now}.rdt'); s.c.trail.append(['', 0, 'the file opened once more']); continue
-                window, tab, row, more = x; c = s.c; id = s.now; grid = tab if tab in M.GRIDS else None; w = c.open(window, row); s.first(id, w, window, '', row, None, 'opened')
+                window, tab, row, more = x; c = s.c; id = s.now; grid = tab if tab in M.GRIDS else None; far = getattr(s, 'want', None) and window == 'digital'; w = c.person(row) if far else c.open(window, row); far and c.trail.append([window, row, 'open']); s.first(id, w, window, '', row, None, 'opened')
                 if grid:
                     g = M.GRIDS[grid]; last = more.get('last', g['shows'])
                     if g['tab']: c.at(w, *g['tab']); time.sleep(0.3); s.first(id, w, window, grid, row, None, 'tab')
@@ -210,6 +210,7 @@ def make(argv):
             r['read'] = [dict(window=a, tab=b, row=c, field=l, kind=k, text=say(v)) for a, b, c, l, k, v in s.seen]; r['chosen'] = [dict(window=a, row=b, field=l, meant=n, shown=say(v)) for a, b, l, n, v in s.chosen]
             if long: r['long'] = 'the exports are in the archive of the samples only'
             return r
+    if any(st[0] == 'long' and 'first' in st[1] for x in A.samples() if x['id'] in argv[4].split(',') for st in x['steps']): drawn, other = M.LONG.lines, importlib.import_module('anytone-rdt-d578uv-fourth').long_lines; M.LONG.lines = lambda spec: other(spec, drawn)
     C.Cps = Cps; M.Maker = Maker; A.S.samples = lambda what: A.samples(); old = sys.argv; sys.argv = [argv[0], *argv[1:4], 'wanted3', 'ids=' + argv[4], argv[5], argv[6], 'all', 'none']      # the record, the pictures and the exports go where those of wanted3 do
     try: M.main()
     finally:
