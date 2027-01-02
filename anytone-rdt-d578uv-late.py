@@ -7,7 +7,7 @@ MORE are older samples in which other windows were never opened: after the same 
 The files `tick-*-ok*` have no steps of their own: they were made from a sample of anytone-rdt-d578uv-tick.py by opening one channel after a new start and closing it with OK, after the Tab key or at once. Here these are steps like any other.
 The scripts of the other samples are only used here, not changed. What make.py made is made by it again, and what asked4-make.py made by that one: see MAKER.
 late.py jobs <request file>: the list of jobs for the workflow. late.py make <program> <machine.json> <folder> <names, with commas> <part>/<parts> <forward|backward>: makes samples. late.py compare <found> <tables>: puts the tables of the two runners side by side and tells of each file whether it is the same as the older one."""
-import importlib, json, os, sys, time, types
+import importlib, json, os, shutil, sys, time, types
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); S = importlib.import_module('anytone-rdt-d578uv-samples'); OLD = 'edited-02'; ID = 'late-' + OLD; WINDOW = ('digital', 3); HERE = os.path.dirname(os.path.abspath(__file__))
 ALL = ('main', 'second', 'control')
 def names(text, builds=('main',)): return {n: builds for n in text.split()}
@@ -17,6 +17,11 @@ TICKS = {'tick-01-a': 1, 'tick-01-b': 3, 'tick-01-c': 1, 'tick-01-d': 1, 'tick-0
 PROGRAM = [f'program-band-{n}' for n in ('01', '04', '08', '14')] + ['program-' + n for n in 'default-channel extended-all mode-unique option-am-off option-aprs-off option-aprsrx-off option-bluetooth-off option-gps-off option-handset-off option-record-off options-none talker_alias-All_Checked talker_alias-All_UNChecked zone_hide-All_Checked zone_hide-All_UNChecked'.split()]
 MORE = {**names(' '.join(f'{t}-{w}' for t in TICKS for w in WAYS), ALL), **names(' '.join(n + '-filled' for n in PROGRAM), ALL), **names('edit-channel-copy-3-insert-1 edited-01 rehearsal3-random-02 rehearsal3-edited-02 asked5-1-b1-aes')}
 VFO = [('channel', '', 4001, 0), ('channel', '', 4002, 0)]; JUST = {'edit-channel-down-1': [('alarm', '', 1, 0)], 'third-edited-03': VFO, 'third-edited-05': VFO, 'wanted-08-e': VFO}; MORE.update(names(' '.join(JUST))); LATE.update(MORE)      # JUST: these need a picture of one or two windows and nothing else
+# after the dry run of plan 4. OTHER: a step changed the frequency mode or a setting of the program, or touched the Encryption Type or the table 2Tone Decode, and nobody had opened the tab Other or that table afterwards. EVERY: nothing was done to the codeplug, or only another frequency mode was chosen, and every window is opened; the second one of each pair goes through them from the last to the first
+BANDS = [f'program-band-{n:02}-model-{k}' for n in range(1, 15) for k in (1, 2)] + ['program-band-01-channels', 'program-band-07-channels']; SETTINGS = [n + '-new' for n in PROGRAM if 'band' not in n] + [f'program-new-with-options-{k}' for k in (0, 1, 7)]
+EVERY = {f'baseline-{b}-{k}': f'baseline-{b}' for b in ('new', 'filled') for k in 'ab'}; EVERY.update({f'program-band-{n}-model-1' + k: f'program-band-{n}-model-1' for n in ('04', '08', '14') for k in ('', '-b')}); BETWEEN = ('third-edited-01', 'third-edited-01-groups')      # between its steps the codeplug is exported, and in the second one the windows of the receive groups are opened too
+ASKED = 'asked5-1-c2-2 asked5-1-d2-2 asked5-1-e1-2 asked5-3-a asked5-3-b asked5-3-c asked5-3-d asked5-3-e asked5-3-f asked5-3-g asked5-3-h asked5-3-i asked5-own-a asked5-own-b asked4-a5-g asked4-a5-h asked5-vfo-a asked5-vfo-b'.split(); ONCE = 'asked5-1-a1 asked5-1-a2 asked5-1-a3 asked5-1-b2 asked5-1-c1 asked5-1-c2-1 asked5-1-d2-1 asked5-1-e1-1 asked5-1-e2 asked5-11-3a asked5-11-3b'.split()      # those of ONCE were made again for AM Air already, without these windows
+OTHER = {**names(' '.join([*BANDS, *SETTINGS, *(n + '-filled-other' for n in PROGRAM)]), ALL), **names(' '.join(ASKED + [n + '-windows' for n in ONCE]))}; MORE.update(OTHER); MORE.update(names(' '.join(EVERY), ALL)); MORE.update(names(' '.join(BETWEEN))); LATE.update(MORE); TWICE.update({n + '-filled-other': n + '-filled' for n in PROGRAM}, **{n + '-windows': n for n in ONCE}, **{k: v for k, v in EVERY.items() if k != v}, **{BETWEEN[1]: BETWEEN[0]})
 COPY = ('APRS Map Icon', 'APRS Symbol Table')      # the two boxes that can't show every sign
 def old_name(n): n = n.removeprefix('late-'); return TWICE.get(n, n)
 def tick_of(n): return next(((t, n[len(t) + 1:]) for t in TICKS if n.startswith(t + '-ok')), None)
@@ -26,7 +31,7 @@ def maker(name): return 'asked' if name.removeprefix('late-').startswith('asked'
 def samples(only=None):
     want = [n for n in LATE if only is None or 'late-' + n in only]; ids = {n: (tick_of(n) or (old_name(n),))[0] for n in want}; old = {}
     for what in {SET.get(i.split('-')[0], 'open') for i in ids.values()}: old.update({x['id']: x for x in (importlib.import_module('anytone-rdt-d578uv-' + what).samples() if what.startswith('asked') else S.samples(what)) if x['id'] in ids.values()})
-    return [dict(S.sample('late', n, old[i]['base'], *old[i]['steps'], *(closed(*tick_of(n)) if tick_of(n) else ()))) for n, i in ids.items()]
+    old.update({b: dict(base=b.removeprefix('baseline-'), steps=[]) for b in ('baseline-new', 'baseline-filled')}); return [dict(S.sample('late', n, old[i]['base'], *old[i]['steps'], *(closed(*tick_of(n)) if tick_of(n) else ()))) for n, i in ids.items()]
 def closed(tick, way):
     """saved, opened after a new start and File, New, and one channel closed with OK: after two Tabs, or without any key. One Tab and three gave the same file"""
     row = TICKS[tick]; return [['reopen'], ['restart'], ['new'], ['last'], ['press', 'channel', '', row] if way == 'ok-at-once' else ['window', 'channel', '', row, []]]
@@ -52,7 +57,15 @@ def told(name, folder, read):
     if name in JUST: return JUST[name]
     rows = lambda k: read(f'{folder}\\{k}.CSV'); head, *channels = rows('Channel'); head = [h.strip() for h in head]; named = lambda h: sorted({int(r[head.index(h)]) for r in channels if r[head.index(h)].isdigit() and int(r[head.index(h)])}) if h in head else []; t = tick_of(name)
     contacts, *people = rows('ContactTalkGroups'); calls = [int(r[0]) for r in people if 'All Call' in r or '16777215' in r]
-    return [('optional', 'GPS/Ranging', 1, 0), ('aprs', '', 1, 0), ('dtmf', '', 1, 0), ('2tone', '2tone-decode', 1, 16), *(('aes', '', n, 0) for n in named('Digital Encryption')), *(('arc4', '', n, 0) for n in named('ARC4')), *(('zone', '', int(r[0]), 0) for r in rows('Zone')[1:]), *(('contact', '', n, 0) for n in calls), *([('channel', '', TICKS[t[0]], 0)] if t else [])]
+    return [('optional', 'GPS/Ranging', 1, 0), *([('optional', 'Other', 1, 0)] if name in OTHER else []), *([('group', '', int(r[0]), 0) for r in rows('ReceiveGroupCallList')[1:]] if name in BETWEEN else []), ('aprs', '', 1, 0), ('dtmf', '', 1, 0), ('2tone', '2tone-decode', 1, 16), *(('aes', '', n, 0) for n in named('Digital Encryption')), *(('arc4', '', n, 0) for n in named('ARC4')), *(('zone', '', int(r[0]), 0) for r in rows('Zone')[1:]), *(('contact', '', n, 0) for n in calls), *([('channel', '', TICKS[t[0]], 0)] if t else [])]
+def every(name, base, folder, steps=()):
+    """every window that the plan opens in a new sample, and besides every line of each list and the three lines of the codes that the filled codeplug has: [(window, line, [tab, record or last line of a table])], the first tab of a window being the one that it opens with"""
+    P = importlib.import_module('anytone-rdt-d578uv-first-pictures'); ex = P.export(folder.replace('\\', '/')); out = {}; r = dict(id=name, steps=[dict(step=st) for st in steps], steps_taken=[dict(taken=True) for _ in steps])
+    for window, tab, row, no, lines, _ in P.wanted(r, ex): q = out.setdefault((window, int(row)), {}); q[tab] = max(q.get(tab, 0), int(no or 0) if window == '5tone' else int(lines.split('-')[1]) if lines else 0)
+    for window, table, _ in P.R.NODES.values():
+        if window not in ('5tone', '2tone', 'dtmf', 'state'): [out.setdefault((window, n), {'': 0}) for n in P.table(ex, table) if n not in P.R.VFO]
+    if base == 'filled': [out.setdefault((st[1], st[3]), {'': 0}) for st in S.BASES['filled'] if st[0] == 'window' and st[1] in ('aes', 'arc4', 'code')]
+    first = {'optional': 'GPS/Ranging', 'hotkey': 'keys'}; out = [(w, n, sorted(q.items(), key=lambda t: t[0] != first.get(w, ''))) for (w, n), q in out.items()]; return out[::-1] if name.endswith('-b') else out
 def maker_of(Maker):
     class Late(Maker):
         """with pictures of all lines of AM Air, after everything that the older sample opened"""
@@ -63,8 +76,35 @@ def maker_of(Maker):
         def open_more(s, id, folder):
             if id.startswith('late-') and not s.more_open: s.more_open = ('', '', ())       # a sample with `after` steps, as wanted2-04-b, doesn't come through read_again
             super().open_more(id, folder)
-            if id.removeprefix('late-') in MORE: s.tell(id, folder)
+            if id.removeprefix('late-') in EVERY: s.all_of(id, folder)
+            elif id.removeprefix('late-') in MORE: s.tell(id, folder)
             if s.more_open and not any(p['window'] == 'am' and p['row'] == 1 for p in s.pictures): w = s.c.open('am', 1); s.first(id, w, 'am', '', 1, None, 'opened'); s.c.shut()
+        def all_of(s, id, folder):
+            """every window of an untouched codeplug: opened, a picture at once, then its other tabs, records and pages, each with one"""
+            M = importlib.import_module('anytone-rdt-d578uv-make'); c = s.c
+            for window, row, tabs in every(id.removeprefix('late-'), *s.based[:1], folder, s.based[1]):
+                if (window, row) == ('am', 1) and any((p['window'], p['row']) == ('am', 1) for p in s.pictures) or window == 'am' and any((p['window'], p['row']) == ('am', row) for p in s.pictures): continue
+                w = c.open(window, row); front = True
+                if window == 'friend': c.free()
+                for tab, last in tabs:
+                    g = M.GRIDS.get(tab or window) if window != '5tone' else None
+                    if front: s.first(id, w, window, '', row, None, 'opened')
+                    elif g: c.at(w, *g['tab']); time.sleep(0.3); s.first(id, w, window, tab, row, None, 'tab')
+                    else: c.tab(w, tab); s.first(id, w, window, tab, row, None, 'tab')
+                    front = False
+                    if window == '5tone':
+                        for no in range(1, last + 1): c.put(w, '5tone', 'Information ID NO.', [no, 16]); s.first(id, w, window, tab, row, no, 'record chosen')
+                    elif g and last > g['shows']: s.pages(w, g, last, lambda lines: s.first(id, w, window, tab, row, None, 'next page', lines))
+                if not c.shut(): raise RuntimeError(f'{window} did not close')
+        def step(s, what, *a):
+            r = super().step(what, *a)
+            if s.now.removeprefix('late-') in BETWEEN and (what == 'reopen' or what == 'import' and len(s.log) == 1 or what in ('edit', 'menu') and a[0] == 'Contact/Talk Groups'): r = dict(r, **s.between_steps(what == 'reopen' and s.now.endswith('-groups')))
+            return r
+        def between_steps(s, windows):
+            """an export in between, for the members of the receive groups, as a folder beside the one of the finished file"""
+            n = len(s.log) + 1; e = f'{s.out}\\exports\\{s.now}-after-step-{n:02}'; shutil.rmtree(e, ignore_errors=True); s.c.exports(e); rows = S.G.read(f'{e}\\ReceiveGroupCallList.CSV')
+            for row in [int(r[0]) for r in rows[1:]] if windows else (): w = s.c.open('group', row); M_ = importlib.import_module('anytone-rdt-d578uv-make'); open(f'{s.out}\\pictures\\{s.now}-entered-group-{row}.png', 'wb').write(M_.png(s.c.picture(w))); s.c.shut()
+            return dict(export_after=f'{s.now}-after-step-{n:02}', groups=rows)
         def tell(s, id, folder):
             """each window that has no picture yet is opened, gets a picture at once, and another for a tab and for each further page of a table. Two boxes of APRS are copied after the picture"""
             M = importlib.import_module('anytone-rdt-d578uv-make'); c = s.c
@@ -79,7 +119,7 @@ def maker_of(Maker):
                 for label in COPY if window == 'aprs' else (): text = c.text_in(w, c.field(w, 'aprs', label)); s.copied.append(dict(window=window, tab='', row=row, no=None, lines=None, field=label, **(dict(text=text) if text else dict(nothing=True))))
                 if not c.shut(): raise RuntimeError(f'{window} did not close')
         def sample(s, x, base_steps):
-            s.copied = []; r = super().sample(x, base_steps)
+            s.copied = []; s.based = x['base'], x['steps']; r = super().sample(x, base_steps)
             if x['id'].removeprefix('late-') in MORE: r['copied'] = s.copied
             return r
     return Late
