@@ -177,7 +177,7 @@ class Test(unittest.TestCase):
     def test_gate_report(s): s.gate('report')
     def test_gate_command(s):
         """as it is called, and what it refuses"""
-        s.up_to('lock'); run = lambda *a: subprocess.run([sys.executable, '-B', f'{N}gate-4.py', *a], cwd=s.w.d, capture_output=True, text=True); r = run('lock'); s.assertEqual(r.returncode, 0, r.stdout + r.stderr); s.w.drop(G.PLAN); r = run('lock'); s.assertEqual(r.returncode, 1); s.assertIn('lock held-back-4: NO, 2 of 9 lines', r.stdout)
+        s.up_to('lock'); run = lambda *a: subprocess.run([sys.executable, '-B', f'{N}gate-4.py', *a], cwd=s.w.d, capture_output=True, text=True); r = run('lock'); s.assertEqual(r.returncode, 0, r.stdout + r.stderr); s.w.drop(G.PLAN); r = run('lock'); s.assertEqual(r.returncode, 1); s.assertIn('lock held-back-4: NO, 2 of 10 lines', r.stdout)
         for a in ([], ['x'], ['lock', 'rehearsal4-1'], ['rehearsal'], ['table', 'x'], ['set', 'held-back-4'], ['open', 'rehearsal4-0']): s.assertEqual(run(*a).returncode, 2, a)
         r = run('set'); s.assertEqual(r.returncode, 1); s.assertIn('no round has begun', r.stdout)
     def test_open_sets(s):
@@ -237,7 +237,7 @@ class Test(unittest.TestCase):
         if os.path.exists(f'{HERE}/{N}failed-4.tsv'): s.assertEqual(quiet(D.failed)[0], 0)
     def test_late(s):
         """the older samples that were made again: every one that the plan names is in the table of its build, the same on both runners and with the SHA-256 of the older file"""
-        Q = importlib.import_module(N + 'late'); C = importlib.import_module(N + 'compare'); done = Q.older(HERE, C.rows, HERE); s.assertEqual({k: len([1 for b, _ in done if b == k]) for k in G.BUILDS}, dict(main=78, second=39, control=39)); s.assertEqual(set(done), {(b, 'late-' + n) for n, bs in Q.LATE.items() for b in bs}); s.assertEqual([k for k, same in done.items() if not same], [])
+        Q = importlib.import_module(N + 'late'); C = importlib.import_module(N + 'compare'); done = Q.older(HERE, C.rows, HERE); s.assertEqual({k: len([1 for b, _ in done if b == k]) for k in G.BUILDS}, dict(main=183, second=113, control=113)); s.assertEqual(set(done), {(b, 'late-' + n) for n, bs in Q.LATE.items() for b in bs}); s.assertEqual([k for k, same in done.items() if not same], [])
         for b in G.BUILDS: s.assertEqual({r['result'] for r in O.rows(f'{HERE}/{N}hashes-late-{b}.tsv', ['result'])}, {'same'})
     def test_open_sets_real(s):
         """the lists that are on the branch fit the tables that are on the branch, and writing them again changes nothing"""
