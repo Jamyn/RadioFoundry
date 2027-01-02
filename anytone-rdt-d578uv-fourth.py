@@ -25,10 +25,10 @@ REVERSE = (2, 5, 11, 14, 20, 23)                                # random samples
 def sets_vfo(kind, n): return kind == 'random' or kind == 'edited' and n % 8 in (0, 1, 2, 7)
 class Again(Exception): """what was drawn doesn't fit together: drawn again, from the same seed"""
 NAMED = {'Channel': 1, 'Zone': 1, 'ScanList': 1, 'ReceiveGroupCallList': 1, 'RadioIDList': 2}; LABELS = {'channel': 'Channel Name', 'zone': 'Zone Name', 'scan': 'Scan List Name', 'group': 'Receive Group Name', 'radioid': 'Radio ID Name'}      # where the names stand that a box of another window shows
-def unbroken(what, t, line=1, kind='random'):
-    """a name or message without a space where a picture would end in front of it and show no sign that it goes on. A cell of Hot Key breaks a text that is wider than itself at a space: a contact of more than seven letters has none, and a message of more than 32 none if a key can name it. A box cuts at its edge, where a space can't be seen: the other names have none behind the seventh letter. No letter is wider than nine columns, and the narrowest of these boxes has room for 73, the cell for 75 and for 325"""
+def unbroken(what, t, named=True):
+    """a name or message without a space where a picture would end in front of it and show no sign that it goes on. A cell of Hot Key breaks a text that is wider than itself at a space: a contact of more than seven letters has none, and a message of more than 32 none if a key can name it: one of the first three of a random sample, any one of the others, where edits take messages away. A box cuts at its edge, where a space can't be seen: the other names have none behind the seventh letter. No letter is wider than nine columns, and the narrowest of these boxes has room for 73, the cell for 75 and for 325"""
     if what in ('ContactTalkGroups', 'contact'): return t.replace(' ', '-') if len(t) > 7 else t
-    if what in ('PrefabricatedSMS', 'sms'): return t.replace(' ', '-') if len(t) > 32 and (kind == 'edited' or line <= 4) else t
+    if what in ('PrefabricatedSMS', 'sms'): return t.replace(' ', '-') if len(t) > 32 and named else t
     return t[:7] + t[7:].replace(' ', '-')
 class Fourth(Q.Third):
     """the lists, windows and tables of the third set, with what the plan changes in them"""
@@ -43,7 +43,7 @@ class Fourth(Q.Third):
             t = str(s.r.randint(a, b))
             if t not in s.own: s.own.add(t); return t
     def lines(s):
-        out = super().lines(); d = s.data; r = s.r; new = {c[2]: unbroken('contact', c[2]) for c in d['ContactTalkGroups']}; new.update({c[i]: unbroken(e, c[i]) for e, i in NAMED.items() for c in d[e]}); new.update({c[1]: unbroken('sms', c[1], int(c[0]), s.kind) for c in d['PrefabricatedSMS']}); new = {a: b for a, b in new.items() if a != b}
+        out = super().lines(); d = s.data; r = s.r; new = {c[2]: unbroken('contact', c[2]) for c in d['ContactTalkGroups']}; new.update({c[i]: unbroken(e, c[i]) for e, i in NAMED.items() for c in d[e]}); s.texts = sorted(int(c[0]) for c in d['PrefabricatedSMS'])[2] if s.kind == 'random' else 999; new.update({c[1]: unbroken('sms', c[1], int(c[0]) <= s.texts) for c in d['PrefabricatedSMS']}); new = {a: b for a, b in new.items() if a != b}
         for q in d.values():
             for c in q: c[:] = [new.get(t) or '|'.join(new.get(u, u) for u in t.split('|')) if isinstance(t, str) else t for t in c]
         one = s.n % 2 == 0 if s.kind == 'random' else first_lines(s.n)
@@ -73,7 +73,7 @@ class Fourth(Q.Third):
         for st in out:
             for v in st[4]:
                 if v[0] == 'TG/DMR ID' and int(v[1]) <= 10000: v[1] = s.digits()
-                if isinstance(v[1], str) and (v[0] == LABELS.get(st[1]) or [st[1], v[0]] in (['contact', 'Name'], ['sms', 'Content'])): v[1] = unbroken(st[1], v[1], st[3], s.kind)
+                if isinstance(v[1], str) and (v[0] == LABELS.get(st[1]) or [st[1], v[0]] in (['contact', 'Name'], ['sms', 'Content'])): v[1] = unbroken(st[1], v[1], st[1] != 'sms' or st[3] <= s.texts)
                 if st[1] == 'am' and v[0].startswith('Freq'): v[1] = f'{s.r.randrange(4328, 5478) / 40:.4f}'      # no fifth decimal
                 if st[1] == 'contact' and s.kind == 'edited': v[1] = [1, 3] if v[0] == 'Call Type' and v[1] == [2, 3] else unbroken('contact', s.front() + v[1][:12]) if v[0] == 'Name' else v[1]      # its All Call is drawn by itself
         return out
@@ -410,7 +410,7 @@ def shows_group(x):
 def broken(steps, kind):
     """how many names and messages have a space where a picture would end without a sign"""
     q = [(e, r[2] if e == 'ContactTalkGroups' else r[NAMED.get(e, 1)], int(r[0])) for st in steps if st[0] == 'import' for e in (*NAMED, 'ContactTalkGroups', 'PrefabricatedSMS') for r in st[1].get(e, ())]; q += [(st[1], v, st[3]) for st in steps if st[0] in ('set', 'window') for l, v in st[4] if isinstance(v, str) and (l == LABELS.get(st[1]) or [st[1], l] in (['contact', 'Name'], ['sms', 'Content']))]
-    return sum(unbroken(e, t, n, kind) != t for e, t, n in q)
+    texts = sorted({n for e, _, n in q if e in ('PrefabricatedSMS', 'sms')})[:3] if kind == 'random' else []; return sum(unbroken(e, t, kind != 'random' or e not in ('PrefabricatedSMS', 'sms') or n in texts) != t for e, t, n in q)
 LINES_ONLY = {'5Tone Encode', '2Tone Encode', 'DTMF Encode', 'Radio ID List'}      # a channel has a mere number of a line of these, or the list is one that no step edits
 def wrong_steps(x):
     """what the drawing script has to see to in each sample"""

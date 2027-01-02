@@ -284,7 +284,7 @@ class Test(unittest.TestCase):
         change(lambda q: without(ra(q)[:1], lambda st: st[:2] == ['set', 'channel'] and st[3] not in F.R.VFO), 'not four channels by hand'); change(lambda q: q[-1]['steps'][1][1]['first'].clear(), 'among the first 40'); change(lambda q: ed(q)[0]['steps'].append(['set', 'channel', '', 1, [['Channel Type', 'D-Digital'], ['Reverse', True]]]), 'closes the CPS')
     def test_fourth_spaces(s):
         """no name or message has a space where a cell or a box would end in front of it without a sign, and one that has is noticed"""
-        u = F.unbroken; s.assertEqual([u('contact', 'NP y5Di6nuZT'), u('contact', 'a b c d'), u('zone', 'ab cdef g h j'), u('channel', 'a b c'), u('sms', 'x ' * 17, 4), u('sms', 'x ' * 17, 5), u('sms', 'x ' * 17, 5, 'edited'), u('sms', 'x ' * 16)], ['NP-y5Di6nuZT', 'a b c d', 'ab cdef-g-h-j', 'a b c', 'x-' * 17, 'x ' * 17, 'x-' * 17, 'x ' * 16]); spaces = 0
+        u = F.unbroken; s.assertEqual([u('contact', 'NP y5Di6nuZT'), u('contact', 'a b c d'), u('zone', 'ab cdef g h j'), u('channel', 'a b c'), u('sms', 'x ' * 17), u('sms', 'x ' * 17, False), u('sms', 'x ' * 16)], ['NP-y5Di6nuZT', 'a b c d', 'ab cdef-g-h-j', 'a b c', 'x-' * 17, 'x ' * 17, 'x ' * 16]); spaces = 0
         for x in s.drawn('a')[0]:
             kind = x['id'].split('-')[-2]; s.assertEqual(F.broken(x['steps'], kind), 0); rows = next((st[1] for st in x['steps'] if st[0] == 'import'), {}); spaces += sum(' ' in r[1] for r in rows.get('Channel', ()))
             for st in x['steps']:
@@ -293,6 +293,10 @@ class Test(unittest.TestCase):
                         if v[0] == F.LABELS[st[1]]: y = copy.deepcopy(x); next(w for t in y['steps'] if t == st for w in t[4] if w[0] == v[0])[1] = 'ABCDEFGH J'; s.assertEqual(F.broken(y['steps'], kind), 1); s.assertTrue(any('without a sign' in t for t in F.wrong_steps(y))); break
                     else: continue
                     break
+        far = [[str(n), 'x ' * 17] for n in (5, 7, 9, 11)]; s.assertEqual([F.broken([['import', {'PrefabricatedSMS': far}]], k) for k in ('random', 'edited', 'long')], [3, 4, 4]); s.assertEqual(F.broken([['import', {'PrefabricatedSMS': far}], ['window', 'sms', '', 2, [['Content', 'x']]]], 'random'), 2)      # the keys name the first three that are there, on whatever line
+        for x in s.drawn('a')[0]:
+            if '-random-' not in x['id']: continue
+            s.assertLessEqual(max([q['content']['at'] for st in x['steps'] if st[:2] == ['table', 'keys'] for _, q in st[2] if 'content' in q], default=0), 3)
         s.assertGreater(spaces, 50)      # a space among the first seven letters stays
     def test_fourth_apart(s):
         """no text or number of an older sample: what comes up again is found, a later seed is chosen for it, and then nothing is left; also lines of long lists"""
