@@ -1,3 +1,3 @@
 # asked5: numbers or names, how many jobs, and forward or backward if only one runner is asked for. At most 11 machines at once
-# GPS Roaming with Distance Unit at Inch System: metres in the samples of number 10, feet in two of the fourth list. Is it the number, or the window that was opened before?
-unit-a,unit-b 1
+# what boxes show whose record disappeared, if what is left is all on one side of it, for questions that no older sample answers and that no list of unknown conditions can take
+12-a,12-b 1

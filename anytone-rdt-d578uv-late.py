@@ -15,12 +15,13 @@ LATE = {**names('edited-02', ALL), **names('edit-am-delete-1 edit-am-delete-2 ed
     **names('asked4-a7-e asked4-a7-f asked4-a7-g asked5-1-a1 asked5-1-a2 asked5-1-a3 asked5-1-b1 asked5-1-b2 asked5-1-c1 asked5-1-c2-1 asked5-1-d1 asked5-1-d2-1 asked5-1-e1-1 asked5-1-e2 asked5-11-3a asked5-11-3b')}      # the older samples, and the builds that made them
 TICKS = {'tick-01-a': 1, 'tick-01-b': 3, 'tick-01-c': 1, 'tick-01-d': 1, 'tick-07': 2}; WAYS = ('ok', 'ok-after-1', 'ok-at-once'); TWICE = {'asked5-1-b1-aes': 'asked5-1-b1'}      # the channel that was closed with OK; an older sample that is made a second time
 PROGRAM = [f'program-band-{n}' for n in ('01', '04', '08', '14')] + ['program-' + n for n in 'default-channel extended-all mode-unique option-am-off option-aprs-off option-aprsrx-off option-bluetooth-off option-gps-off option-handset-off option-record-off options-none talker_alias-All_Checked talker_alias-All_UNChecked zone_hide-All_Checked zone_hide-All_UNChecked'.split()]
-MORE = {**names(' '.join(f'{t}-{w}' for t in TICKS for w in WAYS), ALL), **names(' '.join(n + '-filled' for n in PROGRAM), ALL), **names('edit-channel-copy-3-insert-1 edited-01 rehearsal3-random-02 rehearsal3-edited-02 asked5-1-b1-aes')}; LATE.update(MORE)
+MORE = {**names(' '.join(f'{t}-{w}' for t in TICKS for w in WAYS), ALL), **names(' '.join(n + '-filled' for n in PROGRAM), ALL), **names('edit-channel-copy-3-insert-1 edited-01 rehearsal3-random-02 rehearsal3-edited-02 asked5-1-b1-aes')}
+VFO = [('channel', '', 4001, 0), ('channel', '', 4002, 0)]; JUST = {'edit-channel-down-1': [('alarm', '', 1, 0)], 'third-edited-03': VFO, 'third-edited-05': VFO, 'wanted-08-e': VFO}; MORE.update(names(' '.join(JUST))); LATE.update(MORE)      # JUST: these need a picture of one or two windows and nothing else
 COPY = ('APRS Map Icon', 'APRS Symbol Table')      # the two boxes that can't show every sign
 def old_name(n): n = n.removeprefix('late-'); return TWICE.get(n, n)
 def tick_of(n): return next(((t, n[len(t) + 1:]) for t in TICKS if n.startswith(t + '-ok')), None)
-SET = {'edited': 'held', 'fresh': 'held2', 'asked4': 'asked4', 'asked5': 'asked5', 'rehearsal3': 'rehearsal3', 'tick': 'tick'}      # which samples a name belongs to; the rest is in the first plan's
-TABLES = ('open', 'held-back', 'held-back-2', 'asked4', 'asked5', 'rehearsal3', 'tick')
+SET = {'edited': 'held', 'fresh': 'held2', 'third': 'held3', 'asked4': 'asked4', 'asked5': 'asked5', 'rehearsal3': 'rehearsal3', 'tick': 'tick'}      # which samples a name belongs to; the rest is in the first plan's
+TABLES = ('open', 'held-back', 'held-back-2', 'held-back-3', 'asked4', 'asked5', 'rehearsal3', 'tick')
 def maker(name): return 'asked' if name.removeprefix('late-').startswith('asked') else 'make'
 def samples(only=None):
     want = [n for n in LATE if only is None or 'late-' + n in only]; ids = {n: (tick_of(n) or (old_name(n),))[0] for n in want}; old = {}
@@ -48,6 +49,7 @@ def look(m):
     if not m.c.shut(): raise RuntimeError('the window did not close')
 def told(name, folder, read):
     """the windows that a sample of MORE gets pictures of: (window, tab, line, last line of its table). Optional Setting comes first, since GPS Roaming goes by it"""
+    if name in JUST: return JUST[name]
     rows = lambda k: read(f'{folder}\\{k}.CSV'); head, *channels = rows('Channel'); head = [h.strip() for h in head]; named = lambda h: sorted({int(r[head.index(h)]) for r in channels if r[head.index(h)].isdigit() and int(r[head.index(h)])}) if h in head else []; t = tick_of(name)
     contacts, *people = rows('ContactTalkGroups'); calls = [int(r[0]) for r in people if 'All Call' in r or '16777215' in r]
     return [('optional', 'GPS/Ranging', 1, 0), ('aprs', '', 1, 0), ('dtmf', '', 1, 0), ('2tone', '2tone-decode', 1, 16), *(('aes', '', n, 0) for n in named('Digital Encryption')), *(('arc4', '', n, 0) for n in named('ARC4')), *(('zone', '', int(r[0]), 0) for r in rows('Zone')[1:]), *(('contact', '', n, 0) for n in calls), *([('channel', '', TICKS[t[0]], 0)] if t else [])]
@@ -59,6 +61,7 @@ def maker_of(Maker):
             if name.startswith('late-'): s.more_open = ('', '', ())       # make.py opens every line of AM Air that the export has then, each with a picture at once
             return super().read_again(name)
         def open_more(s, id, folder):
+            if id.startswith('late-') and not s.more_open: s.more_open = ('', '', ())       # a sample with `after` steps, as wanted2-04-b, doesn't come through read_again
             super().open_more(id, folder)
             if id.removeprefix('late-') in MORE: s.tell(id, folder)
             if s.more_open and not any(p['window'] == 'am' and p['row'] == 1 for p in s.pictures): w = s.c.open('am', 1); s.first(id, w, 'am', '', 1, None, 'opened'); s.c.shut()

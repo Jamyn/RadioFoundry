@@ -157,6 +157,7 @@ class Edit:
         """a record that no box names, for copies and inserted lines. It stands in front of all lines that are edited"""
         if node not in s.signals: n = s.place(node, 4, 38); s.signals[node] = s.channel(n) if node == CHANNEL else s.contact(n)
         return s.signals[node]
+    def last_digital(s): return max(n for n, c in s.b.at[CHANNEL].items() if c.kind in ('D-Digital', 'D+A TX D') and n not in R.VFO)
     def final(s, key, want):
         """what has to be so after the last edit of the sample: want gets the record that the box names now, or none"""
         s.tests.append(lambda: want(s.b.who(key)))
@@ -203,8 +204,8 @@ def s8(s, k):
     a, b, c = s.channel(s.gap(CHANNEL)), s.channel(s.behind(CHANNEL, s.channel)), s.channel(s.place(CHANNEL, ok=lambda n: n + 1 in s.b.at[CHANNEL])); pair(s, a, b); o = s.others(4); s.zone([c, *o], c, o[1]); [s.final(box(s, 'ABC'[i], x), lambda w, x=x: not w or w.id != x.id) for i, x in enumerate((a, b, c))]
     return lambda: (s.up(CHANNEL, s.line(a)), s.up(CHANNEL, s.line(b)), s.down(CHANNEL, s.line(c)))
 def startup(s, zone, rec, side='A'):
-    """Startup Zone and Startup Channel, chosen by hand"""
-    i = sorted(s.b.at[ZONE]).index(s.line(zone)); m = zone.row[2].split('|'); return lambda: s.before.append(option('Power-on', ('Default Startup Channel', 'On'), (f'Startup Zone {side}', at(sorted(s.b.at[ZONE]).index(s.line(zone)), zone.name)), (f'Startup Channel {side}', at(m.index(rec.name), rec.name))))
+    """Startup Zone and Startup Channel, chosen by hand. The list of the channels has `VFO` in front"""
+    i = sorted(s.b.at[ZONE]).index(s.line(zone)); m = zone.row[2].split('|'); return lambda: s.before.append(option('Power-on', ('Default Startup Channel', 'On'), (f'Startup Zone {side}', at(sorted(s.b.at[ZONE]).index(s.line(zone)), zone.name)), (f'Startup Channel {side}', at(1 + m.index(rec.name), rec.name))))
 def s9(s, k):
     a, b = (s.channel(s.place(CHANNEL)) for _ in range(2)); z, _ = pair(s, a, b); s.later.append(startup(s, z, a)); [s.final(box(s, 'AB'[i], x), lambda w: w is None) for i, x in enumerate((a, b))]; return lambda: (s.cut(a), s.cut(b))
 def s10(s, k):
@@ -241,7 +242,7 @@ def s16(s, k):
     return lambda: [s.delete(y) for y in ((x, one) if k % 2 else (one, x))]
 def s17(s, k):
     zs = [s.zone(s.others(3)) for _ in range(4)]; i = lambda z: at(sorted(s.b.at[ZONE]).index(s.line(z)), z.name); start = lambda z: z.row[2].split('|')
-    def choose(): s.before.extend([option('Work Mode', ('Display mode', 'Frequency'), ('MEM Zone(A)', i(zs[0])), ('MEM Zone(B)', i(zs[3]))), option('Power-on', ('Default Startup Channel', 'On'), ('Startup Zone B', i(zs[1])), ('Startup Channel B', at(1, start(zs[1])[1]))), option('Other', ('Priority Zone A', i(zs[2])), ('Priority Zone B', i(zs[3])))])
+    def choose(): s.before.extend([option('Work Mode', ('Display mode', 'Frequency'), ('MEM Zone(A)', i(zs[0])), ('MEM Zone(B)', i(zs[3]))), option('Power-on', ('Default Startup Channel', 'On'), ('Startup Zone B', i(zs[1])), ('Startup Channel B', at(2, start(zs[1])[1]))), option('Other', ('Priority Zone A', i(zs[2])), ('Priority Zone B', i(zs[3])))])
     s.later.append(choose); every = s.e.n == ALL_ZONES; go = zs[:3] if every else [zs[j] for j in range(3) if j != k % 3]
     for z in go: s.point(('zone', z.id), ZONE, z, False); s.final(('zone', z.id), lambda w: w is None)
     def act():
@@ -309,9 +310,10 @@ def edited_once(e, base, start, windows):
     table += [(line, dict(mode=[1, 2], menu=[r.randrange(14), 14])) for line in order[len(s.hot):]]; hand = [st for st in s.before]; first = len(s.b.pointers)
     s.before = []; before = [rows('quick', *[(i, dict(type=[2 + i % 2, 4], id=at(r.randrange(3)))) for i in range(1, 5)])]; by_hand = way in WAYS[:2]; old = s.b.at[TALK][s.line(x)]
     if by_hand: k = s.line(x); st = put('contact', k, ('Name', x.name), ('Call Type', 'All Call')); s.b.step(st); s.b.at[TALK][k] = s.b.at[TALK][k]._replace(id=x.id)
-    r.shuffle(acts); spans = {}
+    r.shuffle(acts); spans = {}; last = s.last_digital()
     for i, act in acts: a = len(s.after); act(); spans[i] = (a, len(s.after))
     for t in s.tests: s.need(t())
+    s.need(s.last_digital() >= last)                            # so that no report channel is behind every digital channel that is left: no open sample shows what the window has then
     s.need(not s.b.lost and any(c.kind == 'Group Call' for c in s.b.at[TALK].values())); s.need(s.b.at[TALK].get(s.line(x))); digital = calls_of_all(s, x, other, way)
     before += digital + ([st] if by_hand else []) + hand + [rows('keys', *sorted(table))] + ([['friend', s.friends, []]] if s.friends else []); return s, before, spans, x
 def edited(seed, n):
@@ -398,7 +400,7 @@ def shows_group(x):
 LINES_ONLY = {'5Tone Encode', '2Tone Encode', 'DTMF Encode', 'Radio ID List'}      # a channel has a mere number of a line of these, or the list is one that no step edits
 def wrong_steps(x):
     """what the drawing script has to see to in each sample"""
-    out = []; kind = x['id'].split('-')[-2]; b = R.Board(); opened = False; zones = None; last_far = False; channels = R.NODES[CHANNEL][0]; last = {'Zone': ZONE}
+    out = []; kind = x['id'].split('-')[-2]; b = R.Board(); opened = False; zones = None; top = 0; digital = lambda q: max((n for n, c in q.at[CHANNEL].items() if c.kind in ('D-Digital', 'D+A TX D') and n not in R.VFO), default=0); last_far = False; channels = R.NODES[CHANNEL][0]; last = {'Zone': ZONE}
     for i, st in enumerate(x['steps']):
         what = st[0]; node = st[1] if what in ('edit', 'keys', 'item', 'menu', 'far') else R.EXPORT.get(st[1]) if what == 'back' else None; before = b.copy(); b.step(st)
         if opened and (node in LINES_ONLY or what == 'import' or what in ('set', 'window') and st[1] in ('5tone', '2tone', 'dtmf', 'aes', 'arc4', 'code', 'radioid')): out.append(f'step {i} edits a list of which a channel has a number')
@@ -424,8 +426,14 @@ def wrong_steps(x):
             v = dict((l, w if isinstance(w, (str, bool)) else None) for l, w in st[4]); t = v.get('Channel Type')
             if what == 'set' and v.get('Reverse') and (t in ('D+A TX D', 'D-Digital') or v.get('Talk Around(Simplex)')): out.append('Reverse with something that closes the CPS')
             if what == 'set' and 'DMR MODE' in v and v['DMR MODE'] != 'Repeater' and (v['DMR MODE'] == 'DMO/simplex') != (v['Receive Frequency'] == v['Transmit Frequency']): out.append('a DMR MODE that the frequencies take back')
-        opened = opened or st == AGAIN
+        if what == 'set' and st[2] == 'Power-on':
+            v = dict(map(tuple, st[4])); there = [c for _, c in sorted(before.at[ZONE].items())]
+            for side in 'AB':
+                z, c = v.get(f'Startup Zone {side}'), v.get(f'Startup Channel {side}')
+                if z and c and ['VFO', *there[z['at']].row[2].split('|')][c['at']] != c['is']: out.append('another Startup Channel than the one that is named')
+        top = max(top, digital(b)); opened = opened or st == AGAIN
     if b.lost: out.append(f'{len(b.lost)} records pushed behind the last line')
+    if digital(b) < top: out.append('a report channel can stand behind every digital channel that is left')
     d = b.at[PEOPLE]; calls = [n for n, c in d.items() if c.kind == 'All Call']
     if kind == 'edited':
         if not calls or any(n > 40 or n - 1 in d for n in calls): out.append('no All Call behind a missing line in the Digital Contact List')

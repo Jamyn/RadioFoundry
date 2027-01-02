@@ -1,5 +1,6 @@
-# late: a build, names of older samples with commas or `rest`, how many jobs for each maker, and forward or backward if only one runner is asked for. At most 11 machines at once
-# the trial of the second request: each maker, each build and each kind of older sample
-main tick-01-a-ok-at-once,tick-01-b-ok,tick-07-ok-after-1,program-band-04-filled,program-option-gps-off-filled,program-mode-unique-filled,edit-channel-copy-3-insert-1,edited-01,rehearsal3-random-02,asked5-1-b1-aes 2
-second tick-01-c-ok-at-once,program-zone_hide-All_Checked-filled 1
-control tick-01-d-ok,program-default-channel-filled 1
+# late: a build, names of older samples with commas or `rest`, how many jobs for each maker, and forward or backward if only one runner is asked for. At most 11 machines at once, with those of the other workflow
+# the rest of the second request, and wanted2-04-b once more: its file was right, but the lines of AM Air had no pictures
+main wanted2-04-b 1
+main rest 4
+second rest 4
+control rest 4
