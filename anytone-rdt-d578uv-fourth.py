@@ -24,6 +24,12 @@ INCH = dict(random=(2, 5, 8, 11, 14, 17), edited=(), long=())   # Distance Unit 
 REVERSE = (2, 5, 11, 14, 20, 23)                                # random samples with Reverse ticked in VFO A and VFO B
 def sets_vfo(kind, n): return kind == 'random' or kind == 'edited' and n % 8 in (0, 1, 2, 7)
 class Again(Exception): """what was drawn doesn't fit together: drawn again, from the same seed"""
+NAMED = {'Channel': 1, 'Zone': 1, 'ScanList': 1, 'ReceiveGroupCallList': 1, 'RadioIDList': 2}; LABELS = {'channel': 'Channel Name', 'zone': 'Zone Name', 'scan': 'Scan List Name', 'group': 'Receive Group Name', 'radioid': 'Radio ID Name'}      # where the names stand that a box of another window shows
+def unbroken(what, t, line=1, kind='random'):
+    """a name or message without a space where a picture would end in front of it and show no sign that it goes on. A cell of Hot Key breaks a text that is wider than itself at a space: a contact of more than seven letters has none, and a message of more than 32 none if a key can name it. A box cuts at its edge, where a space can't be seen: the other names have none behind the eighth letter"""
+    if what in ('ContactTalkGroups', 'contact'): return t.replace(' ', '-') if len(t) > 7 else t
+    if what in ('PrefabricatedSMS', 'sms'): return t.replace(' ', '-') if len(t) > 32 and (kind == 'edited' or line <= 4) else t
+    return t[:8] + t[8:].replace(' ', '-')
 class Fourth(Q.Third):
     """the lists, windows and tables of the third set, with what the plan changes in them"""
     def __init__(s, seed, ranges, n, kind): super().__init__(seed, ranges, n); s.kind = kind; s.own = set()
@@ -37,11 +43,14 @@ class Fourth(Q.Third):
             t = str(s.r.randint(a, b))
             if t not in s.own: s.own.add(t); return t
     def lines(s):
-        out = super().lines(); d = s.data; r = s.r; one = s.n % 2 == 0 if s.kind == 'random' else first_lines(s.n)
+        out = super().lines(); d = s.data; r = s.r; new = {c[2]: unbroken('contact', c[2]) for c in d['ContactTalkGroups']}; new.update({c[i]: unbroken(e, c[i]) for e, i in NAMED.items() for c in d[e]}); new.update({c[1]: unbroken('sms', c[1], int(c[0]), s.kind) for c in d['PrefabricatedSMS']}); new = {a: b for a, b in new.items() if a != b}
+        for q in d.values():
+            for c in q: c[:] = [new.get(t) or '|'.join(new.get(u, u) for u in t.split('|')) if isinstance(t, str) else t for t in c]
+        one = s.n % 2 == 0 if s.kind == 'random' else first_lines(s.n)
         for c in d['ContactTalkGroups']:
             if int(c[1]) <= 10000: c[1] = s.digits()
         if s.kind != 'random':                                # where the CPS sorts contacts by name their order has to be known: four capital letters that no other contact has in front
-            new = {c[2]: s.front() + c[2][:12] for c in d['ContactTalkGroups']}
+            new = {c[2]: unbroken('contact', s.front() + c[2][:12]) for c in d['ContactTalkGroups']}
             for c in d['ContactTalkGroups']: c[2] = new[c[2]]
             for c in d['Channel']: c[CH.index('Contact')] = new[c[CH.index('Contact')]]
             for g in d['ReceiveGroupCallList']: g[2] = '|'.join(new[t] for t in g[2].split('|'))
@@ -64,8 +73,9 @@ class Fourth(Q.Third):
         for st in out:
             for v in st[4]:
                 if v[0] == 'TG/DMR ID' and int(v[1]) <= 10000: v[1] = s.digits()
+                if isinstance(v[1], str) and (v[0] == LABELS.get(st[1]) or [st[1], v[0]] in (['contact', 'Name'], ['sms', 'Content'])): v[1] = unbroken(st[1], v[1], st[3], s.kind)
                 if st[1] == 'am' and v[0].startswith('Freq'): v[1] = f'{s.r.randrange(4328, 5478) / 40:.4f}'      # no fifth decimal
-                if st[1] == 'contact' and s.kind == 'edited': v[1] = [1, 3] if v[0] == 'Call Type' and v[1] == [2, 3] else s.front() + v[1][:12] if v[0] == 'Name' else v[1]      # its All Call is drawn by itself
+                if st[1] == 'contact' and s.kind == 'edited': v[1] = [1, 3] if v[0] == 'Call Type' and v[1] == [2, 3] else unbroken('contact', s.front() + v[1][:12]) if v[0] == 'Name' else v[1]      # its All Call is drawn by itself
         return out
     def vfo(s):
         """Channel VFO A and B filled in by hand: a digital and an analog one in turn, with Reverse in both of them in some samples"""
@@ -335,7 +345,7 @@ def edited(seed, n):
         if int(c[0]) in mix: t = mix[int(c[0])]; c[i:i + 3] = [t.name, t.kind, t.number]
     steps = [['import', lists], *start[1:], *w, *before, *(e.vfo() if sets_vfo('edited', n) else [])]; steps.append(AGAIN); at_ = len(steps); steps += s.after; free = [q for q in s.b.at[CHANNEL] if q > 60]
     if n % 3 == 0: idle = s.idle(CHANNEL); steps += [keys(CHANNEL, s.line(idle), 'ctrl', 'c'), ['far', CHANNEL, next(k for k in iter(lambda: r.randint(3, 30), None) if R.END[CHANNEL] - k not in free), 'ctrl', 'v']]
-    steps += [S.soft('channel', 1, [('Channel Name', e.name(16)), ('Color Code', str(r.randint(0, 15)))]), ['again', 'channel', seed, e.named]]; return steps, {str(i): [at_ + k for k in range(a, b)] for i, (a, b) in sorted(spans.items())}
+    steps += [S.soft('channel', 1, [('Channel Name', unbroken('channel', e.name(16))), ('Color Code', str(r.randint(0, 15)))]), ['again', 'channel', seed, e.named]]; return steps, {str(i): [at_ + k for k in range(a, b)] for i, (a, b) in sorted(spans.items())}
 AGAIN = A.AGAIN
 def contacts_of_channels(s, data):
     """{line of the import: contact}: a few channels name a contact that is edited or stands behind one, all others one in front of every edit. So their windows can all be opened again"""
@@ -397,6 +407,10 @@ def wrong(xs):
 def shows_group(x):
     """whether the All Call of the Digital Contact List shows as a group call at the end: an All Call with 16777215 in Contact/Talk Groups, and none of these on its line"""
     b = R.play(x['steps']); mine = [n for n, c in b.at[PEOPLE].items() if c.kind == 'All Call']; other = [n for n, c in b.at[TALK].items() if c.kind == 'All Call' and c.number == R.ALL]; return bool(mine and other) and not set(mine) & set(other)
+def broken(steps, kind):
+    """how many names and messages have a space where a picture would end without a sign"""
+    q = [(e, r[2] if e == 'ContactTalkGroups' else r[NAMED.get(e, 1)], int(r[0])) for st in steps if st[0] == 'import' for e in (*NAMED, 'ContactTalkGroups', 'PrefabricatedSMS') for r in st[1].get(e, ())]; q += [(st[1], v, st[3]) for st in steps if st[0] in ('set', 'window') for l, v in st[4] if isinstance(v, str) and (l == LABELS.get(st[1]) or [st[1], l] in (['contact', 'Name'], ['sms', 'Content']))]
+    return sum(unbroken(e, t, n, kind) != t for e, t, n in q)
 LINES_ONLY = {'5Tone Encode', '2Tone Encode', 'DTMF Encode', 'Radio ID List'}      # a channel has a mere number of a line of these, or the list is one that no step edits
 def wrong_steps(x):
     """what the drawing script has to see to in each sample"""
@@ -432,6 +446,7 @@ def wrong_steps(x):
                 z, c = v.get(f'Startup Zone {side}'), v.get(f'Startup Channel {side}')
                 if z and c and ['VFO', *there[z['at']].row[2].split('|')][c['at']] != c['is']: out.append('another Startup Channel than the one that is named')
         top = max(top, digital(b)); opened = opened or st == AGAIN
+    if n := broken(x['steps'], kind): out.append(f'{n} texts with a space where a picture would end without a sign')
     if b.lost: out.append(f'{len(b.lost)} records pushed behind the last line')
     if digital(b) < top: out.append('a report channel can stand behind every digital channel that is left')
     d = b.at[PEOPLE]; calls = [n for n, c in d.items() if c.kind == 'All Call']

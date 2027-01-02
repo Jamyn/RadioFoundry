@@ -279,6 +279,18 @@ class Test(unittest.TestCase):
         change(lambda q: import_(ra(q)[0])['DTMFEncode'] if 'DTMFEncode' in import_(ra(q)[0]) else import_(ra(q)[0]).__setitem__('DTMFEncode', [['1', '1']]), 'codes of DTMF'); change(lambda q: import_(ra(q)[0])['ContactTalkGroups'][0].__setitem__(1, '9'), 'number from 1 to 10000'); change(lambda q: import_(ra(q)[0])['AMAir'][0].__setitem__(1, '118.12345'), 'fifth decimal'); change(lambda q: import_(ra(q)[0])['Zone'][0].__setitem__(2, ''), 'without members in Zone')
         change(lambda q: [import_(ra(q)[0])['Channel'][i].__setitem__(1, 'TWICE') for i in (0, 1)], 'a name twice in Channel'); change(lambda q: ed(q)[0]['steps'].append(['import', {}]), 'of which a channel has a number'); change(lambda q: without(ed(q)[:1], lambda st: st[:2] == ['set', 'digital']) or [import_(x).__setitem__('DigitalContactList', [r for r in import_(x)['DigitalContactList'] if r[8] != 'All Call']) for x in ed(q)], 'no All Call behind a missing line')
         change(lambda q: without(ra(q)[:1], lambda st: st[:2] == ['set', 'channel'] and st[3] not in F.R.VFO), 'not four channels by hand'); change(lambda q: q[-1]['steps'][1][1]['first'].clear(), 'among the first 40'); change(lambda q: ed(q)[0]['steps'].append(['set', 'channel', '', 1, [['Channel Type', 'D-Digital'], ['Reverse', True]]]), 'closes the CPS')
+    def test_fourth_spaces(s):
+        """no name or message has a space where a cell or a box would end in front of it without a sign, and one that has is noticed"""
+        u = F.unbroken; s.assertEqual([u('contact', 'NP y5Di6nuZT'), u('contact', 'a b c d'), u('zone', 'ab cdefg h j'), u('channel', 'a b c'), u('sms', 'x ' * 17, 4), u('sms', 'x ' * 17, 5), u('sms', 'x ' * 17, 5, 'edited'), u('sms', 'x ' * 16)], ['NP-y5Di6nuZT', 'a b c d', 'ab cdefg-h-j', 'a b c', 'x-' * 17, 'x ' * 17, 'x-' * 17, 'x ' * 16]); spaces = 0
+        for x in s.drawn('a')[0]:
+            kind = x['id'].split('-')[-2]; s.assertEqual(F.broken(x['steps'], kind), 0); rows = next((st[1] for st in x['steps'] if st[0] == 'import'), {}); spaces += sum(' ' in r[1] for r in rows.get('Channel', ()))
+            for st in x['steps']:
+                if st[0] in ('set', 'window') and st[1] in F.LABELS:
+                    for v in st[4]:
+                        if v[0] == F.LABELS[st[1]]: y = copy.deepcopy(x); next(w for t in y['steps'] if t == st for w in t[4] if w[0] == v[0])[1] = 'ABCDEFGH J'; s.assertEqual(F.broken(y['steps'], kind), 1); s.assertTrue(any('without a sign' in t for t in F.wrong_steps(y))); break
+                    else: continue
+                    break
+        s.assertGreater(spaces, 50)      # a space among the first eight letters stays
     def test_fourth_apart(s):
         """no text or number of an older sample: what comes up again is found, a later seed is chosen for it, and then nothing is left; also lines of long lists"""
         older = [x for k in F.OLDER for x in F.S.samples(k)] + [x for m in F.LISTS for x in importlib.import_module(N + m).samples()]; s.assertGreater(len(older), 4000); xs, seed, longs = s.drawn('a'); short = [x for x in older if not any(st[0] == 'long' for st in x['steps'])]
