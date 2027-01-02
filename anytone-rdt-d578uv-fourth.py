@@ -26,10 +26,10 @@ def sets_vfo(kind, n): return kind == 'random' or kind == 'edited' and n % 8 in 
 class Again(Exception): """what was drawn doesn't fit together: drawn again, from the same seed"""
 NAMED = {'Channel': 1, 'Zone': 1, 'ScanList': 1, 'ReceiveGroupCallList': 1, 'RadioIDList': 2}; LABELS = {'channel': 'Channel Name', 'zone': 'Zone Name', 'scan': 'Scan List Name', 'group': 'Receive Group Name', 'radioid': 'Radio ID Name'}      # where the names stand that a box of another window shows
 def unbroken(what, t, line=1, kind='random'):
-    """a name or message without a space where a picture would end in front of it and show no sign that it goes on. A cell of Hot Key breaks a text that is wider than itself at a space: a contact of more than seven letters has none, and a message of more than 32 none if a key can name it. A box cuts at its edge, where a space can't be seen: the other names have none behind the eighth letter"""
+    """a name or message without a space where a picture would end in front of it and show no sign that it goes on. A cell of Hot Key breaks a text that is wider than itself at a space: a contact of more than seven letters has none, and a message of more than 32 none if a key can name it. A box cuts at its edge, where a space can't be seen: the other names have none behind the seventh letter. No letter is wider than nine columns, and the narrowest of these boxes has room for 73, the cell for 75 and for 325"""
     if what in ('ContactTalkGroups', 'contact'): return t.replace(' ', '-') if len(t) > 7 else t
     if what in ('PrefabricatedSMS', 'sms'): return t.replace(' ', '-') if len(t) > 32 and (kind == 'edited' or line <= 4) else t
-    return t[:8] + t[8:].replace(' ', '-')
+    return t[:7] + t[7:].replace(' ', '-')
 class Fourth(Q.Third):
     """the lists, windows and tables of the third set, with what the plan changes in them"""
     def __init__(s, seed, ranges, n, kind): super().__init__(seed, ranges, n); s.kind = kind; s.own = set()
