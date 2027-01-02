@@ -91,12 +91,17 @@ class Gate:
             return not bad, '; '.join(bad)
         def late():
             n = [numbers(f'{s.here}/table-open/{d}/numbers.tsv') for d in sorted(os.listdir(f'{s.here}/table-open'))]; k = [x['other late pictures'] for x in n]; return bool(k) and not any(k), f'{sum(k)} other pictures disagree with the export' if any(k) else ''
+        def order():
+            d = f'{s.here}/table-open'; ds = sorted(os.listdir(d)); first = {x: O.text(f'{d}/{x}/expected.sha256').split()[0] for x in ds if x.rsplit('-', 1)[0] in O.FIRST}; gone = [x for x in O.FIRST if not any(y.startswith(x + '-') for y in first)]; bad = []
+            for x in ds:
+                if x not in first and {r['table']: r['sha256'] for r in rows(f'{d}/{x}/earlier.tsv', ['table', 'sha256'])} != first: bad.append(x)
+            return not gone and not bad, '; '.join([f'{x} has no table' for x in gone] + [f'{x} was made with others' for x in bad])
         def rules():
             want = rules_of(plan()); have = [[plain(r[h]) for h in ('field', 'export', 'window', 'only')] for r in rows(s.path('rules-4.tsv'), ['field', 'export', 'window', 'only'])]; have = [x for x in have if not x[3] or x in want]      # the other marked lines are those with "opened" and of VFO A and B, which the plan's text allows
             return bool(want) and sorted(want) == sorted(have), '; '.join([f'only in the plan: {x[0]}' for x in want if x not in have] + [f'only in the file: {x[0]}' for x in have if x not in want])[:400] or f'{len(want)} lines'
         def unread(): bad = [r['sample'] for r in rows(s.path('unread-pictures.tsv'), ['sample', 'build', 'sha256']) if re.match(r'(fourth|rehearsal4|reserve4)-', r['sample'])]; return not bad, ', '.join(bad)
         def seeds(): L = [f for f in (s.git('ls-tree', '--name-only', s.branch, './') or b'').decode().split() if re.fullmatch(re.escape(NAME) + r'(held-back-4\.py|seeds-.*|(rehearsal4|reserve4)-\d+\.py|hashes-(held-back-4|rehearsal4|reserve4)-.*)', f)]; return not L, ', '.join(L)
-        s.line('the plan has no mark of a decision, and nothing that goes out before the lock', text); s.line('the work before the lock is done', work); s.line('the list of open sets and that of late pictures are complete', lambda: s.own('open-sets', 'list')); s.line('no other old picture was taken too late', late)
+        s.line('the plan has no mark of a decision, and nothing that goes out before the lock', text); s.line('the work before the lock is done', work); s.line('the list of open sets and that of late pictures are complete', lambda: s.own('open-sets', 'list')); s.line('no other old picture was taken too late', late); s.line('the tables of tick and late were made before the others, and the others with them', order)
         s.line('every script for the lock is there, and its test is good', lambda: s.scripts('lock')); s.line('the rules are those of the plan', rules); s.line('the list of unread places has open samples only', unread); s.line('every open sample is read without a wrong, open or unexplained value', s.open_sets); s.line('no seed of a round or of the set, and no sample of them, is on the branch', seeds)
     def rehearsal(s):
         n = s.round; files = W.name_of(s.set)

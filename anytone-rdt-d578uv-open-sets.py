@@ -10,6 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); NAME = 'anytone-rdt-d578uv-';
 LIST, LATE = NAME + 'open-sets.tsv', NAME + 'late-pictures.tsv'; BUILDS = ('main', 'second', 'control'); WORDS = ('right', 'with listed unknown', 'open', 'wrong')
 HEAD = ['set', 'build', 'table', 'samples', 'sha256']; LATE_HEAD = ['sample', 'build', 'channel', 'field', 'sha256', 'picture_of', 'old_table', 'old_line', 'new_table', 'new_line']
 DOUBLE = {'hashes-open-main_second': 'second-opened-', 'hashes-open-main_control': 'control-opened-'}      # the two tables of which a line can be a file that another table has too, and the front of their names
+FIRST = ('tick', 'late')      # the sets whose tables of expected values are made before all others, since an older sample can have its pictures there
 PICTURES = (('random-13', 1, 'held-back', 'tick-01-a'), ('wanted-08-alias', 3, 'open', 'tick-01-b'), ('fresh-random-14', 1, 'held-back-2', 'tick-01-c'), ('fresh-random-20', 1, 'held-back-2', 'tick-01-d')); BOX = 'Talk Around(Simplex)'
 class Broken(Exception): """a file is missing or has another form: nothing can be said"""
 def rows(path, head=()):
@@ -43,7 +44,7 @@ def put(path, head, lines):
 def write(here=HERE):
     old = {r['table']: [r[h] for h in HEAD] for r in rows(f'{here}/{LIST}', HEAD)} if os.path.exists(f'{here}/{LIST}') else {}; new = {t: line_of(t, here) for t in tables(here) if not t.startswith(FOURTH)}
     said = [f'{t}: {"new" if t not in old else "changed"}' for t, l in new.items() if old.get(t) != l] + [f'{t}: gone' for t in old if t not in new]
-    put(f'{here}/{LIST}', HEAD, [new[t] for t in [*(t for t in old if t in new), *(t for t in new if t not in old)]]); put(f'{here}/{LATE}', LATE_HEAD, late_lines(here)); return said
+    put(f'{here}/{LIST}', HEAD, sorted((new[t] for t in [*(t for t in old if t in new), *(t for t in new if t not in old)]), key=lambda l: l[0] not in FIRST)); put(f'{here}/{LATE}', LATE_HEAD, late_lines(here)); return said
 def add(here, names):
     """after the lock lines are only added, behind the others"""
     with open(f'{here}/{LIST}', 'a', encoding='utf-8', newline='\n') as f: f.write(''.join('\t'.join(line_of(t, here)) + '\n' for t in names))
@@ -54,6 +55,8 @@ def listed(here=HERE):
     for t in there:
         if t not in known and not t.startswith(FOURTH): bad.append(f'{t} is on the branch and not in the list of open sets')
         if t in known and t.startswith(FOURTH): bad.append(f'{t} belongs to the fourth set and is in the list of open sets')
+    order = [r['set'] not in FIRST for r in rs]
+    if order != sorted(order): bad.append(f'the tables of {" and ".join(FIRST)} do not stand in front of the others')
     for r in rs:
         if r['table'] not in there: bad.append(f'{r["table"]} is in the list and not on the branch'); continue
         now = dict(zip(HEAD, line_of(r['table'], here)))
