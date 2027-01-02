@@ -37,6 +37,7 @@ They are listed in `anytone-rdt-d578uv-left-out.tsv`; the reasons are in `anyton
 | 53048196429, 53051890417, 53055068084 | f35afa0, 6ff66d4, 8ac630f | `asked4-*`, see below |
 | 53066056581, 53073517731, 53079086739, 53081372369, 53083793333, 53087144784, 53090098484 | bbdc032, 97e1ba1, 159370b, 71cc926, 4dec5ff, d0a7831, 196242a | `asked5-*`, see below |
 | 53116056735 | 5560adc | `late-edited-02`, see below |
+| 53203520800, 53207050177 | 88f3ba5, 78b2834 | `late-*`, 42 older files with a gap in AM Air, see below |
 | 53119325767, 53121406606, 53122777981 | a430929, f5ff145, 9a64ef1 | `allcall-*`, see below |
 
 Without `tick-*`, `long-*`, `wanted3-*`, `rehearsal3-*`, `zonebox-*`, `asked4-*`, `asked5-*`, `late-*` and `allcall-*`, which have tables of their own, there are 4200 open samples of the main build; the 89 `wanted-*` and the 17 `wanted2-*` were made with that build only. The builds that were tried make the same file from the same steps: no sample made by two of them differs. All samples were made on 2026-12-27 and 2026-12-28, `wanted-*` and `wanted2-*` on 2026-12-29, `tick-*`, `long-*`, `wanted3-*`, `rehearsal3-*` and `zonebox-*` after them, on Windows Server 2025 with code page 1252.
@@ -594,6 +595,27 @@ The question was line 3 of Digital Contact List. The older picture has `Group Ca
 - The contact came by import on line 3 as a private call and was made an All Call in its window. Then line 2 was deleted.
 - At first it was the only one of its kind: 75 other All Calls with first pictures all show `All Call` and 16777215. **Since then the reason is known, and it is neither the alert nor the deleted line:** the All Call in Contact/Talk Groups of the same sample, made by hand with `None`, is on line 2, and this one is on line 3. See "`allcall-*`" below.
 - AM Air, whose line 5 was deleted, was looked at too: lines 1 to 4 have their names in the window, line 6 has none. In the export the name of line 6 is 16 bytes that aren't text.
+
+## `late-*`: names in AM Air behind a gap
+
+In 42 older files of 34 samples a line in front of the last one is missing in the list AM Air, and nobody had looked at all the names behind it. They were made again from their own steps, by the same build, each on two runners: 34 files of the main build, 4 of each other one. Runs 53203520800 (8 files) and 53207050177 (34 files). `late-<name>` is made from `<name>`; `edit-am-cut-2` is the same file as `edit-am-delete-2`, so `late-edit-am-delete-2` stands for both.
+
+- **Each of the 42 files has the SHA-256 of the older one,** on both runners.
+- After the windows that the older sample had opened, each line of AM Air that the export has was opened, and line 1 too. Each has a picture at once, before any key: `first_pictures` in the record, with `am` as the window.
+- **`late-wanted2-04-b` is missing in this.** Its file is right, but the lines of AM Air weren't opened, on neither runner: the script passed over them in a sample with the step `after`. That is corrected, and the sample is made once more for its pictures.
+
+What the other 41 files show, on the lines behind the first missing one:
+
+| Name in the export | Name in the window | Main | Second | Control |
+|---|---|---|---|---|
+| has letters | the same text. The signs that aren't text at its end aren't seen | 186 | 57 | 57 |
+| has no letter: one sign that isn't text, or sixteen | empty | 86 | 6 | 6 |
+
+- No line shows anything else, and the pictures of the two runners are the same in each box.
+- The frequency is the one of the line, in the window and in the export.
+- The name needn't be the one that was entered on this line. `late-asked5-1-a1` has the same name on lines 3 and 7, and none on the others, in the window and in the export.
+- In front of the missing line it is the same rule. 22 names have no letter there, and their boxes are empty too: 13 on line 1, and nine on the last one or two lines of files whose export misses no line (`late-edit-am-delete-1`, `late-asked4-a7-f`, `-g`, `late-fresh-edited-10`).
+- Four pictures are of lines that the export doesn't have: line 3 of `late-edited-08` in each build, and line 17 of `late-wanted-08-d`. The window opens, with no frequency and no name.
 
 ## `allcall-*`: when an All Call shows as a group call
 
