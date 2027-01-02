@@ -1,6 +1,5 @@
 # late: a build, names of older samples with commas or `rest`, how many jobs for each maker, and forward or backward if only one runner is asked for. At most 11 machines at once, with those of the other workflow
-# the rest of the second request, and wanted2-04-b once more: its file was right, but the lines of AM Air had no pictures
-main wanted2-04-b 1
-main rest 4
+# everything that no table has yet: untouched codeplugs with every window, samples with another frequency mode or another setting of the program, third-edited-01 with its exports between the steps, and tick-01-a-ok and wanted-08-e, which the last run had from one runner only, since two of its jobs were stopped by the clock
+main rest 6
 second rest 4
 control rest 4

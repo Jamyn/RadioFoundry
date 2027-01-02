@@ -1,5 +1,5 @@
 # asked5: numbers or names, how many jobs, and forward or backward if only one runner is asked for. At most 11 machines at once
 # samples that an earlier request has asked for and whose table is not here yet stand behind "on their way"
-# on their way: 12-a,12-b,long-a
+# on their way: long-a
 # Report Channel: digital channels left that all stand in front of its line, or none left at all. And the three boxes of encryption in Channel VFO A and B, with two values on each of the two lines
 rc,key 1
